@@ -43,7 +43,7 @@ jobs:
         with:
           name: documentation-qualification-current-source-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
           path: |
-            .doc-tools/qualification-generation.log
             .doc-tools/qualification/epoch.json
-            obj/docs-examples/
+            obj/docs/examples-execution.json
+          include-hidden-files: true
           if-no-files-found: warn

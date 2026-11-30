@@ -237,7 +237,9 @@ class GeneratedSourceTests(unittest.TestCase):
         # retain the exact native anchor and code capture for type-link mutation.
         source_section = re.compile(SECTION.pattern.replace(
             '</h4><pre', '</h4>(?:<a class="view-source" target="_top" '
-            'href="source/[A-Za-z0-9_./-]+\\.html#L[0-9]+">View source</a>)?<pre'), re.S)
+            'href="source/[A-Za-z0-9_./-]+\\.html#L[0-9]+">View (?:source|specification)</a>'
+            '(?: <a class="view-source" target="_top" '
+            'href="source/[A-Za-z0-9_./-]+\\.html#L[0-9]+">View body</a>)?)?<pre'), re.S)
         with tempfile.TemporaryDirectory(dir=self.directory) as temp:
             directory = Path(temp) / 'normal'
             self.assembled_fixture(directory)

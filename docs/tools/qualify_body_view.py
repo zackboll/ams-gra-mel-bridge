@@ -21,6 +21,7 @@ import python_publication as python
 import rustdoc_publication as rust
 import source_epoch as epoch
 import source_view_audit as spec_view
+import source_modes
 from source_view_parity import compare as compare_toggle
 
 QUALIFICATION_REF = 'refs/heads/docs/mel-gnatdoc-body-001-qualification'
@@ -44,25 +45,22 @@ def variants(root, context, prefix, work, *, controls=False):
     pristine, report, references = epoch.generate(root, context['commit'], exported, prefix, work / 'native.log')
     native = p.files(pristine)
     authority = Authority(exported, pristine, ledger=report['native'])
-    epoch.enhance(pristine, exported, report, references, work / 'schema1', deep=True)
-    schema1_ada = p.files(work / 'schema1')
     config = exported / spec_view.CONFIG
     baseline_config = config.read_bytes()
-    left, right = baseline_config.index(b'[source_view]\n'), baseline_config.index(b'[guides]\n')
-    config.write_bytes(baseline_config[:left] + baseline_config[right:])
-    try:
-        epoch.enhance(pristine, exported, report, References(exported, pristine, ledger=report['native']),
-                      work / 'disabled', deep=True)
-    finally:
-        config.write_bytes(baseline_config)
+    for mode, name in ((0, 'disabled'), (1, 'schema1')):
+        with source_modes.control(exported, mode):
+            epoch.enhance(pristine, exported, report, References(exported, pristine, ledger=report['native']),
+                          work / name, deep=True)
+    schema1_ada = p.files(work / 'schema1')
     specs, bodies = ownership.inventory(exported)
     compiled = ownership.compile_units(exported, work / 'compiled', specs, bodies)
     evidence = audit.evidence(exported, pristine, specs, bodies)
     expected = audit.reconstruct(exported, pristine, authority, specs, bodies, compiled, evidence)
-    effective = audit.bind(exported, pristine, specs, bodies, evidence)
-    authored = epoch.canonical(authored_html.contract(exported, pristine, report))
-    p.require((exported / 'docs/gnatdoc-authored.json').read_bytes() == authored, 'authored input changed')
-    schema2 = replace(load(exported, effective), guide_sha256=p.sha(authored))
+    with source_modes.control(exported, 2):
+        effective = audit.bind(exported, pristine, specs, bodies, evidence)
+        authored = epoch.canonical(authored_html.contract(exported, pristine, report))
+        p.require((exported / 'docs/gnatdoc-authored.json').read_bytes() == authored, 'authored input changed')
+        schema2 = replace(load(exported, effective), guide_sha256=p.sha(authored))
     schema2_ada = render(schema2, pristine, work / 'schema2')
     # Apply the same full active-content/graph policy as the established Ada
     # surface. The separate Rust/Python policy is exercised by generation below.
@@ -76,14 +74,16 @@ def variants(root, context, prefix, work, *, controls=False):
     disabled = assembled(p.files(work / 'disabled'))
     schema1 = assembled(schema1_ada)
     schema2 = assembled(schema2_ada)
-    delta1 = compare_toggle(exported, pristine, disabled, schema1, authority)
+    with source_modes.control(exported, 1):
+        delta1 = compare_toggle(exported, pristine, disabled, schema1, authority)
     delta2 = audit.compare(pristine, schema1, schema2, expected)
     p.require(native == p.files(pristine) and config.read_bytes() == baseline_config and
               ownership.inventory(exported) == (specs, bodies), 'qualified input bytes changed')
     if controls:
         from body_view_controls import run
-        mutations = run(exported, pristine, report, references, authority, schema1_ada,
-                        schema2_ada, expected, specs, bodies, compiled, evidence)
+        with source_modes.control(exported, 2):
+            mutations = run(exported, pristine, report, references, authority, schema1_ada,
+                            schema2_ada, expected, specs, bodies, compiled, evidence)
         for name, data in schema2.items():
             path = work / 'schema2-complete' / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -120,14 +120,31 @@ def qualify(root, prefix, browser_python, output):
         docs_ci.write(output / 'qualification.json', dict(first, mutations=mutations, repeated=False))
         second, repeated_journeys, _ = variants(root, context, prefix, work / 'second')
         p.require(first == second and journeys == repeated_journeys, 'nondeterministic three-mode build')
-        docs_ci.write(output / 'qualification.json', dict(first, mutations=mutations, repeated=True))
+        production = work / 'production'
+        artifact = docs_ci.build(root, production, prefix)
+        p.require(not production.with_suffix('.tar').exists(), 'non-deploying qualification wrote a bundle')
+        mode = source_modes.selected(root)
+        p.require(p.hashes(p.files(production / 'published')) == first[{0: 'disabled', 1: 'schema1', 2: 'schema2'}[mode]],
+                  'production build differs from the separately qualified candidate')
+        p.require(p.hashes(p.files(production / 'pristine')) == first['pristine'], 'different production native input')
+        checked = {}
+        docs_ci.verify(root, production, p.sha(epoch.canonical(artifact)), prefix=prefix, source_result=checked)
+        if mode == 2:
+            p.require(checked['details'] == journeys, 'production GNAT destinations differ from qualification')
+        from body_publication_controls import exercise_artifact, local_http
+        if mode == 2:
+            mutations.extend(exercise_artifact(root, context, production, artifact, prefix))
+        local_http(production, checked['pages'], output / 'local-http.json')
+        docs_ci.write(output / 'qualification.json', dict(first, mutations=mutations, repeated=True,
+                                                           production_mode=mode, production_matches=True))
         inputs = work / 'browser-input.json'
         docs_ci.write(inputs, journeys)
         tools = Path(__file__).resolve().parent
         for name, script, args in (
                 ('schema1-browser', 'source_view_browser.py', []),
                 ('schema2-browser', 'body_view_browser.py', ['--evidence', str(inputs)])):
-            site = work / 'first' / (name.split('-')[0] + '-complete')
+            site = (production / 'published' if name == 'schema2-browser' and mode == 2 else
+                    work / 'first' / (name.split('-')[0] + '-complete'))
             browser_result = work / (name + '.json')
             command = [str(browser_python), str(tools / script), '--root', str(work / 'first/source'),
                        '--site', str(site), '--output', str(browser_result), *args]

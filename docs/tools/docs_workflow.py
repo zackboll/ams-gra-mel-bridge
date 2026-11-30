@@ -10,6 +10,13 @@ import re
 
 from ci001r3_workflow import ACTION_PINS, action, commands, field, one, permissions, require, steps
 
+MAIN_PUSH = "github.ref == 'refs/heads/main' && github.event_name == 'push'"
+ALIRE = ['alr', '-n', '-s', '$ALIRE_SETTINGS_DIR', '-C', 'docs/toolchain', 'exec', '--', 'sh', '-c']
+VERIFY = ('cd ../..; .doc-tools/enhancer/bin/python docs/tools/docs_ci.py {command} --deployment '
+          '--gnatdoc-prefix "$GNATDOC_PREFIX" --bundle "$RUNNER_TEMP/verified-download/current.tar" '
+          '--bundle-sha "$1" --manifest-sha "$2"')
+DIGESTS = ['sh', '${{ needs.build.outputs.bundle_sha }}', '${{ needs.build.outputs.manifest_sha }}']
+
 
 def check(root):
     text = (Path(root) / '.github/workflows/documentation.yml').read_text()
@@ -32,17 +39,19 @@ def check(root):
         actual = re.findall(r'^\s*(?:- )?uses: (.+)$', job, re.M)
         require(actual == ['actions/' + role + '@' + ACTION_PINS['actions/' + role]
                            for role in roles[name]], 'action owner/pin/role mismatch')
-        sequence = steps(job)
+        # The shared Bootstrap reader forbids conditionals except diagnostics.
+        # Admit only the exact publication upload guard; check it again below.
+        guard = f'        if: {MAIN_PUSH}\n        id: inputs\n'
+        require(job.count(guard) == int(name == 'build'), 'wrong/missing main-only upload guard')
+        sequence = steps(job.replace(guard, '        id: inputs\n'))
         allowed_runs = {
             'build': {'Install isolated pinned documentation tools',
                       'Check dependency integrity and deployment boundaries',
                       'Test current documentation build controls',
                       'Generate once from Git and verify source-derived publication'},
-            'deploy': {'Install immutable reviewed enhancer',
-                       'Install pinned Rustdoc for independent output reconstruction',
+             'deploy': {'Install isolated pinned documentation tools',
                        'Verify bundle, source, run, presentation and main-only authority'},
-            'verify-live': {'Install immutable reviewed enhancer', 'Verify deployed artifact authority',
-                            'Install pinned Rustdoc for independent output reconstruction',
+             'verify-live': {'Install isolated pinned documentation tools',
                             'Compare every live entity with the verified artifact'},
         }
         run_steps = [step for step in sequence if re.search(r'^        run:', step, re.M)]
@@ -54,9 +63,6 @@ def check(root):
                 'Install isolated pinned documentation tools': [['sh', 'docs/tools/install_docs_toolchain.sh']],
                 'Check dependency integrity and deployment boundaries': [['python3', 'scripts/check_doc_source_integrity.py']],
                 'Test current documentation build controls': [['make', 'test-docs-ci']],
-                'Install immutable reviewed enhancer': [['sh', 'docs/tools/install_enhancer.sh', '.doc-tools/enhancer']],
-                'Install pinned Rustdoc for independent output reconstruction': [
-                    ['rustup', 'toolchain', 'install', '1.98.1', '--profile', 'minimal', '--no-self-update']],
             }.get(label)
             if expected is not None:
                 require(commands(step) == expected, 'replaced required workflow command')
@@ -67,7 +73,7 @@ def check(root):
         if name != 'deploy':
             require('permissions:' not in job, 'unexpected job permissions')
         if name != 'build':
-            require(field(job, 'if', 4) == "github.ref == 'refs/heads/main' && github.event_name == 'push'",
+            require(field(job, 'if', 4) == MAIN_PUSH,
                     'only main pushes may deploy/verify live')
             require(field(job, 'needs', 4) == ('[build]' if name == 'deploy' else '[build, deploy]'),
                     'missing successful prerequisite')
@@ -76,13 +82,15 @@ def check(root):
                     field(download, 'path', 10) == '${{ runner.temp }}/verified-download' and
                     not re.search(r'^          (?:run-id|name|pattern):', download, re.M),
                     'must select exact same-run artifact ID')
-            verified, step = one(sequence, lambda s: 'docs_ci.py unpack' in s, 'artifact verification')
-            require(commands(step) == [[
-                '.doc-tools/enhancer/bin/python', 'docs/tools/docs_ci.py', 'unpack', '--deployment',
-                '--bundle', '$RUNNER_TEMP/verified-download/current.tar',
-                '--bundle-sha', '${{ needs.build.outputs.bundle_sha }}',
-                '--manifest-sha', '${{ needs.build.outputs.manifest_sha }}']], 'artifact verification arguments')
-            require(downloaded < verified, 'verify before download')
+            command = 'unpack' if name == 'deploy' else 'live'
+            verified, step = one(sequence, lambda s: 'docs_ci.py ' + command in s, 'artifact verification')
+            arguments = VERIFY.format(command=command)
+            if command == 'live':
+                arguments += (' --base-url https://zackboll.github.io/ams-gra-mel-bridge/'
+                              ' --evidence "$RUNNER_TEMP/live-publication.json"')
+            installed, _ = one(sequence, lambda s: 'run: sh docs/tools/install_docs_toolchain.sh' in s, 'toolchain')
+            require(commands(step) == [ALIRE + [arguments] + DIGESTS], 'artifact verification arguments')
+            require(downloaded < verified and installed < verified, 'verify before download or toolchain setup')
             if name == 'deploy':
                 permissions(job, 4, {'contents': 'read', 'actions': 'read', 'pages': 'write', 'id-token': 'write'})
                 require('    environment:\n      name: github-pages\n' in job, 'Pages environment missing')
@@ -94,18 +102,15 @@ def check(root):
                         field(upload, 'include-hidden-files', 10) == 'true' and
                         verified < uploaded < deployed, 'unverified Pages upload/deployment')
             else:
-                live, step = one(sequence, lambda s: 'docs_ci.py live' in s, 'live verification')
-                require(verified < live and commands(step) == [[
-                    '.doc-tools/enhancer/bin/python', 'docs/tools/docs_ci.py', 'live', '--deployment',
-                    '--manifest-sha', '${{ needs.build.outputs.manifest_sha }}',
-                    '--base-url', 'https://zackboll.github.io/ams-gra-mel-bridge/',
-                    '--evidence', '$RUNNER_TEMP/live-publication.json']], 'live verification bypass')
+                _, upload = action(sequence, 'actions/upload-artifact')
+                require(field(upload, 'path', 10) == '${{ runner.temp }}/live-publication.json',
+                        'unexpected live diagnostics')
     build = mapping['build']
     require(not re.search(r'^    (?:if|needs):', build, re.M), 'build may not be skipped')
     require('      artifact_id: ${{ steps.inputs.outputs.artifact-id }}\n' in build and
             '      bundle_sha: ${{ steps.seal.outputs.bundle_sha }}\n' in build and
             '      manifest_sha: ${{ steps.seal.outputs.manifest_sha }}\n' in build, 'unbound build outputs')
-    sequence = steps(build)
+    sequence = steps(build.replace(f'        if: {MAIN_PUSH}\n        id: inputs\n', '        id: inputs\n'))
     generated, generate = one(sequence, lambda s: 'docs_ci.py build' in s, 'single generation')
     require(field(generate, 'id', 8) == 'seal' and commands(generate) == [[
             'alr', '-n', '-s', '$ALIRE_SETTINGS_DIR', '-C', 'docs/toolchain', 'exec', '--', 'sh', '-c',
@@ -113,7 +118,10 @@ def check(root):
             'source generation bypass')
     uploaded, upload = one(sequence, lambda s: 'id: inputs\n' in s, 'verified input upload')
     require(generated < uploaded and field(upload, 'path', 10) == '.doc-tools/current.tar' and
+            field(upload, 'include-hidden-files', 10) == 'true' and
             field(upload, 'if-no-files-found', 10) == 'error' and
             field(upload, 'name', 10) == 'documentation-inputs-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.DOC_SOURCE_SHA }}',
             'wrong/missing build artifact')
+    _, diagnostics = one(sequence, lambda s: 'name: Upload non-authorizing diagnostics' in s, 'diagnostics')
+    require(field(diagnostics, 'path', 10) == '.doc-tools/current-summary.json', 'unsafe build diagnostics')
     return mapping

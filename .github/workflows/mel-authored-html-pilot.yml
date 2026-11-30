@@ -60,8 +60,9 @@ jobs:
         with:
           name: mel-authored-pilot-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            .doc-tools/authored-candidate/
-            .doc-tools/authored-candidate-generation.log
-            .doc-tools/authored-qualification/
+            .doc-tools/authored-candidate/epoch.json
+            .doc-tools/authored-qualification/evidence.json
+            .doc-tools/authored-qualification/browser.json
             obj/docs/examples-execution.json
+          include-hidden-files: true
           if-no-files-found: warn

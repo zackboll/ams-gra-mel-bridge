@@ -12,6 +12,7 @@ import body_view_audit as audit
 import build_enhanced_site as p
 import source_epoch as epoch
 import source_view_audit as spec_view
+import source_modes
 
 
 def run(root, pristine, report, references, authority, baseline, actual, expected,
@@ -109,7 +110,7 @@ def run(root, pristine, report, references, authority, baseline, actual, expecte
     try:
         config.write_bytes((root / audit.CONFIG).read_bytes())
         rejects('implicit schema 2', 'unexpected source-view opt-in contract',
-                lambda: spec_view.prepare(root, pristine))
+                lambda: epoch.prepare_source(root, pristine))
     finally:
         config.write_bytes(original)
     with tempfile.TemporaryDirectory(prefix='schema1-body-rejection-', dir=root.parent) as directory:
@@ -118,8 +119,10 @@ def run(root, pristine, report, references, authority, baseline, actual, expecte
             path = candidate / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-        rejects('ordinary verifier rejects body publication', 'source-page inventory mismatch',
-                lambda: epoch.verify_presentation(pristine, root, report, references, candidate))
+        for mode, reason in ((1, 'source-page inventory mismatch'), (0, 'unexpected/missing publication files')):
+            with source_modes.control(root, mode):
+                rejects(f'ordinary mode {mode} rejects body publication', reason,
+                        lambda: epoch.verify_presentation(pristine, root, report, references, candidate))
 
     # Exercise source-owned inventory in an isolated synthetic tree. The path
     # names deliberately need not match their package identity.

@@ -9,6 +9,7 @@ import body_profiles as profiles
 import build_enhanced_site as p
 import source_epoch as epoch
 import source_view_audit as spec_view
+import source_modes
 
 MODE = 'public-specifications-and-bodies'
 EVIDENCE = 'docs/gnatdoc-body-native.json'
@@ -35,17 +36,22 @@ def options(data):
 
 def bind(export, pristine, specs, bodies, data):
     """Caller supplies a fresh disposable export, never the publication or checkout."""
-    p.require(spec_view.options(export, pristine), 'schema 2 requires the reviewed schema-1 baseline')
+    p.require(source_modes.selected(export) == 2, 'schema 2 requires source-owned opt-in')
     p.require(data == evidence(export, pristine, specs, bodies), 'forged schema-2 input evidence')
     base = (export / spec_view.CONFIG).read_text()
-    left, right = base.index('[source_view]\n'), base.index('[guides]\n')
-    effective = options(data)
-    lines = '\n'.join(f'{key} = {json.dumps(value)}' for key, value in effective.items())
-    with (export / EVIDENCE).open('xb') as stream:
-        stream.write(epoch.canonical(data))
-    with (export / CONFIG).open('x') as stream:
-        stream.write(base[:left] + '[source_view]\n' + lines + '\n\n' + base[right:])
+    for name, content in ((EVIDENCE, epoch.canonical(data)),
+                          (CONFIG, source_modes.replace_table(base, options(data)).encode())):
+        target = export / name
+        p.require(not target.is_symlink() and (not target.exists() or target.read_bytes() == content),
+                  'schema-2 effective input changed')
+        target.write_bytes(content)
     return CONFIG
+
+
+def counts(metadata):
+    callables = [e for record in metadata['files'] for e in record['declarations'] if e['kind'] in profiles.CALLABLES]
+    return dict(body_pages=len(metadata['bodies']), body_operation_links=sum('body_line' in d for d in callables),
+                body_operation_omissions=sum('body_omission' in d for d in callables))
 
 
 def navigation(source, other, pairs, reverse=False):
@@ -130,9 +136,7 @@ def compare(pristine, baseline, candidate, expected):
                   'body navigation changed unrelated native presentation: ' + name)
     wanted = json.loads(baseline[METADATA])
     wanted['source_view'] = metadata
-    callables = [e for record in metadata['files'] for e in record['declarations'] if e['kind'] in profiles.CALLABLES]
-    wanted['counts'].update(body_pages=len(bodies), body_operation_links=sum('body_line' in d for d in callables),
-                            body_operation_omissions=sum('body_omission' in d for d in callables))
+    wanted['counts'].update(counts(metadata))
     # Enhancer metadata fingerprints the pre-assembly Ada portal, not the
     # Rust/Python landing additions. Only the exact classified Ada deltas change.
     for name in (changed - {METADATA}) | bodies:
