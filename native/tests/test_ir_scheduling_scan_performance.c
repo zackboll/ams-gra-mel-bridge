@@ -307,6 +307,177 @@ static void overlapping(void)
     CHECK(FAMILY(f, event_close)(&event, DIAG) == AMS_MEL_OK); \
 } while (0)
 
+struct scheduling_requests {
+    ams_mel_ir_return_request *returns[4];
+    ams_mel_ir_track_list_request *prioritized;
+};
+
+static void submit_all(struct scheduling_requests *r, ams_mel_status_t expected)
+{
+    const ams_mel_ir_task_info_v1 abort = {.request_id = 8001};
+    const ams_mel_ir_stare_task_v1 stare = {.command_id = 8001};
+    const ams_mel_ir_scan_task_v1 scan = {.command_id = 8001};
+    const ams_mel_ir_track_task_v1 track = {.command_id = 8001};
+    const ams_mel_ir_prioritized_track_list_cmd_v1 list = {.command_id = 8001};
+    CHECK(ams_mel_ir_scheduling_exec_abort(channel, &abort, &r->returns[0], DIAG) == expected);
+    CHECK(ams_mel_ir_scheduling_exec_stare(channel, &stare, &r->returns[1], DIAG) == expected);
+    CHECK(ams_mel_ir_scheduling_exec_scan(channel, &scan, &r->returns[2], DIAG) == expected);
+    CHECK(ams_mel_ir_scheduling_exec_track(channel, &track, &r->returns[3], DIAG) == expected);
+    CHECK(ams_mel_ir_scheduling_send_prioritized_tracks(channel, &list, &r->prioritized, DIAG) == expected);
+    for (unsigned i = 0; i < 4; ++i) CHECK((r->returns[i] != NULL) == (expected == AMS_MEL_OK));
+    CHECK((r->prioritized != NULL) == (expected == AMS_MEL_OK));
+}
+
+static void pending_all(const struct scheduling_requests *r)
+{
+    ams_mel_ir_return_result_v1 result;
+    ams_mel_ir_track_list_result_v1 receipt;
+    for (unsigned i = 0; i < 4; ++i)
+        CHECK(ams_mel_ir_return_request_wait(r->returns[i], 0, &result, DIAG) == AMS_MEL_TIMEOUT);
+    CHECK(ams_mel_ir_track_list_request_wait(r->prioritized, 0, &receipt, DIAG) == AMS_MEL_TIMEOUT);
+}
+
+static void finish_all(struct scheduling_requests *r)
+{
+    int (*release)(unsigned, unsigned);
+    void *address = dlsym(pin, "mock_completion_release_family");
+    memcpy(&release, &address, sizeof release);
+    CHECK(release);
+    for (unsigned i = 0; i < 4; ++i) {
+        ams_mel_ir_return_result_v1 result;
+        CHECK(release(15 + i, 1));
+        CHECK(ams_mel_ir_return_request_wait(r->returns[i], 5000, &result, DIAG) == AMS_MEL_OK);
+        CHECK(result.value == AMS_MEL_IR_RETURN_SUCCESS);
+        CHECK(ams_mel_ir_return_request_close(&r->returns[i], DIAG) == AMS_MEL_OK);
+    }
+    ams_mel_ir_track_list_result_v1 receipt;
+    CHECK(release(19, 1));
+    CHECK(ams_mel_ir_track_list_request_wait(r->prioritized, 5000, &receipt, DIAG) == AMS_MEL_OK);
+    CHECK(receipt.value == AMS_MEL_IR_TRACK_LIST_RESPONSE_ACCEPTED);
+    CHECK(ams_mel_ir_track_list_request_close(&r->prioritized, DIAG) == AMS_MEL_OK);
+}
+
+#define OTHER_FAMILIES(X) \
+    X(execute_task_ack, 4); X(task_executing, 4); X(schedule_created, 3); \
+    X(update_track_list, 4); X(task_events, 8)
+#define OPEN_CYCLE(f, n) \
+    FAMILY(f, metadata) *f = NULL; \
+    CHECK(FAMILY(f, open)(channel, 2, &f, NULL, DIAG) == AMS_MEL_OK)
+#define DUPLICATE_CYCLE(f, n) do { \
+    FAMILY(f, metadata) *duplicate = NULL; \
+    CHECK(FAMILY(f, open)(channel, 2, &duplicate, NULL, DIAG) == AMS_MEL_INVALID_ARGUMENT); \
+    CHECK(!duplicate); \
+} while (0)
+#define CLOSE_CYCLE(f, n) CHECK(FAMILY(f, close)(&f, DIAG) == AMS_MEL_OK)
+
+static void disable_cycling_metadata(void)
+{
+    OTHER_FAMILIES(OPEN_CYCLE);
+    CHECK(CALL(open)(channel, 2, &stream, NULL, DIAG) == AMS_MEL_OK);
+    ams_mel_ir_channel *view = NULL;
+    ams_mel_ir_return_t returned;
+    CHECK(ams_mel_ir_channel_from_scheduling(channel, &view, DIAG) == AMS_MEL_OK);
+    event_t *saved_scan = next(0);
+    CHECK(ams_mel_ir_scheduling_enable(channel, DIAG) == AMS_MEL_OK);
+    struct scheduling_requests admitted = {0}, refused = {0};
+    submit_all(&admitted, AMS_MEL_OK);
+    pending_all(&admitted);
+
+    // Four queues remain full. Keep the Enable ScanPerformanceReport queued
+    // and deliberately empty the TaskEvents queue before Disable.
+    event_t *preexisting_scan = next(1);
+    RECEIVE_FAMILY(task_events, AMS_MEL_OK);
+    RECEIVE_FAMILY(task_events, AMS_MEL_OK);
+    CHECK(ams_mel_ir_channel_disable(view, &returned, DIAG) == AMS_MEL_OK);
+    CHECK(returned == AMS_MEL_IR_RETURN_SUCCESS && count("channel_detached") == 0);
+    pending_all(&admitted);
+    submit_all(&refused, AMS_MEL_PROVIDER_FAILED);
+    OTHER_FAMILIES(DUPLICATE_CYCLE);
+    DUPLICATE_CYCLE(scan_performance, 2);
+
+    // Pop original entries after Disable, then the new report for empty queues.
+    event_t *enabled_scan = next(1);
+    event_t *disabled_scan = next(2);
+    check_view(saved_scan, 0);
+    check_view(preexisting_scan, 1);
+    CHECK_FAMILY_COUNTERS(execute_task_ack, 6, 4, 0);
+    CHECK_FAMILY_COUNTERS(task_executing, 6, 4, 0);
+    CHECK_FAMILY_COUNTERS(schedule_created, 5, 3, 0);
+    CHECK_FAMILY_COUNTERS(update_track_list, 6, 4, 0);
+    CHECK_FAMILY_COUNTERS(task_events, 10, 7, 0);
+    counters(4, 0, 0);
+    RECEIVE_FAMILY(execute_task_ack, AMS_MEL_OK);
+    RECEIVE_FAMILY(execute_task_ack, AMS_MEL_OK);
+    RECEIVE_FAMILY(task_executing, AMS_MEL_OK);
+    RECEIVE_FAMILY(task_executing, AMS_MEL_OK);
+    RECEIVE_FAMILY(schedule_created, AMS_MEL_OK);
+    FAMILY(schedule_created, event) *saved_created = NULL;
+    const ams_mel_ir_sched_created_rep_v1 *created = NULL;
+    CHECK(FAMILY(schedule_created, receive)(schedule_created, 0, &saved_created, DIAG) == AMS_MEL_OK);
+    CHECK(FAMILY(schedule_created, event_view)(saved_created, &created, DIAG) == AMS_MEL_OK);
+    CHECK(created->activities.size == 1 && created->activity_count == 7);
+    RECEIVE_FAMILY(update_track_list, AMS_MEL_OK);
+    RECEIVE_FAMILY(update_track_list, AMS_MEL_OK);
+    RECEIVE_FAMILY(task_events, AMS_MEL_OK);
+    RECEIVE_FAMILY(task_events, AMS_MEL_TIMEOUT);
+    expect_empty(0, AMS_MEL_TIMEOUT);
+    finish_all(&admitted); // complete the first cycle's futures while Attached
+
+    CHECK(ams_mel_ir_scheduling_enable(channel, DIAG) == AMS_MEL_OK);
+    submit_all(&admitted, AMS_MEL_OK);
+    pending_all(&admitted);
+    OTHER_FAMILIES(DUPLICATE_CYCLE);
+    DUPLICATE_CYCLE(scan_performance, 2);
+    // The Enable callback filled each empty queue. Close just one stream and
+    // prove every other stream still admits new payloads on this same owner.
+    event_t *reenabled_scan = next(1);
+    CHECK(CALL(close)(&stream, DIAG) == AMS_MEL_OK);
+    emit(3);
+    void *address = dlsym(pin, "mock_scheduling_ack_deliver");
+    int (*ack)(uint32_t, uint32_t, unsigned);
+    memcpy(&ack, &address, sizeof ack);
+    CHECK(ack && ack(99, 100, 0));
+    CHECK_FAMILY_COUNTERS(execute_task_ack, 8, 4, 0);
+    CHECK_FAMILY_COUNTERS(task_executing, 7, 4, 0);
+    CHECK_FAMILY_COUNTERS(schedule_created, 6, 3, 0);
+    CHECK_FAMILY_COUNTERS(update_track_list, 7, 4, 0);
+    CHECK_FAMILY_COUNTERS(task_events, 11, 7, 0);
+    CHECK(ams_mel_ir_scheduling_close(&channel, DIAG) == AMS_MEL_OK);
+    CHECK(ams_mel_session_close(&session, DIAG) == AMS_MEL_OK);
+    CHECK(count("channel_detached") == 0 && count("scheduling_channel_destroyed") == 0);
+    RECEIVE_FAMILY(execute_task_ack, AMS_MEL_OK);
+    RECEIVE_FAMILY(execute_task_ack, AMS_MEL_OK);
+    RECEIVE_FAMILY(execute_task_ack, AMS_MEL_STREAM_STOPPED);
+#define CHECK_DRAIN(f, n) RECEIVE_FAMILY(f, AMS_MEL_OK); RECEIVE_FAMILY(f, AMS_MEL_STREAM_STOPPED)
+    CHECK_DRAIN(task_executing, 0);
+    CHECK_DRAIN(schedule_created, 0);
+    CHECK_DRAIN(update_track_list, 0);
+    CHECK_DRAIN(task_events, 0);
+#undef CHECK_DRAIN
+    finish_all(&admitted);
+    CHECK(count("scheduling_enabled") == 2 && count("scheduling_disabled") == 2);
+    CHECK(count("channel_detached") == 1 && count("scheduling_channel_destroyed") == 1);
+    CHECK(ams_mel_ir_channel_disable(view, &returned, DIAG) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(returned == UINT32_MAX);
+    CHECK(ams_mel_ir_channel_close(&view, DIAG) == AMS_MEL_OK);
+    CHECK(dlclose(pin) == 0);
+    pin = NULL;
+    CHECK(count("library_unloaded") == 1);
+    OTHER_FAMILIES(CLOSE_CYCLE);
+    check_view(saved_scan, 0);
+    check_view(preexisting_scan, 1);
+    check_view(enabled_scan, 1);
+    check_view(disabled_scan, 2);
+    check_view(reenabled_scan, 1);
+    CHECK(created->activities.size == 1 && created->activities.data[0].task_id <= 10U);
+    CHECK(FAMILY(schedule_created, event_close)(&saved_created, DIAG) == AMS_MEL_OK);
+    close_event(&saved_scan);
+    close_event(&preexisting_scan);
+    close_event(&enabled_scan);
+    close_event(&disabled_scan);
+    close_event(&reenabled_scan);
+}
+
 static void all_families(void)
 {
     OPEN_FAMILY(execute_task_ack);
@@ -541,6 +712,7 @@ int main(int argc, char **argv)
     else if (strcmp(scenario, "sched-performance-close-copy") == 0) provider_owned_producer(1);
     else if (strcmp(scenario, "sched-performance-overlap") == 0) overlapping();
     else if (strcmp(scenario, "sched-both-all-events") == 0) all_families();
+    else if (strcmp(scenario, "sched-disable031-metadata") == 0) disable_cycling_metadata();
     else if (strcmp(scenario, "sched-both-events-drain") == 0) drain_all_families();
     else if (strcmp(scenario, "sched-performance-detach-fail") == 0) detach_failure();
     else if (strcmp(scenario, "sched-performance-commands") == 0) independent();
@@ -549,14 +721,17 @@ int main(int argc, char **argv)
     CHECK(ams_mel_ir_scheduling_close(&channel, DIAG) == AMS_MEL_OK);
     CHECK(ams_mel_session_close(&session, DIAG) == AMS_MEL_OK);
     CHECK(count("scheduling_scan_performance_registered") == 1);
-    const unsigned other = strncmp(scenario, "sched-both-", sizeof("sched-both-") - 1) == 0;
+    const unsigned cycling = strcmp(scenario, "sched-disable031-metadata") == 0;
+    const unsigned other = cycling || strncmp(scenario, "sched-both-", sizeof("sched-both-") - 1) == 0;
     CHECK(count("scheduling_execute_task_ack_registration_attempted") == other);
     CHECK(count("scheduling_task_executing_registration_attempted") == other);
     CHECK(count("scheduling_sched_created_registered") == other);
     const unsigned commands = strcmp(scenario, "sched-performance-commands") == 0;
-    CHECK(count("scheduling_prioritized_track_list_sent") == 2U * commands);
-    CHECK(count("scheduling_abort_task_exec") == commands && count("scheduling_stare_task_exec") == commands);
-    CHECK(count("scheduling_scan_task_exec") == commands && count("scheduling_track_task_exec") == commands);
+    CHECK(count("scheduling_prioritized_track_list_sent") == 2U * (commands + cycling));
+    CHECK(count("scheduling_abort_task_exec") == commands + 2U * cycling);
+    CHECK(count("scheduling_stare_task_exec") == commands + 2U * cycling);
+    CHECK(count("scheduling_scan_task_exec") == commands + 2U * cycling);
+    CHECK(count("scheduling_track_task_exec") == commands + 2U * cycling);
     CHECK(count("late_scan_performance_callback_invoked") == 1);
     if (pin) CHECK(dlclose(pin) == 0);
     CHECK(count("library_unloaded") == 1);
