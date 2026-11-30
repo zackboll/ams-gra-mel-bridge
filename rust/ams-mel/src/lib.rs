@@ -32,13 +32,13 @@ pub use ams_mel_ir::{
     OpticalDistortionMapStream, PixelFormat, PositionSolutionState, PositionVelocityCovariance,
     ProviderVersion, Quaternion, ReturnRequest, ReturnResult, RowCol, ScanParameters, ScanType,
     SchedulingChannel, SchedulingConfig, SchedulingScanTask, SchedulingStareParameters,
-    SchedulingStareTask, SchedulingTaskInfo, SecurityArtifact, SecurityAuditRecord,
-    SecurityAuthenticationCategory, SecurityEvent, SecurityEventKind,
-    SecurityFileManagementCategory, SecurityIntegrityCategory, SecurityKeyManagementCategory,
-    SecurityOutcome, SecuritySanitizationCategory, SecuritySeverity, SecuritySystemCategory,
-    SensorType, Session, SessionOptions, StackedChannel, StackedConfig, StateTransitionStatus,
-    StreamCounters, SubsystemDependency, SubsystemStatus, TaskListAction, TemperatureState,
-    TemperatureStatus, UciId,
+    SchedulingStareTask, SchedulingTaskInfo, SchedulingTrackParameters, SchedulingTrackTarget,
+    SchedulingTrackTask, SecurityArtifact, SecurityAuditRecord, SecurityAuthenticationCategory,
+    SecurityEvent, SecurityEventKind, SecurityFileManagementCategory, SecurityIntegrityCategory,
+    SecurityKeyManagementCategory, SecurityOutcome, SecuritySanitizationCategory, SecuritySeverity,
+    SecuritySystemCategory, SensorType, Session, SessionOptions, StackedChannel, StackedConfig,
+    StateTransitionStatus, StreamCounters, SubsystemDependency, SubsystemStatus, TaskListAction,
+    TemperatureState, TemperatureStatus, UciId, SCHEDULING_TRACK_TARGET_CAPACITY,
 };
 
 #[doc(inline)]

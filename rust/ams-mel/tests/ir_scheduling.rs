@@ -658,6 +658,8 @@ mod abort;
 mod scan;
 #[path = "ir_scheduling/stare.rs"]
 mod stare;
+#[path = "ir_scheduling/track.rs"]
+mod track;
 
 #[test]
 #[ignore = "subprocess entry; exercised by the compiled-mock scenarios"]
@@ -676,6 +678,7 @@ fn scenario_child() {
         scenario if scenario.starts_with("abort-") => abort::run(scenario, &log),
         scenario if scenario.starts_with("scan-") => scan::run(scenario, &log),
         scenario if scenario.starts_with("stare-") => stare::run(scenario, &log),
+        scenario if scenario.starts_with("track-") => track::run(scenario, &log),
         _ => enable_or_close_failure(&scenario, &log),
     }
     println!("SCHEDULING_CHILD_COMPLETE {scenario}");
