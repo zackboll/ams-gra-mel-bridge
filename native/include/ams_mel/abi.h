@@ -3576,7 +3576,8 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_scheduling_exec_abort(
  * stays NULL on every failure. The owner keeps the Session graph and provider
  * library alive independently of the public Session.
  *
- * Open returns an Attached owner; Enable is explicit. Enable on an Enabled
+ * Open and successful standalone channel Disable leave an Attached owner;
+ * Enable is explicit. Enable on an Enabled
  * owner is AMS_MEL_OK without a provider call. Provider Return other than
  * Success is AMS_MEL_PROVIDER_FAILED and an exception AMS_MEL_PROVIDER_EXCEPTION;
  * both mark the owner Failed, and a later Enable returns AMS_MEL_PROVIDER_FAILED
@@ -3587,15 +3588,13 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_scheduling_exec_abort(
  * verbatim: 0 is a valid mode in which the application, not a provider queue,
  * manages task priority; it does not mean Scheduling is unsupported.
  *
- * Close is idempotent for a NULL *scheduling. It stops admission, calls the
- * inherited Channel::disable() only if Enable was attempted, and then
- * Control::detachChannel. There is no separate Disable in this foundation.
- * With admitted common requests pending, Close returns AMS_MEL_OK and defers
- * disable/detach to the final completion; the requests own the graph. A
- * failed detach leaves *scheduling non-null and the graph retained so Close
- * can be retried. A failed disable with a successful detach clears the owner
- * and returns AMS_MEL_PROVIDER_FAILED. Provider code is never unloaded while a
- * dependent object, request or deleter can still use it. */
+ * Close is idempotent for a NULL *scheduling. It stops admission and metadata
+ * streams, then disables an outstanding Enable cycle and detaches. Pending
+ * requests and lifecycle calls defer physical teardown, retaining the graph.
+ * A synchronous detach failure leaves *scheduling non-null for Close retry;
+ * uncertain deferred detach retains the graph without a public owner. A
+ * standalone Disable consumes the cycle's Disable attempt even on failure;
+ * cleanup still reports that failure, including after successful detach. */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_scheduling_open(
     const ams_mel_session *session, const ams_mel_ir_scheduling_config_v1 *config,
     ams_mel_ir_scheduling **out_scheduling, char *diagnostic,
@@ -4217,8 +4216,8 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_channel_submit_comms_test(
  * Instrumentation/Track: Attached or Enabled; Image: provider channel present
  * and not Stopping, Stopped, or Failed). The returned snapshot is independent
  * of the view, typed owner, Session, and provider library. */
-/* Non-terminal Disable: C2, HealthAndStatus, StackedImage and control-only
- * Image only. Never-enabled/already-disabled is an OK no-op. No detach,
+/* Non-terminal Disable: C2, HealthAndStatus, Scheduling, StackedImage and
+ * control-only Image only. Never-enabled/already-disabled is an OK no-op. No detach,
  * cancellation, callback removal or quiescence is implied. Lifecycle operations
  * in progress and failed/closed/unsupported targets are refused. A failed
  * provider Disable consumes this cycle's attempt; Close detaches without retry.

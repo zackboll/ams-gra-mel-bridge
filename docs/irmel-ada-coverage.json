@@ -1646,11 +1646,15 @@
           "symbol": "main"
         },
         {
+          "path": "native/tests/test_ir_scheduling_scan_performance.c",
+          "symbol": "disable_cycling_metadata"
+        },
+        {
           "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
           "symbol": "Run"
         }
       ],
-      "notes": "IRMEL-ADA-019: common non-terminal Disable supports C2, HealthStatus, StackedImage and control-only Image. Image acquisition Stop remains terminal. Unique operation stays partial: Instrumentation, Track and Scheduling standalone Disable are explicitly rejected.",
+      "notes": "IRMEL-ADA-019: common non-terminal Disable supports C2, HealthStatus, StackedImage and control-only Image. IRMEL-ADA-031 adds Scheduling through the same weak-view ABI. Image acquisition Stop remains terminal. Unique operation stays partial: Instrumentation and Track reject standalone Disable.",
       "limitations": [
         "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. No application buffer registration."
       ],
@@ -13464,7 +13468,7 @@
       "notes": "Interface operations classified individually; representation of this C++ class is deliberately not exported. IRMEL-ADA-011 adds only the typed Scheduling owner foundation (AMS.MEL.IR.Scheduling: Open, Enable, Capabilities, As_Channel, Close) and inherited common KeepAlive/CommsTest/capabilities through the weak Channel view. IRMEL-ADA-012 adds only the independent ExecuteTaskAck reception child package; SchedulingChannel remains partial. IRMEL-ADA-013 adds only the independent TaskExecutingRep reception in the same child package, with separate state; SchedulingChannel remains partial. IRMEL-ADA-022 adds actual exec(AbortTask), independent of both metadata callbacks. IRMEL-ADA-023 adds actual exec(IRSTStareTask) with complete owned parameters and the existing TaskInfo; metadata remains independent. IRMEL-ADA-024 adds actual exec(IRSTScanTask) reusing complete C2 ScanParam and TaskInfo; metadata remains independent. IRMEL-ADA-025 adds actual exec(IRSTTrackTask), preserving all 255 stored targets, signed IDs/duration and independent binary64 location/rate values; metadata remains independent. IRMEL-ADA-026 adds send(PrioritizedTrackListCmd) with a distinct typed receipt and no metadata correlation.",
       "limitations": [
         "IRMEL-ADA-027 through -030 complete all 11 Scheduling-specific operations and add independent owned reception of SchedCreatedRep, UpdateTrackListResponse, TaskEvents and ScanPerformanceReport. No physical execution or metadata delivery is inferred from a command future.",
-        "Disable is performed only inside Close; there is no standalone Disable.",
+        "IRMEL-ADA-031 supports non-terminal Disable via Channel.Disable on a weak view. Scheduling commands require re-enable; admitted futures and existing metadata streams are independent.",
         "Inherited buffer and ChannelCommsTestRep registration are not exposed on Scheduling.",
         "Positive evidence is mock-provider only; no real provider or hardware tasking ran."
       ],
@@ -16317,9 +16321,9 @@
     },
     {
       "id": "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
-      "status": "partial",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::disable()",
-      "notes": "Standalone Channel.Disable explicitly rejects this family; inherited disable remains Close-only. No standalone coverage claim."
+      "notes": "IRMEL-ADA-031: Channel.Disable via Scheduling.As_Channel returns an Enabled owner to Attached without detach; subsequent explicit Enable starts a new cycle. No cancellation, metadata reset, callback quiescence or buffer support is implied. Mock-provider qualification only."
     },
     {
       "id": "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",

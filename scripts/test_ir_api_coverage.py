@@ -180,7 +180,7 @@ class CoverageTests(unittest.TestCase):
                 family = entry["id"].split("|")[0]
                 self.assertEqual(entry["status"], "safe_ada" if family in
                                  {"C2Channel", "HealthStatusChannel", "StackedImageChannel",
-                                  "ImageChannel"} else "partial")
+                                  "ImageChannel", "SchedulingChannel"} else "partial")
         self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 66)
 
     def test_common_comms_metadata_four_families_not_seven(self):
@@ -372,13 +372,15 @@ class CoverageTests(unittest.TestCase):
         inherited = {e["id"].split("Channel::")[-1]: e["status"] for e in self.coverage["inherited"]
                      if e["id"].startswith("SchedulingChannel|")}
         self.assertEqual(inherited, {
-            "disable()": "partial", "enable()": "safe_ada",
+            "disable()": "safe_ada", "enable()": "safe_ada",
             "getCapabilities() const": "safe_ada", "send(ChannelCommsTestReq)": "safe_ada",
             "sendKeepAliveRep()": "safe_ada",
             "registerBuffer(std::shared_ptr<Buffer>)": "missing",
             "unregisterBuffer(std::shared_ptr<Buffer>)": "missing",
             "registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)":
                 "missing"})
+        self.assertEqual(entries["ir:operation:ams::iface::irmel::Channel::disable()"]["status"],
+                         "partial")
         headers = {h["id"]: h for h in self.coverage["headers"]}
         types_closure = {"AbortTask.h", "IRSTScanTask.h", "IRSTStareTask.h", "IRSTTrackTask.h",
                          "PrioritizedTrackListCmd.h", "UpdateTrackListResponse.h", "TaskInfo.h",

@@ -19,11 +19,13 @@
  * drains its admitted payload reads before physical teardown.
  * IRMEL-ADA-028 integrates the independent UpdateTrackListResponse owner.
  * IRMEL-ADA-029 integrates the independent optional TaskEvents owner.
- * IRMEL-ADA-030 integrates the independent optional ScanPerformanceReport owner. */
+ * IRMEL-ADA-030 integrates the independent optional ScanPerformanceReport owner.
+ * IRMEL-ADA-031 adds non-terminal Disable through the inherited weak view. */
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
 #include "internal/common_channel_requests.hpp"
+#include "internal/channel_disable.hpp"
 #include "internal/ir_scheduling_execute_task_ack.hpp"
 #include "internal/ir_scheduling_task_executing.hpp"
 #include "internal/ir_scheduling_schedule_created.hpp"
@@ -113,12 +115,12 @@ static_assert(static_cast<std::uint32_t>(irmel::ChannelType::Scheduling) ==
               AMS_MEL_IR_CHANNEL_SCHEDULING);
 static_assert(AMS_MEL_IR_CHANNEL_SCHEDULING == 3U);
 
-enum class Lifecycle { Attached, Enabled, Failed, Closed };
+enum class Lifecycle { Attached, Enabling, Enabled, Disabling, Failed, Closed };
 
 /* Owns the complete Scheduling provider graph: the Session state (and thus
  * Control, manager and provider library), the attached generic Channel and its
  * SchedulingChannel view. `requests` counts admitted common and typed
- * commands for this Scheduling owner; it is never shared with
+ * commands and temporary Enable/Disable claims; it is never shared with
  * C2, Track, Health, Instrumentation or Image accounting. */
 struct SchedulingState {
     std::mutex mutex;
@@ -127,7 +129,9 @@ struct SchedulingState {
     std::shared_ptr<irmel::SchedulingChannel> scheduling;
     Lifecycle lifecycle{Lifecycle::Attached};
     std::size_t requests{};
-    bool enable_attempted{};
+    bool disable_owed{};
+    bool disable_failed{}; // standalone failure survives detach and retry
+    bool cleanup_deferred{};
     bool cleanup_started{};
     /* IRMEL-ADA-012: the ExecuteTaskAck one shot (recorded for every attempt
      * that reaches provider registration) and its callback-accessible state.
@@ -186,7 +190,7 @@ bool detach(const std::shared_ptr<SchedulingState>& state,
 }
 /* Physical teardown. Returns false when the provider disable failed; leaves
  * state->channel non-null when detach could not be proven. Never runs while
- * an admitted common request still owns the graph. */
+ * an admitted command or lifecycle call still owns the graph. */
 bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
 {
     std::shared_ptr<irmel::Channel> channel;
@@ -197,6 +201,7 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
     std::shared_ptr<TaskEventsState> events;
     std::shared_ptr<ScanPerformanceReportState> performance;
     bool disable = false;
+    bool ok = true;
     {
         std::lock_guard lock{state->mutex};
         if (state->cleanup_started) return !state->channel;
@@ -209,20 +214,19 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
         update = state->update_track_list;
         events = state->task_events;
         performance = state->scan_performance;
-        disable = state->enable_attempted;
+        disable = std::exchange(state->disable_owed, false);
+        ok = !state->disable_failed;
         /* disable() is attempted at most once: a Close retried after an
          * unproven detach only retries the detach. */
-        state->enable_attempted = false;
     }
-    bool ok = true;
     /* No new SchedCreatedRep payload reads after stop. Finish admitted
      * copies before provider disable/detach can destroy their source. */
     ams_mel::internal::scheduling_schedule_created_drained(created);
     ams_mel::internal::scheduling_update_track_list_drained(update);
     ams_mel::internal::scheduling_task_events_drained(events);
     ams_mel::internal::scheduling_scan_performance_drained(performance);
-    /* Inherited Channel::disable() is invoked only when Enable was attempted;
-     * this foundation has no separate public Disable. */
+    /* Disable only the cycle whose obligation wasn't consumed by standalone
+     * Disable, including a failed Enable attempt. */
     if (disable && channel) {
         try { if (channel->disable() != irmel::Return::Success) ok = false; }
         catch (...) { ok = false; }
@@ -276,16 +280,21 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
     return ok;
 }
 
-/* Called by the final admitted common request (never under the mutex). */
-bool finish_request(const std::shared_ptr<SchedulingState>& state)
+/* Close hands teardown to the final claim only AFTER publishing all stream
+ * stops. Until then a final release leaves cleanup to the closing caller. */
+bool finish_request(const std::shared_ptr<SchedulingState>& state) noexcept
 {
-    bool close = false;
-    {
-        std::lock_guard lock{state->mutex};
-        if (state->requests) --state->requests;
-        close = state->requests == 0U && state->lifecycle == Lifecycle::Closed;
+    try {
+        bool close;
+        {
+            std::lock_guard lock{state->mutex};
+            close = --state->requests == 0U && state->cleanup_deferred;
+        }
+        return !close || cleanup(state, true);
+    } catch (...) {
+        retain_failed(state);
+        return false;
     }
-    return !close || cleanup(state, true);
 }
 
 /* The one Scheduling capability policy, shared by the typed export and the
@@ -336,9 +345,7 @@ CommonChannelAccess scheduling_access(const ams_mel_ir_scheduling *owner)
             ++state->requests;
             claim = CommonRequestClaim{state,
                 [](const std::shared_ptr<void>& erased) noexcept {
-                    auto claimed = std::static_pointer_cast<SchedulingState>(erased);
-                    try { return finish_request(claimed); }
-                    catch (...) { retain_failed(claimed); return false; }
+                    return finish_request(std::static_pointer_cast<SchedulingState>(erased));
                 }, "deferred Scheduling cleanup failed"};
             return true;
         },
@@ -346,6 +353,17 @@ CommonChannelAccess scheduling_access(const ams_mel_ir_scheduling *owner)
            char *out, std::size_t capacity, std::size_t *required) noexcept {
             return scheduling_capability(std::static_pointer_cast<SchedulingState>(erased),
                                          output, out, capacity, required);
+        }, nullptr,
+        [](const std::shared_ptr<void>& erased, ams_mel_ir_return_t *result,
+           char *out, std::size_t capacity, std::size_t *required) noexcept {
+            const auto state = std::static_pointer_cast<SchedulingState>(erased);
+            const auto status = disable_attached(state, state->mutex, state->lifecycle,
+                Lifecycle::Attached, Lifecycle::Enabled, Lifecycle::Disabling,
+                Lifecycle::Failed, true, state->disable_owed, state->disable_failed,
+                state->requests, state->channel, finish_request, retain_failed, result);
+            diagnostic(status == AMS_MEL_OK ? "" : "Scheduling Disable failed or unavailable",
+                       out, capacity, required);
+            return status;
         }};
 }
 CommonChannelAccess common_from_scheduling(const ams_mel_ir_scheduling *owner)
@@ -765,27 +783,41 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_enable(
         return AMS_MEL_INVALID_ARGUMENT;
     auto state = scheduling->state;
     try {
-        std::lock_guard lock{state->mutex};
-        if (state->lifecycle == Lifecycle::Enabled) return AMS_MEL_OK;
-        if (state->lifecycle != Lifecycle::Attached) {
-            /* Failed or Closed: the provider is never silently retried. */
-            diagnostic("Scheduling channel is not attached", out, capacity, required);
+        std::shared_ptr<irmel::Channel> channel;
+        {
+            std::lock_guard lock{state->mutex};
+            if (state->lifecycle == Lifecycle::Enabled) return AMS_MEL_OK;
+            if (state->lifecycle != Lifecycle::Attached || !state->channel) {
+                diagnostic("Scheduling channel is not attached", out, capacity, required);
+                return AMS_MEL_PROVIDER_FAILED;
+            }
+            channel = state->channel;
+            state->disable_owed = true;
+            state->lifecycle = Lifecycle::Enabling;
+            ++state->requests;
+        }
+        ams_mel_status_t status = AMS_MEL_OK;
+        try {
+            if (channel->enable() != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
+        } catch (...) { status = AMS_MEL_PROVIDER_EXCEPTION; }
+        {
+            std::lock_guard lock{state->mutex};
+            if (state->lifecycle == Lifecycle::Enabling)
+                state->lifecycle = status == AMS_MEL_OK ? Lifecycle::Enabled : Lifecycle::Failed;
+        }
+        channel.reset();
+        if (!finish_request(state) && status == AMS_MEL_OK) {
+            diagnostic("deferred Scheduling cleanup failed", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
         }
-        state->enable_attempted = true;
-        if (state->channel->enable() != irmel::Return::Success) {
-            state->lifecycle = Lifecycle::Failed;
-            diagnostic("Scheduling enable failed", out, capacity, required);
-            return AMS_MEL_PROVIDER_FAILED;
-        }
-        state->lifecycle = Lifecycle::Enabled;
-        return AMS_MEL_OK;
+        if (status != AMS_MEL_OK)
+            diagnostic(status == AMS_MEL_PROVIDER_EXCEPTION ? "provider exception during Scheduling enable" :
+                       "Scheduling enable failed", out, capacity, required);
+        return status;
     } catch (...) {
-        /* The lock_guard above was released by unwinding. */
-        try { std::lock_guard lock{state->mutex}; state->lifecycle = Lifecycle::Failed; }
-        catch (...) {}
-        diagnostic("provider exception during Scheduling enable", out, capacity, required);
-        return AMS_MEL_PROVIDER_EXCEPTION;
+        retain_failed(state);
+        diagnostic("Scheduling enable lifecycle failure; graph retained", out, capacity, required);
+        return AMS_MEL_INTERNAL_ERROR;
     }
 }
 extern "C" ams_mel_status_t ams_mel_ir_scheduling_get_capabilities(
@@ -814,13 +846,11 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
         std::shared_ptr<UpdateTrackListState> update;
         std::shared_ptr<TaskEventsState> events;
         std::shared_ptr<ScanPerformanceReportState> performance;
-        bool now = false;
         {
             std::lock_guard lock{state->mutex};
             /* New common requests are refused from here on; admitted ones
              * keep their claim and own the graph until completion. */
             state->lifecycle = Lifecycle::Closed;
-            now = state->requests == 0U;
             ack = state->execute_task_ack;
             executing = state->task_executing;
             created = state->schedule_created;
@@ -838,7 +868,15 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
         ams_mel::internal::scheduling_update_track_list_stopped(update);
         ams_mel::internal::scheduling_task_events_stopped(events);
         ams_mel::internal::scheduling_scan_performance_stopped(performance);
-        const bool ok = !now || cleanup(state, false);
+        bool now;
+        bool disable_failed;
+        {
+            std::lock_guard lock{state->mutex};
+            now = state->requests == 0U;
+            state->cleanup_deferred = !now;
+            disable_failed = state->disable_failed;
+        }
+        const bool ok = now ? cleanup(state, false) : !disable_failed;
         if (now && state->channel) {
             /* Detach could not be proven: the graph and the caller's owner are
              * retained so a later Close can retry. */
