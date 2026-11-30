@@ -108,3 +108,93 @@ for `ChannelCommsTestRep` moves from `missing` to `safe_ada`. Buffer
 registration and unregistration remain missing. There is no new credit for
 the two-field payload or existing communications future, and no layout,
 signature, symbol version or SONAME change.
+
+## Local qualification
+
+Planning baseline `b2096409b35eff2040efb37ef84ab5ee95373f76` (tree
+`355886543211b828a6bde731e1c8d0ca3c9c4dcc`) is the merge of #273. It
+already had standalone Disable and all eleven Scheduling-specific operations,
+including six metadata families. There was no overlapping feature branch or
+PR. Main then advanced through Python-only #275 to
+`06609423bc5c19d6e6683f818e6a17742e06092c`; the feature was rebased cleanly.
+The final compiled-source candidate is
+`c9e238f56a642cf12a012bcb6bd77e9c7fd7132d`, tree
+`447e034a0dba55a623abd78ccbead0c3f8eafe60`. The subsequent qualification
+record changes only this document.
+
+- `make test-native` (GCC 14.2 Debug), plus independent GCC Release, Clang
+  19.1 Debug and Clang Release CMake trees: **1,093/1,093 each**. This
+  includes all **114** common metadata tests, Scheduling metadata/lifecycle
+  and command tests, and all common Disable tests. The two seven-family
+  runs cover closing common and ScanPerformance receivers respectively,
+  lifecycle publication to the remaining queues, both inherited requests,
+  and all five Scheduling-specific futures.
+- Strict C11 and C++20 with both compiler families (`-pedantic-errors
+  -Wall -Wextra -Werror`) passed for the public header, changed C tests and
+  changed native C++ receiver and adapter sources.
+- Clang ASan/UBSan (`-fsanitize=address,undefined -shared-libsan
+  -fno-sanitize-recover=all -fno-omit-frame-pointer`, leak detection enabled):
+  **327/327** common metadata, common Disable, Scheduling foundation and six
+  Scheduling metadata-family cases. A separate repeat of 39 parity,
+  callback/Close, failed registration, deferred cleanup and ownership cases
+  (`ctest --repeat until-fail:30`) passed **1,170/1,170**. The focused test
+  selection does not claim full-suite sanitizer qualification; unrelated
+  Scheduling command fixture corrections are tracked separately in #274.
+- Release production builds in separate baseline/feature trees with tests
+  off matched all **362** names, symbol types, bindings, visibility and
+  versions. The `nm -D --defined-only` inventory of sorted `type name`
+  pairs has SHA-256
+  `994bfe62df711d0baee8e80345774a21900f39e916eee9516c55f7500ab46b9c`
+  on both builds. `readelf` confirmed `AMS_MEL_0.1` and `libams_mel_c.so.0`
+  unchanged; the export map is byte-identical and the ABI header only changed
+  comments. The production source is identical between the earlier ABI build
+  and the final candidate (the corrective commits changed only tests).
+- `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`
+  and `make check-ir-api-coverage` passed (zero annotation gaps and **92**
+  inventory controls). Source integrity verified **825** vendor files and
+  eight workflows; no vendor files changed. Reviewed evidence digests for
+  the seven changed implementation/header paths, final-newline validation,
+  and `git diff --check` passed.
+- `make test-rust` passed on the final compiled-source candidate: **789**
+  passed, **16** existing ignores, and **1,093/1,093** for its native
+  prerequisite. `cargo fmt --manifest-path rust/Cargo.toml --all -- --check`
+  and workspace all-target Clippy with `-D warnings` passed.
+- `make test-ada` and `alr -n -C ada build` passed. The isolated public Ada
+  smoke run also passed with GNAT 16.1.0/GPRbuild 26.0.1 against Clang Debug. The full isolated
+  Python suite against the same native tree passed **981** tests and
+  `compileall` with warnings treated as errors.
+
+### Initial failures, not counted as passes
+
+- Initial native Scheduling cases failed at typed Open because the mock's
+  common-metadata discovery list omitted Scheduling. A first fixture edit
+  targeted a later, unreachable discovery branch. The rerun with the
+  actual discovery list corrected passed. A separate native build caught
+  an incorrect ScanPerformance variable name in the new coexistence test.
+- ASan exposed an early unload assertion in the new parity test: the
+  duplicate-ID subcase closed request owners without awaiting completion,
+  then the failing assertion exited with workers still live. The test now
+  waits for each independent result before checking unload; the corrected
+  sanitizer/normal matrix and sanitizer repetitions passed.
+- The first `make test-ada` rejected four test objects that could be
+  `constant` under warnings-as-errors. The corrected Ada smoke suite
+  passed with GNAT 16.1.0/GPRbuild 26.0.1 against the isolated Clang Debug
+  native facade and mock providers.
+- The first `make test-python` failed three typed-close subcases because
+  the legacy mock `common-meta-async-typed` scenario had been displaced by
+  the guarded variant. The legacy scenario now uses an ordinary payload as
+  before. All **24** focused Python common communications tests passed on
+  the corrected mock; no Python sources or assertions changed.
+- An additional Python run with the GCC Release facade failed only
+  `stacked-keepalive-throw` (child `SIGABRT`); it is not counted as a pass.
+  The same abort reproduced in 4 of 120 concurrent repetitions with both
+  facade and provider built from the unchanged planning baseline. That
+  KeepAlive path neither registers nor invokes the communications receiver.
+- The first `make check` and `alr -n -C ada/tests run` inherited an explicit
+  provider directory from the test launcher, which conflicted with Alire's
+  crate environment. These attempts are not counted as passes.
+- The first local newline check caught a missing final newline in this
+  document; the corrected check passed.
+
+Qualification is against the mock provider only. No hardware, real-provider
+or ThreadSanitizer qualification is claimed.
