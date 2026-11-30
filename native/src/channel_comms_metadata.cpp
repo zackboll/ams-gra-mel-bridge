@@ -19,16 +19,17 @@ void CommsMetadataState::receive(
         std::lock_guard lock{mutex};
         increment(counters.events_received);
         if (!report) increment(counters.malformed_or_unsupported);
-        else {
+        else if (active) {
+            // The leaf lock admits and protects the entire payload copy.
+            // Inactive callbacks still count (including null diagnostics),
+            // but must not touch provider storage.
             const ams_mel_ir_channel_comms_test_report_v1 copy{
                 report->getCommandID(), report->getRequestID()};
-            if (active) {
-                if (size == queue.size()) increment(counters.events_dropped_queue_full);
-                else {
-                    queue[(head + size) % queue.size()] = copy;
-                    ++size;
-                    ready.notify_one();
-                }
+            if (size == queue.size()) increment(counters.events_dropped_queue_full);
+            else {
+                queue[(head + size) % queue.size()] = copy;
+                ++size;
+                ready.notify_one();
             }
         }
     } catch (...) { deactivate(true); }

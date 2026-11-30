@@ -547,6 +547,106 @@ static void all_families(void)
     close_event(&event);
 }
 
+#define CHECK_SEVEN_INITIAL(f, n) \
+    CHECK_FAMILY_COUNTERS(f, n, (n) - 2U, 0); \
+    RECEIVE_FAMILY(f, AMS_MEL_OK); RECEIVE_FAMILY(f, AMS_MEL_OK)
+
+static void seven_families(int close_common)
+{
+    OTHER_FAMILIES(OPEN_CYCLE);
+    CHECK(CALL(open)(channel, 2, &stream, NULL, DIAG) == AMS_MEL_OK);
+    ams_mel_ir_channel *view = NULL;
+    ams_mel_ir_channel_comms_metadata *comms = NULL, *duplicate = NULL;
+    ams_mel_ir_return_t returned = UINT32_MAX;
+    ams_mel_ir_metadata_counters_v1 counters_out;
+    ams_mel_ir_channel_comms_test_report_v1 saved, report;
+    ams_mel_ir_return_request *keepalive = NULL;
+    ams_mel_ir_return_result_v1 kept;
+    ams_mel_ir_channel_comms_request *request = NULL;
+    ams_mel_ir_channel_comms_test_result_v1 result;
+    const ams_mel_ir_channel_comms_test_request_v1 input = {UINT32_MAX, 0xf0000002U, 0};
+    struct scheduling_requests typed = {0};
+
+    CHECK(ams_mel_ir_channel_from_scheduling(channel, &view, DIAG) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_channel_comms_metadata_open(view, 2, &comms, &returned, DIAG) == AMS_MEL_OK);
+    CHECK(returned == AMS_MEL_IR_RETURN_SUCCESS);
+    OTHER_FAMILIES(DUPLICATE_CYCLE);
+    DUPLICATE_CYCLE(scan_performance, 2);
+    CHECK(ams_mel_ir_channel_comms_metadata_open(view, 2, &duplicate, &returned, DIAG) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(!duplicate);
+    CHECK(ams_mel_ir_channel_comms_metadata_get_counters(comms, &counters_out, DIAG) == AMS_MEL_OK);
+    CHECK(!counters_out.events_received && !counters_out.events_dropped_queue_full && !counters_out.malformed_or_unsupported);
+    OTHER_FAMILIES(CHECK_SEVEN_INITIAL);
+    event_t *first = next(0), *second = next(1);
+    close_event(&first);
+    close_event(&second);
+    CHECK(ams_mel_ir_scheduling_enable(channel, DIAG) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_channel_comms_metadata_receive(comms, 0, &report, DIAG) == AMS_MEL_OK);
+    CHECK(report.command_id == 71 && report.request_id == 72);
+    if (close_common) CHECK(ams_mel_ir_channel_comms_metadata_close(&comms, DIAG) == AMS_MEL_OK);
+    else CHECK(CALL(close)(&stream, DIAG) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_channel_disable(view, &returned, DIAG) == AMS_MEL_OK);
+    CHECK(returned == AMS_MEL_IR_RETURN_SUCCESS);
+    if (comms) {
+        CHECK(ams_mel_ir_channel_comms_metadata_receive(comms, 0, &report, DIAG) == AMS_MEL_OK);
+        CHECK(report.command_id == 72 && report.request_id == 73);
+    }
+    // Drain Enable/Disable reports, then admit another provider batch on re-enable.
+#define RECEIVE_TWO(f, n) RECEIVE_FAMILY(f, AMS_MEL_OK); RECEIVE_FAMILY(f, AMS_MEL_OK)
+    OTHER_FAMILIES(RECEIVE_TWO);
+#undef RECEIVE_TWO
+    if (stream) {
+        event_t *enabled = next(1), *disabled = next(2);
+        close_event(&enabled);
+        close_event(&disabled);
+    }
+    CHECK(ams_mel_ir_scheduling_enable(channel, DIAG) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_channel_send_keepalive(view, &keepalive, DIAG) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_return_request_wait(keepalive, 5000, &kept, DIAG) == AMS_MEL_OK);
+    CHECK(kept.value == AMS_MEL_IR_RETURN_SUCCESS);
+    CHECK(ams_mel_ir_return_request_close(&keepalive, DIAG) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_channel_submit_comms_test(view, &input, &request, DIAG) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_channel_comms_request_wait(request, 5000, &result, DIAG) == AMS_MEL_OK);
+    CHECK(result.command_id == UINT32_MAX && !result.request_id);
+    CHECK(ams_mel_ir_channel_comms_request_close(&request, DIAG) == AMS_MEL_OK);
+    submit_all(&typed, AMS_MEL_OK);
+    pending_all(&typed);
+    CHECK(ams_mel_ir_scheduling_close(&channel, DIAG) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_channel_close(&view, DIAG) == AMS_MEL_OK);
+    CHECK(ams_mel_session_close(&session, DIAG) == AMS_MEL_OK);
+    CHECK(count("channel_detached") == 0);
+    if (comms) {
+        CHECK(ams_mel_ir_channel_comms_metadata_get_counters(comms, &counters_out, DIAG) == AMS_MEL_OK);
+        CHECK(counters_out.events_received == 4 && !counters_out.events_dropped_queue_full && !counters_out.malformed_or_unsupported);
+        CHECK(ams_mel_ir_channel_comms_metadata_receive(comms, 0, &report, DIAG) == AMS_MEL_OK);
+        CHECK(report.command_id == 71 && report.request_id == 72);
+        CHECK(ams_mel_ir_channel_comms_metadata_receive(comms, 0, &saved, DIAG) == AMS_MEL_OK);
+        CHECK(ams_mel_ir_channel_comms_metadata_receive(comms, 0, &report, DIAG) == AMS_MEL_STREAM_STOPPED);
+        CHECK(ams_mel_ir_channel_comms_metadata_close(&comms, DIAG) == AMS_MEL_OK);
+    }
+    // At logical stop, each of the other queues contains one re-enable report.
+#define DRAIN_ONE(f, n) \
+    CHECK_FAMILY_COUNTERS(f, (n) + 3U, (n) - 2U, 0); \
+    RECEIVE_FAMILY(f, AMS_MEL_OK); RECEIVE_FAMILY(f, AMS_MEL_STREAM_STOPPED)
+    OTHER_FAMILIES(DRAIN_ONE);
+    if (stream) {
+        counters(5, 0, 0);
+        event_t *reenabled = next(1);
+        close_event(&reenabled);
+        expect_empty(0, AMS_MEL_STREAM_STOPPED);
+    }
+#undef DRAIN_ONE
+    finish_all(&typed);
+    CHECK(count("channel_detached") == 1);
+    OTHER_FAMILIES(CLOSE_CYCLE);
+    CHECK(CALL(close)(&stream, DIAG) == AMS_MEL_OK);
+    CHECK(dlclose(pin) == 0);
+    pin = NULL;
+    CHECK(count("library_unloaded") == 1 && count("common_comms_registration") == 1);
+    if (!close_common) CHECK(saved.command_id == UINT32_MAX && saved.request_id == 0);
+}
+#undef CHECK_SEVEN_INITIAL
+
 static void drain_all_families(void)
 {
     pthread_t close_thread;
@@ -712,6 +812,8 @@ int main(int argc, char **argv)
     else if (strcmp(scenario, "sched-performance-close-copy") == 0) provider_owned_producer(1);
     else if (strcmp(scenario, "sched-performance-overlap") == 0) overlapping();
     else if (strcmp(scenario, "sched-both-all-events") == 0) all_families();
+    else if (strncmp(scenario, "common-meta-scheduling-seven", sizeof("common-meta-scheduling-seven") - 1) == 0)
+        seven_families(strcmp(scenario, "common-meta-scheduling-seven-close-common") == 0);
     else if (strcmp(scenario, "sched-disable031-metadata") == 0) disable_cycling_metadata();
     else if (strcmp(scenario, "sched-both-events-drain") == 0) drain_all_families();
     else if (strcmp(scenario, "sched-performance-detach-fail") == 0) detach_failure();
@@ -722,16 +824,17 @@ int main(int argc, char **argv)
     CHECK(ams_mel_session_close(&session, DIAG) == AMS_MEL_OK);
     CHECK(count("scheduling_scan_performance_registered") == 1);
     const unsigned cycling = strcmp(scenario, "sched-disable031-metadata") == 0;
-    const unsigned other = cycling || strncmp(scenario, "sched-both-", sizeof("sched-both-") - 1) == 0;
+    const unsigned seven = strncmp(scenario, "common-meta-scheduling-seven", sizeof("common-meta-scheduling-seven") - 1) == 0;
+    const unsigned other = cycling || seven || strncmp(scenario, "sched-both-", sizeof("sched-both-") - 1) == 0;
     CHECK(count("scheduling_execute_task_ack_registration_attempted") == other);
     CHECK(count("scheduling_task_executing_registration_attempted") == other);
     CHECK(count("scheduling_sched_created_registered") == other);
     const unsigned commands = strcmp(scenario, "sched-performance-commands") == 0;
-    CHECK(count("scheduling_prioritized_track_list_sent") == 2U * (commands + cycling));
-    CHECK(count("scheduling_abort_task_exec") == commands + 2U * cycling);
-    CHECK(count("scheduling_stare_task_exec") == commands + 2U * cycling);
-    CHECK(count("scheduling_scan_task_exec") == commands + 2U * cycling);
-    CHECK(count("scheduling_track_task_exec") == commands + 2U * cycling);
+    CHECK(count("scheduling_prioritized_track_list_sent") == 2U * (commands + cycling) + seven);
+    CHECK(count("scheduling_abort_task_exec") == commands + 2U * cycling + seven);
+    CHECK(count("scheduling_stare_task_exec") == commands + 2U * cycling + seven);
+    CHECK(count("scheduling_scan_task_exec") == commands + 2U * cycling + seven);
+    CHECK(count("scheduling_track_task_exec") == commands + 2U * cycling + seven);
     CHECK(count("late_scan_performance_callback_invoked") == 1);
     if (pin) CHECK(dlclose(pin) == 0);
     CHECK(count("library_unloaded") == 1);
