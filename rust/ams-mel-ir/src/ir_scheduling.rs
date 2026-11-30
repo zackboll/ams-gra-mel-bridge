@@ -69,6 +69,46 @@ pub struct SchedulingScanTask {
     pub task_info: SchedulingTaskInfo,
 }
 
+/// Number of target entries stored in every Scheduling TrackTask parameter record.
+pub const SCHEDULING_TRACK_TARGET_CAPACITY: usize = 255;
+
+/// Owned `TrackTaskData` entry. Values are passed through without interpretation.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SchedulingTrackTarget {
+    /// Signed, full-width target ID. Duplicate IDs are preserved.
+    pub target_id: i32,
+    /// Location azimuth in binary64 radians.
+    pub location_azimuth_rad: f64,
+    /// Location elevation in binary64 radians.
+    pub location_elevation_rad: f64,
+    /// Azimuth rate in binary64 radians per second.
+    pub rate_azimuth_rad_per_second: f64,
+    /// Elevation rate in binary64 radians per second.
+    pub rate_elevation_rad_per_second: f64,
+}
+
+/// Owned `TrackTaskParam` with an independent active count and fixed storage.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SchedulingTrackParameters {
+    /// Signed duration in nanoseconds, passed unchanged.
+    pub duration_ns: i64,
+    /// Active count, which must be at most [`SCHEDULING_TRACK_TARGET_CAPACITY`].
+    pub count: u32,
+    /// All stored entries in order, including those outside the active count.
+    pub targets: [SchedulingTrackTarget; SCHEDULING_TRACK_TARGET_CAPACITY],
+}
+
+/// Owned input to the upstream `SchedulingChannel::exec(IRSTTrackTask)` operation.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SchedulingTrackTask {
+    /// Full-width command ID, independent of the request ID in `task_info`.
+    pub command_id: u32,
+    /// Duration, active count, and complete fixed-capacity target storage.
+    pub parameters: SchedulingTrackParameters,
+    /// Task information, including the exact caller-selected action.
+    pub task_info: SchedulingTaskInfo,
+}
+
 /// Owned channel identity, platform identity and sensor location for attachment.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SchedulingConfig {
@@ -243,6 +283,33 @@ impl SchedulingChannel {
         })
     }
 
+    /// Submits one `IRSTTrackTask` on an explicitly Enabled channel. Native code
+    /// copies every stored entry during the call, regardless of the active count.
+    /// This method does not register or consume Scheduling metadata.
+    ///
+    /// The independent [`ReturnRequest`] survives channel and Session closure.
+    /// A zero-timeout wait polls; timeout and observer Close/Drop do not cancel
+    /// work. The cached [`ReturnResult`] distinguishes a provider Return from
+    /// an explicit MEL rejection. Successful provider completion does not
+    /// establish physical tracking, sensor performance, or image acquisition.
+    ///
+    /// # Errors
+    /// Refuses Attached, Failed and Closed channels. Native validation rejects
+    /// counts above [`SCHEDULING_TRACK_TARGET_CAPACITY`] without dispatching.
+    /// Native errors retain their categories and available diagnostics. An error
+    /// can occur after dispatch, including failure to publish the request owner.
+    /// This method never enables the channel implicitly or retries.
+    pub fn exec_track(&mut self, task: &SchedulingTrackTask) -> Result<ReturnRequest, Error> {
+        let raw = self.live()?;
+        submit_with("TrackTask", |out, d, c, r| {
+            // SAFETY: unique live owner and writable outputs. Native checks
+            // Enabled and copies the fully populated record synchronously.
+            unsafe {
+                sys::ams_mel_ir_scheduling_exec_track(raw, &raw_track_task(task), out, d, c, r)
+            }
+        })
+    }
+
     /// Copies a complete capability snapshot while Attached or Enabled.
     /// It outlives the channel and provider. `task_schedule_depth` is an unmodified
     /// `u32`: zero is a valid application-managed priority mode, not lack of support.
@@ -335,6 +402,30 @@ fn raw_stare_task(task: &SchedulingStareTask) -> sys::AmsMelIrStareTaskV1 {
 fn raw_scan_task(task: &SchedulingScanTask) -> sys::AmsMelIrScanTaskV1 {
     sys::AmsMelIrScanTaskV1 {
         scan_parameters: raw_scan_parameters(&task.parameters),
+        task_info: raw_task_info(&task.task_info),
+        command_id: task.command_id,
+    }
+}
+
+fn raw_track_task(task: &SchedulingTrackTask) -> sys::AmsMelIrTrackTaskV1 {
+    let parameters = &task.parameters;
+    sys::AmsMelIrTrackTaskV1 {
+        track_parameters: sys::AmsMelIrTrackTaskParamV1 {
+            duration_ns: parameters.duration_ns,
+            count: parameters.count,
+            // Iterate over the array, not the caller-supplied count. Even an
+            // invalid count reaches native validation with every field initialized.
+            targets: std::array::from_fn(|i| {
+                let target = &parameters.targets[i];
+                sys::AmsMelIrTrackTaskDataV1 {
+                    target_id: target.target_id,
+                    location_azimuth_rad: target.location_azimuth_rad,
+                    location_elevation_rad: target.location_elevation_rad,
+                    rate_azimuth_rad_per_second: target.rate_azimuth_rad_per_second,
+                    rate_elevation_rad_per_second: target.rate_elevation_rad_per_second,
+                }
+            }),
+        },
         task_info: raw_task_info(&task.task_info),
         command_id: task.command_id,
     }
