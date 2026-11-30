@@ -159,10 +159,16 @@ record changes only this document.
   passed, **16** existing ignores, and **1,093/1,093** for its native
   prerequisite. `cargo fmt --manifest-path rust/Cargo.toml --all -- --check`
   and workspace all-target Clippy with `-D warnings` passed.
-- `make test-ada` and `alr -n -C ada build` passed. The isolated public Ada
-  smoke run also passed with GNAT 16.1.0/GPRbuild 26.0.1 against Clang Debug. The full isolated
-  Python suite against the same native tree passed **981** tests and
-  `compileall` with warnings treated as errors.
+- `make test-ada`, `make check`, `alr -n -C ada build` and `alr -n -C ada/tests
+  run` passed. The isolated public Ada smoke run also passed with GNAT
+  16.1.0/GPRbuild 26.0.1 against Clang Debug.
+- `make test-python` passed **981** tests and `compileall` with warnings
+  treated as errors; its native prerequisite passed **1,093/1,093**. A
+  separate Python run against the isolated Clang Debug tree also passed.
+- The serial `make check` and Alire test reruns ran at
+  `95b04aed7ea307826c7219c0f9f73ecbc3a27ab3`, tree
+  `1482acc84bb2e5f71f193e9a704b5a1b71c91a0e`. This later record changes
+  only this document; the compiled sources remain the same.
 
 ### Initial failures, not counted as passes
 
@@ -192,9 +198,14 @@ record changes only this document.
   KeepAlive path neither registers nor invokes the communications receiver.
 - The first `make check` and `alr -n -C ada/tests run` inherited an explicit
   provider directory from the test launcher, which conflicted with Alire's
-  crate environment. These attempts are not counted as passes.
+  crate environment. These attempts are not counted as passes. Both reruns
+  passed without the conflicting environment override.
 - The first local newline check caught a missing final newline in this
   document; the corrected check passed.
 
 Qualification is against the mock provider only. No hardware, real-provider
 or ThreadSanitizer qualification is claimed.
+
+Local disposition: **READY_FOR_INDEPENDENT_REVIEW**. Hosted CI for the delivery
+head and independent technical review are separate gates on PR #276. Auto-merge
+is off.
