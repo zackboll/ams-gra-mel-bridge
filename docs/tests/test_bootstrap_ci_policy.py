@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "docs/tools"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import bootstrap_ci_policy as policy
+from ci001r3_workflow import run, steps
 
 
 class PolicyTests(unittest.TestCase):
@@ -234,6 +236,21 @@ class PolicyTests(unittest.TestCase):
         self.assertNotIn("bootstrap_ci_policy.py --fetch --execute", workflow)
         for job in ("native", "ada", "rust", "python", "build-tree-isolation"):
             self.assertIn(f"  {job}:\n", workflow)
+
+    def test_workflow_requires_repository_final_newlines(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        header, jobs = workflow.split("\njobs:\n")
+        self.assertNotRegex(header, r"(?m)^\s*(?:paths(?:-ignore)?|defaults):")
+        job = re.split(r"(?m)^  [\w-]+:", jobs.split("  policy:\n", 1)[1], maxsplit=1)[0]
+        self.assertNotRegex(job, r"(?m)^    (?:if|needs|continue-on-error|defaults):")
+        sequence = steps(job)
+        self.assertTrue(sequence[0].startswith("        uses: actions/checkout@"))
+        self.assertNotRegex(sequence[0], r"(?m)^\s*(?:if|ref|repository|path|sparse-checkout):")
+        newline_steps = [step for step in sequence if "scripts/check_final_newlines.py" in step]
+        self.assertEqual(len(newline_steps), 1)
+        self.assertIn(newline_steps[0], sequence[1:])
+        self.assertEqual(run(newline_steps[0]), "python3 scripts/check_final_newlines.py")
+        self.assertNotRegex(newline_steps[0], r"(?m)^        (?:if|shell|working-directory):")
 
     def test_policy_mutations(self):
         # Run isolated mutated implementations against independent expectations.
