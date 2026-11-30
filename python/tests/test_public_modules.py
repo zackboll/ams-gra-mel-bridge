@@ -104,6 +104,28 @@ class PublicModuleTests(unittest.TestCase):
                       ir.TrackSystemTrackDataRejected(ir.MelErrorCode.INVALID_PARAMETERS, '€')):
             self.assertEqual(pickle.loads(pickle.dumps(value)), value)
 
+    def test_track_update_exports_and_pickle_compatibility(self):
+        from ams_mel import _track_data_update, _track_update_types
+
+        for module, names in (
+            (_track_update_types, ('TrackStatus', 'TrackCovariance', 'TrackDataUpdate')),
+            (_track_data_update, ('TrackDataUpdateCompleted', 'TrackDataUpdateRejected', 'TrackDataUpdateRequest')),
+        ):
+            for name in names:
+                with self.subTest(name=name):
+                    value = getattr(module, name)
+                    self.assertIn(name, ir.__all__)
+                    self.assertIn(name, ams_mel.__all__)
+                    self.assertIs(getattr(ir, name), value)
+                    self.assertIs(getattr(ams_mel, name), value)
+                    self.assertEqual(value.__module__, 'ams_mel')
+                    self.assertIs(pickle.loads(pickle.dumps(value)), value)
+        self.assertIs(_track_update_types.Directional, ir.Directional)
+        self.assertIs(_track_update_types.UciId, common.UciId)
+        self.assertIs(_track_data_update.C2CommandStatus, ir.C2CommandStatus)
+        for owner in (ir.TrackSystemTrackDataRequest, ir.C2SystemTrackDataRequest, ir.ReturnRequest):
+            self.assertFalse(issubclass(ir.TrackDataUpdateRequest, owner))
+
     def test_track_metadata_exports(self):
         from ams_mel import _los_quaternion, _navigation_types, _optical_distortion_map
         from ams_mel import _track_metadata, _track_types
