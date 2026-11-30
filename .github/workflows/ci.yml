@@ -17,6 +17,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Check repository final newlines
+        run: python3 scripts/check_final_newlines.py
       - name: Check dependency integrity and deployment boundaries
         run: python3 scripts/check_doc_source_integrity.py
       - name: Test ordinary development and retained security controls
