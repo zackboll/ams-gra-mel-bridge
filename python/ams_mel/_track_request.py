@@ -96,7 +96,7 @@ _CACHED_ERROR_STATUSES = (
 
 
 def _wait_track_command(owner, timeout_ms, wait_native, result_type, completed, rejected,
-                        copy_status):
+                        copy_status, label):
     """Read the selected Track result record, without assuming ABI layout parity."""
 
     def read(timeout, capacity):
@@ -111,11 +111,11 @@ def _wait_track_command(owner, timeout_ms, wait_native, result_type, completed, 
     status, length, diagnostic, result = read(timeout_ms, _WAIT_DIAGNOSTIC_CAPACITY)
     if not 0 < length <= sys.maxsize:
         raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,
-                           "native Track Wait returned an invalid diagnostic size")
+                           f"native {label} Wait returned an invalid diagnostic size")
     if status == _native.AMS_MEL_OK:
         if length != 1 or diagnostic[0] != b"\0" or result.error_code != _native.AMS_MEL_ERROR_NONE:
             raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,
-                               "successful Track Wait returned an error or diagnostic")
+                               f"successful {label} Wait returned an error or diagnostic")
         return completed(copy_status(result.status, "Track CommandStatus reason description"))
 
     # Only error_code is active on rejection; nothing is active on failure or timeout.
@@ -128,7 +128,7 @@ def _wait_track_command(owner, timeout_ms, wait_native, result_type, completed, 
         if (retry_status != status or retry_length != length
                 or (is_rejected and retry_result.error_code != code)):
             raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,
-                               "native Track outcome changed during diagnostic reread")
+                               f"native {label} outcome changed during diagnostic reread")
     message = _decode_complete_buffer(diagnostic.raw[:length], "diagnostic")
     if is_rejected:
         return rejected(MelErrorCode(code), message)

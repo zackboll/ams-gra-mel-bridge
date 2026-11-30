@@ -61,7 +61,7 @@ class TrackDataUpdateRequest(_TrackCommandRequest):
             return _wait_track_command(
                 self._owner, timeout_ms, _native.ams_mel_ir_track_update_request_wait,
                 _native.IrTrackUpdateResultV1, TrackDataUpdateCompleted, TrackDataUpdateRejected,
-                _copy_command_status)
+                _copy_command_status, self._label)
         except (MemoryError, OverflowError) as error:
             raise _local_error(ErrorKind.INTERNAL_ERROR,
                                "unable to allocate Track update result storage") from error

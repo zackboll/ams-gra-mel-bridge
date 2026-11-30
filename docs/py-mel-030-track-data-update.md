@@ -158,3 +158,28 @@ tests use separate update/response barrier files for operation-specific release
 and native completion and reclamation probes to establish teardown. The
 `completion-scale` gate and native completion probe family 5 are shared by
 both Track sends. No real provider, Squall, or hardware is qualified.
+
+## Qualification ledger
+
+The dedicated worktree started at freshly fetched `origin/main`
+`5f224d1c932fd0ec67f335a79586cba238152a8d` (tree
+`6c0412fdca7463748cdc6e9f6a5c17d54d5d1528`). PR #270 had merged; no
+overlapping task was found. The branch incorporated main
+`b2096409b35eff2040efb37ef84ab5ee95373f76` (tree
+`355886543211b828a6bde731e1c8d0ca3c9c4dcc`, including PR #273) by ordinary
+Git merge. Final commit/tree, hosted checks, and independent review are
+recorded on the PR so the source need not change after exact-HEAD validation.
+
+The feature and a separate production build of incorporated main exported
+the same 362 versioned `ams_mel_*` symbols and one version marker. Comparing
+sorted names (including versions) and types from `nm -D --defined-only
+--format=posix` returned 0. Both inventories had SHA-256
+`329485d7f1fb3738efe108e3f224e700d7e7bade97e8aa09050d18ae25a78cbb`.
+
+`make native`, `make test-native` (1,064 tests), `make test-policy` (334 test
+executions including docs CI), `make test-docs-ci` (129 tests), and
+`make check-ir-api-coverage` (audit and 92 tests) returned 0. Source integrity,
+final-newline, warning-as-error Python byte-compilation, and Git whitespace
+checks returned 0. The Python reference generator and runtime qualification
+against the production ABI also returned 0; the reference includes all six
+new types and `TrackChannel.submit_track_data_update`.

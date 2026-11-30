@@ -385,7 +385,9 @@ class HostileWaitTests(unittest.TestCase):
             for changed in (dict(status=n.AMS_MEL_TIMEOUT), dict(required=len(payload) + 1), dict(code=2)):
                 reads = iter((first, first | changed))
                 with mock.patch.object(n, WAIT, side_effect=lambda *args: wait_reply(args, **next(reads))) as wait:
-                    failure(self, PROTOCOL, lambda: request.wait(300))
+                    error = failure(self, PROTOCOL, lambda: request.wait(300))
+                    self.assertEqual(error.diagnostic,
+                                     'native Track system response outcome changed during diagnostic reread')
                     self.assertEqual([call.args[1] for call in wait.call_args_list], [300, 0])
 
     def test_timeout_arguments_and_nonterminal_diagnostic_never_reread(self):
