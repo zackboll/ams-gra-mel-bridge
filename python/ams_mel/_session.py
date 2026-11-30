@@ -28,6 +28,7 @@ from ._types import (
     ImageControlConfig,
     InstrumentationConfig,
     ProviderVersion,
+    SchedulingConfig,
     StackedConfig,
     TrackConfig,
 )
@@ -37,6 +38,7 @@ from ._ffi import (
     _RawImageConfig,
     _RawImageControlConfig,
     _RawInstrumentationConfig,
+    _RawSchedulingConfig,
     _RawStackedConfig,
     _RawTrackConfig,
 )
@@ -52,6 +54,7 @@ from ._instrumentation import (
 from ._health import (
     HealthStatusChannel,
 )
+from ._scheduling import SchedulingChannel
 from ._stacked import StackedChannel
 from ._track import TrackChannel
 
@@ -379,6 +382,31 @@ class Session:
                     _native.ams_mel_ir_stacked_close(_ctypes.byref(owner), None, 0, None)
             except BaseException:
                 pass
+            raise
+
+    def open_scheduling_channel(self, config: SchedulingConfig) -> SchedulingChannel:
+        """Attach an advertised Scheduling channel without enabling it or registering callbacks."""
+        self._require_open()
+        bundle = _RawSchedulingConfig(config)
+        scheduling = SchedulingChannel._prepare_open()
+
+        def open_channel(diagnostic, required):
+            open_function = _native.ams_mel_ir_scheduling_open
+            raw_pointer = _ctypes.byref(bundle.raw)
+            owner_pointer = scheduling._owner_pointer
+            capacity = len(diagnostic)
+            required_pointer = _ctypes.byref(required)
+            # Conversion and argument preparation may have run Python code.
+            self._require_open()
+            return open_function(self._owner, raw_pointer, owner_pointer,
+                                 diagnostic, capacity, required_pointer)
+
+        try:
+            _call_with_diagnostic(open_channel)
+            scheduling._publish_open()
+            return scheduling
+        except BaseException:
+            scheduling._abandon_open()
             raise
 
     def open_track_channel(self, config: TrackConfig) -> TrackChannel:

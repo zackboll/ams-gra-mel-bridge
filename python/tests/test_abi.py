@@ -332,7 +332,7 @@ class AbiTests(unittest.TestCase):
                 self.assertFalse(hasattr(ir, name))
 
     def test_private_scheduling_foundation_abi(self) -> None:
-        """IRMEL-ADA-011: private raw SchedulingChannel foundation mirror only."""
+        """Scheduling reuses the private ABI without exporting raw bindings."""
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as temp:
             executable = Path(temp) / "layout"
@@ -386,7 +386,11 @@ class AbiTests(unittest.TestCase):
                                                "update_track_list", "task_events", "scan_performance") for suffix in
                                 ("open", "receive", "get_counters", "close", "event_view", "event_close")))
         import ams_mel
-        self.assertFalse([n for n in dir(ams_mel) if "schedul" in n.lower()])
+        from ams_mel import ir
+        for module in (ams_mel, ir):
+            self.assertEqual({name for name in dir(module)
+                              if not name.startswith("_") and "schedul" in name.lower()},
+                             {"SchedulingConfig", "SchedulingChannel"})
 
     def test_private_scheduling_track_layout(self) -> None:
         """Raw TrackTask ABI only, checked against a strict compiled C11 probe."""

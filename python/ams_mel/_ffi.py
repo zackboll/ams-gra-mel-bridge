@@ -30,6 +30,7 @@ from ._types import (
     InstrumentationConfig,
     MetadataCapability,
     PixelFormat,
+    SchedulingConfig,
     SensorType,
     StackedConfig,
     TrackConfig,
@@ -106,6 +107,26 @@ class _RawTrackConfig(_RawImageConfig):
         self.raw = _native.IrTrackConfigV1(
             channel_id=self._id(channel),
             channel_type=_native.AMS_MEL_IR_CHANNEL_IRST_TRACK,
+            platform_id=self._id(platform),
+            sensor_location=_native.ComponentLocationV1(
+                location.offset_x_m, location.offset_y_m, location.offset_z_m,
+                self._view(location.key, "key"),
+                self._view(location.system_name, "system_name"),
+            ),
+        )
+
+
+class _RawSchedulingConfig(_RawImageConfig):
+    """Validated Scheduling config and backing storage for synchronous Open."""
+
+    def __init__(self, config: SchedulingConfig) -> None:
+        if type(config) is not SchedulingConfig:
+            raise _local_error(ErrorKind.INVALID_ARGUMENT, "config must be SchedulingConfig")
+        channel, platform, location = SchedulingConfig._validated_values(config)
+        self.buffers = []
+        self.raw = _native.IrSchedulingConfigV1(
+            channel_id=self._id(channel),
+            channel_type=_native.AMS_MEL_IR_CHANNEL_SCHEDULING,
             platform_id=self._id(platform),
             sensor_location=_native.ComponentLocationV1(
                 location.offset_x_m, location.offset_y_m, location.offset_z_m,

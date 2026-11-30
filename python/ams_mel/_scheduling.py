@@ -1,0 +1,143 @@
+"""Private implementation of the safe IR Scheduling channel."""
+
+from __future__ import annotations
+
+import ctypes as _ctypes
+from typing import Any
+
+from . import _native
+from ._common import ChannelView, _open_channel_view
+from ._errors import ErrorKind, MelError, _call_with_diagnostic, _local_error
+from ._ffi import _channel_capabilities
+from ._types import ChannelCapability
+
+
+class SchedulingChannel:
+    """Unique Attached/Enabled owner, independent of the public Session.
+
+    Common views are weak. Serialize operations and Close on the same owner;
+    the GIL does not provide that guarantee.
+    """
+
+    def __init__(self) -> None:
+        raise TypeError("use Session.open_scheduling_channel")
+
+    @classmethod
+    def _prepare_open(cls) -> SchedulingChannel:
+        result = cls.__new__(cls)
+        result._close_state = "opening"
+        result._owner = _native.IrSchedulingHandle()
+        result._owner_pointer = _ctypes.pointer(result._owner)
+        result._close_function = _native.ams_mel_ir_scheduling_close
+        return result
+
+    def _publish_open(self) -> None:
+        if not self._owner.value:
+            raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,
+                               "Scheduling Open succeeded without returning an owner")
+        self._close_state = "live"
+
+    def _abandon_open(self) -> None:
+        # Native owns rollback. Try cleanup only for an unexpected publication,
+        # once, without masking the original error or arming the finalizer.
+        self._close_state = "uncertain"
+        try:
+            if self._owner.value:
+                self._close_function(self._owner_pointer, None, 0, None)
+        except BaseException:
+            pass
+
+    def __reduce_ex__(self, protocol: int) -> Any:
+        raise TypeError("SchedulingChannel has unique ownership and cannot be copied or pickled")
+
+    @property
+    def is_open(self) -> bool:
+        """Whether locally owned and open, not whether Enabled or operational."""
+        return self._close_state == "live" and bool(self._owner.value)
+
+    def _require_open(self) -> None:
+        if not self.is_open:
+            raise _local_error(ErrorKind.INVALID_ARGUMENT, "SchedulingChannel is logically closed")
+
+    def enable(self) -> None:
+        """Explicitly Enable; already Enabled is a no-op, and failure is terminal."""
+        self._require_open()
+        _call_with_diagnostic(
+            lambda diagnostic, required: _native.ams_mel_ir_scheduling_enable(
+                self._owner, diagnostic, len(diagnostic), _ctypes.byref(required)))
+
+    def capabilities(self) -> ChannelCapability:
+        """Copy complete Python-owned capabilities while Attached or Enabled."""
+        self._require_open()
+        return _channel_capabilities(self._owner, _native.ams_mel_ir_scheduling_get_capabilities)
+
+    def channel_view(self) -> ChannelView:
+        """Return a weak common view that retains neither this owner nor Session."""
+        self._require_open()
+        return _open_channel_view(_native.ams_mel_ir_channel_from_scheduling, self._owner)
+
+    def close(self) -> None:
+        """Close, or explicitly retry only a proven retained detach failure.
+
+        A consumed owner stays closed even when Disable failed. Uncertain
+        consumption bars retry. Preparation failures leave ownership unchanged.
+        """
+        if self._close_state == "uncertain":
+            raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,
+                               "Scheduling ownership unresolved after Close")
+        if self._close_state == "consumed":
+            return
+        original = self._owner.value
+        status = None
+
+        def close_owner(diagnostic, required):
+            nonlocal status
+            pointer = self._owner_pointer
+            close_function = self._close_function
+            capacity = len(diagnostic)
+            required_pointer = _ctypes.byref(required)
+            self._close_state = "uncertain"
+            status = close_function(pointer, diagnostic, capacity, required_pointer)
+            return status
+
+        try:
+            _call_with_diagnostic(close_owner)
+        except MelError as error:
+            if (self._close_state == "uncertain"
+                    and type(status) is int and status == _native.AMS_MEL_PROVIDER_FAILED
+                    and error.native_status == status and error.kind is ErrorKind.PROVIDER_FAILED):
+                if not self._owner.value and error.diagnostic == "Scheduling disable failed":
+                    self._close_state = "consumed"
+                elif (original and self._owner.value == original
+                      and error.diagnostic == "Scheduling detach failed; provider state retained"):
+                    self._close_state = "retry"
+            raise
+        if self._owner.value:
+            raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,
+                               "Scheduling Close succeeded without consuming the owner")
+        self._close_state = "consumed"
+
+    def __enter__(self) -> SchedulingChannel:
+        """Return the open owner without enabling it."""
+        self._require_open()
+        return self
+
+    def __exit__(self, exception_type: object, exception: object, traceback: object) -> bool:
+        """Close on exit without retrying retained cleanup or masking a body exception."""
+        if self.is_open:
+            if exception_type is None:
+                self.close()
+            else:
+                try:
+                    self.close()
+                except BaseException:
+                    pass
+        return False
+
+    def __del__(self) -> None:
+        try:
+            if self.is_open:
+                self._close_state = "uncertain"
+                self._close_function(self._owner_pointer, None, 0, None)
+        except BaseException:
+            pass
