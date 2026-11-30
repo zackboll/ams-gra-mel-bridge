@@ -1,5 +1,6 @@
 #include <ams_mel/abi.h> // Test-only getter oracle; no facade linkage.
 #include "scan_performance_fixture.h"
+#include "scheduling_rep_mock.h"
 #include <irmel/library/image/ImageChannel.h>
 #include "lifecycle_timeline.hpp"
 #include <irmel/library/c2/C2Channel.h>
