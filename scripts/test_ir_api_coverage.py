@@ -183,7 +183,7 @@ class CoverageTests(unittest.TestCase):
                                   "ImageChannel", "SchedulingChannel"} else "partial")
         self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 66)
 
-    def test_common_comms_metadata_four_families_not_seven(self):
+    def test_common_comms_metadata_five_families_not_seven(self):
         operation = self.operation("Channel", "ChannelCommsTestRep")
         self.assertEqual(operation["status"], "partial")
         self.assertIn({"path": "native/src/common_channel_requests.cpp",
@@ -200,7 +200,7 @@ class CoverageTests(unittest.TestCase):
             "C2Channel": "safe_ada", "HealthStatusChannel": "safe_ada",
             "ImageChannel": "safe_ada", "StackedImageChannel": "safe_ada",
             "InstrumentationChannel": "missing", "TrackChannel": "missing",
-            "SchedulingChannel": "missing"})
+            "SchedulingChannel": "safe_ada"})
         self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 66)
 
     def test_control_discovery_needs_c_and_ada_tests(self):
@@ -359,7 +359,7 @@ class CoverageTests(unittest.TestCase):
         # six independent metadata families and the reviewed commands.
         types = {t["id"].split("::")[-1]: t for t in self.coverage["types"]}
         self.assertEqual(types["SchedulingChannel"]["status"], "partial")
-        self.assertTrue(any("Inherited buffer and ChannelCommsTestRep registration" in x
+        self.assertTrue(any("Inherited buffer registration and unregistration" in x
                             for x in types["SchedulingChannel"]["limitations"]))
         self.assertEqual(types["ScanPerformanceReport"]["status"], "safe_ada")
         specific = [o for o in self.upstream["operations"]
@@ -378,7 +378,9 @@ class CoverageTests(unittest.TestCase):
             "registerBuffer(std::shared_ptr<Buffer>)": "missing",
             "unregisterBuffer(std::shared_ptr<Buffer>)": "missing",
             "registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)":
-                "missing"})
+                "safe_ada"})
+        self.assertEqual(sum(status == "safe_ada" for status in inherited.values()), 6)
+        self.assertEqual(len(specific) + sum(status == "safe_ada" for status in inherited.values()), 17)
         self.assertEqual(entries["ir:operation:ams::iface::irmel::Channel::disable()"]["status"],
                          "partial")
         headers = {h["id"]: h for h in self.coverage["headers"]}

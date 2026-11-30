@@ -7,6 +7,7 @@ with AMS.MEL.IR.Channel;
 with AMS.MEL.IR.Channel.Metadata;
 with AMS.MEL.IR.Health_Status;
 with AMS.MEL.IR.Image;
+with AMS.MEL.IR.Scheduling;
 with AMS.MEL.IR.Stacked_Image;
 with Interfaces;
 
@@ -16,6 +17,7 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
    package M renames V.Metadata;
    package CM renames IR.C2.Metadata;
    package CC renames IR.C2.Common;
+   package Sch renames IR.Scheduling;
    use type V.Comms_Test_Report;
    use type V.Outcome;
    use type V.Command_ID;
@@ -37,7 +39,7 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
    end Require;
 
    --  Pure safe Ada parity: two actual callbacks per required destination,
-   --  eight independent future results. No image frame or sensor telemetry.
+   --  ten independent future results. No image frame or sensor telemetry.
    procedure Parity (Provider_Path : String) is
       Session    : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "common-meta-parity");
       C2         : IR.C2.Control_Channel :=
@@ -48,14 +50,18 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
         IR.Open_Image_Control (Session, IR.Create_Image_Control_Config (ID, ID, Location));
       Stacked    : IR.Stacked_Image.Stacked_Channel :=
         IR.Stacked_Image.Open (Session, IR.Stacked_Image.Create_Config (ID, ID, Location));
+      Scheduling : Sch.Scheduling_Channel :=
+        Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
       CV         : V.View := IR.C2.As_Channel (C2);
       HV         : V.View := IR.Health_Status.As_Channel (Health);
       IV         : V.View := IR.Image.As_Channel (Image);
       SV         : V.View := IR.Stacked_Image.As_Channel (Stacked);
+      TV         : V.View := Sch.As_Channel (Scheduling);
       C_Metadata : CM.Metadata_Stream := CM.Open (C2);
       H_Metadata : M.Comms_Metadata_Stream := M.Open (HV);
       I_Metadata : M.Comms_Metadata_Stream := M.Open (IV);
       S_Metadata : M.Comms_Metadata_Stream := M.Open (SV);
+      T_Metadata : M.Comms_Metadata_Stream := M.Open (TV);
       Total      : Natural := 0;
 
       procedure Check_Future (Request : V.Comms_Request; Expected : V.Comms_Test_Report) is
@@ -123,6 +129,7 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
       IR.Health_Status.Enable (Health);
       IR.Start (Image);
       IR.Stacked_Image.Enable (Stacked);
+      Sch.Enable (Scheduling);
       for Routed in Boolean loop
          declare
             Command    : constant V.Command_ID := 16#8000_0000# + V.Command_ID (Total);
@@ -159,21 +166,25 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
       Destination (HV, 4, H_Metadata);
       Destination (IV, 1, I_Metadata);
       Destination (SV, 6, S_Metadata);
-      Require (Total = 8, "exactly eight correlated callbacks");
+      Destination (TV, 3, T_Metadata);
+      Require (Total = 10, "exactly ten callbacks and ten independently checked futures");
       Require (CM.Counters (C_Metadata).Events_Received = 2, "exactly two C2 callbacks");
       --  Weak views close first; registrations remain attached to typed owners.
       V.Close (CV);
       V.Close (HV);
       V.Close (IV);
       V.Close (SV);
+      V.Close (TV);
       CM.Close (C_Metadata);
       M.Close (H_Metadata);
       M.Close (I_Metadata);
       M.Close (S_Metadata);
+      M.Close (T_Metadata);
       IR.C2.Close (C2);
       IR.Health_Status.Close (Health);
       IR.Close (Image);
       IR.Stacked_Image.Close (Stacked);
+      Sch.Close (Scheduling);
       AMS.MEL.Close (Session);
    end Parity;
 
@@ -298,10 +309,105 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
       AMS.MEL.Close (Session);
    end Zero_Layout_Image;
 
+   procedure Expect_Refusal (View : V.View) is
+   begin
+      declare
+         Unexpected : M.Comms_Metadata_Stream := M.Open (View);
+      begin
+         M.Close (Unexpected);
+         raise Program_Error with "unexpected Scheduling registration";
+      end;
+   exception
+      when AMS.MEL.Provider_Error =>
+         null;
+   end Expect_Refusal;
+
+   procedure Scheduling_Lifecycle (Provider_Path : String) is
+      Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "common-meta-scheduling-lifecycle");
+      Channel : Sch.Scheduling_Channel := Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
+      View    : V.View := Sch.As_Channel (Channel);
+      Second  : V.View := Sch.As_Channel (Channel);
+      Stream  : M.Comms_Metadata_Stream := M.Open (View, 4);
+      Saved   : V.Comms_Test_Report;
+      Enabled : constant V.Comms_Test_Report := (16#FFFF_FFFF#, 16#8000_0000#);
+      Direct  : constant V.Comms_Test_Report := (16#8000_0000#, 16#FFFF_FFFF#);
+   begin
+      Require (M.Is_Open (Stream), "Scheduling metadata owner");
+      Expect_Refusal (Second);
+      Sch.Enable (Channel);
+      V.Disable (View);
+      Require (M.Counters (Stream).Events_Received = 2, "Disable preserved counters");
+      Require (M.Receive (Stream) = Enabled, "pre-Disable queued report");
+      Require (M.Receive (Stream) = (0, 16#FFFF_FFFF#), "callback during Disable");
+      declare
+         Request : V.Comms_Request :=
+           V.Submit_Comms_Test (View, 16#F000_0002#, Direct.Command_ID, Direct.Request_ID);
+         Result  : constant V.Comms_Result := V.Wait (Request, 1_000);
+      begin
+         Require
+           (V.Status (Result) = V.Success and then V.Report (Result) = Direct, "Attached future");
+         Require (M.Receive (Stream) = Direct, "callback while Attached");
+         V.Close (Request);
+      end;
+      Sch.Enable (Channel);
+      Expect_Refusal (Second);
+      Require
+        (M.Counters (Stream).Events_Received = 4, "continued reception without re-registration");
+      Sch.Close (Channel);
+      V.Close (View);
+      V.Close (Second);
+      AMS.MEL.Close (Session);
+      Saved := M.Receive (Stream);
+      Require (Saved = Enabled, "owned re-enable report after typed and Session Close");
+      begin
+         declare
+            Extra : constant V.Comms_Test_Report := M.Receive (Stream);
+         begin
+            raise Program_Error with Extra.Command_ID'Image;
+         end;
+      exception
+         when IR.Stream_Stopped =>
+            null;
+      end;
+      M.Close (Stream);
+      Require
+        (not M.Is_Open (Stream) and then Saved = Enabled, "owned report after receiver Close");
+   end Scheduling_Lifecycle;
+
+   procedure Scheduling_Refusal_And_Finalization (Provider_Path : String) is
+   begin
+      declare
+         Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "common-meta-refuse");
+         Channel : Sch.Scheduling_Channel :=
+           Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
+         View    : V.View := Sch.As_Channel (Channel);
+         Second  : V.View := Sch.As_Channel (Channel);
+      begin
+         Expect_Refusal (View);
+         Expect_Refusal (Second);
+         Sch.Enable (Channel);
+      end;
+      declare
+         Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "common-meta-sync");
+         Channel : Sch.Scheduling_Channel :=
+           Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
+         View    : V.View := Sch.As_Channel (Channel);
+         Stream  : constant M.Comms_Metadata_Stream := M.Open (View);
+      begin
+         Sch.Close (Channel);
+         AMS.MEL.Close (Session);
+         Require
+           (M.Receive (Stream) = (16#ABCD_EF01#, 16#FEDC_BA98#),
+            "synchronous report before finalization");
+      end;
+   end Scheduling_Refusal_And_Finalization;
+
    procedure Run (Provider_Path : String) is
    begin
       Parity (Provider_Path);
       Zero_Layout_Image (Provider_Path);
+      Scheduling_Lifecycle (Provider_Path);
+      Scheduling_Refusal_And_Finalization (Provider_Path);
       Cases (Provider_Path, "sync");
       Cases (Provider_Path, "refuse");
       Cases (Provider_Path, "fail");

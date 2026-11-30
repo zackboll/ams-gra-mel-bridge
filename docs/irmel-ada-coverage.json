@@ -1818,11 +1818,15 @@
           "symbol": "main"
         },
         {
+          "path": "native/tests/test_ir_scheduling_scan_performance.c",
+          "symbol": "seven_families"
+        },
+        {
           "path": "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb",
           "symbol": "Run"
         }
       ],
-      "notes": "Explicit actual-provider callback reception on C2 (existing shared C2 queue), HealthAndStatus, Image including control-only, and StackedImage (shared common receiver). Future completion never manufactures metadata. Partial overall: Instrumentation, Track and Scheduling remain missing.",
+      "notes": "Explicit actual-provider callback reception on C2 (existing C2 queue) and on HealthAndStatus, Image including control-only, StackedImage and Scheduling (shared common receiver). Future completion never manufactures metadata. Partial overall: Instrumentation and Track remain missing.",
       "limitations": [
         "No unregister; one attempt per typed channel including failure. Close deactivates admission, not provider callback registration. Mock qualification is not real communications transport qualification."
       ],
@@ -13469,7 +13473,8 @@
       "limitations": [
         "IRMEL-ADA-027 through -030 complete all 11 Scheduling-specific operations and add independent owned reception of SchedCreatedRep, UpdateTrackListResponse, TaskEvents and ScanPerformanceReport. No physical execution or metadata delivery is inferred from a command future.",
         "IRMEL-ADA-031 supports non-terminal Disable via Channel.Disable on a weak view. Scheduling commands require re-enable; admitted futures and existing metadata streams are independent.",
-        "Inherited buffer and ChannelCommsTestRep registration are not exposed on Scheduling.",
+        "IRMEL-ADA-032 adds inherited ChannelCommsTestRep reception via the existing Channel.Metadata API, independent of the six Scheduling-specific streams. Scheduling coverage is 11/11 specific and 6/8 inherited (17/19 total).",
+        "Inherited buffer registration and unregistration remain missing on Scheduling.",
         "Positive evidence is mock-provider only; no real provider or hardware tasking ran."
       ],
       "representation": []
@@ -16345,9 +16350,9 @@
     },
     {
       "id": "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
-      "status": "missing",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
-      "notes": "No exposed registration path on the Scheduling owner; the foundation registers no buffers or callbacks."
+      "notes": "IRMEL-ADA-032: Scheduling.As_Channel and Channel.Metadata.Open reuse the existing native shared queue and independent one-shot. Both uint32 IDs are owned; provider routing and request futures are independent. Disable preserves reception; typed Close stops admission before deferred teardown."
     },
     {
       "id": "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
@@ -16504,6 +16509,7 @@
     "IRMEL-ADA-027: SchedCreatedRep reception and both complete nested payload types gain safe Ada coverage. Unique safe Ada operations 62 -> 63; three Scheduling-specific operations remain missing.",
     "IRMEL-ADA-028: only UpdateTrackListResponse registration and the two-getter type gain safe Ada coverage; the TrackListResponse enum and prioritized submission retain existing credit. Unique safe Ada operations 63 -> 64; two Scheduling-specific operations remain missing; exports 344 -> 350 (AMS_MEL_0.1). See docs/irmel-ada-028-update-track-list-response.md.",
     "IRMEL-ADA-029: only TaskEvents registration, TaskEvents and EventType gain safe Ada coverage. Unique safe Ada operations 64 -> 65; ScanPerformanceReport remains the only missing Scheduling-specific operation. Production exports 350 -> 356 (AMS_MEL_0.1). See docs/irmel-ada-029-task-events-metadata.md.",
-    "IRMEL-ADA-030: ScanPerformanceReport registration and its two-getter payload gain safe Ada coverage; all nested types retain existing credit. Unique safe Ada operations 65 -> 66; Scheduling-specific operations 10/11 -> 11/11. SchedulingChannel remains partial due to inherited gaps. Production exports 356 -> 362 (AMS_MEL_0.1). See docs/irmel-ada-030-scan-performance-metadata.md."
+    "IRMEL-ADA-030: ScanPerformanceReport registration and its two-getter payload gain safe Ada coverage; all nested types retain existing credit. Unique safe Ada operations 65 -> 66; Scheduling-specific operations 10/11 -> 11/11. SchedulingChannel remains partial due to inherited gaps. Production exports 356 -> 362 (AMS_MEL_0.1). See docs/irmel-ada-030-scan-performance-metadata.md.",
+    "IRMEL-ADA-032: only the Scheduling inherited ChannelCommsTestRep registration gains safe Ada credit. Scheduling inherited 5/8 -> 6/8, total 16/19 -> 17/19. Unique safe Ada operations remain 66 and production exports remain 362. See docs/irmel-ada-032-scheduling-comms-metadata.md."
   ]
 }
