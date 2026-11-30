@@ -6,11 +6,12 @@ qualifies the final PR head.** No feature-branch deployment is authorized.
 
 ## Visibility assessment
 
-Reviewed `main`: `af80237c9e6fa5eeca40687e8c579de89dbb9c4b`, tree
-`1cff5fe30fc11772a5db4d0ddb48709924dde0a4`. This is the PR #267 merge, with
-PR #261 (`1a4d50ea99b6cbcbb344ca02beefce89ebc163cd`) also in its ancestry.
+Reviewed `main`: `f15c87dbf139d5827d5fb6083a8c8c57cf9e6012`, tree
+`4bda11208c7c5ff94f79da68a74d1b5b3bf48ae4`. This incorporates PR #268;
+PR #267 (`af80237c9e6fa5eeca40687e8c579de89dbb9c4b`) and PR #261
+(`1a4d50ea99b6cbcbb344ca02beefce89ebc163cd`) remain ancestors.
 The immutable export has 46 public specifications and 43 eligible bodies
-(700,899 bytes; 16,657 physical lines). Three public packages are bodyless:
+(705,435 bytes; 16,778 physical lines). Three public packages are bodyless:
 `AMS`, `AMS.MEL.IR.Line_Of_Sight_Quaternion`, and `AMS.MEL.IR.NUC`. Eleven
 private specifications and ten bodies belonging to private units are excluded.
 
@@ -27,6 +28,10 @@ diagnostics are caller-supplied or descriptive, not embedded access material.
 No generated bodies, vendored implementation, or source outside `ada/src`
 was identified. References to upstream MEL concepts and C ABI representations
 are not evidence that vendor/provider implementation code was copied.
+Since the initial BODY-002 review, PR #268 changed only one eligible body,
+`AMS.MEL.IR.Scheduling.Metadata`. The reviewed delta adds report registration,
+conversion, counters and cleanup. The changed Scan Conversion body still
+belongs to a private unit and is excluded.
 
 The root and Ada licenses are byte-identical Apache-2.0 texts (SHA-256
 `8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90`). The complete
@@ -88,10 +93,8 @@ renamings, ambiguous or unsupported profiles and non-callable declarations do
 not acquire operation-body links. Their text can still appear in the complete
 eligible body.
 
-The measured inventory has 399 direct links among 1,104 public callables. The
-705 omissions comprise 601 implementation expressions, 93 unresolved or
-unsupported specification profiles, 8 unsupported or nonconformant body
-profiles, 2 ambiguous body candidates and 1 specification renaming.
+The qualification report records the current direct-link counts and omission
+breakdown; unchanged source-wide counts are not an acceptance threshold.
 
 To roll back, restore `[source_view]` to `schema_version = 1`,
 `mode = "public-specifications"`, `native_manifest = "docs/gnatdoc-source-native.json"`,

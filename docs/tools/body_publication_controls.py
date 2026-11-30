@@ -5,7 +5,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
-import shutil
+import re
 import threading
 
 import docs_ci as ci
@@ -19,6 +19,11 @@ def exercise_artifact(root, context, directory, manifest, prefix):
     metadata = directory / 'ada-qualified/api/presentation.json'
     records = []
     raw_manifest = (directory / 'manifest.json').read_bytes()
+    raw_metadata = metadata.read_bytes()
+    published_metadata = directory / 'published/api/presentation.json'
+
+    def serialize(data):
+        return (json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False) + '\n').encode()
 
     def reject(label, reason, *, path=None, replacement=None, deployment=False):
         changes = {}
@@ -28,6 +33,15 @@ def exercise_artifact(root, context, directory, manifest, prefix):
             relative = path.relative_to(directory / 'ada-qualified')
             published = directory / 'published' / relative
             changes[published] = published.read_bytes() if published.exists() else None
+            if path != metadata:
+                data = json.loads(raw_metadata)
+                name = relative.as_posix()
+                if replacement is None:
+                    data['output_sha256'].pop(name)
+                else:
+                    data['output_sha256'][name] = p.sha(replacement)
+                metadata.write_bytes(serialize(data))
+                published_metadata.write_bytes(serialize(data))
         try:
             for target in changes:
                 if replacement is None:
@@ -53,6 +67,8 @@ def exercise_artifact(root, context, directory, manifest, prefix):
                 else:
                     target.write_bytes(before)
             (directory / 'manifest.json').write_bytes(raw_manifest)
+            metadata.write_bytes(raw_metadata)
+            published_metadata.write_bytes(raw_metadata)
 
     p.require(not ci.main_push(context), 'production controls must never run with deployment authority')
     reject('deployment admission from qualification', 'only same-run main pushes', deployment=True)
@@ -63,10 +79,18 @@ def exercise_artifact(root, context, directory, manifest, prefix):
            path=body.with_name('unexpected.adb.html'), replacement=body.read_bytes())
     reject('resealed active implementation', 'approved text/markup', path=body,
            replacement=body.read_bytes().replace(b'</code>', b'<img src="https://example.invalid/x"></code>', 1))
-    data = json.loads(metadata.read_bytes())
+    native = next(path for path in sorted((directory / 'ada-qualified/api').glob('*.html'))
+                  if b'<h1>AMS.MEL.IR.Scheduling.Commands</h1>' in path.read_bytes())
+    original = native.read_bytes()
+    positions = list(re.finditer(rb'(#L)([0-9]+)(">View body</a>)', original))
+    p.require(len(positions) > 1, 'missing package/operation body destinations for mutation')
+    first, second = positions[:2]
+    reject('resealed wrong existing operation line', 'declaration source destination', path=native,
+           replacement=original[:second.start(2)] + first[2] + original[second.end(2):])
+    data = json.loads(raw_metadata)
     data['source_view']['native_evidence']['native_manifest_sha256'] = 'f' * 64
     reject('resealed forged source/native ledger', 'source/renderer manifest mismatch', path=metadata,
-           replacement=(json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False) + '\n').encode())
+           replacement=serialize(data))
     return records
 
 
