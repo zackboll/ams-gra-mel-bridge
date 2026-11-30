@@ -377,11 +377,11 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
    procedure Scheduling_Refusal_And_Finalization (Provider_Path : String) is
    begin
       declare
-         Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "common-meta-refuse");
+         Session : constant AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "common-meta-refuse");
          Channel : Sch.Scheduling_Channel :=
            Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
-         View    : V.View := Sch.As_Channel (Channel);
-         Second  : V.View := Sch.As_Channel (Channel);
+         View    : constant V.View := Sch.As_Channel (Channel);
+         Second  : constant V.View := Sch.As_Channel (Channel);
       begin
          Expect_Refusal (View);
          Expect_Refusal (Second);
@@ -391,7 +391,7 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
          Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "common-meta-sync");
          Channel : Sch.Scheduling_Channel :=
            Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
-         View    : V.View := Sch.As_Channel (Channel);
+         View    : constant V.View := Sch.As_Channel (Channel);
          Stream  : constant M.Comms_Metadata_Stream := M.Open (View);
       begin
          Sch.Close (Channel);
