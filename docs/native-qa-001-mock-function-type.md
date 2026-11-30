@@ -324,6 +324,10 @@ preserved unchanged; it records the original qualification.
 | Native build | `make test-native`: test tree, `CMAKE_BUILD_TYPE=Debug`, `AMS_MEL_SANITIZED_BUILD_ENVIRONMENT=ON` (hardened; no ASan/UBSan) |
 | Failure | `test_ir_track_system_response.LifetimeTests.test_isolated_lifetimes (case='post-send-worker-launch')`: `AssertionError: -11 != 0 :` with empty child stdout and stderr; 955 tests ran, `FAILED (failures=1)`; every other test passed |
 
+The job log does not print the glibc version, and neither does the image
+README. Ubuntu 24.04 ships only the glibc 2.39 series, so the hosted glibc is
+inferred from the distribution, not measured on the runner.
+
 The hosted log is the only diagnostic output. The child produced no output and no
 core file was retained. The log is kept outside the repository with SHA-256
 `62a5ee32b5f7b502aaec972932266f4a396e2794fd91f06278c2c2e0e45ca097`. A refetch
