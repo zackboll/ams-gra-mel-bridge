@@ -806,9 +806,13 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_enable(
                 state->lifecycle = status == AMS_MEL_OK ? Lifecycle::Enabled : Lifecycle::Failed;
         }
         channel.reset();
-        if (!finish_request(state) && status == AMS_MEL_OK) status = AMS_MEL_PROVIDER_FAILED;
-        diagnostic(status == AMS_MEL_OK ? "" : "Scheduling enable or deferred cleanup failed",
-                   out, capacity, required);
+        if (!finish_request(state) && status == AMS_MEL_OK) {
+            diagnostic("deferred Scheduling cleanup failed", out, capacity, required);
+            return AMS_MEL_PROVIDER_FAILED;
+        }
+        if (status != AMS_MEL_OK)
+            diagnostic(status == AMS_MEL_PROVIDER_EXCEPTION ? "provider exception during Scheduling enable" :
+                       "Scheduling enable failed", out, capacity, required);
         return status;
     } catch (...) {
         retain_failed(state);
