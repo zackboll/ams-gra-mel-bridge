@@ -69,7 +69,7 @@ def variants(root, context, prefix, work, *, controls=False):
     python_files, _ = python.generate(exported, context, work / 'python.log')
 
     def assembled(ada):
-        return python.assembled(rust.assembled(ada, rust_files), python_files)
+        return docs_ci.assemble(exported, ada, rust_files, python_files)
 
     disabled = assembled(p.files(work / 'disabled'))
     schema1 = assembled(schema1_ada)
@@ -155,9 +155,6 @@ def qualify(root, prefix, browser_python, output):
             p.require(result.returncode == 0, name + ' qualification failed')
             data = json.loads(browser_result.read_bytes())
             p.require(data['passed'], name + ' reported incomplete qualification')
-            if name == 'schema1-browser':
-                for journey in data['journeys']:
-                    journey.pop('text', None)
             docs_ci.write(output / (name + '.json'), data)
         p.require(docs_ci.identity(root) == context, 'source changed during body qualification')
     docs_ci.write(output / 'result.json', dict(status='passed', source=context, deployable=False))

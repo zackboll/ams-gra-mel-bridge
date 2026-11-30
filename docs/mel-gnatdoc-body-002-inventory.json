@@ -1,0 +1,264 @@
+{
+  "eligible_bodies": {
+    "ada/src/ams-mel-ir-buffer.adb": {
+      "bytes": 7552,
+      "lines": 227,
+      "package": "AMS.MEL.IR.Buffer",
+      "sha256": "308eaa2ca9adc70b21f3f2331b5eab4c77928522ab7e3986cfe333eebe8f3c91"
+    },
+    "ada/src/ams-mel-ir-c2-common.adb": {
+      "bytes": 7314,
+      "lines": 199,
+      "package": "AMS.MEL.IR.C2.Common",
+      "sha256": "0296080144a7fc162f601855f841048f86b3255cc7786098d588bd09d6e6755d"
+    },
+    "ada/src/ams-mel-ir-c2-metadata.adb": {
+      "bytes": 37705,
+      "lines": 918,
+      "package": "AMS.MEL.IR.C2.Metadata",
+      "sha256": "94b12c9f1c7914faa95319ff90085628ac7d39df35904710fc8a555e9b53713b"
+    },
+    "ada/src/ams-mel-ir-c2-system_data.adb": {
+      "bytes": 9404,
+      "lines": 230,
+      "package": "AMS.MEL.IR.C2.System_Data",
+      "sha256": "deed17f91350fcd20b001e7ecf09bb6200b7de5263e52d2f9fd7e353badb3033"
+    },
+    "ada/src/ams-mel-ir-c2.adb": {
+      "bytes": 27471,
+      "lines": 694,
+      "package": "AMS.MEL.IR.C2",
+      "sha256": "ddc23453fc909e39a2b224c93a7036847e65ca2bba4d6a12fbbb50507df482f2"
+    },
+    "ada/src/ams-mel-ir-calibration_configuration.adb": {
+      "bytes": 6585,
+      "lines": 160,
+      "package": "AMS.MEL.IR.Calibration_Configuration",
+      "sha256": "b01e2ca26d5ad853183b6b97f67569a196ae9377dd99e4120598acc86845b3f4"
+    },
+    "ada/src/ams-mel-ir-calibration_status.adb": {
+      "bytes": 8503,
+      "lines": 197,
+      "package": "AMS.MEL.IR.Calibration_Status",
+      "sha256": "b494a3dfa9dec3ec804e6225bf68639e38497532f35f61db7f2b56ea252abbfb"
+    },
+    "ada/src/ams-mel-ir-camera.adb": {
+      "bytes": 5601,
+      "lines": 137,
+      "package": "AMS.MEL.IR.Camera",
+      "sha256": "b6720749a2b852a47212e6ffeed1b6979d8aadb745e11714448bda70f3e2612d"
+    },
+    "ada/src/ams-mel-ir-camera_protection.adb": {
+      "bytes": 5745,
+      "lines": 139,
+      "package": "AMS.MEL.IR.Camera_Protection",
+      "sha256": "6712ede7cf28f62c739a2bce57e75acbd0ee17109085277718e1df1dc50539fa"
+    },
+    "ada/src/ams-mel-ir-channel-metadata.adb": {
+      "bytes": 4098,
+      "lines": 117,
+      "package": "AMS.MEL.IR.Channel.Metadata",
+      "sha256": "666e2fdecf574393e7fd482d47d4c4d3cded7dfe32b5d0aee6d4b26bef84c230"
+    },
+    "ada/src/ams-mel-ir-channel.adb": {
+      "bytes": 19398,
+      "lines": 475,
+      "package": "AMS.MEL.IR.Channel",
+      "sha256": "6ea8f8e0456feccf5bd2e760cd016d418a56b0699918c4a57bf9ebbcac385517"
+    },
+    "ada/src/ams-mel-ir-discovery.adb": {
+      "bytes": 2612,
+      "lines": 61,
+      "package": "AMS.MEL.IR.Discovery",
+      "sha256": "44aa59f5b058c54d6e47dd783b49681fa1cfe1feaf8019f70dbb8fd1c9f0ac85"
+    },
+    "ada/src/ams-mel-ir-erase.adb": {
+      "bytes": 6156,
+      "lines": 154,
+      "package": "AMS.MEL.IR.Erase",
+      "sha256": "67d1498389501e25bd978c66c6cd4704fd7f520bb3b067590ddc8ef8e13d8540"
+    },
+    "ada/src/ams-mel-ir-health_status-metadata.adb": {
+      "bytes": 27387,
+      "lines": 665,
+      "package": "AMS.MEL.IR.Health_Status.Metadata",
+      "sha256": "dfbc5defd764489d92e5cb999f1a676100ed961233a87d7950086964a5a8f996"
+    },
+    "ada/src/ams-mel-ir-health_status.adb": {
+      "bytes": 11301,
+      "lines": 284,
+      "package": "AMS.MEL.IR.Health_Status",
+      "sha256": "d114a876d51b9912c0e129ba1141ac8dfd8585e6b0cc43c50613b7083a74682b"
+    },
+    "ada/src/ams-mel-ir-image-checkouts.adb": {
+      "bytes": 3287,
+      "lines": 106,
+      "package": "AMS.MEL.IR.Image.Checkouts",
+      "sha256": "297102e6e99de76ac5430da8da6eb86ab62945105abc08d2a781c14bf53d69c2"
+    },
+    "ada/src/ams-mel-ir-image-metadata.adb": {
+      "bytes": 26812,
+      "lines": 661,
+      "package": "AMS.MEL.IR.Image.Metadata",
+      "sha256": "40f67c9d7f8fdf96bba1bcc2fef9122c9f5e2a827d683416695ac44a3e016cb0"
+    },
+    "ada/src/ams-mel-ir-image.adb": {
+      "bytes": 37305,
+      "lines": 821,
+      "package": "AMS.MEL.IR.Image",
+      "sha256": "de01a0f297803d9269bcc338bb568244dba952dc9c86a31dc0715535506ce784"
+    },
+    "ada/src/ams-mel-ir-instrumentation-metadata.adb": {
+      "bytes": 6023,
+      "lines": 170,
+      "package": "AMS.MEL.IR.Instrumentation.Metadata",
+      "sha256": "f15f64a5bc9cf852d48b401482e2fdafbcad8b74db3ff9b33f5a197765de087d"
+    },
+    "ada/src/ams-mel-ir-instrumentation.adb": {
+      "bytes": 12290,
+      "lines": 312,
+      "package": "AMS.MEL.IR.Instrumentation",
+      "sha256": "892db54f14e65ed4fe8639f58d7a4c8f1ec65537a3726d17ab24adeb5d70865e"
+    },
+    "ada/src/ams-mel-ir-optical_distortion_map.adb": {
+      "bytes": 2369,
+      "lines": 53,
+      "package": "AMS.MEL.IR.Optical_Distortion_Map",
+      "sha256": "25d8e71822a9d6eb3eb51484213cfa00b2bb6795606b4277f2b044cd04773d4b"
+    },
+    "ada/src/ams-mel-ir-scheduling-commands.adb": {
+      "bytes": 20729,
+      "lines": 540,
+      "package": "AMS.MEL.IR.Scheduling.Commands",
+      "sha256": "d3281523c3cce5bac5e7c3e2101f9f27983ee915d7c3a6bc22a443fb5bd258ea"
+    },
+    "ada/src/ams-mel-ir-scheduling-metadata.adb": {
+      "bytes": 28533,
+      "lines": 734,
+      "package": "AMS.MEL.IR.Scheduling.Metadata",
+      "sha256": "e4af012a30dd60615a2fc3de2833b20e3242d80a623cf96a724825766635267b"
+    },
+    "ada/src/ams-mel-ir-scheduling.adb": {
+      "bytes": 7060,
+      "lines": 182,
+      "package": "AMS.MEL.IR.Scheduling",
+      "sha256": "66332bd0a8f32d22f1f8b4a9e8d69c33121fe1e72327abb5f4a381c8e20729d6"
+    },
+    "ada/src/ams-mel-ir-stacked_image.adb": {
+      "bytes": 6976,
+      "lines": 182,
+      "package": "AMS.MEL.IR.Stacked_Image",
+      "sha256": "6c2f0805ccfe4fdbb457397e8478c80c051dd14c228fee73d2a791c1a98b6ef2"
+    },
+    "ada/src/ams-mel-ir-track-metadata.adb": {
+      "bytes": 21806,
+      "lines": 474,
+      "package": "AMS.MEL.IR.Track.Metadata",
+      "sha256": "cfb6aa1e4561f75861bc372f765fd7f4dd757372fccbbf51a9499d77c5b8ef87"
+    },
+    "ada/src/ams-mel-ir-track-system_data.adb": {
+      "bytes": 8868,
+      "lines": 217,
+      "package": "AMS.MEL.IR.Track.System_Data",
+      "sha256": "cbd323f841a21193f2348300ab1d6dac5cfb23b587e7d4f4a9d35b02cf99de9f"
+    },
+    "ada/src/ams-mel-ir-track-updates.adb": {
+      "bytes": 11746,
+      "lines": 254,
+      "package": "AMS.MEL.IR.Track.Updates",
+      "sha256": "4ea2003664d1c607f8d608df92711b944633c4f3c08adaf64273396e8b762d55"
+    },
+    "ada/src/ams-mel-ir-track.adb": {
+      "bytes": 6444,
+      "lines": 169,
+      "package": "AMS.MEL.IR.Track",
+      "sha256": "be5ba8477967aeb6e2b8950b68120913427459da83c2220314884c75680bcb4c"
+    },
+    "ada/src/ams-mel-ir.adb": {
+      "bytes": 17293,
+      "lines": 430,
+      "package": "AMS.MEL.IR",
+      "sha256": "955db2a6d588c37aefe395246bb4e4d10cadf1ad11b9cdd6a1fda57fe99646a4"
+    },
+    "ada/src/ams-mel-rf-admin.adb": {
+      "bytes": 3968,
+      "lines": 117,
+      "package": "AMS.MEL.RF.Admin",
+      "sha256": "0374fcfde9870d6ba9531df3d35a095620d9f15553177dfa7547451749e09774"
+    },
+    "ada/src/ams-mel-rf-c2-data_pipes.adb": {
+      "bytes": 11616,
+      "lines": 275,
+      "package": "AMS.MEL.RF.C2.Data_Pipes",
+      "sha256": "02ef8022b3ee24e93d5524c79859440731baea7dc64998ab3d4a9fef4bf41caa"
+    },
+    "ada/src/ams-mel-rf-c2-element_groups.adb": {
+      "bytes": 11967,
+      "lines": 267,
+      "package": "AMS.MEL.RF.C2.Element_Groups",
+      "sha256": "e54092cd5c1acbb77bac4457e8c54653be4376c758048a240019f36c53748e2f"
+    },
+    "ada/src/ams-mel-rf-c2-interval_status.adb": {
+      "bytes": 8792,
+      "lines": 203,
+      "package": "AMS.MEL.RF.C2.Interval_Status",
+      "sha256": "490b264a2ff238ed4a1490d0161d165b0283ceae9b0955c04b095f2e853d01a5"
+    },
+    "ada/src/ams-mel-rf-c2-local_functions.adb": {
+      "bytes": 6884,
+      "lines": 167,
+      "package": "AMS.MEL.RF.C2.Local_Functions",
+      "sha256": "2bfba1cb65eb4032e75863d6d1ea1e7ae83f0d375ec92849554578655bc5622e"
+    },
+    "ada/src/ams-mel-rf-c2-transmit_power.adb": {
+      "bytes": 5503,
+      "lines": 158,
+      "package": "AMS.MEL.RF.C2.Transmit_Power",
+      "sha256": "87bc44479d40ad6795c525c9d29952949a76cb8352385bd17cf6ac3492066587"
+    },
+    "ada/src/ams-mel-rf-c2-virtual_aperture_notifications.adb": {
+      "bytes": 3667,
+      "lines": 93,
+      "package": "AMS.MEL.RF.C2.Virtual_Aperture_Notifications",
+      "sha256": "6695a385e30a0aa5d9b3b838e53322809718643422aeec7be0e7fe7a5f690a49"
+    },
+    "ada/src/ams-mel-rf-c2-virtual_aperture_queries.adb": {
+      "bytes": 11658,
+      "lines": 277,
+      "package": "AMS.MEL.RF.C2.Virtual_Aperture_Queries",
+      "sha256": "e404d1448559835fbb13039adfc599f9246720892d8f78ebee1af4245e7e1548"
+    },
+    "ada/src/ams-mel-rf-c2.adb": {
+      "bytes": 127220,
+      "lines": 2729,
+      "package": "AMS.MEL.RF.C2",
+      "sha256": "482ae6812786a5175a5fab4c6ea3e5b09929751c5262af3d85181882d90af909"
+    },
+    "ada/src/ams-mel-rf-product_rx.adb": {
+      "bytes": 57341,
+      "lines": 1292,
+      "package": "AMS.MEL.RF.Product_Rx",
+      "sha256": "7fd413cb5022d21de32d557e8dcad012f522e22fd6d59b7c199fd548272d3dde"
+    },
+    "ada/src/ams-mel-rf.adb": {
+      "bytes": 24091,
+      "lines": 562,
+      "package": "AMS.MEL.RF",
+      "sha256": "e3e78a67a5f10853278c4255c4231ef176ab6d89f0ea02ac4e8b32d98996aca3"
+    },
+    "ada/src/ams-mel-status.adb": {
+      "bytes": 15587,
+      "lines": 337,
+      "package": "AMS.MEL.Status",
+      "sha256": "9df708f84c149acb3b01f3decb6501564795108fd6a97d7d31fa1e5a213efbe1"
+    },
+    "ada/src/ams-mel.adb": {
+      "bytes": 8232,
+      "lines": 218,
+      "package": "AMS.MEL",
+      "sha256": "5f3abf3e9ee264da4da5898ad7500ea1e550d5a7ce76563243463f1f287fe7db"
+    }
+  },
+  "reviewed_commit": "af80237c9e6fa5eeca40687e8c579de89dbb9c4b",
+  "reviewed_tree": "1cff5fe30fc11772a5db4d0ddb48709924dde0a4"
+}

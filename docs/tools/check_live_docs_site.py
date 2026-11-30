@@ -130,6 +130,8 @@ def get_entity(url, base, expected, opener=None, *, rustdoc=False):
                 else:
                     require(url.startswith(base + 'rust/'), 'Rustdoc MIME policy outside Rust subtree')
                 mimes = RUST_MIMES if rustdoc else MIMES
+                if url == base + 'ada-source-license.txt':
+                    mimes = {'.txt': {'text/plain'}}
                 require(suffix in mimes and content_type.split(";", 1)[0].strip().lower() in mimes[suffix],
                         "incorrect MIME type")
                 parameters = content_type.split(";")[1:]

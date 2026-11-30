@@ -23,6 +23,7 @@ import source_modes
 
 ROOT = Path(__file__).resolve().parents[2]
 require = source.require
+LICENSE = 'ada-source-license.txt'
 
 
 def write(path, value):
@@ -81,6 +82,18 @@ def seal_bundle(context, directory, manifest_sha):
     output(bundle_sha=epoch.sha(bundle.read_bytes()), manifest_sha=manifest_sha)
 
 
+def source_license(exported):
+    raw = (exported / 'ada/LICENSE').read_bytes()
+    require(raw == (exported / 'LICENSE').read_bytes(), 'Ada license differs from repository license')
+    return raw
+
+
+def assemble(exported, ada, rust_files, python_files):
+    files = pythondoc.assembled(rustdoc.assembled(ada, rust_files), python_files)
+    require(LICENSE not in files, 'Ada source license path collision')
+    return dict(files, **{LICENSE: source_license(exported)})
+
+
 def build(root, directory, prefix):
     context = identity(root)
     require(not directory.exists() and not any(p.is_symlink() for p in (directory, *directory.parents)),
@@ -96,10 +109,9 @@ def build(root, directory, prefix):
         shutil.copytree(Path(temp) / 'published', directory / 'ada-qualified')
         rust_files, rust_record = rustdoc.generate(exported, Path(temp) / 'rust-generation',
                                                   context, directory / 'rustdoc.log')
-        combined = rustdoc.assembled(presentation.files(directory / 'ada-qualified'), rust_files)
         python_files, python_record = pythondoc.generate(exported, context,
                                                        directory / 'python-reference.log')
-        combined = pythondoc.assembled(combined, python_files)
+        combined = assemble(exported, presentation.files(directory / 'ada-qualified'), rust_files, python_files)
         for name, data in combined.items():
             target = directory / 'published' / name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -197,6 +209,7 @@ def _verify(root, directory, manifest_sha, deployment=False, *, prefix=None, sou
         require(python_raw == epoch.canonical(python_record),
                 'noncanonical/duplicate Python documentation record')
         base = pythondoc.verify_assembly(directory, exported, context, python_record)
+        require(base.pop(LICENSE, None) == source_license(exported), 'missing or altered Ada source license')
         rustdoc.verify_assembly(directory, context, rust_record, published=base)
         rust_files = {n.removeprefix('rust/'): d for n, d in base.items() if n.startswith('rust/')}
         rustdoc.verify_regenerated(rust_files, rust_record, exported, Path(temp) / 'rust-generation',
@@ -240,6 +253,7 @@ def live(directory, base, evidence, *, source_pages=None, loopback=False, attemp
     # Run the unchanged active-content/anchor policy on the isolated Ada bytes.
     ada_files = presentation.files(directory / 'ada-qualified')
     graph(ada_files, source_pages=source_pages)
+    require(LICENSE not in ada_files, 'license is an assembly asset')
     rustdoc.validate({n.removeprefix('rust/'): d for n, d in files.items() if n.startswith('rust/')})
     pythondoc.validate({n.removeprefix('python/'): d for n, d in files.items() if n.startswith('python/')})
     attempts = []

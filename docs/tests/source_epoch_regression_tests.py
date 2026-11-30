@@ -82,8 +82,7 @@ class GeneratedSourceTests(unittest.TestCase):
             epoch.export(self.repo, self.candidate, temp / 'source')
             files, record = rustdoc.generate(temp / 'source', temp / 'rust', context, temp / 'rust.log')
             python_files, python_record = pythondoc.generate(temp / 'source', context, temp / 'python.log')
-        assembled = pythondoc.assembled(
-            rustdoc.assembled(presentation.files(directory / 'ada-qualified'), files), python_files)
+            assembled = docs_ci.assemble(temp / 'source', presentation.files(directory / 'ada-qualified'), files, python_files)
         for name, data in assembled.items():
             path = directory / 'published' / name
             path.parent.mkdir(parents=True, exist_ok=True)

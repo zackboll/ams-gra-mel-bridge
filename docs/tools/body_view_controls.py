@@ -163,6 +163,15 @@ def run(root, pristine, report, references, authority, baseline, actual, expecte
     key = 'ams.mel.ir.image'
     spec, body = specs[key], bodies[key]
     scans = {s.path: profiles.scan(s) for s in (*specs.values(), *bodies.values())}
+    from unittest.mock import patch
+    authentic = source.xrefs(compiled[key], spec, body)
+    defining = next(h.defining for h in scans[spec.path][0]
+                    if h.name == 'submit_navigation_report' and h.line == submit['line'])
+    identity = (*defining, submit['kind'], 'submit_navigation_report')
+    line, column = authentic[identity][0]
+    with patch.object(profiles, 'xrefs', return_value={**authentic, identity: [(line + 1, column)]}):
+        rejects('forged GNAT defining-token correspondence', 'GNAT profile/completion differs',
+                lambda: profiles.correspondence(spec, body, [submit], specs, scans, compiled[key]))
 
     def probe(replacement):
         changed = source.unit(body.path, replacement.encode())

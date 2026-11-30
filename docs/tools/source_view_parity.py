@@ -9,8 +9,6 @@ import subprocess
 import authored_html
 import build_enhanced_site as p
 import docs_ci
-import python_publication as python
-import rustdoc_publication as rust
 import source_epoch as epoch
 import source_view_audit as source
 import source_modes
@@ -99,7 +97,7 @@ def qualify(root, candidate, manifest_sha, output, previous_python):
         python_files = {n.removeprefix('python/'): d for n, d in after.items() if n.startswith('python/')}
 
         def assembled(ada):
-            return python.assembled(rust.assembled(ada, rust_files), python_files)
+            return docs_ci.assemble(exported, ada, rust_files, python_files)
 
         def previous(mode):
             legacy = Path(temp) / ('previous-' + mode)
