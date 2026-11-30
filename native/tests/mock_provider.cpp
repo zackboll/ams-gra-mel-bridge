@@ -2138,9 +2138,9 @@ public:
                 callback_(channel, &report);
             }
         }
-        if (scenario == "common-meta-async" || scenario == "common-meta-guarded" ||
-            scenario == "common-meta-guarded-typed") {
-            producer_ = std::thread{[this, &channel, guarded = scenario != "common-meta-async"] {
+        const bool guarded = scenario == "common-meta-guarded" || scenario == "common-meta-guarded-typed";
+        if (guarded || scenario == "common-meta-async" || scenario == "common-meta-async-typed") {
+            producer_ = std::thread{[this, &channel, guarded] {
                 const char *base = std::getenv("AMS_MEL_TEST_COMMS_BARRIER");
                 if (!base) std::abort();
                 wait_for_file(std::string{base} + ".start");
