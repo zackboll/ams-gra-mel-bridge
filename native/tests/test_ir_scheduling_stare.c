@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include <ams_mel/abi.h>
 #include "admission_observation.h"
+#include "scheduling_rep_mock.h"
 #include <dlfcn.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -18,13 +19,6 @@ typedef int (*release_fn)(unsigned, unsigned);
 typedef void (*reentry_fn)(void (*)(void));
 typedef int (*barrier_fn)(unsigned, unsigned, unsigned);
 typedef int (*ack_fn)(uint32_t, uint32_t, unsigned);
-typedef struct mock_rep {
-    uint32_t command, activity, request, task;
-    int64_t duration;
-    int32_t track;
-    uint32_t previous_activity, previous_request, previous_task, previous_status;
-} mock_rep;
-typedef int (*rep_fn)(const mock_rep *, unsigned);
 static ams_mel_ir_scheduling *channel;
 static ams_mel_ir_channel *view;
 static ams_mel_ir_return_request *request;
@@ -87,7 +81,7 @@ int main(int argc, char **argv)
     reentry_fn set_reentry;
     barrier_fn barrier;
     ack_fn deliver_ack;
-    rep_fn deliver_rep;
+    mock_scheduling_rep_deliver_fn *deliver_rep;
     void *pin; uint64_t observed = 0; size_t required = 0;
     unsigned dispatches = 1; int fd; pthread_t thread;
     CHECK(argc == 2); mode = argv[1];
@@ -256,7 +250,7 @@ int main(int argc, char **argv)
                   CHECK(ams_mel_ir_scheduling_execute_task_ack_receive(ack, 0, &event, NULL, 0, NULL) == AMS_MEL_OK);
                   CHECK(ams_mel_ir_scheduling_execute_task_ack_event_close(&event, NULL, 0, NULL) == AMS_MEL_OK); }
                 CHECK(ams_mel_ir_return_request_wait(request, 0, &result, NULL, 0, NULL) == AMS_MEL_TIMEOUT);
-                { const mock_rep independent = {71, 82, 93, 6, -1, -1, 0, 0, 0, 0};
+                { const ams_mel_ir_task_executing_rep_v1 independent = {71, 82, 93, 6, -1, -1, 0, 0, 0, 0};
                   ams_mel_ir_scheduling_task_executing_event *event = NULL;
                   CHECK(deliver_rep(&independent, 0));
                   CHECK(ams_mel_ir_scheduling_task_executing_receive(rep, 0, &event, NULL, 0, NULL) == AMS_MEL_OK);

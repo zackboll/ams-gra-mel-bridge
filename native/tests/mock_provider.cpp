@@ -1,5 +1,6 @@
 #include <ams_mel/abi.h> // Test-only getter oracle; no facade linkage.
 #include "scan_performance_fixture.h"
+#include "scheduling_rep_mock.h"
 #include <irmel/library/image/ImageChannel.h>
 #include "lifecycle_timeline.hpp"
 #include <irmel/library/c2/C2Channel.h>
@@ -5878,33 +5879,25 @@ extern "C" __attribute__((visibility("default"))) unsigned mock_scheduling_ack_r
 using TaskExecutingCallback =
     std::function<void(irmel::Channel&, const irmel::TaskExecutingRep *const)>;
 
-/* One complete report description, in upstream getter order. */
-struct MockRep {
-    std::uint32_t command, activity, request, task;
-    std::int64_t duration;
-    std::int32_t track;
-    std::uint32_t previous_activity, previous_request, previous_task, previous_status;
-};
-
-irmel::TaskExecutingRep build_rep(const MockRep& value)
+irmel::TaskExecutingRep build_rep(const ams_mel_ir_task_executing_rep_v1& value)
 {
     irmel::TaskExecutingRep rep;
-    rep.setCommandID(value.command);
-    rep.setActivityId(value.activity);
-    rep.setReqId(value.request);
+    rep.setCommandID(value.command_id);
+    rep.setActivityId(value.activity_id);
+    rep.setReqId(value.request_id);
     rep.setTask(static_cast<irmel::Task>(value.task));
-    rep.setEstimatedDuration(std::chrono::nanoseconds{value.duration});
-    rep.setTrackId(value.track);
-    rep.setPrevActivityId(value.previous_activity);
-    rep.setPrevReqId(value.previous_request);
+    rep.setEstimatedDuration(std::chrono::nanoseconds{value.estimated_duration_ns});
+    rep.setTrackId(value.track_id);
+    rep.setPrevActivityId(value.previous_activity_id);
+    rep.setPrevReqId(value.previous_request_id);
     rep.setPrevTask(static_cast<irmel::Task>(value.previous_task));
-    rep.setPrevTaskStatus(static_cast<irmel::TaskCompStatus>(value.previous_status));
+    rep.setPrevTaskStatus(static_cast<irmel::TaskCompStatus>(value.previous_task_status));
     return rep;
 }
 
 /* Synchronous registration delivery: a default-constructed report, then
  * distinct extremes. Mirrored exactly by the C and Ada tests. */
-const MockRep rep_sync[] = {
+const ams_mel_ir_task_executing_rep_v1 rep_sync[] = {
     {0U, 0U, 0U, 0U, 0, 0, 0U, 0U, 0U, 0U},
     {UINT32_MAX, 0x80000000U, 0x7fffffffU, 10U, INT64_MAX, INT32_MAX, 0xfffffffeU, 0x80000001U,
      16U, 4U},
@@ -6019,7 +6012,7 @@ private:
  * TaskExecutingRep registration attempts in this process, independent of
  * mock_scheduling_ack_registrations. */
 extern "C" __attribute__((visibility("default"))) int mock_scheduling_rep_deliver(
-    const MockRep *value, unsigned mode)
+    const ams_mel_ir_task_executing_rep_v1 *value, unsigned mode)
 {
     TaskExecutingCallback callback;
     irmel::Channel *channel{};
