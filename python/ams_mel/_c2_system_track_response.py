@@ -1,4 +1,4 @@
-"""Optional IR C2 SystemTrackDataResponse; no Track-channel operation."""
+"""Shared SystemTrackDataResponse value and its optional IR C2 operation."""
 
 from __future__ import annotations
 
@@ -92,6 +92,13 @@ def _response_fields(response: SystemTrackDataResponse) -> tuple:
         *(_validate_double(value, name) for name, value in zip(range_names, ranges)),
         int(az_el_valid), int(range_valid), _az_el_fields(inertial), _az_el_fields(error),
     )
+
+
+def _encode_system_track_data_response(response: SystemTrackDataResponse) -> _native.IrSystemTrackDataResponseV1:
+    """Revalidate and encode the shared input without consulting any owner."""
+    *fields, inertial, error_pair = _response_fields(response)
+    return _native.IrSystemTrackDataResponseV1(
+        *fields, _native.IrAzElV1(*inertial), _native.IrAzElV1(*error_pair))
 
 
 class C2SystemTrackDataRequest(_NativeOwner):
@@ -199,9 +206,7 @@ def _submit_system_track_data_response(parent, response: SystemTrackDataResponse
     parent._require_open()
     request = None
     try:
-        *fields, inertial, error_pair = _response_fields(response)
-        raw = _native.IrSystemTrackDataResponseV1(
-            *fields, _native.IrAzElV1(*inertial), _native.IrAzElV1(*error_pair))
+        raw = _encode_system_track_data_response(response)
         raw_pointer = ctypes.byref(raw)
         request = C2SystemTrackDataRequest._from_owner(_native.IrC2SystemResponseRequestHandle())
         # Numeric input conversion can invoke Python; recheck the parent before send.

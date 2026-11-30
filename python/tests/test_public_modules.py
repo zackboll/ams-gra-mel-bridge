@@ -57,6 +57,7 @@ class PublicModuleTests(unittest.TestCase):
                      'EraseCommandType', 'EraseCommand', 'EraseCompleted', 'EraseRejected', 'EraseRequest',
                      'AzimuthElevation', 'SystemTrackDataResponse', 'C2SystemTrackDataCompleted',
                      'C2SystemTrackDataRejected', 'C2SystemTrackDataRequest',
+                     'TrackSystemTrackDataCompleted', 'TrackSystemTrackDataRejected', 'TrackSystemTrackDataRequest',
                      'Quaternion', 'LineOfSightQuaternion',
                      'LineOfSightQuaternionOpenError', 'LineOfSightQuaternionStream'):
             self.assertIn(name, ir.__all__)
@@ -87,6 +88,21 @@ class PublicModuleTests(unittest.TestCase):
         self.assertEqual(pickle.loads(pickle.dumps(config)), config)
         self.assertIs(_track.ChannelCapability, ir.ChannelCapability)
         self.assertIs(_track.ChannelView, ir.ChannelView)
+
+    def test_track_system_response_exports_and_pickle_compatibility(self):
+        from ams_mel import _track_system_response as track
+
+        for suffix in ('Completed', 'Rejected', 'Request'):
+            name = 'TrackSystemTrackData' + suffix
+            value = getattr(track, name)
+            self.assertIs(getattr(ir, name), value)
+            self.assertIs(getattr(ams_mel, name), value)
+            self.assertIs(pickle.loads(pickle.dumps(value)), value)
+            self.assertIsNot(value, getattr(ir, 'C2SystemTrackData' + suffix))
+        status = ir.C2CommandStatus(0xA1B2C3D4, ir.C2CommandState.ACCEPTED, ir.C2CannotComply.NOT_SET, 'µ')
+        for value in (ir.TrackSystemTrackDataCompleted(status),
+                      ir.TrackSystemTrackDataRejected(ir.MelErrorCode.INVALID_PARAMETERS, '€')):
+            self.assertEqual(pickle.loads(pickle.dumps(value)), value)
 
     def test_track_metadata_exports(self):
         from ams_mel import _los_quaternion, _navigation_types, _optical_distortion_map
@@ -132,10 +148,12 @@ class PublicModuleTests(unittest.TestCase):
         for module in (ams_mel, ir):
             self.assertFalse(hasattr(module, 'submit_erase'))
 
-    def test_system_track_data_response_is_only_a_c2_operation(self):
+    def test_system_track_data_response_is_only_an_explicit_c2_or_track_operation(self):
         name = 'submit_system_track_data_response'
         self.assertTrue(callable(getattr(ir.ControlChannel, name)))
+        self.assertTrue(callable(getattr(ir.TrackChannel, name)))
         self.assertFalse(hasattr(ir.C2SystemTrackDataRequest, 'receive'))
+        self.assertFalse(hasattr(ir.TrackSystemTrackDataRequest, 'receive'))
         for other in (ams_mel, ir, ir.Session, ir.ChannelView, ir.ImageStream):
             self.assertFalse(hasattr(other, name))
 

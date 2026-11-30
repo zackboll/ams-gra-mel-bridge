@@ -1,4 +1,4 @@
-"""Private Track ownership; no Track-specific command submission."""
+"""Private implementation of the safe IR Track channel."""
 
 from __future__ import annotations
 
@@ -6,10 +6,12 @@ import ctypes as _ctypes
 from typing import Any
 
 from . import _native
+from ._c2_system_track_response import SystemTrackDataResponse
 from ._common import ChannelView, _open_channel_view
 from ._errors import ErrorKind, MelError, _call_with_diagnostic, _local_error
 from ._ffi import _channel_capabilities
 from ._track_metadata import TrackMetadataStream, _open_metadata
+from ._track_system_response import TrackSystemTrackDataRequest, _submit_system_track_data_response
 from ._types import ChannelCapability
 
 
@@ -89,6 +91,16 @@ class TrackChannel:
         of this Python owner and does not submit responses to inbound requests.
         """
         return _open_metadata(self, queue_capacity)
+
+    def submit_system_track_data_response(
+        self, response: SystemTrackDataResponse
+    ) -> TrackSystemTrackDataRequest:
+        """Submit the optional Track response once; this channel must be Enabled.
+
+        The returned observer is independent of this channel and its metadata
+        stream. Neither submission nor Wait opens or consumes a metadata FIFO.
+        """
+        return _submit_system_track_data_response(self, response)
 
     def close(self) -> None:
         """Close the owner, or explicitly retry a documented retained detach failure.
