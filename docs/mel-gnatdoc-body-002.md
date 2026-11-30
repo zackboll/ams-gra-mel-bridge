@@ -32,6 +32,8 @@ Since the initial BODY-002 review, PR #268 changed only one eligible body,
 `AMS.MEL.IR.Scheduling.Metadata`. The reviewed delta adds report registration,
 conversion, counters and cleanup. The changed Scan Conversion body still
 belongs to a private unit and is excluded.
+The subsequent PR #272 merge (`e13782c562051b8a3f2c32a6bb3cc1cf63cad398`)
+changes the repository newline policy, not the reviewed Ada source bytes.
 
 The root and Ada licenses are byte-identical Apache-2.0 texts (SHA-256
 `8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90`). The complete
@@ -95,6 +97,11 @@ eligible body.
 
 The qualification report records the current direct-link counts and omission
 breakdown; unchanged source-wide counts are not an acceptance threshold.
+For this source inventory it measured 403 direct destinations in 1,108 public
+callables, including 83 overload destinations. The 705 omissions are 601
+implementation expressions, 93 unsupported or unresolved specification
+profiles, 8 unsupported or nonconformant body profiles, 2 ambiguous body
+candidates and 1 specification renaming.
 
 To roll back, restore `[source_view]` to `schema_version = 1`,
 `mode = "public-specifications"`, `native_manifest = "docs/gnatdoc-source-native.json"`,
