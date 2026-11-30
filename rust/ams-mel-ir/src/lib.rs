@@ -162,7 +162,8 @@ pub use ir_nuc::{
 };
 pub use ir_scheduling::{
     SchedulingChannel, SchedulingConfig, SchedulingScanTask, SchedulingStareParameters,
-    SchedulingStareTask, SchedulingTaskInfo, TaskListAction,
+    SchedulingStareTask, SchedulingTaskInfo, SchedulingTrackParameters, SchedulingTrackTarget,
+    SchedulingTrackTask, TaskListAction, SCHEDULING_TRACK_TARGET_CAPACITY,
 };
 pub use ir_stacked::{StackedChannel, StackedConfig};
 
