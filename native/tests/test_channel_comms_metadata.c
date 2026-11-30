@@ -428,8 +428,11 @@ int main(int argc, char **argv)
                 {UINT32_MAX, UINT32_MAX, 0}, {UINT32_MAX, UINT32_MAX, 0}, {0, UINT32_MAX, UINT32_MAX}};
             for (i = 0; i < 3; ++i) {
                 ams_mel_ir_channel_comms_request *request = NULL;
+                ams_mel_ir_channel_comms_test_result_v1 result;
                 CALL(ams_mel_ir_channel_submit_comms_test, second, &requests[i], &request);
                 if (i == 1) check_report(UINT32_MAX, 0);
+                CALL(ams_mel_ir_channel_comms_request_wait, request, 5000, &result);
+                CHECK(result.command_id == requests[i].command_id && result.request_id == requests[i].request_id);
                 CALL(ams_mel_ir_channel_comms_request_close, &request);
             }
             check_report(UINT32_MAX, 0); check_report(0, UINT32_MAX);
