@@ -224,6 +224,10 @@ from ._stacked import (
     StackedChannel,
 )
 from ._track import TrackChannel
+from ._track_data_update import (
+    TrackDataUpdateCompleted, TrackDataUpdateRejected, TrackDataUpdateRequest,
+)
+from ._track_update_types import TrackCovariance, TrackDataUpdate, TrackStatus
 from ._track_metadata import TrackMetadataStream
 from ._track_system_response import (
     TrackSystemTrackDataCompleted,
@@ -475,6 +479,12 @@ __all__ = [
     "StackedChannel",
     "TrackConfig",
     "TrackChannel",
+    "TrackStatus",
+    "TrackCovariance",
+    "TrackDataUpdate",
+    "TrackDataUpdateCompleted",
+    "TrackDataUpdateRejected",
+    "TrackDataUpdateRequest",
     "TrackSystemTrackDataCompleted",
     "TrackSystemTrackDataRejected",
     "TrackSystemTrackDataRequest",

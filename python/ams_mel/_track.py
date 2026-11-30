@@ -10,8 +10,10 @@ from ._c2_system_track_response import SystemTrackDataResponse
 from ._common import ChannelView, _open_channel_view
 from ._errors import ErrorKind, MelError, _call_with_diagnostic, _local_error
 from ._ffi import _channel_capabilities
+from ._track_data_update import TrackDataUpdateRequest, _submit_track_data_update
 from ._track_metadata import TrackMetadataStream, _open_metadata
 from ._track_system_response import TrackSystemTrackDataRequest, _submit_system_track_data_response
+from ._track_update_types import TrackDataUpdate
 from ._types import ChannelCapability
 
 
@@ -101,6 +103,14 @@ class TrackChannel:
         stream. Neither submission nor Wait opens or consumes a metadata FIFO.
         """
         return _submit_system_track_data_response(self, response)
+
+    def submit_track_data_update(self, update: TrackDataUpdate) -> TrackDataUpdateRequest:
+        """Submit one complete update on an explicitly Enabled Track channel.
+
+        A failure after native send does not imply that work was never admitted.
+        This request is independent of metadata and does not perform tracking.
+        """
+        return _submit_track_data_update(self, update)
 
     def close(self) -> None:
         """Close the owner, or explicitly retry a documented retained detach failure.
