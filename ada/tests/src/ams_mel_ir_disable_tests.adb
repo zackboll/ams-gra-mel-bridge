@@ -129,10 +129,10 @@ package body AMS_MEL_IR_Disable_Tests is
    end Exercise;
 
    procedure Scheduling_Cycle (Provider_Path : String) is
-      Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "sched-disable031-ada");
+      Session : constant AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "sched-disable031-ada");
       Channel : Sch.Scheduling_Channel := Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
-      View    : V.View := Sch.As_Channel (Channel);
-      Ack     : Meta.Execute_Task_Ack_Stream := Meta.Open_Execute_Task_Ack (Channel, 8);
+      View    : constant V.View := Sch.As_Channel (Channel);
+      Ack     : constant Meta.Execute_Task_Ack_Stream := Meta.Open_Execute_Task_Ack (Channel, 8);
       Info    : constant Cmd.Task_Info := (0, 21, Cmd.Normal, 0, 0);
       IDs     : constant array (Positive range <>) of Interfaces.Unsigned_32 :=
         [0, 16#FFFF_FFFF#, 16#8000_0000#, 7, 71, 72, 71];
@@ -145,7 +145,7 @@ package body AMS_MEL_IR_Disable_Tests is
       end if;
       Sch.Enable (Channel);
       declare
-         Request : Cmd.Abort_Request := Cmd.Exec_Abort (Channel, Info);
+         Request : constant Cmd.Abort_Request := Cmd.Exec_Abort (Channel, Info);
       begin
          if Cmd.Status (Cmd.Wait (Request, 1_000)) /= V.Success then
             raise Program_Error with "Scheduling command did not complete after re-enable";
@@ -161,9 +161,10 @@ package body AMS_MEL_IR_Disable_Tests is
    end Scheduling_Cycle;
 
    procedure Scheduling_Failed_Finalization (Provider_Path : String) is
-      Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "sched-disable031-ada-fail");
+      Session : constant AMS.MEL.Session :=
+        AMS.MEL.Open (Provider_Path, "sched-disable031-ada-fail");
       Channel : Sch.Scheduling_Channel := Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
-      View    : V.View := Sch.As_Channel (Channel);
+      View    : constant V.View := Sch.As_Channel (Channel);
    begin
       Sch.Enable (Channel);
       Refused (View);
