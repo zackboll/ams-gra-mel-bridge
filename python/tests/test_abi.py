@@ -12,6 +12,34 @@ from ams_mel import _native
 
 
 class AbiTests(unittest.TestCase):
+    def test_track_update_reuses_private_abi(self) -> None:
+        from dataclasses import fields
+
+        import ams_mel
+        from ams_mel import _track_data_update
+
+        for public, raw in ((ams_mel.TrackDataUpdate, _native.IrTrackDataUpdateV1),
+                            (ams_mel.TrackCovariance, _native.IrTrackCovarianceV1)):
+            self.assertEqual([field.name for field in fields(public)], [name for name, _ in raw._fields_])
+        self.assertEqual(list(ams_mel.TrackStatus), [
+            _native.AMS_MEL_IR_TRACK_STATUS_CREATE, _native.AMS_MEL_IR_TRACK_STATUS_UPDATE,
+            _native.AMS_MEL_IR_TRACK_STATUS_PREDICT, _native.AMS_MEL_IR_TRACK_STATUS_DELETE,
+        ])
+        owner = _native.IrTrackUpdateRequestHandle
+        diagnostic = [_native.CharPointer, ctypes.c_size_t, _native.SizePointer]
+        for name, prefix in (
+            ('ams_mel_ir_track_submit_update', [_native.IrTrackHandle,
+                ctypes.POINTER(_native.IrTrackDataUpdateV1), ctypes.POINTER(owner)]),
+            ('ams_mel_ir_track_update_request_wait', [owner, ctypes.c_uint32,
+                ctypes.POINTER(_native.IrTrackUpdateResultV1)]),
+            ('ams_mel_ir_track_update_request_close', [ctypes.POINTER(owner)]),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(_native.BOUND_FUNCTION_NAMES.count(name), 1)
+                self.assertFalse(hasattr(ams_mel, name))
+                self.assertEqual(getattr(_native, name).argtypes, [*prefix, *diagnostic])
+        self.assertIs(_track_data_update._native, _native)
+
     def test_calibration_status_command_reuses_private_request_abi(self) -> None:
         import ams_mel
         from ams_mel import _calibration_status, _calibration_status_command
