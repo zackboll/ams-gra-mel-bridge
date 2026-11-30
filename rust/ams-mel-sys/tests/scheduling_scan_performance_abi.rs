@@ -46,8 +46,10 @@ fn scheduling_scan_performance_abi() {
         ams_mel_ir_scheduling_scan_performance_event_close;
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let executable =
-        std::env::temp_dir().join(format!("ams-mel-scan-performance-sys-{}", std::process::id()));
+    let executable = std::env::temp_dir().join(format!(
+        "ams-mel-scan-performance-sys-{}",
+        std::process::id()
+    ));
     assert!(
         Command::new(std::env::var("CC").unwrap_or_else(|_| "cc".into()))
             .args([
@@ -82,7 +84,10 @@ fn scheduling_scan_performance_abi() {
             offset_of!(View, achieved),
             size_of::<AmsMelIrScanParamV1>(),
             align_of::<AmsMelIrScanParamV1>(),
-            offset_of!(AmsMelIrScanParamV1, elevation_defined_with_range_and_altitude),
+            offset_of!(
+                AmsMelIrScanParamV1,
+                elevation_defined_with_range_and_altitude
+            ),
             offset_of!(AmsMelIrScanParamV1, center_az_rad),
             offset_of!(AmsMelIrScanParamV1, center_el_rad),
             offset_of!(AmsMelIrScanParamV1, center_frame_ref_el),

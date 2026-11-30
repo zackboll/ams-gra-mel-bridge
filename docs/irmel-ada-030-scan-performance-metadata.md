@@ -151,3 +151,31 @@ were stopped, not counted. Qualification logs are local under `/tmp/irmel030`.
 This is mock-provider qualification only. No real provider, hardware, or
 ThreadSanitizer qualification is claimed. Hosted CI and independent technical
 review are separate gates.
+
+## IRMEL-ADA-030-R1 — Rust formatting qualification
+
+The [original hosted Rust job](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/45552816267/job/138997715764)
+on PR #268 head `fdbbe3aa97a428a7b6ec50b4ce41cf9ef6e5e3dd` (tree
+`0097be3b92428669deb7e93b2875d8a5e5770344`) passed compilation, tests and Clippy.
+It failed only `cargo fmt --manifest-path rust/Cargo.toml --all -- --check`
+(exit 1), so that head did not qualify.
+
+The correction uses the original hosted toolchain, Rust 1.100.0 (rustfmt
+1.11.0-stable), to run `cargo fmt --manifest-path rust/Cargo.toml --all`.
+Only the ABI test changes: rustfmt wraps the temporary executable's `format!`
+and the long `offset_of!` invocation, without changing any tokens. Production
+ABI exports remain 362 under `AMS_MEL_0.1`; vendor sources, native and Ada
+implementation, and coverage classifications are unchanged.
+
+| Local command | Corrected result |
+|---|---|
+| `cargo fmt --manifest-path rust/Cargo.toml --all -- --check` | Passed on Rust 1.100.0 and 1.100.1. |
+| `make test-rust` | Passed on Rust 1.100.1: 1,043 native tests and 737 Rust tests passed; 16 Rust tests ignored. The ScanPerformanceReport ABI test passed. |
+| `cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings` | Passed on Rust 1.100.1. |
+| `make check-ir-api-coverage` | 92 tests passed; 127 headers and 148 operations audited, with 66 operations still classified `safe_ada`. |
+| `git diff --check` | Passed. |
+
+Hosted qualification for the correction must come from fresh checks on the
+exact corrected head of [PR #268](https://github.com/zackboll/ams-gra-mel-bridge/pull/268/checks),
+not the earlier job results or the local checks. Renewed technical review
+is a separate gate.
