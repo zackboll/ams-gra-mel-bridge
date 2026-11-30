@@ -5878,27 +5878,22 @@ extern "C" __attribute__((visibility("default"))) unsigned mock_scheduling_ack_r
 using TaskExecutingCallback =
     std::function<void(irmel::Channel&, const irmel::TaskExecutingRep *const)>;
 
-/* One complete report description, in upstream getter order. */
-struct MockRep {
-    std::uint32_t command, activity, request, task;
-    std::int64_t duration;
-    std::int32_t track;
-    std::uint32_t previous_activity, previous_request, previous_task, previous_status;
-};
+/* Match the C test's exact dlsym hook type, not just its record layout. */
+using MockRep = ams_mel_ir_task_executing_rep_v1;
 
 irmel::TaskExecutingRep build_rep(const MockRep& value)
 {
     irmel::TaskExecutingRep rep;
-    rep.setCommandID(value.command);
-    rep.setActivityId(value.activity);
-    rep.setReqId(value.request);
+    rep.setCommandID(value.command_id);
+    rep.setActivityId(value.activity_id);
+    rep.setReqId(value.request_id);
     rep.setTask(static_cast<irmel::Task>(value.task));
-    rep.setEstimatedDuration(std::chrono::nanoseconds{value.duration});
-    rep.setTrackId(value.track);
-    rep.setPrevActivityId(value.previous_activity);
-    rep.setPrevReqId(value.previous_request);
+    rep.setEstimatedDuration(std::chrono::nanoseconds{value.estimated_duration_ns});
+    rep.setTrackId(value.track_id);
+    rep.setPrevActivityId(value.previous_activity_id);
+    rep.setPrevReqId(value.previous_request_id);
     rep.setPrevTask(static_cast<irmel::Task>(value.previous_task));
-    rep.setPrevTaskStatus(static_cast<irmel::TaskCompStatus>(value.previous_status));
+    rep.setPrevTaskStatus(static_cast<irmel::TaskCompStatus>(value.previous_task_status));
     return rep;
 }
 
