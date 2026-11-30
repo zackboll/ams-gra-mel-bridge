@@ -8,12 +8,20 @@ with AMS.MEL.IR.Image;
 with AMS.MEL.IR.Instrumentation;
 with AMS.MEL.IR.Track;
 with AMS.MEL.IR.Scheduling;
+with AMS.MEL.IR.Scheduling.Commands;
+with AMS.MEL.IR.Scheduling.Metadata;
 with Ada.Text_IO;
+with Interfaces;
 
 package body AMS_MEL_IR_Disable_Tests is
    package IR renames AMS.MEL.IR;
    package V renames IR.Channel;
+   package Sch renames IR.Scheduling;
+   package Cmd renames Sch.Commands;
+   package Meta renames Sch.Metadata;
    use type V.Outcome;
+   use type Interfaces.Unsigned_32;
+   use type V.Channel_Type;
    ID       : constant IR.UCI_ID := IR.Create_UCI_ID ([others => 0], "disable");
    Location : constant IR.Component_Location :=
      IR.Create_Component_Location (0.0, 0.0, 0.0, "", "");
@@ -120,32 +128,73 @@ package body AMS_MEL_IR_Disable_Tests is
       end;
    end Exercise;
 
+   procedure Scheduling_Cycle (Provider_Path : String) is
+      Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "sched-disable031-ada");
+      Channel : Sch.Scheduling_Channel := Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
+      View    : V.View := Sch.As_Channel (Channel);
+      Ack     : Meta.Execute_Task_Ack_Stream := Meta.Open_Execute_Task_Ack (Channel, 8);
+      Info    : constant Cmd.Task_Info := (0, 21, Cmd.Normal, 0, 0);
+      IDs     : constant array (Positive range <>) of Interfaces.Unsigned_32 :=
+        [0, 16#FFFF_FFFF#, 16#8000_0000#, 7, 71, 72, 71];
+   begin
+      V.Disable (View);
+      Sch.Enable (Channel);
+      V.Disable (View);
+      if V.Channel_Type_At (V.Capabilities (View), 1) /= V.Scheduling then
+         raise Program_Error with "Scheduling capability unavailable after Disable";
+      end if;
+      Sch.Enable (Channel);
+      declare
+         Request : Cmd.Abort_Request := Cmd.Exec_Abort (Channel, Info);
+      begin
+         if Cmd.Status (Cmd.Wait (Request, 1_000)) /= V.Success then
+            raise Program_Error with "Scheduling command did not complete after re-enable";
+         end if;
+      end;
+      for Expected of IDs loop
+         if Meta.Receive_Execute_Task_Ack (Ack, 0).Command_ID /= Expected then
+            raise Program_Error with "Scheduling metadata lost across Disable/Enable";
+         end if;
+      end loop;
+      Sch.Close (Channel);
+      Refused (View);
+   end Scheduling_Cycle;
+
+   procedure Scheduling_Failed_Finalization (Provider_Path : String) is
+      Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "sched-disable031-ada-fail");
+      Channel : Sch.Scheduling_Channel := Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
+      View    : V.View := Sch.As_Channel (Channel);
+   begin
+      Sch.Enable (Channel);
+      Refused (View);
+      if not Sch.Is_Open (Channel) then
+         raise Program_Error with "failed Disable consumed Scheduling owner";
+      end if;
+   --  Scope exit must not raise despite sticky cleanup failure.
+   end Scheduling_Failed_Finalization;
+
    procedure Run (Provider_Path : String) is
    begin
       for Family in 1 .. 4 loop
          Exercise (Provider_Path, Family);
       end loop;
+      Scheduling_Cycle (Provider_Path);
+      Scheduling_Failed_Finalization (Provider_Path);
       declare
-         Session    : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "sched-ada-common");
-         Instr      : IR.Instrumentation.Instrumentation_Channel :=
+         Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "sched-ada-common");
+         Instr   : IR.Instrumentation.Instrumentation_Channel :=
            IR.Instrumentation.Open (Session, IR.Instrumentation.Create_Config (ID, ID, Location));
-         Track      : IR.Track.Track_Channel :=
+         Track   : IR.Track.Track_Channel :=
            IR.Track.Open (Session, IR.Track.Create_Config (ID, ID, Location));
-         Scheduling : IR.Scheduling.Scheduling_Channel :=
-           IR.Scheduling.Open (Session, IR.Scheduling.Create_Config (ID, ID, Location));
-         IV         : V.View := IR.Instrumentation.As_Channel (Instr);
-         TV         : V.View := IR.Track.As_Channel (Track);
-         SV         : V.View := IR.Scheduling.As_Channel (Scheduling);
+         IV      : V.View := IR.Instrumentation.As_Channel (Instr);
+         TV      : V.View := IR.Track.As_Channel (Track);
       begin
          Refused (IV);
          Refused (TV);
-         Refused (SV);
          V.Close (IV);
          V.Close (TV);
-         V.Close (SV);
          IR.Instrumentation.Close (Instr);
          IR.Track.Close (Track);
-         IR.Scheduling.Close (Scheduling);
          AMS.MEL.Close (Session);
       end;
       Ada.Text_IO.Put_Line ("PASS: safe Ada standalone common Disable");

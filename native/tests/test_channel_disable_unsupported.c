@@ -36,8 +36,9 @@ int main(void)
     CALL(ams_mel_ir_buffer_open, session, 16, -20, &buffer, &result);
     for (unsigned pass = 0; pass < 2; ++pass) {
         for (unsigned i = 0; i < 4; ++i) {
-            CHECK(ams_mel_ir_channel_disable(views[i], &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
-            CHECK(result == UINT32_MAX);
+            CHECK(ams_mel_ir_channel_disable(views[i], &result, ARGS) ==
+                  (i == 2 ? AMS_MEL_OK : AMS_MEL_PROVIDER_FAILED));
+            CHECK(result == (i == 2 && pass ? AMS_MEL_IR_RETURN_SUCCESS : UINT32_MAX));
             CHECK(ams_mel_ir_channel_register_buffer(views[i], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
             CHECK(ams_mel_ir_channel_unregister_buffer(views[i], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);

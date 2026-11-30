@@ -6433,6 +6433,11 @@ public:
     Return enable() override
     {
         record("scheduling_enabled");
+        if (scenario_.starts_with("sched-disable031-")) {
+            lifecycle_metadata(71U, 1U);
+            standalone_enable_hook();
+            record("scheduling_enable_returning");
+        }
         if (scenario_ == "sched-enable-throw")
             throw std::runtime_error("mock Scheduling enable exception");
         if (scenario_ == "sched-enable-fail") return Return::Fail;
@@ -6441,6 +6446,21 @@ public:
     Return disable() override
     {
         record("scheduling_disabled");
+        if (scenario_.starts_with("sched-disable031-")) {
+            struct ExitMarker {
+                ~ExitMarker() { record("scheduling_disable_leaving"); }
+            } marker;
+            lifecycle_metadata(72U, 2U);
+            if (scenario_ == "sched-disable031-throw")
+                throw std::runtime_error("mock Scheduling standalone Disable exception");
+            if (scenario_ == "sched-disable031-not-implemented") return Return::NotImplemented;
+            if (scenario_ == "sched-disable031-bad-pointer") return Return::BadPointer;
+            if (scenario_ == "sched-disable031-unknown") return static_cast<Return>(77U);
+            if (scenario_ == "sched-disable031-ada-fail" || scenario_ == "sched-disable031-pending-failed-detach")
+                return Return::Fail;
+            return standalone_disable("common-meta-disable019-" +
+                scenario_.substr(sizeof("sched-disable031-") - 1), 3U);
+        }
         if (scenario_ == "sched-disable-throw")
             throw std::runtime_error("mock Scheduling disable exception");
         return scenario_ == "sched-disable-fail" ? Return::Fail : Return::Success;
@@ -6475,16 +6495,16 @@ public:
      * counted by mock_scheduling_ack_registrations, never by
      * scheduling_specific_calls. */
     Return registerMetadataCallback(ExecuteTaskAckCallback callback) override
-    { return execute_task_ack_.register_callback(scenario_, *this, std::move(callback)); }
+    { return execute_task_ack_.register_callback(metadata_scenario(), *this, std::move(callback)); }
     /* IRMEL-ADA-013: the second implemented Scheduling-specific method,
      * counted by mock_scheduling_rep_registrations only, never by
      * scheduling_specific_calls or mock_scheduling_ack_registrations. */
     Return registerMetadataCallback(TaskExecutingCallback callback) override
-    { return task_executing_.register_callback(scenario_, *this, std::move(callback)); }
+    { return task_executing_.register_callback(metadata_scenario(), *this, std::move(callback)); }
     mel::RequestFor<irmel::TrackListResponse> send(irmel::PrioritizedTrackListCmd command) override
     {
         using Receipt = irmel::TrackListResponse;
-        if (!scenario_.starts_with("sched-prioritized-") && scenario_ != "sched-events-commands" && scenario_ != "sched-performance-commands")
+        if (!scenario_.starts_with("sched-prioritized-") && !holds_all_scheduling_commands())
             return unsupported<Receipt>("scheduling_prioritized_track_list_sent");
         ++prioritized_calls;
         record("scheduling_prioritized_track_list_sent");
@@ -6521,7 +6541,7 @@ public:
             malformed_prioritized_receipt = std::make_unique<Receipt>(Receipt::Accepted);
             return ready_request(std::shared_ptr<Receipt>{std::shared_ptr<Receipt>{}, malformed_prioritized_receipt.get()});
         }
-        if (scenario_ == "sched-events-commands" || scenario_ == "sched-performance-commands" || scenario_ == "sched-prioritized-delayed" || scenario_ == "sched-prioritized-detach-fail")
+        if (holds_all_scheduling_commands() || scenario_ == "sched-prioritized-delayed" || scenario_ == "sched-prioritized-detach-fail")
             return held_request(std::make_shared<Receipt>(Receipt::Accepted), 19);
         if (scenario_ == "sched-prioritized-update-independent")
             return held_request(std::make_shared<Receipt>(Receipt::Rejected), 19);
@@ -6547,7 +6567,7 @@ public:
         ScheduleCreatedCallback callback) override
     {
         if (scenario_.rfind("sched-created-", 0U) != 0U && scenario_ != "sched-both-sync" &&
-            scenario_ != "sched-both-all-events" && scenario_ != "sched-both-events-drain")
+            metadata_scenario() != "sched-both-all-events" && scenario_ != "sched-both-events-drain")
             return unsupported_registration("scheduling_sched_created_registered");
         record("scheduling_sched_created_registered");
         created_ = std::move(callback);
@@ -6562,7 +6582,7 @@ public:
             created_(*this, &value);
             return Return::Fail;
         }
-        if (scenario_ == "sched-created-sync" || scenario_ == "sched-both-sync" || scenario_ == "sched-both-all-events" ||
+        if (scenario_ == "sched-created-sync" || scenario_ == "sched-both-sync" || metadata_scenario() == "sched-both-all-events" ||
             scenario_ == "sched-created-detach-fail") {
             for (unsigned i = 0; i < 3U; ++i) {
                 const auto value = build_created(i);
@@ -6591,7 +6611,7 @@ public:
         UpdateTrackListCallback callback) override
     {
         if (!scenario_.starts_with("sched-update-") && scenario_ != "sched-both-sync" &&
-            scenario_ != "sched-both-all-events" && scenario_ != "sched-both-events-drain" &&
+            metadata_scenario() != "sched-both-all-events" && scenario_ != "sched-both-events-drain" &&
             scenario_ != "sched-prioritized-update-independent")
             return unsupported_registration("scheduling_update_track_list_registered");
         record("scheduling_update_track_list_registered");
@@ -6602,7 +6622,7 @@ public:
             active_update_channel = this;
         }
         if (update_reentry) update_reentry();
-        if (scenario_ == "sched-update-sync" || scenario_ == "sched-both-sync" || scenario_ == "sched-both-all-events" ||
+        if (scenario_ == "sched-update-sync" || scenario_ == "sched-both-sync" || metadata_scenario() == "sched-both-all-events" ||
             scenario_ == "sched-update-detach-fail" || scenario_ == "sched-update-fail") {
             deliver_update(update_, *this, 0U, 0U);
             deliver_update(update_, *this, UINT32_MAX, 1U);
@@ -6632,7 +6652,7 @@ public:
     Return registerMetadataCallback(TaskEventsCallback callback) override
     {
         if (!scenario_.starts_with("sched-events-") && scenario_ != "sched-performance-not-supported" &&
-            scenario_ != "sched-both-all-events" &&
+            metadata_scenario() != "sched-both-all-events" &&
             scenario_ != "sched-both-events-drain")
             return unsupported_registration("scheduling_task_events_registered");
         record("scheduling_task_events_registered");
@@ -6643,7 +6663,7 @@ public:
             active_events_channel = this;
         }
         if (events_reentry) events_reentry();
-        if (scenario_ == "sched-events-sync" || scenario_ == "sched-both-all-events" ||
+        if (scenario_ == "sched-events-sync" || metadata_scenario() == "sched-both-all-events" ||
             scenario_ == "sched-events-detach-fail" || scenario_ == "sched-events-fail") {
             for (std::uint32_t i = 0; i < 8; ++i)
                 deliver_task_event(events_, *this, i, i == 1 ? UINT32_MAX : 19 * i,
@@ -6673,7 +6693,7 @@ public:
     }
     Return registerMetadataCallback(ScanPerformanceCallback callback) override
     {
-        if (!scenario_.starts_with("sched-performance-") && scenario_ != "sched-both-all-events" &&
+        if (!scenario_.starts_with("sched-performance-") && metadata_scenario() != "sched-both-all-events" &&
             scenario_ != "sched-both-events-drain")
             return unsupported_registration("scheduling_scan_performance_registered");
         record("scheduling_scan_performance_registered");
@@ -6688,7 +6708,7 @@ public:
             for (unsigned i = 0; i < 14; ++i) deliver_performance(performance_, *this, i);
             for (unsigned i = 1; i <= 7; ++i) deliver_performance(performance_, *this, 0, i);
         }
-        if (scenario_ == "sched-both-all-events" || scenario_ == "sched-performance-detach-fail" ||
+        if (metadata_scenario() == "sched-both-all-events" || scenario_ == "sched-performance-detach-fail" ||
             scenario_ == "sched-performance-fail") {
             deliver_performance(performance_, *this, 0);
             deliver_performance(performance_, *this, 1);
@@ -6710,7 +6730,7 @@ public:
     }
     mel::RequestFor<Return> exec(irmel::AbortTask) override
     {
-        if (scenario_.rfind("sched-abort-", 0) != 0 && scenario_ != "sched-events-commands" && scenario_ != "sched-performance-commands")
+        if (scenario_.rfind("sched-abort-", 0) != 0 && !holds_all_scheduling_commands() && scenario_ != "sched-disable031-ada")
             return unsupported<Return>("scheduling_abort_task_exec");
         ++scheduling_abort_calls;
         record("scheduling_abort_task_exec");
@@ -6718,7 +6738,7 @@ public:
         c2_send_boundary(15);
         if (scenario_ == "sched-abort-exec-throw")
             throw std::runtime_error("mock AbortTask exec exception");
-        if (scenario_ == "sched-events-commands" || scenario_ == "sched-performance-commands" || scenario_ == "sched-abort-delayed")
+        if (holds_all_scheduling_commands() || scenario_ == "sched-abort-delayed")
             return held_request(std::make_shared<Return>(Return::Success), 15);
         if (scenario_ == "sched-abort-unsupported" || scenario_ == "sched-abort-invalid-state") {
             std::promise<mel::ErrorOr<std::shared_ptr<Return>>> promise;
@@ -6744,7 +6764,7 @@ public:
     }
     mel::RequestFor<Return> exec(irmel::IRSTScanTask task) override
     {
-        if (scenario_.rfind("sched-scan-", 0) != 0 && scenario_ != "sched-events-commands" && scenario_ != "sched-performance-commands")
+        if (scenario_.rfind("sched-scan-", 0) != 0 && !holds_all_scheduling_commands())
             return unsupported<Return>("scheduling_scan_task_exec");
         const auto params = task.getParams();
         const auto center = params.getCenter();
@@ -6773,7 +6793,7 @@ public:
         c2_send_boundary(17);
         if (scenario_ == "sched-scan-exec-throw")
             throw std::runtime_error("mock ScanTask exec exception");
-        if (scenario_ == "sched-events-commands" || scenario_ == "sched-performance-commands" || scenario_ == "sched-scan-delayed" || scenario_ == "sched-scan-detach-fail")
+        if (holds_all_scheduling_commands() || scenario_ == "sched-scan-delayed" || scenario_ == "sched-scan-detach-fail")
             return held_request(std::make_shared<Return>(Return::Success), 17);
         if (scenario_ == "sched-scan-unsupported" || scenario_ == "sched-scan-invalid-state") {
             std::promise<mel::ErrorOr<std::shared_ptr<Return>>> promise;
@@ -6807,7 +6827,7 @@ public:
     }
     mel::RequestFor<Return> exec(irmel::IRSTStareTask task) override
     {
-        if (scenario_.rfind("sched-stare-", 0) != 0 && scenario_ != "sched-events-commands" && scenario_ != "sched-performance-commands")
+        if (scenario_.rfind("sched-stare-", 0) != 0 && !holds_all_scheduling_commands())
             return unsupported<Return>("scheduling_stare_task_exec");
         const auto params = task.getParams();
         const auto center = params.getCenter();
@@ -6826,7 +6846,7 @@ public:
         c2_send_boundary(16);
         if (scenario_ == "sched-stare-exec-throw")
             throw std::runtime_error("mock StareTask exec exception");
-        if (scenario_ == "sched-events-commands" || scenario_ == "sched-performance-commands" || scenario_ == "sched-stare-delayed" || scenario_ == "sched-stare-detach-fail")
+        if (holds_all_scheduling_commands() || scenario_ == "sched-stare-delayed" || scenario_ == "sched-stare-detach-fail")
             return held_request(std::make_shared<Return>(Return::Success), 16);
         if (scenario_ == "sched-stare-unsupported" || scenario_ == "sched-stare-invalid-state") {
             std::promise<mel::ErrorOr<std::shared_ptr<Return>>> promise;
@@ -6860,7 +6880,7 @@ public:
     }
     mel::RequestFor<Return> exec(irmel::IRSTTrackTask task) override
     {
-        if (scenario_.rfind("sched-track-", 0) != 0 && scenario_ != "sched-events-commands" && scenario_ != "sched-performance-commands")
+        if (scenario_.rfind("sched-track-", 0) != 0 && !holds_all_scheduling_commands())
             return unsupported<Return>("scheduling_track_task_exec");
         const auto params = task.getParams();
         const auto info = task.getTaskInfo();
@@ -6888,7 +6908,7 @@ public:
         c2_send_boundary(18);
         if (scenario_ == "sched-track-exec-throw")
             throw std::runtime_error("mock TrackTask exec exception");
-        if (scenario_ == "sched-events-commands" || scenario_ == "sched-performance-commands" || scenario_ == "sched-track-delayed" || scenario_ == "sched-track-detach-fail")
+        if (holds_all_scheduling_commands() || scenario_ == "sched-track-delayed" || scenario_ == "sched-track-detach-fail")
             return held_request(std::make_shared<Return>(Return::Success), 18);
         if (scenario_ == "sched-track-unsupported" || scenario_ == "sched-track-invalid-state") {
             std::promise<mel::ErrorOr<std::shared_ptr<Return>>> promise;
@@ -6921,6 +6941,25 @@ public:
         return ready_request(std::make_shared<Return>(value));
     }
 private:
+    const std::string& metadata_scenario() const
+    {
+        static const std::string all{"sched-both-all-events"};
+        return scenario_.starts_with("sched-disable031-") ? all : scenario_;
+    }
+    bool holds_all_scheduling_commands() const
+    {
+        return scenario_ == "sched-events-commands" || scenario_ == "sched-performance-commands" ||
+               scenario_ == "sched-disable031-metadata";
+    }
+    void lifecycle_metadata(std::uint32_t id, unsigned fixture)
+    {
+        (void)mock_scheduling_ack_deliver(id, id + 1U, 0U);
+        (void)mock_scheduling_events_republish_rep();
+        (void)mock_scheduling_created_deliver(fixture);
+        (void)mock_scheduling_update_deliver(id, fixture, 0);
+        (void)mock_scheduling_events_deliver(fixture, id, id + 1U, -17, 8U, 0);
+        (void)mock_scheduling_performance_deliver(fixture, 0U);
+    }
     static Return unsupported_registration(const char *event)
     {
         ++scheduling_specific_calls;
@@ -7387,6 +7426,9 @@ public:
         }
         if ((instance_ == "common-meta-disable019-detach-fail" ||
              instance_ == "common-meta-disable019-failed-detach" ||
+             instance_ == "sched-disable031-detach-fail" ||
+             instance_ == "sched-disable031-failed-detach" ||
+             instance_ == "sched-disable031-pending-failed-detach" ||
              instance_.rfind("c2-comms-r1-close-detach", 0U) == 0U ||
              instance_ == "common-meta-detach-fail" ||
              instance_ == "stacked-detach-fail" ||
