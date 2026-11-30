@@ -306,3 +306,212 @@ or hardware. The leak-detection limitation and six unrelated native sanitizer
 failures above remain. PR #269 was already merged when this task started, so
 there is no open #269 to requalify under the proposed follow-on. No downstream
 branch was modified.
+
+## R1 — Hosted Python subprocess SIGSEGV investigation
+
+NATIVE-QA-001-R1 investigated the hosted Python crash reported against PR #274
+after the function-type correction above. Everything earlier in this document is
+preserved unchanged; it records the original qualification.
+
+### Original hosted failure
+
+| Field | Value |
+| --- | --- |
+| Workflow run, attempt | Bootstrap CI [46345341618](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/46345341618), attempt 1, conclusion `failure` |
+| Job | [`python` 141606211869](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/46345341618/job/141606211869), runner `GitHub Actions 1000034290` |
+| Source | synthetic merge `26d50ee7961c48a1f2ee26080156bfaa57d510c8` = base `b2096409b35eff2040efb37ef84ab5ee95373f76` + HEAD `7bece100ccb41e570dbde860acf99fc98c7f071b` |
+| Environment | `ubuntu-24.04` image 20261122.23.1, Ubuntu 24.04.5 LTS, GCC 13.3.0, `/usr/bin/python3.12` 3.12.3 |
+| Native build | `make test-native`: test tree, `CMAKE_BUILD_TYPE=Debug`, `AMS_MEL_SANITIZED_BUILD_ENVIRONMENT=ON` (hardened; no ASan/UBSan) |
+| Failure | `test_ir_track_system_response.LifetimeTests.test_isolated_lifetimes (case='post-send-worker-launch')`: `AssertionError: -11 != 0 :` with empty child stdout and stderr; 955 tests ran, `FAILED (failures=1)`; every other test passed |
+
+The hosted log is the only diagnostic output. The child produced no output and no
+core file was retained. The log is kept outside the repository with SHA-256
+`62a5ee32b5f7b502aaec972932266f4a396e2794fd91f06278c2c2e0e45ca097`. A refetch
+after the rerun returned the same digest.
+
+### Subsequent hosted attempt
+
+Attempt 1 ran against the current PR HEAD and merge candidate. Its `python` job
+was rerun once without a source change. That produced attempt 2, job
+[141615780660](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/46345341618/job/141615780660)
+on runner `GitHub Actions 1000034347`, using the same merge `26d50ee` and
+toolchain. It passed (`Ran 955 tests`, `OK`). No further blind retry was made.
+That pass is recorded only as a non-recurrence. It is not evidence of a fix.
+
+### Reproduction environment
+
+The development host uses Debian 13, glibc 2.41, and Python 3.13.5. It never
+reproduced the crash. Reproduction therefore used an `ubuntu:24.04` container
+matching the hosted toolchain: glibc 2.39-0ubuntu8.12, Python 3.12.3, GCC 13.3.0,
+CMake 3.28.3, and GDB 15.1. Independent extracted source trees were built with
+the hosted `make test-native` configuration:
+
+- baseline: unchanged main `b2096409`;
+- candidate: PR #274 merge `26d50ee`;
+- incorporated main: `06609423bc5c19d6e6683f818e6a17742e06092c`;
+- R1 correction: incorporated main plus the R1 fixture change.
+
+Each child ran in a fresh working directory with `ulimit -c unlimited`. Cores
+were retained and examined with GDB and `libc6-dbg`.
+
+### Root cause
+
+**Classification: C, test-fixture defect, inherited from main. It is not
+specific to PR #274 and is not a production lifetime defect.**
+
+The `post-send-*` cases do the following:
+
+1. Inject a post-send failure.
+2. Close the Track channel and Session.
+3. Release the compiled mock's pending-response barrier with `barrier.touch()`.
+4. Return immediately.
+
+`child()` then leaves `mock.patch.dict(os.environ, …)`. That restore runs
+`os.environ.clear()` and `update()`, which call `unsetenv()` and `putenv()` on
+every variable.
+
+Concurrently, the mock's detached response producer wakes from the barrier and
+runs `record("track_response_completed")`. That call reads
+`getenv("AMS_MEL_TEST_TIMELINE")` and then `getenv("AMS_MEL_TEST_LIFETIME_LOG")`.
+In glibc 2.39, `getenv()` is not safe against concurrent `setenv()` or
+`unsetenv()`. The reader can dereference an `environ` entry that the main thread
+is replacing.
+
+Evidence:
+
+- **Native cores:** all 51 cores from the first amplified campaign faulted in
+  `__GI_getenv` (`getenv.c:31`) on the mock producer thread. The frames were
+  `ams_mel_test_timeline::record` or `record`, then the
+  `MockTrackChannel::send(SystemTrackDataResponse)` producer lambda
+  (`mock_provider.cpp:5148` on the candidate and `:5147` on the baseline).
+  - Faulting variable: `AMS_MEL_TEST_TIMELINE` in 47 cores and
+    `AMS_MEL_TEST_LIFETIME_LOG` in 4.
+  - Main thread in the clearest cores: inside `__add_to_environ`, `setenv`, or
+    `free`, under `_PyEval_EvalFrameDefault`.
+  - Other cores caught the main thread just after its environment write.
+  - No facade worker, request, provider-unload, or static-destructor frame was on
+    any faulting stack.
+- **Mechanism:** a standalone C program with one thread calling `getenv()` and
+  another doing unset-all/set-all crashed 5/5 under Ubuntu glibc 2.39. It
+  completed 5/5 under Debian glibc 2.41. This explains why the development host
+  never reproduced the crash.
+- **Timing:** `strace` on the unamplified child showed that the producer's
+  post-barrier `getenv()` and log append overlap the parent's environment
+  restore. In several runs the producer saw `AMS_MEL_TEST_TIMELINE` already
+  unset. The hazard window is real but very small, about 0.2 ms.
+- **Production code:** no non-failpoint production `getenv()` exists in
+  `native/src`. Facade workers never launch in these cases. Retention, admission
+  accounting, and provider residency are unchanged. Each mechanism the task
+  listed as a possible cause was checked against the cores:
+  - submission failure handling, parent closure, asynchronous provider
+    completion, static destruction, and DSO unloading do not appear;
+  - mock barrier release is only the trigger;
+  - Python finalization and process exit are reached only because the child
+    returns without waiting.
+
+The same unsynchronized shape exists in `test_ir_track_data_update.py`
+`post-send-*`, merged after `b2096409` by PR #275. There the
+`track_update_completed` producer races the same restore.
+
+### Reproduction campaign
+
+Every iteration is an isolated `python3 -W error … --child CASE` subprocess.
+Counts are completed iterations. No campaign had timeouts or non-SIGSEGV
+failures.
+
+| Campaign | Source | Case | Runs | SIGSEGV |
+| --- | --- | --- | ---: | ---: |
+| Unamplified, 4 parallel | baseline `b2096409` | `post-send-worker-launch` | 1,000 | 0 |
+| Unamplified, 4 parallel | baseline `b2096409` | `post-send-allocation` | 1,000 | 0 |
+| Unamplified, 4 parallel | candidate `26d50ee` | `post-send-worker-launch` | 1,000 | 0 |
+| Unamplified, 4 parallel | candidate `26d50ee` | `post-send-allocation` | 1,000 | 0 |
+| 150 / 400 extra env vars, 8 parallel | candidate | `post-send-worker-launch` | 300 + 300 | 0 |
+| 2,500 extra env vars, 16 parallel | baseline / candidate | `post-send-worker-launch` | 3,000 / 3,000 | 0 / 0 |
+| Restore loop after barrier, 150 vars | baseline | `post-send-worker-launch` | 1,000 | **23** |
+| Restore loop after barrier, 150 vars | candidate | `post-send-worker-launch` | 1,000 | **28** |
+| Faithful widened restore | baseline | `post-send-worker-launch` | 60 | **2** |
+| Faithful widened restore | incorporated main `06609423` | SystemTrackDataResponse `post-send-worker-launch` / `post-send-allocation` | 150 / 150 | **6 / 8** |
+| Faithful widened restore | incorporated main | TrackDataUpdate `post-send-worker-launch` / `post-send-allocation` | 150 / 150 | **7 / 3** |
+| Faithful widened restore | incorporated main | the other 10 SystemTrackDataResponse and 11 TrackDataUpdate isolated cases | 150 each | 0 |
+
+The amplification drivers are diagnostic only. They leave repository sources
+unchanged and live in the external evidence directory.
+
+- **Restore loop:** repeats `os.environ` clear/update for 50 ms after the
+  test's own `barrier.touch()`.
+- **Faithful widened restore:** wraps the real
+  `unittest.mock._patch_dict._unpatch_dict` and repeats the same restore for
+  50 ms at the exact point where the test performs it. An unsynchronized
+  producer is exposed, while a synchronized child is unaffected.
+
+Only the four `post-send-*` cases crash. Every other isolated case already
+waits for its released producer before the restore, through
+`request.wait()`, `reclaimed()`, or the native completion boundary. Baseline and
+candidate rates are statistically indistinguishable. The crash depends on
+timing at process teardown, specifically the environment restore. It does not
+depend on compiler configuration, and parallel load alone does not expose it.
+
+### Correction
+
+The R1 correction changes only test files. Production code, the compiled mock,
+the native tests, and the function-type correction are unchanged:
+
+- `python/tests/test_ir_track_system_response.py` adds
+  `await_producer_event()`. This is a bounded 5 s poll of the existing mock
+  lifetime log, using the same pattern as the existing
+  `test_common_channel.wait_for_event`. After `barrier.touch()`, the
+  `post-send-*` path waits for `track_response_completed`. It then asserts that
+  the event was recorded exactly once, that the completion boundary still
+  reports zero consumptions (`boundary()[0] == 0`: the completed future stays
+  retained and is never consumed by a worker), and that no teardown event
+  occurred. The existing early return and the "don't wait for a worker that
+  never launched" contract are kept.
+- `python/tests/test_ir_track_data_update.py` makes the identical change for
+  `track_update_completed`.
+- `assert_released_producers_quiesced()` runs inside both `child()` patch
+  contexts, before the environment restore. For every barrier file that exists,
+  the matching completion record must be present. A future case that releases a
+  mock producer and returns without synchronizing fails deterministically with an
+  assertion instead of an intermittent SIGSEGV.
+
+The wait is an observation of an event, not a delay. It ends as soon as the
+producer has finished both `getenv()` calls in `record()`. After that point the
+producer only calls `promise.set_value()` and exits, and does not read the
+environment again. The
+test does not ignore signals, accept negative return codes, add retries, call
+`os._exit` on success, change retention, or relax the Python gate.
+
+### Regression evidence
+
+- **Negative control:** with only the R1 wait removed and the quiescence guard
+  kept, `post-send-worker-launch` failed **50/50** times with `AssertionError:
+  'track_response_completed' not found … finish-response released before
+  environment restore`. This proves deterministic detection.
+- **Corrected, faithful widened restore:** 400 runs each of
+  SystemTrackDataResponse `post-send-worker-launch` and `post-send-allocation`,
+  and TrackDataUpdate `post-send-worker-launch` and `post-send-allocation`. All
+  1,600 runs passed with 0 SIGSEGV. On unchanged incorporated main the same
+  amplifier gave 24 SIGSEGV in 600 runs.
+- **Corrected, unamplified:** 1,000 + 1,000 isolated `post-send-worker-launch`
+  and `post-send-allocation` runs on the corrected tree, with 0 failures. The
+  same counts on unchanged incorporated main also gave 0 failures.
+
+The unamplified rows show only that the change does not break the ordinary
+path. The demonstrated correction rests on the amplified rows and the cores.
+
+### R1 limitations
+
+The original hosted child left no core file. The attribution is therefore
+supported by matching evidence rather than a hosted core: a child failure with
+no output, a hosted toolchain whose glibc is affected, the only race found, and
+51 matching native cores from the identical case and toolchain. The race was
+reproduced only with timing amplification. Unamplified runs of unchanged sources
+failed 0 times in 12,600, consistent with one hosted failure in a window of about
+0.2 ms. Those 12,600 runs are the 4,000 baseline and candidate runs, the 6,600
+environment-padded runs, and 2,000 runs of incorporated main.
+
+The same `record()` and `getenv()` pattern appears throughout the mock. Other
+suites, including the C2, Erase, and Calibration children that assign
+`os.environ` directly and never restore it, were not shown to be affected and
+were not changed. C and Ada tests that `setenv()` or `unsetenv()` while
+producers run were not changed by R1.

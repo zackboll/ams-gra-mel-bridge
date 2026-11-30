@@ -14,6 +14,7 @@ import pickle
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 import weakref
@@ -542,6 +543,29 @@ def assert_unloaded(test):
         test.fail('mock still loaded after native graph reclamation')
 
 
+def await_producer_event(test, events, event):
+    """Wait for a released mock producer's final environment-reading record.
+
+    A released pending-response producer calls getenv() while recording its
+    completion. glibc does not make getenv() safe against a concurrent
+    setenv()/unsetenv(), which is what restoring os.environ performs, so a child
+    must observe this record before restoring the environment or exiting
+    (NATIVE-QA-001-R1). This bounded observation is not an ownership proof.
+    """
+    for _ in range(5000):
+        if event in events():
+            return
+        time.sleep(0.001)
+    test.fail(f'timed out waiting for {event}: {events()}')
+
+
+def assert_released_producers_quiesced(test, events, barriers):
+    """No released mock producer may still read the environment at restore."""
+    for barrier, event in barriers:
+        if barrier.exists():
+            test.assertIn(event, events(), f'{barrier.name} released before environment restore')
+
+
 def isolated_lifetime(test, case, events, barrier):
     scenarios = {'deferred-detach': 'track-response-detach-fail',
                  'retained-owner': 'track-detach-fail'}
@@ -581,6 +605,11 @@ def isolated_lifetime(test, case, events, barrier):
         with mock_library():
             pass  # RTLD_NOLOAD confirms retention, not recovery.
         barrier.touch()
+        # Only the mock producer runs after the release. No facade worker exists.
+        await_producer_event(test, events, 'track_response_completed')
+        test.assertEqual(events().count('track_response_completed'), 1)
+        test.assertEqual(boundary(test)[0], 0)  # Completed future retained, never consumed.
+        test.assertTrue(set(DESTROY).isdisjoint(events()))
         return  # Permanent emergency graph; don't wait for a worker that never launched.
 
     request = track.submit_system_track_data_response(RICH)
@@ -786,6 +815,7 @@ def child(case):
                 isolated_reentrant(test, events)
             else:
                 isolated_lifetime(test, case, events, barrier)
+            assert_released_producers_quiesced(test, events, ((barrier, 'track_response_completed'),))
 
 
 if __name__ == '__main__':
