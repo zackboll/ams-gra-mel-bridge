@@ -119,7 +119,8 @@ class ChannelView:
 
     Created by :meth:`ControlChannel.channel_view`, :meth:`ImageStream.channel_view`,
     :meth:`InstrumentationChannel.channel_view`, :meth:`HealthStatusChannel.channel_view`,
-    or :meth:`StackedChannel.channel_view`.
+    :meth:`StackedChannel.channel_view`, :meth:`TrackChannel.channel_view`,
+    or :meth:`SchedulingChannel.channel_view`.
     This object owns only the native
     ``ams_mel_ir_channel`` weak-view wrapper; that native view owns only weak
     family state. It never retains its typed Python source, the Session, the

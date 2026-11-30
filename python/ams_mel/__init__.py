@@ -21,7 +21,7 @@ CommsTest reports. Request timeout and close do not cancel provider work.
 Common Channel: :meth:`ControlChannel.channel_view`,
 :meth:`ImageStream.channel_view`, :meth:`InstrumentationChannel.channel_view`,
 :meth:`HealthStatusChannel.channel_view`, :meth:`StackedChannel.channel_view`,
-and :meth:`TrackChannel.channel_view`
+:meth:`SchedulingChannel.channel_view`, and :meth:`TrackChannel.channel_view`
 return a weak :class:`ChannelView` offering
 the inherited KeepAlive (the existing :class:`ReturnRequest`), CommsTest
 (:class:`CommsRequest`), and a complete Python-owned
@@ -236,6 +236,8 @@ from .ir import (
     HealthStatusChannel,
     StackedConfig,
     StackedChannel,
+    SchedulingConfig,
+    SchedulingChannel,
     TrackConfig,
     TrackChannel,
     TrackStatus,
@@ -473,6 +475,8 @@ for _public_symbol in (
     ImageBand,
     StackedConfig,
     StackedChannel,
+    SchedulingConfig,
+    SchedulingChannel,
     TrackConfig,
     TrackChannel,
     TrackStatus,
@@ -709,6 +713,8 @@ __all__ = [
     "HealthStatusChannel",
     "StackedConfig",
     "StackedChannel",
+    "SchedulingConfig",
+    "SchedulingChannel",
     "TrackConfig",
     "TrackChannel",
     "TrackStatus",

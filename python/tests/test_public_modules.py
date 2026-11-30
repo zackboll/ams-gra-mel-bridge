@@ -71,6 +71,26 @@ class PublicModuleTests(unittest.TestCase):
         self.assertIs(type(config.channel_id), ams_mel.UciId)
         self.assertIs(type(config.sensor_location), ams_mel.ComponentLocation)
 
+    def test_scheduling_identity_and_canonical_shared_values(self):
+        from ams_mel import _scheduling, _types
+
+        for value in (_types.SchedulingConfig, _scheduling.SchedulingChannel):
+            name = value.__name__
+            for module in (ams_mel, ir):
+                self.assertIn(name, module.__all__)
+                self.assertIs(getattr(module, name), value)
+            self.assertEqual(value.__module__, "ams_mel")
+            self.assertIs(pickle.loads(pickle.dumps(value)), value)
+        config = ir.SchedulingConfig.new(common.UciId(bytes(16), "Scheduling"),
+                                         common.UciId(bytes(16), "Platform"),
+                                         common.ComponentLocation(0.0, 0.0, 0.0, "", ""))
+        self.assertIs(type(config.channel_id), common.UciId)
+        self.assertIs(type(config.sensor_location), common.ComponentLocation)
+        self.assertEqual(pickle.loads(pickle.dumps(config)), config)
+        self.assertIs(_scheduling.ChannelCapability, ir.ChannelCapability)
+        self.assertIs(_scheduling.ChannelView, ir.ChannelView)
+        self.assertIs(ir.Session, ams_mel.Session)
+
     def test_track_identity_and_canonical_shared_values(self):
         from ams_mel import _track, _types
 

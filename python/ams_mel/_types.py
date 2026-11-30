@@ -114,6 +114,21 @@ class StackedConfig:
             raise _local_error(ErrorKind.INVALID_ARGUMENT, "incomplete StackedConfig") from error
 
 
+def _attachment_text(value: str, name: str) -> str:
+    if not isinstance(value, str):
+        raise _local_error(ErrorKind.INVALID_ARGUMENT, f"{name} must be str")
+    return str.__str__(value)  # Do not use a subclass's encode/contains hooks.
+
+
+def _attachment_identity(value: UciId, name: str) -> UciId:
+    if type(value) is not UciId:
+        raise _local_error(ErrorKind.INVALID_ARGUMENT, f"{name} must be UciId")
+    uuid = value.uuid
+    if not isinstance(uuid, bytes):
+        raise _local_error(ErrorKind.INVALID_ARGUMENT, "uuid must be exactly 16 bytes")
+    return UciId(bytes.__bytes__(uuid), _attachment_text(value.descriptive_label, "descriptive_label"))
+
+
 @dataclass(frozen=True)
 class TrackConfig:
     """IRST Track attachment identities and sensor location; no provider work."""
@@ -137,22 +152,9 @@ class TrackConfig:
     def _validated_values(self) -> tuple[UciId, UciId, ComponentLocation]:
         # Read each input field once, then validate and encode only the private
         # copies. A forced mutation cannot replace a value after validation.
-        def text(value: str, name: str) -> str:
-            if not isinstance(value, str):
-                raise _local_error(ErrorKind.INVALID_ARGUMENT, f"{name} must be str")
-            return str.__str__(value)  # Do not use a subclass's encode/contains hooks.
-
-        def identity(value: UciId, name: str) -> UciId:
-            if type(value) is not UciId:
-                raise _local_error(ErrorKind.INVALID_ARGUMENT, f"{name} must be UciId")
-            uuid = value.uuid
-            if not isinstance(uuid, bytes):
-                raise _local_error(ErrorKind.INVALID_ARGUMENT, "uuid must be exactly 16 bytes")
-            return UciId(bytes.__bytes__(uuid), text(value.descriptive_label, "descriptive_label"))
-
         try:
-            channel = identity(self.channel_id, "channel_id")
-            platform = identity(self.platform_id, "platform_id")
+            channel = _attachment_identity(self.channel_id, "channel_id")
+            platform = _attachment_identity(self.platform_id, "platform_id")
             location = self.sensor_location
             if type(location) is not ComponentLocation:
                 raise _local_error(ErrorKind.INVALID_ARGUMENT,
@@ -161,11 +163,54 @@ class TrackConfig:
                 _validate_double(location.offset_x_m, "offset_x_m"),
                 _validate_double(location.offset_y_m, "offset_y_m"),
                 _validate_double(location.offset_z_m, "offset_z_m"),
-                text(location.key, "key"),
-                text(location.system_name, "system_name"),
+                _attachment_text(location.key, "key"),
+                _attachment_text(location.system_name, "system_name"),
             )
         except AttributeError as error:
             raise _local_error(ErrorKind.INVALID_ARGUMENT, "incomplete TrackConfig") from error
+
+
+@dataclass(frozen=True)
+class SchedulingConfig:
+    """Scheduling attachment identities and sensor location; no provider work."""
+
+    channel_id: UciId
+    platform_id: UciId
+    sensor_location: ComponentLocation
+
+    def __post_init__(self) -> None:
+        channel, platform, location = SchedulingConfig._validated_values(self)
+        object.__setattr__(self, "channel_id", channel)
+        object.__setattr__(self, "platform_id", platform)
+        object.__setattr__(self, "sensor_location", location)
+
+    @classmethod
+    def new(cls, channel_id: UciId, platform_id: UciId,
+            sensor_location: ComponentLocation) -> "SchedulingConfig":
+        """Create a validated, immutable Scheduling attachment configuration."""
+        return cls(channel_id, platform_id, sensor_location)
+
+    def _validated_values(self) -> tuple[UciId, UciId, ComponentLocation]:
+        try:
+            channel = _attachment_identity(self.channel_id, "channel_id")
+            platform = _attachment_identity(self.platform_id, "platform_id")
+            location = self.sensor_location
+            if type(location) is not ComponentLocation:
+                raise _local_error(ErrorKind.INVALID_ARGUMENT,
+                                   "sensor_location must be ComponentLocation")
+            # Capture every field before float() can run caller code. Encode
+            # only the resulting private values, never reread the caller's config.
+            x, y, z = location.offset_x_m, location.offset_y_m, location.offset_z_m
+            key = _attachment_text(location.key, "key")
+            system = _attachment_text(location.system_name, "system_name")
+            return channel, platform, ComponentLocation(
+                _validate_double(x, "offset_x_m"),
+                _validate_double(y, "offset_y_m"),
+                _validate_double(z, "offset_z_m"),
+                key, system,
+            )
+        except AttributeError as error:
+            raise _local_error(ErrorKind.INVALID_ARGUMENT, "incomplete SchedulingConfig") from error
 
 
 @dataclass(frozen=True)
