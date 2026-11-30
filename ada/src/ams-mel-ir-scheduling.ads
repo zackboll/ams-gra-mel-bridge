@@ -3,11 +3,11 @@ private with AMS.MEL_C_API;
 with AMS.MEL.IR.Channel;
 
 --  Conditionally required IR MEL Scheduling channel (@RequiredIfIRSTTrackTasking).
---  IRMEL-ADA-011 implements only the Scheduling channel ownership/lifecycle
---  foundation: Open, explicit Enable, owned Capabilities, the weak inherited
---  common Channel view, and Close. Independent opt-in ExecuteTaskAck, TaskExecutingRep,
---  SchedCreatedRep and UpdateTrackListResponse reception is provided by
---  AMS.MEL.IR.Scheduling.Metadata.
+--  Open, explicit Enable, owned Capabilities and terminal Close manage the
+--  attachment. Non-terminal Disable is available through the weak common
+--  Channel view. Independent opt-in ExecuteTaskAck, TaskExecutingRep,
+--  SchedCreatedRep, UpdateTrackListResponse, TaskEvents and ScanPerformanceReport
+--  reception is provided by AMS.MEL.IR.Scheduling.Metadata.
 --  Task execution and PrioritizedTrackListCmd submission are provided separately by
 --  AMS.MEL.IR.Scheduling.Commands.
 --
@@ -35,7 +35,7 @@ package AMS.MEL.IR.Scheduling is
    type Scheduling_Channel is limited private;
    --  Limited controlled owner of an attached provider Scheduling channel. It
    --  retains the native Session graph and provider library independently of
-   --  the parent Ada Session. Admitted common requests keep their own native
+   --  the parent Ada Session. Admitted requests keep their own native
    --  lifetime and can defer physical teardown after public closure.
    --  Finalization is non-raising.
    function Open (Parent : Session; Config : Scheduling_Config) return Scheduling_Channel;
@@ -52,11 +52,13 @@ package AMS.MEL.IR.Scheduling is
    --  @param Channel Scheduling owner to inspect without provider access.
    --  @return True for a present native handle, even if lifecycle has failed.
    procedure Enable (Channel : in out Scheduling_Channel);
-   --  Explicitly call the inherited Channel enable on an Attached owner; an
-   --  already Enabled owner is idempotent. Provider refusal or exception raises
-   --  a provider error and marks failure; retrying Enable does not recover it.
+   --  Explicitly call the inherited Channel enable on an Attached owner,
+   --  including after a successful Channel.Disable. An already Enabled owner
+   --  is a no-op. Provider refusal or exception fails the lifecycle; retrying
+   --  Enable does not recover it. An in-progress Enable or Disable is ineligible.
    --  Enabling does not submit, queue or schedule any task.
    --  @param Channel Open Attached or already Enabled owner; serialize owner operations.
+   --  @exception Provider_Error Ineligible state, provider refusal, exception or deferred cleanup failure.
    function Capabilities
      (Channel : Scheduling_Channel) return AMS.MEL.IR.Channel.Channel_Capability;
    --  Copy provider capabilities while Attached or Enabled. Task_Schedule_Depth
@@ -66,19 +68,21 @@ package AMS.MEL.IR.Scheduling is
    --  @param Channel Eligible Scheduling owner, externally serialized against Close.
    --  @return Owned snapshot valid after channel, Session and provider closure.
    function As_Channel (Channel : Scheduling_Channel) return AMS.MEL.IR.Channel.View;
-   --  Allocate a weak common view (KeepAlive, CommsTest, Capabilities) without
+   --  Allocate a weak common view (KeepAlive, CommsTest, Capabilities, Disable) without
    --  changing lifecycle. Closing the view leaves this owner intact; closing
    --  this owner makes later view operations fail. Admitted common requests
    --  retain their own lifetime and use Scheduling-only request accounting.
    --  @param Channel Open Scheduling owner to reference weakly.
    --  @return Weak common view; its handle presence does not prove target existence.
    procedure Close (Channel : in out Scheduling_Channel);
-   --  Stop public admission and close the owner without cancelling futures.
-   --  There is no separate Disable: Close calls the inherited provider disable
-   --  only if Enable was attempted, then detaches. Physical teardown waits for
-   --  admitted common requests. A detach failure retains the graph and handle
-   --  for retry; a disable failure after a successful detach still raises.
+   --  Stop admission and metadata streams (queued events can drain) without
+   --  cancelling futures. Teardown waits for admitted requests and lifecycle
+   --  calls, disables only an outstanding Enable cycle, and then detaches.
+   --  A failed standalone Disable is not retried. Synchronous detach failure
+   --  retains the graph and handle for a Close retry; uncertain deferred
+   --  detach retains the graph even when the public handle is gone.
    --  @param Channel Scheduling owner to close; serialize against its public operations.
+   --  @exception Provider_Error Cleanup failure, including an earlier standalone Disable failure even if detach succeeds.
 
 private
    type Scheduling_Config is record

@@ -1265,11 +1265,15 @@ if(AMS_MEL_BUILD_TESTS)
     target_link_libraries(test_channel_disable PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS} Threads::Threads)
     add_dependencies(test_channel_disable mock_ir_provider)
     ams_mel_warnings(test_channel_disable)
-    foreach(family IN ITEMS c2 health stacked image)
+    foreach(family IN ITEMS c2 health stacked image scheduling)
         foreach(case IN ITEMS never once cycles fail refuse throw reentry close concurrent pending enable-inflight detach-fail failed-detach)
             add_test(NAME channel_disable_${family}_${case} COMMAND test_channel_disable ${family} ${case})
             set_tests_properties(channel_disable_${family}_${case} PROPERTIES TIMEOUT 30)
         endforeach()
+    endforeach()
+    foreach(case IN ITEMS not-implemented bad-pointer unknown reenable-close enable-close enable-concurrent pending-failed-detach)
+        add_test(NAME channel_disable_scheduling_${case} COMMAND test_channel_disable scheduling ${case})
+        set_tests_properties(channel_disable_scheduling_${case} PROPERTIES TIMEOUT 30)
     endforeach()
 
     add_test(NAME channel_disable_image_failed_stop COMMAND test_channel_disable image failed-stop)
@@ -1659,7 +1663,7 @@ if(AMS_MEL_BUILD_TESTS)
             sched-both-all-events sched-both-events-drain sched-performance-detach-fail
             sched-performance-throw sched-performance-unknown sched-performance-not-supported
             sched-performance-not-implemented sched-performance-bad-pointer sched-performance-fail
-            sched-performance-commands)
+            sched-performance-commands sched-disable031-metadata)
         add_test(NAME ir_scheduling_performance_${case}
             COMMAND test_ir_scheduling_scan_performance ${case})
         set_tests_properties(ir_scheduling_performance_${case} PROPERTIES TIMEOUT 30)
