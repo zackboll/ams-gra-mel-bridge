@@ -41,6 +41,20 @@ def triggers(text, kind, branch, paths):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_qualification_uploads_only_explicit_json(self):
+        from ci001r3_workflow import action, steps
+        for name in (*HEAVY, 'documentation-body.yml', 'documentation-qualification.yml'):
+            with self.subTest(workflow=name):
+                text = workflow(name)
+                _, upload = action(steps(text), 'actions/upload-artifact')
+                paths = upload.split('          path: |\n', 1)[1].split('\n          if-no-files-found:', 1)[0]
+                entries = [line.strip() for line in paths.splitlines() if line.startswith('            ')]
+                self.assertTrue(entries)
+                for path in entries:
+                    self.assertRegex(path.removeprefix('${{ runner.temp }}/'), r'^[a-zA-Z0-9_./-]+\.json$')
+                self.assertNotIn('upload-pages-artifact', text)
+                self.assertNotIn('deploy-pages', text)
+
     def test_rust_only_and_other_prs_keep_only_lightweight_workflows(self):
         for path in ('rust/ams-mel/src/lib.rs', 'ada/src/ams.ads',
                      'python/ams_mel/__init__.py', 'native/src/bridge.cpp', 'docs/guide.md'):

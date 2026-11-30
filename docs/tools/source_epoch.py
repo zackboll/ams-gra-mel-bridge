@@ -73,16 +73,27 @@ def run(command, cwd, log):
     require(result.returncode == 0, "command failed; see " + str(log))
 
 
+def compiler():
+    path = shutil.which('gnat')
+    require(path, 'qualified GNAT unavailable')
+    gnat = Path(path).resolve()
+    require(subprocess.check_output([gnat, '--version'], text=True).splitlines()[0] == 'GNAT 16.1.0',
+            'unqualified GNAT')
+    require(subprocess.check_output([gnat.with_name('gnatmake'), '--version'], text=True).splitlines()[0] ==
+            'GNATMAKE 16.1.0', 'unqualified GNATMAKE')
+    return gnat
+
+
 def toolchain(prefix):
     prefix = Path(prefix).resolve()
     version = subprocess.run([str(prefix / "bin/gnatdoc"), "--version"], capture_output=True, text=True)
     require((version.stdout + version.stderr).strip() == "GNATdoc 26.0.0 (20260415)", "unqualified GNATdoc")
-    require(subprocess.check_output(["gnat", "--version"], text=True).splitlines()[0] == "GNAT 16.1.0", "unqualified GNAT")
+    compiler()
     require(subprocess.check_output(["gprbuild", "--version"], text=True).startswith("GPRBUILD 26.0.0 (2026-04-15)"), "unqualified GPRbuild")
     return prefix
 
 
-def generate(root, commit, directory, prefix, log):
+def generate(root, commit, directory, prefix, log, *, native_only=False):
     """Generate in a fresh exported tree, using trusted Python consumers only."""
     import sys
     trusted = Path(__file__).resolve().parents[2]
@@ -119,11 +130,13 @@ def generate(root, commit, directory, prefix, log):
     ledger = report["native"]
     (obj / "native-anchors.json").write_bytes(canonical(ledger))
     references = References(directory, site, ledger=ledger)
+    if native_only:
+        return site, report, references
     # The official enhancer is the only production portal renderer. Keep this
     # source/native site pristine: copy only the nine authored assets from its
     # full publication; API enhancement is independently checked below.
     portal = directory / "_authored-publication"
-    enhance(site, directory, report, references, portal, deep=False)
+    enhance(site, directory, report, references, portal, deep=False, verify_output=False)
     references.authored_publication = portal
     import authored_html
     data = authored_html.manifest(directory)
@@ -136,7 +149,18 @@ def generate(root, commit, directory, prefix, log):
     return site, report, references
 
 
-def enhance(site, root, report, references, output, *, deep=True):
+def prepare_source(root, site):
+    import source_modes
+    import source_view_audit
+    if source_modes.selected(root) != 2:
+        return source_view_audit.prepare(root, site)
+    import body_source_inventory as ownership
+    import body_view_audit as body
+    specs, bodies = ownership.inventory(root)
+    return body.bind(root, site, specs, bodies, body.evidence(root, site, specs, bodies))
+
+
+def enhance(site, root, report, references, output, *, deep=True, verify_output=True):
     """Pinned renderer plus consumer-owned restoration and independent catalog."""
     import build_enhanced_site as p
     require(not output.exists() and not any(q.is_symlink() for q in (output, *output.parents)),
@@ -154,14 +178,15 @@ def enhance(site, root, report, references, output, *, deep=True):
             from dataclasses import replace
             from ada_gnatdoc_enhancer.config import load
             from ada_gnatdoc_enhancer.pipeline import enhance as renderer, verify
-            import source_view_audit
-            config = replace(load(root, source_view_audit.prepare(root, site)),
+            config = replace(load(root, prepare_source(root, site)),
                              guide_sha256=sha(canonical(authored_html.contract(root, site, report))))
             before = p.files(output)
             renderer(config, output)
             verify(config, output)
             require(p.files(output) == before, 'non-idempotent complete publication')
-        return verify_presentation(site, root, report, references, output, deep=deep)
+        if verify_output:
+            return verify_presentation(site, root, report, references, output, deep=deep)
+        return None
     from ada_gnatdoc_enhancer.pipeline import enhance as renderer, verify
     p.tool()
     # Renderer needs a native ledger; supply only the independently measured one
@@ -174,7 +199,7 @@ def enhance(site, root, report, references, output, *, deep=True):
         expected = canonical(authored_html.contract(root, site, report))
         require(manifest_path.read_bytes() == expected, 'authored authority changed')
         manifest_path.unlink()
-    config = authored_html.bind(root, site, report)
+    config = authored_html.bind(root, site, report, prepare_source(root, site))
     api_stage = output.parent / (output.name + "-api")
     api_stage.mkdir()
     shutil.copytree(site / "api", api_stage / "api")
@@ -186,10 +211,12 @@ def enhance(site, root, report, references, output, *, deep=True):
         verify(config, api_stage)
         require(p.files(api_stage) == before, "non-idempotent enhancement")
     shutil.copytree(api_stage, output)
-    return verify_presentation(site, root, report, references, output, deep=deep)
+    if verify_output:
+        return verify_presentation(site, root, report, references, output, deep=deep)
+    return None
 
 
-def verify_presentation(site, root, report, references, output, *, deep=False):
+def verify_presentation(site, root, report, references, output, *, deep=False, source_result=None):
     """Restore every native byte and check all destinations without regenerating."""
     import build_enhanced_site as p
     from local_type_audit import (Authority, restore_page, lex, IDENT, occurrence_key,
@@ -209,7 +236,24 @@ def verify_presentation(site, root, report, references, output, *, deep=False):
     import resize_audit
     import tomllib
     import source_view_audit
-    source_pages, source_insertions, source_manifest = source_view_audit.qualify(root, site, authority, actual)
+    import source_modes
+    body_mode = source_modes.selected(root) == 2
+    if body_mode:
+        import body_source_inventory as ownership
+        import body_view_audit as body
+        specs, bodies = ownership.inventory(root)
+        with tempfile.TemporaryDirectory(prefix='mel-gnat-xrefs-') as temp:
+            compiled = ownership.compile_units(root, Path(temp) / 'compiled', specs, bodies)
+        evidence = body.evidence(root, site, specs, bodies)
+        source_pages, source_insertions, source_manifest, details = body.reconstruct(
+            root, site, authority, specs, bodies, compiled, evidence)
+        source_view_audit.check_pages(actual, source_pages)
+        if source_result is not None:
+            source_result.update(pages=source_pages, details=details, coverage=body.metrics(specs, bodies, details))
+    else:
+        source_pages, source_insertions, source_manifest = source_view_audit.qualify(root, site, authority, actual)
+        if source_result is not None:
+            source_result.update(pages=source_pages)
     source_extras = set(source_pages) | ({source_view_audit.CSS} if source_manifest else set())
     resizing = tomllib.loads((root / 'docs/gnatdoc-enhance.toml').read_text())['navigation'].get(
         'resizable_sidebar', False)
@@ -225,7 +269,7 @@ def verify_presentation(site, root, report, references, output, *, deep=False):
             text = actual[name].decode()
             safe = (p.restore_navigation(search_audit.restore(index, search_insertion), symbols)
                     if name == "api/index.html" else
-                    source_view_audit.restore(text, data.decode(), source_insertions[name])
+                     source_view_audit.restore(text, data.decode(), source_insertions[name], with_bodies=body_mode)
                     if source_manifest else text)
             require(not p.Page(safe).issues, "unsafe publication HTML")
             restored = p.restore_document(safe, data.decode(), name, authority)
@@ -263,8 +307,10 @@ def verify_presentation(site, root, report, references, output, *, deep=False):
         'profile': 'executable-ada-catalog-v1', 'inputs': authored['inputs']}
     if source_manifest:
         manifest['source_view'] = source_manifest
-        manifest['counts'].update(source_pages=len(source_pages),
+        manifest['counts'].update(source_pages=len(source_insertions),
                                   source_links=sum(len(r[2]) for r in source_insertions.values()))
+        if body_mode:
+            manifest['counts'].update(body.counts(source_manifest))
     # Native-only input during generate still requires complete authored audits.
     from portal_audit import verify_portal
     from build_docs_portal import package_map
@@ -306,6 +352,8 @@ def verify_presentation(site, root, report, references, output, *, deep=False):
             require(dest in actual, "missing publication destination")
             if parts.fragment:
                 require(dest in pages and unquote(parts.fragment) in pages[dest].ids, "missing publication fragment")
+    from check_live_docs_site import graph
+    graph(actual, source_pages=source_pages)
     return {"symbols": symbols, "type_occurrences": audit, "files": p.hashes(actual),
             "search": search_report}
 

@@ -9,10 +9,9 @@ import subprocess
 import authored_html
 import build_enhanced_site as p
 import docs_ci
-import python_publication as python
-import rustdoc_publication as rust
 import source_epoch as epoch
 import source_view_audit as source
+import source_modes
 import source_view_previous as previous_release
 from check_doc_coverage import measure
 from example_sources import References
@@ -86,14 +85,9 @@ def qualify(root, candidate, manifest_sha, output, previous_python):
         epoch.export(root, context['commit'], exported)
         site = candidate / 'pristine'
         authority = Authority(exported, site, ledger=json.loads((candidate / 'native-anchors.json').read_bytes()))
-        config_path = exported / source.CONFIG
-        original = config_path.read_bytes()
-        # TOML tables have explicit boundaries; remove only the source opt-in.
-        start = original.index(b'[source_view]\n')
-        end = original.index(b'[guides]\n', start)
-        config_path.write_bytes(original[:start] + original[end:])
         report = measure(site, exported)
-        epoch.enhance(site, exported, report, References(exported, site, ledger=report['native']), control)
+        with source_modes.control(exported, 0):
+            epoch.enhance(site, exported, report, References(exported, site, ledger=report['native']), control)
         disabled = p.files(control)
         report_path = Path(temp) / 'report.json'
         # Authored schema-3 inputs hash the inherited native-ledger JSON bytes;
@@ -103,7 +97,7 @@ def qualify(root, candidate, manifest_sha, output, previous_python):
         python_files = {n.removeprefix('python/'): d for n, d in after.items() if n.startswith('python/')}
 
         def assembled(ada):
-            return python.assembled(rust.assembled(ada, rust_files), python_files)
+            return docs_ci.assemble(exported, ada, rust_files, python_files)
 
         def previous(mode):
             legacy = Path(temp) / ('previous-' + mode)
@@ -113,12 +107,16 @@ def qualify(root, candidate, manifest_sha, output, previous_python):
             return assembled(p.files(legacy))
 
         before = assembled(disabled)
-        previous_disabled = compare_releases(previous('disabled'), before)
-        config_path.write_bytes(original)
-        result = compare(exported, site, before, after, authority)
-        result['previous_release'] = dict(version=previous_release.VERSION, disabled=previous_disabled,
-                                         schema1=compare_releases(previous('schema1'), after,
-                                                                  plain_pages=source.source_pages(exported, highlighted=False)))
+        with source_modes.control(exported, 0):
+            previous_disabled = compare_releases(previous('disabled'), before)
+        with source_modes.control(exported, 1):
+            schema1 = Path(temp) / 'schema1'
+            epoch.enhance(site, exported, report, References(exported, site, ledger=report['native']), schema1)
+            baseline = assembled(p.files(schema1))
+            result = compare(exported, site, before, baseline, authority)
+            result['previous_release'] = dict(version=previous_release.VERSION, disabled=previous_disabled,
+                                             schema1=compare_releases(previous('schema1'), baseline,
+                                                                       plain_pages=source.source_pages(exported, highlighted=False)))
         portal = authored_html.manifest(exported)
         names = [portal['home'], portal['stylesheet'], *(g['path'] for g in portal['guides'])]
         result['authored'] = {n: p.sha(after[n]) for n in names}

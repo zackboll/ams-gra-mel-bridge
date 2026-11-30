@@ -53,7 +53,7 @@ jobs:
         with:
           name: search-qualification-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.DOC_SOURCE_SHA }}
           path: |
-            .doc-tools/search-qualified/
-            .doc-tools/search-qualified-generation.log
+            .doc-tools/search-qualified/epoch.json
             .doc-tools/search-browser.json
+          include-hidden-files: true
           if-no-files-found: warn

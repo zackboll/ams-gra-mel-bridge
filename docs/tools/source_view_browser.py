@@ -23,6 +23,7 @@ def declaration_line(lines, pattern):
 
 def run(root, site, output):
     manifest = json.loads((site / 'api/presentation.json').read_bytes())['source_view']
+    label = {1: 'View source', 2: 'View specification'}[manifest['schema_version']]
     records = manifest['files']
     # Source bytes, not presentation metadata, validate the task's mandatory lines.
     image_source = 'ada/src/ams-mel-ir-image.ads'
@@ -71,13 +72,13 @@ def run(root, site, output):
                 source = heading.locator('xpath=following-sibling::a[1]')
                 expected = f'source/{image_source}.html#L{line}'
                 expect(source).to_have_attribute('href', expected)
-                expect(source).to_have_text('View source')
+                expect(source).to_have_text(label)
                 source.focus()
                 source.press('Enter')
                 expect(page).to_have_url(base + 'api/' + expected)
                 expect(page.locator('#L' + str(line))).to_contain_text(token)
                 result['journeys'].append(dict(query=query, declaration=name, url=page.url, line=line,
-                                               text=page.locator('#L' + str(line)).inner_text()))
+                                               verified_text=True))
                 page.reload()
                 expect(page.locator('#L' + str(line))).to_contain_text(token)
                 page.go_back()

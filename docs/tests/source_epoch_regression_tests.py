@@ -82,8 +82,7 @@ class GeneratedSourceTests(unittest.TestCase):
             epoch.export(self.repo, self.candidate, temp / 'source')
             files, record = rustdoc.generate(temp / 'source', temp / 'rust', context, temp / 'rust.log')
             python_files, python_record = pythondoc.generate(temp / 'source', context, temp / 'python.log')
-        assembled = pythondoc.assembled(
-            rustdoc.assembled(presentation.files(directory / 'ada-qualified'), files), python_files)
+            assembled = docs_ci.assemble(temp / 'source', presentation.files(directory / 'ada-qualified'), files, python_files)
         for name, data in assembled.items():
             path = directory / 'published' / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -93,6 +92,9 @@ class GeneratedSourceTests(unittest.TestCase):
         docs_ci.write(directory / 'native-anchors.json', report['native'])
         docs_ci.write(directory / 'rustdoc.json', record)
         docs_ci.write(directory / 'python-reference.json', python_record)
+        docs_ci.write(directory / 'warnings.json', {})
+        for name in ('gnatdoc.log', 'generation.log', 'rustdoc.log', 'python-reference.log'):
+            (directory / name).touch()
 
     def test_documented_addition_uses_actual_source_anchor_and_catalog(self):
         self.assertEqual(self.value['status'], 'mechanically-qualified')
@@ -237,7 +239,9 @@ class GeneratedSourceTests(unittest.TestCase):
         # retain the exact native anchor and code capture for type-link mutation.
         source_section = re.compile(SECTION.pattern.replace(
             '</h4><pre', '</h4>(?:<a class="view-source" target="_top" '
-            'href="source/[A-Za-z0-9_./-]+\\.html#L[0-9]+">View source</a>)?<pre'), re.S)
+            'href="source/[A-Za-z0-9_./-]+\\.html#L[0-9]+">View (?:source|specification)</a>'
+            '(?: <a class="view-source" target="_top" '
+            'href="source/[A-Za-z0-9_./-]+\\.html#L[0-9]+">View body</a>)?)?<pre'), re.S)
         with tempfile.TemporaryDirectory(dir=self.directory) as temp:
             directory = Path(temp) / 'normal'
             self.assembled_fixture(directory)

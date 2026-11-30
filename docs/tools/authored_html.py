@@ -50,7 +50,7 @@ def contract(root, site, report):
                            use_policy='qualified-types-and-unique-operations-v1'))
 
 
-def bind(root, site, report):
+def bind(root, site, report, effective):
     """Bind ephemeral manifest/digest only inside the disposable source export."""
     from dataclasses import replace
     from ada_gnatdoc_enhancer.config import load
@@ -62,8 +62,7 @@ def bind(root, site, report):
     path = root / 'docs/gnatdoc-authored.json'
     presentation.require(not path.exists() and not path.is_symlink(), 'authored manifest must be fresh')
     path.write_bytes(payload)
-    import source_view_audit
-    config = load(root, source_view_audit.prepare(root, site))
+    config = load(root, effective)
     presentation.require(config.guides == 'authored-html' and
                          config.guide_manifest == 'docs/gnatdoc-authored.json' and
                          config.guide_sha256 == '0' * 64,
