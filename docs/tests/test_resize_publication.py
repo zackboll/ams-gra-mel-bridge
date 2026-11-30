@@ -36,8 +36,6 @@ class ResizePublicationTests(unittest.TestCase):
         original = (self.site / 'api/index.html').read_bytes()
         self.assertEqual(p.restore_document(text, original.decode(), 'api/index.html',
                                             self.authority).encode(), original)
-        # The setup runs the independent verifier and retains its source pages.
-        self.assertTrue(graph(self.actual, source_pages=self.source_pages))
 
     def test_resealed_shell_mutations_rejected(self):
         original = self.actual['api/index.html'].decode()
@@ -96,9 +94,11 @@ class ResizePublicationTests(unittest.TestCase):
 
     def test_complete_independent_reconstruction(self):
         references = References(ROOT, self.site, ledger=self.report['native'])
+        checked = {}
         result = epoch.verify_presentation(self.site, ROOT, self.report, references,
-                                           self.directory / 'published', deep=True)
+                                           self.directory / 'published', deep=True, source_result=checked)
         self.assertEqual(result['files'], p.hashes(self.actual))
+        self.assertTrue(graph(self.actual, source_pages=checked['pages']))
 
 
 if __name__ == '__main__':

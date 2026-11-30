@@ -151,7 +151,8 @@ def _verify(root, directory, manifest_sha, deployment=False, *, prefix=None, sou
     require(epoch.sha(raw) == manifest_sha, 'manifest digest mismatch')
     manifest = json.loads(raw)
     require(raw == epoch.canonical(manifest), 'noncanonical/duplicate manifest entries')
-    require(manifest['schema'] == 1 and manifest['identity'] == context, 'source/run identity mismatch')
+    require(set(manifest) == {'schema', 'identity', 'payload'} and type(manifest['schema']) is int and
+            manifest['schema'] == 1 and manifest['identity'] == context, 'source/run identity mismatch')
     actual = presentation.files(directory)
     del actual['manifest.json']
     require(presentation.hashes(actual) == manifest['payload'], 'artifact payload mismatch')
@@ -184,7 +185,7 @@ def _verify(root, directory, manifest_sha, deployment=False, *, prefix=None, sou
         references = References(exported, directory / 'pristine', ledger=ledger)
         epoch.verify_presentation(directory / 'pristine', exported, report, references,
                                   directory / 'ada-qualified', source_result=source_result)
-        require({n for n in actual if '/' not in n or n.split('/')[0] not in {'pristine', 'ada-qualified', 'published'}} ==
+        require({n for n in actual if n.split('/')[0] not in {'pristine', 'ada-qualified', 'published'}} ==
                 {'coverage.json', 'warnings.json', 'native-anchors.json', 'gnatdoc.log', 'generation.log',
                  'rustdoc.log', 'rustdoc.json', 'python-reference.log', 'python-reference.json'},
                 'unexpected artifact inventory')

@@ -192,7 +192,7 @@ class GraphPage(HTMLParser):
 def graph(files, *, source_pages=None):
     """Inspect served bytes, not manifest counts or data-type claims."""
     observed_sources = {n: d for n, d in files.items() if n.startswith('api/source/')}
-    if observed_sources:
+    if observed_sources or source_pages:
         require(source_pages is not None and observed_sources == source_pages,
                 'source graph requires exact independently reconstructed source pages')
     import resize_audit

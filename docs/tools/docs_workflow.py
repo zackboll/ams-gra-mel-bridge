@@ -123,5 +123,6 @@ def check(root):
             field(upload, 'name', 10) == 'documentation-inputs-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.DOC_SOURCE_SHA }}',
             'wrong/missing build artifact')
     _, diagnostics = one(sequence, lambda s: 'name: Upload non-authorizing diagnostics' in s, 'diagnostics')
-    require(field(diagnostics, 'path', 10) == '.doc-tools/current-summary.json', 'unsafe build diagnostics')
+    require(field(diagnostics, 'path', 10) == '.doc-tools/current-summary.json' and
+            field(diagnostics, 'include-hidden-files', 10) == 'true', 'unsafe/missing build diagnostics')
     return mapping

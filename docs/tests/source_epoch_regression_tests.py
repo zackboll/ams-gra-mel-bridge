@@ -93,6 +93,9 @@ class GeneratedSourceTests(unittest.TestCase):
         docs_ci.write(directory / 'native-anchors.json', report['native'])
         docs_ci.write(directory / 'rustdoc.json', record)
         docs_ci.write(directory / 'python-reference.json', python_record)
+        docs_ci.write(directory / 'warnings.json', {})
+        for name in ('gnatdoc.log', 'generation.log', 'rustdoc.log', 'python-reference.log'):
+            (directory / name).touch()
 
     def test_documented_addition_uses_actual_source_anchor_and_catalog(self):
         self.assertEqual(self.value['status'], 'mechanically-qualified')

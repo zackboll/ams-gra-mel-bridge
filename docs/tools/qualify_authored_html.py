@@ -36,7 +36,7 @@ def qualify(root, candidate, output, baseline=None):
         references = References(exported, site, ledger=report['native'])
         audit = epoch.verify_presentation(site, exported, report, references, candidate / 'published', deep=True)
         epoch.require(audit == record['publication'], 'independent candidate reconstruction differs')
-        config = authority.bind(exported, site, report)
+        config = authority.bind(exported, site, report, epoch.prepare_source(exported, site))
         native = snapshot(config, site)
         data = authority.contract(exported, site, report)
         source_bytes = {n: (exported / n).read_bytes() for n in data['inputs']}
