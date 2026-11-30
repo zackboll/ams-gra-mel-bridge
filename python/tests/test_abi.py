@@ -786,6 +786,33 @@ class AbiTests(unittest.TestCase):
             self.assertEqual(function.argtypes, arguments + [_native.CharPointer, ctypes.c_size_t, _native.SizePointer])
             self.assertIs(function.restype, ctypes.c_int32)
 
+    def test_private_track_system_response_signatures(self) -> None:
+        import ams_mel
+
+        pointer = ctypes.POINTER
+        request = _native.IrTrackSystemResponseRequestHandle
+        # Opaque handle typedefs map to c_void_p in ctypes. The function
+        # and result types, not Python pointer identity, select the family.
+        self.assertIsNot(_native.IrTrackSystemResponseResultV1, _native.IrC2SystemResponseResultV1)
+        self.assertEqual(_native.IrTrackSystemResponseResultV1._fields_,
+                         _native.IrC2SystemResponseResultV1._fields_)
+        signatures = {
+            "ams_mel_ir_track_submit_system_track_data_response": [
+                _native.IrTrackHandle, pointer(_native.IrSystemTrackDataResponseV1), pointer(request)],
+            "ams_mel_ir_track_system_response_request_wait": [
+                request, ctypes.c_uint32, pointer(_native.IrTrackSystemResponseResultV1)],
+            "ams_mel_ir_track_system_response_request_close": [pointer(request)],
+        }
+        for name, arguments in signatures.items():
+            with self.subTest(name=name):
+                function = getattr(_native, name)
+                self.assertEqual(_native.BOUND_FUNCTION_NAMES.count(name), 1)
+                self.assertFalse(hasattr(ams_mel, name))
+                self.assertFalse(hasattr(ams_mel.ir, name))
+                self.assertEqual(function.argtypes,
+                                 arguments + [_native.CharPointer, ctypes.c_size_t, _native.SizePointer])
+                self.assertIs(function.restype, ctypes.c_int32)
+
     def test_private_erase_abi(self) -> None:
         import ams_mel
         from ams_mel import _erase_command
