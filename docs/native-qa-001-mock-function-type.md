@@ -519,3 +519,106 @@ suites, including the C2, Erase, and Calibration children that assign
 `os.environ` directly and never restore it, were not shown to be affected and
 were not changed. C and Ada tests that `setenv()` or `unsetenv()` while
 producers run were not changed by R1.
+
+The 50/50 negative-control result is empirical. It does not guarantee that every
+future unsynchronized schedule fails the assertion: if the producer finishes
+before the guard runs, that execution has no concurrent environment access left
+to detect.
+
+Two non-blocking review observations remain open as follow-ups. They were not
+applied, because doing so would change the qualified tree:
+
+- The inline comment "Completed future retained, never consumed" next to
+  `boundary()[0] == 0` is imprecise. The log is written before
+  `promise.set_value()`. The assertion shows only that no facade consumption
+  occurred.
+- On a failure path, the SystemTrackDataResponse child can still unwind its
+  `patch.dict` while a released producer is running. The TrackDataUpdate child
+  already reports and calls `os._exit(1)` without restoring the environment.
+  Matching that diagnostic handling in the SystemTrackDataResponse child would
+  improve robustness. Successful paths are synchronized.
+
+### R1 qualification on current main
+
+Main advanced twice during R1, through PR #271 (documentation tooling) and then
+PR #276 (Scheduling communications metadata, which changed native, Ada, and the
+shared mock). Merging PR #276 had no conflicts.
+
+| Identity | Value |
+| --- | --- |
+| Base (main) | `2d144f02c4fed3ce0520aa92411fb07764b7952a` |
+| Qualified tree | `cd06576e4c234c667856105cac5c088a6674d2e6` (local `88f383c`, remote PR head `1c363ed`, GitHub synthetic merge `fe8daa2`; all three share this tree) |
+| Generator / toolchain | default Unix Makefiles; GCC 14.2.0, Clang 19.1.7, GNAT 16.1.0, GPRbuild 26.0.0, Python 3.13.5, Debian 13 |
+
+Local gates on that tree:
+
+- `make test-native` passed 1,093/1,093.
+- `make test-python` passed 981 tests, including both `LifetimeTests`.
+- `make test-ada` passed.
+- `make test-rust` passed 789, with 16 existing tests ignored.
+- `make test-policy` passed. It includes the intended injected CTest failures
+  inside `test_real_ctest_failure_propagation`.
+- `make check-ir-api-coverage` passed 92 tests.
+- `make check` exited 0, including build-tree isolation and 1,093/1,093 native
+  tests.
+- The newline, source-integrity, and `git diff --check` checks passed.
+- The pinned documentation build passed. It produced 1,792 Rustdoc and 282
+  Python pages, Ada coverage of 5,438/5,450, and 123 informational GNATdoc
+  warnings. Its manifest SHA-256 is
+  `31cfac155263bc42d1b7188876b4182a5570bb693bda592c649ceb093e90c697`.
+
+The Alire build and the Alire test run both exited 0, and
+`make test-documentation-source` passed 11 tests. Those three ran on
+`d3c415e`, whose Ada, native, Python, and documentation tooling are unchanged
+by the merge except for PR #276's Ada and native changes. `make test-ada` and
+`make check` above cover PR #276's Ada changes on the qualified tree.
+
+Clang ASan/UBSan results, base `2d144f0` and candidate `88f383c` built
+independently:
+
+| Run | Unchanged main | Candidate |
+| --- | --- | --- |
+| Four original Track cases | 0/4 | 4/4 |
+| Track | — | 38/38 |
+| Scheduling and Disable | — | 371/371 |
+| Repeats of the four original cases | — | 400/400 |
+| Full suite | 1,077/1,093 | 1,087/1,093 |
+
+The ten failures fixed by this PR are the Track, Scan, and Stare closure,
+delayed, observer-close, and resource cases. The candidate's six remaining
+failures are the same six baseline failures as before: five RF guard-page
+signal checks and the IR Track metadata invalid-enum fixture. There are no
+candidate-only failures. GCC and Clang, in both Debug and Release, passed
+371/371 focused cases each. Independent production builds of base and candidate
+are byte-identical (SHA-256
+`793074a00c947528b27e7f9657bf743ddd9f24f08a8977517e2b76d8230750af`) with 362
+matching versioned exports.
+
+The following Python stability runs used the earlier R1 tree, `022b578`: main
+`06609423` plus the R1 fixture. They predate PRs #271 and #276.
+
+- **Sanitizer:** the ASan runtime was preloaded into the uninstrumented
+  interpreter, with leak detection disabled. The focused TrackDataUpdate and
+  SystemTrackDataResponse suites (48 tests) passed. Each of the four
+  `post-send-*` children passed 100/100 with no ASan or UBSan report.
+- **Repeated groups:** in the Ubuntu 24.04 container, the `LifetimeTests`
+  groups passed 25/25 for each module on both the corrected tree and
+  incorporated main.
+- **Parallel load:** the same groups passed 48/48 on each tree, running eight
+  concurrent groups for six rounds beside 16 CPU-bound processes.
+
+Hosted results on the current head:
+
+- [Bootstrap 47976869101](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/47976869101):
+  all nine jobs succeeded. This includes
+  [`python`](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/47976869101/job/147176285636),
+  which ran 981 tests with both `LifetimeTests` passing, on runner
+  `GitHub Actions 1000034563`, image `ubuntu-24.04` 20261129.29.1, checkout
+  `fe8daa2`.
+- [API Documentation 47976869156](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/47976869156):
+  the build succeeded. Deploy and live verification were skipped, as designed
+  for PRs.
+
+These hosted passes are corroborating, not a proof of fix. Attempt 2 of the
+original run also passed without any source change. The correction rests on
+the reproduction and regression evidence above.
