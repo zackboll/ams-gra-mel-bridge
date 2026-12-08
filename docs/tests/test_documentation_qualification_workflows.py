@@ -153,6 +153,26 @@ class WorkflowTests(unittest.TestCase):
                         'playwright install --with-deps chromium'):
             self.assertIn(command, text)
 
+    def test_both_resize_parity_commands_use_the_absolute_pinned_prefix(self):
+        from ci001r3_workflow import run, steps
+        reconstruction, = [run(step) for step in steps(workflow('documentation-resize.yml'))
+                            if 'name: Reconstruct complete baseline and exact-head candidate\n' in step]
+        # Join shell continuations, then check the environment on each actual command,
+        # not the occurrence of a GNATDOC_PREFIX assignment elsewhere in the step.
+        commands = reconstruction.replace('\\\n', '').splitlines()
+        parity = [line.split() for line in commands if '/resize_parity.py ' in line]
+        pinned = 'GNATDOC_PREFIX="$PWD/.doc-tools/gnatdoc-26.0.0"'
+        self.assertEqual(len(parity), 2)
+        self.assertEqual(parity[0][:4], [pinned, 'GITHUB_ACTIONS=false',
+                                        '.doc-tools/resize-baseline-enhancer/bin/python',
+                                        '.doc-tools/resize-baseline-source/docs/tools/resize_parity.py'])
+        self.assertEqual(parity[1][:3], [pinned, '.doc-tools/enhancer/bin/python',
+                                        'docs/tools/resize_parity.py'])
+        for command in parity:
+            self.assertEqual([word for word in command if word.startswith('GNATDOC_PREFIX=')], [pinned])
+        self.assertLess(commands.index('  cd ../..'), next(i for i, line in enumerate(commands)
+                                                           if '/resize_parity.py ' in line))
+
     def test_search_and_authored_campaigns_remain_mandatory(self):
         for name, commands in {
             'documentation-search.yml': ('docs/tools/docs_ci.py qualify', 'make test-documentation-source',

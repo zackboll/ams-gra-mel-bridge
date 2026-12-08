@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest import mock
 
@@ -21,6 +22,48 @@ import build_enhanced_site as p
 import docs_ci
 import resize_parity as parity
 import source_epoch as epoch
+
+
+class HistoricalBaselineTests(unittest.TestCase):
+    def test_historical_verifier_without_a_worktree_toolchain(self):
+        report = Path(os.environ['MEL_RESIZE_BASELINE_PARITY'])
+        workspace = report.parent
+        root = workspace / 'resize-baseline-source'
+        candidate = workspace / 'resize-baseline'
+        checkout = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
+        self.assertNotEqual(checkout, docs_ci.identity(ROOT)['commit'])
+        subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor', checkout, 'HEAD'], check=True)
+        self.assertEqual(subprocess.check_output(['git', '-C', str(root), 'status', '--porcelain'], text=True), '')
+        missing = root / '.doc-tools/gnatdoc-26.0.0/bin/gnatdoc'
+        self.assertFalse(missing.exists() or missing.is_symlink())
+        prefix = Path(os.environ['GNATDOC_PREFIX'])
+        self.assertTrue(prefix.is_absolute() and not prefix.is_relative_to(root))
+        self.assertEqual(epoch.toolchain(prefix), prefix.resolve())
+        result = json.loads(report.read_bytes())
+        digest = epoch.sha((candidate / 'manifest.json').read_bytes())
+        self.assertTrue(result['passed'])
+        self.assertEqual(result['identity']['commit'], checkout)
+        self.assertEqual(result['identity']['mode'], 'local-not-deployable')
+        self.assertEqual(result['manifest_sha256'], digest)
+        self.assertEqual(set(result['delta']), parity.DELTA)
+
+        config = tomllib.loads((root / parity.CONFIGURATION).read_text())
+        # The workflow has already run the real historical interpreter and verifier
+        # with the shared prefix. On schema 2, prove why that propagation matters.
+        if config.get('source_view', {}).get('schema_version') == 2:
+            env = dict(os.environ, GITHUB_ACTIONS='false', PYTHONDONTWRITEBYTECODE='1')
+            env.pop('GNATDOC_PREFIX')
+            with tempfile.TemporaryDirectory(prefix='resize-missing-prefix-') as temp:
+                output = Path(temp) / 'parity.json'
+                attempt = subprocess.run([
+                    str(workspace / 'resize-baseline-enhancer/bin/python'), str(root / 'docs/tools/resize_parity.py'),
+                    '--root', str(root), '--candidate', str(candidate), '--manifest-sha', digest,
+                    '--output', str(output),
+                ], cwd=ROOT, env=env, capture_output=True, text=True)
+                self.assertNotEqual(attempt.returncode, 0)
+                self.assertIn('FileNotFoundError', attempt.stderr)
+                self.assertIn(str(missing), attempt.stderr)
+                self.assertFalse(output.exists())
 
 
 class SameSourceParityTests(unittest.TestCase):
