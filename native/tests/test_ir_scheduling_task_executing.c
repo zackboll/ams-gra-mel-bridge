@@ -10,6 +10,7 @@
  * was reached, and with exact, independent counts of TaskExecutingRep and
  * ExecuteTaskAck registration attempts. */
 #include <ams_mel/abi.h>
+#include "scheduling_rep_mock.h"
 
 #include <dlfcn.h>
 #include <pthread.h>
@@ -59,7 +60,6 @@ extern int ams_mel_test_scheduling_requests(const ams_mel_ir_scheduling *, size_
 #define PROBE ams_mel_test_scheduling_task_executing_probe
 #define ACK_PROBE ams_mel_test_scheduling_execute_task_ack_probe
 
-typedef int (*deliver_fn)(const rep_value *, unsigned);
 typedef int (*ack_deliver_fn)(uint32_t, uint32_t, unsigned);
 typedef unsigned (*calls_fn)(void);
 typedef int (*release_fn)(unsigned, unsigned);
@@ -82,7 +82,7 @@ typedef ams_mel_ir_scheduling_execute_task_ack_metadata ack_owner;
 
 static char log_path[64];
 static void *pin;
-static deliver_fn deliver;
+static mock_scheduling_rep_deliver_fn *deliver;
 static ack_deliver_fn ack_deliver;
 static calls_fn specific_calls;
 static calls_fn rep_registrations;
