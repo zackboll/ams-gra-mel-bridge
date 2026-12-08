@@ -153,6 +153,20 @@ class WorkflowTests(unittest.TestCase):
                         'playwright install --with-deps chromium'):
             self.assertIn(command, text)
 
+    def test_resize_verifiers_share_absolute_workspace_toolchain(self):
+        # The baseline runs its own checked-out verifier. Schema 2 regenerates
+        # native pages during verification, so the baseline-local default
+        # cannot locate the toolchain installed by the current workflow.
+        text = workflow('documentation-resize.yml')
+        environment = text.split('\nenv:\n', 1)[1].split('\njobs:', 1)[0]
+        self.assertIn('  GNATDOC_PREFIX: ${{ github.workspace }}/.doc-tools/gnatdoc-26.0.0\n',
+                      environment)
+        self.assertIn('  GNATDOC_PREFIX: ${{ github.workspace }}/.doc-tools/gnatdoc-26.0.0\n',
+                      workflow('documentation.yml'))
+        self.assertIn('GITHUB_ACTIONS=false .doc-tools/resize-baseline-enhancer/bin/python '
+                      '.doc-tools/resize-baseline-source/docs/tools/resize_parity.py', text)
+        self.assertIn('.doc-tools/enhancer/bin/python docs/tools/resize_parity.py', text)
+
     def test_search_and_authored_campaigns_remain_mandatory(self):
         for name, commands in {
             'documentation-search.yml': ('docs/tools/docs_ci.py qualify', 'make test-documentation-source',

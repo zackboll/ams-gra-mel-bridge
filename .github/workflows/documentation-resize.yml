@@ -20,6 +20,7 @@ concurrency:
 env:
   DOC_SOURCE_SHA: ${{ github.sha }}
   ALIRE_SETTINGS_DIR: ${{ github.workspace }}/.doc-tools/settings
+  GNATDOC_PREFIX: ${{ github.workspace }}/.doc-tools/gnatdoc-26.0.0
 
 jobs:
   resize-browser:
