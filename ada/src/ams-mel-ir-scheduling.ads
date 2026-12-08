@@ -58,6 +58,8 @@ package AMS.MEL.IR.Scheduling is
    --  including after a successful Channel.Disable. An already Enabled owner
    --  is a no-op. Provider refusal or exception fails the lifecycle; retrying
    --  Enable does not recover it. An in-progress Enable or Disable is ineligible.
+   --  An active Buffer operation or uncertain Buffer ownership also refuses
+   --  Enable, but known registered Buffers are allowed.
    --  Enabling does not submit, queue or schedule any task.
    --  @param Channel Open Attached or already Enabled owner; serialize owner operations.
    --  @exception Provider_Error Ineligible state, provider refusal, exception or deferred cleanup failure.
@@ -71,12 +73,16 @@ package AMS.MEL.IR.Scheduling is
    --  @return Owned snapshot valid after channel, Session and provider closure.
    function As_Channel (Channel : Scheduling_Channel) return AMS.MEL.IR.Channel.View;
    --  Allocate a weak common view (KeepAlive, CommsTest requests and metadata,
-   --  Capabilities, Disable) without changing lifecycle. Closing the view leaves this owner intact; closing
+   --  Capabilities, Disable and application Buffer registration) without changing
+   --  lifecycle. Closing the view leaves this owner intact; closing
    --  this owner makes later view operations fail. Admitted common requests
    --  retain their own lifetime and use Scheduling-only request accounting.
    --  @param Channel Open Scheduling owner to reference weakly.
    --  @return Weak common view; its handle presence does not prove target existence.
    procedure Close (Channel : in out Scheduling_Channel);
+   --  Refuse an active Buffer operation or any outstanding registration
+   --  obligation before changing lifecycle or stopping the streams. The typed
+   --  owner remains open for Disable, unregister and reconciliation as eligible.
    --  Stop admission and metadata streams (queued events can drain) without
    --  cancelling futures. Teardown waits for admitted requests and lifecycle
    --  calls, disables only an outstanding Enable cycle, and then detaches.
@@ -84,7 +90,8 @@ package AMS.MEL.IR.Scheduling is
    --  retains the graph and handle for a Close retry; uncertain deferred
    --  detach retains the graph even when the public handle is gone.
    --  @param Channel Scheduling owner to close; serialize against its public operations.
-   --  @exception Provider_Error Cleanup failure, including an earlier standalone Disable failure even if detach succeeds.
+   --  @exception Provider_Error Outstanding Buffer ownership or operation, or
+   --  cleanup failure (including earlier standalone Disable failure even if detach succeeds).
 
 private
    type Scheduling_Config is record

@@ -2220,26 +2220,31 @@ extern "C" __attribute__((visibility("default"))) void mock_registration_reentry
 extern "C" __attribute__((visibility("default"))) void mock_registration_drop_retained()
 { application_retained.reset(); }
 class ApplicationRegistration {
-    std::shared_ptr<irmel::Buffer> registered_;
-    std::weak_ptr<irmel::Buffer> original_;
-    void *address_{};
+    struct Association {
+        std::shared_ptr<irmel::Buffer> retained;
+        std::weak_ptr<irmel::Buffer> original;
+        void *address;
+    };
+    std::map<irmel::Buffer *, Association> registrations_;
     bool register_failed_{}, unregister_failed_{};
 public:
-    std::shared_ptr<irmel::Buffer> original() const { return registered_; }
+    std::shared_ptr<irmel::Buffer> original() const
+    { return registrations_.size() == 1 ? registrations_.begin()->second.retained : nullptr; }
     Return call(const std::string& scenario, std::shared_ptr<irmel::Buffer> buffer, bool removing)
     {
         record(removing ? "application_unregister_entered" : "application_register_entered");
         if (!buffer || buffer->getSize() != 16 || buffer->getContext() != -20)
             throw std::runtime_error("application Buffer descriptor changed");
+        auto entry = registrations_.find(buffer.get());
         if (removing) {
-            if (original_.lock() != buffer || buffer->getBufferAddress() != address_)
+            if (entry == registrations_.end() || entry->second.original.lock() != buffer ||
+                buffer->getBufferAddress() != entry->second.address)
                 throw std::runtime_error("application Buffer identity/storage changed");
             record("application_identity_verified");
         } else {
-            if (registered_) throw std::runtime_error("duplicate reached provider");
-            registered_ = buffer;
-            original_ = buffer;
-            address_ = buffer->getBufferAddress();
+            if (entry != registrations_.end()) throw std::runtime_error("duplicate reached provider");
+            entry = registrations_.emplace(buffer.get(),
+                Association{buffer, buffer, buffer->getBufferAddress()}).first;
         }
         auto hook = std::exchange(registration_reentry, nullptr);
         if (hook) hook();
@@ -2254,16 +2259,18 @@ public:
         if (!failed && scenario.starts_with(prefix)) {
             failed = true;
             const auto mode = scenario.substr(prefix.size());
-            if (mode == "fail-no-retain") { registered_.reset(); return Return::Fail; }
+            if (mode == "fail-no-retain") { entry->second.retained.reset(); return Return::Fail; }
             if (mode == "throw") throw std::runtime_error("application registration exception");
             if (mode == "bad-pointer") return Return::BadPointer;
-            if (mode == "fail" || mode == "retained") return Return::Fail;
+            if (mode == "fail" || mode == "retained" || mode == "fail-metadata") return Return::Fail;
             if (mode == "unsupported") return Return::NotSupported;
             if (mode == "unimplemented") return Return::NotImplemented;
+            if (mode == "unknown") return static_cast<Return>(77U);
         }
         if (removing) {
-            if (scenario == "registration020-retain-unregistered") application_retained = registered_;
-            registered_.reset();
+            if (scenario == "registration020-retain-unregistered" ||
+                scenario == "registration020-scheduling-ada-reconcile") application_retained = entry->second.retained;
+            registrations_.erase(entry);
         }
         return Return::Success;
     }
@@ -6442,6 +6449,7 @@ public:
         if (scenario_ == "sched-stare-return-invalid-future" || scenario_ == "sched-scan-return-invalid-future" || scenario_ == "sched-track-return-invalid-future") return {};
         if (scenario_ == "sched-keepalive-throw")
             throw std::runtime_error("mock Scheduling keepalive send exception");
+        if (registration_metadata()) return held_request(std::make_shared<Return>(Return::Success), 1);
         if (common_metadata_scenario(scenario_) || scenario_ == "sched-ada-common" || scenario_ == "sched-events-not-supported" ||
             scenario_ == "sched-performance-not-supported")
             return ready_request(std::make_shared<Return>(Return::Success));
@@ -6462,11 +6470,18 @@ public:
         return held_request(std::make_shared<irmel::ChannelCommsTestRep>(
             request.getCommandID(), request.getRequestID()), 2);
     }
-    Return registerBuffer(std::shared_ptr<irmel::Buffer>) override { return Return::NotSupported; }
-    Return unregisterBuffer(std::shared_ptr<irmel::Buffer>) override { return Return::NotSupported; }
+    Return registerBuffer(std::shared_ptr<irmel::Buffer> buffer) override
+    { return application_buffer(std::move(buffer), false); }
+    Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override
+    { return application_buffer(std::move(buffer), true); }
     Return enable() override
     {
         record("scheduling_enabled");
+        if (scenario_.starts_with("registration020-")) {
+            if (registration_metadata()) lifecycle_metadata(71U, 1U);
+            standalone_enable_hook();
+            if (scenario_ == "registration020-enable-failed") return Return::Fail;
+        }
         if (scenario_ == "common-meta-scheduling-lifecycle" || scenario_ == "common-meta-scheduling-pending")
             common_comms_.publish(*this, UINT32_MAX, 0x80000000U);
         if (scenario_.starts_with("common-meta-scheduling-seven")) lifecycle_metadata(71U, 1U);
@@ -6483,6 +6498,11 @@ public:
     Return disable() override
     {
         record("scheduling_disabled");
+        if (scenario_.starts_with("registration020-")) {
+            if (registration_metadata()) lifecycle_metadata(72U, 2U);
+            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
+            if (scenario_ == "registration020-disable-failed") return Return::Fail;
+        }
         if (scenario_ == "common-meta-scheduling-lifecycle" || scenario_ == "common-meta-scheduling-pending")
             common_comms_.publish(*this, 0U, UINT32_MAX);
         if (scenario_.starts_with("common-meta-scheduling-seven")) lifecycle_metadata(72U, 2U);
@@ -6511,6 +6531,8 @@ public:
     {
         if (scenario_.rfind("sched-capability-throw", 0) == 0)
             throw std::runtime_error("mock Scheduling capability exception");
+        // Public-only Ada fixture: a deterministic provider-side release, not a bridge cleanup call.
+        if (scenario_ == "registration020-scheduling-ada-reconcile") application_retained.reset();
         auto value = rich_channel_capability();
         if (scenario_ == "sched-capability-wrong")
             value.setChannelTypes({irmel::ChannelType::IRSTTrack});
@@ -6528,11 +6550,15 @@ public:
             irmel::ChannelMetadataCapabilityType::UpdateTrackListResponse,
             irmel::ChannelMetadataCapabilityType::TaskEvents,
             irmel::ChannelMetadataCapabilityType::ScanPerformanceReport});
-        if (scenario_ == "common-meta-enabled") value.setChannelMetadataCapabilities({});
+        if (scenario_ == "common-meta-enabled" || scenario_ == "registration020-normal")
+            value.setChannelMetadataCapabilities({});
         return value;
     }
     Return registerMetadataCallback(CommonCommsCallback callback) override
-    { return common_comms_.install(scenario_, *this, std::move(callback)); }
+    {
+        return common_comms_.install(registration_metadata() ? "common-meta-scheduling-seven" : scenario_,
+                                     *this, std::move(callback));
+    }
     /* IRMEL-ADA-012: the one implemented Scheduling-specific method. It is
      * counted by mock_scheduling_ack_registrations, never by
      * scheduling_specific_calls. */
@@ -6983,16 +7009,29 @@ public:
         return ready_request(std::make_shared<Return>(value));
     }
 private:
+    bool registration_metadata() const
+    {
+        return scenario_ == "registration020-scheduling-metadata" ||
+               scenario_ == "registration020-unregister-fail-metadata";
+    }
+    Return application_buffer(std::shared_ptr<irmel::Buffer> buffer, bool removing)
+    {
+        if (!scenario_.starts_with("registration020-")) return Return::NotSupported;
+        if (registration_metadata()) lifecycle_metadata(removing ? 82U : 81U, 2U);
+        return application_registration_.call(scenario_, std::move(buffer), removing);
+    }
     const std::string& metadata_scenario() const
     {
         static const std::string all{"sched-both-all-events"};
-        return scenario_.starts_with("sched-disable031-") || scenario_.starts_with("common-meta-scheduling-seven")
+        return registration_metadata() || scenario_.starts_with("sched-disable031-") ||
+            scenario_.starts_with("common-meta-scheduling-seven")
             ? all : scenario_;
     }
     bool holds_all_scheduling_commands() const
     {
         return scenario_ == "sched-events-commands" || scenario_ == "sched-performance-commands" ||
-               scenario_ == "sched-disable031-metadata" || scenario_.starts_with("common-meta-scheduling-seven");
+               scenario_ == "sched-disable031-metadata" || registration_metadata() ||
+               scenario_.starts_with("common-meta-scheduling-seven");
     }
     void lifecycle_metadata(std::uint32_t id, unsigned fixture)
     {
@@ -7002,7 +7041,8 @@ private:
         (void)mock_scheduling_update_deliver(id, fixture, 0);
         (void)mock_scheduling_events_deliver(fixture, id, id + 1U, -17, 8U, 0);
         (void)mock_scheduling_performance_deliver(fixture, 0U);
-        if (scenario_.starts_with("common-meta-scheduling-seven")) common_comms_.publish(*this, id, id + 1U);
+        if (registration_metadata() || scenario_.starts_with("common-meta-scheduling-seven"))
+            common_comms_.publish(*this, id, id + 1U);
     }
     static Return unsupported_registration(const char *event)
     {
@@ -7022,6 +7062,7 @@ private:
         return future;
     }
     MockCommonComms common_comms_{3U};
+    ApplicationRegistration application_registration_;
     std::string scenario_;
     MockExecuteTaskAck execute_task_ack_;
     MockTaskExecuting task_executing_;
@@ -7156,7 +7197,7 @@ public:
             for (auto type : {irmel::ChannelType::CommandAndControl, irmel::ChannelType::HealthAndStatus, irmel::ChannelType::IRSTImage, irmel::ChannelType::StackedImage}) {
                 irmel::ChannelCapability value; value.setChannelTypes({type}); capabilities_.push_back(std::move(value));
             }
-            if (common_metadata_scenario(instance_)) {
+            if (common_metadata_scenario(instance_) || instance_.starts_with("registration020-")) {
                 irmel::ChannelCapability value;
                 value.setChannelTypes({irmel::ChannelType::Scheduling});
                 capabilities_.push_back(std::move(value));

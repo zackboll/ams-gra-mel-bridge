@@ -1773,11 +1773,15 @@
         {
           "path": "ada/tests/src/ams_mel_ir_registration_tests.adb",
           "symbol": "Run"
+        },
+        {
+          "path": "native/tests/test_ir_scheduling_scan_performance.c",
+          "symbol": "rejected_buffer_close"
         }
       ],
-      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup.",
+      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine.",
       "limitations": [
-        "Other conditional families remain unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
+        "Instrumentation and Track remain unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
       ],
       "representation": []
     },
@@ -1929,11 +1933,15 @@
         {
           "path": "ada/tests/src/ams_mel_ir_registration_tests.adb",
           "symbol": "Run"
+        },
+        {
+          "path": "native/tests/test_ir_scheduling_scan_performance.c",
+          "symbol": "rejected_buffer_close"
         }
       ],
-      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup.",
+      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine.",
       "limitations": [
-        "Other conditional families remain unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
+        "Instrumentation and Track remain unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
       ],
       "representation": []
     },
@@ -8278,7 +8286,7 @@
       ],
       "notes": "Standalone host Buffer owner is safe Ada; complete upstream Buffer contract remains partial. No C++ layout or native address is public. General release requires a future checkout/lease contract.",
       "limitations": [
-        "Application registration/unregistration is supported on C2, HealthStatus, StackedImage and control-only Image; other families/full acquisition registration, generic delivered-buffer checkout/release, generic image acquisition and GPU/RDMA storage remain unbound."
+        "Application registration/unregistration is supported on C2, HealthStatus, Scheduling, StackedImage and control-only Image; other families/full acquisition registration, generic delivered-buffer checkout/release, generic image acquisition and GPU/RDMA storage remain unbound."
       ],
       "representation": [
         {
@@ -13465,17 +13473,49 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::SchedulingChannel",
-      "status": "partial",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "Interface operations classified individually; representation of this C++ class is deliberately not exported. IRMEL-ADA-011 adds only the typed Scheduling owner foundation (AMS.MEL.IR.Scheduling: Open, Enable, Capabilities, As_Channel, Close) and inherited common KeepAlive/CommsTest/capabilities through the weak Channel view. IRMEL-ADA-012 adds only the independent ExecuteTaskAck reception child package; SchedulingChannel remains partial. IRMEL-ADA-013 adds only the independent TaskExecutingRep reception in the same child package, with separate state; SchedulingChannel remains partial. IRMEL-ADA-022 adds actual exec(AbortTask), independent of both metadata callbacks. IRMEL-ADA-023 adds actual exec(IRSTStareTask) with complete owned parameters and the existing TaskInfo; metadata remains independent. IRMEL-ADA-024 adds actual exec(IRSTScanTask) reusing complete C2 ScanParam and TaskInfo; metadata remains independent. IRMEL-ADA-025 adds actual exec(IRSTTrackTask), preserving all 255 stored targets, signed IDs/duration and independent binary64 location/rate values; metadata remains independent. IRMEL-ADA-026 adds send(PrioritizedTrackListCmd) with a distinct typed receipt and no metadata correlation.",
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_scheduling.cpp",
+          "symbol": "ams_mel_ir_scheduling_open"
+        },
+        {
+          "path": "native/src/ir_scheduling.cpp",
+          "symbol": "ams_mel_ir_scheduling_close"
+        },
+        {
+          "path": "native/src/common_channel_requests.cpp",
+          "symbol": "ams_mel_ir_channel_register_buffer"
+        },
+        {
+          "path": "native/src/common_channel_requests.cpp",
+          "symbol": "ams_mel_ir_channel_unregister_buffer"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-scheduling.ads",
+          "symbol": "Scheduling_Channel"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-scheduling.ads",
+          "symbol": "As_Channel"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_scheduling_scan_performance.c",
+          "symbol": "rejected_buffer_close"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_registration_tests.adb",
+          "symbol": "Run"
+        }
+      ],
+      "notes": "Opaque limited owner and weak common view cover all 11 Scheduling-specific and 8 inherited consumer operations. No additional public data getters or fields require representation. Provider construction/destruction and C++ class layout remain outside the binding.",
       "limitations": [
-        "IRMEL-ADA-027 through -030 complete all 11 Scheduling-specific operations and add independent owned reception of SchedCreatedRep, UpdateTrackListResponse, TaskEvents and ScanPerformanceReport. No physical execution or metadata delivery is inferred from a command future.",
-        "IRMEL-ADA-031 supports non-terminal Disable via Channel.Disable on a weak view. Scheduling commands require re-enable; admitted futures and existing metadata streams are independent.",
-        "IRMEL-ADA-032 adds inherited ChannelCommsTestRep reception via the existing Channel.Metadata API, independent of the six Scheduling-specific streams. Scheduling coverage is 11/11 specific and 6/8 inherited (17/19 total).",
-        "Inherited buffer registration and unregistration remain missing on Scheduling.",
-        "Positive evidence is mock-provider only; no real provider or hardware tasking ran."
+        "Requires an eligible Scheduling provider; optional or conditional operations can still be refused. Buffer registration is disabled-only and successful unregister does not prove callback quiescence.",
+        "Mock-provider qualification only; no real provider, hardware tasking or image acquisition was qualified."
       ],
       "representation": []
     },
@@ -16344,9 +16384,9 @@
     },
     {
       "id": "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "status": "missing",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "notes": "No exposed registration path on the Scheduling owner; the foundation registers no buffers or callbacks."
+      "notes": "IRMEL-ADA-033: exact same-Session Scheduling and application Buffer association through Channel.Register_Buffer while Attached and disabled; known registration blocks Close, not ordinary Enable."
     },
     {
       "id": "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
@@ -16368,9 +16408,9 @@
     },
     {
       "id": "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "status": "missing",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "notes": "No exposed registration path on the Scheduling owner; the foundation registers no buffers or callbacks."
+      "notes": "IRMEL-ADA-033: Channel.Unregister_Buffer uses the same concrete Scheduling association while Attached and disabled, with conservative failure retention and separate ownership reconciliation after logical success."
     },
     {
       "id": "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -16510,6 +16550,7 @@
     "IRMEL-ADA-028: only UpdateTrackListResponse registration and the two-getter type gain safe Ada coverage; the TrackListResponse enum and prioritized submission retain existing credit. Unique safe Ada operations 63 -> 64; two Scheduling-specific operations remain missing; exports 344 -> 350 (AMS_MEL_0.1). See docs/irmel-ada-028-update-track-list-response.md.",
     "IRMEL-ADA-029: only TaskEvents registration, TaskEvents and EventType gain safe Ada coverage. Unique safe Ada operations 64 -> 65; ScanPerformanceReport remains the only missing Scheduling-specific operation. Production exports 350 -> 356 (AMS_MEL_0.1). See docs/irmel-ada-029-task-events-metadata.md.",
     "IRMEL-ADA-030: ScanPerformanceReport registration and its two-getter payload gain safe Ada coverage; all nested types retain existing credit. Unique safe Ada operations 65 -> 66; Scheduling-specific operations 10/11 -> 11/11. SchedulingChannel remains partial due to inherited gaps. Production exports 356 -> 362 (AMS_MEL_0.1). See docs/irmel-ada-030-scan-performance-metadata.md.",
-    "IRMEL-ADA-032: only the Scheduling inherited ChannelCommsTestRep registration gains safe Ada credit. Scheduling inherited 5/8 -> 6/8, total 16/19 -> 17/19. Unique safe Ada operations remain 66 and production exports remain 362. See docs/irmel-ada-032-scheduling-comms-metadata.md."
+    "IRMEL-ADA-032: only the Scheduling inherited ChannelCommsTestRep registration gains safe Ada credit. Scheduling inherited 5/8 -> 6/8, total 16/19 -> 17/19. Unique safe Ada operations remain 66 and production exports remain 362. See docs/irmel-ada-032-scheduling-comms-metadata.md.",
+    "IRMEL-ADA-033: Scheduling Buffer registration and unregistration gain inherited safe Ada credit; Scheduling inherited 6/8 -> 8/8, total 17/19 -> 19/19. Unique safe Ada operations and production exports remain 66 and 362, respectively. See docs/irmel-ada-033-scheduling-buffer-registration.md."
   ]
 }

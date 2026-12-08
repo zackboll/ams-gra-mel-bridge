@@ -89,8 +89,9 @@ class CoverageTests(unittest.TestCase):
             if "::Channel::registerBuffer(" in entry["id"] or "::Channel::unregisterBuffer(" in entry["id"]:
                 self.assertFalse(any(e["path"] == "native/src/ir_buffer.cpp" for e in entry["native"]))
 
-    def test_application_registration_four_families_only(self):
-        supported = {"C2Channel", "HealthStatusChannel", "StackedImageChannel", "ImageChannel"}
+    def test_application_registration_five_families_only(self):
+        supported = {"C2Channel", "HealthStatusChannel", "StackedImageChannel", "ImageChannel",
+                     "SchedulingChannel"}
         for method in ("registerBuffer(", "unregisterBuffer("):
             operation = self.operation("Channel", method)
             self.assertEqual(operation["status"], "partial")
@@ -108,6 +109,14 @@ class CoverageTests(unittest.TestCase):
         path = self.root / "native/src/exports.map"
         path.write_text(path.read_text().replace("        ams_mel_ir_channel_register_buffer;\n", ""))
         self.reject("missing native export")
+
+    def test_application_registration_does_not_cover_track_or_instrumentation(self):
+        for entry in self.coverage["inherited"]:
+            if entry["id"].split("|")[0] in {"InstrumentationChannel", "TrackChannel"} and (
+                "::registerBuffer(" in entry["id"] or "::unregisterBuffer(" in entry["id"]
+            ):
+                entry["status"] = "safe_ada"
+        self.reject("unreviewed binding/classification claim: inherited")
 
     def test_application_unregister_requires_safe_ada_implementation(self):
         path = self.root / "ada/src/ams-mel-ir-channel.adb"
@@ -354,13 +363,11 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(self.operation("ImageChannel", "LOS3D_KinematicsType")["status"], "missing")
         self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 66)
 
-    def test_scheduling_foundation_is_owner_only(self):
-        # The foundation itself submits no command. Separate children expose
-        # six independent metadata families and the reviewed commands.
+    def test_scheduling_consumer_api_is_complete(self):
+        # The opaque typed owner and common view expose all applicable operations.
         types = {t["id"].split("::")[-1]: t for t in self.coverage["types"]}
-        self.assertEqual(types["SchedulingChannel"]["status"], "partial")
-        self.assertTrue(any("Inherited buffer registration and unregistration" in x
-                            for x in types["SchedulingChannel"]["limitations"]))
+        self.assertEqual(types["SchedulingChannel"]["status"], "safe_ada")
+        self.assertEqual(types["SchedulingChannel"]["representation"], [])
         self.assertEqual(types["ScanPerformanceReport"]["status"], "safe_ada")
         specific = [o for o in self.upstream["operations"]
                     if o["interface"] == "SchedulingChannel" and o["category"] != "destructor"]
@@ -375,12 +382,12 @@ class CoverageTests(unittest.TestCase):
             "disable()": "safe_ada", "enable()": "safe_ada",
             "getCapabilities() const": "safe_ada", "send(ChannelCommsTestReq)": "safe_ada",
             "sendKeepAliveRep()": "safe_ada",
-            "registerBuffer(std::shared_ptr<Buffer>)": "missing",
-            "unregisterBuffer(std::shared_ptr<Buffer>)": "missing",
+            "registerBuffer(std::shared_ptr<Buffer>)": "safe_ada",
+            "unregisterBuffer(std::shared_ptr<Buffer>)": "safe_ada",
             "registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)":
                 "safe_ada"})
-        self.assertEqual(sum(status == "safe_ada" for status in inherited.values()), 6)
-        self.assertEqual(len(specific) + sum(status == "safe_ada" for status in inherited.values()), 17)
+        self.assertEqual(sum(status == "safe_ada" for status in inherited.values()), 8)
+        self.assertEqual(len(specific) + sum(status == "safe_ada" for status in inherited.values()), 19)
         self.assertEqual(entries["ir:operation:ams::iface::irmel::Channel::disable()"]["status"],
                          "partial")
         headers = {h["id"]: h for h in self.coverage["headers"]}
@@ -549,7 +556,7 @@ class CoverageTests(unittest.TestCase):
         alternatives = [a.split("///")[0].strip() for m in task["members"]
                         for a in m["declaration"].split(",") if a.split("///")[0].strip()]
         self.assertEqual(alternatives[11:], ["Reserved%d" % n for n in range(1, 7)] + ["NumTaskTypes"])
-        self.assertEqual(types["SchedulingChannel"]["status"], "partial")
+        self.assertEqual(types["SchedulingChannel"]["status"], "safe_ada")
         self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 66)
 
     def test_schedule_created_complete_nested_payload_only(self):
@@ -564,7 +571,7 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual({f["upstream"] for f in types[name]["representation"]}, set(getters))
             self.assertTrue(all(f["status"] == "represented" and f["evidence"]
                                 for f in types[name]["representation"]))
-        self.assertEqual(types["SchedulingChannel"]["status"], "partial")
+        self.assertEqual(types["SchedulingChannel"]["status"], "safe_ada")
 
     def test_schedule_created_missing_nested_field_is_rejected(self):
         entry = next(t for t in self.coverage["types"] if t["id"].endswith("irmel::ActivityRecord"))
