@@ -8,8 +8,7 @@
  * (ir_scheduling_execute_task_ack.cpp): a one-shot claim and the stop / fail /
  * drain hooks below. IRMEL-ADA-013 adds the same, fully independent,
  * integration for the opt-in TaskExecutingRep owner
- * (ir_scheduling_task_executing.cpp). Nothing in this file registers any
- * Scheduling callback.
+ * (ir_scheduling_task_executing.cpp).
  * IRMEL-ADA-022 adds exec(AbortTask) through the shared Return engine.
  * IRMEL-ADA-023 adds exec(IRSTStareTask) through that same engine.
  * IRMEL-ADA-024 adds exec(IRSTScanTask) through that same engine.
@@ -20,12 +19,14 @@
  * IRMEL-ADA-028 integrates the independent UpdateTrackListResponse owner.
  * IRMEL-ADA-029 integrates the independent optional TaskEvents owner.
  * IRMEL-ADA-030 integrates the independent optional ScanPerformanceReport owner.
- * IRMEL-ADA-031 adds non-terminal Disable through the inherited weak view. */
+ * IRMEL-ADA-031 adds non-terminal Disable through the inherited weak view.
+ * IRMEL-ADA-032 integrates the shared inherited communications receiver. */
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
 #include "internal/common_channel_requests.hpp"
 #include "internal/channel_disable.hpp"
+#include "internal/channel_comms_metadata.hpp"
 #include "internal/ir_scheduling_execute_task_ack.hpp"
 #include "internal/ir_scheduling_task_executing.hpp"
 #include "internal/ir_scheduling_schedule_created.hpp"
@@ -152,6 +153,8 @@ struct SchedulingState {
     bool scan_performance_attempted{};
     std::shared_ptr<TaskEventsState> task_events;
     std::shared_ptr<ScanPerformanceReportState> scan_performance;
+    bool comms_metadata_attempted{};
+    std::shared_ptr<CommsMetadataState> comms_metadata;
     /* Allocation-free permanent retention root for graphs whose detach
      * ownership could not be proven. */
     std::shared_ptr<SchedulingState> emergency_self;
@@ -200,6 +203,7 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
     std::shared_ptr<UpdateTrackListState> update;
     std::shared_ptr<TaskEventsState> events;
     std::shared_ptr<ScanPerformanceReportState> performance;
+    std::shared_ptr<CommsMetadataState> comms;
     bool disable = false;
     bool ok = true;
     {
@@ -214,6 +218,7 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
         update = state->update_track_list;
         events = state->task_events;
         performance = state->scan_performance;
+        comms = state->comms_metadata;
         disable = std::exchange(state->disable_owed, false);
         ok = !state->disable_failed;
         /* disable() is attempted at most once: a Close retried after an
@@ -225,6 +230,8 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
     ams_mel::internal::scheduling_update_track_list_drained(update);
     ams_mel::internal::scheduling_task_events_drained(events);
     ams_mel::internal::scheduling_scan_performance_drained(performance);
+    /* Communications payload copies already completed at logical stop.
+     * Do not wait here for callback frames that never acquired admission. */
     /* Disable only the cycle whose obligation wasn't consumed by standalone
      * Disable, including a failed Enable attempt. */
     if (disable && channel) {
@@ -249,6 +256,7 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
         ams_mel::internal::scheduling_update_track_list_failed(update);
         ams_mel::internal::scheduling_task_events_failed(events);
         ams_mel::internal::scheduling_scan_performance_failed(performance);
+        if (comms) comms->deactivate(true);
         return false;
     }
     {
@@ -269,6 +277,10 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
      * TaskExecutingRep callbacks already inside the bridge. Each family's
      * drain waits only on its own leaf state; no lock is held across both. */
     ams_mel::internal::scheduling_task_executing_drained(executing);
+    if (comms) {
+        if (!ok) comms->deactivate(true);
+        comms->drain();
+    }
     if (!ok) {
         ams_mel::internal::scheduling_execute_task_ack_failed(ack);
         ams_mel::internal::scheduling_task_executing_failed(executing);
@@ -353,7 +365,17 @@ CommonChannelAccess scheduling_access(const ams_mel_ir_scheduling *owner)
            char *out, std::size_t capacity, std::size_t *required) noexcept {
             return scheduling_capability(std::static_pointer_cast<SchedulingState>(erased),
                                          output, out, capacity, required);
-        }, nullptr,
+        },
+        [](const std::shared_ptr<void>& erased, const std::shared_ptr<CommsMetadataState>& queue) {
+            const auto state = std::static_pointer_cast<SchedulingState>(erased);
+            std::lock_guard lock{state->mutex};
+            if (state->comms_metadata_attempted ||
+                (state->lifecycle != Lifecycle::Attached && state->lifecycle != Lifecycle::Enabled))
+                return false;
+            state->comms_metadata_attempted = true;
+            state->comms_metadata = queue;
+            return true;
+        },
         [](const std::shared_ptr<void>& erased, ams_mel_ir_return_t *result,
            char *out, std::size_t capacity, std::size_t *required) noexcept {
             const auto state = std::static_pointer_cast<SchedulingState>(erased);
@@ -846,6 +868,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
         std::shared_ptr<UpdateTrackListState> update;
         std::shared_ptr<TaskEventsState> events;
         std::shared_ptr<ScanPerformanceReportState> performance;
+        std::shared_ptr<CommsMetadataState> comms;
         {
             std::lock_guard lock{state->mutex};
             /* New common requests are refused from here on; admitted ones
@@ -857,6 +880,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
             update = state->update_track_list;
             events = state->task_events;
             performance = state->scan_performance;
+            comms = state->comms_metadata;
         }
         /* IRMEL-ADA-012: logical Close stops ExecuteTaskAck consumption and
          * wakes receivers immediately, even while admitted common requests
@@ -868,6 +892,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
         ams_mel::internal::scheduling_update_track_list_stopped(update);
         ams_mel::internal::scheduling_task_events_stopped(events);
         ams_mel::internal::scheduling_scan_performance_stopped(performance);
+        if (comms) comms->deactivate();
         bool now;
         bool disable_failed;
         {

@@ -8,8 +8,6 @@ import tempfile
 import authored_html
 import build_enhanced_site as p
 import docs_ci
-import python_publication as pythondoc
-import rustdoc_publication as rustdoc
 import source_epoch as epoch
 from check_doc_coverage import measure
 from example_sources import References
@@ -70,7 +68,7 @@ def qualify(root, candidate, output, manifest_sha, *, repeated=None, repeated_ma
         # assembly inserts both portals; no unrelated mainline bytes are copied.
         rust = {n.removeprefix('rust/'): d for n, d in after.items() if n.startswith('rust/')}
         python = {n.removeprefix('python/'): d for n, d in after.items() if n.startswith('python/')}
-        before = pythondoc.assembled(rustdoc.assembled(control_files, rust), python)
+        before = docs_ci.assemble(exported, control_files, rust, python)
         delta = compare(before, after)
         portal = authored_html.manifest(exported)
         authored_names = [portal['home'], portal['stylesheet'], *(g['path'] for g in portal['guides'])]

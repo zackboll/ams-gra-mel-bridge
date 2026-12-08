@@ -1,5 +1,8 @@
 # DOC-CI-SIMPLIFY-001 — source-derived documentation CI
 
+For the current source visibility and independent compiler checks, see
+[MEL-GNATDOC-BODY-002](mel-gnatdoc-body-002.md).
+
 ## Contract and scope
 
 The normal documentation build is independent of historical documentation
@@ -39,11 +42,12 @@ obsolete historical-epoch topology assertions with current artifact/security tes
 4. Build the portal with those anchors. Verify every required file and destination.
 5. Enhance once. Independently restore every native HTML byte; require unchanged
    authored pages/CSS, exact pinned script/theme assets and complete file inventory.
-6. Seal pristine/published output, coverage, anchors and logs in a manifest and tar
-   bundle. Publish bundle/manifest SHA-256 through successful job outputs.
+6. Seal the local output in a manifest. Only a main push creates and uploads the
+   same-run tar and emits the bundle/manifest SHA-256 as deployment job outputs.
 
-Verification does not regenerate documentation. It recomputes source/native
-reconciliation and validates presentation/destinations using a fresh source export.
+Independent schema-2 artifact verification reacquires native HTML/CSS and GNAT
+cross-references from a fresh export. A normal generation invocation reuses its
+own pristine acquisition and still independently restores presentation.
 Even a self-consistent modified presentation manifest does not authorize altered
 native output. The old baseline comparator/ratchet utilities remain available for
 historical replay and their own tests, but are not called by normal generation.
@@ -96,7 +100,7 @@ is not a claim made by a successful normal build or current-source qualification
 Install tools explicitly with `sh docs/tools/install_docs_toolchain.sh` on a fresh
 tool directory, or reuse the documented pinned Alire/GNAT/GPRbuild/GNATdoc and
 enhancer environment. Ordinary builds do not install documentation dependencies.
-With a clean committed source and fresh `.doc-tools/current` / `current.tar`:
+With a clean committed source and fresh `.doc-tools/current`:
 
 ```sh
 export GNATDOC_PREFIX="$PWD/.doc-tools/gnatdoc-26.0.0"

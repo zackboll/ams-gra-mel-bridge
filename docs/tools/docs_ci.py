@@ -19,9 +19,11 @@ import source_epoch as epoch
 import build_enhanced_site as presentation
 import rustdoc_publication as rustdoc
 import python_publication as pythondoc
+import source_modes
 
 ROOT = Path(__file__).resolve().parents[2]
 require = source.require
+LICENSE = 'ada-source-license.txt'
 
 
 def write(path, value):
@@ -64,6 +66,34 @@ def output(**values):
                 stream.write(f'{name}={value}\n')
 
 
+def main_push(context):
+    return (context['mode'] == 'hosted' and context.get('event') == 'push' and
+            context.get('ref') == 'refs/heads/main')
+
+
+def seal_bundle(context, directory, manifest_sha):
+    if not main_push(context):
+        return
+    bundle = directory.parent / (directory.name + '.tar')
+    require(not bundle.exists() and not bundle.is_symlink(), 'bundle must be fresh')
+    with tarfile.open(bundle, 'w') as archive:
+        for name in presentation.files(directory):
+            archive.add(directory / name, arcname=name, recursive=False)
+    output(bundle_sha=epoch.sha(bundle.read_bytes()), manifest_sha=manifest_sha)
+
+
+def source_license(exported):
+    raw = (exported / 'ada/LICENSE').read_bytes()
+    require(raw == (exported / 'LICENSE').read_bytes(), 'Ada license differs from repository license')
+    return raw
+
+
+def assemble(exported, ada, rust_files, python_files):
+    files = pythondoc.assembled(rustdoc.assembled(ada, rust_files), python_files)
+    require(LICENSE not in files, 'Ada source license path collision')
+    return dict(files, **{LICENSE: source_license(exported)})
+
+
 def build(root, directory, prefix):
     context = identity(root)
     require(not directory.exists() and not any(p.is_symlink() for p in (directory, *directory.parents)),
@@ -74,15 +104,14 @@ def build(root, directory, prefix):
         exported = Path(temp) / 'source'
         site, report, references = epoch.generate(root, context['commit'], exported, prefix,
                                                   directory / 'generation.log')
-        epoch.enhance(site, exported, report, references, Path(temp) / 'published', deep=False)
+        epoch.enhance(site, exported, report, references, Path(temp) / 'published', deep=False, verify_output=False)
         shutil.copytree(site, directory / 'pristine')
         shutil.copytree(Path(temp) / 'published', directory / 'ada-qualified')
         rust_files, rust_record = rustdoc.generate(exported, Path(temp) / 'rust-generation',
                                                   context, directory / 'rustdoc.log')
-        combined = rustdoc.assembled(presentation.files(directory / 'ada-qualified'), rust_files)
         python_files, python_record = pythondoc.generate(exported, context,
                                                        directory / 'python-reference.log')
-        combined = pythondoc.assembled(combined, python_files)
+        combined = assemble(exported, presentation.files(directory / 'ada-qualified'), rust_files, python_files)
         for name, data in combined.items():
             target = directory / 'published' / name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -91,20 +120,17 @@ def build(root, directory, prefix):
         write(directory / 'python-reference.json', python_record)
         for name in ('coverage.json', 'warnings.json', 'native-anchors.json', 'gnatdoc.log'):
             shutil.copyfile(exported / 'obj/docs' / name, directory / name)
-    manifest = {'schema': 1, 'identity': context,
-                'payload': presentation.hashes(presentation.files(directory))}
-    write(directory / 'manifest.json', manifest)
-    manifest_sha = epoch.sha((directory / 'manifest.json').read_bytes())
-    verify(root, directory, manifest_sha)
-    bundle = directory.parent / (directory.name + '.tar')
-    require(not bundle.exists() and not bundle.is_symlink(), 'bundle must be fresh')
-    with tarfile.open(bundle, 'w') as archive:
-        for name in presentation.files(directory):
-            archive.add(directory / name, arcname=name, recursive=False)
-    output(bundle_sha=epoch.sha(bundle.read_bytes()), manifest_sha=manifest_sha)
+        manifest = {'schema': 1, 'identity': context,
+                    'payload': presentation.hashes(presentation.files(directory))}
+        write(directory / 'manifest.json', manifest)
+        manifest_sha = epoch.sha((directory / 'manifest.json').read_bytes())
+        # A freshly generated native acquisition is local input in this call,
+        # not an artifact claim. Other invocations acquire their own.
+        _verify(root, directory, manifest_sha, prefix=prefix, native_input=(exported, site, report))
+    seal_bundle(context, directory, manifest_sha)
     warning_report = json.loads((directory / 'warnings.json').read_bytes())
     warning_summary = (str(warning_report['raw_total']) if 'raw_total' in warning_report
-                       else 'classification unavailable; raw diagnostics retained')
+                       else 'classification unavailable')
     summary = (f"### Documentation (current Git source)\n\nCommit: `{context['commit']}`\n\n"
                f"Rustdoc {rustdoc.TOOLCHAIN}: {rust_record['counts']['html']} HTML, "
                f"{rust_record['counts']['assets']} assets, {rust_record['seconds']:.2f}s. "
@@ -114,8 +140,12 @@ def build(root, directory, prefix):
                "Prose coverage is informational; see `python-reference.json`.\n\n"
                f"Coverage: {report['documented_elements']}/{report['total_elements']} "
                f"({report['documented_percentage']}%). Informational; no completeness threshold.\n\n"
-               f"GNATdoc warnings: {warning_summary}. Informational; see `gnatdoc.log` and "
-               f"`warnings.json` in the diagnostic artifact.\n")
+               f"GNATdoc warnings: {warning_summary}. Informational; raw logs are not uploaded.\n")
+    write(directory.parent / (directory.name + '-summary.json'),
+          dict(identity=context, deployable=main_push(context),
+               source_mode=source_modes.selected(root), manifest_sha256=manifest_sha,
+               files=len(manifest['payload']), documented=report['documented_elements'],
+               total=report['total_elements'], warnings=warning_report.get('raw_total')))
     print(summary)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as stream:
@@ -123,32 +153,54 @@ def build(root, directory, prefix):
     return manifest
 
 
-def verify(root, directory, manifest_sha, deployment=False):
+def verify(root, directory, manifest_sha, deployment=False, *, prefix=None, source_result=None):
+    return _verify(root, directory, manifest_sha, deployment, prefix=prefix, source_result=source_result)
+
+
+def _verify(root, directory, manifest_sha, deployment=False, *, prefix=None, source_result=None, native_input=None):
     context = identity(root)
     raw = (directory / 'manifest.json').read_bytes()
     require(epoch.sha(raw) == manifest_sha, 'manifest digest mismatch')
     manifest = json.loads(raw)
     require(raw == epoch.canonical(manifest), 'noncanonical/duplicate manifest entries')
-    require(manifest['schema'] == 1 and manifest['identity'] == context, 'source/run identity mismatch')
+    require(set(manifest) == {'schema', 'identity', 'payload'} and type(manifest['schema']) is int and
+            manifest['schema'] == 1 and manifest['identity'] == context, 'source/run identity mismatch')
     actual = presentation.files(directory)
     del actual['manifest.json']
     require(presentation.hashes(actual) == manifest['payload'], 'artifact payload mismatch')
     if deployment:
-        require(context['mode'] == 'hosted' and context['event'] == 'push' and
-                context['ref'] == 'refs/heads/main', 'only same-run main pushes may deploy')
+        require(main_push(context), 'only same-run main pushes may deploy')
     with tempfile.TemporaryDirectory(prefix='docs-verify-') as temp:
         exported = Path(temp) / 'source'
-        epoch.export(root, context['commit'], exported)
+        mode = source_modes.selected(root)
+        independent = None
+        if native_input is not None:
+            exported, native, independent = native_input
+        elif mode == 2:
+            prefix = epoch.toolchain(prefix or os.environ.get('GNATDOC_PREFIX') or ROOT / '.doc-tools/gnatdoc-26.0.0')
+            native, independent, _ = epoch.generate(root, context['commit'], exported, prefix,
+                                                   Path(temp) / 'native.log', native_only=True)
+        else:
+            epoch.export(root, context['commit'], exported)
+        require(mode == source_modes.selected(exported), 'source configuration changed')
         from check_doc_coverage import measure
         from validate_docs import validate
         from example_sources import References
         ledger = json.loads((directory / 'native-anchors.json').read_bytes())
+        if independent is not None:
+            require(ledger == independent['native'], 'pristine native anchors mismatch')
+            require(presentation.files(directory / 'pristine/api') == presentation.files(native / 'api'),
+                    'pristine native HTML/CSS mismatch')
         report = measure(directory / 'pristine', exported, ledger)
         require(report == json.loads((directory / 'coverage.json').read_bytes()), 'coverage evidence mismatch')
         validate(directory / 'pristine', exported, ledger)
         references = References(exported, directory / 'pristine', ledger=ledger)
         epoch.verify_presentation(directory / 'pristine', exported, report, references,
-                                  directory / 'ada-qualified')
+                                  directory / 'ada-qualified', source_result=source_result)
+        require({n for n in actual if n.split('/')[0] not in {'pristine', 'ada-qualified', 'published'}} ==
+                {'coverage.json', 'warnings.json', 'native-anchors.json', 'gnatdoc.log', 'generation.log',
+                 'rustdoc.log', 'rustdoc.json', 'python-reference.log', 'python-reference.json'},
+                'unexpected artifact inventory')
         rust_raw = (directory / 'rustdoc.json').read_bytes()
         rust_record = json.loads(rust_raw)
         require(rust_raw == epoch.canonical(rust_record), 'noncanonical/duplicate Rustdoc record')
@@ -157,6 +209,7 @@ def verify(root, directory, manifest_sha, deployment=False):
         require(python_raw == epoch.canonical(python_record),
                 'noncanonical/duplicate Python documentation record')
         base = pythondoc.verify_assembly(directory, exported, context, python_record)
+        require(base.pop(LICENSE, None) == source_license(exported), 'missing or altered Ada source license')
         rustdoc.verify_assembly(directory, context, rust_record, published=base)
         rust_files = {n.removeprefix('rust/'): d for n, d in base.items() if n.startswith('rust/')}
         rustdoc.verify_regenerated(rust_files, rust_record, exported, Path(temp) / 'rust-generation',
@@ -191,27 +244,20 @@ def unpack(bundle, directory, bundle_sha, manifest_sha):
             target.write_bytes(archive.extractfile(member).read())
 
 
-def live(directory, base, evidence):
+def live(directory, base, evidence, *, source_pages=None, loopback=False, attempts_limit=10, interval=30):
     from check_live_docs_site import base_url, file_url, get_entity, graph
     from concurrent.futures import ThreadPoolExecutor
     import time
-    base = base_url(base)
+    base = base_url(base, loopback=loopback)
     files = presentation.files(directory / 'published')
     # Run the unchanged active-content/anchor policy on the isolated Ada bytes.
-    import source_view_audit
     ada_files = presentation.files(directory / 'ada-qualified')
-    if any(n.startswith('api/source/') for n in ada_files):
-        context = identity(ROOT)
-        with tempfile.TemporaryDirectory(prefix='docs-live-source-') as temp:
-            exported = Path(temp) / 'source'
-            epoch.export(ROOT, context['commit'], exported)
-            graph(ada_files, source_pages=source_view_audit.source_pages(exported))
-    else:
-        graph(ada_files)
+    graph(ada_files, source_pages=source_pages)
+    require(LICENSE not in ada_files, 'license is an assembly asset')
     rustdoc.validate({n.removeprefix('rust/'): d for n, d in files.items() if n.startswith('rust/')})
     pythondoc.validate({n.removeprefix('python/'): d for n, d in files.items() if n.startswith('python/')})
     attempts = []
-    for _ in range(10):
+    for attempt in range(attempts_limit):
         def fetch(item):
             name, data = item
             return get_entity(file_url(base, name), base, data, rustdoc=name.startswith('rust/'))[0]
@@ -223,7 +269,8 @@ def live(directory, base, evidence):
             require(presentation.files(directory / 'published') == files, 'artifact changed during HTTP verification')
             write(evidence, {'successful': True, 'attempts': attempts})
             return
-        time.sleep(30)
+        if attempt + 1 < attempts_limit:
+            time.sleep(interval)
     write(evidence, {'successful': False, 'attempts': attempts})
     raise ValueError('live publication differs from verified artifact')
 
@@ -245,11 +292,16 @@ def main():
         build(args.root, args.directory, args.gnatdoc_prefix)
     elif args.command == 'unpack':
         unpack(args.bundle, args.directory, args.bundle_sha, args.manifest_sha)
-        verify(args.root, args.directory, args.manifest_sha, args.deployment)
+        verify(args.root, args.directory, args.manifest_sha, args.deployment, prefix=args.gnatdoc_prefix)
     elif args.command in {'verify', 'live'}:
-        verify(args.root, args.directory, args.manifest_sha, args.deployment)
+        checked = {}
+        if args.command == 'live' and args.bundle:
+            require(args.deployment, 'same-run live bundle requires deployment authority')
+            unpack(args.bundle, args.directory, args.bundle_sha, args.manifest_sha)
+        verify(args.root, args.directory, args.manifest_sha, args.deployment,
+               prefix=args.gnatdoc_prefix, source_result=checked)
         if args.command == 'live':
-            live(args.directory, args.base_url, args.evidence)
+            live(args.directory, args.base_url, args.evidence, source_pages=checked['pages'])
     else:
         context = identity(args.root)
         epoch.toolchain(args.gnatdoc_prefix)
@@ -260,4 +312,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception as error:
+        if os.environ.get('GITHUB_ACTIONS') == 'true':
+            raise SystemExit(f'Documentation pipeline failed ({type(error).__name__}); reproduce locally.') from None
+        raise

@@ -130,6 +130,8 @@ def get_entity(url, base, expected, opener=None, *, rustdoc=False):
                 else:
                     require(url.startswith(base + 'rust/'), 'Rustdoc MIME policy outside Rust subtree')
                 mimes = RUST_MIMES if rustdoc else MIMES
+                if url == base + 'ada-source-license.txt':
+                    mimes = {'.txt': {'text/plain'}}
                 require(suffix in mimes and content_type.split(";", 1)[0].strip().lower() in mimes[suffix],
                         "incorrect MIME type")
                 parameters = content_type.split(";")[1:]
@@ -192,7 +194,7 @@ class GraphPage(HTMLParser):
 def graph(files, *, source_pages=None):
     """Inspect served bytes, not manifest counts or data-type claims."""
     observed_sources = {n: d for n, d in files.items() if n.startswith('api/source/')}
-    if observed_sources:
+    if observed_sources or source_pages:
         require(source_pages is not None and observed_sources == source_pages,
                 'source graph requires exact independently reconstructed source pages')
     import resize_audit

@@ -74,10 +74,10 @@ jobs:
         with:
           name: source-qualification-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.DOC_SOURCE_SHA }}
           path: |
-            .doc-tools/source-qualified/
-            .doc-tools/source-repeated/
-            .doc-tools/source-repeated-generation.log
+            .doc-tools/source-qualified-summary.json
+            .doc-tools/source-repeated/epoch.json
             .doc-tools/source-parity.json
             .doc-tools/source-browser.json
             .doc-tools/source-search-browser.json
+          include-hidden-files: true
           if-no-files-found: warn

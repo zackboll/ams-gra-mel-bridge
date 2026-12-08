@@ -159,10 +159,13 @@ completeness. Warning counts and documentation coverage are reported, not ratche
 Use the source commit, coverage and warning summary from the matching
 [API Documentation workflow run](https://github.com/zackboll/ams-gra-mel-bridge/actions/workflows/documentation.yml)
 and its `documentation-diagnostics` artifact when assessing the current source.
-The artifact includes `coverage.json`, `warnings.json`, `native-anchors.json`
-and `gnatdoc.log`; earlier task-report counts describe their own checkpoints.
+The artifact contains a sanitized `current-summary.json`; raw logs and complete
+publication files are not uploaded on pull requests. Local `make docs` retains
+the full reports. Earlier task-report counts describe their own checkpoints.
+Ada source navigation and its publication boundary are described in
+[MEL-GNATDOC-BODY-002](docs/mel-gnatdoc-body-002.md).
 The same publication includes source-derived Python pages under `python/` and
-`python-reference.json` diagnostics. Python generation reads the public export
+local `python-reference.json` diagnostics. Python generation reads the public export
 list, definitions, signatures, fields and enum values without importing the
 binding or loading a native library. A separate native-backed qualification
 compares that inventory with the actual Python API. Missing prose is reported

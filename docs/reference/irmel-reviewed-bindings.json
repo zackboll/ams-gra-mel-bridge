@@ -1179,11 +1179,15 @@
           "symbol": "main"
         },
         {
+          "path": "native/tests/test_ir_scheduling_scan_performance.c",
+          "symbol": "seven_families"
+        },
+        {
           "path": "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb",
           "symbol": "Run"
         }
       ],
-      "notes": "Explicit actual-provider callback reception on C2 (existing shared C2 queue), HealthAndStatus, Image including control-only, and StackedImage (shared common receiver). Future completion never manufactures metadata. Partial overall: Instrumentation, Track and Scheduling remain missing.",
+      "notes": "Explicit actual-provider callback reception on C2 (existing C2 queue) and on HealthAndStatus, Image including control-only, StackedImage and Scheduling (shared common receiver). Future completion never manufactures metadata. Partial overall: Instrumentation and Track remain missing.",
       "limitations": [
         "No unregister; one attempt per typed channel including failure. Close deactivates admission, not provider callback registration. Mock qualification is not real communications transport qualification."
       ],
@@ -12830,7 +12834,8 @@
       "limitations": [
         "IRMEL-ADA-027 through -030 complete all 11 Scheduling-specific operations and add independent owned reception of SchedCreatedRep, UpdateTrackListResponse, TaskEvents and ScanPerformanceReport. No physical execution or metadata delivery is inferred from a command future.",
         "IRMEL-ADA-031 supports non-terminal Disable via Channel.Disable on a weak view. Scheduling commands require re-enable; admitted futures and existing metadata streams are independent.",
-        "Inherited buffer and ChannelCommsTestRep registration are not exposed on Scheduling.",
+        "IRMEL-ADA-032 adds inherited ChannelCommsTestRep reception via the existing Channel.Metadata API, independent of the six Scheduling-specific streams. Scheduling coverage is 11/11 specific and 6/8 inherited (17/19 total).",
+        "Inherited buffer registration and unregistration remain missing on Scheduling.",
         "Positive evidence is mock-provider only; no real provider or hardware tasking ran."
       ],
       "representation": []
@@ -15706,9 +15711,9 @@
     },
     {
       "id": "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
-      "status": "missing",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
-      "notes": "No exposed registration path on the Scheduling owner; the foundation registers no buffers or callbacks."
+      "notes": "IRMEL-ADA-032: Scheduling.As_Channel and Channel.Metadata.Open reuse the existing native shared queue and independent one-shot. Both uint32 IDs are owned; provider routing and request futures are independent. Disable preserves reception; typed Close stops admission before deferred teardown."
     },
     {
       "id": "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
@@ -15878,9 +15883,9 @@
     "ada/src/ams-mel.adb": "5f3abf3e9ee264da4da5898ad7500ea1e550d5a7ce76563243463f1f287fe7db",
     "ada/src/ams-mel.ads": "8356a8d10aa905993f849affe0e01d23b4343a4f81b1f8d0704ba0366a9fc426",
     "ada/src/ams-mel_c_api.ads": "41cfc59c4b8f54610df41dc66e2a4ef9e65503835da070454e4e94e4f364503a",
-    "native/include/ams_mel/abi.h": "74a2d1517da9c7cf633ade9af963e0b3d666a98538a28e475735acd01c5762c5",
+    "native/include/ams_mel/abi.h": "59c5638ba20d5f07771b6d992644ad615e854a97c50c29499b4d54c7ba829367",
     "native/src/abi.cpp": "a8a2c41770297b7bb5a3b0d8f8e50fce89ea275a596cc56d207fe41f345501b1",
-    "native/src/common_channel_requests.cpp": "c6c014c42c67fe95b341f15c48d48e26bea20feb240706ee77d5590bc7b4142a",
+    "native/src/common_channel_requests.cpp": "21eb58190e26df86508dcf72aa65492699e341e43796f4aa6d0896908462efc0",
     "native/src/completion_probe.cpp": "b8470e409b4013f001039d800060eaeda4c045935c13e9c7e67c03dd5abfcb10",
     "native/src/exports.map": "94766f4495ed63891434e4ef9053aa0bc44793cbcb098a80f894fefbe542e543",
     "native/src/internal.hpp": "d3ccd4d633f6563fb26f56834f7ddae5802a64335402e04ee13c6318257f5b6b",
@@ -15908,9 +15913,9 @@
     "native/src/ir_stacked.cpp": "73033a7e866b4632d75a6f85b8af6270ad50585eb341326507a75bb3b5b0ac84",
     "ada/src/ams-mel-ir-stacked_image.ads": "d1b3ccfbf60259b9702ebd6a8fa5cc844eb32fff95e29a4bc493b2a4252ec00f",
     "ada/src/ams-mel-ir-stacked_image.adb": "6c2f0805ccfe4fdbb457397e8478c80c051dd14c228fee73d2a791c1a98b6ef2",
-    "native/src/channel_comms_metadata.cpp": "e5df21fc110e7d3b36dd7d27f5557a35c4ca64c686380b08d81d1089d6d863ec",
-    "native/src/internal/channel_comms_metadata.hpp": "7c9676dba4cf0cd74df93305d49dbb41e223bae09ead3d3690c9c035560a5a9c",
-    "ada/src/ams-mel-ir-channel-metadata.ads": "218099428dec5472130885532186211741f4fac02a035776d50eaa95ea8444e0",
+    "native/src/channel_comms_metadata.cpp": "5ab1dea3f6804d551e3b5227fe582e04f0f3849d3093443faa9770b9bf428b60",
+    "native/src/internal/channel_comms_metadata.hpp": "bff5abcbe75d54985b916007ea62df5ac1de428cfc130a42d8bf5804eb1e9c44",
+    "ada/src/ams-mel-ir-channel-metadata.ads": "4355b66784fe3612e09f94a13069ee409aaa9af8b1b0e2e097fd114eadc7e826",
     "ada/src/ams-mel-ir-channel-metadata.adb": "666e2fdecf574393e7fd482d47d4c4d3cded7dfe32b5d0aee6d4b26bef84c230",
     "native/src/ir_buffer.cpp": "1d1f3eff25b3729f89230842125555eb5937ddb55271186f50277357db3c726a",
     "ada/src/ams-mel-ir-buffer.ads": "f3e53d035f88d50a6c62f9356f6746ed99873a866e94521a88ebf46c51ad6f37",
@@ -15930,11 +15935,11 @@
     "native/tests/test_image_checkout.c": "b298aa094232f0b08580ec616df9a149fa0f661b6a4d3e0360556430b97711c0",
     "native/tests/test_image_checkout_allocation.cpp": "7118864358763daf1e36964b960ebdd3d445aaf70ee25d169b7a4df725136323",
     "ada/tests/src/ams_mel_ir_checkout_tests.adb": "00f1234ccd21d8dfec24b80d0c85bbb5a21c4766f1f923a2ae3156088b51b76b",
-    "native/src/ir_scheduling.cpp": "a43ad2de3ccd60512d7ff0e419049c02d8ab7e9f87dcac4519e9c644097f56af",
+    "native/src/ir_scheduling.cpp": "0b033e770b15279a2e1fddfa9d91eaede905b2cffb515a3d50e9e76b3e4b738f",
     "native/src/internal/ir_task_info.hpp": "d0b9f07e210d7dd08d530675226a1aa21a2437080b3738b46eebea9cbad0a7d8",
     "ada/src/ams-mel-ir-scheduling-commands.ads": "d25c5ab80188751e24f802f6bbb6cf0eeecc83fc5bc630e252c3f5177c51e333",
     "ada/src/ams-mel-ir-scheduling-commands.adb": "d3281523c3cce5bac5e7c3e2101f9f27983ee915d7c3a6bc22a443fb5bd258ea",
-    "ada/src/ams-mel-ir-scheduling.ads": "f6661962d7bd246f8114c0f143d46706b4c0847379bad0a42f31daf0deb2e8dc",
+    "ada/src/ams-mel-ir-scheduling.ads": "a4871d2428eb69dc4643f448a4807f511d974526c8e467d0422e1b320db5599f",
     "native/src/internal/ir_track_task.hpp": "57603388252390860046152439e4420851b67833e34ab880dbf8dd1dd1aa2d4f",
     "native/src/internal/ir_prioritized_track_list.hpp": "7064fb617e61ec5ba613a28a6ef1c3d18cc384eef9f5fdcd4be04a51bc18ca40",
     "native/src/ir_scheduling_task_events.cpp": "5c4394fcaf89075061d9346d83346c613a5886e3a3308274c72aa04ff1142ba7",

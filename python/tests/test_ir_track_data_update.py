@@ -644,6 +644,11 @@ def isolated_lifetime(test, case, events, barrier):
         test.assertEqual(events().count(SENT), 1)
         assert_not_torn_down(test, events)
         barrier.touch()
+        # Only the mock producer runs after the release. It reads the environment.
+        response.await_producer_event(test, events, 'track_update_completed')
+        test.assertEqual(events().count('track_update_completed'), 1)
+        test.assertEqual(response.boundary(test)[0], 0)  # Completed future retained, never consumed.
+        assert_not_torn_down(test, events)
         return  # Permanent emergency graph; no worker exists to reclaim it.
 
     request = track.submit_track_data_update(RICH)
@@ -850,6 +855,8 @@ def child(case):
                     isolated_reentrant(test, events)
                 else:
                     isolated_lifetime(test, case, events, update)
+                response.assert_released_producers_quiesced(
+                    test, events, ((update, 'track_update_completed'), (reply, 'track_response_completed')))
             except BaseException:
                 # Preserve the assertion and log even if a producer is blocked.
                 # On failure the isolated process can exit without promising cleanup.

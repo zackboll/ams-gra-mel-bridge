@@ -41,6 +41,20 @@ def triggers(text, kind, branch, paths):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_qualification_uploads_only_explicit_json(self):
+        from ci001r3_workflow import action, steps
+        for name in (*HEAVY, 'documentation-body.yml', 'documentation-qualification.yml'):
+            with self.subTest(workflow=name):
+                text = workflow(name)
+                _, upload = action(steps(text), 'actions/upload-artifact')
+                paths = upload.split('          path: |\n', 1)[1].split('\n          if-no-files-found:', 1)[0]
+                entries = [line.strip() for line in paths.splitlines() if line.startswith('            ')]
+                self.assertTrue(entries)
+                for path in entries:
+                    self.assertRegex(path.removeprefix('${{ runner.temp }}/'), r'^[a-zA-Z0-9_./-]+\.json$')
+                self.assertNotIn('upload-pages-artifact', text)
+                self.assertNotIn('deploy-pages', text)
+
     def test_rust_only_and_other_prs_keep_only_lightweight_workflows(self):
         for path in ('rust/ams-mel/src/lib.rs', 'ada/src/ams.ads',
                      'python/ams_mel/__init__.py', 'native/src/bridge.cpp', 'docs/guide.md'):
@@ -138,6 +152,20 @@ class WorkflowTests(unittest.TestCase):
                         'test_enhancer_release.py', 'test_resize_parity.py', 'docs/tools/resize_browser.py',
                         'playwright install --with-deps chromium'):
             self.assertIn(command, text)
+
+    def test_resize_verifiers_share_absolute_workspace_toolchain(self):
+        # The baseline runs its own checked-out verifier. Schema 2 regenerates
+        # native pages during verification, so the baseline-local default
+        # cannot locate the toolchain installed by the current workflow.
+        text = workflow('documentation-resize.yml')
+        environment = text.split('\nenv:\n', 1)[1].split('\njobs:', 1)[0]
+        self.assertIn('  GNATDOC_PREFIX: ${{ github.workspace }}/.doc-tools/gnatdoc-26.0.0\n',
+                      environment)
+        self.assertIn('  GNATDOC_PREFIX: ${{ github.workspace }}/.doc-tools/gnatdoc-26.0.0\n',
+                      workflow('documentation.yml'))
+        self.assertIn('GITHUB_ACTIONS=false .doc-tools/resize-baseline-enhancer/bin/python '
+                      '.doc-tools/resize-baseline-source/docs/tools/resize_parity.py', text)
+        self.assertIn('.doc-tools/enhancer/bin/python docs/tools/resize_parity.py', text)
 
     def test_search_and_authored_campaigns_remain_mandatory(self):
         for name, commands in {

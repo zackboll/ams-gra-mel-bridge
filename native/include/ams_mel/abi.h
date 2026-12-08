@@ -4238,12 +4238,14 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_channel_get_capabilities(
  * NULL. It does not close the typed owner, cancel pending requests, or enable,
  * disable, or detach anything. */
 /* Explicit required common metadata registration on Health, Image (including
- * control-only) and StackedImage only. C2 must use its existing metadata queue.
- * One attempt per typed channel, including refusal/exception; no capability gate.
+ * control-only), StackedImage and Scheduling. C2 uses its own metadata queue.
+ * Scheduling allows registration while Attached or Enabled. One provider
+ * attempt per typed channel, including refusal/exception; no capability gate.
  * registration receives the exact known provider Return on normal return.
  * A synchronous callback is allowed. No callback is synthesized from a future.
  * The independent queue drops incoming events when full. All counters saturate.
  * Typed closure stops admission; queued copies drain before STOPPED or failure.
+ * Successful standalone Disable preserves registration, queue and counters.
  * Close deactivates/relinquishes the receiver, not the installed callback.
  * Serialize operations/Close on one public handle; no unregister or disable
  * quiescence is promised. Output owner must initially be NULL. */

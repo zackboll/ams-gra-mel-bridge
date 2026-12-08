@@ -405,6 +405,10 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_comms_metadata_open(
         auto owner = std::make_unique<ams_mel_ir_channel_comms_metadata>();
         queue = std::make_shared<CommsMetadataState>(queue_capacity);
         owner->state = queue;
+        // Type erasure may allocate. Prepare it before consuming the one-shot.
+        std::function<void(ams::iface::irmel::Channel&,
+            const ams::iface::irmel::ChannelCommsTestRep *const)> callback{
+                [queue](auto&, const auto *report) noexcept { queue->receive(report); }};
         auto state = access.lock();
         if (!state || !access.claim(state, channel, claim) || !access.metadata(state, queue)) {
             diagnostic("common metadata registration unavailable, closed or already attempted",
@@ -412,10 +416,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_comms_metadata_open(
             status = AMS_MEL_PROVIDER_FAILED;
         } else {
             provider_entered = true;
-            const auto result = channel->registerMetadataCallback(
-                std::function<void(ams::iface::irmel::Channel&,
-                    const ams::iface::irmel::ChannelCommsTestRep *const)>{
-                    [queue](auto&, const auto *report) noexcept { queue->receive(report); }});
+            const auto result = channel->registerMetadataCallback(std::move(callback));
             if (!map_return(result, *registration) || result != ams::iface::irmel::Return::Success) {
                 diagnostic(result == ams::iface::irmel::Return::NotSupported ?
                     "ChannelCommsTestRep registration NotSupported" :
