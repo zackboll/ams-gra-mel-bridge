@@ -250,9 +250,18 @@ Starting `origin/main`: `7a7520ea91c5917d6e32cd905950220ad70d1dbc` (tree
 `1497d58bb36d152dc425437f9fde5c84dddd704b`) and PR #274 (the base itself).
 Open PRs #277 (Python) and #279 (documentation CI) touch no Rust or native
 files. PR #280 (Ada Buffer registration) edits a different doc comment in
-`ir_scheduling.rs` and appends a scenario to `tests/ir_scheduling.rs`. There
-is no semantic overlap; see the delivery record for the final reconciliation.
-No other RUST-IR-027 or prioritized-list Rust branch existed. Inspected blobs
+`ir_scheduling.rs` and appends a scenario to `tests/ir_scheduling.rs`, with
+no semantic overlap. No other RUST-IR-027 or prioritized-list Rust branch
+existed.
+
+Before publication, `origin/main` had advanced to
+`cd687db92544d654abab639b60caeb9519e20002` (tree
+`fe5807c27b27def81c6c98fd83ea2c850539cd53`) through #280 and #277 (Python).
+Merging it was conflict-free. #280 changes native Scheduling Close and
+Enable around Buffer registration, but not the prioritized-list ABI, request
+or exports. Its Rust edits compose with this task as described. Because the
+native sources changed, the integrated commit was qualified again; see
+[integrated delivery](#integrated-delivery-qualification). Inspected blobs
 match IRMEL-ADA-026: `SchedulingChannel.h` `f11932ac`,
 `PrioritizedTrackListCmd.h` `d8ff82d6`, `TrackData.h` `d019a525`,
 `TrackListResponse.h` `39172d49`, `CommonIR_MEL.h` `0fc9bd51`,
@@ -277,11 +286,12 @@ Each Cargo run used its own `CARGO_TARGET_DIR`, with
 | `cargo test --locked -p ams-mel-sys --test scheduling_abi` | exit 0; 6 passed, including `scheduling_prioritized_track_list_abi` |
 | `cargo test --locked --workspace` | exit 0; 789 passed, 16 ignored, 0 failed (65 doctests) |
 
-### Feature
+### Feature on the starting base
 
-Rust qualification of commit `c98f4d35ddaaf6339d1545a341ef5df6d8debe20`
-(tree `1fe819a5557cdf46e2eb1034e246b2aca7cb7625`). The delivery
-commit adds only this document.
+This section covers the implementation commit
+`c98f4d35ddaaf6339d1545a341ef5df6d8debe20` (tree
+`1fe819a5557cdf46e2eb1034e246b2aca7cb7625`), on the starting base. Later
+commits add only this document and the merge of `main`.
 
 | Command | Result |
 | --- | --- |
@@ -375,6 +385,82 @@ Each has 362 defined `AMS_MEL_0.1` exports, exactly matching
 `native/src/exports.map`, and no test symbols. Their sorted `name type
 binding visibility` inventories from `readelf --dyn-syms --wide` are identical
 (SHA-256 `011d2010062cc81afb0eb9d5674be41793d7a29db53c0ad687bed35f426351e5`).
+These starting-base production builds used system GCC 14.2.
+**Native ABI delta: zero.**
+
+### Integrated delivery qualification
+
+Tested commit: merge `caef4196fe359c6914624387fdb46f7511b2e445` (tree
+`1b265b693fbaa4f90b3d794fe28290e878043d26`) of `main` `cd687db9` into the
+feature. The commit that publishes this record changes only this document.
+Integrated `main` adds one Scheduling compiled-mock scenario (from #280), and
+the native suite grows to 1,117 cases.
+
+| Command (integrated commit) | Result |
+| --- | --- |
+| `make check`, with Alire's GNAT 16.1.0 and GPRbuild 26.0.1 prepended to `PATH` for Ada (native trees still configured with system GCC 14.2 through `cc`/`c++`) | exit 0; build-tree isolation, native 1,117/1,117, Ada formatting, smoke tests, examples, final newlines, `git diff --check` |
+| `make test-policy` | exit 0; 14 suites, 339 tests, all OK |
+| `make check-ir-api-coverage` | exit 0; 127 headers, 148 operations, 93 regression tests (`safe_ada` 66, unchanged by this task) |
+| `python3 scripts/check_final_newlines.py` | exit 0 |
+| `python3 scripts/check_doc_source_integrity.py` | exit 0; 825 vendor files, 8 workflows |
+| `git diff --check cd687db9 HEAD` | exit 0 |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | exit 0 each |
+| `make test-rust` | exit 0; native 1,117/1,117, then 834 passed, 16 ignored, 0 failed (71 doctests) |
+| Focused Rust on the `make check` tree | exit 0; 33 private, 124 compiled-mock (97 + 1 + 26), 6 raw ABI |
+| 20 repeats of the 26 prioritized scenarios | 20/20 |
+| Example | exit 0; same output |
+| `cargo check`, `cargo clippy -- -D warnings`, `cargo fmt --check` | exit 0 each |
+| Per-crate `cargo doc` with the flags above | exit 0 for all five crates |
+| GCC 14.2 Release and Clang 19.1.7 Release trees: `ctest -R '^(ir_scheduling_\|channel_disable)'` | exit 0; 371/371 each |
+| Cargo Debug and `--release` against each Release tree | exit 0; 33 / 124 / 6 in all 12 runs |
+| Clang ASan/UBSan: prioritized, Scheduling+Disable | exit 0; 25/25, 371/371 |
+| Clang ASan/UBSan: full `ctest` (1,117 registered, none skipped) | exit 8; 1,111/1,117, the same six baseline findings as above |
+| Mixed (uninstrumented Rust, ASan+UBSan facade/mock) and Rust-instrumented ASan | exit 0; 33 private and 124 compiled-mock each; example exit 0 |
+
+The integrated production ABI was compared in GCC 14.2 Release builds of
+`main` `cd687db9` and of the integrated commit. Both have SONAME
+`libams_mel_c.so.0` and identical bytes (SHA-256
+`e6cc95a23d7ab4a1b00e7be63675a5a1d5d1de77c55e0852d18a7e08f326a9af`).
+Each has 362 exports matching `exports.map`, with no test symbols, and the
+same inventory SHA-256 `011d2010…51e5` as the starting base. **Native ABI
+delta relative to current `main`: zero.**
+
+A first GCC Release attempt accidentally used Alire's GCC 16.1.0. The
+qualification script had prepended Alire's toolchain to `PATH` for the Ada
+gates, so the unqualified `gcc`/`g++` resolved there. The build exited 1 at
+`tests/binary_modulations_header_probe.cpp`. GCC 16's `-Werror=array-bounds`
+reports `__builtin_memcpy` forming offset 8 in libstdc++ `stl_algobase.h`.
+Downstream steps therefore had no executables (exit 8/101); they are not
+counted. The same probe fails identically when building unchanged `main`
+`cd687db9` with GCC 16.1.0 (exit 1), so this is a pre-existing GCC 16
+warning-policy finding in an RF header probe outside this task. It is not
+addressed here. The repository's GCC 14.2 lanes above passed. The Clang ASan
+tree and the Clang Release tree used system Clang 19.1.7. Production builds
+with GCC 16.1.0 of base and feature also have identical bytes (SHA-256
+`7b93c6c5…ba0b`) and the same 362-export inventory.
+
+### Pinned API documentation
+
+With pinned GNATdoc 26.0.0, enhancer 0.1.8 and Rust 1.98.1, the current
+documentation build ran from a clean, separate worktree of the tested commit:
+
+```sh
+export GNATDOC_PREFIX="$tools/gnatdoc-26.0.0"
+alr -n -s "$tools/settings" -C docs/toolchain exec -- \
+  sh -c 'cd ../..; make docs DOC_PYTHON=<enhancer-0.1.8>/bin/python'
+```
+
+It exited 0 with identity `caef4196…` / `1b265b69…` (`local-not-deployable`).
+Rustdoc produced 1,814 HTML pages with no diagnostics in the four safe crates.
+The pre-existing `ams-mel-sys` count of 2,550 `missing_docs` warnings is
+informational under the pinned `--warn missing_docs` and unchanged by this
+task. In `published/rust`, all seven new types and the
+`method.send_prioritized_tracks` anchor on `SchedulingChannel` are present
+under both `ams_mel_ir` and `ams_mel`. A first attempt with a stale 0.1.0
+enhancer interpreter failed the build's own version check ("enhancer version
+mismatch", exit 1). It is not counted.
+
+Hosted CI results are recorded in the pull request, not here.
 
 ## Limitations and unresolved semantics
 
@@ -398,5 +484,3 @@ record. Review should check the field and span fidelity, the independent
 count and length, the receipt versus MEL-error distinction, byte-exact
 descriptions with consistent cached re-reads, one-shot cleanup, and the
 lifetime and retention scenarios.
-
-**Native ABI delta: zero.**
