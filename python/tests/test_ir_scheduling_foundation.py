@@ -648,8 +648,18 @@ class MockScenario(SchedulingCase):
     def common_requests(self):
         with self.open() as session, session.open_scheduling_channel(config()) as scheduling:
             with scheduling.channel_view() as view:
+                # IRMEL-ADA-032: the inherited ChannelCommsTestRep registration
+                # reaches this provider, which refuses it. The one-shot attempt
+                # is consumed: a retry is refused without another provider call.
+                self.assertEqual(self.count("common_comms_registration"), 0)
+                self.error(FAILED, view.open_comms_metadata, n.AMS_MEL_PROVIDER_FAILED,
+                           "ChannelCommsTestRep registration NotSupported")
+                self.assertEqual(self.count("common_comms_registration"), 1)
                 self.error(FAILED, view.open_comms_metadata, n.AMS_MEL_PROVIDER_FAILED,
                            "common metadata registration unavailable, closed or already attempted")
+                self.assertEqual(self.count("common_comms_registration"), 1)
+                self.assertTrue(scheduling.is_open)
+                self.assertEqual(scheduling.capabilities(), expected_capability())
                 for target in (1, 2):
                     if target == 2:
                         scheduling.enable()

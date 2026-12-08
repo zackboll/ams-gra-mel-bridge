@@ -61,8 +61,21 @@ are family-specific: for example, a Track request does not defer otherwise
 eligible Scheduling detach. Admitted requests outlive the public owners. Wait
 timeout and observer Close never cancel provider work. Worker claims keep the
 provider graph available through completion and reclamation; a terminal Wait
-alone is not a reclamation barrier. Scheduling does not support inherited
-CommsTest metadata registration even if that capability is advertised.
+alone is not a reclamation barrier.
+
+`view.open_comms_metadata(queue_capacity)` uses the existing common
+`ams_mel_ir_channel_comms_metadata_open` operation, which IRMEL-ADA-032 (#276)
+made reachable for Scheduling. Python adds no Scheduling-specific API or
+eligibility check. Registration is legal while Attached or Enabled and is
+independent of capability advertisement. The single attempt belongs to the
+typed Scheduling owner, not the view: any provider call consumes it, including
+a refusal. A refusal raises `PROVIDER_FAILED` with the native diagnostic (for
+example `ChannelCommsTestRep registration NotSupported`) and returns no
+stream. A later attempt is refused by native without another provider call,
+while the Scheduling owner, its capabilities and its common requests remain
+usable. Successful reception follows the common stream contract in
+[PY-MEL-015](py-mel-015-channel-comms-metadata.md); report delivery never
+completes a request and a request never enqueues a report.
 
 ## Close and retained detach
 

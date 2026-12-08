@@ -229,9 +229,11 @@ class ChannelView:
     def open_comms_metadata(self, queue_capacity: int = 16) -> CommsMetadataStream:
         """Register inherited provider-to-consumer CommsTest metadata once.
 
-        Health, Image and StackedImage views support this operation. C2 must
-        use its dedicated metadata API. Registration does
+        Health, Image, StackedImage and Scheduling views support this
+        operation. C2 must use its dedicated metadata API. Registration does
         not enable the channel and failure can consume the native attempt.
+        A provider refusal consumes the typed owner's single attempt without
+        returning a stream; the owner itself remains usable.
         The receiver retains no Python parent and is not a request future.
         """
         self._require_open()
