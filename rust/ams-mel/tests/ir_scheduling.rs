@@ -654,6 +654,8 @@ scenarios! {
 
 #[path = "ir_scheduling/abort.rs"]
 mod abort;
+#[path = "ir_scheduling/prioritized.rs"]
+mod prioritized;
 #[path = "ir_scheduling/scan.rs"]
 mod scan;
 #[path = "ir_scheduling/stare.rs"]
@@ -676,6 +678,7 @@ fn scenario_child() {
             pending(&scenario, &log)
         }
         scenario if scenario.starts_with("abort-") => abort::run(scenario, &log),
+        scenario if scenario.starts_with("prioritized-") => prioritized::run(scenario, &log),
         scenario if scenario.starts_with("scan-") => scan::run(scenario, &log),
         scenario if scenario.starts_with("stare-") => stare::run(scenario, &log),
         scenario if scenario.starts_with("track-") => track::run(scenario, &log),
