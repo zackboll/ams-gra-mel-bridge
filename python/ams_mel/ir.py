@@ -135,6 +135,7 @@ from ._types import (
     ScanType,
     ImageConfig,
     ImageControlConfig,
+    SchedulingConfig,
     StackedConfig,
     TrackConfig,
     ControlConfig,
@@ -223,6 +224,7 @@ from ._health_metadata import (
 from ._stacked import (
     StackedChannel,
 )
+from ._scheduling import SchedulingChannel
 from ._track import TrackChannel
 from ._track_data_update import (
     TrackDataUpdateCompleted, TrackDataUpdateRejected, TrackDataUpdateRequest,
@@ -477,6 +479,8 @@ __all__ = [
     "HealthStatusChannel",
     "StackedConfig",
     "StackedChannel",
+    "SchedulingConfig",
+    "SchedulingChannel",
     "TrackConfig",
     "TrackChannel",
     "TrackStatus",
