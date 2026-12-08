@@ -109,6 +109,15 @@ the separate body qualification and scheduled live qualification are not
 substitutes for the PR checks. This change does not modify workflows or
 documentation publication policy.
 
+The native matrix, sanitizer and ABI runs tested the source bytes committed in
+`5f831f314223807bee0d8c207d16c7f372936a54` (tree
+`1aa2ba5c1307e00416cd5f8f4257c6f980948b4d`). The Ada, Python and Rust runs
+tested `e017184226feff20afa8caf8f5bfa630c5b839c6` (tree
+`b3efc1b2cf3e545cea8e2c41a0c8727821d79e91`), whose only source change is an
+explicit weak-view Close in the Ada reconciliation test. That change corrects
+an initial GNAT warning-as-error that the view was not modified. The focused
+GNAT 16.1 compile, formatter and changed-annotation checks passed afterward.
+
 - GCC 14.2 and Clang 19.1 Debug/Release CMake trees: **1,117/1,117 each**,
   including **77** shared registration-matrix cases and the two all-stream
   rejected-Close regressions. Strict C11/C++20 warning-as-error checks passed
@@ -126,7 +135,9 @@ documentation publication policy.
   and were not selected for the leak-free campaign. No sanitizer checks were
   suppressed. PR #274 was open; `ir_scheduling_track_delayed` separately
   reproduced its indirect function-type diagnostic on main and the feature.
-  This is not a full-suite sanitizer claim.
+  A separate **104/104** Scheduling lifecycle and metadata selection passed
+  with the same sanitizer and leak settings. This is not a full-suite
+  sanitizer claim.
 - Seven selected concurrent, reentrant, retained, multiple-Buffer and
   metadata/request cases passed **700/700** executions on GCC Release
   (`ctest --repeat until-fail:100`) and **210/210** under Clang ASan/UBSan
@@ -135,14 +146,36 @@ documentation publication policy.
   builds with tests off. Sorted `nm -D --defined-only` `ams_mel_*` type/name
   inventories matched (SHA-256
   `1c0f7678af5420fb53272f21bc77167c6d51117bf3a9fd3ca72bc02f1ae11b8c`);
-  `readelf` confirmed `AMS_MEL_0.1` and `libams_mel_c.so.0` in both.
+  `readelf` confirmed identical names, types, bindings, visibility and
+  versions, including `AMS_MEL_0.1` and SONAME `libams_mel_c.so.0` in both.
 - A Python `-W error` ctypes probe against the Clang Release test facade
   passed: register, enable, preserved typed owner on refused Close,
   enabled-only refusal of unregister, parent-first Session Close, then
   Disable, unregister and independent cleanup. No Python API was added.
+- `make test-native`, `make test-ada` (including the public example and
+  five-family Buffer qualification), `make test-python` (**981** tests),
+  `make test-rust` (including the existing common-view integration), and
+  `make check-ir-api-coverage` and `make check` passed. So did
+  `alr -n -C ada build`, `alr -n -C ada/tests run`, `make format-ada`,
+  `make check-ada-format`, `make check-ada-docs-changed`,
+  `cargo fmt --manifest-path rust/Cargo.toml --all -- --check`, and
+  `cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings`.
+  The repository's final-newline, vendor integrity and Git whitespace checks
+  passed. Native and language build trees were isolated or used serially.
 - Early test iterations failed in the new all-stream fixture (malformed
   ScheduleCreated fixture, then counting destructor callbacks as live
   reports) and in two old coverage assertions still expecting `partial`.
   Both fixture issues were corrected, and the full native matrix and
   coverage rerun (**93** tests) passed. The unrelated strict-mode and
   sanitizer baseline failures above remain separate from those reruns.
+
+## Review gates
+
+Local disposition: **READY_FOR_INDEPENDENT_REVIEW**. On the tested source
+commit `e017184226feff20afa8caf8f5bfa630c5b839c6`, all ten applicable hosted
+checks passed: policy, the four native matrix jobs, build-tree isolation,
+Ada, Rust, Python and the documentation build. Deploy and live verification
+were skipped as expected for a PR. This qualification record is a
+documentation-only follow-up; check results apply to their exact GitHub head.
+Independent technical review is requested in PR #280 and remains a separate
+gate. Auto-merge is disabled.
