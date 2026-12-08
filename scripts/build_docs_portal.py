@@ -109,7 +109,8 @@ def build(site, root=ROOT):
     generated = root / 'docs/gnatdoc-authored.json'
     try:
         ledger.write_text(json.dumps(report['native']))
-        config = authored_html.bind(root, site, report)
+        from source_epoch import prepare_source
+        config = authored_html.bind(root, site, report, prepare_source(root, site))
         with tempfile.TemporaryDirectory(prefix='mel-portal-compat-') as temp:
             stage = Path(temp) / 'site'
             shutil.copytree(site / 'api', stage / 'api')

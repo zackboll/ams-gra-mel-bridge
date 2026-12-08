@@ -1,6 +1,7 @@
-"""MEL's qualification-only Ada ownership and GNAT cross-reference evidence."""
+"""MEL's Ada ownership and GNAT cross-reference evidence."""
 
 from dataclasses import dataclass
+import os
 import re
 import subprocess
 import tomllib
@@ -116,8 +117,14 @@ def compile_units(root, directory, specs, bodies):
     """Check all units, including bodyless and excluded ones, without native linking."""
     directory.mkdir()
     paths = [root / source.path for key, source in sorted({**specs, **bodies}.items())]
-    process = subprocess.run(['gnatmake', '-q', '-gnat2022', '-gnatc', '-c', '-I' + str(root / 'ada/src'),
-                              *map(str, paths)], cwd=directory, capture_output=True)
+    import source_epoch
+    gnat = source_epoch.compiler()
+    env = dict(os.environ, PATH=str(gnat.parent) + os.pathsep + os.environ['PATH'])
+    for key in ('ADA_INCLUDE_PATH', 'ADA_OBJECTS_PATH', 'GCC_EXEC_PREFIX', 'COMPILER_PATH'):
+        env.pop(key, None)
+    process = subprocess.run([str(gnat.with_name('gnatmake')), '-q', '-gnat2022', '-gnatc', '-c',
+                              '-I' + str(root / 'ada/src'), *map(str, paths)], cwd=directory,
+                             capture_output=True, env=env)
     # Compiler diagnostics may include source excerpts; never print or retain them in hosted artifacts.
     require(process.returncode == 0, 'Ada compile-only single-unit verification failed')
     result = {}

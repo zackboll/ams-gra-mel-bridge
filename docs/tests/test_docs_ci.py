@@ -91,6 +91,36 @@ class PipelineTests(unittest.TestCase):
                     ci.verify(self.repo, directory, digest, deployment=True)
                 shutil.rmtree(directory)
 
+    def test_non_main_events_never_create_publication_bundles(self):
+        for kind, ref in ((None, None), ('pull_request', 'refs/pull/1/merge'),
+                          ('workflow_dispatch', 'refs/heads/main'), ('push', 'refs/heads/feature'),
+                          ('schedule', 'refs/heads/main'), ('push', 'refs/heads/main')):
+            with self.subTest(event=kind, ref=ref):
+                if kind:
+                    self.hosted(kind, ref)
+                directory, digest = self.sealed()
+                (directory / 'published/example.adb.html').write_text('body fixture')
+                with mock.patch.object(ci, 'output') as output:
+                    ci.seal_bundle(ci.identity(self.repo), directory, digest)
+                allowed = (kind, ref) == ('push', 'refs/heads/main')
+                self.assertEqual(directory.with_suffix('.tar').exists(), allowed)
+                self.assertEqual(output.called, allowed)
+                shutil.rmtree(directory)
+
+    def test_source_mode_must_match_reviewed_configuration(self):
+        import source_modes as modes
+        path = self.repo / modes.CONFIG
+        path.parent.mkdir()
+        for version, options in [(0, {}), *modes.OPTIONS.items()]:
+            path.write_text(modes.replace_table('schema_version = 1\n', options))
+            self.assertEqual(modes.selected(self.repo), version)
+        for options in (dict(modes.OPTIONS[1], schema_version=True), dict(modes.OPTIONS[1], schema_version=2),
+                        dict(modes.OPTIONS[2], native_manifest='unreviewed.json'),
+                        dict(modes.OPTIONS[2], native_manifest_sha256='a' * 64)):
+            path.write_text(modes.replace_table('', options))
+            with self.assertRaisesRegex(ValueError, 'unexpected source-view opt-in'):
+                modes.selected(self.repo)
+
     def test_wrong_run_attempt_rejected(self):
         self.hosted()
         directory, digest = self.sealed()

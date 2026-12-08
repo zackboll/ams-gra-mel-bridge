@@ -14,6 +14,7 @@ permissions:
 env:
   DOC_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   ALIRE_SETTINGS_DIR: ${{ github.workspace }}/.doc-tools/settings
+  GNATDOC_PREFIX: ${{ github.workspace }}/.doc-tools/gnatdoc-26.0.0
 
 concurrency:
   group: documentation-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
@@ -42,17 +43,17 @@ jobs:
         run: make test-docs-ci
       - name: Generate once from Git and verify source-derived publication
         id: seal
-        env:
-          GNATDOC_PREFIX: ${{ github.workspace }}/.doc-tools/gnatdoc-26.0.0
         run: |
           alr -n -s "$ALIRE_SETTINGS_DIR" -C docs/toolchain exec -- sh -c \
             'cd ../..; .doc-tools/enhancer/bin/python docs/tools/docs_ci.py build --gnatdoc-prefix "$GNATDOC_PREFIX"'
       - name: Upload verified same-run inputs
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         id: inputs
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: documentation-inputs-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.DOC_SOURCE_SHA }}
           path: .doc-tools/current.tar
+          include-hidden-files: true
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
@@ -61,9 +62,8 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: documentation-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.DOC_SOURCE_SHA }}
-          path: |
-            .doc-tools/current/*.log
-            .doc-tools/current/*.json
+          path: .doc-tools/current-summary.json
+          include-hidden-files: true
           if-no-files-found: warn
 
   deploy:
@@ -91,16 +91,13 @@ jobs:
           artifact-ids: ${{ needs.build.outputs.artifact_id }}
           path: ${{ runner.temp }}/verified-download
           merge-multiple: true
-      - name: Install immutable reviewed enhancer
-        run: sh docs/tools/install_enhancer.sh .doc-tools/enhancer
-      - name: Install pinned Rustdoc for independent output reconstruction
-        run: rustup toolchain install 1.98.1 --profile minimal --no-self-update
+      - name: Install isolated pinned documentation tools
+        run: sh docs/tools/install_docs_toolchain.sh
       - name: Verify bundle, source, run, presentation and main-only authority
         run: |
-          .doc-tools/enhancer/bin/python docs/tools/docs_ci.py unpack --deployment \
-            --bundle "$RUNNER_TEMP/verified-download/current.tar" \
-            --bundle-sha '${{ needs.build.outputs.bundle_sha }}' \
-            --manifest-sha '${{ needs.build.outputs.manifest_sha }}'
+          alr -n -s "$ALIRE_SETTINGS_DIR" -C docs/toolchain exec -- sh -c \
+            'cd ../..; .doc-tools/enhancer/bin/python docs/tools/docs_ci.py unpack --deployment --gnatdoc-prefix "$GNATDOC_PREFIX" --bundle "$RUNNER_TEMP/verified-download/current.tar" --bundle-sha "$1" --manifest-sha "$2"' \
+            sh '${{ needs.build.outputs.bundle_sha }}' '${{ needs.build.outputs.manifest_sha }}'
       - name: Upload verified main-only Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -130,22 +127,13 @@ jobs:
           artifact-ids: ${{ needs.build.outputs.artifact_id }}
           path: ${{ runner.temp }}/verified-download
           merge-multiple: true
-      - name: Install immutable reviewed enhancer
-        run: sh docs/tools/install_enhancer.sh .doc-tools/enhancer
-      - name: Install pinned Rustdoc for independent output reconstruction
-        run: rustup toolchain install 1.98.1 --profile minimal --no-self-update
-      - name: Verify deployed artifact authority
-        run: |
-          .doc-tools/enhancer/bin/python docs/tools/docs_ci.py unpack --deployment \
-            --bundle "$RUNNER_TEMP/verified-download/current.tar" \
-            --bundle-sha '${{ needs.build.outputs.bundle_sha }}' \
-            --manifest-sha '${{ needs.build.outputs.manifest_sha }}'
+      - name: Install isolated pinned documentation tools
+        run: sh docs/tools/install_docs_toolchain.sh
       - name: Compare every live entity with the verified artifact
         run: |
-          .doc-tools/enhancer/bin/python docs/tools/docs_ci.py live --deployment \
-            --manifest-sha '${{ needs.build.outputs.manifest_sha }}' \
-            --base-url https://zackboll.github.io/ams-gra-mel-bridge/ \
-            --evidence "$RUNNER_TEMP/live-publication.json"
+          alr -n -s "$ALIRE_SETTINGS_DIR" -C docs/toolchain exec -- sh -c \
+            'cd ../..; .doc-tools/enhancer/bin/python docs/tools/docs_ci.py live --deployment --gnatdoc-prefix "$GNATDOC_PREFIX" --bundle "$RUNNER_TEMP/verified-download/current.tar" --bundle-sha "$1" --manifest-sha "$2" --base-url https://zackboll.github.io/ams-gra-mel-bridge/ --evidence "$RUNNER_TEMP/live-publication.json"' \
+            sh '${{ needs.build.outputs.bundle_sha }}' '${{ needs.build.outputs.manifest_sha }}'
       - name: Upload live verification diagnostics
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

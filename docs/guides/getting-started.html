@@ -19,7 +19,7 @@ The tests pin GNATformat 26.0.0. Consult the manifests before selecting tools.</
   native/       ams_mel_c: CMake owns native compilation
   ada/          ams_mel: imports native/ via local development pin
     tests/      ams_mel_tests: pins ada/ and native/
-  docs/toolchain/   isolated specification-only documentation project</pre>
+  docs/toolchain/   isolated compile-only documentation toolchain</pre>
 <p>Keep this layout intact for local development. <code>ada/alire.toml</code>
 pins <code>../native</code>; <code>ada/tests/alire.toml</code> pins the two
 local crates. A resolved local build is not Alire index publication. The
@@ -78,13 +78,13 @@ describe vocabulary, not a guarantee that all corresponding operations exist.</p
 <h3 id="documentation-diagnostics">Read the reports for the source being reviewed</h3>
 <p>The <strong>Ada API Documentation</strong> workflow summary identifies the
 source commit and reports measured coverage and warnings. Its
-<code>documentation-diagnostics</code> artifact for that run contains
-<code>coverage.json</code>, <code>warnings.json</code>,
-<code>native-anchors.json</code> and <code>gnatdoc.log</code>; the artifact name
+<code>documentation-diagnostics</code> artifact for that run contains a sanitized
+<code>current-summary.json</code>; the artifact name
 also includes the run, attempt and commit. A successful normal build verifies
 source/native reconciliation and publication integrity, while reporting
 documentation gaps without imposing a completeness threshold.</p>
-<p>After a successful local <code>make docs</code>, these reports are in
+<p>After a successful local <code>make docs</code>, detailed coverage, native
+anchors and compiler logs are in
 <code>.doc-tools/current/</code>. Its <code>manifest.json</code> records the
 source identity and output digests. Read the reports matching the commit under
 review; historical counts in earlier task reports are not current measurements.

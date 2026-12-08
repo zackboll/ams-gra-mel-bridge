@@ -8,7 +8,6 @@ ledger and local_type_audit; package visibility comes from gnatdoc_inventory.
 import html
 import posixpath
 import re
-import tomllib
 
 import build_enhanced_site as p
 from ada_examples import tokenize
@@ -17,6 +16,7 @@ from compare_gnatdoc_warnings import code_tokens
 from gnatdoc_coverage_model import specification
 from local_type_audit import lex
 import source_epoch as epoch
+import source_modes
 
 CONFIG = 'docs/gnatdoc-enhance.toml'
 EVIDENCE = 'docs/gnatdoc-source-native.json'
@@ -50,13 +50,15 @@ def evidence(root, site):
 
 
 def options(root, site):
-    configured = tomllib.loads((root / CONFIG).read_text()).get('source_view')
-    if configured is None:
+    mode = source_modes.selected(root)
+    if not mode:
         return {}
-    p.require(configured == dict(schema_version=1, mode='public-specifications',
-                                native_manifest=EVIDENCE, native_manifest_sha256='0' * 64),
-              'unexpected source-view opt-in contract')
-    return dict(configured, native_manifest_sha256=p.sha(epoch.canonical(evidence(root, site))))
+    p.require(mode == 1, 'expected schema-1 source configuration')
+    return specification_options(root, site)
+
+
+def specification_options(root, site):
+    return dict(source_modes.OPTIONS[1], native_manifest_sha256=p.sha(epoch.canonical(evidence(root, site))))
 
 
 def prepare(root, site):
@@ -69,13 +71,12 @@ def prepare(root, site):
     p.require(not path.is_symlink() and (not path.exists() or path.read_bytes() == payload),
               'source/native evidence changed')
     path.write_bytes(payload)
-    original = (root / CONFIG).read_text()
-    sentinel = 'native_manifest_sha256 = "' + '0' * 64 + '"'
-    p.require(original.count(sentinel) == 1, 'source evidence binding must be unique')
     result = 'docs/gnatdoc-effective.toml'
     target = root / result
-    p.require(not target.is_symlink(), 'symlink effective configuration')
-    target.write_text(original.replace(sentinel, 'native_manifest_sha256 = "' + p.sha(payload) + '"'))
+    text = source_modes.replace_table((root / CONFIG).read_text(), effective)
+    p.require(not target.is_symlink() and (not target.exists() or target.read_text() == text),
+              'effective configuration changed')
+    target.write_text(text)
     p.require(p.sha(path.read_bytes()) == effective['native_manifest_sha256'], 'source evidence binding differs')
     return result
 
@@ -158,7 +159,7 @@ def reconstruct(root, site, authority):
         records.append(dict(package=package, source=name, page=destination, sha256=p.sha(raw),
                             lines=count, declarations=entries))
     return pages, insertions, dict(schema_version=1, mode='public-specifications',
-                                  native_evidence=options(root, site), files=records)
+                                  native_evidence=specification_options(root, site), files=records)
 
 
 def restore(text, original, record, *, with_bodies=False):
@@ -192,6 +193,11 @@ def qualify(root, site, authority, actual):
     if not options(root, site):
         return {}, {}, None
     pages, insertions, manifest = reconstruct(root, site, authority)
+    check_pages(actual, pages)
+    return pages, insertions, manifest
+
+
+def check_pages(actual, pages):
     p.require({n for n in actual if n.startswith('api/source/')} == set(pages),
               'source-page inventory mismatch')
     for name, expected in pages.items():
@@ -199,4 +205,3 @@ def qualify(root, site, authority, actual):
         # escaped text, complete ordered anchors, and absence of active markup.
         p.require(actual[name] == expected, 'source page differs from approved text/markup: ' + name)
     p.require(CSS in actual and p.sha(actual[CSS]) == CSS_SHA256, 'source stylesheet identity mismatch')
-    return pages, insertions, manifest

@@ -49,5 +49,6 @@ jobs:
             ${{ runner.temp }}/body-diagnostics/qualification.json
             ${{ runner.temp }}/body-diagnostics/schema1-browser.json
             ${{ runner.temp }}/body-diagnostics/schema2-browser.json
+            ${{ runner.temp }}/body-diagnostics/local-http.json
             ${{ runner.temp }}/body-diagnostics/result.json
           if-no-files-found: warn

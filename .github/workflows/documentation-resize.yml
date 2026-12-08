@@ -88,14 +88,13 @@ jobs:
         with:
           name: resize-qualification-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.DOC_SOURCE_SHA }}
           path: |
-            .doc-tools/resize-baseline/
-            .doc-tools/resize-current/
-            .doc-tools/resize-repeated/
-            .doc-tools/resize-qualified/
-            .doc-tools/resize-qualified-generation.log
+            .doc-tools/resize-current-summary.json
+            .doc-tools/resize-repeated-summary.json
+            .doc-tools/resize-qualified/epoch.json
             .doc-tools/resize-parity.json
             .doc-tools/resize-regression.json
             .doc-tools/resize-baseline-parity.json
             .doc-tools/resize-source.json
             .doc-tools/resize-browser.json
+          include-hidden-files: true
           if-no-files-found: warn

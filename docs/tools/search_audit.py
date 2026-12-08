@@ -15,6 +15,7 @@ from dataclasses import replace
 
 import build_enhanced_site as p
 import authored_html
+import source_modes
 
 EXTRAS = {'api/gnatdoc-search-index.json', 'api/gnatdoc-search.css'}
 
@@ -40,12 +41,11 @@ def qualify(root, site, report, authority, actual):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(json.dumps(report['native']).encode() if
                              name == 'docs/gnatdoc-native-anchors.json' else (root / name).read_bytes())
-        configuration = 'docs/gnatdoc-enhance.toml'
-        (temporary / configuration).write_bytes((root / configuration).read_bytes())
+        configuration = source_modes.CONFIG
+        # Search is deliberately independent of source navigation, in every mode.
+        (temporary / configuration).write_text(source_modes.replace_table((root / configuration).read_text(), {}))
         (temporary / 'docs/gnatdoc-authored.json').write_bytes(epoch.canonical(contract))
-        import source_view_audit
-        effective = source_view_audit.prepare(temporary, site)
-        config = replace(load(temporary, effective),
+        config = replace(load(temporary, configuration),
                          guide_sha256=p.sha(epoch.canonical(contract)))
         p.require(config.search, 'documentation search must be enabled')
         native = snapshot(config, site)

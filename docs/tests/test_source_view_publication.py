@@ -15,6 +15,7 @@ sys.path[:0] = [str(ROOT / 'docs/tools'), str(ROOT / 'scripts')]
 import build_enhanced_site as p
 import source_view_audit as source
 import source_epoch as epoch
+import source_modes
 from source_view_parity import compare_releases
 from local_type_audit import Authority
 from check_doc_coverage import measure
@@ -25,13 +26,21 @@ class SourcePublicationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.directory = Path(os.environ.get('MEL_SOURCE_QUALIFICATION', ROOT / '.doc-tools/source-qualified'))
         cls.site = cls.directory / 'pristine'
-        cls.report = measure(cls.site, ROOT)
-        cls.authority = Authority(ROOT, cls.site, ledger=cls.report['native'])
-        cls.actual = p.files(cls.directory / 'ada-qualified')
-        cls.pages, cls.insertions, cls.manifest = source.reconstruct(ROOT, cls.site, cls.authority)
+        workspace = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(workspace.cleanup)
+        cls.root = Path(workspace.name) / 'source'
+        epoch.export(ROOT, 'HEAD', cls.root)
+        cls.enterClassContext(source_modes.control(cls.root, 1))
+        cls.report = measure(cls.site, cls.root)
+        cls.authority = Authority(cls.root, cls.site, ledger=cls.report['native'])
+        from example_sources import References
+        candidate = Path(workspace.name) / 'schema1'
+        epoch.enhance(cls.site, cls.root, cls.report, References(cls.root, cls.site, ledger=cls.report['native']), candidate)
+        cls.actual = p.files(candidate)
+        cls.pages, cls.insertions, cls.manifest = source.reconstruct(cls.root, cls.site, cls.authority)
 
     def qualify(self, actual):
-        pages, insertions, manifest = source.qualify(ROOT, self.site, self.authority, actual)
+        pages, insertions, manifest = source.qualify(self.root, self.site, self.authority, actual)
         for name, record in insertions.items():
             source.restore(actual[name].decode(), (self.site / name).read_text(), record)
         p.require(json.loads(actual['api/presentation.json'])['source_view'] == manifest,
@@ -156,7 +165,7 @@ class SourcePublicationTests(unittest.TestCase):
             root = Path(temp)
             shutil.copytree(ROOT / 'ada/src', root / 'ada/src')
             (root / 'docs').mkdir()
-            shutil.copyfile(ROOT / source.CONFIG, root / source.CONFIG)
+            shutil.copyfile(self.root / source.CONFIG, root / source.CONFIG)
             expected = source.evidence(root, self.site)
             configured = source.options(root, self.site)
             path = root / source.EVIDENCE
