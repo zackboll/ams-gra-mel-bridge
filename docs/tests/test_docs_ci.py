@@ -322,6 +322,41 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(observed, [(self.repo, directory, digest, 'true')])
         export.assert_not_called()
 
+    def test_schema2_baseline_verification_uses_workspace_toolchain(self):
+        import source_modes as modes
+        path = self.repo / modes.CONFIG
+        path.parent.mkdir()
+        path.write_text(modes.replace_table('', modes.OPTIONS[2]))
+        self.git('add', '.')
+        self.git('commit', '-qm', 'schema-2 baseline fixture')
+        directory, digest = self.sealed()
+        prefix = self.root / '.doc-tools/gnatdoc-26.0.0'
+        baseline_prefix = self.repo / '.doc-tools/gnatdoc-26.0.0'
+        self.assertFalse(baseline_prefix.exists())
+
+        # Emulate running the verifier imported from the detached baseline,
+        # whose own ROOT is not the workspace containing the installed tools.
+        with mock.patch.object(ci, 'ROOT', self.repo):
+            with mock.patch.object(ci.epoch, 'generate') as generate:
+                with self.assertRaises(FileNotFoundError) as failure:
+                    ci.verify(self.repo, directory, digest)
+                self.assertEqual(failure.exception.filename, str(baseline_prefix / 'bin/gnatdoc'))
+                generate.assert_not_called()
+
+            # Stop at the independent regeneration boundary: this fast fixture
+            # tests path selection, not real GNATdoc or publication qualification.
+            with mock.patch.dict(os.environ, {'GNATDOC_PREFIX': str(prefix)}), \
+                 mock.patch.object(ci.epoch, 'toolchain', return_value=prefix) as toolchain, \
+                 mock.patch.object(ci.epoch, 'generate',
+                                   side_effect=ValueError('independent regeneration reached')) as generate:
+                with self.assertRaisesRegex(ValueError, 'independent regeneration reached'):
+                    ci.verify(self.repo, directory, digest)
+                toolchain.assert_called_once_with(str(prefix))
+                self.assertEqual(generate.call_args.args[:2],
+                                 (self.repo, ci.identity(self.repo)['commit']))
+                self.assertEqual(generate.call_args.args[3], prefix)
+                self.assertEqual(generate.call_args.kwargs, {'native_only': True})
+
     def test_resize_rejects_wrong_tree_old_candidate_and_wrong_event(self):
         import resize_parity
         directory, _ = self.sealed()
