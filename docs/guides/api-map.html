@@ -55,9 +55,9 @@ and {{package:AMS.MEL.IR.Instrumentation.Metadata}}.</li>
 <li>Build SystemTrackDataResponse values and send them through Track:
 {{package:AMS.MEL.IR.Track.System_Data}}. The optional C2 send path is
 {{package:AMS.MEL.IR.C2.System_Data}}; each path has its own channel lifecycle.</li>
-<li>Attach the conditional Scheduling channel and use its common services:
-{{package:AMS.MEL.IR.Scheduling}}. Receive ExecuteTaskAck and TaskExecutingRep
-through {{package:AMS.MEL.IR.Scheduling.Metadata}}; task submission remains unbound.</li>
+<li>Use the <a href="ir-workflows.html#scheduling">Scheduling consumer workflow</a>:
+{{package:AMS.MEL.IR.Scheduling}}, {{package:AMS.MEL.IR.Scheduling.Commands}}
+and {{package:AMS.MEL.IR.Scheduling.Metadata}}.</li>
 <li>Attach a StackedImage channel for lifecycle and common services:
 {{package:AMS.MEL.IR.Stacked_Image}}. This foundation does not receive image stacks.</li>
 </ul>
