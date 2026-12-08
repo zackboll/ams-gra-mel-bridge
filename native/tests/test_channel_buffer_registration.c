@@ -17,9 +17,11 @@ static operation const signatures[] = {
 static ams_mel_ir_c2 *c2;
 static ams_mel_ir_health *health;
 static ams_mel_ir_stacked *stacked;
+static ams_mel_ir_scheduling *scheduling;
 static ams_mel_ir_stream *image;
 static ams_mel_ir_channel *view, *second, *wrong;
 static ams_mel_ir_buffer *buffer;
+static ams_mel_ir_buffer *spare;
 static ams_mel_session *session;
 static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t ready = PTHREAD_COND_INITIALIZER;
@@ -56,6 +58,7 @@ static ams_mel_status_t enable(void)
     if (c2) return ams_mel_ir_c2_enable(c2, ARGS);
     if (health) return ams_mel_ir_health_enable(health, ARGS);
     if (stacked) return ams_mel_ir_stacked_enable(stacked, ARGS);
+    if (scheduling) return ams_mel_ir_scheduling_enable(scheduling, ARGS);
     return ams_mel_ir_stream_start(image, ARGS);
 }
 static ams_mel_status_t close_typed(void)
@@ -63,6 +66,7 @@ static ams_mel_status_t close_typed(void)
     if (c2) return ams_mel_ir_c2_close(&c2, ARGS);
     if (health) return ams_mel_ir_health_close(&health, ARGS);
     if (stacked) return ams_mel_ir_stacked_close(&stacked, ARGS);
+    if (scheduling) return ams_mel_ir_scheduling_close(&scheduling, ARGS);
     return ams_mel_ir_stream_close(&image, ARGS);
 }
 static void inaccessible(void)
@@ -79,7 +83,15 @@ static void inaccessible(void)
     CHECK(ams_mel_ir_buffer_get_info(buffer, &info, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_buffer_close(&buffer, ARGS) == AMS_MEL_PROVIDER_FAILED && buffer);
     CHECK(close_typed() == AMS_MEL_PROVIDER_FAILED);
-    CHECK(c2 || health || stacked || image);
+    CHECK(c2 || health || stacked || scheduling || image);
+}
+static void refused_buffer_operations(void)
+{
+    for (unsigned op = 0; op < 2; ++op) {
+        uint32_t result = 0;
+        CHECK(signatures[op](view, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(result == UINT32_MAX);
+    }
 }
 static void reenter(void)
 {
@@ -88,6 +100,13 @@ static void reenter(void)
     CHECK(enable() == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_channel_disable(second, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
+    if (scheduling) {
+        ams_mel_ir_channel_capability *capability = NULL;
+        CHECK(ams_mel_ir_channel_register_buffer(view, spare, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(result == UINT32_MAX);
+        CALL(ams_mel_ir_channel_get_capabilities, view, &capability);
+        CALL(ams_mel_ir_channel_capability_close, &capability);
+    }
     CHECK(ams_mel_ir_channel_register_buffer(second, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
     CHECK(ams_mel_ir_channel_unregister_buffer(second, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
@@ -95,6 +114,15 @@ static void reenter(void)
     if (image) CHECK(ams_mel_ir_stream_stop(image, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(count("channel_detached\n") == detach_before_operation);
 
+}
+static void check_return(const char *mode, ams_mel_status_t status, uint32_t result)
+{
+    CHECK(status == (!strcmp(mode, "throw") ? AMS_MEL_PROVIDER_EXCEPTION : AMS_MEL_PROVIDER_FAILED));
+    CHECK(result == (!strcmp(mode, "throw") ? UINT32_MAX :
+                     !strcmp(mode, "bad-pointer") ? AMS_MEL_IR_RETURN_BAD_POINTER :
+                     !strcmp(mode, "unsupported") ? AMS_MEL_IR_RETURN_NOT_SUPPORTED :
+                     !strcmp(mode, "unimplemented") ? AMS_MEL_IR_RETURN_NOT_IMPLEMENTED :
+                     !strcmp(mode, "unknown") ? 77U : AMS_MEL_IR_RETURN_FAIL));
 }
 static void barrier(void)
 {
@@ -131,7 +159,9 @@ int main(int argc, char **argv)
     ams_mel_ir_health_config_v1 hc = {0};
     ams_mel_ir_stacked_config_v1 sc = {0};
     ams_mel_ir_image_control_config_v1 ic = {0};
+    ams_mel_ir_scheduling_config_v1 qc = {0};
     ams_mel_ir_c2 *other = NULL;
+    ams_mel_ir_scheduling *other_scheduling = NULL;
     ams_mel_session *foreign = NULL;
     ams_mel_ir_buffer *foreign_buffer = NULL;
     uint32_t result, flags[] = {AMS_MEL_IR_BUFFER_HOST};
@@ -141,6 +171,7 @@ int main(int argc, char **argv)
     void *pin, *symbol;
     void (*install)(void (*)(void));
     void (*install_enable)(void (*)(void));
+    void (*install_disable)(void (*)(void));
     void (*drop)(void);
     CHECK(argc == 3 && signatures[0] && signatures[1]); which = argv[2];
     CHECK(snprintf(scenario, sizeof scenario, "registration020-%s", which) > 0);
@@ -150,11 +181,13 @@ int main(int argc, char **argv)
     symbol = dlsym(pin, "mock_registration_reentry"); CHECK(symbol); memcpy(&install, &symbol, sizeof install);
     symbol = dlsym(pin, "mock_registration_drop_retained"); CHECK(symbol); memcpy(&drop, &symbol, sizeof drop);
     symbol = dlsym(pin, "mock_enable_reentry"); CHECK(symbol); memcpy(&install_enable, &symbol, sizeof install_enable);
+    symbol = dlsym(pin, "mock_disable_reentry"); CHECK(symbol); memcpy(&install_disable, &symbol, sizeof install_disable);
     CALL(ams_mel_session_open, AMS_MEL_TEST_MOCK_PROVIDER, scenario, "", &session);
     cc.channel_type = AMS_MEL_IR_CHANNEL_COMMAND_AND_CONTROL;
     hc.channel_type = AMS_MEL_IR_CHANNEL_HEALTH_AND_STATUS;
     sc.channel_type = AMS_MEL_IR_CHANNEL_STACKED_IMAGE;
     ic.channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE;
+    qc.channel_type = AMS_MEL_IR_CHANNEL_SCHEDULING;
     if (!strcmp(argv[1], "c2")) {
         CALL(ams_mel_ir_c2_open, session, &cc, &c2);
         CALL(ams_mel_ir_channel_from_c2, c2, &view);
@@ -167,13 +200,23 @@ int main(int argc, char **argv)
         CALL(ams_mel_ir_stacked_open, session, &sc, &stacked);
         CALL(ams_mel_ir_channel_from_stacked, stacked, &view);
         CALL(ams_mel_ir_channel_from_stacked, stacked, &second);
+    } else if (!strcmp(argv[1], "scheduling")) {
+        CALL(ams_mel_ir_scheduling_open, session, &qc, &scheduling);
+        CALL(ams_mel_ir_scheduling_open, session, &qc, &other_scheduling);
+        CALL(ams_mel_ir_channel_from_scheduling, scheduling, &view);
+        CALL(ams_mel_ir_channel_from_scheduling, scheduling, &second);
+        CALL(ams_mel_ir_channel_from_scheduling, other_scheduling, &wrong);
+        CALL(ams_mel_ir_buffer_open, session, 16, -20, &spare, &result);
     } else {
+        CHECK(!strcmp(argv[1], "image"));
         CALL(ams_mel_ir_image_control_open, session, &ic, &image);
         CALL(ams_mel_ir_channel_from_stream, image, &view);
         CALL(ams_mel_ir_channel_from_stream, image, &second);
     }
-    CALL(ams_mel_ir_c2_open, session, &cc, &other);
-    CALL(ams_mel_ir_channel_from_c2, other, &wrong);
+    if (!scheduling) {
+        CALL(ams_mel_ir_c2_open, session, &cc, &other);
+        CALL(ams_mel_ir_channel_from_c2, other, &wrong);
+    }
     CALL(ams_mel_ir_buffer_open, session, 16, -20, &buffer, &result);
     CHECK(result == AMS_MEL_IR_RETURN_SUCCESS);
     memset(pattern, 0xa5, sizeof pattern);
@@ -200,23 +243,21 @@ int main(int argc, char **argv)
         if (!strcmp(which, "reentry")) install(reenter);
         status = ams_mel_ir_channel_register_buffer(view, buffer, &result, ARGS);
         if (!strncmp(which, "register-", 9)) {
-            CHECK(status == (!strcmp(which, "register-throw") ? AMS_MEL_PROVIDER_EXCEPTION : AMS_MEL_PROVIDER_FAILED));
-            if (!strcmp(which, "register-throw")) CHECK(result == UINT32_MAX);
-            else if (!strcmp(which, "register-bad-pointer")) CHECK(result == AMS_MEL_IR_RETURN_BAD_POINTER);
-            else if (!strcmp(which, "register-unsupported")) CHECK(result == AMS_MEL_IR_RETURN_NOT_SUPPORTED);
-            else if (!strcmp(which, "register-unimplemented")) CHECK(result == AMS_MEL_IR_RETURN_NOT_IMPLEMENTED);
-            else CHECK(result == AMS_MEL_IR_RETURN_FAIL);
+            check_return(which + 9, status, result);
             CHECK(enable() == AMS_MEL_PROVIDER_FAILED);
         } else CHECK(status == AMS_MEL_OK && result == AMS_MEL_IR_RETURN_SUCCESS);
     }
     inaccessible();
     CHECK(ams_mel_ir_channel_register_buffer(view, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_channel_register_buffer(second, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(ams_mel_ir_channel_register_buffer(wrong, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(result == UINT32_MAX);
     CHECK(count("application_register_entered\n") == 1);
     CHECK(ams_mel_ir_channel_unregister_buffer(wrong, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
     CHECK(count("application_unregister_entered\n") == 0);
-    CALL(ams_mel_ir_c2_close, &other);
+    if (scheduling) CALL(ams_mel_ir_scheduling_close, &other_scheduling);
+    else CALL(ams_mel_ir_c2_close, &other);
     detach_before_operation = count("channel_detached\n");
     CALL(ams_mel_ir_channel_close, &wrong);
     if (!strcmp(which, "callback-fail")) {
@@ -235,14 +276,57 @@ int main(int argc, char **argv)
         return 0;
     }
     if (strncmp(which, "register-", 9)) {
-        for (unsigned cycle = 0; cycle != 3; ++cycle) {
-            if (!strcmp(which, "reentry")) install_enable(reenter);
-            CHECK(enable() == AMS_MEL_OK);
+        if (scheduling && !strcmp(which, "multiple")) {
+            CALL(ams_mel_ir_channel_register_buffer, second, spare, &result);
+            CALL(ams_mel_ir_channel_unregister_buffer, view, spare, &result);
+            inaccessible(); // the first association still blocks typed Close
+            CALL(ams_mel_ir_channel_register_buffer, view, spare, &result);
+        }
+        unsigned cycles = 0;
+        for (; cycles != 3; ++cycles) {
+            if (!strcmp(which, "reentry")) install_enable(scheduling ? refused_buffer_operations : reenter);
+            const ams_mel_status_t enabled = enable();
+            if (!strcmp(which, "enable-failed")) {
+                CHECK(enabled == AMS_MEL_PROVIDER_FAILED);
+                break;
+            }
+            CHECK(enabled == AMS_MEL_OK && enable() == AMS_MEL_OK);
             CHECK(ams_mel_ir_channel_register_buffer(view, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(ams_mel_ir_channel_unregister_buffer(view, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
-            CALL(ams_mel_ir_channel_disable, view, &result);
+            if (scheduling && !strcmp(which, "reentry")) install_disable(refused_buffer_operations);
+            const ams_mel_status_t disabled = ams_mel_ir_channel_disable(view, &result, ARGS);
+            if (!strcmp(which, "disable-failed")) {
+                CHECK(disabled == AMS_MEL_PROVIDER_FAILED && result == AMS_MEL_IR_RETURN_FAIL);
+                break;
+            }
+            CHECK(disabled == AMS_MEL_OK);
             CHECK(result == AMS_MEL_IR_RETURN_SUCCESS);
+            CALL(ams_mel_ir_channel_disable, second, &result);
+            CHECK(result == UINT32_MAX);
+        }
+        if (cycles != 3) {
+            // Failed lifecycle cannot be speculatively restored to Attached.
+            inaccessible();
+            refused_buffer_operations();
+            CHECK(enable() == AMS_MEL_PROVIDER_FAILED);
+            CHECK(ams_mel_ir_channel_disable(view, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+            CHECK(result == UINT32_MAX);
+            CHECK(count("scheduling_enabled\n") == 1);
+            CHECK(count("scheduling_disabled\n") == (unsigned)!strcmp(which, "disable-failed"));
+            CHECK(count("channel_detached\n") == detach_before_operation);
+            CHECK(count("application_unregister_entered\n") == 0);
+            CALL(ams_mel_session_close, &session);
+            CALL(ams_mel_ir_buffer_close, &spare);
+            CALL(ams_mel_ir_channel_close, &view);
+            CALL(ams_mel_ir_channel_close, &second);
+            CHECK(!dlclose(pin) && count("library_unloaded\n") == 0);
+            CHECK(!unlink(log_path));
+            return 0;
+        }
+        if (scheduling) {
+            CHECK(count("scheduling_enabled\n") == 3);
+            CHECK(count("scheduling_disabled\n") == 3);
         }
     }
     CALL(ams_mel_session_close, &session);
@@ -252,20 +336,45 @@ int main(int argc, char **argv)
         if (!strcmp(which, "reentry")) install(reenter);
         status = ams_mel_ir_channel_unregister_buffer(second, buffer, &result, ARGS);
         if (!strncmp(which, "unregister-", 11) && strcmp(which, "unregister-callback")) {
-            CHECK(status == (!strcmp(which, "unregister-throw") ? AMS_MEL_PROVIDER_EXCEPTION : AMS_MEL_PROVIDER_FAILED));
+            check_return(which + 11, status, result);
             inaccessible();
+            CHECK(enable() == AMS_MEL_PROVIDER_FAILED);
             CALL(ams_mel_ir_channel_unregister_buffer, view, buffer, &result);
         } else CHECK(status == AMS_MEL_OK);
+        CHECK(result == AMS_MEL_IR_RETURN_SUCCESS);
     }
-    if (!strcmp(which, "retain-unregistered")) { inaccessible(); drop(); }
+    unsigned unregisters = 1U + (unsigned)(!strncmp(which, "unregister-", 11) && strcmp(which, "unregister-callback"));
+    if (!strcmp(which, "retain-unregistered")) {
+        inaccessible();
+        CHECK(enable() == AMS_MEL_PROVIDER_FAILED);
+        refused_buffer_operations();
+        drop();
+        CHECK(close_typed() == AMS_MEL_PROVIDER_FAILED); // still requires Buffer reconciliation
+    }
     CALL(ams_mel_ir_buffer_read_storage, buffer, 0, bytes, sizeof bytes);
     CHECK(!memcmp(bytes, pattern, sizeof pattern));
     CHECK(ams_mel_ir_channel_unregister_buffer(view, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
+    unsigned registers = 1;
+    if (scheduling && !strcmp(which, "multiple")) {
+        ams_mel_ir_buffer_info_v1 info;
+        CHECK(close_typed() == AMS_MEL_PROVIDER_FAILED); // spare still registered
+        CALL(ams_mel_ir_channel_register_buffer, view, buffer, &result);
+        CALL(ams_mel_ir_channel_unregister_buffer, second, spare, &result);
+        CHECK(close_typed() == AMS_MEL_PROVIDER_FAILED); // now the original is registered again
+        CALL(ams_mel_ir_channel_unregister_buffer, second, buffer, &result);
+        CALL(ams_mel_ir_buffer_get_info, spare, &info);
+        CHECK(info.storage_size == 16 && info.initialized_context == -20);
+        registers += 3;
+        unregisters += 3;
+    }
+    CHECK(count("application_register_entered\n") == registers);
+    CHECK(count("application_unregister_entered\n") == unregisters);
     CHECK(close_typed() == AMS_MEL_OK);
     CHECK(ams_mel_ir_channel_register_buffer(second, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
     CALL(ams_mel_ir_buffer_close, &buffer);
+    CALL(ams_mel_ir_buffer_close, &spare);
     CHECK(ams_mel_ir_channel_register_buffer(second, buffer, &result, ARGS) == AMS_MEL_INVALID_ARGUMENT);
     CALL(ams_mel_ir_channel_close, &view);
     CALL(ams_mel_ir_channel_close, &second);
@@ -274,8 +383,15 @@ int main(int argc, char **argv)
     CHECK(count("buffer_registered\n") == 0 && count("buffer_released\n") == 0);
     CHECK(count("frame_produced\n") == 0);
     CHECK(position("foundation_buffer_destroyed_with_storage\n") != 0);
+    unsigned buffers = 2;
+    if (!strcmp(argv[1], "scheduling")) {
+        ++buffers;
+        CHECK(last_position("scheduling_channel_destroyed\n") > last_position("application_unregister_returning\n"));
+        CHECK(last_position("foundation_buffer_destroyed_with_storage\n") > last_position("scheduling_channel_destroyed\n"));
+        CHECK(count("foundation_buffer_initialized\n") == buffers);
+    }
     CHECK(!dlclose(pin));
-    CHECK(count("foundation_buffer_destroyed_with_storage\n") == 2);
+    CHECK(count("foundation_buffer_destroyed_with_storage\n") == buffers);
     CHECK(last_position("control_destroyed\n") > last_position("foundation_buffer_destroyed_with_storage\n"));
     CHECK(last_position("manager_destroyed\n") > last_position("control_destroyed\n"));
     CHECK(position("library_unloaded\n") > last_position("manager_destroyed\n"));

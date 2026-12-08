@@ -55,7 +55,7 @@ type BufferOperation = unsafe extern "C" fn(
 impl ChannelView {
     /// Registers the existing host Buffer with this attached, disabled channel.
     ///
-    /// Supported for C2, HealthAndStatus, StackedImage and **control-only** Image,
+    /// Supported for C2, HealthAndStatus, Scheduling, StackedImage and **control-only** Image,
     /// before Enable/Start or after successful [`Self::disable`]. The channel
     /// and Buffer must belong to the exact same native Session. The View stays
     /// weak and the caller retains the unique public Buffer owner. Native code
@@ -100,7 +100,7 @@ impl ChannelView {
         )
     }
 
-    /// Disables C2, HealthAndStatus, StackedImage or control-only Image without
+    /// Disables C2, HealthAndStatus, Scheduling, StackedImage or control-only Image without
     /// detaching. An already-disabled or never-enabled eligible channel succeeds
     /// without a provider call. Does not unregister Buffers, stop Image, remove
     /// callbacks, cancel pending work or guarantee callback quiescence.

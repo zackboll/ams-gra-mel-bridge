@@ -436,7 +436,8 @@ package AMS.MEL.IR.Channel is
 
    procedure Register_Buffer (Channel : View; Object : in out AMS.MEL.IR.Buffer.Host_Buffer);
    --  Register the exact independently owned Buffer on an attached, disabled
-   --  C2, Health, Stacked or control-only Image channel in the same native Session.
+   --  C2, Health, Scheduling, Stacked or control-only Image channel in the same
+   --  native Session. Scheduling is eligible before Enable or after successful Disable.
    --  Initialize bytes and flags first. Registration retains the native graph,
    --  not public ownership; the View remains weak. No acquisition is introduced.
    --  @param Channel Weak view of the concrete typed channel; serialize closure.
@@ -467,9 +468,11 @@ package AMS.MEL.IR.Channel is
    --  Instrumentation and Track are unsupported.
    --  This neither cancels requests nor removes callbacks or proves quiescence.
    --  For Scheduling, typed commands require re-enable, but existing metadata
-   --  streams, queued reports and admitted futures are unaffected.
+   --  streams, queued reports, admitted futures and Buffer associations are unaffected.
    --  Provider refusal or exception requires typed Close for cleanup; the failed
    --  Disable is not silently retried and can still be reported during cleanup.
+   --  If an outstanding Buffer obligation prevents Close and the failed lifecycle
+   --  prevents unregister, the provider graph remains retained.
    --  @param Channel Weak view of an eligible channel; serialize against Close of this view.
    --  @exception Provider_Error Closed or ineligible channel, provider refusal,
    --    provider exception, or uncertain lifecycle state.
