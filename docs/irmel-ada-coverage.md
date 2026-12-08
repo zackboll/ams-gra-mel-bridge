@@ -439,9 +439,10 @@ All types/aliases are classified below. Exact member declarations, enum alternat
 - IRMEL-ADA-030: ScanPerformanceReport registration and its two-getter payload gain safe Ada coverage; all nested types retain existing credit. Unique safe Ada operations 65 -> 66; Scheduling-specific operations 10/11 -> 11/11. SchedulingChannel remains partial due to inherited gaps. Production exports 356 -> 362 (AMS_MEL_0.1). See docs/irmel-ada-030-scan-performance-metadata.md.
 - IRMEL-ADA-032: only the Scheduling inherited ChannelCommsTestRep registration gains safe Ada credit. Scheduling inherited 5/8 -> 6/8, total 16/19 -> 17/19. Unique safe Ada operations remain 66 and production exports remain 362. See docs/irmel-ada-032-scheduling-comms-metadata.md.
 - IRMEL-ADA-033: Scheduling Buffer registration and unregistration gain inherited safe Ada credit; Scheduling inherited 6/8 -> 8/8, total 17/19 -> 19/19. Unique safe Ada operations and production exports remain 66 and 362, respectively. See docs/irmel-ada-033-scheduling-buffer-registration.md.
+- IRMEL-ADA-034 integration evidence (no classification change): ada/tests/src/ams_mel_ir_scheduling_complete_example.adb exercises all 19 consumer paths on one owner with the compiled mock; ams_mel_ir_scheduling_complete_negative.adb exercises lifecycle rejection and optional refusal. See docs/irmel-ada-034-scheduling-completeness.md for the pinned traceability matrix and qualification.
 
 ## Recommended implementation order
 
-1. C2 EraseCommand and typed EraseCommandType result; no speculative commands.
-2. Independent C2 SystemTrackDataResponse send; reuse value conversion, not Track request accounting.
-3. LOS3D dependency closure, StackedImage reception and image-format/buffer extensions as separately qualified slices.
+1. Complete Instrumentation inherited standalone Disable as an isolated lifecycle slice, with failure, re-entry and pending-request controls; do not change Track or Image eligibility.
+2. Qualify the remaining Instrumentation and Track inherited communications metadata and Buffer registration independently of their existing feature-specific services.
+3. Evaluate Health LFStatus, the two Image candidate callbacks and the shared LOS3D dependency closure; qualify StackedImage acquisition and image-format/buffer extensions as separate slices.

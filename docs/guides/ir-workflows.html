@@ -152,21 +152,39 @@ RequestSystemTrackData, CandidateObjectMessage and CandidateObjectPreProcMessage
 on one FIFO queue. Those inbound callbacks have no corresponding upstream send
 overload. Positive Track behavior is mock-backed; the pinned Squall observation
 is a clean failure to attach a Track channel, not positive Track execution.</p>
-<h2>Scheduling and StackedImage foundations</h2>
+<h2 id="scheduling">Scheduling consumer workflow</h2>
 <p>{{package:AMS.MEL.IR.Scheduling}} supports configuration, Open, explicit
 Enable, copied Capabilities, a weak <code>As_Channel</code> view and Close when
 the provider publishes the Scheduling category. A zero
-<code>Task_Schedule_Depth</code> is a valid application-managed mode.
-{{package:AMS.MEL.IR.Scheduling.Metadata}} independently registers and receives
-ExecuteTaskAck and TaskExecutingRep. An acknowledgement is not task completion;
-a report describes what the provider says is executing. Scheduling task
-<code>exec</code> overloads, PrioritizedTrackListCmd send and the remaining
-Scheduling callbacks are unbound.</p>
+<code>Task_Schedule_Depth</code> is a valid application-managed mode.</p>
+<ol>
+<li>Open a Session, inspect {{package:AMS.MEL.IR.Discovery}}, attach Scheduling,
+and copy its capabilities. Allocate independent host storage with
+{{package:AMS.MEL.IR.Buffer}} and use {{package:AMS.MEL.IR.Channel}} to register
+it on the same Session while Attached.</li>
+<li>Opt in to each supported stream separately using
+{{package:AMS.MEL.IR.Scheduling.Metadata}} (acknowledgement, execution report,
+created schedule, track-list update, task events, scan performance) and
+{{package:AMS.MEL.IR.Channel.Metadata}} (communications test).</li>
+<li>Enable, then use {{package:AMS.MEL.IR.Scheduling.Commands}} for Abort, Stare,
+Scan, Track and prioritized track-list submission. The common view supports
+KeepAlive and CommsTest. Each request result is independent of callback reports.
+Neither proves physical execution or acquisition.</li>
+<li>Disable, unregister and reconcile registered Buffers before typed Close.
+Disable leaves the queues active; terminal Close stops admission but queued
+reports can still drain before observers close. Copyable reports and capabilities
+remain valid. Optional and conditional support remains provider-dependent.</li>
+</ol>
+<p>Run the mock-backed complete consumer with <code>make test-ada</code> or
+<code>alr -n -C ada/tests run</code>. Its source is
+<code>ada/tests/src/ams_mel_ir_scheduling_complete_example.adb</code>.</p>
+<h2>StackedImage foundation</h2>
 <p>{{package:AMS.MEL.IR.Stacked_Image}} provides attachment, Enable,
 Capabilities, a weak common view and Close. Common communications-test metadata
 is available through <code>Channel.Metadata</code>. This foundation creates no
-acquisition buffers or stack listeners and supplies no stack reception. Generic
-buffer registration and optional LOS3D reception remain unbound. Both channel
+acquisition buffers or stack listeners and supplies no stack reception.
+Independent host Buffer registration is supported; optional LOS3D reception
+remains unbound. Both channel
 families retain pending common requests across logical closure; use their
 documented cleanup contracts rather than assuming immediate provider teardown.</p>
 <h2>Navigation requests and lifetime</h2>

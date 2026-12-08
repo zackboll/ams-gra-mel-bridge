@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import _ctypes
 import copy
 import ctypes as c
 import dataclasses as dc
@@ -61,14 +62,26 @@ def completion_probe():
 
 def provider_controls():
     library = c.CDLL(str(provider()), mode=os.RTLD_NOW | os.RTLD_NOLOAD)
-    release = library.mock_completion_release_family
-    release.argtypes, release.restype = [c.c_uint, c.c_uint], c.c_int
-    last = library.mock_calibration_last_command
-    last.argtypes = [c.POINTER(c.c_uint32), c.POINTER(c.c_uint)]
-    last.restype = c.c_int
-    # Drop this test's dlopen reference while native owners retain the DSO.
-    import _ctypes
-    _ctypes.dlclose(library._handle)
+    try:
+        last = library.mock_calibration_last_command
+        last.argtypes = [c.POINTER(c.c_uint32), c.POINTER(c.c_uint)]
+        last.restype = c.c_int
+    finally:
+        # Only inspect the last command while a live parent owns the provider.
+        _ctypes.dlclose(library._handle)
+
+    def release(family, count):
+        # Completion can remove the last native owner while the mock release
+        # function still has an invocation frame on this thread. Pin only
+        # that frame, not the subsequent ownership/unload observations.
+        pin = c.CDLL(str(provider()), mode=os.RTLD_NOW | os.RTLD_NOLOAD)
+        try:
+            complete = pin.mock_completion_release_family
+            complete.argtypes, complete.restype = [c.c_uint, c.c_uint], c.c_int
+            return complete(family, count)
+        finally:
+            _ctypes.dlclose(pin._handle)
+
     return release, last
 
 

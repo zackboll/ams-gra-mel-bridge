@@ -40,3 +40,11 @@ export AMS_MEL_TEST_PROVIDER_DIR
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_scheduling_performance_example" \
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
+# The complete example and its companion require no failpoints. Also verify
+# that they run with the production facade resolved at runtime.
+LD_LIBRARY_PATH="$root/native/build/lib" \
+    "$root/ada/tests/bin/ams_mel_ir_scheduling_complete_example" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
+LD_LIBRARY_PATH="$root/native/build/lib" \
+    "$root/ada/tests/bin/ams_mel_ir_scheduling_complete_negative" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
