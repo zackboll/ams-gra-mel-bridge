@@ -358,7 +358,9 @@ impl SchedulingChannel {
     ///
     /// # Errors
     /// Disable failure is reported even when detach consumes the owner. Only a
-    /// documented detach failure retaining the same handle permits a retry.
+    /// documented refusal retaining the same handle permits a retry. Resolve
+    /// application Buffer registration obligations before closing; a refusal
+    /// for those obligations leaves the owner and its streams usable.
     /// Contradictory release outputs disarm the Rust owner. Drop makes one
     /// diagnostic-free, best-effort attempt on a remaining owner.
     pub fn close(&mut self) -> Result<(), Error> {

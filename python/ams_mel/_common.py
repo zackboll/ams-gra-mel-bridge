@@ -119,7 +119,8 @@ class ChannelView:
 
     Created by :meth:`ControlChannel.channel_view`, :meth:`ImageStream.channel_view`,
     :meth:`InstrumentationChannel.channel_view`, :meth:`HealthStatusChannel.channel_view`,
-    or :meth:`StackedChannel.channel_view`.
+    :meth:`StackedChannel.channel_view`, :meth:`TrackChannel.channel_view`,
+    or :meth:`SchedulingChannel.channel_view`.
     This object owns only the native
     ``ams_mel_ir_channel`` weak-view wrapper; that native view owns only weak
     family state. It never retains its typed Python source, the Session, the
@@ -228,9 +229,11 @@ class ChannelView:
     def open_comms_metadata(self, queue_capacity: int = 16) -> CommsMetadataStream:
         """Register inherited provider-to-consumer CommsTest metadata once.
 
-        Health, Image and StackedImage views support this operation. C2 must
-        use its dedicated metadata API. Registration does
+        Health, Image, StackedImage and Scheduling views support this
+        operation. C2 must use its dedicated metadata API. Registration does
         not enable the channel and failure can consume the native attempt.
+        A provider refusal consumes the typed owner's single attempt without
+        returning a stream; the owner itself remains usable.
         The receiver retains no Python parent and is not a request future.
         """
         self._require_open()

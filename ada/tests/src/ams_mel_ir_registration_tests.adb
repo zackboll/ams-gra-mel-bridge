@@ -1,4 +1,5 @@
 with Ada.Text_IO;
+with Interfaces;
 with AMS.MEL;
 with AMS.MEL.IR;
 with AMS.MEL.IR.Buffer;
@@ -6,6 +7,7 @@ with AMS.MEL.IR.C2;
 with AMS.MEL.IR.Channel;
 with AMS.MEL.IR.Health_Status;
 with AMS.MEL.IR.Stacked_Image;
+with AMS.MEL.IR.Scheduling;
 with AMS.MEL.IR.Image;
 with AMS.MEL.IR.Channel.Metadata;
 with AMS.MEL.IR.C2.Metadata;
@@ -15,6 +17,8 @@ package body AMS_MEL_IR_Registration_Tests is
    package B renames IR.Buffer;
    package V renames IR.Channel;
    use type IR.Pixel_Array;
+   use type Interfaces.Unsigned_32;
+   use type B.Flag_Array;
    use type V.Comms_Test_Report;
    use type IR.C2.Metadata.Metadata_Kind;
    ID       : constant IR.UCI_ID := IR.Create_UCI_ID ([others => 0], "registration020");
@@ -32,6 +36,8 @@ package body AMS_MEL_IR_Registration_Tests is
         IR.Health_Status.Open (Session, IR.Health_Status.Create_Config (ID, ID, Location));
       Stacked     : IR.Stacked_Image.Stacked_Channel :=
         IR.Stacked_Image.Open (Session, IR.Stacked_Image.Create_Config (ID, ID, Location));
+      Scheduling  : IR.Scheduling.Scheduling_Channel :=
+        IR.Scheduling.Open (Session, IR.Scheduling.Create_Config (ID, ID, Location));
       Image       : IR.Image_Stream :=
         IR.Open_Image_Control (Session, IR.Create_Image_Control_Config (ID, ID, Location));
       Other       : IR.C2.Control_Channel :=
@@ -52,6 +58,9 @@ package body AMS_MEL_IR_Registration_Tests is
             when 3      =>
                return IR.Stacked_Image.As_Channel (Stacked);
 
+            when 5      =>
+               return IR.Scheduling.As_Channel (Scheduling);
+
             when others =>
                return IR.Image.As_Channel (Image);
          end case;
@@ -69,6 +78,9 @@ package body AMS_MEL_IR_Registration_Tests is
             when 3      =>
                IR.Stacked_Image.Enable (Stacked);
 
+            when 5      =>
+               IR.Scheduling.Enable (Scheduling);
+
             when others =>
                IR.Start (Image);
          end case;
@@ -85,6 +97,9 @@ package body AMS_MEL_IR_Registration_Tests is
 
             when 3      =>
                IR.Stacked_Image.Close (Stacked);
+
+            when 5      =>
+               IR.Scheduling.Close (Scheduling);
 
             when others =>
                IR.Close (Image);
@@ -145,6 +160,9 @@ package body AMS_MEL_IR_Registration_Tests is
          if not B.Is_Open (Object) then
             raise Program_Error with "rejected Close lost Buffer handle";
          end if;
+         if Family = 5 and then not IR.Scheduling.Is_Open (Scheduling) then
+            raise Program_Error with "rejected Close consumed Scheduling owner";
+         end if;
          AMS.MEL.Close (Session);
          if not Refusal then
             for Cycle in 1 .. 3 loop
@@ -161,7 +179,8 @@ package body AMS_MEL_IR_Registration_Tests is
          end if;
          V.Unregister_Buffer (Second, Object);
          if B.Read_Storage (Object, 0, 16) /= Pattern
-           or not B.Properties (Object).Buffer_Address_Matches
+           or else not B.Properties (Object).Buffer_Address_Matches
+           or else B.Flags (Object) /= [B.Host]
          then
             raise Program_Error with "storage changed or moved";
          end if;
@@ -176,8 +195,74 @@ package body AMS_MEL_IR_Registration_Tests is
       IR.C2.Close (C2);
       IR.Health_Status.Close (Health);
       IR.Stacked_Image.Close (Stacked);
+      IR.Scheduling.Close (Scheduling);
       IR.Close (Image);
    end Exercise;
+
+   procedure Scheduling_Reconciliation (Provider_Path : String) is
+      Session : AMS.MEL.Session :=
+        AMS.MEL.Open (Provider_Path, "registration020-scheduling-ada-reconcile");
+      Owner   : IR.Scheduling.Scheduling_Channel :=
+        IR.Scheduling.Open (Session, IR.Scheduling.Create_Config (ID, ID, Location));
+      View    : V.View := IR.Scheduling.As_Channel (Owner);
+      Object  : B.Host_Buffer := B.Open (Session, 16, -20);
+      Pattern : constant IR.Pixel_Array (1 .. 16) := [others => 16#A5#];
+   begin
+      B.Write_Storage (Object, 0, Pattern);
+      B.Set_Flags (Object, [B.Host]);
+      V.Register_Buffer (View, Object);
+      IR.Scheduling.Enable (Owner);
+      AMS.MEL.Close (Session);
+      V.Disable (View);
+      V.Unregister_Buffer (View, Object);
+      for Operation in 1 .. 7 loop
+         begin
+            case Operation is
+               when 1      =>
+                  IR.Scheduling.Close (Owner);
+
+               when 2      =>
+                  IR.Scheduling.Enable (Owner);
+
+               when 3      =>
+                  B.Close (Object);
+
+               when 4      =>
+                  V.Unregister_Buffer (View, Object);
+
+               when 5      =>
+                  B.Write_Storage (Object, 0, Pattern);
+
+               when 6      =>
+                  B.Set_Flags (Object, [B.Host]);
+
+               when others =>
+                  if B.Properties (Object).Buffer_Address_Matches then
+                     raise Program_Error with "properties escaped reconciliation";
+                  end if;
+            end case;
+            raise Program_Error with "extra provider ownership was ignored";
+         exception
+            when AMS.MEL.Provider_Error =>
+               null;
+         end;
+      end loop;
+      if not IR.Scheduling.Is_Open (Owner) or else not B.Is_Open (Object) then
+         raise Program_Error with "reconciliation consumed a public owner";
+      end if;
+      --  This fixture releases its extra shared owner during capability query.
+      --  The subsequent Buffer access reconciles without calling unregister again.
+      if V.Task_Schedule_Depth (V.Capabilities (View)) /= 23
+        or else B.User_Context (Object) /= -20
+        or else B.Flags (Object) /= [B.Host]
+        or else B.Read_Storage (Object, 0, 16) /= Pattern
+      then
+         raise Program_Error with "restored Buffer identity, flags or bytes changed";
+      end if;
+      IR.Scheduling.Close (Owner);
+      B.Close (Object);
+      V.Close (View);
+   end Scheduling_Reconciliation;
 
    procedure Reentrant_Metadata (Provider_Path : String) is
       Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "registration020-ada");
@@ -224,11 +309,12 @@ package body AMS_MEL_IR_Registration_Tests is
 
    procedure Run (Provider_Path : String) is
    begin
-      for Family in 1 .. 4 loop
+      for Family in 1 .. 5 loop
          Exercise (Provider_Path, Family, False);
          Exercise (Provider_Path, Family, True);
       end loop;
       Reentrant_Metadata (Provider_Path);
+      Scheduling_Reconciliation (Provider_Path);
       --  Non-raising finalization must retain a graph with an active obligation.
       declare
          Session : constant AMS.MEL.Session :=
@@ -241,6 +327,17 @@ package body AMS_MEL_IR_Registration_Tests is
          V.Register_Buffer (View, Object);
          V.Close (View);
       end;
-      Ada.Text_IO.Put_Line ("PASS: safe Ada application Buffer registration (four families)");
+      declare
+         Session : constant AMS.MEL.Session :=
+           AMS.MEL.Open (Provider_Path, "registration020-finalize");
+         Owner   : constant IR.Scheduling.Scheduling_Channel :=
+           IR.Scheduling.Open (Session, IR.Scheduling.Create_Config (ID, ID, Location));
+         Object  : B.Host_Buffer := B.Open (Session, 16, -20);
+         View    : V.View := IR.Scheduling.As_Channel (Owner);
+      begin
+         V.Register_Buffer (View, Object);
+         V.Close (View);
+      end;
+      Ada.Text_IO.Put_Line ("PASS: safe Ada application Buffer registration (five families)");
    end Run;
 end AMS_MEL_IR_Registration_Tests;

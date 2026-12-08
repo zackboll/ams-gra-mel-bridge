@@ -25,6 +25,7 @@
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
 #include "internal/common_channel_requests.hpp"
+#include "internal/channel_buffer_registration.hpp"
 #include "internal/channel_disable.hpp"
 #include "internal/channel_comms_metadata.hpp"
 #include "internal/ir_scheduling_execute_task_ack.hpp"
@@ -130,6 +131,7 @@ struct SchedulingState {
     std::shared_ptr<irmel::SchedulingChannel> scheduling;
     Lifecycle lifecycle{Lifecycle::Attached};
     std::size_t requests{};
+    ams_mel_common::BufferRegistrations application_buffers;
     bool disable_owed{};
     bool disable_failed{}; // standalone failure survives detach and retry
     bool cleanup_deferred{};
@@ -334,6 +336,16 @@ ams_mel_status_t scheduling_capability(const std::shared_ptr<SchedulingState>& s
 } // namespace
 
 struct ams_mel_ir_scheduling { std::shared_ptr<SchedulingState> state; };
+namespace {
+bool reconcile_application_buffer(ams_mel_ir_buffer& buffer) noexcept
+{
+    // Keep the concrete owner alive across the helper's association reset.
+    const auto state = std::static_pointer_cast<SchedulingState>(buffer.channel_owner);
+    return ams_mel_common::reconcile_buffer(buffer, state->mutex,
+        state->application_buffers, [] { return true; });
+}
+}
+
 namespace ams_mel_common {
 template<bool EnabledOnly>
 CommonChannelAccess scheduling_access(const ams_mel_ir_scheduling *owner)
@@ -382,10 +394,18 @@ CommonChannelAccess scheduling_access(const ams_mel_ir_scheduling *owner)
             const auto status = disable_attached(state, state->mutex, state->lifecycle,
                 Lifecycle::Attached, Lifecycle::Enabled, Lifecycle::Disabling,
                 Lifecycle::Failed, true, state->disable_owed, state->disable_failed,
-                state->requests, state->channel, finish_request, retain_failed, result);
+                state->requests, state->channel, finish_request, retain_failed, result,
+                &state->application_buffers.operation);
             diagnostic(status == AMS_MEL_OK ? "" : "Scheduling Disable failed or unavailable",
                        out, capacity, required);
             return status;
+        },
+        [](const std::shared_ptr<void>& erased, ams_mel_ir_buffer& buffer,
+           bool removing, ams_mel_ir_return_t *result) noexcept {
+            const auto state = std::static_pointer_cast<SchedulingState>(erased);
+            return buffer_registration(state, state->mutex, state->lifecycle,
+                Lifecycle::Attached, true, state->application_buffers, state->channel,
+                buffer, removing, result, reconcile_application_buffer, [] { return true; });
         }};
 }
 CommonChannelAccess common_from_scheduling(const ams_mel_ir_scheduling *owner)
@@ -808,6 +828,11 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_enable(
         std::shared_ptr<irmel::Channel> channel;
         {
             std::lock_guard lock{state->mutex};
+            if (state->application_buffers.operation || state->application_buffers.uncertain) {
+                diagnostic("Scheduling Buffer operation in flight or ownership unresolved",
+                           out, capacity, required);
+                return AMS_MEL_PROVIDER_FAILED;
+            }
             if (state->lifecycle == Lifecycle::Enabled) return AMS_MEL_OK;
             if (state->lifecycle != Lifecycle::Attached || !state->channel) {
                 diagnostic("Scheduling channel is not attached", out, capacity, required);
@@ -871,6 +896,12 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
         std::shared_ptr<CommsMetadataState> comms;
         {
             std::lock_guard lock{state->mutex};
+            // Refusal must leave typed admission, metadata and cleanup intact.
+            if (state->application_buffers.count || state->application_buffers.operation) {
+                diagnostic("Scheduling Close requires explicit Buffer unregister and reconciliation",
+                           out, capacity, required);
+                return AMS_MEL_PROVIDER_FAILED;
+            }
             /* New common requests are refused from here on; admitted ones
              * keep their claim and own the graph until completion. */
             state->lifecycle = Lifecycle::Closed;

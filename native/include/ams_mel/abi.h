@@ -2560,7 +2560,7 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_submit_config_set(
     size_t diagnostic_capacity,
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
-/* Application-owned registration: C2, Health, Stacked and control-only Image,
+/* Application-owned registration: C2, Health, Scheduling, Stacked and control-only Image,
  * attached and disabled, same native Session graph only. Ownership is not
  * transferred. Close and byte/flag access refuse while registered or uncertain.
  * A refusal/exception after provider entry retains the association for explicit
@@ -3588,8 +3588,13 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_scheduling_exec_abort(
  * verbatim: 0 is a valid mode in which the application, not a provider queue,
  * manages task priority; it does not mean Scheduling is unsupported.
  *
- * Close is idempotent for a NULL *scheduling. It stops admission and metadata
- * streams, then disables an outstanding Enable cycle and detaches. Pending
+ * Enable refuses an active Buffer operation or uncertain Buffer ownership;
+ * known registered Buffers are allowed. Disable preserves associations.
+ * Close is idempotent for a NULL *scheduling. An unresolved registration
+ * (including a logical unregister awaiting ownership reconciliation) or
+ * an active Buffer operation refuses Close without consuming *scheduling,
+ * stopping streams or starting physical cleanup. Otherwise it stops admission
+ * and metadata streams, then disables an outstanding Enable cycle and detaches. Pending
  * requests and lifecycle calls defer physical teardown, retaining the graph.
  * A synchronous detach failure leaves *scheduling non-null for Close retry;
  * uncertain deferred detach retains the graph without a public owner. A

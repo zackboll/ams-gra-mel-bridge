@@ -615,6 +615,29 @@ fn invalid_config(log: &Log) {
     log.cleaned_up(false);
 }
 
+fn application_buffer(log: &Log) {
+    let session = Session::open(provider(), "registration020-normal", "").unwrap();
+    let mut owner = session.open_scheduling_channel(&config()).unwrap();
+    let mut view = owner.channel_view().unwrap();
+    let mut buffer = session.open_host_buffer(16, -20).unwrap();
+    buffer.write_storage(0, &[0xa5; 16]).unwrap();
+    view.register_buffer(&mut buffer).unwrap();
+    owner.enable().unwrap();
+    assert!(owner.close().is_err());
+    assert!(buffer.info().is_err());
+    log.check("scheduling_disabled", 0);
+    log.check("channel_detached", 0);
+    drop(session);
+    view.disable().unwrap();
+    view.unregister_buffer(&mut buffer).unwrap();
+    assert_eq!(buffer.read_storage(0, 16).unwrap(), [0xa5; 16]);
+    buffer.close().unwrap();
+    owner.close().unwrap();
+    log.check("application_register_entered", 1);
+    log.check("application_unregister_entered", 1);
+    log.cleaned_up(true);
+}
+
 macro_rules! scenarios {
     ($($name:ident => $scenario:literal),+ $(,)?) => {$(
         #[test]
@@ -650,6 +673,7 @@ scenarios! {
     drop_with_admitted_requests => "drop-pending",
     close_request_does_not_cancel => "abandon-pending",
     deferred_detach_failure_retains_native_graph => "deferred-detach-fail",
+    registration_through_existing_common_view => "application-buffer",
 }
 
 #[path = "ir_scheduling/abort.rs"]
@@ -670,6 +694,7 @@ fn scenario_child() {
     let log = Log::new();
     match scenario.as_str() {
         "invalid-config" => invalid_config(&log),
+        "application-buffer" => application_buffer(&log),
         "sched-config" | "sched-depth-zero" | "sched-depth-max" => lifecycle(&scenario, &log),
         "sched-not-advertised" | "sched-wrong-concrete" | "sched-open-detach-fail" => {
             open_failure(&scenario, &log)
