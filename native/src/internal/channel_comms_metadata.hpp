@@ -24,7 +24,10 @@ struct CommsMetadataState {
     std::atomic<void (*)()> test_hook{};
 #endif
     void receive(const ams::iface::irmel::ChannelCommsTestRep *) noexcept;
+    // Stops payload admission and completes any copy holding the leaf mutex.
+    // Does not wait for callback entry frames or hooks before admission.
     void deactivate(bool failure = false) noexcept;
+    // Full bridge callback drain, after provider detach/destruction.
     void drain() noexcept;
 };
 

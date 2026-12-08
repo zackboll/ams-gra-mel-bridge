@@ -8,6 +8,8 @@ with AMS.MEL.IR.Channel;
 --  Channel view. Independent opt-in ExecuteTaskAck, TaskExecutingRep,
 --  SchedCreatedRep, UpdateTrackListResponse, TaskEvents and ScanPerformanceReport
 --  reception is provided by AMS.MEL.IR.Scheduling.Metadata.
+--  Inherited ChannelCommsTestRep reception uses AMS.MEL.IR.Channel.Metadata
+--  on the weak view, independently of the six Scheduling-specific streams.
 --  Task execution and PrioritizedTrackListCmd submission are provided separately by
 --  AMS.MEL.IR.Scheduling.Commands.
 --
@@ -68,8 +70,8 @@ package AMS.MEL.IR.Scheduling is
    --  @param Channel Eligible Scheduling owner, externally serialized against Close.
    --  @return Owned snapshot valid after channel, Session and provider closure.
    function As_Channel (Channel : Scheduling_Channel) return AMS.MEL.IR.Channel.View;
-   --  Allocate a weak common view (KeepAlive, CommsTest, Capabilities, Disable) without
-   --  changing lifecycle. Closing the view leaves this owner intact; closing
+   --  Allocate a weak common view (KeepAlive, CommsTest requests and metadata,
+   --  Capabilities, Disable) without changing lifecycle. Closing the view leaves this owner intact; closing
    --  this owner makes later view operations fail. Admitted common requests
    --  retain their own lifetime and use Scheduling-only request accounting.
    --  @param Channel Open Scheduling owner to reference weakly.

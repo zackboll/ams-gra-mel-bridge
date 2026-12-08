@@ -40,6 +40,8 @@
 #include <deque>
 #include <thread>
 #include <vector>
+#include <sys/mman.h>
+#include <unistd.h>
 
 namespace {
 using namespace ams::iface;
@@ -2096,8 +2098,7 @@ public:
     {
         if (producer_.joinable()) producer_.join();
         if (partial_ && callback_) {
-            irmel::ChannelCommsTestRep report{0xffffffffU, 0x80000000U};
-            callback_(*channel_, &report);
+            publish_inaccessible(*channel_);
             record("common_comms_partial_callback_at_destruction");
         }
         common_comms_routes.erase(family_);
@@ -2108,6 +2109,9 @@ public:
         if (!common_metadata_scenario(scenario)) return Return::NotSupported;
         if (scenario == "common-meta-refuse") return Return::NotSupported;
         if (scenario == "common-meta-fail") return Return::Fail;
+        if (scenario == "common-meta-not-implemented") return Return::NotImplemented;
+        if (scenario == "common-meta-bad-pointer") return Return::BadPointer;
+        if (scenario == "common-meta-unknown") return static_cast<Return>(77U);
         callback_ = std::move(callback);
         channel_ = &channel;
         partial_ = scenario == "common-meta-partial" || scenario == "common-meta-throw";
@@ -2118,6 +2122,7 @@ public:
             hook();
             irmel::ChannelCommsTestRep report{0xabcdef01U, 0xfedcba98U};
             callback_(channel, &report);
+            record("common_comms_registration_callback_returned");
         }
         if (scenario == "common-meta-sync" || scenario == "common-meta-partial" ||
             scenario == "common-meta-throw") {
@@ -2133,17 +2138,32 @@ public:
                 callback_(channel, &report);
             }
         }
-        if (scenario == "common-meta-async" || scenario == "common-meta-async-typed") {
-            producer_ = std::thread{[this, &channel] {
+        const bool guarded = scenario == "common-meta-guarded" || scenario == "common-meta-guarded-typed";
+        if (guarded || scenario == "common-meta-async" || scenario == "common-meta-async-typed") {
+            producer_ = std::thread{[this, &channel, guarded] {
                 const char *base = std::getenv("AMS_MEL_TEST_COMMS_BARRIER");
                 if (!base) std::abort();
                 wait_for_file(std::string{base} + ".start");
-                irmel::ChannelCommsTestRep report{0xabcdef01U, 0xfedcba98U};
-                callback_(channel, &report);
+                if (!guarded) {
+                    publish(channel, 0xabcdef01U, 0xfedcba98U);
+                    record("common_comms_callback_returned");
+                    return;
+                }
+                // This valid object has inaccessible backing storage. The
+                // consumer's entry hook pauses before payload admission;
+                // both race tests stop admission before releasing that hook.
+                publish_inaccessible(channel);
+                callback_(channel, nullptr);
                 record("common_comms_callback_returned");
             }};
         }
         return Return::Success;
+    }
+    void publish(irmel::Channel& channel, std::uint32_t command, std::uint32_t request)
+    {
+        if (!callback_) return;
+        const irmel::ChannelCommsTestRep report{command, request};
+        callback_(channel, &report);
     }
     mel::RequestFor<irmel::ChannelCommsTestRep> send(
         const std::string& scenario, const irmel::ChannelCommsTestReq& request)
@@ -2154,11 +2174,27 @@ public:
             callback_(*channel_, nullptr);
         }
         if (scenario != "common-meta-future-only" && callback_) callback_(*channel_, report.get());
-        if (scenario == "common-meta-held" || scenario == "common-meta-disable019-pending") return held_request(std::move(report), family_ == 6 ? 14 : 2);
+        if (scenario == "common-meta-held" || scenario == "common-meta-disable019-pending" ||
+            scenario == "common-meta-scheduling-deferred-detach" ||
+            scenario == "common-meta-scheduling-pending")
+            return held_request(std::move(report), family_ == 6 ? 14 : 2);
         return ready_request(std::move(report));
     }
     void bind(irmel::Channel& channel) noexcept { channel_ = &channel; }
 private:
+    // Neither getter can run on this non-null, deliberately inaccessible object.
+    void publish_inaccessible(irmel::Channel& channel)
+    {
+        const long page_size = sysconf(_SC_PAGESIZE);
+        if (page_size <= 0) std::abort();
+        const auto size = static_cast<std::size_t>(page_size);
+        void *page = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (page == MAP_FAILED) std::abort();
+        auto *report = new (page) irmel::ChannelCommsTestRep{0xabcdef01U, 0xfedcba98U};
+        if (mprotect(page, size, PROT_NONE) != 0) std::abort();
+        callback_(channel, report);
+        if (munmap(page, size) != 0) std::abort();
+    }
     unsigned family_;
     irmel::Channel *channel_{};
     CommonCommsCallback callback_;
@@ -3662,6 +3698,7 @@ public:
             return held_request(std::move(response), 2);
         if (common_metadata_scenario(scenario_)) {
             if (scenario_ != "common-meta-future-only") route_common_comms(request.getChannelID(), *response);
+            if (scenario_ == "common-meta-scheduling-pending") return held_request(std::move(response), 2);
         }
         else if (comms_callback_) comms_callback_(*this, response.get());
         std::promise<mel::ErrorOr<std::shared_ptr<irmel::ChannelCommsTestRep>>> promise;
@@ -6404,7 +6441,7 @@ public:
         if (scenario_ == "sched-stare-return-invalid-future" || scenario_ == "sched-scan-return-invalid-future" || scenario_ == "sched-track-return-invalid-future") return {};
         if (scenario_ == "sched-keepalive-throw")
             throw std::runtime_error("mock Scheduling keepalive send exception");
-        if (scenario_ == "sched-ada-common" || scenario_ == "sched-events-not-supported" ||
+        if (common_metadata_scenario(scenario_) || scenario_ == "sched-ada-common" || scenario_ == "sched-events-not-supported" ||
             scenario_ == "sched-performance-not-supported")
             return ready_request(std::make_shared<Return>(Return::Success));
         return held_request(std::make_shared<Return>(Return::Success), 1);
@@ -6413,6 +6450,7 @@ public:
     {
         c2_send_boundary(2);
         record("comms_sent");
+        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, request);
         if (scenario_ == "sched-stare-comms-invalid-future" || scenario_ == "sched-scan-comms-invalid-future" || scenario_ == "sched-track-comms-invalid-future") return {};
         if (request.getCommandID() != 0x80000001U || request.getChannelID() != 0xf0000002U ||
             request.getRequestID() != 0xe0000003U)
@@ -6428,6 +6466,9 @@ public:
     Return enable() override
     {
         record("scheduling_enabled");
+        if (scenario_ == "common-meta-scheduling-lifecycle" || scenario_ == "common-meta-scheduling-pending")
+            common_comms_.publish(*this, UINT32_MAX, 0x80000000U);
+        if (scenario_.starts_with("common-meta-scheduling-seven")) lifecycle_metadata(71U, 1U);
         if (scenario_.starts_with("sched-disable031-")) {
             lifecycle_metadata(71U, 1U);
             standalone_enable_hook();
@@ -6441,6 +6482,11 @@ public:
     Return disable() override
     {
         record("scheduling_disabled");
+        if (scenario_ == "common-meta-scheduling-lifecycle" || scenario_ == "common-meta-scheduling-pending")
+            common_comms_.publish(*this, 0U, UINT32_MAX);
+        if (scenario_.starts_with("common-meta-scheduling-seven")) lifecycle_metadata(72U, 2U);
+        if (scenario_ == "common-meta-disable-fail") return Return::Fail;
+        if (scenario_ == "common-meta-scheduling-sticky-disable") return Return::Fail;
         if (scenario_.starts_with("sched-disable031-")) {
             struct ExitMarker {
                 ~ExitMarker() { record("scheduling_disable_leaving"); }
@@ -6481,11 +6527,11 @@ public:
             irmel::ChannelMetadataCapabilityType::UpdateTrackListResponse,
             irmel::ChannelMetadataCapabilityType::TaskEvents,
             irmel::ChannelMetadataCapabilityType::ScanPerformanceReport});
+        if (scenario_ == "common-meta-enabled") value.setChannelMetadataCapabilities({});
         return value;
     }
-    Return registerMetadataCallback(
-        std::function<void(irmel::Channel&, const irmel::ChannelCommsTestRep *const)>) override
-    { return Return::NotSupported; }
+    Return registerMetadataCallback(CommonCommsCallback callback) override
+    { return common_comms_.install(scenario_, *this, std::move(callback)); }
     /* IRMEL-ADA-012: the one implemented Scheduling-specific method. It is
      * counted by mock_scheduling_ack_registrations, never by
      * scheduling_specific_calls. */
@@ -6939,12 +6985,13 @@ private:
     const std::string& metadata_scenario() const
     {
         static const std::string all{"sched-both-all-events"};
-        return scenario_.starts_with("sched-disable031-") ? all : scenario_;
+        return scenario_.starts_with("sched-disable031-") || scenario_.starts_with("common-meta-scheduling-seven")
+            ? all : scenario_;
     }
     bool holds_all_scheduling_commands() const
     {
         return scenario_ == "sched-events-commands" || scenario_ == "sched-performance-commands" ||
-               scenario_ == "sched-disable031-metadata";
+               scenario_ == "sched-disable031-metadata" || scenario_.starts_with("common-meta-scheduling-seven");
     }
     void lifecycle_metadata(std::uint32_t id, unsigned fixture)
     {
@@ -6954,6 +7001,7 @@ private:
         (void)mock_scheduling_update_deliver(id, fixture, 0);
         (void)mock_scheduling_events_deliver(fixture, id, id + 1U, -17, 8U, 0);
         (void)mock_scheduling_performance_deliver(fixture, 0U);
+        if (scenario_.starts_with("common-meta-scheduling-seven")) common_comms_.publish(*this, id, id + 1U);
     }
     static Return unsupported_registration(const char *event)
     {
@@ -6972,6 +7020,7 @@ private:
             mel::ErrorCode::Unsupported, "mock Scheduling operation is not implemented"}});
         return future;
     }
+    MockCommonComms common_comms_{3U};
     std::string scenario_;
     MockExecuteTaskAck execute_task_ack_;
     MockTaskExecuting task_executing_;
@@ -7105,6 +7154,11 @@ public:
         if (application_registration(instance_) || common_metadata_scenario(instance_)) {
             for (auto type : {irmel::ChannelType::CommandAndControl, irmel::ChannelType::HealthAndStatus, irmel::ChannelType::IRSTImage, irmel::ChannelType::StackedImage}) {
                 irmel::ChannelCapability value; value.setChannelTypes({type}); capabilities_.push_back(std::move(value));
+            }
+            if (common_metadata_scenario(instance_)) {
+                irmel::ChannelCapability value;
+                value.setChannelTypes({irmel::ChannelType::Scheduling});
+                capabilities_.push_back(std::move(value));
             }
             return;
         }
@@ -7426,6 +7480,7 @@ public:
              instance_ == "sched-disable031-pending-failed-detach" ||
              instance_.rfind("c2-comms-r1-close-detach", 0U) == 0U ||
              instance_ == "common-meta-detach-fail" ||
+             instance_ == "common-meta-scheduling-deferred-detach" ||
              instance_ == "stacked-detach-fail" ||
              instance_ == "stacked-enabled-detach-fail" ||
              instance_ == "stacked-open-detach-fail" ||
