@@ -261,6 +261,7 @@ package body AMS_MEL_IR_Registration_Tests is
       end if;
       IR.Scheduling.Close (Owner);
       B.Close (Object);
+      V.Close (View);
    end Scheduling_Reconciliation;
 
    procedure Reentrant_Metadata (Provider_Path : String) is
