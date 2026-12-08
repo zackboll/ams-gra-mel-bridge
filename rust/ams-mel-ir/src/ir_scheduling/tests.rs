@@ -2,6 +2,7 @@
 use super::*;
 use std::{cell::Cell, path::PathBuf};
 
+mod prioritized;
 mod track;
 
 fn config() -> SchedulingConfig {

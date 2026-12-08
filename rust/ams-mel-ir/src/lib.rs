@@ -47,6 +47,13 @@
 //! snapshots, weak common requests and [`SchedulingChannel::exec_abort`].
 //! Other task operations and Scheduling metadata registration are not exposed.
 //!
+//! Scheduling prioritized track lists (RUST-IR-027):
+//! [`SchedulingChannel::send_prioritized_tracks`] submits a complete owned
+//! [`SchedulingPrioritizedTrackListCommand`] and returns a distinct typed
+//! [`TrackListRequest`], not a [`ReturnRequest`]. Its [`TrackListResult`]
+//! separates the four [`TrackListResponse`] receipts from MEL rejections whose
+//! descriptions are exact bytes. No receipt establishes physical tracking.
+//!
 //! IR HealthStatus metadata (RUST-IR-002):
 //! [`HealthStatusChannel::open_metadata`] returns an independent
 //! [`HealthMetadataStream`] that polls the native bounded queue and returns
@@ -161,9 +168,11 @@ pub use ir_nuc::{
     NucCounters, NucOpenError, NucPixelValue, NucPointType, NucStream, NucTempData, NucTempPoint,
 };
 pub use ir_scheduling::{
-    SchedulingChannel, SchedulingConfig, SchedulingScanTask, SchedulingStareParameters,
-    SchedulingStareTask, SchedulingTaskInfo, SchedulingTrackParameters, SchedulingTrackTarget,
-    SchedulingTrackTask, TaskListAction, SCHEDULING_TRACK_TARGET_CAPACITY,
+    RangeAzimuthElevation, SchedulingChannel, SchedulingConfig,
+    SchedulingPrioritizedTrackListCommand, SchedulingScanTask, SchedulingStareParameters,
+    SchedulingStareTask, SchedulingTaskInfo, SchedulingTrackData, SchedulingTrackParameters,
+    SchedulingTrackTarget, SchedulingTrackTask, TaskKind, TaskListAction, TrackListRequest,
+    TrackListResponse, TrackListResult, SCHEDULING_TRACK_TARGET_CAPACITY,
 };
 pub use ir_stacked::{StackedChannel, StackedConfig};
 
