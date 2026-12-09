@@ -124,3 +124,85 @@ Fetched main is the reconciled #288 merge
 present and the hosted native, Ada, Python, Rust and docs checks passed. No
 overlapping #039 branch or PR was found. This qualification uses deterministic
 mock providers only, not real providers, hardware or ThreadSanitizer.
+
+## Local qualification
+
+The qualified source candidate is `7bb7bf8b2eb17432d9c5846c2a859a53385485b5`,
+tree `aec873f9da3613272fe2989d9c4091191662684a`. The delivery record changes
+only this document. Logs are in `build/irmel039/logs`. Shared Make and Alire
+trees were used serially; native compiler, sanitizer, ABI, Clippy and current-Git
+documentation qualification used isolated output trees.
+
+- `make test-native` and the GCC 14.2 / Clang 19.1 Debug and Release matrix
+  passed **1,259/1,259** per build. This includes the **162** communications
+  metadata cases, **36** Track Disable/terminal cases, Track requests and
+  metadata, and #036 two-stream and #037 Buffer ownership controls. Strict
+  `-pedantic-errors -Wall -Wextra -Werror` C11/C++20 checks passed under both
+  compiler families for the affected translation units and the public header.
+  GCC Release and both Clang modes repeated 26 lifecycle and callback cases
+  25 times each (**1,950** additional executions).
+- `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`
+  (zero annotation gaps), and `make test-ada` passed. Public Ada verified
+  **14 actual callbacks and 14 independent futures** across seven destinations.
+  The #281 complete Scheduling example and negative companion also passed
+  25 runs each against the isolated production facade and Release mock.
+  `make test-python` passed **1,041** tests and `compileall`; `make test-rust`
+  passed **876**, with 17 ignored. Both passed their native prerequisite.
+  Workspace Cargo formatting and all-target Clippy (`-D warnings`) passed.
+- `make check` passed both build-isolation directions, the complete native
+  and Ada suites, formatting, coverage and whitespace checks.
+  `alr -n -C ada build` and `alr -n -C ada/tests run` both passed.
+- `make check-ir-api-coverage` passed **96** controls. Vendor integrity verified
+  **825** files, and eight workflows passed source integrity. The immutable
+  catalog, upstream pins, export map and vendor tree
+  `47a16b10c1382f84814d63549f1d082c852d1c79` are unchanged. Git whitespace and
+  first-party final-newline checks passed.
+- Isolated test-disabled GCC Release builds compared against the actual #288
+  merge and matched all **362** symbol names, types, bindings, visibility and
+  versions. Both version definitions and SONAME `libams_mel_c.so.0` match;
+  neither has RPATH/RUNPATH. The sorted `nm -D --defined-only` type/name
+  inventory SHA-256 is
+  `37ccd7283581fdfd78c88dbb6b3bdfddcfe8fd669f7120b14a69306946604fdc`.
+- GNATdoc 26.0.0, GNAT 16.1.0 and the hash-verified enhancer 0.1.8 passed
+  current-Git build and navigation verification on the named candidate:
+  **3,198** manifest files, **5,438/5,450** documented elements, **123**
+  informational warnings. All **134** `make test-docs-ci` controls and all **11**
+  `make test-documentation-source` controls passed.
+
+### Sanitizers and baseline limitations
+
+- Clang ASan/UBSan passed **771/771** scoped cases with leak detection off,
+  including failed-detach retention. With leak detection on, scoped ASan
+  passed **767/767** and ASan/UBSan passed **766/766**. Those runs exclude the
+  intentionally retained deferred-detach cases; the combined run also excludes
+  the Track metadata contract executable. Each sanitizer configuration passed
+  **420** additional leak-enabled deterministic race executions.
+- The Track metadata contract's malformed `HotRegionTypeEnum` case emits the
+  same UBSan diagnostic at pinned `HotRegion.h:47` on the actual merged #288
+  baseline and the candidate. The fixture is unchanged and was exercised
+  successfully with ASan and leak detection. There is no UBSan suppression.
+- A full ASan attempt with leak detection on did not pass; it includes legacy
+  RF and explicit retention cases outside the focused leak gate. Eight legacy
+  Track/Instrumentation cases leaked the test-only admission token on merged
+  main. The test now releases it on all normal paths; the cases pass in the
+  focused leak gates. No assertion was removed and no production code was
+  changed for the token leak.
+- With leaks off and default ASan signal handling, **1,254/1,259** passed.
+  The same five RF ProductRx tests fail on merged main because their mock
+  intentionally faults a child and checks for raw `SIGSEGV`. A separate
+  **full 1,259/1,259 ASan** run passed with `detect_leaks=0:handle_segv=0`;
+  the five controls also passed separately on both trees in that mode.
+  This runtime setting is not used for the scoped leak-enabled campaigns.
+
+The initial focused run caught a dropped legacy Track Disable refusal branch;
+it was restored and the **61/61** focused rerun passed. An initial Ada compile
+caught mixing distinct public identifier types in the new test; the qualified
+candidate uses explicit conversions. Two current-Git documentation attempts
+were rejected for a source edit during verification. The exact-candidate rerun
+above used a clean tree. These initial attempts are not counted as passes.
+
+## Disposition
+
+**READY_FOR_INDEPENDENT_REVIEW** for the mock-qualified scope above. Hosted
+checks on the delivery head and independent technical review are separate
+gates. Auto-merge is disabled.
