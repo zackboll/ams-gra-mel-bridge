@@ -271,7 +271,9 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
       procedure Check_Phase (Phase : Interfaces.Unsigned_32) is
       begin
          Require
-           (M.Receive (Comms) = (16#FFFF_FFFF# - Phase, 16#8000_0000# + Phase),
+           (M.Receive (Comms)
+            = (V.Command_ID'Last - V.Command_ID (Phase),
+               16#8000_0000# + V.Comms_Request_ID (Phase)),
             "Track lifecycle callback IDs");
       end Check_Phase;
 
@@ -287,7 +289,8 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
       Send_Both;
       declare
          Request : constant V.Comms_Request :=
-           V.Submit_Comms_Test (View, V.Command_ID'Last, Direct.Command_ID, Direct.Request_ID);
+           V.Submit_Comms_Test
+             (View, V.Comms_Channel_ID'Last, Direct.Command_ID, Direct.Request_ID);
          Keep    : constant V.Return_Request := V.Send_Keep_Alive (View);
       begin
          V.Disable (View);
