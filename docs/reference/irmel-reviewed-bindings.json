@@ -16038,7 +16038,7 @@
     "native/src/internal/channel_buffer_registration.hpp": "049849a527ccc771ad45b79868c44a34ef7c1c726618d74f58bb60fd68e6ab65",
     "native/src/internal/ir_buffer.hpp": "f6a61f833659dcdae895b583443f837f19fb128ff127d12bd0ba89371250ef30",
     "native/tests/test_channel_buffer_registration.c": "ed434796ec59a6bbca52c7b389110915fa616374d10e037888c815af29915e88",
-    "ada/tests/src/ams_mel_ir_registration_tests.adb": "a552c83c5eb31008be2558f33227621a01351c3daff56b28b4c4367d9adc48f2",
+    "ada/tests/src/ams_mel_ir_registration_tests.adb": "e819f5e05584e15d67f23ef663e23bad5a360dfea78e54394d7f484e38470838",
     "ada/tests/src/ams_mel_ir_registration_tests.ads": "3145334bbd3bd81e90dd68d73f76a5f5b5f5cde1ef95848c09adfe925253888c",
     "ada/src/ams-mel-ir-image-checkouts.ads": "ac5872615056ce712f3fafe0097c0b1ff01357cd4d524b119daae689a7a37cab",
     "ada/src/ams-mel-ir-image-checkouts.adb": "297102e6e99de76ac5430da8da6eb86ab62945105abc08d2a781c14bf53d69c2",

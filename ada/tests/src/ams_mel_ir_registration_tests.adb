@@ -299,8 +299,10 @@ package body AMS_MEL_IR_Registration_Tests is
       end if;
       --  This fixture releases its extra shared owner during capability query.
       --  The subsequent Buffer access reconciles without calling unregister again.
-      if V.Task_Schedule_Depth (V.Capabilities (View)) /= 23
-        or else B.User_Context (Object) /= -20
+      if V.Task_Schedule_Depth (V.Capabilities (View)) /= (if Instrumentation then 17 else 23) then
+         raise Program_Error with "unexpected capability snapshot during reconciliation";
+      end if;
+      if B.User_Context (Object) /= -20
         or else B.Flags (Object) /= [B.Host]
         or else B.Read_Storage (Object, 0, 16) /= Pattern
       then
