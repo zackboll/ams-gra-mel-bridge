@@ -3209,10 +3209,11 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_camera_protect_event_close(
  * registerBuffer/unregisterBuffer) are deliberately absent; those should be
  * generalized across non-C2 channel families rather than cloned per family.
  *
- * Lifecycle is Attached -> Enabled -> Failed/Closed. Open attaches the upstream
- * channel. Capabilities is valid while Attached or Enabled. Metadata
- * registration may occur while Attached. Enable explicitly calls upstream
- * Channel::enable(). Instrumentation-specific submission requires Enabled. */
+ * Open attaches the upstream channel. Capabilities, common requests and eligible
+ * report registration are available while Attached or Enabled. Enable calls
+ * upstream Channel::enable(); common Channel Disable returns the same owner to
+ * Attached. Provider lifecycle calls run without the lifecycle mutex; new work
+ * is refused while Enabling or Disabling. Typed submission requires Enabled. */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_instrumentation_open(
     const ams_mel_session *session,
     const ams_mel_ir_instrumentation_config_v1 *config,
@@ -3285,12 +3286,13 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_instrumentation_metadata_event_close(
     ams_mel_ir_instrumentation_metadata_event **event, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
-/* Stops new submissions and deactivates public metadata consumption. With no
- * pending requests it disables, detaches, destroys the provider channel, and
- * establishes callback quiescence synchronously. With requests pending it
- * releases the public owner and defers provider teardown to final request
- * completion. A deferred detach failure after the public owner is gone retains
- * the complete channel/provider/callback graph permanently. */
+/* Stops admission and wakes metadata receivers; queued reports can drain.
+ * Cleanup disables only an outstanding enable cycle, detaches, destroys the
+ * channel and drains bridge callbacks while retaining the provider graph. An
+ * admitted request or lifecycle call can defer cleanup after logical stop.
+ * A failed standalone Disable is not repeated and is reported during cleanup.
+ * Synchronous detach failure retains the owner for retry; deferred detach
+ * failure permanently retains the graph. Serialize use/Close of this wrapper. */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_instrumentation_close(
     ams_mel_ir_instrumentation **instrumentation, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
@@ -4221,11 +4223,13 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_channel_submit_comms_test(
  * Instrumentation/Track: Attached or Enabled; Image: provider channel present
  * and not Stopping, Stopped, or Failed). The returned snapshot is independent
  * of the view, typed owner, Session, and provider library. */
-/* Non-terminal Disable: C2, HealthAndStatus, Scheduling, StackedImage and
- * control-only Image only. Never-enabled/already-disabled is an OK no-op. No detach,
+/* Non-terminal Disable: C2, HealthAndStatus, Instrumentation, Scheduling,
+ * StackedImage and control-only Image. Never-enabled/already-disabled is an OK no-op. No detach,
  * cancellation, callback removal or quiescence is implied. Lifecycle operations
  * in progress and failed/closed/unsupported targets are refused. A failed
  * provider Disable consumes this cycle's attempt; Close detaches without retry.
+ * Instrumentation report registration, counters and queues survive success;
+ * new InstrumentationLevelCmd submissions require explicit re-enable.
  * out_return is required and UINT32_MAX unless the provider actually returned
  * a Return (including on no-op and exception). Non-Success is PROVIDER_FAILED;
  * a thrown provider exception is PROVIDER_EXCEPTION. Distinct weak views can

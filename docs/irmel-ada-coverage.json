@@ -1652,9 +1652,17 @@
         {
           "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
           "symbol": "Run"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "main"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
+          "symbol": "Instrumentation_Cycle"
         }
       ],
-      "notes": "IRMEL-ADA-019: common non-terminal Disable supports C2, HealthStatus, StackedImage and control-only Image. IRMEL-ADA-031 adds Scheduling through the same weak-view ABI. Image acquisition Stop remains terminal. Unique operation stays partial: Instrumentation and Track reject standalone Disable.",
+      "notes": "IRMEL-ADA-019: common non-terminal Disable supports C2, HealthStatus, StackedImage and control-only Image. IRMEL-ADA-031 adds Scheduling; IRMEL-ADA-035 adds Instrumentation through the same weak-view ABI. Image acquisition Stop remains terminal. Unique operation stays partial: Track rejects standalone Disable.",
       "limitations": [
         "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. No application buffer registration."
       ],
@@ -16270,9 +16278,9 @@
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
-      "status": "partial",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::disable()",
-      "notes": "Standalone Channel.Disable explicitly rejects this family; inherited disable remains Close-only. No standalone coverage claim."
+      "notes": "IRMEL-ADA-035: common standalone Disable leaves Instrumentation attached for explicit re-enable, preserving its queued reports, registration and admitted requests."
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
@@ -16552,6 +16560,7 @@
     "IRMEL-ADA-030: ScanPerformanceReport registration and its two-getter payload gain safe Ada coverage; all nested types retain existing credit. Unique safe Ada operations 65 -> 66; Scheduling-specific operations 10/11 -> 11/11. SchedulingChannel remains partial due to inherited gaps. Production exports 356 -> 362 (AMS_MEL_0.1). See docs/irmel-ada-030-scan-performance-metadata.md.",
     "IRMEL-ADA-032: only the Scheduling inherited ChannelCommsTestRep registration gains safe Ada credit. Scheduling inherited 5/8 -> 6/8, total 16/19 -> 17/19. Unique safe Ada operations remain 66 and production exports remain 362. See docs/irmel-ada-032-scheduling-comms-metadata.md.",
     "IRMEL-ADA-033: Scheduling Buffer registration and unregistration gain inherited safe Ada credit; Scheduling inherited 6/8 -> 8/8, total 17/19 -> 19/19. Unique safe Ada operations and production exports remain 66 and 362, respectively. See docs/irmel-ada-033-scheduling-buffer-registration.md.",
-    "IRMEL-ADA-034 integration evidence (no classification change): ada/tests/src/ams_mel_ir_scheduling_complete_example.adb exercises all 19 consumer paths on one owner with the compiled mock; ams_mel_ir_scheduling_complete_negative.adb exercises lifecycle rejection and optional refusal. See docs/irmel-ada-034-scheduling-completeness.md for the pinned traceability matrix and qualification."
+    "IRMEL-ADA-034 integration evidence (no classification change): ada/tests/src/ams_mel_ir_scheduling_complete_example.adb exercises all 19 consumer paths on one owner with the compiled mock; ams_mel_ir_scheduling_complete_negative.adb exercises lifecycle rejection and optional refusal. See docs/irmel-ada-034-scheduling-completeness.md for the pinned traceability matrix and qualification.",
+    "IRMEL-ADA-035: Instrumentation standalone Disable gains inherited safe Ada credit; Instrumentation inherited 4/8 -> 5/8, total 6/10 -> 7/10. Unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-035-instrumentation-disable.md."
   ]
 }
