@@ -4248,12 +4248,13 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_channel_get_capabilities(
  * NULL. It does not close the typed owner, cancel pending requests, or enable,
  * disable, or detach anything. */
 /* Explicit required common metadata registration on Health, Image (including
- * control-only), StackedImage, Scheduling and Instrumentation. C2 uses its own
- * metadata queue. Scheduling and Instrumentation allow registration while
- * Attached or Enabled. InstrumentationReport registration is independent. One provider
- * attempt per typed channel, including refusal/exception; no capability gate.
- * registration receives the exact known provider Return on normal return.
- * Instrumentation Close during registration prevents publication of a receiver.
+ * control-only), Track, StackedImage, Scheduling and Instrumentation. C2 uses
+ * its own metadata queue. Track, Scheduling and Instrumentation allow
+ * registration while Attached or Enabled, independently of typed metadata.
+ * One provider attempt per typed channel, including refusal/exception; no
+ * capability gate. registration receives the exact known provider Return on
+ * normal return and is unchanged when no known Return is available.
+ * Track or Instrumentation Close during registration prevents publication.
  * A synchronous callback is allowed. No callback is synthesized from a future.
  * The independent queue drops incoming events when full. All counters saturate.
  * Typed closure stops admission; queued copies drain before STOPPED or failure.

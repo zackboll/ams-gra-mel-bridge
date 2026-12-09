@@ -16,6 +16,8 @@ static ams_mel_session *session;
 static ams_mel_ir_track *owner;
 static ams_mel_ir_channel *view, *second;
 static ams_mel_ir_track_metadata *metadata;
+static ams_mel_ir_channel_comms_metadata *communications;
+extern int ams_mel_test_comms_metadata_probe(ams_mel_ir_channel_comms_metadata *, unsigned, void (*)(void));
 static const ams_mel_ir_track_data_update_v1 update = {0};
 static const ams_mel_ir_system_track_data_response_v1 response = {0};
 static const ams_mel_ir_channel_comms_test_request_v1 comms = {1U, 2U, 3U};
@@ -78,12 +80,16 @@ static void reenter(void)
     ams_mel_ir_channel_capability *cap = NULL;
     ams_mel_ir_return_request *keep = NULL;
     ams_mel_ir_channel_comms_request *reply = NULL;
+    ams_mel_ir_channel_comms_metadata *receiver = NULL;
+    ams_mel_ir_return_t registration = UINT32_MAX;
     CHECK(ams_mel_ir_track_enable(owner, ARGS) == AMS_MEL_PROVIDER_FAILED);
     disable(second, AMS_MEL_PROVIDER_FAILED, UINT32_MAX);
     CHECK(ams_mel_ir_channel_get_capabilities(second, &cap, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_channel_send_keepalive(second, &keep, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_channel_submit_comms_test(second, &comms, &reply, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(!cap && !keep && !reply);
+    CHECK(ams_mel_ir_channel_comms_metadata_open(second, 1, &receiver, &registration, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(!receiver && registration == UINT32_MAX);
     refused_typed();
 }
 
@@ -283,7 +289,41 @@ static void pending(const struct Requests *r)
     if (r->comms) CHECK(ams_mel_ir_channel_comms_request_wait(r->comms, 0, &c, ARGS) == AMS_MEL_TIMEOUT);
 }
 
-static void independent_requests(void)
+static void open_communications(void)
+{
+    ams_mel_ir_return_t registration = UINT32_MAX;
+    CALL(ams_mel_ir_channel_comms_metadata_open, view, 8U, &communications, &registration);
+    CHECK(registration == AMS_MEL_IR_RETURN_SUCCESS);
+}
+
+static ams_mel_ir_channel_comms_test_report_v1 receive_comms(uint32_t command, uint32_t request)
+{
+    ams_mel_ir_channel_comms_test_report_v1 report;
+    CALL(ams_mel_ir_channel_comms_metadata_receive, communications, 0, &report);
+    CHECK(report.command_id == command && report.request_id == request);
+    return report;
+}
+
+static void empty_comms(ams_mel_status_t expected)
+{
+    ams_mel_ir_channel_comms_test_report_v1 report;
+    CHECK(ams_mel_ir_channel_comms_metadata_receive(communications, 0, &report, ARGS) == expected);
+}
+
+static void phase_comms(uint32_t phase)
+{
+    (void)receive_comms(UINT32_MAX - phase, 0x80000000U + phase);
+}
+
+static void duplicate_comms(void)
+{
+    ams_mel_ir_return_t returned = UINT32_MAX;
+    ams_mel_ir_channel_comms_metadata *duplicate = NULL;
+    CHECK(ams_mel_ir_channel_comms_metadata_open(second, 1, &duplicate, &returned, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(!duplicate && returned == UINT32_MAX);
+}
+
+static void independent_requests(int combined)
 {
     struct Requests r = {0};
     ams_mel_ir_track_update_result_v1 u;
@@ -293,6 +333,7 @@ static void independent_requests(void)
     ams_mel_ir_return_request *attached_keep = NULL;
     ams_mel_ir_channel_comms_request *attached_comms = NULL;
     CALL(ams_mel_ir_track_metadata_open, owner, 20U, &metadata);
+    if (combined) open_communications();
     CALL(ams_mel_ir_track_enable, owner);
     submit_all(&r);
     pending(&r);
@@ -303,6 +344,15 @@ static void independent_requests(void)
     for (unsigned phase = 0; phase < 4U; ++phase) {
         batch(phase, NULL);
         pending(&r);
+    }
+    if (combined) {
+        phase_comms(1U);
+        (void)receive_comms(comms.command_id, comms.request_id);
+        phase_comms(2U);
+        phase_comms(3U);
+        (void)receive_comms(comms.command_id, comms.request_id);
+        empty_comms(AMS_MEL_TIMEOUT);
+        duplicate_comms();
     }
     counters(16U, 0U);
     release_request(19U);
@@ -332,6 +382,12 @@ static void independent_requests(void)
     release_request(2U);
     CALL(ams_mel_ir_channel_comms_request_wait, attached_comms, 10000U, &c);
     CALL(ams_mel_ir_channel_comms_request_close, &attached_comms);
+    if (combined) {
+        ams_mel_ir_metadata_counters_v1 counts;
+        CALL(ams_mel_ir_channel_comms_metadata_get_counters, communications, &counts);
+        CHECK(counts.events_received == 5U && !counts.events_dropped_queue_full && !counts.malformed_or_unsupported);
+        empty_comms(AMS_MEL_TIMEOUT);
+    }
 
     CALL(ams_mel_ir_track_enable, owner);
     submit_all(&r);
@@ -341,6 +397,12 @@ static void independent_requests(void)
     CALL(ams_mel_session_close, &session);
     batch(1U, NULL);
     empty(AMS_MEL_STREAM_STOPPED);
+    ams_mel_ir_channel_comms_test_report_v1 saved = {0};
+    if (combined) {
+        phase_comms(1U);
+        saved = receive_comms(comms.command_id, comms.request_id);
+        empty_comms(AMS_MEL_STREAM_STOPPED);
+    }
     release_request(2U);
     CALL(ams_mel_ir_channel_comms_request_wait, r.comms, 10000U, &c);
     CALL(ams_mel_ir_channel_comms_request_close, &r.comms);
@@ -355,6 +417,12 @@ static void independent_requests(void)
     await("track_channel_destroyed\n");
     CHECK(count("track_disabled\n") == 2U);
     registrations_once();
+    if (combined) {
+        await("library_unloaded\n");
+        CHECK(saved.command_id == comms.command_id && saved.request_id == comms.request_id);
+        CHECK(count("common_comms_registration\n") == 1U);
+        empty_comms(AMS_MEL_STREAM_STOPPED);
+    }
 }
 
 static void *lifecycle_thread(void *enable_owner)
@@ -415,7 +483,13 @@ static void marker(const char *suffix, int action)
     }
 }
 
-static void handoff(int admitted)
+static void pause_comms(void)
+{
+    marker(".comms.entered", 1);
+    marker(".comms.release", 0);
+}
+
+static void handoff(int admitted, int combined)
 {
     pthread_t closer;
     ams_mel_ir_return_request *request = NULL;
@@ -425,7 +499,18 @@ static void handoff(int admitted)
     const int len = snprintf(close_path, sizeof close_path, "%s.close", log_path);
     CHECK(len > 0 && (size_t)len < sizeof close_path);
     CHECK(!setenv(barrier, log_path, 1));
-    CHECK(!setenv("AMS_MEL_TEST_TRACK_CLOSE_BARRIER", close_path, 1));
+    const char *close_barrier = combined && !admitted ? "AMS_MEL_TEST_TRACK_COMMS_STOP_BARRIER" :
+                                                       "AMS_MEL_TEST_TRACK_CLOSE_BARRIER";
+    CHECK(!setenv(close_barrier, close_path, 1));
+    if (combined) {
+        CHECK(!setenv("AMS_MEL_TEST_COMMS_BARRIER", log_path, 1));
+        open_communications();
+        if (!admitted) {
+            CHECK(ams_mel_test_comms_metadata_probe(communications, 1U, pause_comms));
+            marker(".start", 1);
+            marker(".comms.entered", 0);
+        }
+    }
     CALL(ams_mel_ir_track_metadata_open, owner, 4U, &metadata);
     marker(".entered", 0);
     CALL(ams_mel_ir_channel_send_keepalive, view, &request);
@@ -437,11 +522,16 @@ static void handoff(int admitted)
     CALL(ams_mel_ir_return_request_wait, request, 10000U, &result);
     CALL(ams_mel_ir_return_request_close, &request);
     no_detach();
-    empty(AMS_MEL_TIMEOUT); // still before logical stop's leaf-lock boundary
+    empty(combined && !admitted ? AMS_MEL_STREAM_STOPPED : AMS_MEL_TIMEOUT);
+    if (combined) empty_comms(AMS_MEL_TIMEOUT);
     marker(".close.release", 1);
     ams_mel_ir_track_metadata_event *event = NULL;
     CHECK(ams_mel_ir_track_metadata_receive(metadata, 10000U, &event, ARGS) == AMS_MEL_STREAM_STOPPED);
     CHECK(!event);
+    if (combined) {
+        ams_mel_ir_channel_comms_test_report_v1 report;
+        CHECK(ams_mel_ir_channel_comms_metadata_receive(communications, 10000U, &report, ARGS) == AMS_MEL_STREAM_STOPPED);
+    }
     if (admitted) {
         no_detach();
         CHECK(!count("track_payload_retired\n"));
@@ -449,8 +539,16 @@ static void handoff(int admitted)
         await("track_payload_retired\n");
         await("channel_detached\n");
         CHECK(!count("track_callback_returned\n") && !count("library_unloaded\n"));
+        if (combined) {
+            CHECK(count("common_comms_payload_retired\n") == 1U && !count("common_comms_callback_returned\n"));
+        }
     }
     marker(".release", 1);
+    if (combined && !admitted) {
+        await("track_callback_returned\n");
+        CHECK(!count("track_channel_destroyed\n") && !count("library_unloaded\n"));
+        marker(".comms.release", 1);
+    }
     CHECK(!pthread_join(closer, NULL));
     CHECK(count("track_callback_returned\n") == 1U && count("track_payload_retired\n") == 1U);
     counters(1U, 0U);
@@ -458,7 +556,12 @@ static void handoff(int admitted)
     marker(".entered", -1); marker(".release", -1);
     marker(".close.entered", -1); marker(".close.release", -1);
     CHECK(!unsetenv(barrier));
-    CHECK(!unsetenv("AMS_MEL_TEST_TRACK_CLOSE_BARRIER"));
+    CHECK(!unsetenv(close_barrier));
+    if (combined && !admitted) {
+        CHECK(count("common_comms_callback_returned\n") == 1U);
+        empty_comms(AMS_MEL_STREAM_STOPPED);
+        marker(".start", -1); marker(".comms.entered", -1); marker(".comms.release", -1);
+    }
 }
 
 struct Send {
@@ -518,7 +621,7 @@ static void send_close(int system_response, int throws)
     }
 }
 
-static void detach_cases(const char *which)
+static void detach_cases(const char *which, int combined)
 {
     const int sticky = !strcmp(which, "sticky-detach");
     const int close_failure = !strcmp(which, "close-retry");
@@ -527,6 +630,7 @@ static void detach_cases(const char *which)
     ams_mel_ir_return_request *request = NULL;
     ams_mel_ir_return_result_v1 result;
     CALL(ams_mel_ir_track_metadata_open, owner, 8U, &metadata);
+    if (combined) open_communications();
     CALL(ams_mel_ir_track_enable, owner);
     if (deferred) CALL(ams_mel_ir_channel_send_keepalive, view, &request);
     if (sticky || deferred_sticky) disable(view, AMS_MEL_PROVIDER_FAILED, AMS_MEL_IR_RETURN_FAIL);
@@ -536,6 +640,11 @@ static void detach_cases(const char *which)
         CHECK(!owner);
         CALL(ams_mel_session_close, &session);
         no_detach();
+        if (combined) {
+            phase_comms(1U);
+            phase_comms(2U);
+            empty_comms(AMS_MEL_STREAM_STOPPED);
+        }
         release_request(1U);
         CHECK(ams_mel_ir_return_request_wait(request, 10000U, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
         CALL(ams_mel_ir_return_request_close, &request);
@@ -550,8 +659,47 @@ static void detach_cases(const char *which)
     batch(0U, NULL);
     batch(1U, NULL);
     empty(AMS_MEL_PROVIDER_FAILED);
+    if (combined) empty_comms(AMS_MEL_PROVIDER_FAILED);
     CHECK(count("track_disabled\n") == (close_failure ? 2U : 1U));
     CHECK(count("channel_detach_failed\n") == (deferred_sticky ? 0U : 1U));
+}
+
+static void observer_independence(const char *which)
+{
+    const int refuse_track = !strcmp(which, "report-fail");
+    const int close_track_observer = !strcmp(which, "typed-observer-first");
+    ams_mel_ir_channel_comms_request *request = NULL;
+    ams_mel_ir_channel_comms_test_result_v1 result;
+    open_communications();
+    CHECK(ams_mel_ir_track_metadata_open(owner, 8U, &metadata, ARGS) ==
+          (refuse_track ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK));
+    CHECK((metadata != NULL) == !refuse_track);
+    if (!refuse_track) batch(0U, NULL);
+    CALL(ams_mel_ir_track_enable, owner);
+    phase_comms(1U);
+    CALL(ams_mel_ir_channel_submit_comms_test, view, &comms, &request);
+    if (close_track_observer || refuse_track) {
+        CALL(ams_mel_ir_track_metadata_close, &metadata);
+        if (!refuse_track)
+            CHECK(ams_mel_ir_channel_comms_request_wait(request, 0, &result, ARGS) == AMS_MEL_TIMEOUT);
+        (void)receive_comms(comms.command_id, comms.request_id);
+        disable(view, AMS_MEL_OK, AMS_MEL_IR_RETURN_SUCCESS);
+        phase_comms(2U);
+    } else {
+        CALL(ams_mel_ir_channel_comms_metadata_close, &communications);
+        duplicate_comms();
+        CHECK(ams_mel_ir_channel_comms_request_wait(request, 0, &result, ARGS) == AMS_MEL_TIMEOUT);
+        disable(view, AMS_MEL_OK, AMS_MEL_IR_RETURN_SUCCESS);
+        batch(1U, NULL);
+        batch(2U, NULL);
+    }
+    if (!refuse_track) release_request(2U);
+    CALL(ams_mel_ir_channel_comms_request_wait, request, 10000U, &result);
+    CHECK(result.command_id == comms.command_id && result.request_id == comms.request_id);
+    CALL(ams_mel_ir_channel_comms_request_close, &request);
+    CALL(ams_mel_ir_track_close, &owner);
+    if (communications) empty_comms(AMS_MEL_STREAM_STOPPED);
+    if (metadata) empty(AMS_MEL_STREAM_STOPPED);
 }
 
 static void failure(const char *which)
@@ -593,7 +741,12 @@ int main(int argc, char **argv)
     char scenario[96];
     CHECK(argc == 2);
     const char *which = argv[1];
-    const int len = snprintf(scenario, sizeof scenario, "track-disable038-%s", which);
+    const int combined = !strncmp(which, "comms-", 6);
+    if (combined) which += 6;
+    const char *fixture = which;
+    if (combined && strstr(which, "observer-first")) fixture = "requests";
+    const int len = snprintf(scenario, sizeof scenario, "%s%s",
+                             combined ? "common-meta-track-" : "track-disable038-", fixture);
     CHECK(len > 0 && (size_t)len < sizeof scenario);
     int fd = mkstemp(log_path);
     CHECK(fd >= 0 && !close(fd));
@@ -612,12 +765,13 @@ int main(int argc, char **argv)
         CHECK(!count("track_disabled\n"));
     } else if (!strcmp(which, "cycles") || !strcmp(which, "reentry")) cycles(!strcmp(which, "reentry"));
     else if (!strcmp(which, "metadata-late")) metadata_late();
-    else if (!strcmp(which, "requests")) independent_requests();
+    else if (!strcmp(which, "requests")) independent_requests(combined);
+    else if (combined && (strstr(which, "observer-first") || !strcmp(which, "report-fail"))) observer_independence(which);
     else if (!strncmp(which, "concurrent-", 11)) concurrent_lifecycle(!strcmp(which, "concurrent-enable"));
-    else if (!strncmp(which, "handoff-", 8) || !strcmp(which, "admitted-copy")) handoff(!strcmp(which, "admitted-copy"));
+    else if (!strncmp(which, "handoff", 7) || !strcmp(which, "admitted-copy")) handoff(!strcmp(which, "admitted-copy"), combined);
     else if (!strncmp(which, "update-", 7) || !strncmp(which, "response-", 9))
         send_close(!strncmp(which, "response-", 9), strstr(which, "-throw") != NULL);
-    else if (strstr(which, "detach") || !strcmp(which, "close-retry") || !strcmp(which, "deferred-sticky")) detach_cases(which);
+    else if (strstr(which, "detach") || !strcmp(which, "close-retry") || !strcmp(which, "deferred-sticky")) detach_cases(which, combined);
     else failure(which);
     CHECK(!owner);
     CALL(ams_mel_session_close, &session);
@@ -625,6 +779,7 @@ int main(int argc, char **argv)
     CALL(ams_mel_ir_channel_close, &view);
     CALL(ams_mel_ir_channel_close, &second);
     CALL(ams_mel_ir_track_metadata_close, &metadata);
+    CALL(ams_mel_ir_channel_comms_metadata_close, &communications);
     if (!strcmp(which, "deferred-detach")) no_detach();
     else {
         await("library_unloaded\n");
