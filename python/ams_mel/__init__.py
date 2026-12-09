@@ -53,6 +53,10 @@ require external serialization. No Python parent is retained by NucStream.
 C2 metadata operations and Close, and registration versus parent C2 operations,
 likewise require external serialization. C2MetadataStream retains no Python
 parent; Close does not unregister callbacks, cancel requests or promise quiescence.
+SchedulingChannel.open_execute_task_ack is explicit and one-shot. Receive,
+counters and close on one ExecuteTaskAckStream, and registration versus other
+operations on its Scheduling owner, require external serialization. The stream
+retains no Python parent; an acknowledgement is not request completion.
 """
 
 from __future__ import annotations
@@ -238,6 +242,10 @@ from .ir import (
     StackedChannel,
     SchedulingConfig,
     SchedulingChannel,
+    ExecuteTaskAck,
+    ExecuteTaskAckCounters,
+    ExecuteTaskAckOpenError,
+    ExecuteTaskAckStream,
     TrackConfig,
     TrackChannel,
     TrackStatus,
@@ -477,6 +485,10 @@ for _public_symbol in (
     StackedChannel,
     SchedulingConfig,
     SchedulingChannel,
+    ExecuteTaskAck,
+    ExecuteTaskAckCounters,
+    ExecuteTaskAckOpenError,
+    ExecuteTaskAckStream,
     TrackConfig,
     TrackChannel,
     TrackStatus,
@@ -715,6 +727,10 @@ __all__ = [
     "StackedChannel",
     "SchedulingConfig",
     "SchedulingChannel",
+    "ExecuteTaskAck",
+    "ExecuteTaskAckCounters",
+    "ExecuteTaskAckOpenError",
+    "ExecuteTaskAckStream",
     "TrackConfig",
     "TrackChannel",
     "TrackStatus",

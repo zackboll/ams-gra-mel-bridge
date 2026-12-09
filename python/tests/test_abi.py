@@ -735,9 +735,15 @@ class AbiTests(unittest.TestCase):
             self.assertEqual(_native.BOUND_FUNCTION_NAMES.count(name), 1)
             self.assertEqual(function.argtypes, arguments + [_native.CharPointer, ctypes.c_size_t, _native.SizePointer])
             self.assertIs(function.restype, ctypes.c_int32)
-        # Scheduling ExecuteTaskAck remains a private raw Python binding.
+        # PY-MEL-032 adds safe reception (in the private _scheduling_execute_task_ack
+        # module) over these unchanged raw mirrors; raw functions, handles and the
+        # record never become public names.
         import ams_mel
-        self.assertFalse([n for n in dir(ams_mel) if "execute_task_ack" in n.lower()])
+        from ams_mel import ir
+        for module in (ams_mel, ir):
+            public = [n for n in dir(module) if not n.startswith("_")]
+            self.assertFalse([n for n in public if "execute_task_ack" in n.lower()])
+            self.assertFalse([n for n in public if n.startswith(("Ir", "ams_mel_"))])
 
     def test_private_image_los_quaternion_abi(self) -> None:
         """PY-MEL-018 reuses the unchanged IRMEL-ADA-010 raw mirror."""
