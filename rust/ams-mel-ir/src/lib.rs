@@ -45,7 +45,9 @@
 //! metadata callback registration.
 //! [`SchedulingChannel`] provides attachment, explicit Enable, capability
 //! snapshots, weak common requests and [`SchedulingChannel::exec_abort`].
-//! Other task operations and Scheduling metadata registration are not exposed.
+//! Later tasks added the Stare, Scan and Track tasks and prioritized track
+//! lists. Of the six Scheduling-specific metadata callbacks, only
+//! ExecuteTaskAck (RUST-IR-028) is exposed.
 //!
 //! Scheduling prioritized track lists (RUST-IR-027):
 //! [`SchedulingChannel::send_prioritized_tracks`] submits a complete owned
@@ -53,6 +55,14 @@
 //! [`TrackListRequest`], not a [`ReturnRequest`]. Its [`TrackListResult`]
 //! separates the four [`TrackListResponse`] receipts from MEL rejections whose
 //! descriptions are exact bytes. No receipt establishes physical tracking.
+//!
+//! Scheduling ExecuteTaskAck metadata (RUST-IR-028):
+//! [`SchedulingChannel::open_execute_task_ack`] registers the upstream callback
+//! once and returns an independent [`ExecuteTaskAckStream`] over the native
+//! bounded queue. Each [`ExecuteTaskAck`] is a fully owned copy of both
+//! identifiers. An acknowledgement only shows that the provider delivered the
+//! payload, not that a task completed. The other five Scheduling metadata
+//! families are not exposed.
 //!
 //! IR HealthStatus metadata (RUST-IR-002):
 //! [`HealthStatusChannel::open_metadata`] returns an independent
@@ -168,6 +178,7 @@ pub use ir_nuc::{
     NucCounters, NucOpenError, NucPixelValue, NucPointType, NucStream, NucTempData, NucTempPoint,
 };
 pub use ir_scheduling::{
+    ExecuteTaskAck, ExecuteTaskAckCounters, ExecuteTaskAckOpenError, ExecuteTaskAckStream,
     RangeAzimuthElevation, SchedulingChannel, SchedulingConfig,
     SchedulingPrioritizedTrackListCommand, SchedulingScanTask, SchedulingStareParameters,
     SchedulingStareTask, SchedulingTaskInfo, SchedulingTrackData, SchedulingTrackParameters,

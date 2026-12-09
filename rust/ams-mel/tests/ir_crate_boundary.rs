@@ -24,6 +24,12 @@ fn ir_types_are_identical_not_wrapped() {
     let _track: fn(ir::SchedulingTrackData) -> legacy::SchedulingTrackData = |value| value;
     let _range: fn(ir::RangeAzimuthElevation) -> legacy::RangeAzimuthElevation = |value| value;
     let _task: fn(ir::TaskKind) -> legacy::TaskKind = |value| value;
+    let _ack: fn(ir::ExecuteTaskAck) -> legacy::ExecuteTaskAck = |value| value;
+    let _ack_counters: fn(ir::ExecuteTaskAckCounters) -> legacy::ExecuteTaskAckCounters =
+        |value| value;
+    let _ack_open: fn(ir::ExecuteTaskAckOpenError) -> legacy::ExecuteTaskAckOpenError =
+        |value| value;
+    let _ack_stream: fn(ir::ExecuteTaskAckStream) -> legacy::ExecuteTaskAckStream = |value| value;
 }
 
 #[test]
