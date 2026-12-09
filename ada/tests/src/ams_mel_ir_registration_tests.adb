@@ -9,6 +9,7 @@ with AMS.MEL.IR.Health_Status;
 with AMS.MEL.IR.Instrumentation;
 with AMS.MEL.IR.Stacked_Image;
 with AMS.MEL.IR.Scheduling;
+with AMS.MEL.IR.Track;
 with AMS.MEL.IR.Image;
 with AMS.MEL.IR.Channel.Metadata;
 with AMS.MEL.IR.C2.Metadata;
@@ -21,6 +22,7 @@ package body AMS_MEL_IR_Registration_Tests is
    use type Interfaces.Unsigned_32;
    use type B.Flag_Array;
    use type V.Comms_Test_Report;
+   use type V.Channel_Type;
    use type IR.C2.Metadata.Metadata_Kind;
    ID       : constant IR.UCI_ID := IR.Create_UCI_ID ([others => 0], "registration020");
    Location : constant IR.Component_Location :=
@@ -41,6 +43,8 @@ package body AMS_MEL_IR_Registration_Tests is
         IR.Scheduling.Open (Session, IR.Scheduling.Create_Config (ID, ID, Location));
       Instrumentation : IR.Instrumentation.Instrumentation_Channel :=
         IR.Instrumentation.Open (Session, IR.Instrumentation.Create_Config (ID, ID, Location));
+      Track           : IR.Track.Track_Channel :=
+        IR.Track.Open (Session, IR.Track.Create_Config (ID, ID, Location));
       Image           : IR.Image_Stream :=
         IR.Open_Image_Control (Session, IR.Create_Image_Control_Config (ID, ID, Location));
       Other           : IR.C2.Control_Channel :=
@@ -67,6 +71,9 @@ package body AMS_MEL_IR_Registration_Tests is
             when 6      =>
                return IR.Instrumentation.As_Channel (Instrumentation);
 
+            when 7      =>
+               return IR.Track.As_Channel (Track);
+
             when others =>
                return IR.Image.As_Channel (Image);
          end case;
@@ -90,6 +97,9 @@ package body AMS_MEL_IR_Registration_Tests is
             when 6      =>
                IR.Instrumentation.Enable (Instrumentation);
 
+            when 7      =>
+               IR.Track.Enable (Track);
+
             when others =>
                IR.Start (Image);
          end case;
@@ -112,6 +122,9 @@ package body AMS_MEL_IR_Registration_Tests is
 
             when 6      =>
                IR.Instrumentation.Close (Instrumentation);
+
+            when 7      =>
+               IR.Track.Close (Track);
 
             when others =>
                IR.Close (Image);
@@ -178,6 +191,9 @@ package body AMS_MEL_IR_Registration_Tests is
          if Family = 6 and then not IR.Instrumentation.Is_Open (Instrumentation) then
             raise Program_Error with "rejected Close consumed Instrumentation owner";
          end if;
+         if Family = 7 and then not IR.Track.Is_Open (Track) then
+            raise Program_Error with "rejected Close consumed Track owner";
+         end if;
          AMS.MEL.Close (Session);
          if not Refusal then
             for Cycle in 1 .. 3 loop
@@ -212,43 +228,60 @@ package body AMS_MEL_IR_Registration_Tests is
       IR.Stacked_Image.Close (Stacked);
       IR.Scheduling.Close (Scheduling);
       IR.Instrumentation.Close (Instrumentation);
+      IR.Track.Close (Track);
       IR.Close (Image);
    end Exercise;
 
-   procedure Reconciliation (Provider_Path : String; Instrumentation : Boolean) is
+   type Reconciliation_Family is (Scheduling, Instrumentation, Track);
+
+   procedure Reconciliation (Provider_Path : String; Family : Reconciliation_Family) is
       Session               : AMS.MEL.Session :=
         AMS.MEL.Open
           (Provider_Path,
-           (if Instrumentation
-            then "registration020-instrumentation-ada-reconcile"
-            else "registration020-scheduling-ada-reconcile"));
+           (case Family is
+              when Scheduling      => "registration020-scheduling-ada-reconcile",
+              when Instrumentation => "registration020-instrumentation-ada-reconcile",
+              when Track           => "registration020-track-ada-reconcile"));
       Scheduling_Owner      : IR.Scheduling.Scheduling_Channel :=
         IR.Scheduling.Open (Session, IR.Scheduling.Create_Config (ID, ID, Location));
       Instrumentation_Owner : IR.Instrumentation.Instrumentation_Channel :=
         IR.Instrumentation.Open (Session, IR.Instrumentation.Create_Config (ID, ID, Location));
+      Track_Owner           : IR.Track.Track_Channel :=
+        IR.Track.Open (Session, IR.Track.Create_Config (ID, ID, Location));
       View                  : V.View :=
-        (if Instrumentation
-         then IR.Instrumentation.As_Channel (Instrumentation_Owner)
-         else IR.Scheduling.As_Channel (Scheduling_Owner));
+        (case Family is
+           when Scheduling      => IR.Scheduling.As_Channel (Scheduling_Owner),
+           when Instrumentation => IR.Instrumentation.As_Channel (Instrumentation_Owner),
+           when Track           => IR.Track.As_Channel (Track_Owner));
       Object                : B.Host_Buffer := B.Open (Session, 16, -20);
       Pattern               : constant IR.Pixel_Array (1 .. 16) := [others => 16#A5#];
 
       procedure Enable is
       begin
-         if Instrumentation then
-            IR.Instrumentation.Enable (Instrumentation_Owner);
-         else
-            IR.Scheduling.Enable (Scheduling_Owner);
-         end if;
+         case Family is
+            when Scheduling      =>
+               IR.Scheduling.Enable (Scheduling_Owner);
+
+            when Instrumentation =>
+               IR.Instrumentation.Enable (Instrumentation_Owner);
+
+            when Track           =>
+               IR.Track.Enable (Track_Owner);
+         end case;
       end Enable;
 
       procedure Close is
       begin
-         if Instrumentation then
-            IR.Instrumentation.Close (Instrumentation_Owner);
-         else
-            IR.Scheduling.Close (Scheduling_Owner);
-         end if;
+         case Family is
+            when Scheduling      =>
+               IR.Scheduling.Close (Scheduling_Owner);
+
+            when Instrumentation =>
+               IR.Instrumentation.Close (Instrumentation_Owner);
+
+            when Track           =>
+               IR.Track.Close (Track_Owner);
+         end case;
       end Close;
    begin
       B.Write_Storage (Object, 0, Pattern);
@@ -290,18 +323,27 @@ package body AMS_MEL_IR_Registration_Tests is
                null;
          end;
       end loop;
-      if (if Instrumentation
-          then not IR.Instrumentation.Is_Open (Instrumentation_Owner)
-          else not IR.Scheduling.Is_Open (Scheduling_Owner))
+      if (case Family is
+            when Scheduling      => not IR.Scheduling.Is_Open (Scheduling_Owner),
+            when Instrumentation => not IR.Instrumentation.Is_Open (Instrumentation_Owner),
+            when Track           => not IR.Track.Is_Open (Track_Owner))
         or else not B.Is_Open (Object)
       then
          raise Program_Error with "reconciliation consumed a public owner";
       end if;
       --  This fixture releases its extra shared owner during capability query.
       --  The subsequent Buffer access reconciles without calling unregister again.
-      if V.Task_Schedule_Depth (V.Capabilities (View)) /= (if Instrumentation then 17 else 23) then
-         raise Program_Error with "unexpected capability snapshot during reconciliation";
-      end if;
+      declare
+         Snapshot : constant V.Channel_Capability := V.Capabilities (View);
+      begin
+         if V.Task_Schedule_Depth (Snapshot) /= (if Family = Scheduling then 23 else 17)
+           or else (Family = Track
+                    and then (V.Channel_Type_Count (Snapshot) /= 1
+                              or else V.Channel_Type_At (Snapshot, 1) /= V.IRST_Track))
+         then
+            raise Program_Error with "unexpected capability snapshot during reconciliation";
+         end if;
+      end;
       if B.User_Context (Object) /= -20
         or else B.Flags (Object) /= [B.Host]
         or else B.Read_Storage (Object, 0, 16) /= Pattern
@@ -313,6 +355,7 @@ package body AMS_MEL_IR_Registration_Tests is
       V.Close (View);
       IR.Scheduling.Close (Scheduling_Owner);
       IR.Instrumentation.Close (Instrumentation_Owner);
+      IR.Track.Close (Track_Owner);
    end Reconciliation;
 
    procedure Reentrant_Metadata (Provider_Path : String) is
@@ -360,13 +403,14 @@ package body AMS_MEL_IR_Registration_Tests is
 
    procedure Run (Provider_Path : String) is
    begin
-      for Family in 1 .. 6 loop
+      for Family in 1 .. 7 loop
          Exercise (Provider_Path, Family, False);
          Exercise (Provider_Path, Family, True);
       end loop;
       Reentrant_Metadata (Provider_Path);
-      Reconciliation (Provider_Path, Instrumentation => False);
-      Reconciliation (Provider_Path, Instrumentation => True);
+      for Family in Reconciliation_Family loop
+         Reconciliation (Provider_Path, Family);
+      end loop;
       --  Non-raising finalization must retain a graph with an active obligation.
       declare
          Session : constant AMS.MEL.Session :=
@@ -401,6 +445,17 @@ package body AMS_MEL_IR_Registration_Tests is
          V.Register_Buffer (View, Object);
          V.Close (View);
       end;
-      Ada.Text_IO.Put_Line ("PASS: safe Ada application Buffer registration (six families)");
+      declare
+         Session : constant AMS.MEL.Session :=
+           AMS.MEL.Open (Provider_Path, "registration020-finalize");
+         Owner   : constant IR.Track.Track_Channel :=
+           IR.Track.Open (Session, IR.Track.Create_Config (ID, ID, Location));
+         Object  : B.Host_Buffer := B.Open (Session, 16, -20);
+         View    : V.View := IR.Track.As_Channel (Owner);
+      begin
+         V.Register_Buffer (View, Object);
+         V.Close (View);
+      end;
+      Ada.Text_IO.Put_Line ("PASS: safe Ada application Buffer registration (seven families)");
    end Run;
 end AMS_MEL_IR_Registration_Tests;

@@ -2560,7 +2560,7 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_submit_config_set(
     size_t diagnostic_capacity,
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
-/* Application-owned registration: C2, Health, Instrumentation, Scheduling, Stacked
+/* Application-owned registration: C2, Health, Instrumentation, Track, Scheduling, Stacked
  * and control-only Image, attached and disabled, same native Session graph only.
  * Ownership is not transferred. Close and property/byte/flag access refuse while
  * registered or uncertain. This does not transfer instrumentation-data payloads.
