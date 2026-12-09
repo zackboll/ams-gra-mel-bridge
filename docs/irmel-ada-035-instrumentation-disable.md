@@ -102,3 +102,89 @@ remain **362**. No duplicate unique-operation credit is added.
 The tests use compiled mock providers. They do not establish real-provider or hardware
 behavior, callback quiescence on Disable, or success of a subsequent real Enable.
 Provider C++ ABI compatibility remains necessary. No ThreadSanitizer claim is made.
+
+## Local qualification record
+
+Native qualification used `455a31e3c590c7f02ced0886fdb886ed85a43cee`, tree
+`cbca4986552520698190efb2614b09d38cb4bd92`. The subsequent Ada-test correction
+`c7bee8588df83f570a206b3331f23cc90a269f5b`, tree
+`ea7c16847a7494069b29abaed02c6faa3f783236`, leaves all native, Python, Rust,
+vendor, coverage and public Ada source bytes unchanged. Local logs are under
+`/tmp/irmel035-logs`. The ordinary Make/Alire commands use serial qualification;
+the compiler matrix, sanitizers, ABI comparison, Clippy and docs have isolated
+outputs.
+
+- `make format-ada`, `make check-ada-format` and `make check-ada-docs-changed`
+  passed after the Ada fixture correction; four documented declarations checked,
+  no annotation gaps. The public Ada smoke suite passed on `c7bee85` against
+  the isolated Clang Debug test facade and mock, including the #281 complete
+  Scheduling example and its negative companion. Those two executables also
+  passed 30 times each against the production facade.
+- The standalone `make test-ada` rerun and `make check` passed on `c7bee85`.
+  The aggregate check included both build-isolation directions,
+  **1,141/1,141** native tests (GCC Debug), Ada formatting, coverage, and the
+  complete public Ada suite. `alr -n -C ada build` and
+  `alr -n -C ada/tests run` both passed on the same compiled source.
+- GCC 14.2 Release and Clang 19.1 Debug/Release: **1,141/1,141** per build.
+  Each repeated 26 focused cases 25 times (1,950 total), including the pre-existing
+  Instrumentation/Track held-callback cases. The final Clang Debug integration
+  selection passed **588/588** (Scheduling/shared Disable, Buffer and Comms
+  cases), with 1,300 more executions of 13 selected ownership and lifecycle
+  cases. The ordinary `make test-native` initially passed **1,140/1,140**
+  before the additional deferred sticky test; the native prerequisites of the
+  Python and Rust Make targets both passed **1,141/1,141** on the final native bytes.
+- Strict C11 and C++20 syntax checks (`-pedantic-errors -Wall -Wextra -Werror`)
+  passed with GCC and Clang for the affected translation units and public C
+  header. The C regressions use active checks under `NDEBUG`.
+- Clang ASan/UBSan: **636/636** broad focused cases with leak detection off
+  (includes intentional retention); **45/45** with leak detection on, excluding
+  the intentional deferred detach retention cases; and **500/500** repeats
+  with leak detection on. No sanitizer suppressions. The handoff test retires
+  the original payload before releasing a pre-admission callback; successful
+  detach and eventual unload are observed after the callback exits.
+- `make test-python`: **1,002 passed**, plus `compileall`. `make test-rust`:
+  **834 passed**, 16 ignored, zero failures. Rust formatting and workspace
+  all-target Clippy with `-D warnings` passed against the unchanged Rust
+  sources and independently built production facade.
+- `make check-ir-api-coverage`: **94 controls passed**. Direct vendor integrity
+  verified all 825 vendor files; `git diff --check` and final newline checks
+  passed. The vendor tree remains `47a16b10c1382f84814d63549f1d082c852d1c79`.
+- The test-disabled GCC Release baseline (`33d3a6f`) and feature production builds
+  have identical dynamic symbol names/types/versions and version definitions:
+  **362 → 362**, `AMS_MEL_0.1`, and identical SONAME `libams_mel_c.so.0`.
+  Sorted `nm -D --defined-only` type/name inventory SHA-256 (including the version
+  node) is `f0c2a5bb6b308eeeeab4ce4dd524a1eb95b617c0450e8eb86a2f078ac760955f`.
+  The export map and public declarations did not change; C and Ada API edits
+  are documentation comments only.
+- `make docs` passed on `c7bee85` with GNATdoc 26.0.0 and the pinned enhancer
+  0.1.8, building and verifying 3,176 manifest files in current-Git source
+  mode. GNATdoc reported 5,438/5,450 documented elements and 123 advisory
+  warnings across the project. The generated Channel and Instrumentation
+  annotations describe re-enable and retained report consumption.
+
+### Initial failures (not counted as passes)
+
+- The first fixture runs misinterpreted the cumulative worker-owner destruction
+  probe and omitted its already-destroyed, unadmitted inputs. The final checks
+  use exact cumulative counts. The coverage checker rejected an internal
+  adapter named as export evidence; the final inventory uses the existing public
+  export, with native and Ada regression evidence for the new inherited edge.
+- At `4133141` Clang rejected the new C source's missing final newline; an
+  independent strict probe also omitted CMake's pinned Boost include path.
+  The newline-only correction is `bd95639976e6a01feb55467e78d38b1e9551ec2f`,
+  tree `de1baf26786f435c7c4d6648708d42083f17ca23`; strict reruns use CMake's
+  actual include flags. The first sanitizer execution failed to load Clang's
+  shared runtime; the passing reruns use its actual `lib/linux` directory.
+- The first docs build rejected a locally installed wheel with the wrong origin
+  metadata. Fresh output and the verified pinned release installation passed,
+  without changing the provenance policy or checker.
+- The first `make test-ada` on `455a31e` raised the expected `Provider_Error`
+  before entering the inner block's handler. `c7bee85` moves the handler to an
+  enclosing block, also covering the terminal metadata negative test. The
+  public smoke rerun above passed without changing the production behavior.
+
+## Disposition
+
+**READY_FOR_INDEPENDENT_REVIEW**: all required local qualification passed. The
+delivery commit adds this qualification record only. Hosted CI and independent
+technical review remain separate gates. Auto-merge is disabled.
