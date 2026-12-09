@@ -1234,6 +1234,24 @@ if(AMS_MEL_BUILD_TESTS)
         set_tests_properties(channel_disable_instrumentation_${case} PROPERTIES TIMEOUT 30)
     endforeach()
 
+    add_executable(test_channel_disable_track tests/test_channel_disable_track.c)
+    target_compile_features(test_channel_disable_track PRIVATE c_std_11)
+    set_target_properties(test_channel_disable_track PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_channel_disable_track PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_channel_disable_track PRIVATE
+        ams_mel::ams_mel_c ${CMAKE_DL_LIBS} Threads::Threads)
+    add_dependencies(test_channel_disable_track mock_ir_provider)
+    ams_mel_warnings(test_channel_disable_track)
+    foreach(case never cycles metadata-late requests fail refuse not-implemented bad-pointer unknown
+            throw-before throw-after enable-fail enable-throw-before enable-throw-after
+            detach-fail sticky-detach close-retry deferred-detach deferred-sticky reentry
+            concurrent-enable concurrent-disable handoff-fixed handoff-variable admitted-copy
+            update-ready update-throw response-ready response-throw)
+        add_test(NAME channel_disable_track_${case} COMMAND test_channel_disable_track ${case})
+        set_tests_properties(channel_disable_track_${case} PROPERTIES TIMEOUT 30)
+    endforeach()
+
     add_executable(test_channel_disable tests/test_channel_disable.c)
     add_executable(test_channel_buffer_registration tests/test_channel_buffer_registration.c)
     add_executable(test_image_checkout tests/test_image_checkout.c)

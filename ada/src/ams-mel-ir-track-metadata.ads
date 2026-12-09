@@ -60,6 +60,8 @@ package AMS.MEL.IR.Track.Metadata is
    --  non-fatally but other non-Success answers fail. Partial failure consumes
    --  the attempt and retains inactive/failed callback state without unregister;
    --  no public consumer escapes. Reopening after Close does not retry registration.
+   --  Successful Channel.Disable preserves this registration, FIFO and counters;
+   --  subsequent Enable does not register again. Disable does not stop reception.
    --  @param Channel Open Attached/Enabled Track owner; serialize owner operations.
    --  @param Queue_Capacity Positive shared queue bound, default sixteen events.
    --  @return Owned queue consumer; registration failure raises a provider error.

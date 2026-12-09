@@ -8,6 +8,9 @@ with AMS.MEL.IR.Image;
 with AMS.MEL.IR.Instrumentation;
 with AMS.MEL.IR.Instrumentation.Metadata;
 with AMS.MEL.IR.Track;
+with AMS.MEL.IR.Track.Metadata;
+with AMS.MEL.IR.Track.Updates;
+with AMS.MEL.IR.Track.System_Data;
 with AMS.MEL.IR.Scheduling;
 with AMS.MEL.IR.Scheduling.Commands;
 with AMS.MEL.IR.Scheduling.Metadata;
@@ -22,6 +25,10 @@ package body AMS_MEL_IR_Disable_Tests is
    package Meta renames Sch.Metadata;
    package Ins renames IR.Instrumentation;
    package Reports renames Ins.Metadata;
+   package Trk renames IR.Track;
+   package TM renames Trk.Metadata;
+   package Upd renames Trk.Updates;
+   package Sys renames Trk.System_Data;
    use type V.Outcome;
    use type Ins.Instrumentation_Outcome;
    use type Ins.Instrumentation_Report;
@@ -259,6 +266,135 @@ package body AMS_MEL_IR_Disable_Tests is
    --  Scope exit must not raise despite sticky cleanup failure.
    end Instrumentation_Failed_Finalization;
 
+   procedure Track_Cycle (Provider_Path : String) is
+      use type TM.Metadata_Kind;
+      use type Upd.Update_Outcome;
+      use type Sys.Response_Outcome;
+      Session  : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "track-disable038-ada");
+      Channel  : Trk.Track_Channel := Trk.Open (Session, Trk.Create_Config (ID, ID, Location));
+      View     : constant V.View := Trk.As_Channel (Channel);
+      Stream   : TM.Metadata_Channel := TM.Open (Channel, 16);
+      Update   : constant Upd.Track_Data_Update :=
+        (Platform_ID                 => 0,
+         Capability_UUID             => ID,
+         Activity_UUID               => ID,
+         Track_ID                    => 0,
+         Entity_UUID                 => ID,
+         Status                      => Upd.Predict,
+         Time_Of_Validity_Seconds    => 0.0,
+         Time_Of_Last_Update_Seconds => 0.0,
+         Position_ECEF               => (others => 0.0),
+         Velocity_ECEF               => (others => 0.0),
+         Covariance                  => (others => 0.0),
+         Maneuver_Probability        => 0.0,
+         Track_Quality               => 0.0);
+      Response : constant Sys.System_Track_Data_Response :=
+        (System_Time_NS       => 0,
+         Command_ID           => 1,
+         Request_ID           => 2,
+         Track_ID             => 3,
+         Range_M              => 0.0,
+         Range_Rate_MPS       => 0.0,
+         Range_Error_M        => 0.0,
+         Range_Rate_Error_MPS => 0.0,
+         Az_El_Valid          => False,
+         Inertial_Az_El       => (others => 0.0),
+         Az_El_Error          => (others => 0.0),
+         Range_Valid          => False);
+
+      procedure Send_Both is
+         U : Upd.Update_Request := Upd.Submit (Channel, Update);
+         S : Sys.Response_Request := Sys.Submit (Channel, Response);
+      begin
+         if Upd.Status (Upd.Wait (U, 1_000)) /= Upd.Success
+           or else Sys.Status (Sys.Wait (S, 1_000)) /= Sys.Success
+         then
+            raise Program_Error with "Track request did not produce CommandStatus";
+         end if;
+         Upd.Close (U);
+         Sys.Close (S);
+      end Send_Both;
+
+      procedure Read_Batch (Phase : Interfaces.Unsigned_32) is
+         Report  : constant TM.Metadata_Event := TM.Receive_Event (Stream);
+         Objects : constant TM.Metadata_Event := TM.Receive_Event (Stream);
+         Request : constant TM.Metadata_Event := TM.Receive_Event (Stream);
+         PreProc : constant TM.Metadata_Event := TM.Receive_Event (Stream);
+      begin
+         if Report.Kind /= TM.IRST_Track_Report_Event
+           or else Report.Report.Activity_ID /= Phase
+           or else Objects.Kind /= TM.Candidate_Object_Message_Event
+           or else TM.Candidate_Object_Count (Objects.Candidates) /= 3
+           or else Request.Kind /= TM.Request_System_Track_Data_Event
+           or else PreProc.Kind /= TM.Candidate_Object_PreProc_Message_Event
+           or else TM.Candidate_Object_PreProc_Count (PreProc.Candidate_PreProcs) /= 2
+         then
+            raise Program_Error with "Track metadata FIFO or owned payload changed";
+         end if;
+      end Read_Batch;
+   begin
+      V.Disable (View);
+      Trk.Enable (Channel);
+      Send_Both;
+      V.Disable (View);
+      V.Disable (View);
+      Read_Batch (0);
+      Read_Batch (1);
+      Read_Batch (2);
+      begin
+         declare
+            U : constant Upd.Update_Request := Upd.Submit (Channel, Update);
+         begin
+            raise Program_Error with "disabled update admitted: " & Upd.Is_Open (U)'Image;
+         end;
+      exception
+         when AMS.MEL.Provider_Error =>
+            null;
+      end;
+      begin
+         declare
+            S : constant Sys.Response_Request := Sys.Submit (Channel, Response);
+         begin
+            raise Program_Error with "disabled response admitted: " & Sys.Is_Open (S)'Image;
+         end;
+      exception
+         when AMS.MEL.Provider_Error =>
+            null;
+      end;
+      Trk.Enable (Channel);
+      Send_Both;
+      Trk.Close (Channel);
+      Refused (View);
+      declare
+         Saved   : constant TM.Metadata_Event := TM.Receive_Event (Stream);
+         Objects : constant TM.Metadata_Event := TM.Receive_Event (Stream);
+         Request : constant TM.Metadata_Event := TM.Receive_Event (Stream);
+         PreProc : constant TM.Metadata_Event := TM.Receive_Event (Stream);
+      begin
+         TM.Close (Stream);
+         AMS.MEL.Close (Session);
+         if Saved.Report.Activity_ID /= 1
+           or else TM.Hot_Region_Count (Objects.Candidates) /= 3
+           or else Request.Request.Request_ID = 0
+           or else TM.Candidate_Object_PreProc_Count (PreProc.Candidate_PreProcs) /= 2
+         then
+            raise Program_Error with "owned Track metadata lost after closure";
+         end if;
+      end;
+   end Track_Cycle;
+
+   procedure Track_Failed_Finalization (Provider_Path : String) is
+      Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "track-disable038-refuse");
+      Channel : Trk.Track_Channel := Trk.Open (Session, Trk.Create_Config (ID, ID, Location));
+      View    : constant V.View := Trk.As_Channel (Channel);
+   begin
+      Trk.Enable (Channel);
+      Refused (View);
+      if not Trk.Is_Open (Channel) then
+         raise Program_Error with "failed Disable consumed Track owner";
+      end if;
+   end Track_Failed_Finalization;
+
    procedure Run (Provider_Path : String) is
    begin
       for Family in 1 .. 4 loop
@@ -268,17 +404,8 @@ package body AMS_MEL_IR_Disable_Tests is
       Scheduling_Failed_Finalization (Provider_Path);
       Instrumentation_Cycle (Provider_Path);
       Instrumentation_Failed_Finalization (Provider_Path);
-      declare
-         Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "sched-ada-common");
-         Track   : IR.Track.Track_Channel :=
-           IR.Track.Open (Session, IR.Track.Create_Config (ID, ID, Location));
-         TV      : V.View := IR.Track.As_Channel (Track);
-      begin
-         Refused (TV);
-         V.Close (TV);
-         IR.Track.Close (Track);
-         AMS.MEL.Close (Session);
-      end;
+      Track_Cycle (Provider_Path);
+      Track_Failed_Finalization (Provider_Path);
       Ada.Text_IO.Put_Line ("PASS: safe Ada standalone common Disable");
    end Run;
 end AMS_MEL_IR_Disable_Tests;

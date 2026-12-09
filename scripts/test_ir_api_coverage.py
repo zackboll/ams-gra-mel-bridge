@@ -184,16 +184,32 @@ class CoverageTests(unittest.TestCase):
                       operation["tests"])
         self.assertIn({"path": "native/tests/test_channel_disable_instrumentation.c", "symbol": "main"},
                       operation["tests"])
+        self.assertIn({"path": "native/tests/test_channel_disable_track.c", "symbol": "main"},
+                      operation["tests"])
         self.assertIn({"path": "ada/tests/src/ams_mel_ir_disable_tests.adb", "symbol": "Run"},
                       operation["tests"])
         for entry in self.coverage["inherited"]:
             if entry["id"].endswith("::Channel::disable()"):
                 family = entry["id"].split("|")[0]
-                self.assertEqual(entry["status"], "safe_ada" if family in
-                                 {"C2Channel", "HealthStatusChannel", "StackedImageChannel",
-                                  "ImageChannel", "SchedulingChannel", "InstrumentationChannel"}
-                                 else "partial")
+                self.assertEqual(entry["status"], "safe_ada")
+                if family == "ImageChannel":
+                    self.assertIn("Acquisition standalone Disable is rejected", entry["notes"])
         self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 66)
+
+    def test_track_consumer_coverage(self):
+        channel = next(t for t in self.coverage["types"] if t["id"].endswith("::TrackChannel"))
+        self.assertEqual(channel["status"], "partial")
+        entries = {e["id"]: e["status"] for e in self.coverage["operations"]}
+        specific = [entries[o["id"]] for o in self.upstream["operations"]
+                    if o["interface"] == "TrackChannel" and o["category"] != "destructor"]
+        self.assertEqual(specific, ["safe_ada"] * 6)
+        inherited = {e["id"].split("::Channel::", 1)[1]: e["status"]
+                     for e in self.coverage["inherited"] if e["id"].startswith("TrackChannel|")}
+        self.assertEqual(len(inherited), 8)
+        self.assertEqual(sum(s == "safe_ada" for s in inherited.values()), 5)
+        self.assertEqual(inherited["disable()"], "safe_ada")
+        self.assertEqual({op.split("(", 1)[0] for op, s in inherited.items() if s == "missing"},
+                         {"registerMetadataCallback", "registerBuffer", "unregisterBuffer"})
 
     def test_instrumentation_consumer_coverage(self):
         channel = next(t for t in self.coverage["types"] if t["id"].endswith("::InstrumentationChannel"))

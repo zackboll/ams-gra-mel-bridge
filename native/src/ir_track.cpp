@@ -2,6 +2,7 @@
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
 #include "internal/completion_probe.hpp"
+#include "internal/channel_disable.hpp"
 #include "internal/common_channel_requests.hpp"
 #include "internal/system_track_data.hpp"
 
@@ -377,6 +378,10 @@ void bind_span(Span& span, const Vector& storage) noexcept
     span.size = storage.size();
 }
 
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+void metadata_test_barrier(const char *base);
+#endif
+
 bool copy_candidate_object_message(const irmel::CandidateObjectMessage& source,
                                    EventData& event)
 {
@@ -387,6 +392,12 @@ bool copy_candidate_object_message(const irmel::CandidateObjectMessage& source,
 
     if (!copy_hot_regions(header.getHotRegions(), event.hot_regions)) return false;
 
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+    // Hold an admitted copy after its first collection and before its remaining
+    // provider reads, so the race fixture can verify detach does not retire it.
+    if (const char *base = std::getenv("AMS_MEL_TEST_TRACK_COPY_BARRIER"))
+        metadata_test_barrier(base);
+#endif
     const auto& objects = source.getCandidateObjects();
     event.candidate_objects.resize(count);
     for (std::size_t index = 0; index < static_cast<std::size_t>(count); ++index)
@@ -497,17 +508,31 @@ bool copy_candidate_preproc_message(
 
 enum class MetadataLifecycle { Active, Inactive, Stopped, Failed };
 
-/* Follows the proven Instrumentation metadata shape: a bounded DROP-INCOMING
- * FIFO of owned events, saturating counters, and an explicit in-flight callback
- * count whose drain is the quiescence proof. */
+/* One bounded DROP-INCOMING FIFO. Payload copies and bridge entries have
+ * different lifetimes: only admitted copies block destructive teardown. */
 struct MetadataState {
     std::mutex mutex;
-    std::condition_variable ready, callbacks_done;
+    std::condition_variable ready, copies_done;
     std::deque<std::unique_ptr<EventData>> queue;
     std::size_t capacity{};
     ams_mel_ir_metadata_counters_v1 counters{};
     MetadataLifecycle lifecycle{MetadataLifecycle::Active};
+    std::size_t payload_copies{}; // protected by mutex, like admission
     std::atomic<std::uint64_t> callbacks_in_flight{};
+
+    void deactivate()
+    {
+        std::unique_lock lock{mutex};
+        if (lifecycle == MetadataLifecycle::Active) lifecycle = MetadataLifecycle::Inactive;
+        ready.notify_all();
+        copies_done.wait(lock, [&] { return payload_copies == 0U; });
+    }
+
+    // Called with mutex held after the last access to the borrowed payload.
+    void finish_copy() noexcept
+    {
+        if (--payload_copies == 0U) copies_done.notify_all();
+    }
 
     void fail() noexcept
     {
@@ -521,8 +546,7 @@ struct MetadataState {
     }
 };
 
-/* Every provider callback increments this count before touching callback state
- * and decrements it on return, including on an exceptional path. */
+/* Counts bridge entries, not the enclosing provider invocation frames. */
 struct CallbackGuard {
     std::shared_ptr<MetadataState> state;
     explicit CallbackGuard(std::shared_ptr<MetadataState> value) noexcept
@@ -531,9 +555,26 @@ struct CallbackGuard {
     ~CallbackGuard() noexcept
     {
         if (state->callbacks_in_flight.fetch_sub(1, std::memory_order_acq_rel) == 1)
-            state->callbacks_done.notify_all();
+            state->callbacks_in_flight.notify_all();
     }
 };
+
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+void metadata_test_barrier(const char *base)
+{
+    std::ofstream{std::string{base} + ".entered"} << "entered\n";
+    while (!std::ifstream{std::string{base} + ".release"}.good())
+        std::this_thread::yield();
+}
+
+void track_submit_test_barrier() noexcept
+{
+    try {
+        if (const char *base = std::getenv("AMS_MEL_TEST_TRACK_SUBMIT_BARRIER"))
+            metadata_test_barrier(base);
+    } catch (...) { std::abort(); } // test instrumentation must not affect worker ownership
+}
+#endif
 
 /* Shared provider callback boundary for every implemented Track metadata kind.
  * It never calls into Ada, never lets an exception escape into provider code,
@@ -546,11 +587,11 @@ struct CallbackGuard {
  * a kind with variable-size storage can populate the event-owned vectors and
  * bind its spans before the event is ever published. */
 template <typename Payload, typename Builder>
-void metadata_callback_impl(const std::shared_ptr<MetadataState>& state,
+void metadata_callback_impl(std::shared_ptr<MetadataState> state,
                             const Payload *value, Builder build) noexcept
 {
+    CallbackGuard guard{state};
     try {
-        CallbackGuard guard{state};
         {
             std::lock_guard lock{state->mutex};
             increment(state->counters.events_received);
@@ -560,20 +601,36 @@ void metadata_callback_impl(const std::shared_ptr<MetadataState>& state,
         if (const char *base = std::getenv("AMS_MEL_TEST_TRACK_CALLBACK_BARRIER")) {
             if (const char *log = std::getenv("AMS_MEL_TEST_LIFETIME_LOG"))
                 std::ofstream{log, std::ios::app} << "track_callback_entered\n";
-            std::ofstream{std::string{base} + ".entered"} << "entered\n";
-            while (!std::ifstream{std::string{base} + ".release"}.good())
-                std::this_thread::yield();
+            metadata_test_barrier(base);
         }
-        if (const char *failure = std::getenv("AMS_MEL_TEST_TRACK_CALLBACK_FAILURE");
-            failure && std::strcmp(failure, "allocation") == 0)
-            throw std::bad_alloc{};
 #endif
+        // Do not serialize variable-size nested copies in the FIFO lock. Stop
+        // closes this gate and waits for admitted copies, not paused entries.
+        {
+            std::lock_guard lock{state->mutex};
+            if (state->lifecycle != MetadataLifecycle::Active) return;
+            ++state->payload_copies;
+        }
         std::unique_ptr<EventData> event;
-        if (value) {
-            auto owned = std::make_unique<EventData>();
-            if (build(*value, *owned)) event = std::move(owned);
+        try {
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+            if (const char *failure = std::getenv("AMS_MEL_TEST_TRACK_CALLBACK_FAILURE");
+                failure && std::strcmp(failure, "allocation") == 0)
+                throw std::bad_alloc{};
+#endif
+            if (value) {
+                auto owned = std::make_unique<EventData>();
+                if (build(*value, *owned)) event = std::move(owned);
+            }
+        } catch (...) {
+            std::lock_guard lock{state->mutex};
+            state->finish_copy();
+            state->lifecycle = MetadataLifecycle::Failed;
+            state->ready.notify_all();
+            return;
         }
         std::lock_guard lock{state->mutex};
+        state->finish_copy();
         if (state->lifecycle != MetadataLifecycle::Active) return;
         if (!event) { increment(state->counters.malformed_or_unsupported); return; }
         if (state->queue.size() >= state->capacity) {
@@ -650,7 +707,7 @@ void metadata_callback(const std::shared_ptr<MetadataState>& state,
         });
 }
 
-enum class Lifecycle { Attached, Enabled, Failed, Closed };
+enum class Lifecycle { Attached, Enabling, Enabled, Disabling, Failed, Closed };
 
 /* Owns the complete Track provider graph and all retained Track state: the
  * session, the attached Channel and its TrackChannel view, the callback-owned
@@ -673,11 +730,12 @@ struct TrackState {
     Lifecycle lifecycle{Lifecycle::Attached};
     /* The single pending-request accounting domain, shared by the
      * @RequiredIfTrackUpdate TrackDataUpdate requests and the @Optional
-     * SystemTrackDataResponse and inherited Channel requests. No second
-     * counter: while this total is non-zero, physical provider teardown is
-     * deferred to the final request completion of either family. */
+     * SystemTrackDataResponse, inherited Channel requests and temporary
+     * lifecycle calls. The final claim can take over after logical stop. */
     std::size_t requests{};
-    bool enable_attempted{};
+    bool disable_owed{};
+    bool disable_failed{}; // sticky standalone failure; never replayed
+    bool close_disable_failed{}; // preserve failure across detach retry
     bool metadata_attempted{};
     /* Whether the channel advertised ChannelMetadataCapabilityType::
      * CandidateObjectMessage at Open. Private state only: no new public API
@@ -685,6 +743,7 @@ struct TrackState {
      * not registered at all, exactly as upstream documents for a metadata type
      * absent from the advertised set. */
     bool candidate_objects_advertised{};
+    bool cleanup_deferred{};
     bool cleanup_started{};
     /* Allocation-free permanent retention root for graphs whose detach
      * ownership could not be proven. */
@@ -731,30 +790,25 @@ bool cleanup(const std::shared_ptr<TrackState>& state, bool retain_orphan)
     std::shared_ptr<irmel::Channel> channel;
     std::shared_ptr<MetadataState> metadata;
     bool disable = false;
+    bool ok = true;
     {
         std::lock_guard lock{state->mutex};
         if (state->cleanup_started) return !state->channel;
-        /* Physical teardown never runs while a request of either family still
-         * owns the provider graph; the final completion performs it instead. */
+        /* No teardown while any admitted request or lifecycle call owns a claim. */
         if (state->requests != 0U) return true;
         state->cleanup_started = true;
         channel = state->channel;
         metadata = state->metadata;
-        disable = state->enable_attempted;
+        // Only Close's own Disable can be replayed after unproven detach.
+        disable = state->disable_owed;
+        ok = !state->disable_failed && !state->close_disable_failed;
     }
-    /* Public consumption stops before provider teardown begins, and any waiting
-     * receiver is woken immediately. */
-    if (metadata) {
-        std::lock_guard lock{metadata->mutex};
-        if (metadata->lifecycle == MetadataLifecycle::Active)
-            metadata->lifecycle = MetadataLifecycle::Inactive;
-        metadata->ready.notify_all();
-    }
-    bool ok = true;
+    bool close_disable_failed = false;
     if (disable && channel) {
-        try { if (channel->disable() != irmel::Return::Success) ok = false; }
-        catch (...) { ok = false; }
+        try { close_disable_failed = channel->disable() != irmel::Return::Success; }
+        catch (...) { close_disable_failed = true; }
     }
+    ok = ok && !close_disable_failed;
     /* A failed disable never proves ownership safety, so detach is attempted
      * regardless of the disable outcome. */
     bool detached = !channel;
@@ -768,13 +822,10 @@ bool cleanup(const std::shared_ptr<TrackState>& state, bool retain_orphan)
         /* The complete callback/provider graph stays alive so a later Close can
          * retry; the metadata is failed rather than stopped because quiescence
          * was never established. */
-        if (metadata) {
-            std::lock_guard lock{metadata->mutex};
-            metadata->lifecycle = MetadataLifecycle::Failed;
-            metadata->ready.notify_all();
-        }
+        if (metadata) metadata->fail();
         {
             std::lock_guard lock{state->mutex};
+            state->close_disable_failed |= close_disable_failed;
             state->cleanup_started = false;
         }
         if (retain_orphan) retain_failed(state);
@@ -784,20 +835,20 @@ bool cleanup(const std::shared_ptr<TrackState>& state, bool retain_orphan)
         std::lock_guard lock{state->mutex};
         state->track.reset();
         state->channel.reset();
-        state->enable_attempted = false;
-        state->lifecycle = Lifecycle::Closed;
+        state->disable_owed = false;
     }
-    /* Destroying the provider channel while this state still holds the session
-     * graph keeps provider code loaded until the whole graph is released. This
-     * destruction is the provider callback-quiescence boundary. */
+    /* Keep the Session through channel destruction and the remaining bridge
+     * callback drain. This does not count provider-owned invocation frames. */
     channel.reset();
-    /* Only after provider channel destruction is waiting for the in-flight
-     * callback count to drain meaningful. */
     if (metadata) {
-        std::unique_lock lock{metadata->mutex};
-        metadata->callbacks_done.wait(lock, [&] {
-            return metadata->callbacks_in_flight.load(std::memory_order_acquire) == 0U; });
-        if (metadata->lifecycle != MetadataLifecycle::Failed)
+        auto outstanding = metadata->callbacks_in_flight.load(std::memory_order_acquire);
+        while (outstanding != 0U) {
+            metadata->callbacks_in_flight.wait(outstanding, std::memory_order_acquire);
+            outstanding = metadata->callbacks_in_flight.load(std::memory_order_acquire);
+        }
+        std::lock_guard lock{metadata->mutex};
+        if (!ok) metadata->lifecycle = MetadataLifecycle::Failed;
+        else if (metadata->lifecycle != MetadataLifecycle::Failed)
             metadata->lifecycle = MetadataLifecycle::Stopped;
         metadata->ready.notify_all();
     }
@@ -868,7 +919,7 @@ bool finish_request(const std::shared_ptr<TrackState>& state)
     {
         std::lock_guard lock{state->mutex};
         if (state->requests) --state->requests;
-        close = state->requests == 0U && state->lifecycle == Lifecycle::Closed;
+        close = state->requests == 0U && state->cleanup_deferred;
     }
     return !close || cleanup(state, true);
 }
@@ -1046,7 +1097,20 @@ CommonChannelAccess common_from_track(const ams_mel_ir_track *owner)
            char *out, std::size_t capacity, std::size_t *required) noexcept {
             return track_capability(std::static_pointer_cast<TrackState>(erased),
                                     output, out, capacity, required);
-        }};
+         }, nullptr,
+         [](const std::shared_ptr<void>& erased, ams_mel_ir_return_t *result,
+            char *out, std::size_t capacity, std::size_t *required) noexcept {
+             auto state = std::static_pointer_cast<TrackState>(erased);
+             const auto status = disable_attached(state, state->mutex, state->lifecycle,
+                 Lifecycle::Attached, Lifecycle::Enabled, Lifecycle::Disabling,
+                 Lifecycle::Failed, true, state->disable_owed, state->disable_failed,
+                 state->requests, state->channel, finish_request, retain_failed, result);
+             if (status == AMS_MEL_OK) diagnostic("", out, capacity, required);
+             else if (status == AMS_MEL_PROVIDER_EXCEPTION)
+                 diagnostic("provider exception during Track disable", out, capacity, required);
+             else diagnostic("Track disable failed or channel is ineligible", out, capacity, required);
+             return status;
+         }};
 }
 } // namespace ams_mel_common
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
@@ -1254,30 +1318,45 @@ extern "C" ams_mel_status_t ams_mel_ir_track_enable(
         return AMS_MEL_INVALID_ARGUMENT;
     auto state = track->state;
     try {
-        std::lock_guard lock{state->mutex};
-        if (state->lifecycle == Lifecycle::Enabled) return AMS_MEL_OK;
-        if (state->lifecycle != Lifecycle::Attached) {
-            diagnostic("Track channel is not attached", out, capacity, required);
-            return AMS_MEL_PROVIDER_FAILED;
-        }
-        state->enable_attempted = true;
-        if (state->channel->enable() != irmel::Return::Success) {
-            state->lifecycle = Lifecycle::Failed;
-            diagnostic("Track enable failed", out, capacity, required);
-            return AMS_MEL_PROVIDER_FAILED;
-        }
-        state->lifecycle = Lifecycle::Enabled;
-        return AMS_MEL_OK;
-    } catch (const std::bad_alloc&) {
-        diagnostic("allocation failed", out, capacity, required);
-        return AMS_MEL_INTERNAL_ERROR;
-    } catch (...) {
-        try {
+        std::shared_ptr<irmel::Channel> channel;
+        {
             std::lock_guard lock{state->mutex};
-            state->lifecycle = Lifecycle::Failed;
-        } catch (...) {}
-        diagnostic("provider exception during Track enable", out, capacity, required);
-        return AMS_MEL_PROVIDER_EXCEPTION;
+            if (state->lifecycle == Lifecycle::Enabled) return AMS_MEL_OK;
+            if (state->lifecycle != Lifecycle::Attached || !state->channel) {
+                diagnostic("Track channel is not attached", out, capacity, required);
+                return AMS_MEL_PROVIDER_FAILED;
+            }
+            channel = state->channel;
+            state->disable_owed = true;
+            ++state->requests;
+            state->lifecycle = Lifecycle::Enabling;
+        }
+        ams_mel_status_t status = AMS_MEL_OK;
+        try {
+            if (channel->enable() != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
+        } catch (const std::bad_alloc&) { status = AMS_MEL_INTERNAL_ERROR; }
+        catch (...) { status = AMS_MEL_PROVIDER_EXCEPTION; }
+        {
+            std::lock_guard lock{state->mutex};
+            if (state->lifecycle == Lifecycle::Enabling)
+                state->lifecycle = status == AMS_MEL_OK ? Lifecycle::Enabled : Lifecycle::Failed;
+        }
+        channel.reset();
+        if (!finish_request(state) && status == AMS_MEL_OK) {
+            diagnostic("deferred Track cleanup failed", out, capacity, required);
+            return AMS_MEL_PROVIDER_FAILED;
+        }
+        if (status == AMS_MEL_PROVIDER_FAILED)
+            diagnostic("Track enable failed", out, capacity, required);
+        else if (status == AMS_MEL_PROVIDER_EXCEPTION)
+            diagnostic("provider exception during Track enable", out, capacity, required);
+        else if (status == AMS_MEL_INTERNAL_ERROR)
+            diagnostic("allocation failed", out, capacity, required);
+        return status;
+    } catch (...) {
+        retain_failed(state);
+        diagnostic("Track enable lifecycle failure; graph retained", out, capacity, required);
+        return AMS_MEL_INTERNAL_ERROR;
     }
 }
 
@@ -1709,15 +1788,21 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_update(
     try {
         try {
             input->future = channel->send(std::move(upstream));
+            channel.reset(); // before the worker can release the request claim
             arm_worker(input);
         } catch (const std::exception& error) {
-            (void)finish_request(state);
             const char *what = error.what();
             const std::string_view text = what ? std::string_view{what} : std::string_view{};
             diagnostic(!text.empty() && valid_utf8(text) ? text : "provider send exception",
                        out, capacity, required);
+            channel.reset();
+            (void)finish_request(state);
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+            track_submit_test_barrier();
+#endif
             return AMS_MEL_PROVIDER_EXCEPTION;
         } catch (...) {
+            channel.reset();
             (void)finish_request(state);
             diagnostic("unknown provider send exception", out, capacity, required);
             return AMS_MEL_PROVIDER_EXCEPTION;
@@ -1734,6 +1819,9 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_update(
         worker->detach();
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        track_submit_test_barrier();
+#endif
         *out_request = owner.release();
         return AMS_MEL_OK;
     } catch (const std::bad_alloc&) {
@@ -1854,15 +1942,21 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_system_track_data_response(
     try {
         try {
             input->future = channel->send(std::move(upstream));
+            channel.reset(); // before the worker can release the request claim
             arm_worker(input);
         } catch (const std::exception& error) {
-            (void)finish_request(state);
             const char *what = error.what();
             const std::string_view text = what ? std::string_view{what} : std::string_view{};
             diagnostic(!text.empty() && valid_utf8(text) ? text : "provider send exception",
                        out, capacity, required);
+            channel.reset();
+            (void)finish_request(state);
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+            track_submit_test_barrier();
+#endif
             return AMS_MEL_PROVIDER_EXCEPTION;
         } catch (...) {
+            channel.reset();
             (void)finish_request(state);
             diagnostic("unknown provider send exception", out, capacity, required);
             return AMS_MEL_PROVIDER_EXCEPTION;
@@ -1882,6 +1976,9 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_system_track_data_response(
         worker->detach();
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        track_submit_test_barrier();
+#endif
         *out_request = owner.release();
         return AMS_MEL_OK;
     } catch (const std::bad_alloc&) {
@@ -1943,25 +2040,27 @@ extern "C" ams_mel_status_t ams_mel_ir_track_close(
     try {
         auto state = owner->state;
         std::shared_ptr<MetadataState> metadata;
-        bool now = false;
         {
             std::lock_guard lock{state->mutex};
             state->lifecycle = Lifecycle::Closed;
             metadata = state->metadata;
-            /* With requests of either family still pending, the requests own
-             * the graph and the final completion of the shared request count
-             * performs the physical teardown. */
+        }
+        // Stop admission and finish payload reads before permitting the last
+        // outstanding claim to detach. Queued events remain available.
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (const char *base = std::getenv("AMS_MEL_TEST_TRACK_CLOSE_BARRIER"))
+            metadata_test_barrier(base);
+#endif
+        if (metadata) metadata->deactivate();
+        bool now;
+        bool disable_failed;
+        {
+            std::lock_guard lock{state->mutex};
             now = state->requests == 0U;
+            state->cleanup_deferred = !now;
+            disable_failed = state->disable_failed;
         }
-        /* Deactivate public metadata consumption and wake receivers before any
-         * provider teardown begins, including when teardown is deferred. */
-        if (metadata) {
-            std::lock_guard lock{metadata->mutex};
-            if (metadata->lifecycle == MetadataLifecycle::Active)
-                metadata->lifecycle = MetadataLifecycle::Inactive;
-            metadata->ready.notify_all();
-        }
-        const bool ok = !now || cleanup(state, false);
+        const bool ok = now ? cleanup(state, false) : !disable_failed;
         if (now && state->channel) {
             /* Detach could not be proven: the complete graph and the caller's
              * owner are retained so a later Close can retry. */

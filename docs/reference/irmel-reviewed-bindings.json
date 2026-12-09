@@ -1021,9 +1021,17 @@
         {
           "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
           "symbol": "Instrumentation_Cycle"
+        },
+        {
+          "path": "native/tests/test_channel_disable_track.c",
+          "symbol": "main"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
+          "symbol": "Track_Cycle"
         }
       ],
-      "notes": "IRMEL-ADA-019: common non-terminal Disable supports C2, HealthStatus, StackedImage and control-only Image. IRMEL-ADA-031 adds Scheduling; IRMEL-ADA-035 adds Instrumentation through the same weak-view ABI. Image acquisition Stop remains terminal. Unique operation stays partial: Track rejects standalone Disable.",
+      "notes": "IRMEL-ADA-019: common non-terminal Disable supports C2, HealthStatus, StackedImage and control-only Image. IRMEL-ADA-031 adds Scheduling, IRMEL-ADA-035 adds Instrumentation, and IRMEL-ADA-038 adds Track through the same weak-view ABI. Unique operation stays partial: acquisition Image has terminal Stop but no standalone Disable.",
       "limitations": [
         "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. No application buffer registration."
       ],
@@ -15749,9 +15757,9 @@
     },
     {
       "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
-      "status": "partial",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::disable()",
-      "notes": "Standalone Channel.Disable explicitly rejects this family; inherited disable remains Close-only. No standalone coverage claim."
+      "notes": "IRMEL-ADA-038: common standalone Disable leaves Track Attached for explicit re-enable, preserving all four admitted request families and the registered four-kind metadata FIFO. No cancellation or callback quiescence; mock-qualified."
     },
     {
       "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
@@ -15962,7 +15970,7 @@
     "ada/src/ams-mel-ir-capability_conversion.adb": "d3b5180fc9af805054972a3923344cb30ca1b7cd84d8a8402e260e51073dbced",
     "ada/src/ams-mel-ir-capability_conversion.ads": "26a27f95e177af2ec1a8111f8461152e5e5665ed39e6ec7d1beffeeaaa6c86bc",
     "ada/src/ams-mel-ir-channel.adb": "6ea8f8e0456feccf5bd2e760cd016d418a56b0699918c4a57bf9ebbcac385517",
-    "ada/src/ams-mel-ir-channel.ads": "d9f8d6d8847b2dcad9c572e35f76b44d48998ad2f64c2bd47e8dc4895c426249",
+    "ada/src/ams-mel-ir-channel.ads": "73b1a290855e3dfc8d814946d4c1cb8e77d04d5e773ec59f8634d1956efd89a2",
     "ada/src/ams-mel-ir-health_status-metadata.adb": "dfbc5defd764489d92e5cb999f1a676100ed961233a87d7950086964a5a8f996",
     "ada/src/ams-mel-ir-health_status-metadata.ads": "b10d2858ca35009e9131839023eec9b644006d37fdda14e558324123a179b4bb",
     "ada/src/ams-mel-ir-health_status.adb": "d114a876d51b9912c0e129ba1141ac8dfd8585e6b0cc43c50613b7083a74682b",
@@ -15979,13 +15987,13 @@
     "ada/src/ams-mel-ir-nuc_conversion.adb": "1d79490802ffc1b8c43f995c642f01e65745ca132dbe95e6103705780ccb5044",
     "ada/src/ams-mel-ir-nuc_conversion.ads": "5ec9f9cb273418069d80fae0b04e15ef043d5ae3309f02fffe3420578ab4f945",
     "ada/src/ams-mel-ir-track-metadata.adb": "cfb6aa1e4561f75861bc372f765fd7f4dd757372fccbbf51a9499d77c5b8ef87",
-    "ada/src/ams-mel-ir-track-metadata.ads": "59346c1683bd0b78fca7e6cddbbbb397ccfe1e8e9ebc96f8216511c90306c0ed",
+    "ada/src/ams-mel-ir-track-metadata.ads": "d4b89b0c47a6e60711b1b1e94f44299dba22f5d7028b7aaa225c978ba4f26597",
     "ada/src/ams-mel-ir-track-system_data.adb": "dd2ac9d13aef1f8ebafde894f1092f5a322d485e3ec6cfd6be1e33ff0c1c3e03",
     "ada/src/ams-mel-ir-track-system_data.ads": "6094144b4a8ff5c6758365ac33f4025e4a77c6cc3a037c659f8216adde37c0dd",
     "ada/src/ams-mel-ir-track-updates.adb": "4ea2003664d1c607f8d608df92711b944633c4f3c08adaf64273396e8b762d55",
     "ada/src/ams-mel-ir-track-updates.ads": "db60fbb65ea04f026d33c353165e29214005378c61aae760d2569a6e33b60051",
     "ada/src/ams-mel-ir-track.adb": "be5ba8477967aeb6e2b8950b68120913427459da83c2220314884c75680bcb4c",
-    "ada/src/ams-mel-ir-track.ads": "0a02dbfc84a51ac6fd1de72cfb71a1ba74cb364e9cacb568ca9027254831a856",
+    "ada/src/ams-mel-ir-track.ads": "d6571c15ae441d4eec1ac8c912c3cea3d85f6864dc8d16a82193fb341f4df31b",
     "ada/src/ams-mel-ir.adb": "43a0e40e0acdec5b7dfe6b9a36a271be510c5b058cdbe58e5eb008de3e2091c4",
     "ada/src/ams-mel-ir.ads": "529fff834b485c08bfefa2f9ed47f5fa8bcc80098203f416953b0c4907fa10a9",
     "ada/src/ams-mel-status.adb": "9df708f84c149acb3b01f3decb6501564795108fd6a97d7d31fa1e5a213efbe1",
@@ -15993,7 +16001,7 @@
     "ada/src/ams-mel.adb": "5f3abf3e9ee264da4da5898ad7500ea1e550d5a7ce76563243463f1f287fe7db",
     "ada/src/ams-mel.ads": "8356a8d10aa905993f849affe0e01d23b4343a4f81b1f8d0704ba0366a9fc426",
     "ada/src/ams-mel_c_api.ads": "41cfc59c4b8f54610df41dc66e2a4ef9e65503835da070454e4e94e4f364503a",
-    "native/include/ams_mel/abi.h": "965bd20220c5f21935a615a051b3cb599c81530b2e98891ee2b9d35db3b0221d",
+    "native/include/ams_mel/abi.h": "92d12d297f76d0a7595b8a3d2082372fde8383bc4b624179fb43d540c88c8e47",
     "native/src/abi.cpp": "a8a2c41770297b7bb5a3b0d8f8e50fce89ea275a596cc56d207fe41f345501b1",
     "native/src/common_channel_requests.cpp": "5ad22ee843c42d585506908d4f4d68869218c7439e0962d60c9a57b89a8fd99f",
     "native/src/completion_probe.cpp": "b8470e409b4013f001039d800060eaeda4c045935c13e9c7e67c03dd5abfcb10",
@@ -16018,7 +16026,7 @@
     "native/src/ir_navigation.cpp": "b86b2c1ec5545e2009b479ccd852303d7aa25cc54bc4abd4c10ff8ac5fbfcc00",
     "native/src/ir_nuc.cpp": "0c03402deaf1c1ea6779bd5f051e461e4c3b0428ce4657822ded23a3ed089fb4",
     "native/src/ir_stream.cpp": "1dc51de777e8a4d56615d20eeba678d6ea30f0d327951995f65f8f0c70cb4905",
-    "native/src/ir_track.cpp": "8d354425ada1479a9e7c18fd7ca2b94aa835b3575ba02167063569a4270aec36",
+    "native/src/ir_track.cpp": "c4e3d70c96097cfdfd2ce5bc1fe3a0a1b881dea400d17eb7b8aed49b17371130",
     "native/src/provider.cpp": "ec3fdbcc724fa61029947c744e99003418ac9cfe921f011d29e1b288d4acf792",
     "native/src/ir_stacked.cpp": "73033a7e866b4632d75a6f85b8af6270ad50585eb341326507a75bb3b5b0ac84",
     "ada/src/ams-mel-ir-stacked_image.ads": "d1b3ccfbf60259b9702ebd6a8fa5cc844eb32fff95e29a4bc493b2a4252ec00f",
@@ -16032,8 +16040,8 @@
     "ada/src/ams-mel-ir-buffer.adb": "308eaa2ca9adc70b21f3f2331b5eab4c77928522ab7e3986cfe333eebe8f3c91",
     "native/src/internal/channel_disable.hpp": "c1a33fc89412f36a0908cdd7014c085496bb5dcda2a8f90c4a73fc2ebd8fb259",
     "native/tests/test_channel_disable.c": "2b0a253c5ed1092af6fd20ce6550bb7637e978603b16c2a726f99654075b3b2b",
-    "native/tests/test_channel_disable_unsupported.c": "d40b9370fb891a236da3e94e94af34e348eb9a58b4242fd5af15e747751ed087",
-    "ada/tests/src/ams_mel_ir_disable_tests.adb": "fb3cc9169cafc3e75857def4270e93c810878f11e3772005827c27716d7bd9d2",
+    "native/tests/test_channel_disable_unsupported.c": "2edc01e77660a712d6d5b9533e94403cecf0efbb9ea4b35648ef6a300d040263",
+    "ada/tests/src/ams_mel_ir_disable_tests.adb": "d1f1ac8171da0269b6e681911d28136ce673c0a6351b5872b94bd9dac522fb07",
     "ada/tests/src/ams_mel_ir_disable_tests.ads": "8f9e5f4ccac59d160f49d8ba545e31329784d34ef524b094140dd74ce33995b0",
     "native/src/internal/channel_buffer_registration.hpp": "049849a527ccc771ad45b79868c44a34ef7c1c726618d74f58bb60fd68e6ab65",
     "native/src/internal/ir_buffer.hpp": "f6a61f833659dcdae895b583443f837f19fb128ff127d12bd0ba89371250ef30",
@@ -16055,6 +16063,7 @@
     "native/src/ir_scheduling_task_events.cpp": "5c4394fcaf89075061d9346d83346c613a5886e3a3308274c72aa04ff1142ba7",
     "native/src/internal/ir_scheduling_task_events.hpp": "d4f9ab3a5f3535b38e0c70c94cd1ca43df2259ef6bce186242a2c7dca2d47c5a",
     "ada/src/ams-mel-ir-scheduling-metadata.ads": "3b5f1ec1ecaff6ae3042128d4359810d8211d455e2fe952c10dea7a1944b88ea",
-    "ada/src/ams-mel-ir-scheduling-metadata.adb": "e4af012a30dd60615a2fc3de2833b20e3242d80a623cf96a724825766635267b"
+    "ada/src/ams-mel-ir-scheduling-metadata.adb": "e4af012a30dd60615a2fc3de2833b20e3242d80a623cf96a724825766635267b",
+    "native/tests/test_channel_disable_track.c": "9c683254cb5d404b68221240e0e522406bf1dd880a33115377a6cc8bd67ead73"
   }
 }
