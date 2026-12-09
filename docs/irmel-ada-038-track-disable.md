@@ -110,3 +110,76 @@ application Buffer operations remain unsupported.
 Qualification uses compiled mock providers and deterministic fixtures, not
 tracking calculations, real hardware or an operational provider. No
 ThreadSanitizer claim is made.
+
+## Local qualification
+
+The implementation candidate was `52367db88a258c4dcb1dc179fcba693eb749b518`,
+tree `656871a207f6ecf4106af314f57685ca1718c6b3`. The delivery commit only adds
+this record. Log files are under `/tmp/irmel038`. The Make and Alire build
+commands ran serially; compiler, sanitizer, ABI, Clippy and current-Git docs
+qualification used separate output trees.
+
+- GCC 14.2 and Clang 19.1, Debug and Release: **1,228/1,228** native tests per
+  build, including the complete Track command, metadata and lifetime contracts,
+  existing Instrumentation/Track common lifetimes, common Disable matrix,
+  completion-probe and Session limits, and #035–#037 Instrumentation regressions.
+  Strict `-pedantic-errors -Wall -Wextra -Werror` C11/C++20 checks passed for
+  both affected C tests, the Track adapter, the mock provider and the public
+  header. The C assertions remain active under `NDEBUG`.
+  Each build repeated the 29 new Track cases and two existing held-callback
+  cases 25 times, for **3,100** additional executions across the four builds.
+- Clang ASan/UBSan: **546/546** focused tests with leak detection off, including
+  intentionally retained failed-detach graphs. **31 × 25 = 775** focused
+  executions passed with leak detection on, excluding the intentional
+  retained-detach case. The complete existing Track metadata contract, including
+  malformed cases, also passed under separate ASan with leak detection on.
+- `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`
+  (five declarations, no gaps), `make check`, `alr -n -C ada build` and
+  `alr -n -C ada/tests run` passed. `make check` exercised both build-isolation
+  directions, the public Ada Disable suite, and the positive and negative #281
+  complete Scheduling integration examples, including against the production
+  facade. `make check-ir-api-coverage` passed **96 controls**.
+- Standalone `make test-native` and `make test-ada` passed. `make test-python`
+  passed **1,040** tests and `compileall`; `make test-rust` passed **834** tests
+  with 16 ignored. Both language targets also passed their native prerequisites.
+- Test-disabled GCC Release builds of fetched main and the candidate have
+  identical symbol types, names, versions and version definitions, and identical
+  SONAME `libams_mel_c.so.0`. The comparison includes 362 functions versioned
+  `AMS_MEL_0.1` plus the version node. Sorted `nm -D --defined-only` type/name
+  inventory SHA-256: `37ccd7283581fdfd78c88dbb6b3bdfddcfe8fd669f7120b14a69306946604fdc`.
+  The export map is unchanged. Vendor integrity verified 825 files; the vendor
+  tree is still `47a16b10c1382f84814d63549f1d082c852d1c79`. Git whitespace and
+  first-party final newline checks passed.
+- Pinned GNATdoc 26.0.0, GNAT 16.1.0, and enhancer 0.1.8 passed the current-Git
+  build and navigation verification on the exact candidate: 3,181 manifest
+  files, 5,438/5,450 documented elements, 123 informational GNATdoc warnings.
+  `make test-docs-ci`, workspace `cargo fmt --check`, and workspace all-target
+  Clippy with `-D warnings` passed.
+
+### Initial failures and reruns
+
+- The first native focused run used an incorrect candidate hot-region count
+  and expected the unsupported common-metadata registration to set a Return
+  on local refusal. Both test expectations were corrected; the first targeted
+  rerun had two unbuilt legacy held-callback targets. They ran and passed in
+  the complete native matrix and race repeats.
+- The first Ada build found a test Session that should be constant. The
+  candidate above corrects it and adds the task document's final newline;
+  the previous committed implementation was
+  `1deb3bedd5843c458e2b73e0618d3bc33df752f7`, tree
+  `d031679ffb41820dc007aaa51c80efb08a67ec3f`, with byte-identical native code.
+- The broad ASan/UBSan run reported the existing malformed fixture's
+  out-of-range `HotRegionTypeEnum` in pinned `HotRegion.h`. This reproduces
+  on the fetched baseline. The 546-case rerun omits that one test executable;
+  it has separate ASan+leak coverage without UBSan's enum instrumentation.
+  No suppressions or vendor changes were added. The initial ABI command used
+  a count filter that missed the already-matching symbol format; the corrected
+  comparison checked all 362 exports and exact inventory equality.
+- Initial docs runs picked unqualified GNAT from `PATH`, then an unpinned
+  workspace enhancer. The pinned toolchain and verified enhancer rerun above
+  passed without relaxing either check.
+
+## Disposition
+
+**READY_FOR_INDEPENDENT_REVIEW** for the mock-qualified scope above. Hosted CI
+and independent technical review remain separate gates. Auto-merge is off.
