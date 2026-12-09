@@ -554,14 +554,15 @@ class StreamCloseTests(unittest.TestCase):
     def test_documented_example(self):
         path = Path(__file__).resolve().parents[2] / "docs/py-mel-032-scheduling-execute-task-ack.md"
         code = path.read_text().split("```python\n", 1)[1].split("```", 1)[0]
+        documented = 'Path("native/build-tests/test-providers/libmock_ir_provider.so").resolve()'
+        self.assertEqual(code.count(documented), 1)
+        # Run the documented text verbatim except for the provider location, so
+        # the example also qualifies against separately built (e.g. sanitized) trees.
+        code = code.replace(documented, repr(str(provider())))
         namespace = {}
-        previous = os.getcwd()
-        os.chdir(path.parents[1])  # The example uses checkout-relative paths.
-        try:
-            with mock.patch("builtins.print"):
-                exec(compile(code, str(path), "exec"), namespace)
-        finally:
-            os.chdir(previous)
+        with mock.patch("builtins.print") as printed:
+            exec(compile(code, str(path), "exec"), namespace)
+        self.assertEqual(printed.call_count, 4)
         self.assertEqual(namespace["received"], SYNC)
         self.assertEqual(namespace["counters"], Counters(4, 0, 0))
 

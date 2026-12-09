@@ -208,7 +208,143 @@ for ack in received:
 
 ## Qualification
 
-QUALIFICATION_PLACEHOLDER
+### Base and prerequisite
+
+PR #277 (PY-MEL-031) was merged before this task. Its final HEAD
+`ea35f1c263aa9dda0a597c039dbae02b030e255b` was verified against the merge
+commit `cd687db92544d654abab639b60caeb9519e20002`. They have the same tree
+(`fe5807c27b27def81c6c98fd83ea2c850539cd53`), and the PR head is an ancestor
+of `main`.
+
+The feature branch was created from `cd687db`. A normal merge then
+incorporated `main` `33d3a6ff0c75ed43517a3026c0c4e5507a245edc`, which added
+#281 IRMEL-ADA-034 and #282 RUST-IR-027. There were no conflicts. The feature
+diff against `main` contains only the Python sources, tests and this document.
+
+### Tests added
+
+`python/tests/test_ir_scheduling_execute_task_ack.py` has 31 tests. The
+`CompiledMockTests` class runs 27 isolated child-process scenarios against the
+compiled mock provider and the test facade's ExecuteTaskAck probes. It covers:
+
+- full-width, duplicate and FIFO values after provider unload;
+- Attached synchronous and Enabled registration;
+- all five registration outcomes, the repeated attempt and the ineligible
+  owner;
+- DROP-INCOMING overflow, null payloads, the armed copy failure and counter
+  preservation;
+- Receive woken from another thread by provider delivery and by Scheduling
+  Close;
+- Scheduling-, Session- (Close and collection), stream- and GC-first closure,
+  and late callbacks;
+- independence from inherited KeepAlive, CommsTest and working
+  `ChannelCommsTestRep` reception;
+- a pending request with deferred and permanently retained cleanup;
+- retained detach;
+- the non-quiescing in-flight callback;
+- zero implicit registration during foundation operations.
+
+Every scenario checks that no other Scheduling-specific operation was reached,
+using both the Python FFI spies and the provider counters.
+
+In-process tests use the compiled mock with faults injected only at the
+private ctypes boundary. They cover:
+
+- null, misaligned and overflowing event views;
+- view, receive and counter failure statuses;
+- malformed diagnostics;
+- event-close and stream-close ambiguity;
+- open-path inconsistency and preparation failure;
+- the published Return separately from the native status;
+- finalization and context semantics;
+- the documented example.
+
+Public-surface tests were updated in `test_public_modules.py`, `test_abi.py`
+and `test_ir_scheduling_foundation.py`.
+
+Seven deliberate implementation mutants were each detected by the suite:
+
+- swapped fields;
+- removed view check;
+- retried event close;
+- one-shot consumed before validation;
+- invented Return;
+- ignored registration Return;
+- forgotten close error.
+
+Nine high-risk child scenarios passed 225 of 225 repeated executions.
+
+### Local gates
+
+Exact candidate `d331e28d91bf1d502f08f62f6544aa6cf4c2ae19`, tree
+`cb806037305de48fbe4ab7ff0729de5fc5e733a5`. All gates ran sequentially and
+each exit code was recorded. Ada used GNAT 16.1.0 and GPRbuild 26.0.1.
+
+| Command | Result |
+| --- | --- |
+| `make native` | 0 |
+| `make test-native` | 0; 1,117 / 1,117 |
+| `make test-python` | 0; `Ran 1034`, `OK` |
+| `make test-rust` | 0; 834 passed, 0 failed, 16 existing ignores |
+| `make test-ada` | 0; 58 PASS |
+| `make test-policy` | 0; 339 executions in 14 suites, including docs CI |
+| `make check-ir-api-coverage` | 0; 93 tests |
+| `make check` | Recorded in the PR ledger for the exact final HEAD |
+| `scripts/check_doc_source_integrity.py`, `scripts/check_final_newlines.py`, `python3 -W error -m compileall -q python/ams_mel python/tests`, `git diff --check` | 0 |
+
+A later test-only commit made the documented-example test locate the provider
+through `AMS_MEL_TEST_PROVIDER_DIR`. The PR ledger records the complete gate
+rerun on the resulting final HEAD.
+
+### Generated Python reference
+
+`python3 -W error docs/tools/python_api_reference.py --output <dir>` exited 0.
+The generated pages and inventory contain all four new types and
+`SchedulingChannel.open_execute_task_ack`. The native-backed check
+`scripts/qualify_python_reference.py` reported `qualified` against the test
+facade, covering 53 source files.
+
+### Production ABI
+
+Independent Release builds were made of `main` `33d3a6f` and the feature. Both
+produced identical `nm -D --defined-only --format=posix` inventories: 362
+`ams_mel_*` exports plus `AMS_MEL_0.1`, with SHA-256
+`cf97366155413696b62d40e3c71dcc73cf829415bdf6aaab291c94bf0f04ffeb`. Neither
+contains test hooks. Both have SONAME `libams_mel_c.so.0`. The production ABI
+is unchanged.
+
+### ASan/UBSan
+
+Configuration: Clang 19.1.7 with
+`-fsanitize=address,undefined -fno-sanitize-recover=all -shared-libasan`,
+`detect_leaks=0` and `halt_on_error=1`. No suppressions were used. The feature
+and `main` were built independently from separate worktrees.
+
+| Campaign | Feature | `main` |
+| --- | --- | --- |
+| Focused native set | 569 / 570 | 569 / 570 |
+| Full native suite | 1,111 / 1,117 | 1,111 / 1,117 |
+| Python against the sanitized facade (preloaded ASan runtime): ExecuteTaskAck, Scheduling foundation, public modules, ABI, common comms | all `OK`, 0 sanitizer reports | all `OK` except the new module, which does not exist there |
+
+The failure sets on the feature and `main` are identical, with no new failure.
+These are the six established unrelated failures, still present and not
+suppressed:
+
+- `ir_track_metadata_contract`: the deliberate `HotRegionTypeEnum` value-4
+  fixture.
+- Five `rf-product-rx-*` guard-page cases:
+  `rf-product-rx-large-mid-callback-close`,
+  `rf-product-rx-large-registration-throw-active`,
+  `rf-product-rx-extra-large-mid-callback-close`,
+  `rf-product-rx-extra-large-pages` and
+  `rf-product-rx-extra-large-registration-throw-active`.
+
+This is not a completely passing sanitizer campaign.
+
+The first sanitized Python run of the new module hit a single fixture
+error: the documented-example test resolved the provider relative to the
+checkout. The test was corrected as described above, and the module then
+passed 31 of 31 under the sanitized facade.
 
 ## Limitations
 
