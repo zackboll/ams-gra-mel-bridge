@@ -45,9 +45,10 @@ package AMS.MEL.IR.Instrumentation is
    --  @param Channel Typed channel owner to inspect.
    --  @return True when the local typed-channel handle is nonnull.
    procedure Enable (Channel : in out Instrumentation_Channel);
-   --  Explicitly enables the provider channel; repeated successful Enable is a no-op. Failure
-   --  marks native lifecycle failed rather than permitting instrumentation submission.
-   --  @param Channel Attached owner to enable, or already enabled owner.
+   --  Explicitly enables the provider channel, including after successful common Channel.Disable.
+   --  Repeated Enable while enabled is a no-op. Failure marks native lifecycle failed rather than
+   --  permitting instrumentation submission.
+   --  @param Channel Attached owner to enable (initial or disabled), or already enabled owner.
    --  @exception Provider_Error Closed/failed channel, provider rejection/exception or native
    --  failure.
    function Capabilities (Channel : Instrumentation_Channel) return IR.Channel.Channel_Capability;
@@ -57,17 +58,18 @@ package AMS.MEL.IR.Instrumentation is
    --  @return Owned common channel capability snapshot.
    --  @exception Provider_Error Invalid lifecycle or provider/native query or conversion failure.
    function As_Channel (Channel : Instrumentation_Channel) return IR.Channel.View;
-   --  Creates a weak common Channel view while attached or enabled. Inherited KeepAlive, CommsTest
-   --  and capabilities are accessed through common Channel support, not duplicated instrumentation
+   --  Creates a weak common Channel view. Inherited Disable, KeepAlive, CommsTest and capabilities
+   --  are accessed through common Channel support, not duplicated instrumentation
    --  methods. The view does not keep the typed owner alive, and closing the view does not close
    --  it.
    --  @param Channel Attached or enabled typed owner.
    --  @return New weak common channel view.
    --  @exception Provider_Error Closed/failed owner or native view creation failure.
    procedure Close (Channel : in out Instrumentation_Channel);
-   --  Idempotently closes the typed public owner and deactivates metadata consumption. Pending
-   --  requests defer physical disable/detach until completion. Cleanup disables if enable was
-   --  attempted, detaches and destroys the provider channel before draining bridge callbacks.
+   --  Idempotently closes the typed public owner and stops new metadata copies. Queued reports
+   --  can drain. Admitted requests or lifecycle calls defer teardown. Cleanup disables any
+   --  outstanding enable cycle, detaches and destroys the provider channel before draining bridge
+   --  callbacks. A failed standalone Disable is reported, not repeated.
    --  Synchronous detach failure retains the owner for retry; uncertain orphaned cleanup retains
    --  the provider graph. Automatic finalization attempts non-raising cleanup, not guaranteed
    --  immediate unload.

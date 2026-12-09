@@ -182,6 +182,8 @@ class CoverageTests(unittest.TestCase):
                       operation["ada"])
         self.assertIn({"path": "native/tests/test_channel_disable.c", "symbol": "main"},
                       operation["tests"])
+        self.assertIn({"path": "native/tests/test_channel_disable_instrumentation.c", "symbol": "main"},
+                      operation["tests"])
         self.assertIn({"path": "ada/tests/src/ams_mel_ir_disable_tests.adb", "symbol": "Run"},
                       operation["tests"])
         for entry in self.coverage["inherited"]:
@@ -189,8 +191,17 @@ class CoverageTests(unittest.TestCase):
                 family = entry["id"].split("|")[0]
                 self.assertEqual(entry["status"], "safe_ada" if family in
                                  {"C2Channel", "HealthStatusChannel", "StackedImageChannel",
-                                  "ImageChannel", "SchedulingChannel"} else "partial")
+                                  "ImageChannel", "SchedulingChannel", "InstrumentationChannel"}
+                                 else "partial")
         self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 66)
+
+    def test_instrumentation_consumer_coverage(self):
+        inherited = [e["status"] for e in self.coverage["inherited"]
+                     if e["id"].startswith("InstrumentationChannel|")]
+        self.assertCountEqual(inherited, ["safe_ada"] * 5 + ["missing"] * 3)
+        specific = [self.operation("InstrumentationChannel", signature)["status"]
+                    for signature in ("send(InstrumentationLevelCmd)", "InstrumentationReport")]
+        self.assertEqual(specific, ["safe_ada", "safe_ada"])
 
     def test_common_comms_metadata_five_families_not_seven(self):
         operation = self.operation("Channel", "ChannelCommsTestRep")

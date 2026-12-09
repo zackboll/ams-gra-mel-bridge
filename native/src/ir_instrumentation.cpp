@@ -2,6 +2,7 @@
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
 #include "internal/completion_probe.hpp"
+#include "internal/channel_disable.hpp"
 #include "internal/common_channel_requests.hpp"
 
 #include <irmel/library/instrumentation/InstrumentationChannel.h>
@@ -128,12 +129,20 @@ enum class MetadataLifecycle { Active, Inactive, Stopped, Failed };
 
 struct MetadataState {
     std::mutex mutex;
-    std::condition_variable ready, callbacks_done;
+    std::condition_variable ready;
     std::deque<std::unique_ptr<EventData>> queue;
     std::size_t capacity{};
     ams_mel_ir_metadata_counters_v1 counters{};
     MetadataLifecycle lifecycle{MetadataLifecycle::Active};
     std::atomic<std::uint64_t> callbacks{};
+
+    void deactivate()
+    {
+        std::lock_guard lock{mutex};
+        // Acquiring this leaf lock completes any admitted scalar payload copy.
+        if (lifecycle == MetadataLifecycle::Active) lifecycle = MetadataLifecycle::Inactive;
+        ready.notify_all();
+    }
 
     void fail() noexcept
     {
@@ -155,18 +164,27 @@ struct CallbackGuard {
     ~CallbackGuard() noexcept
     {
         if (state->callbacks.fetch_sub(1, std::memory_order_acq_rel) == 1)
-            state->callbacks_done.notify_all();
+            state->callbacks.notify_all();
     }
 };
+
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+void metadata_test_barrier(const char *base)
+{
+    std::ofstream{std::string{base} + ".entered"} << "entered\n";
+    while (!std::ifstream{std::string{base} + ".release"}.good())
+        std::this_thread::yield();
+}
+#endif
 
 /* Provider callback boundary: validates and copies the complete report into a
  * bounded owned queue. It never calls into Ada and never lets an exception
  * escape into provider code. A null payload is malformed. */
-void metadata_callback(const std::shared_ptr<MetadataState>& state,
+void metadata_callback(std::shared_ptr<MetadataState> state,
                        const irmel::InstrumentationReport *value) noexcept
 {
+    CallbackGuard guard{state};
     try {
-        CallbackGuard guard{state};
         {
             std::lock_guard lock{state->mutex};
             increment(state->counters.events_received);
@@ -176,34 +194,42 @@ void metadata_callback(const std::shared_ptr<MetadataState>& state,
         if (const char *base = std::getenv("AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_BARRIER")) {
             if (const char *log = std::getenv("AMS_MEL_TEST_LIFETIME_LOG"))
                 std::ofstream{log, std::ios::app} << "instrumentation_callback_entered\n";
-            std::ofstream{std::string{base} + ".entered"} << "entered\n";
-            while (!std::ifstream{std::string{base} + ".release"}.good())
-                std::this_thread::yield();
+            metadata_test_barrier(base);
         }
-        if (const char *failure =
-                std::getenv("AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_FAILURE");
-            failure && std::strcmp(failure, "allocation") == 0)
-            throw std::bad_alloc{};
 #endif
-        std::unique_ptr<EventData> event;
-        if (value) {
-            auto owned = std::make_unique<EventData>();
-            owned->view.kind = AMS_MEL_IR_INSTRUMENTATION_METADATA_REPORT;
-            if (copy_report(*value, owned->view.report)) event = std::move(owned);
-        }
+        // A callback frame may have paused before payload admission. Recheck
+        // under the same leaf lock that deactivation uses, and keep it through
+        // the scalar copy. Do not wait for that frame at logical stop.
         std::lock_guard lock{state->mutex};
         if (state->lifecycle != MetadataLifecycle::Active) return;
-        if (!event) { increment(state->counters.malformed_or_unsupported); return; }
-        if (state->queue.size() >= state->capacity) {
-            increment(state->counters.events_dropped_queue_full);
-            return;
+        try {
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+            if (const char *failure =
+                    std::getenv("AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_FAILURE");
+                failure && std::strcmp(failure, "allocation") == 0)
+                throw std::bad_alloc{};
+#endif
+            std::unique_ptr<EventData> event;
+            if (value) {
+                auto owned = std::make_unique<EventData>();
+                owned->view.kind = AMS_MEL_IR_INSTRUMENTATION_METADATA_REPORT;
+                if (copy_report(*value, owned->view.report)) event = std::move(owned);
+            }
+            if (!event) { increment(state->counters.malformed_or_unsupported); return; }
+            if (state->queue.size() >= state->capacity) {
+                increment(state->counters.events_dropped_queue_full);
+                return;
+            }
+            state->queue.push_back(std::move(event));
+            state->ready.notify_one();
+        } catch (...) {
+            state->lifecycle = MetadataLifecycle::Failed;
+            state->ready.notify_all();
         }
-        state->queue.push_back(std::move(event));
-        state->ready.notify_one();
     } catch (...) { state->fail(); }
 }
 
-enum class Lifecycle { Attached, Enabled, Failed, Closed };
+enum class Lifecycle { Attached, Enabling, Enabled, Disabling, Failed, Closed };
 
 struct ChannelState {
     std::mutex mutex;
@@ -212,9 +238,12 @@ struct ChannelState {
     std::shared_ptr<irmel::InstrumentationChannel> instrumentation;
     std::shared_ptr<MetadataState> metadata;
     Lifecycle lifecycle{Lifecycle::Attached};
-    bool enable_attempted{};
+    bool disable_owed{};
+    bool disable_failed{}; // sticky standalone Disable failure
+    bool close_disable_failed{}; // preserve earlier cleanup failure across detach retry
     bool metadata_attempted{};
     std::size_t requests{};
+    bool cleanup_deferred{};
     bool cleanup_started{};
     std::shared_ptr<ChannelState> emergency_self;
     ChannelState *emergency_next{};
@@ -249,24 +278,24 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
     std::shared_ptr<irmel::Channel> channel;
     std::shared_ptr<MetadataState> metadata;
     bool disable = false;
+    bool ok = true;
     {
         std::lock_guard lock{state->mutex};
         if (state->cleanup_started || state->requests != 0U) return true;
         state->cleanup_started = true;
         channel = state->channel;
         metadata = state->metadata;
-        disable = state->enable_attempted;
+        // Preserve the existing Close-only retry on unproven detach. Standalone
+        // Disable, by contrast, consumes disable_owed before provider entry.
+        disable = state->disable_owed;
+        ok = !state->disable_failed && !state->close_disable_failed;
     }
-    if (metadata) {
-        std::lock_guard lock{metadata->mutex};
-        if (metadata->lifecycle == MetadataLifecycle::Active)
-            metadata->lifecycle = MetadataLifecycle::Inactive;
-    }
-    bool ok = true;
+    bool close_disable_failed = false;
     if (channel && disable) {
-        try { if (channel->disable() != irmel::Return::Success) ok = false; }
-        catch (...) { ok = false; }
+        try { close_disable_failed = channel->disable() != irmel::Return::Success; }
+        catch (...) { close_disable_failed = true; }
     }
+    ok = ok && !close_disable_failed;
     bool detached = !channel;
     if (channel) {
         try {
@@ -275,13 +304,10 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
         } catch (...) { detached = false; }
     }
     if (!detached) {
-        if (metadata) {
-            std::lock_guard lock{metadata->mutex};
-            metadata->lifecycle = MetadataLifecycle::Failed;
-            metadata->ready.notify_all();
-        }
+        if (metadata) metadata->fail();
         {
             std::lock_guard lock{state->mutex};
+            state->close_disable_failed |= close_disable_failed;
             state->cleanup_started = false;
         }
         if (retain_if_orphaned) retain_failed(state);
@@ -291,16 +317,20 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
         std::lock_guard lock{state->mutex};
         state->instrumentation.reset();
         state->channel.reset();
-        state->enable_attempted = false;
-        state->lifecycle = Lifecycle::Closed;
+        state->disable_owed = false;
     }
-    /* Destroying the provider channel is the callback-quiescence boundary. */
+    // Keep the Session graph through channel destruction and the remaining
+    // bridge callbacks. Do not wait for unadmitted frames before detach.
     channel.reset();
     if (metadata) {
-        std::unique_lock lock{metadata->mutex};
-        metadata->callbacks_done.wait(lock, [&] {
-            return metadata->callbacks.load(std::memory_order_acquire) == 0U; });
-        if (metadata->lifecycle != MetadataLifecycle::Failed)
+        auto outstanding = metadata->callbacks.load(std::memory_order_acquire);
+        while (outstanding != 0U) {
+            metadata->callbacks.wait(outstanding, std::memory_order_acquire);
+            outstanding = metadata->callbacks.load(std::memory_order_acquire);
+        }
+        std::lock_guard lock{metadata->mutex};
+        if (!ok) metadata->lifecycle = MetadataLifecycle::Failed;
+        else if (metadata->lifecycle != MetadataLifecycle::Failed)
             metadata->lifecycle = MetadataLifecycle::Stopped;
         metadata->ready.notify_all();
     }
@@ -348,16 +378,14 @@ void retain_worker(const std::shared_ptr<WorkerInput>& input) noexcept
         head, input.get(), std::memory_order_release, std::memory_order_relaxed));
 }
 
-/* Decrements the request count; if this was the final request of an already
- * logically closed channel, performs deferred physical cleanup. Never called
- * with the channel lifecycle mutex held. */
+/* The final claim can take over only after Close publishes metadata stop. */
 bool finish_channel(const std::shared_ptr<ChannelState>& channel)
 {
     bool close = false;
     {
         std::lock_guard lock{channel->mutex};
         if (channel->requests) --channel->requests;
-        close = channel->requests == 0U && channel->lifecycle == Lifecycle::Closed;
+        close = channel->requests == 0U && channel->cleanup_deferred;
     }
     return !close || cleanup(channel, true);
 }
@@ -512,6 +540,20 @@ CommonChannelAccess common_from_instrumentation(const ams_mel_ir_instrumentation
            char *out, std::size_t capacity, std::size_t *required) noexcept {
             return instrumentation_capability(std::static_pointer_cast<ChannelState>(erased),
                                               output, out, capacity, required);
+        }, nullptr,
+        [](const std::shared_ptr<void>& erased, ams_mel_ir_return_t *result,
+           char *out, std::size_t capacity, std::size_t *required) noexcept {
+            auto state = std::static_pointer_cast<ChannelState>(erased);
+            const auto status = disable_attached(state, state->mutex, state->lifecycle,
+                Lifecycle::Attached, Lifecycle::Enabled, Lifecycle::Disabling,
+                Lifecycle::Failed, true, state->disable_owed, state->disable_failed,
+                state->requests, state->channel, finish_channel, retain_failed, result);
+            if (status == AMS_MEL_OK) diagnostic("", out, capacity, required);
+            else if (status == AMS_MEL_PROVIDER_EXCEPTION)
+                diagnostic("provider exception during Instrumentation disable", out, capacity, required);
+            else if (*result != UINT32_MAX)
+                diagnostic("Instrumentation disable or deferred cleanup failed", out, capacity, required);
+            return status;
         }};
 }
 } // namespace ams_mel_common
@@ -641,30 +683,45 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_enable(
         return AMS_MEL_INVALID_ARGUMENT;
     auto state = instrumentation->state;
     try {
-        std::lock_guard lock{state->mutex};
-        if (state->lifecycle == Lifecycle::Enabled) return AMS_MEL_OK;
-        if (state->lifecycle != Lifecycle::Attached) {
-            diagnostic("Instrumentation channel is not attachable",
-                       out, capacity, required);
+        std::shared_ptr<irmel::Channel> channel;
+        {
+            std::lock_guard lock{state->mutex};
+            if (state->lifecycle == Lifecycle::Enabled) return AMS_MEL_OK;
+            if (state->lifecycle != Lifecycle::Attached || !state->channel) {
+                diagnostic("Instrumentation channel is not attachable", out, capacity, required);
+                return AMS_MEL_PROVIDER_FAILED;
+            }
+            channel = state->channel;
+            state->disable_owed = true;
+            state->lifecycle = Lifecycle::Enabling;
+            ++state->requests;
+        }
+        ams_mel_status_t status = AMS_MEL_OK;
+        try {
+            if (channel->enable() != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
+        } catch (const std::bad_alloc&) { status = AMS_MEL_INTERNAL_ERROR; }
+        catch (...) { status = AMS_MEL_PROVIDER_EXCEPTION; }
+        {
+            std::lock_guard lock{state->mutex};
+            if (state->lifecycle == Lifecycle::Enabling)
+                state->lifecycle = status == AMS_MEL_OK ? Lifecycle::Enabled : Lifecycle::Failed;
+        }
+        channel.reset();
+        if (!finish_channel(state) && status == AMS_MEL_OK) {
+            diagnostic("deferred Instrumentation cleanup failed", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
         }
-        state->enable_attempted = true;
-        if (state->channel->enable() != irmel::Return::Success) {
-            state->lifecycle = Lifecycle::Failed;
+        if (status == AMS_MEL_PROVIDER_FAILED)
             diagnostic("Instrumentation enable failed", out, capacity, required);
-            return AMS_MEL_PROVIDER_FAILED;
-        }
-        state->lifecycle = Lifecycle::Enabled;
-        return AMS_MEL_OK;
-    } catch (const std::bad_alloc&) {
-        diagnostic("allocation failed", out, capacity, required);
-        return AMS_MEL_INTERNAL_ERROR;
+        else if (status == AMS_MEL_PROVIDER_EXCEPTION)
+            diagnostic("provider exception during Instrumentation enable", out, capacity, required);
+        else if (status == AMS_MEL_INTERNAL_ERROR)
+            diagnostic("allocation failed", out, capacity, required);
+        return status;
     } catch (...) {
-        try { std::lock_guard lock{state->mutex}; state->lifecycle = Lifecycle::Failed; }
-        catch (...) {}
-        diagnostic("provider exception during Instrumentation enable",
-                   out, capacity, required);
-        return AMS_MEL_PROVIDER_EXCEPTION;
+        retain_failed(state);
+        diagnostic("Instrumentation enable lifecycle failure; graph retained", out, capacity, required);
+        return AMS_MEL_INTERNAL_ERROR;
     }
 }
 
@@ -954,14 +1011,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_metadata_close(
     try {
         auto *owner = std::exchange(*metadata, nullptr);
         if (owner) {
-            {
-                /* Deactivates public consumption only; the provider callback
-                 * keeps using channel-owned state until channel destruction. */
-                std::lock_guard lock{owner->state->mutex};
-                if (owner->state->lifecycle == MetadataLifecycle::Active)
-                    owner->state->lifecycle = MetadataLifecycle::Inactive;
-                owner->state->ready.notify_all();
-            }
+            owner->state->deactivate();
             delete owner;
         }
         return AMS_MEL_OK;
@@ -1000,21 +1050,28 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close(
     if (!owner) return AMS_MEL_OK;
     try {
         auto state = owner->state;
-        bool now = false;
+        std::shared_ptr<MetadataState> metadata;
         {
             std::lock_guard lock{state->mutex};
             state->lifecycle = Lifecycle::Closed;
+            metadata = state->metadata;
+        }
+        // Stop admission and finish admitted payload reads before handing
+        // teardown to a concurrent completion. Queued reports still drain.
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (const char *base = std::getenv("AMS_MEL_TEST_INSTRUMENTATION_CLOSE_BARRIER"))
+            metadata_test_barrier(base);
+#endif
+        if (metadata) metadata->deactivate();
+        bool now;
+        bool disable_failed;
+        {
+            std::lock_guard lock{state->mutex};
             now = state->requests == 0U;
+            state->cleanup_deferred = !now;
+            disable_failed = state->disable_failed;
         }
-        /* Deactivate public metadata consumption immediately, including when
-         * provider teardown is deferred behind pending requests. */
-        if (auto metadata = state->metadata) {
-            std::lock_guard lock{metadata->mutex};
-            if (metadata->lifecycle == MetadataLifecycle::Active)
-                metadata->lifecycle = MetadataLifecycle::Inactive;
-            metadata->ready.notify_all();
-        }
-        const bool ok = !now || cleanup(state, false);
+        const bool ok = now ? cleanup(state, false) : !disable_failed;
         if (now && state->channel) {
             diagnostic("Instrumentation detach failed; provider state retained",
                        out, capacity, required);

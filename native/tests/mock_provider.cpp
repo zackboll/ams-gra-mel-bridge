@@ -4432,16 +4432,39 @@ public:
     Return enable() override
     {
         record("instrumentation_enabled");
-        if (scenario_ == "instr-enable-throw")
+        if (scenario_ == "instr-enable-throw" || scenario_ == "instr-disable035-enable-throw-before")
             throw std::runtime_error("mock Instrumentation enable exception");
         if (scenario_ == "instr-enable-fail") return Return::Fail;
         enabled_ = true;
+        if (disable035()) {
+            lifecycle_report(0xe1234567U);
+            standalone_enable_hook();
+            record("instrumentation_enable_leaving");
+            if (scenario_ == "instr-disable035-enable-throw-after")
+                throw std::runtime_error("mock Instrumentation enable exception after effect");
+        }
         return Return::Success;
     }
     Return disable() override
     {
-        enabled_ = false;
         record("instrumentation_disabled");
+        if (scenario_ == "instr-disable035-throw-before")
+            throw std::runtime_error("mock Instrumentation disable exception before effect");
+        if (scenario_ == "instr-disable035-fail" || scenario_ == "instr-disable035-sticky-detach" ||
+            (scenario_ == "instr-disable035-close-retry" && ++close_disables_ == 1U))
+            return Return::Fail;
+        if (scenario_ == "instr-disable035-refuse") return Return::NotSupported;
+        if (scenario_ == "instr-disable035-not-implemented") return Return::NotImplemented;
+        if (scenario_ == "instr-disable035-bad-pointer") return Return::BadPointer;
+        if (scenario_ == "instr-disable035-unknown") return static_cast<Return>(77U);
+        enabled_ = false;
+        if (disable035()) {
+            lifecycle_report(0xe1234568U);
+            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
+            record("instrumentation_disable_leaving");
+            if (scenario_ == "instr-disable035-throw-after")
+                throw std::runtime_error("mock Instrumentation disable exception after effect");
+        }
         return Return::Success;
     }
     irmel::ChannelCapability getCapabilities() const override
@@ -4465,13 +4488,19 @@ public:
         if (scenario_ == "instr-register-fail") return Return::Fail;
         report_callback_ = std::move(cb);
         record("instrumentation_callback_registered");
-        if (scenario_ == "instr-common-metadata") {
-            producer_ = std::thread{[this] {
+        if (scenario_ == "instr-common-metadata" || scenario_ == "instr-disable035-handoff") {
+            const irmel::InstrumentationReport *borrowed = nullptr;
+            if (scenario_ == "instr-disable035-handoff") {
+                detach_payload_ = std::make_unique<irmel::InstrumentationReport>(
+                    rich_instrumentation_report());
+                borrowed = detach_payload_.get();
+            }
+            producer_ = std::thread{[this, borrowed] {
                 const char *base = std::getenv("AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_BARRIER");
                 if (!base) std::abort();
                 wait_for_file(std::string{base} + ".start");
                 auto report = rich_instrumentation_report();
-                report_callback_(*this, &report);
+                report_callback_(*this, borrowed ? borrowed : &report);
                 record("instrumentation_callback_returned");
             }};
         }
@@ -4535,7 +4564,7 @@ public:
         }
         std::promise<mel::ErrorOr<std::shared_ptr<irmel::InstrumentationReport>>> promise;
         auto future = promise.get_future();
-        if (scenario_ == "completion-scale")
+        if (scenario_ == "completion-scale" || scenario_ == "instr-disable035-requests")
             return held_request(response, 4);
         if (scenario_ == "instr-reject")
             promise.set_value(mel::ErrorOr<std::shared_ptr<irmel::InstrumentationReport>>{
@@ -4600,14 +4629,28 @@ public:
             mel::ErrorOr<std::shared_ptr<irmel::InstrumentationReport>>{response});
         return future;
     }
+    // Handoff fixture only: the controller proves the callback has not yet
+    // acquired payload admission. ASan catches a read after detach retires it.
+    void retire_detach_payload() { detach_payload_.reset(); }
 private:
+    bool disable035() const { return scenario_.starts_with("instr-disable035-"); }
+    void lifecycle_report(std::uint32_t command_id)
+    {
+        if (!report_callback_ || scenario_ == "instr-disable035-handoff") return;
+        auto report = rich_instrumentation_report();
+        report.setCommandID(command_id);
+        report_callback_(*this, &report);
+        record("instrumentation_lifecycle_callback_returned");
+    }
     std::string scenario_;
-    bool enabled_{};
+    std::atomic<bool> enabled_{};
+    unsigned close_disables_{};
     bool release_{};
     std::atomic<bool> held_released_{};
     std::mutex mutex_;
     std::condition_variable ready_;
     std::thread producer_;
+    std::unique_ptr<irmel::InstrumentationReport> detach_payload_;
     std::function<void(irmel::Channel&, const irmel::InstrumentationReport *const)>
         report_callback_;
 };
@@ -7533,6 +7576,8 @@ public:
     }
     Return detachChannel(std::shared_ptr<irmel::Channel> channel) override
     {
+        if (instance_ == "instr-disable035-handoff")
+            std::dynamic_pointer_cast<MockInstrumentationChannel>(channel)->retire_detach_payload();
         if (!std::dynamic_pointer_cast<MockImageChannel>(channel) &&
             !std::dynamic_pointer_cast<MockC2Channel>(channel) &&
             !std::dynamic_pointer_cast<MockHealthStatusChannel>(channel) &&
@@ -7568,6 +7613,10 @@ public:
              instance_ == "c2-detach-fail" ||
              instance_ == "health-detach-fail" ||
              instance_ == "instr-detach-fail" ||
+             instance_ == "instr-disable035-detach-fail" ||
+             instance_ == "instr-disable035-sticky-detach" ||
+             instance_ == "instr-disable035-close-retry" ||
+             instance_ == "instr-disable035-deferred-detach" ||
              instance_ == "track-detach-fail" ||
              instance_ == "track-update-detach-fail" ||
              instance_ == "track-response-detach-fail" ||
