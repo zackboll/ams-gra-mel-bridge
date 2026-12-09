@@ -16054,7 +16054,7 @@
     "ada/src/ams-mel.adb": "5f3abf3e9ee264da4da5898ad7500ea1e550d5a7ce76563243463f1f287fe7db",
     "ada/src/ams-mel.ads": "8356a8d10aa905993f849affe0e01d23b4343a4f81b1f8d0704ba0366a9fc426",
     "ada/src/ams-mel_c_api.ads": "41cfc59c4b8f54610df41dc66e2a4ef9e65503835da070454e4e94e4f364503a",
-    "native/include/ams_mel/abi.h": "1d31083a00d49e0595d4d25d06f2ed591399f78185fb278d55624d4fe0bc55ce",
+    "native/include/ams_mel/abi.h": "7c5ea6094afdd95cb4e25f1c83270beabc946b7fadaeab180878e3c70130c29c",
     "native/src/abi.cpp": "a8a2c41770297b7bb5a3b0d8f8e50fce89ea275a596cc56d207fe41f345501b1",
     "native/src/common_channel_requests.cpp": "5ad22ee843c42d585506908d4f4d68869218c7439e0962d60c9a57b89a8fd99f",
     "native/src/completion_probe.cpp": "b8470e409b4013f001039d800060eaeda4c045935c13e9c7e67c03dd5abfcb10",

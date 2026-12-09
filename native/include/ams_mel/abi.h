@@ -3300,15 +3300,13 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_instrumentation_close(
     ams_mel_ir_instrumentation **instrumentation, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
-/* Conditionally required Track channel (@RequiredIfTrack). This release
- * implements the ownership/lifecycle foundation (Open, Enable,
- * ChannelCapability, Close) plus the @RequiredIfTrack IRSTTrackReport metadata
- * callback, the @RequiredIfTrackUpdate TrackDataUpdate send, the @Optional
- * SystemTrackDataResponse send, and the @Optional inbound
- * RequestSystemTrackData metadata callback, which shares the one bounded Track
- * metadata queue with IRSTTrackReport. CandidateObjectMessage and
- * CandidateObjectPreProcMessage are deliberately not implemented here, so the
- * Track API as a whole is not complete.
+/* Conditionally required Track channel (@RequiredIfTrack). The typed owner
+ * supports TrackDataUpdate and SystemTrackDataResponse, and the Track FIFO
+ * receives IRSTTrackReport, CandidateObjectMessage, RequestSystemTrackData and
+ * CandidateObjectPreProcMessage under their existing registration policies.
+ * The common view provides independent communications metadata, KeepAlive,
+ * CommsTest, standalone Disable and application Buffer registration.
+ * API exposure does not imply support by every provider.
  *
  * Open attaches the upstream channel with ChannelType::IRSTTrack, requires the
  * concrete TrackChannel type, and requires that the reported ChannelCapability
@@ -3322,7 +3320,8 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_track_open(
     ams_mel_ir_track **out_track, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 /* Attached -> Enabling -> Enabled, including after common standalone Disable.
- * Already Enabled is a no-op. Incompatible lifecycle calls are refused. A
+ * Already Enabled is a no-op. Known registrations permit Enable, but an
+ * active Buffer operation or unresolved Buffer ownership blocks it. A
  * non-Success provider Enable fails the lifecycle; the provider call runs
  * unlocked and cannot override terminal Close. */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_track_enable(
@@ -3333,7 +3332,9 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_track_get_capabilities(
     ams_mel_ir_track *track, ams_mel_ir_channel_capability **out_capability,
     char *diagnostic, size_t diagnostic_capacity,
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
-/* Publishes Closed, stops new metadata payload reads, wakes receivers and
+/* An outstanding application Buffer obligation or operation refuses Close
+ * before either metadata receiver stops and leaves the typed owner unchanged.
+ * Otherwise publishes Closed, stops new metadata payload reads, wakes receivers and
  * drains admitted copies before physical teardown. Queued events survive.
  * Teardown disables any outstanding Enable cycle and attempts detach even if
  * Disable failed. Failed standalone Disable is never replayed; a failed
