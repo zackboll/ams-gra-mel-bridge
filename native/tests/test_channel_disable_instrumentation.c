@@ -248,14 +248,15 @@ static void independent_requests(void)
     ams_mel_ir_instrumentation_result_v1 ir;
     ams_mel_ir_return_result_v1 kr;
     ams_mel_ir_channel_comms_test_result_v1 cr;
+    const ams_mel_ir_instrumentation_level_command_v1 matching = {DISABLE_ID, AMS_MEL_IR_PRIORITY_DEBUG};
     CALL(ams_mel_ir_instrumentation_metadata_open, owner, 4U, &metadata);
     CALL(ams_mel_ir_instrumentation_enable, owner);
-    CALL(ams_mel_ir_instrumentation_submit_level, owner, &command, &typed);
+    CALL(ams_mel_ir_instrumentation_submit_level, owner, &matching, &typed);
     CALL(ams_mel_ir_channel_send_keepalive, view, &keep);
     CALL(ams_mel_ir_channel_submit_comms_test, view, &comms_command, &comms);
     disable(second, AMS_MEL_OK, AMS_MEL_IR_RETURN_SUCCESS);
-    drain_one(ENABLE_ID); // matches the pending command's ID
-    drain_one(DISABLE_ID);
+    drain_one(ENABLE_ID);
+    drain_one(DISABLE_ID); // delivered synchronously while the matching command was pending
     CHECK(ams_mel_ir_instrumentation_request_wait(typed, 0U, &ir, ARGS) == AMS_MEL_TIMEOUT);
     CHECK(ams_mel_ir_return_request_wait(keep, 0U, &kr, ARGS) == AMS_MEL_TIMEOUT);
     CHECK(ams_mel_ir_channel_comms_request_wait(comms, 0U, &cr, ARGS) == AMS_MEL_TIMEOUT);
@@ -468,6 +469,28 @@ static void detach_cases(const char *which)
     }
 }
 
+static void deferred_sticky_failure(void)
+{
+    ams_mel_ir_return_request *keep = NULL;
+    ams_mel_ir_return_result_v1 result;
+    CALL(ams_mel_ir_instrumentation_metadata_open, owner, 4U, &metadata);
+    CALL(ams_mel_ir_instrumentation_enable, owner);
+    CALL(ams_mel_ir_channel_send_keepalive, view, &keep);
+    disable(view, AMS_MEL_PROVIDER_FAILED, AMS_MEL_IR_RETURN_FAIL);
+    CHECK(ams_mel_ir_instrumentation_close(&owner, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(!owner);
+    CALL(ams_mel_session_close, &session);
+    no_detach();
+    release_request(1U);
+    CHECK(ams_mel_ir_return_request_wait(keep, 5000U, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CALL(ams_mel_ir_return_request_close, &keep);
+    worker_gone(1U, 1U);
+    drain_one(ENABLE_ID);
+    empty(AMS_MEL_PROVIDER_FAILED);
+    CHECK(log_count("instrumentation_disabled\n") == 1U);
+    CHECK(!log_count("channel_detach_failed\n"));
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 2);
@@ -476,7 +499,8 @@ int main(int argc, char **argv)
     CHECK(fd >= 0 && !close(fd));
     CHECK(!setenv("AMS_MEL_TEST_LIFETIME_LOG", log_path, 1));
     char scenario[96];
-    CHECK(snprintf(scenario, sizeof scenario, "instr-disable035-%s", which) > 0);
+    CHECK(snprintf(scenario, sizeof scenario, "instr-disable035-%s",
+                   !strcmp(which, "deferred-sticky") ? "fail" : which) > 0);
     CALL(ams_mel_session_open, AMS_MEL_TEST_MOCK_PROVIDER, scenario, "", &session);
     ams_mel_ir_instrumentation_config_v1 config = {0};
     config.channel_type = AMS_MEL_IR_CHANNEL_INSTRUMENTATION;
@@ -505,6 +529,7 @@ int main(int argc, char **argv)
     } else if (!strcmp(which, "cycles")) cycles();
     else if (!strcmp(which, "requests")) independent_requests();
     else if (!strcmp(which, "handoff")) close_handoff();
+    else if (!strcmp(which, "deferred-sticky")) deferred_sticky_failure();
     else if (!strcmp(which, "metadata-late")) {
         CALL(ams_mel_ir_instrumentation_enable, owner);
         disable(view, AMS_MEL_OK, AMS_MEL_IR_RETURN_SUCCESS);

@@ -1225,7 +1225,7 @@ if(AMS_MEL_BUILD_TESTS)
     ams_mel_warnings(test_channel_disable_instrumentation)
     foreach(case never cycles metadata-late requests fail refuse not-implemented bad-pointer unknown
             throw-before throw-after enable-throw-before enable-throw-after detach-fail sticky-detach
-            close-retry deferred-detach reentry enable-close disable-close concurrent-enable
+            close-retry deferred-detach deferred-sticky reentry enable-close disable-close concurrent-enable
             concurrent-disable handoff)
         add_test(NAME channel_disable_instrumentation_${case}
             COMMAND test_channel_disable_instrumentation ${case})
