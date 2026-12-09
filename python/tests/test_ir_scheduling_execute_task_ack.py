@@ -142,6 +142,101 @@ class SurfaceTests(unittest.TestCase):
         self.assertIsNone(m.ExecuteTaskAckOpenError(INVALID, "y").registration)
 
 
+class Forged(int):
+    """Hostile int subclass: every comparison claims to be in range and nonzero."""
+
+    def __lt__(self, other):
+        return False
+
+    def __gt__(self, other):
+        return False
+
+    def __le__(self, other):
+        return True
+
+    def __ge__(self, other):
+        return True
+
+    def __eq__(self, other):
+        return False
+
+    def __ne__(self, other):
+        return True
+
+    __hash__ = int.__hash__
+
+
+class Benign(int):
+    """An int subclass with no overrides; still refused (exact int policy)."""
+
+
+SUBCLASS_VALUES = (Forged(-1), Forged(1 << 64), Forged(1 << 32), Forged(0), Forged(1), Benign(1))
+
+
+class HostileIntegerTests(unittest.TestCase):
+    def test_forged_values_would_wrap_at_the_ctypes_boundary(self):
+        # Establishes why validation alone is insufficient for subclasses.
+        self.assertEqual(c.c_size_t(Forged(-1)).value, (1 << (8 * c.sizeof(c.c_size_t))) - 1)
+        self.assertEqual(c.c_uint32(Forged(1 << 32)).value, 0)
+        self.assertFalse(Forged(0) == 0)
+
+    def test_integer_subclass_capacity_refused_without_native_call_or_one_shot(self):
+        with scheduling_for() as (_, scheduling):
+            with mock.patch.object(n, OPEN) as opened:
+                for value in SUBCLASS_VALUES:
+                    with self.subTest(value=repr(value)):
+                        failure = open_error(self, INVALID, lambda: scheduling.open_execute_task_ack(value),
+                                             message="queue_capacity must be an exact int")
+                        self.assertIsNone(failure.registration)
+                opened.assert_not_called()
+            self.assertFalse(getattr(scheduling, "_execute_task_ack_attempted", False))
+            with mock.patch.object(n, OPEN, wraps=getattr(n, OPEN)) as opened:
+                with scheduling.open_execute_task_ack(8) as stream:
+                    self.assertIs(type(opened.call_args.args[1]), int)
+                    self.assertEqual(opened.call_args.args[1], 8)
+                    self.assertEqual(stream.receive(), SYNC[0])
+
+    def test_integer_subclass_timeout_refused_before_native_receive(self):
+        with owners() as (_, _, stream):
+            with mock.patch.object(n, RECEIVE) as receive:
+                for value in SUBCLASS_VALUES:
+                    with self.subTest(value=repr(value)):
+                        error(self, INVALID, lambda: stream.receive(value),
+                              message="timeout_ms must be an exact int")
+                receive.assert_not_called()
+            self.assertEqual(tuple(stream.receive() for _ in SYNC), SYNC)  # Nothing consumed.
+
+    def test_integer_subclass_identifiers_refused_at_construction(self):
+        for value in SUBCLASS_VALUES:
+            for args in ((value, 0), (0, value)):
+                with self.subTest(args=tuple(map(repr, args))):
+                    error(self, INVALID, lambda: Ack(*args))
+        value = Ack(MAX, 0)
+        self.assertIs(type(value.command_id), int)
+
+    def test_one_shot_and_parent_rechecked_after_final_preparation(self):
+        for case in ("parent-closed", "attempt-marked"):
+            with self.subTest(case=case), scheduling_for() as (_, scheduling):
+                real = impl._call_with_diagnostic
+
+                def prepare_then_interfere(call):
+                    # Runs after the stream, slots and registration pointer exist,
+                    # immediately before register() is dispatched.
+                    if case == "parent-closed":
+                        scheduling.close()
+                    else:
+                        scheduling._execute_task_ack_attempted = True
+                    return real(call)
+                close = mock.Mock(wraps=getattr(n, CLOSE))
+                with mock.patch.object(impl, "_call_with_diagnostic", side_effect=prepare_then_interfere), \
+                        mock.patch.object(n, OPEN) as opened, \
+                        mock.patch.object(m.ExecuteTaskAckStream, "_close_function", staticmethod(close)):
+                    open_error(self, INVALID, scheduling.open_execute_task_ack)
+                    opened.assert_not_called()
+                    gc.collect()
+                    close.assert_not_called()  # No owner was ever published.
+
+
 class ReceptionTests(unittest.TestCase):
     def test_sync_registration_values_fifo_and_release_before_publication(self):
         with owners() as (_, scheduling, stream):

@@ -27,8 +27,25 @@ class ExecuteTaskAck:
     request_id: int
 
     def __post_init__(self) -> None:
-        _validate_uint32(self.command_id, "command_id")
-        _validate_uint32(self.request_id, "request_id")
+        _exact_uint32(self.command_id, "command_id")
+        _exact_uint32(self.request_id, "request_id")
+
+
+def _exact_int(value: object, name: str) -> None:
+    # Exclude int subclasses: their comparison or conversion hooks could pass a
+    # check that ctypes would not honour (it converts modulo the C width).
+    if type(value) is not int:
+        raise _local_error(ErrorKind.INVALID_ARGUMENT, f"{name} must be an exact int")
+
+
+def _exact_uint32(value: object, name: str) -> None:
+    _exact_int(value, name)
+    _validate_uint32(value, name)
+
+
+def _exact_timeout(timeout_ms: object) -> None:
+    _exact_int(timeout_ms, "timeout_ms")
+    _validate_timeout(timeout_ms)
 
 
 @dataclass(frozen=True)
@@ -66,6 +83,7 @@ def _open_execute_task_ack(parent, queue_capacity: int) -> ExecuteTaskAckStream:
     stream = None
     try:
         parent._require_open()
+        _exact_int(queue_capacity, "queue_capacity")
         _validate_size_t(queue_capacity, "queue_capacity")
         if queue_capacity == 0:
             raise _local_error(ErrorKind.INVALID_ARGUMENT, "queue_capacity must be positive")
@@ -79,6 +97,11 @@ def _open_execute_task_ack(parent, queue_capacity: int) -> ExecuteTaskAckStream:
 
         def register(diagnostic, required):
             capacity, required_pointer = len(diagnostic), ctypes.byref(required)
+            # Recheck after final argument and diagnostic preparation, then mark
+            # the attempt immediately before dispatch; no Python runs in between.
+            parent._require_open()
+            if getattr(parent, "_execute_task_ack_attempted", False):
+                raise _local_error(ErrorKind.INVALID_ARGUMENT, "ExecuteTaskAck registration is one-shot")
             parent._execute_task_ack_attempted = True
             return open_native(owner, queue_capacity, output, registration_pointer,
                                diagnostic, capacity, required_pointer)
@@ -147,7 +170,7 @@ class ExecuteTaskAckStream(_NativeOwner):
         before a native STREAM_STOPPED or PROVIDER_FAILED status is reported.
         """
         self._require_open()
-        _validate_timeout(timeout_ms)
+        _exact_timeout(timeout_ms)
         event = _native.IrSchedulingAckEventHandle()
         output = ctypes.byref(event)
         close_native = _native.ams_mel_ir_scheduling_execute_task_ack_event_close

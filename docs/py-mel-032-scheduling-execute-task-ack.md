@@ -26,8 +26,9 @@ Authoritative interface: vendored pinned IR MEL
 
 ## Public API
 
-`ams_mel` and `ams_mel.ir` both export the same five objects. Their canonical
-`__module__` and pickle path is `ams_mel`.
+`ams_mel` and `ams_mel.ir` both export the same four new types, and
+`SchedulingChannel` gains one method. The canonical `__module__` and pickle
+path of each type is `ams_mel`.
 
 | Name | Kind |
 | --- | --- |
@@ -53,8 +54,15 @@ Both identifiers keep all 32 bits. Zero, `UINT32_MAX`, high-bit, unequal and
 duplicate values are all valid and are preserved exactly. No nonzero, equality
 or uniqueness rule is applied.
 
-Constructing `ExecuteTaskAck` directly checks that each field is a non-bool
+Constructing `ExecuteTaskAck` directly checks that each field is an exact
 `int` in `[0, UINT32_MAX]`.
+
+**Exact integers.** Each identifier, `queue_capacity` and `timeout_ms` must
+have type exactly `int`. Bool and every `int` subclass are refused with
+`INVALID_ARGUMENT` before any native call. The reason: ctypes converts an
+integer modulo the C width, while a subclass's comparison hooks could pass a
+range check (for example, `c_size_t` of a forged `-1` becomes `SIZE_MAX`). The
+existing PY-MEL-024/025/029/030 operations follow the same policy.
 
 An acknowledgement only shows that the provider delivered metadata. It does
 not show that a task completed or succeeded, and it is never matched to a
@@ -65,7 +73,7 @@ local request. That includes a CommsTest with the same identifiers.
 `open_execute_task_ack` is allowed while the owner is Attached or Enabled. It
 never calls Enable.
 
-The capacity must be a positive integer (not bool) that fits in `size_t`.
+The capacity must be a positive exact `int` that fits in `size_t`.
 Before marking the attempt, Python validates the input and prepares:
 
 - the stream owner;
@@ -75,8 +83,9 @@ Before marking the attempt, Python validates the input and prepares:
 Each typed Scheduling owner gets one attempt. Python failures before the
 native call leave that attempt available: local validation failures, a closed
 parent, and preparation failures such as allocation. The attempt is marked
-immediately before the native call. A refusal, exception or unknown result
-after that point uses it up. Native consumes its own one-shot inside the same
+immediately before the native call, after Python has rechecked, following all
+argument and diagnostic preparation, that the parent is open and the attempt
+is unused. A refusal, exception or unknown result after that point uses it up. Native consumes its own one-shot inside the same
 call, so a natively ineligible owner (for example after Enable failed) is
 refused with `INVALID_ARGUMENT` before any provider call.
 
@@ -97,14 +106,18 @@ during registration; those values are queued before Open returns.
 | Inconsistent success (no owner or non-SUCCESS Return) | `PROTOCOL_INCONSISTENCY`. Any published owner is closed exactly once. |
 
 `registration` is never inferred from a status or a diagnostic. The native
-status, diagnostic and `diagnostic_required` are kept as returned.
+status, diagnostic and `diagnostic_required` are kept as returned. Only
+`MelError`s are wrapped as `ExecuteTaskAckOpenError`. Any other exception from
+preparation or invocation (for example `MemoryError` or `KeyboardInterrupt`)
+propagates unchanged after the single cleanup attempt.
 
 ## Reception, counters and errors
 
 Each native owner has one bounded FIFO, filled in successful-enqueue order with
 DROP-INCOMING overflow. There is no Python thread and no secondary queue.
 
-`receive(timeout_ms)` validates the timeout with the existing uint32 policy.
+`receive(timeout_ms)` validates the timeout as an exact `int` under the
+existing uint32 policy.
 Zero means poll. Then it:
 
 1. Receives one event owner.
@@ -153,6 +166,10 @@ the provider library. Native callback state alone controls provider retention.
 | Uncertain deferred detach | The graph is retained permanently and Receive reports `PROVIDER_FAILED` after draining. |
 | Retained Scheduling detach failure | Values drain, then `PROVIDER_FAILED`. Only an explicit Scheduling Close retry releases the graph. |
 | Provider unload | Already received `ExecuteTaskAck` values are plain Python ints and remain valid. |
+
+`is_open` reports only that a non-null local handle is held. After an
+uncertain Close it can stay `True` while every operation re-raises the
+remembered error.
 
 Stream Close is idempotent after a release that is known to have succeeded.
 If a Close attempt fails, raises or leaves the slot unconsumed, Python
@@ -223,7 +240,7 @@ diff against `main` contains only the Python sources, tests and this document.
 
 ### Tests added
 
-`python/tests/test_ir_scheduling_execute_task_ack.py` has 31 tests. The
+`python/tests/test_ir_scheduling_execute_task_ack.py` has 36 tests. The
 `CompiledMockTests` class runs 27 isolated child-process scenarios against the
 compiled mock provider and the test facade's ExecuteTaskAck probes. It covers:
 
@@ -257,7 +274,10 @@ private ctypes boundary. They cover:
 - open-path inconsistency and preparation failure;
 - the published Return separately from the native status;
 - finalization and context semantics;
-- the documented example.
+- the documented example;
+- forged and benign `int` subclasses for capacity, timeout and both
+  identifiers (no native call and no one-shot consumption);
+- the parent and one-shot recheck after final preparation.
 
 Public-surface tests were updated in `test_public_modules.py`, `test_abi.py`
 and `test_ir_scheduling_foundation.py`.
@@ -272,7 +292,9 @@ Seven deliberate implementation mutants were each detected by the suite:
 - ignored registration Return;
 - forgotten close error.
 
-Nine high-risk child scenarios passed 225 of 225 repeated executions.
+Four further mutants of the exact-int and dispatch-recheck guards were also
+each detected. Nine high-risk child scenarios passed 225 of 225 repeated
+executions.
 
 ### Local gates
 
@@ -292,9 +314,10 @@ each exit code was recorded. Ada used GNAT 16.1.0 and GPRbuild 26.0.1.
 | `make check` | Recorded in the PR ledger for the exact final HEAD |
 | `scripts/check_doc_source_integrity.py`, `scripts/check_final_newlines.py`, `python3 -W error -m compileall -q python/ams_mel python/tests`, `git diff --check` | 0 |
 
-A later test-only commit made the documented-example test locate the provider
-through `AMS_MEL_TEST_PROVIDER_DIR`. The PR ledger records the complete gate
-rerun on the resulting final HEAD.
+Later commits made the documented-example test locate the provider through
+`AMS_MEL_TEST_PROVIDER_DIR` and corrected the independent review's P2 finding
+(exact-int validation and the dispatch recheck). The PR ledger records the
+complete gate rerun on the final HEAD.
 
 ### Generated Python reference
 
