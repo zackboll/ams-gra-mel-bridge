@@ -174,8 +174,9 @@ impl SchedulingChannel {
     /// [`ExecuteTaskAckOpenError::error`] preserves the native or safe-layer
     /// error and diagnostic. [`ExecuteTaskAckOpenError::registration`]
     /// separately reports a recognized provider Return, such as
-    /// [`CommandReturn::NotSupported`]. Failed, Closed and already-attempted
-    /// owners are [`ErrorKind::InvalidArgument`] with no Return. A
+    /// [`CommandReturn::NotSupported`]. A locally closed owner reports
+    /// [`ErrorKind::ProviderFailed`]. Native ineligible or already-attempted
+    /// owners report [`ErrorKind::InvalidArgument`]. Neither has a Return. A
     /// contradictory successful output is [`ErrorKind::ProtocolInconsistency`].
     /// An owner unexpectedly published with any failure receives exactly one
     /// best-effort release, and the primary error is kept.

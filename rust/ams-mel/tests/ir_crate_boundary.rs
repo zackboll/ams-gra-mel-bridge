@@ -30,6 +30,17 @@ fn ir_types_are_identical_not_wrapped() {
     let _ack_open: fn(ir::ExecuteTaskAckOpenError) -> legacy::ExecuteTaskAckOpenError =
         |value| value;
     let _ack_stream: fn(ir::ExecuteTaskAckStream) -> legacy::ExecuteTaskAckStream = |value| value;
+    let _report: fn(ir::TaskExecutingRep) -> legacy::TaskExecutingRep = |value| value;
+    let _status: fn(ir::TaskCompletionStatus) -> legacy::TaskCompletionStatus = |value| value;
+    let _counters: fn(ir::TaskExecutingCounters) -> legacy::TaskExecutingCounters = |value| value;
+    let _open_error: fn(ir::TaskExecutingOpenError) -> legacy::TaskExecutingOpenError =
+        |value| value;
+    let _stream: fn(ir::TaskExecutingStream) -> legacy::TaskExecutingStream = |value| value;
+    let _open: fn(
+        &mut legacy::SchedulingChannel,
+        usize,
+    ) -> Result<ir::TaskExecutingStream, ir::TaskExecutingOpenError> =
+        legacy::SchedulingChannel::open_task_executing;
 }
 
 #[test]
