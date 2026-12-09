@@ -108,3 +108,71 @@ doctests and a concrete crate-boundary identity test cover the public API.
 
 Qualification uses the compiled mock on Linux x86-64 only. No real provider,
 Squall, hardware, general callback quiescence, or non-LP64 target is qualified.
+
+## Source identities and production ABI
+
+- Starting `origin/main` and prerequisite PR #289 merge:
+  `f35c584061b9f92ecb52bc6b3825f029d5666121` (tree
+  `6ee404285a7f5383b45041aa7cb221a17e4f0e76`). The only open PR found at
+  kickoff, #290, touched Python and its own documentation/test tooling, not
+  this feature's files.
+- Qualified Rust tree: `92481a2f11c4adea8cadb515035215c02e31ec13` at
+  `175405f986a93a9afe5e1741d9a1a58dd8d38dfa`. Native tree (unchanged):
+  `d30ef5e91984f74f04cd079425712f3f635df0ac`.
+- Independent GCC 14.2 Release runs with `AMS_MEL_BUILD_TESTS=OFF` gave
+  byte-identical production DSOs (SHA-256
+  `841ad070d5cbfcfe1939face11c0323045f615d5f91ca1023f624562397157b3`).
+  `readelf --dyn-syms --wide` confirmed 362 exports at `AMS_MEL_0.1`, no
+  test exports, and no symbol inventory delta. Both SONAMEs are
+  `libams_mel_c.so.0`. Production ABI delta: **zero**.
+
+The local evidence directory is `/home/zboll/git/ams-rust-ir-030-evidence/`.
+It contains build identities, stage exit codes, logs, runners and ABI inventories.
+GCC 14.2, Clang 19.1.7 and Rust 1.98.1 were used. The prior task's native
+artifacts had a different source tree; new builds were reused across the tests
+that shared their toolchain and instrumentation. Alire stages with native build
+actions are serialized after test users of the same tree.
+
+## Local qualification
+
+| Gate | Result |
+| --- | --- |
+| GCC Release, Clang Debug and Clang Release | Per configuration: 14/14 SchedCreatedRep CTest cases, 297/297 Scheduling CTest cases, 54 private and 176 compiled-mock Scheduling Rust tests, and the raw `scheduling_schedule_created_abi` test passed. Each focused Rust suite has one ignored subprocess entry point. |
+| CTest inventory | The requested `^ir_scheduling_schedule_created_` regex matches zero existing test names. The 14 cases, including the strict C11 layout probe, are registered as `^ir_scheduling_created_`; qualification uses that actual prefix. |
+| Deterministic native lifetime repetitions | 120/120 on Clang Debug (6 cases × 20); sync delivery, wake on stop, admitted copy drainage, teardown without a provider pin, coexistence and failed detach. |
+| Deterministic Rust repetitions | 300/300 against GCC Release (12 compiled-mock subprocess scenarios × 25). |
+| `cargo test --locked --workspace` | 921 passed, including 84 doctests; 17 ignored, none failed. Cargo Debug against the GCC Release facade. |
+| `cargo check --locked --workspace --all-targets`; `cargo clippy --locked --workspace --all-targets -- -D warnings`; `cargo fmt --all -- --check` | Passed. |
+| `cargo doc --locked --no-deps` | All five crates passed with `-D warnings`; the four safe crates also denied `missing_docs`. |
+| Pinned `make docs` via `alr -C docs/toolchain exec` | Passed at `8a5f13567282162030a497fd7fc4f31a40a2097b` (before the crate-level callback-count wording correction), with GNATdoc 26.0.0 and enhancer 0.1.8. All five types and method anchors were verified under both public crates in `.doc-tools/current/published/rust`. The standalone Rustdoc gate used the corrected tree. |
+| `cargo run --locked -p ams-mel-ir --example scheduling_schedule_created` | Passed: 3 callbacks, no drops or malformed reports; retained command `4294967295`, count `0`, vector length `300`. |
+
+## Sanitizer findings
+
+Focused Clang ASan/UBSan passed 14/14 SchedCreatedRep and 297/297 Scheduling
+cases with fatal diagnostics. Rust ASan (`RUSTC_BOOTSTRAP=1`,
+`RUSTFLAGS=-Zsanitizer=address`, explicit `x86_64-unknown-linux-gnu` target)
+against GCC Release passed 54 private and 176 compiled-mock Scheduling tests
+and the example. A separate mixed run of the uninstrumented Rust test binaries
+against the instrumented Clang facade and mock passed the same 54/176 tests.
+Leak detection was off for deliberately retained graphs, as in RUST-IR-029;
+no leak-freedom claim is made.
+
+The full Clang sanitizer suite is **not** a pass. Six baseline findings remain
+separate from this work and were not suppressed:
+
+| Case | Finding |
+| --- | --- |
+| `rf-product-rx-large-registration-throw-active` | ASan intercepts the guard-page fault |
+| `rf-product-rx-large-mid-callback-close` | ASan intercepts the guard-page fault |
+| `rf-product-rx-extra-large-registration-throw-active` | ASan intercepts the guard-page fault |
+| `rf-product-rx-extra-large-mid-callback-close` | ASan intercepts the guard-page fault |
+| `rf-product-rx-extra-large-pages` | ASan intercepts the guard-page fault |
+| `ir_track_metadata_contract` | UBSan: out-of-domain pinned `HotRegionTypeEnum` |
+
+The first full run (`ctest -j6`) was 1,252/1,259 (exit 8): those six plus a
+30-second timeout in the unrelated `rf-job-interval-event-controls` case.
+That case passed three isolated repetitions on the same binary (20.47–23.89
+seconds) but timed out again in the `-j3` full rerun (1,252/1,259, exit 8).
+This is separate from the six sanitizer diagnostics and was not counted as a
+pass in either full run.
