@@ -209,11 +209,13 @@ package body AMS_MEL_IR_Disable_Tests is
       Ins.Enable (Channel);
       Check_Request;
       V.Disable (View);
-      declare
-         Request : constant Ins.Instrumentation_Request := Ins.Submit (Channel, Command);
-         pragma Unreferenced (Request);
       begin
-         raise Program_Error with "Disabled Instrumentation accepted a typed submission";
+         declare
+            Request : constant Ins.Instrumentation_Request := Ins.Submit (Channel, Command);
+            pragma Unreferenced (Request);
+         begin
+            raise Program_Error with "Disabled Instrumentation accepted a typed submission";
+         end;
       exception
          when AMS.MEL.Provider_Error =>
             null;
@@ -227,11 +229,13 @@ package body AMS_MEL_IR_Disable_Tests is
       Check_Request;
       Ins.Close (Channel);
       Check_Report (16#E123_4567#);
-      declare
-         Unexpected : constant Ins.Instrumentation_Report := Reports.Receive (Stream);
-         pragma Unreferenced (Unexpected);
       begin
-         raise Program_Error with "Metadata did not stop after Close";
+         declare
+            Unexpected : constant Ins.Instrumentation_Report := Reports.Receive (Stream);
+            pragma Unreferenced (Unexpected);
+         begin
+            raise Program_Error with "Metadata did not stop after Close";
+         end;
       exception
          when IR.Stream_Stopped =>
             null;
