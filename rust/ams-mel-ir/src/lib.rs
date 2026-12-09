@@ -46,7 +46,7 @@
 //! [`SchedulingChannel`] provides attachment, explicit Enable, capability
 //! snapshots, weak common requests and [`SchedulingChannel::exec_abort`].
 //! Later tasks added the Stare, Scan and Track tasks and prioritized track
-//! lists. Two of the six Scheduling-specific metadata callbacks are exposed:
+//! lists. Three of the six Scheduling-specific metadata callbacks are exposed:
 //! ExecuteTaskAck (RUST-IR-028), TaskExecutingRep (RUST-IR-029) and
 //! SchedCreatedRep (RUST-IR-030).
 //!
