@@ -17,16 +17,17 @@ with Interfaces;
 --  and the @Optional CandidateObjectPreProcMessage inbound metadata are all
 --  implemented in the child packages.
 --
---  Every published TrackChannel-specific surface is therefore represented and
---  the safe Ada Track API is complete. Positive Track behavior remains
+--  Every published TrackChannel-specific operation is represented. Inherited
+--  communications metadata and application Buffer operations remain unsupported.
+--  Positive Track behavior remains
 --  mock-only: pinned Squall cannot attach a Track channel through
 --  Control::attachChannel.
 --
 --  Facade lifecycle policy: Open attaches the upstream channel. Capabilities
 --  is valid while attached or enabled. Enable explicitly calls upstream
---  Channel::enable and is idempotent once enabled. Close disables when Enable
---  was attempted, detaches, and releases the provider/session graph; a Track
---  channel keeps that graph alive independently of its parent Session.
+--  Channel::enable and is idempotent once enabled. Common Channel.Disable
+--  leaves the same owner Attached for explicit re-enable. Terminal Close
+--  detaches and releases the provider/Session graph when safe.
 
 package AMS.MEL.IR.Track is
    --  Safe Track attachment, lifecycle and complete inbound IRST report value.
@@ -68,7 +69,8 @@ package AMS.MEL.IR.Track is
    procedure Enable (Channel : in out Track_Channel);
    --  Explicitly enable an Attached channel; already Enabled is idempotent.
    --  Provider refusal/exception raises a provider error and marks failure;
-   --  retrying Enable does not recover a failed lifecycle.
+   --  retrying Enable does not recover a failed lifecycle. Enable after successful
+   --  common Disable starts a new cycle. Provider lifecycle calls run unlocked.
    --  @param Channel Open Attached or already Enabled owner; serialize owner operations.
    function Capabilities (Channel : Track_Channel) return IR.Channel.Channel_Capability;
    --  Copy provider capabilities while Attached or Enabled. A closed/failed
@@ -80,16 +82,18 @@ package AMS.MEL.IR.Track is
    --  Allocate a weak common view without changing lifecycle. Closed owner or
    --  native failure raises a provider error. View closure leaves this typed
    --  owner intact; admitted common requests retain their own lifetime claims.
+   --  Channel.Disable on the view does not detach the owner or cancel work.
    --  @param Channel Open Track owner to reference weakly.
    --  @return Weak common view; its handle presence does not prove target existence.
    procedure Close (Channel : in out Track_Channel);
    --  Stop public admission and close the owner without cancelling futures.
-   --  Physical disable/detach waits for all pending update, system-response and
-   --  common requests. Disable is attempted if enabling was attempted; detach
-   --  failure retains the graph/handle for retry. Disable failure can raise a
-   --  provider error even after successful detach consumed the handle. Provider
-   --  channel destruction, then callback-count drain, establishes quiescence;
-   --  disable return alone does not. Orphaned unsafe cleanup retains resources.
+   --  Metadata stops admitting payload reads; queued events drain. Physical
+   --  teardown waits for admitted copies, all four request families and lifecycle
+   --  calls. Close disables any outstanding Enable cycle. A failed standalone
+   --  Disable is not replayed and can raise a provider error even after detach.
+   --  A synchronous detach failure keeps the owner for Close retry; deferred
+   --  unsafe cleanup retains the orphan. The graph survives channel destruction
+   --  and bridge callback drain, not arbitrary provider invocation frames.
    --  @param Channel Track owner to close; serialize against its public operations.
 
    --  Upstream IrstTrackState. The Idle literal is prefixed because

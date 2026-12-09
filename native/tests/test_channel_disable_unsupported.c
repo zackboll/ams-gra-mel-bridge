@@ -19,6 +19,7 @@ int main(void)
     ams_mel_ir_channel *views[4] = {NULL, NULL, NULL, NULL};
     ams_mel_ir_return_t result;
     ams_mel_ir_buffer *buffer = NULL;
+    ams_mel_ir_channel_comms_metadata *comms = NULL;
     ic.channel_type = AMS_MEL_IR_CHANNEL_INSTRUMENTATION;
     tc.channel_type = AMS_MEL_IR_CHANNEL_IRST_TRACK;
     sc.channel_type = AMS_MEL_IR_CHANNEL_SCHEDULING;
@@ -37,9 +38,14 @@ int main(void)
     for (unsigned pass = 0; pass < 2; ++pass) {
         for (unsigned i = 0; i < 4; ++i) {
             CHECK(ams_mel_ir_channel_disable(views[i], &result, ARGS) ==
-                  (i == 0 || i == 2 ? AMS_MEL_OK : AMS_MEL_PROVIDER_FAILED));
-            CHECK(result == ((i == 0 || i == 2) && pass ? AMS_MEL_IR_RETURN_SUCCESS : UINT32_MAX));
+                  (i != 3 ? AMS_MEL_OK : AMS_MEL_PROVIDER_FAILED));
+            CHECK(result == (i != 3 && pass ? AMS_MEL_IR_RETURN_SUCCESS : UINT32_MAX));
             if (i == 0 || i == 2) continue; /* Eligible when Attached; see registration matrix. */
+            if (i == 1) {
+                CHECK(ams_mel_ir_channel_comms_metadata_open(views[i], 1U, &comms, &result, ARGS) ==
+                      AMS_MEL_PROVIDER_FAILED);
+                CHECK(!comms); /* Common metadata does not set Return on local refusal. */
+            }
             CHECK(ams_mel_ir_channel_register_buffer(views[i], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
             CHECK(ams_mel_ir_channel_unregister_buffer(views[i], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
