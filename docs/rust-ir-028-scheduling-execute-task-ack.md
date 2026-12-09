@@ -391,4 +391,3 @@ Exit 101 means the tests detected the mutation.
 Each mutation is detected by at least one suite. The mock fixture cannot
 produce contradictory outputs, so those mutations are detected only by the
 private seams. No mutant failed to compile.
-
