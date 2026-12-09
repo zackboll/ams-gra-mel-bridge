@@ -1785,11 +1785,15 @@
         {
           "path": "native/tests/test_ir_scheduling_scan_performance.c",
           "symbol": "rejected_buffer_close"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "buffer_obligations"
         }
       ],
-      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine.",
+      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path.",
       "limitations": [
-        "Instrumentation and Track remain unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
+        "Track remains unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
       ],
       "representation": []
     },
@@ -1836,9 +1840,21 @@
         {
           "path": "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb",
           "symbol": "Run"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "combined_streams"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "combined_handoff"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb",
+          "symbol": "Instrumentation_Lifecycle"
         }
       ],
-      "notes": "Explicit actual-provider callback reception on C2 (existing C2 queue) and on HealthAndStatus, Image including control-only, StackedImage and Scheduling (shared common receiver). Future completion never manufactures metadata. Partial overall: Instrumentation and Track remain missing.",
+      "notes": "Explicit actual-provider callback reception on C2 (existing C2 queue) and on HealthAndStatus, Image including control-only, StackedImage, Scheduling and Instrumentation (shared common receiver). Future completion never manufactures metadata. Partial overall: Track remains missing.",
       "limitations": [
         "No unregister; one attempt per typed channel including failure. Close deactivates admission, not provider callback registration. Mock qualification is not real communications transport qualification."
       ],
@@ -1945,11 +1961,15 @@
         {
           "path": "native/tests/test_ir_scheduling_scan_performance.c",
           "symbol": "rejected_buffer_close"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "buffer_obligations"
         }
       ],
-      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine.",
+      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path.",
       "limitations": [
-        "Instrumentation and Track remain unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
+        "Track remains unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
       ],
       "representation": []
     },
@@ -11617,12 +11637,54 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::InstrumentationChannel",
-      "status": "partial",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "Interface operations classified individually; representation of this C++ class is deliberately not exported. Typed safe owners exist, but see individual gaps and image-domain restrictions.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_instrumentation.cpp",
+          "symbol": "ams_mel_ir_instrumentation_open"
+        },
+        {
+          "path": "native/src/ir_instrumentation.cpp",
+          "symbol": "ams_mel_ir_instrumentation_close"
+        },
+        {
+          "path": "native/src/common_channel_requests.cpp",
+          "symbol": "ams_mel_ir_channel_register_buffer"
+        },
+        {
+          "path": "native/src/common_channel_requests.cpp",
+          "symbol": "ams_mel_ir_channel_unregister_buffer"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-instrumentation.ads",
+          "symbol": "Instrumentation_Channel"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-instrumentation.ads",
+          "symbol": "As_Channel"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_channel_buffer_registration.c",
+          "symbol": "main"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "buffer_obligations"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_registration_tests.adb",
+          "symbol": "Run"
+        }
+      ],
+      "notes": "Opaque limited owner and weak common view cover 2 Instrumentation-specific and 8 inherited consumer operations. No additional public getters or fields require representation. Provider construction/destruction and C++ layout remain outside the binding.",
+      "limitations": [
+        "Conditional Instrumentation support and provider Return handling still apply. Buffer registration requires an attached, disabled owner and is not instrumentation-data transfer or callback quiescence.",
+        "Mock-provider qualification only; no real provider or hardware qualification."
+      ],
       "representation": []
     },
     {
@@ -16296,15 +16358,15 @@
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "status": "missing",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "notes": "No exposed registration path on this family; sends alone do not implement callbacks or buffers."
+      "notes": "IRMEL-ADA-037: Register the exact original provider Buffer before Enable or after successful Disable. The obligation guards typed Close before either metadata stream is stopped."
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
-      "status": "missing",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
-      "notes": "No exposed registration path on this family; sends alone do not implement callbacks or buffers."
+      "notes": "IRMEL-ADA-036: Instrumentation.As_Channel and Channel.Metadata.Open reuse the common scalar FIFO. The distinct InstrumentationReport stream and all three request futures remain independent. Disable preserves both registrations; typed Close stops both streams before physical cleanup."
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
@@ -16320,9 +16382,9 @@
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "status": "missing",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "notes": "No exposed registration path on this family; sends alone do not implement callbacks or buffers."
+      "notes": "IRMEL-ADA-037: Explicit same-channel unregister while Attached. Extra shared ownership blocks access, Enable and Close until reconciliation without provider replay."
     },
     {
       "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -16522,8 +16584,8 @@
     }
   ],
   "priorities": [
-    "Complete Instrumentation inherited standalone Disable as an isolated lifecycle slice, with failure, re-entry and pending-request controls; do not change Track or Image eligibility.",
-    "Qualify the remaining Instrumentation and Track inherited communications metadata and Buffer registration independently of their existing feature-specific services.",
+    "Qualify the remaining Track application Buffer operations independently of their existing services.",
+    "Evaluate Track inherited communications metadata and standalone Disable as isolated slices.",
     "Evaluate Health LFStatus, the two Image candidate callbacks and the shared LOS3D dependency closure; qualify StackedImage acquisition and image-format/buffer extensions as separate slices."
   ],
   "qualifications": [
@@ -16561,6 +16623,8 @@
     "IRMEL-ADA-032: only the Scheduling inherited ChannelCommsTestRep registration gains safe Ada credit. Scheduling inherited 5/8 -> 6/8, total 16/19 -> 17/19. Unique safe Ada operations remain 66 and production exports remain 362. See docs/irmel-ada-032-scheduling-comms-metadata.md.",
     "IRMEL-ADA-033: Scheduling Buffer registration and unregistration gain inherited safe Ada credit; Scheduling inherited 6/8 -> 8/8, total 17/19 -> 19/19. Unique safe Ada operations and production exports remain 66 and 362, respectively. See docs/irmel-ada-033-scheduling-buffer-registration.md.",
     "IRMEL-ADA-034 integration evidence (no classification change): ada/tests/src/ams_mel_ir_scheduling_complete_example.adb exercises all 19 consumer paths on one owner with the compiled mock; ams_mel_ir_scheduling_complete_negative.adb exercises lifecycle rejection and optional refusal. See docs/irmel-ada-034-scheduling-completeness.md for the pinned traceability matrix and qualification.",
-    "IRMEL-ADA-035: Instrumentation standalone Disable gains inherited safe Ada credit; Instrumentation inherited 4/8 -> 5/8, total 6/10 -> 7/10. Unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-035-instrumentation-disable.md."
+    "IRMEL-ADA-035: Instrumentation standalone Disable gains inherited safe Ada credit; Instrumentation inherited 4/8 -> 5/8, total 6/10 -> 7/10. Unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-035-instrumentation-disable.md.",
+    "IRMEL-ADA-036: Instrumentation inherited ChannelCommsTestRep registration gains safe Ada credit; inherited 5/8 -> 6/8, total 7/10 -> 8/10. Instrumentation-specific remains 2/2, Scheduling remains 19/19, and unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-036-instrumentation-comms-metadata.md.",
+    "IRMEL-ADA-037: Instrumentation inherited registerBuffer and unregisterBuffer gain safe Ada credit; inherited 6/8 -> 8/8 and total 8/10 -> 10/10. The InstrumentationChannel type is safe_ada. Instrumentation-specific remains 2/2, Scheduling remains 19/19, and unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-037-instrumentation-buffer-registration.md."
   ]
 }

@@ -39,7 +39,7 @@ int main(void)
             CHECK(ams_mel_ir_channel_disable(views[i], &result, ARGS) ==
                   (i == 0 || i == 2 ? AMS_MEL_OK : AMS_MEL_PROVIDER_FAILED));
             CHECK(result == ((i == 0 || i == 2) && pass ? AMS_MEL_IR_RETURN_SUCCESS : UINT32_MAX));
-            if (i == 2) continue; /* Scheduling Buffer admission is covered by the registration matrix. */
+            if (i == 0 || i == 2) continue; /* Eligible when Attached; see registration matrix. */
             CHECK(ams_mel_ir_channel_register_buffer(views[i], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
             CHECK(ams_mel_ir_channel_unregister_buffer(views[i], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
@@ -60,10 +60,6 @@ int main(void)
             CALL(ams_mel_ir_stream_start, image);
         }
     }
-    ams_mel_ir_channel_comms_metadata *comms = NULL;
-    CHECK(ams_mel_ir_channel_comms_metadata_open(views[0], 4U, &comms, &result, ARGS) ==
-          AMS_MEL_PROVIDER_FAILED);
-    CHECK(!comms);
     CALL(ams_mel_ir_instrumentation_close, &instrumentation);
     CALL(ams_mel_ir_track_close, &track);
     CALL(ams_mel_ir_scheduling_close, &scheduling);

@@ -222,10 +222,29 @@ class CommsMetadataTests(health._HealthTestCase):
         self.assertFalse(hasattr(m, "StackedImage"))
 
     def test_instrumentation_is_not_a_successful_empty_receiver(self):
-        with m.Session.open(health.provider(), "common-meta-parity", "") as session:
+        with m.Session.open(health.provider(), "common-meta-refuse", "") as session:
             with session.open_instrumentation_channel(instrumentation.config()) as channel:
                 with channel.channel_view() as view:
                     self.error(m.ErrorKind.PROVIDER_FAILED, view.open_comms_metadata)
+
+    def test_instrumentation_common_view_and_independent_typed_receiver(self):
+        with m.Session.open(health.provider(), "common-meta-instrumentation-ada", "") as session:
+            with session.open_instrumentation_channel(instrumentation.config()) as channel:
+                with channel.channel_view() as view, view.open_comms_metadata() as stream:
+                    with channel.open_metadata() as typed:
+                        channel.enable()
+                        report = typed.receive(1000)
+                        self.assertEqual(report, m.InstrumentationReport(
+                            0xE1234567, 0x89ABCDEF, -8765432109, m.InstrumentationPriority.DEBUG))
+                    self.assertEqual(stream.receive(), m.CommsTestReport(0xFFFFFFFF, 0x80000000))
+                    expected = m.CommsTestReport(0x80000001, 0xFFFFFFFF)
+                    with closing(view.submit_comms_test(m.CommsTestRequest(
+                            expected.command_id, 0, expected.request_id))) as future:
+                        channel.close()
+                        owned = stream.receive()
+                        self.assertEqual(future.wait(1000), m.CommsCompleted(expected))
+                    self.error(m.ErrorKind.STREAM_STOPPED, stream.receive)
+                self.assertEqual(owned, expected)
 
     def qualify_fetched_base_negative_control(self):
         """Explicit history qualification; ordinary shallow builds need no Git history.

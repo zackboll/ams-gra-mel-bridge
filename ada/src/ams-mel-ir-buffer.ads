@@ -126,8 +126,8 @@ package AMS.MEL.IR.Buffer is
    procedure Register_With_Channel (Channel : Channel_View; Object : in out Host_Buffer);
    --  Implementation entry shared with Channel.Register_Buffer; retains native
    --  resources without transferring this limited owner's public ownership.
-   --  @param Channel Weak view of an attached, disabled C2, Health, Scheduling,
-   --  Stacked or control-only Image channel from the same native Session.
+   --  @param Channel Weak view of an attached, disabled C2, Health, Instrumentation,
+   --  Scheduling, Stacked or control-only Image channel from the same native Session.
    --  @param Object Initialized unregistered Buffer; bytes and flags are blocked
    --  after entry until successful unregister and safe ownership reconciliation.
    --  @exception Provider_Error Invalid association/lifecycle, duplicate,
