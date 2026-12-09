@@ -384,7 +384,7 @@ package body AMS_MEL_IR_Disable_Tests is
    end Track_Cycle;
 
    procedure Track_Failed_Finalization (Provider_Path : String) is
-      Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "track-disable038-refuse");
+      Session : constant AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "track-disable038-refuse");
       Channel : Trk.Track_Channel := Trk.Open (Session, Trk.Create_Config (ID, ID, Location));
       View    : constant V.View := Trk.As_Channel (Channel);
    begin
