@@ -1013,9 +1013,17 @@
         {
           "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
           "symbol": "Run"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "main"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
+          "symbol": "Instrumentation_Cycle"
         }
       ],
-      "notes": "IRMEL-ADA-019: common non-terminal Disable supports C2, HealthStatus, StackedImage and control-only Image. IRMEL-ADA-031 adds Scheduling through the same weak-view ABI. Image acquisition Stop remains terminal. Unique operation stays partial: Instrumentation and Track reject standalone Disable.",
+      "notes": "IRMEL-ADA-019: common non-terminal Disable supports C2, HealthStatus, StackedImage and control-only Image. IRMEL-ADA-031 adds Scheduling; IRMEL-ADA-035 adds Instrumentation through the same weak-view ABI. Image acquisition Stop remains terminal. Unique operation stays partial: Track rejects standalone Disable.",
       "limitations": [
         "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. No application buffer registration."
       ],
@@ -15631,9 +15639,9 @@
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
-      "status": "partial",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::disable()",
-      "notes": "Standalone Channel.Disable explicitly rejects this family; inherited disable remains Close-only. No standalone coverage claim."
+      "notes": "IRMEL-ADA-035: common standalone Disable leaves Instrumentation attached for explicit re-enable, preserving its queued reports, registration and admitted requests."
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
@@ -15892,7 +15900,7 @@
     "ada/src/ams-mel-ir-capability_conversion.adb": "d3b5180fc9af805054972a3923344cb30ca1b7cd84d8a8402e260e51073dbced",
     "ada/src/ams-mel-ir-capability_conversion.ads": "26a27f95e177af2ec1a8111f8461152e5e5665ed39e6ec7d1beffeeaaa6c86bc",
     "ada/src/ams-mel-ir-channel.adb": "6ea8f8e0456feccf5bd2e760cd016d418a56b0699918c4a57bf9ebbcac385517",
-    "ada/src/ams-mel-ir-channel.ads": "7bd4c6cb2d37f4a0e28b245dc973fd792396b6ea63df5dc631fa151cb296ac3b",
+    "ada/src/ams-mel-ir-channel.ads": "72c9872bfb9052f378c00cc5a6f6fec729717168cd801df97660b2fb5b87349d",
     "ada/src/ams-mel-ir-health_status-metadata.adb": "dfbc5defd764489d92e5cb999f1a676100ed961233a87d7950086964a5a8f996",
     "ada/src/ams-mel-ir-health_status-metadata.ads": "b10d2858ca35009e9131839023eec9b644006d37fdda14e558324123a179b4bb",
     "ada/src/ams-mel-ir-health_status.adb": "d114a876d51b9912c0e129ba1141ac8dfd8585e6b0cc43c50613b7083a74682b",
@@ -15902,9 +15910,9 @@
     "ada/src/ams-mel-ir-image.adb": "de01a0f297803d9269bcc338bb568244dba952dc9c86a31dc0715535506ce784",
     "ada/src/ams-mel-ir-image.ads": "54646122500bc4ba94db73945052e30c2403c36300c5d84243c24afe21d9af5c",
     "ada/src/ams-mel-ir-instrumentation-metadata.adb": "f15f64a5bc9cf852d48b401482e2fdafbcad8b74db3ff9b33f5a197765de087d",
-    "ada/src/ams-mel-ir-instrumentation-metadata.ads": "a8d39c78fc3e63d76eb0cd40a5da27ecf915904075b944bff5be2fc88569271f",
+    "ada/src/ams-mel-ir-instrumentation-metadata.ads": "1abcec8708e0844d218daa2576d401fdf1dae83687f0e4371c2bb531aa2a7217",
     "ada/src/ams-mel-ir-instrumentation.adb": "892db54f14e65ed4fe8639f58d7a4c8f1ec65537a3726d17ab24adeb5d70865e",
-    "ada/src/ams-mel-ir-instrumentation.ads": "3a7ddc0f747b05fb0cbd05e86a70c81f2ece97f35c57553145433ed2c1f6bb73",
+    "ada/src/ams-mel-ir-instrumentation.ads": "cc24bd3ebef8fd7bb8d5d158047a8f57aa3dddb02851f45e8b5d9b3d968a7cdb",
     "ada/src/ams-mel-ir-nuc.ads": "2085b42bacea22eb26bd18b3635c95d7ea4d581aee812000866f6dcc399ce148",
     "ada/src/ams-mel-ir-nuc_conversion.adb": "1d79490802ffc1b8c43f995c642f01e65745ca132dbe95e6103705780ccb5044",
     "ada/src/ams-mel-ir-nuc_conversion.ads": "5ec9f9cb273418069d80fae0b04e15ef043d5ae3309f02fffe3420578ab4f945",
@@ -15923,7 +15931,7 @@
     "ada/src/ams-mel.adb": "5f3abf3e9ee264da4da5898ad7500ea1e550d5a7ce76563243463f1f287fe7db",
     "ada/src/ams-mel.ads": "8356a8d10aa905993f849affe0e01d23b4343a4f81b1f8d0704ba0366a9fc426",
     "ada/src/ams-mel_c_api.ads": "41cfc59c4b8f54610df41dc66e2a4ef9e65503835da070454e4e94e4f364503a",
-    "native/include/ams_mel/abi.h": "da1148256e7ce3f7f5b8b4e46552b9870ffc4a7264c1539323e13032a55bbb9e",
+    "native/include/ams_mel/abi.h": "8b09fc33bc6be24796ec2818391ee7612c72e8e02db336c9473840e38ff4a6cf",
     "native/src/abi.cpp": "a8a2c41770297b7bb5a3b0d8f8e50fce89ea275a596cc56d207fe41f345501b1",
     "native/src/common_channel_requests.cpp": "21eb58190e26df86508dcf72aa65492699e341e43796f4aa6d0896908462efc0",
     "native/src/completion_probe.cpp": "b8470e409b4013f001039d800060eaeda4c045935c13e9c7e67c03dd5abfcb10",
@@ -15944,7 +15952,7 @@
     "native/src/ir_channel.cpp": "d72e0666fa0e6966a6abc766be1ce21a577ec031908851bc09500e2fc970d149",
     "native/src/ir_health.cpp": "75b201d22169e7f7b09b1fb6dbe572d1b3108995b691c8be3fb5da1bb38f9d9b",
     "native/src/ir_image.cpp": "51a264c8fd3879b6b8b7b3e41cf8616539a326744d4361c11c3a98bcf2274132",
-    "native/src/ir_instrumentation.cpp": "23860e7960dcb96f9825d34178e0c60c2490efdf63d980107df4c38aef083e1f",
+    "native/src/ir_instrumentation.cpp": "549ae31adcdb4e50cdf72070a7487ada070bab70c740679374550434bc177eef",
     "native/src/ir_navigation.cpp": "b86b2c1ec5545e2009b479ccd852303d7aa25cc54bc4abd4c10ff8ac5fbfcc00",
     "native/src/ir_nuc.cpp": "0c03402deaf1c1ea6779bd5f051e461e4c3b0428ce4657822ded23a3ed089fb4",
     "native/src/ir_stream.cpp": "1dc51de777e8a4d56615d20eeba678d6ea30f0d327951995f65f8f0c70cb4905",

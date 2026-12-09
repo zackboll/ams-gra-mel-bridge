@@ -104,6 +104,7 @@ impl ChannelView {
     /// detaching. An already-disabled or never-enabled eligible channel succeeds
     /// without a provider call. Does not unregister Buffers, stop Image, remove
     /// callbacks, cancel pending work or guarantee callback quiescence.
+    /// The native common view also supports Instrumentation, which has no safe Rust owner.
     ///
     /// # Errors
     /// Unsupported, closed/expired or conflicting lifecycle states fail. A

@@ -461,14 +461,14 @@ package AMS.MEL.IR.Channel is
    --  available. Refusal preserves the obligation and both owner handles.
 
    procedure Disable (Channel : View);
-   --  Explicitly disable C2, HealthAndStatus, Scheduling, StackedImage or
-   --  control-only Image without detaching it. Success leaves the owner Attached;
+   --  Explicitly disable C2, HealthAndStatus, Instrumentation, Scheduling,
+   --  StackedImage or control-only Image without detaching it. Success leaves the owner Attached;
    --  never-enabled and already-disabled owners are no-ops. Subsequent explicit
-   --  Enable/Start attempts the provider again. Acquisition Image,
-   --  Instrumentation and Track are unsupported.
+   --  Enable/Start attempts the provider again. Acquisition Image and Track are unsupported.
    --  This neither cancels requests nor removes callbacks or proves quiescence.
-   --  For Scheduling, typed commands require re-enable, but existing metadata
-   --  streams, queued reports, admitted futures and Buffer associations are unaffected.
+   --  Instrumentation and Scheduling typed commands require re-enable; their existing metadata
+   --  streams, queued reports, counters and admitted futures remain available. Scheduling Buffer
+   --  associations are unaffected.
    --  Provider refusal or exception requires typed Close for cleanup; the failed
    --  Disable is not silently retried and can still be reported during cleanup.
    --  If an outstanding Buffer obligation prevents Close and the failed lifecycle
