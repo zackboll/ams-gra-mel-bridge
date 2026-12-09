@@ -691,9 +691,15 @@ class AbiTests(unittest.TestCase):
             self.assertEqual(_native.BOUND_FUNCTION_NAMES.count(name), 1)
             self.assertEqual(function.argtypes, arguments + [_native.CharPointer, ctypes.c_size_t, _native.SizePointer])
             self.assertIs(function.restype, ctypes.c_int32)
-        # No safe Python TaskExecutingRep reception is introduced.
+        # PY-MEL-033 adds safe reception (in the private _scheduling_task_executing
+        # module) over these unchanged raw mirrors; raw functions, handles, the
+        # record and AMS_MEL_IR_TASK_* constants never become public names.
         import ams_mel
-        self.assertFalse([n for n in dir(ams_mel) if "task_executing" in n.lower()])
+        from ams_mel import ir
+        for module in (ams_mel, ir):
+            public = [n for n in dir(module) if not n.startswith("_")]
+            self.assertFalse([n for n in public if "task_executing" in n.lower()])
+            self.assertFalse([n for n in public if n.startswith(("Ir", "ams_mel_", "AMS_MEL_"))])
 
     def test_private_scheduling_ack_abi(self) -> None:
         """IRMEL-ADA-012: private raw Scheduling ExecuteTaskAck mirror only."""

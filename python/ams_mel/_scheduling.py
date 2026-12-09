@@ -10,6 +10,7 @@ from ._common import ChannelView, _open_channel_view
 from ._errors import ErrorKind, MelError, _call_with_diagnostic, _local_error
 from ._ffi import _channel_capabilities
 from ._scheduling_execute_task_ack import ExecuteTaskAckStream, _open_execute_task_ack
+from ._scheduling_task_executing import TaskExecutingRepStream, _open_task_executing
 from ._types import ChannelCapability
 
 
@@ -87,6 +88,18 @@ class SchedulingChannel:
         Serialize registration against other operations on this owner.
         """
         return _open_execute_task_ack(self, queue_capacity)
+
+    def open_task_executing(self, queue_capacity: int = 16) -> TaskExecutingRepStream:
+        """Explicitly register one-shot TaskExecutingRep metadata reception.
+
+        Permitted while Attached or Enabled; it never enables. The attempt is
+        independent of ExecuteTaskAck; either may be opened first. Local
+        validation and preparation failures leave the attempt available. Once
+        native registration is invoked, refusal, exception or an unknown
+        result consumes it. Failures raise :class:`TaskExecutingRepOpenError`.
+        Serialize registration against other operations on this owner.
+        """
+        return _open_task_executing(self, queue_capacity)
 
     def close(self) -> None:
         """Close, or explicitly retry only a proven retained detach failure.
