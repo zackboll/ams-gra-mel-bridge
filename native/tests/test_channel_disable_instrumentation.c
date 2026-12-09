@@ -624,6 +624,96 @@ static void combined_streams(const char *which)
     CALL(ams_mel_ir_instrumentation_metadata_event_close, &owned_level);
 }
 
+static void buffer_obligations(int retry)
+{
+    ams_mel_ir_buffer *first = NULL, *last = NULL;
+    ams_mel_ir_return_t result;
+    ams_mel_ir_instrumentation_request *level = NULL;
+    ams_mel_ir_return_request *keep = NULL;
+    ams_mel_ir_channel_comms_request *comms = NULL;
+    ams_mel_ir_instrumentation_result_v1 level_result;
+    ams_mel_ir_return_result_v1 keep_result;
+    ams_mel_ir_channel_comms_test_result_v1 comms_result;
+    ams_mel_ir_buffer_info_v1 info;
+    ams_mel_ir_instrumentation *const original = owner;
+
+    CALL(ams_mel_ir_buffer_open, session, 16U, -20, &first, &result);
+    CALL(ams_mel_ir_buffer_open, session, 16U, -20, &last, &result);
+    CALL(ams_mel_ir_channel_register_buffer, view, first, &result);
+    CALL(ams_mel_ir_instrumentation_metadata_open, owner, 4U, &metadata);
+    comms_open();
+    CALL(ams_mel_ir_channel_register_buffer, second, last, &result);
+    CHECK(result == AMS_MEL_IR_RETURN_SUCCESS);
+    CALL(ams_mel_ir_instrumentation_enable, owner);
+    CALL(ams_mel_ir_instrumentation_submit_level, owner, &command, &level);
+    CALL(ams_mel_ir_channel_send_keepalive, view, &keep);
+    CALL(ams_mel_ir_channel_submit_comms_test, view, &comms_command, &comms);
+
+    CHECK(ams_mel_ir_instrumentation_close(&owner, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(owner == original && !log_count("instrumentation_disabled\n"));
+    no_detach();
+    drain_one(21U);
+    (void)comms_receive(20U, 1U);
+    empty(AMS_MEL_TIMEOUT);
+    comms_empty(AMS_MEL_TIMEOUT);
+    CHECK(ams_mel_ir_instrumentation_request_wait(level, 0U, &level_result, ARGS) == AMS_MEL_TIMEOUT);
+    CHECK(ams_mel_ir_return_request_wait(keep, 0U, &keep_result, ARGS) == AMS_MEL_TIMEOUT);
+    CHECK(ams_mel_ir_channel_comms_request_wait(comms, 0U, &comms_result, ARGS) == AMS_MEL_TIMEOUT);
+
+    release_request(4U);
+    CALL(ams_mel_ir_instrumentation_request_wait, level, 5000U, &level_result);
+    report_is(level_result.report, REPORT_ID);
+    CHECK(ams_mel_ir_return_request_wait(keep, 0U, &keep_result, ARGS) == AMS_MEL_TIMEOUT);
+    CHECK(ams_mel_ir_channel_comms_request_wait(comms, 0U, &comms_result, ARGS) == AMS_MEL_TIMEOUT);
+    release_request(1U);
+    CALL(ams_mel_ir_return_request_wait, keep, 5000U, &keep_result);
+    CHECK(keep_result.value == AMS_MEL_IR_RETURN_SUCCESS);
+    CHECK(ams_mel_ir_channel_comms_request_wait(comms, 0U, &comms_result, ARGS) == AMS_MEL_TIMEOUT);
+    release_request(2U);
+    CALL(ams_mel_ir_channel_comms_request_wait, comms, 5000U, &comms_result);
+    CHECK(comms_result.command_id == comms_command.command_id &&
+          comms_result.request_id == comms_command.request_id);
+    CALL(ams_mel_ir_instrumentation_request_close, &level);
+    CALL(ams_mel_ir_return_request_close, &keep);
+    CALL(ams_mel_ir_channel_comms_request_close, &comms);
+    empty(AMS_MEL_TIMEOUT);
+    comms_empty(AMS_MEL_TIMEOUT);
+
+    disable(view, AMS_MEL_OK, AMS_MEL_IR_RETURN_SUCCESS);
+    if (retry) {
+        CHECK(ams_mel_ir_channel_unregister_buffer(view, first, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(result == AMS_MEL_IR_RETURN_FAIL);
+        CHECK(ams_mel_ir_buffer_get_info(first, &info, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(ams_mel_ir_instrumentation_close(&owner, ARGS) == AMS_MEL_PROVIDER_FAILED && owner == original);
+        drain_one(22U);
+        (void)comms_receive(20U, 2U);
+        empty(AMS_MEL_TIMEOUT);
+        comms_empty(AMS_MEL_TIMEOUT);
+    }
+    CALL(ams_mel_ir_channel_unregister_buffer, second, first, &result);
+    CALL(ams_mel_ir_buffer_get_info, first, &info);
+    CHECK(info.storage_size == 16U && info.initialized_context == -20);
+    CHECK(ams_mel_ir_instrumentation_close(&owner, ARGS) == AMS_MEL_PROVIDER_FAILED && owner == original);
+    CHECK(ams_mel_ir_buffer_get_info(last, &info, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(log_count("instrumentation_disabled\n") == 1U);
+    no_detach();
+    CALL(ams_mel_ir_channel_unregister_buffer, view, last, &result);
+    CALL(ams_mel_ir_buffer_get_info, last, &info);
+    CHECK(info.storage_size == 16U && info.initialized_context == -20);
+    CHECK(log_count("application_register_entered\n") == 2U);
+    CHECK(log_count("application_unregister_entered\n") == 2U + (unsigned)retry);
+    CALL(ams_mel_ir_instrumentation_close, &owner);
+    CHECK(log_count("instrumentation_disabled\n") == 1U);
+    for (unsigned i = 0; i < 2U; ++i) {
+        drain_one(22U);
+        (void)comms_receive(20U, 2U);
+    }
+    empty(AMS_MEL_STREAM_STOPPED);
+    comms_empty(AMS_MEL_STREAM_STOPPED);
+    CALL(ams_mel_ir_buffer_close, &first);
+    CALL(ams_mel_ir_buffer_close, &last);
+}
+
 static void combined_handoff(void)
 {
     char callback[128], closing[128], path[180];
@@ -722,7 +812,11 @@ int main(int argc, char **argv)
     CHECK(fd >= 0 && !close(fd));
     CHECK(!setenv("AMS_MEL_TEST_LIFETIME_LOG", log_path, 1));
     char scenario[96];
-    if (!strncmp(which, "comms-", 6)) {
+    if (!strcmp(which, "buffer-obligations"))
+        CHECK(snprintf(scenario, sizeof scenario, "registration020-instrumentation-complete") > 0);
+    else if (!strcmp(which, "buffer-unregister-retry"))
+        CHECK(snprintf(scenario, sizeof scenario, "registration020-unregister-fail-metadata") > 0);
+    else if (!strncmp(which, "comms-", 6)) {
         const char *name = which + 6;
         if (!strncmp(name, "close-", 6)) name = "pending";
         if (!strcmp(name, "detach-fail")) CHECK(snprintf(scenario, sizeof scenario, "common-meta-%s", name) > 0);
@@ -751,7 +845,8 @@ int main(int argc, char **argv)
             {"enable-throw-before", AMS_MEL_PROVIDER_EXCEPTION, UINT32_MAX},
             {"enable-throw-after", AMS_MEL_PROVIDER_EXCEPTION, UINT32_MAX},
         };
-    if (!strcmp(which, "comms-handoff")) combined_handoff();
+    if (!strncmp(which, "buffer-", 7)) buffer_obligations(!strcmp(which, "buffer-unregister-retry"));
+    else if (!strcmp(which, "comms-handoff")) combined_handoff();
     else if (!strcmp(which, "comms-transient")) comms_transition();
     else if (!strcmp(which, "comms-sticky") || !strcmp(which, "comms-detach-fail")) comms_shared_failure(which);
     else if (!strcmp(which, "comms-report-fail")) {

@@ -50,6 +50,10 @@ ams_mel_status_t buffer_registration(const std::shared_ptr<State>& state,
             *result = static_cast<ams_mel_ir_return_t>(returned);
             if (returned != ams::iface::irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
         } catch (...) { status = AMS_MEL_PROVIDER_EXCEPTION; }
+        // Drop the temporary channel reference before allowing terminal Close
+        // to detach, destroy the channel and drain callbacks. The reservation
+        // still protects the family's provider graph here.
+        channel.reset();
         {
             std::scoped_lock lock{mutex, buffer.mutex};
             registrations.operation = false;

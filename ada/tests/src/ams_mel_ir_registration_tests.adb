@@ -6,6 +6,7 @@ with AMS.MEL.IR.Buffer;
 with AMS.MEL.IR.C2;
 with AMS.MEL.IR.Channel;
 with AMS.MEL.IR.Health_Status;
+with AMS.MEL.IR.Instrumentation;
 with AMS.MEL.IR.Stacked_Image;
 with AMS.MEL.IR.Scheduling;
 with AMS.MEL.IR.Image;
@@ -26,25 +27,27 @@ package body AMS_MEL_IR_Registration_Tests is
      IR.Create_Component_Location (0.0, 0.0, 0.0, "", "");
 
    procedure Exercise (Provider_Path : String; Family : Positive; Refusal : Boolean) is
-      Session     : AMS.MEL.Session :=
+      Session         : AMS.MEL.Session :=
         AMS.MEL.Open
           (Provider_Path,
            (if Refusal then "registration020-register-retained" else "registration020-ada"));
-      C2          : IR.C2.Control_Channel :=
+      C2              : IR.C2.Control_Channel :=
         IR.C2.Open (Session, IR.C2.Create_Config (ID, ID, Location));
-      Health      : IR.Health_Status.Health_Channel :=
+      Health          : IR.Health_Status.Health_Channel :=
         IR.Health_Status.Open (Session, IR.Health_Status.Create_Config (ID, ID, Location));
-      Stacked     : IR.Stacked_Image.Stacked_Channel :=
+      Stacked         : IR.Stacked_Image.Stacked_Channel :=
         IR.Stacked_Image.Open (Session, IR.Stacked_Image.Create_Config (ID, ID, Location));
-      Scheduling  : IR.Scheduling.Scheduling_Channel :=
+      Scheduling      : IR.Scheduling.Scheduling_Channel :=
         IR.Scheduling.Open (Session, IR.Scheduling.Create_Config (ID, ID, Location));
-      Image       : IR.Image_Stream :=
+      Instrumentation : IR.Instrumentation.Instrumentation_Channel :=
+        IR.Instrumentation.Open (Session, IR.Instrumentation.Create_Config (ID, ID, Location));
+      Image           : IR.Image_Stream :=
         IR.Open_Image_Control (Session, IR.Create_Image_Control_Config (ID, ID, Location));
-      Other       : IR.C2.Control_Channel :=
+      Other           : IR.C2.Control_Channel :=
         IR.C2.Open (Session, IR.C2.Create_Config (ID, ID, Location));
-      Object      : B.Host_Buffer := B.Open (Session, 16, -20);
-      Independent : B.Host_Buffer := B.Open (Session, 16, 42);
-      Pattern     : constant IR.Pixel_Array (3 .. 18) := [others => 16#A5#];
+      Object          : B.Host_Buffer := B.Open (Session, 16, -20);
+      Independent     : B.Host_Buffer := B.Open (Session, 16, 42);
+      Pattern         : constant IR.Pixel_Array (3 .. 18) := [others => 16#A5#];
 
       function Open_View return V.View is
       begin
@@ -60,6 +63,9 @@ package body AMS_MEL_IR_Registration_Tests is
 
             when 5      =>
                return IR.Scheduling.As_Channel (Scheduling);
+
+            when 6      =>
+               return IR.Instrumentation.As_Channel (Instrumentation);
 
             when others =>
                return IR.Image.As_Channel (Image);
@@ -81,6 +87,9 @@ package body AMS_MEL_IR_Registration_Tests is
             when 5      =>
                IR.Scheduling.Enable (Scheduling);
 
+            when 6      =>
+               IR.Instrumentation.Enable (Instrumentation);
+
             when others =>
                IR.Start (Image);
          end case;
@@ -100,6 +109,9 @@ package body AMS_MEL_IR_Registration_Tests is
 
             when 5      =>
                IR.Scheduling.Close (Scheduling);
+
+            when 6      =>
+               IR.Instrumentation.Close (Instrumentation);
 
             when others =>
                IR.Close (Image);
@@ -163,6 +175,9 @@ package body AMS_MEL_IR_Registration_Tests is
          if Family = 5 and then not IR.Scheduling.Is_Open (Scheduling) then
             raise Program_Error with "rejected Close consumed Scheduling owner";
          end if;
+         if Family = 6 and then not IR.Instrumentation.Is_Open (Instrumentation) then
+            raise Program_Error with "rejected Close consumed Instrumentation owner";
+         end if;
          AMS.MEL.Close (Session);
          if not Refusal then
             for Cycle in 1 .. 3 loop
@@ -196,22 +211,50 @@ package body AMS_MEL_IR_Registration_Tests is
       IR.Health_Status.Close (Health);
       IR.Stacked_Image.Close (Stacked);
       IR.Scheduling.Close (Scheduling);
+      IR.Instrumentation.Close (Instrumentation);
       IR.Close (Image);
    end Exercise;
 
-   procedure Scheduling_Reconciliation (Provider_Path : String) is
-      Session : AMS.MEL.Session :=
-        AMS.MEL.Open (Provider_Path, "registration020-scheduling-ada-reconcile");
-      Owner   : IR.Scheduling.Scheduling_Channel :=
+   procedure Reconciliation (Provider_Path : String; Instrumentation : Boolean) is
+      Session               : AMS.MEL.Session :=
+        AMS.MEL.Open
+          (Provider_Path,
+           (if Instrumentation
+            then "registration020-instrumentation-ada-reconcile"
+            else "registration020-scheduling-ada-reconcile"));
+      Scheduling_Owner      : IR.Scheduling.Scheduling_Channel :=
         IR.Scheduling.Open (Session, IR.Scheduling.Create_Config (ID, ID, Location));
-      View    : V.View := IR.Scheduling.As_Channel (Owner);
-      Object  : B.Host_Buffer := B.Open (Session, 16, -20);
-      Pattern : constant IR.Pixel_Array (1 .. 16) := [others => 16#A5#];
+      Instrumentation_Owner : IR.Instrumentation.Instrumentation_Channel :=
+        IR.Instrumentation.Open (Session, IR.Instrumentation.Create_Config (ID, ID, Location));
+      View                  : V.View :=
+        (if Instrumentation
+         then IR.Instrumentation.As_Channel (Instrumentation_Owner)
+         else IR.Scheduling.As_Channel (Scheduling_Owner));
+      Object                : B.Host_Buffer := B.Open (Session, 16, -20);
+      Pattern               : constant IR.Pixel_Array (1 .. 16) := [others => 16#A5#];
+
+      procedure Enable is
+      begin
+         if Instrumentation then
+            IR.Instrumentation.Enable (Instrumentation_Owner);
+         else
+            IR.Scheduling.Enable (Scheduling_Owner);
+         end if;
+      end Enable;
+
+      procedure Close is
+      begin
+         if Instrumentation then
+            IR.Instrumentation.Close (Instrumentation_Owner);
+         else
+            IR.Scheduling.Close (Scheduling_Owner);
+         end if;
+      end Close;
    begin
       B.Write_Storage (Object, 0, Pattern);
       B.Set_Flags (Object, [B.Host]);
       V.Register_Buffer (View, Object);
-      IR.Scheduling.Enable (Owner);
+      Enable;
       AMS.MEL.Close (Session);
       V.Disable (View);
       V.Unregister_Buffer (View, Object);
@@ -219,10 +262,10 @@ package body AMS_MEL_IR_Registration_Tests is
          begin
             case Operation is
                when 1      =>
-                  IR.Scheduling.Close (Owner);
+                  Close;
 
                when 2      =>
-                  IR.Scheduling.Enable (Owner);
+                  Enable;
 
                when 3      =>
                   B.Close (Object);
@@ -247,22 +290,30 @@ package body AMS_MEL_IR_Registration_Tests is
                null;
          end;
       end loop;
-      if not IR.Scheduling.Is_Open (Owner) or else not B.Is_Open (Object) then
+      if (if Instrumentation
+          then not IR.Instrumentation.Is_Open (Instrumentation_Owner)
+          else not IR.Scheduling.Is_Open (Scheduling_Owner))
+        or else not B.Is_Open (Object)
+      then
          raise Program_Error with "reconciliation consumed a public owner";
       end if;
       --  This fixture releases its extra shared owner during capability query.
       --  The subsequent Buffer access reconciles without calling unregister again.
-      if V.Task_Schedule_Depth (V.Capabilities (View)) /= 23
-        or else B.User_Context (Object) /= -20
+      if V.Task_Schedule_Depth (V.Capabilities (View)) /= (if Instrumentation then 17 else 23) then
+         raise Program_Error with "unexpected capability snapshot during reconciliation";
+      end if;
+      if B.User_Context (Object) /= -20
         or else B.Flags (Object) /= [B.Host]
         or else B.Read_Storage (Object, 0, 16) /= Pattern
       then
          raise Program_Error with "restored Buffer identity, flags or bytes changed";
       end if;
-      IR.Scheduling.Close (Owner);
+      Close;
       B.Close (Object);
       V.Close (View);
-   end Scheduling_Reconciliation;
+      IR.Scheduling.Close (Scheduling_Owner);
+      IR.Instrumentation.Close (Instrumentation_Owner);
+   end Reconciliation;
 
    procedure Reentrant_Metadata (Provider_Path : String) is
       Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "registration020-ada");
@@ -309,12 +360,13 @@ package body AMS_MEL_IR_Registration_Tests is
 
    procedure Run (Provider_Path : String) is
    begin
-      for Family in 1 .. 5 loop
+      for Family in 1 .. 6 loop
          Exercise (Provider_Path, Family, False);
          Exercise (Provider_Path, Family, True);
       end loop;
       Reentrant_Metadata (Provider_Path);
-      Scheduling_Reconciliation (Provider_Path);
+      Reconciliation (Provider_Path, Instrumentation => False);
+      Reconciliation (Provider_Path, Instrumentation => True);
       --  Non-raising finalization must retain a graph with an active obligation.
       declare
          Session : constant AMS.MEL.Session :=
@@ -338,6 +390,17 @@ package body AMS_MEL_IR_Registration_Tests is
          V.Register_Buffer (View, Object);
          V.Close (View);
       end;
-      Ada.Text_IO.Put_Line ("PASS: safe Ada application Buffer registration (five families)");
+      declare
+         Session : constant AMS.MEL.Session :=
+           AMS.MEL.Open (Provider_Path, "registration020-finalize");
+         Owner   : constant IR.Instrumentation.Instrumentation_Channel :=
+           IR.Instrumentation.Open (Session, IR.Instrumentation.Create_Config (ID, ID, Location));
+         Object  : B.Host_Buffer := B.Open (Session, 16, -20);
+         View    : V.View := IR.Instrumentation.As_Channel (Owner);
+      begin
+         V.Register_Buffer (View, Object);
+         V.Close (View);
+      end;
+      Ada.Text_IO.Put_Line ("PASS: safe Ada application Buffer registration (six families)");
    end Run;
 end AMS_MEL_IR_Registration_Tests;

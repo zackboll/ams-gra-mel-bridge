@@ -2560,9 +2560,10 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_submit_config_set(
     size_t diagnostic_capacity,
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
-/* Application-owned registration: C2, Health, Scheduling, Stacked and control-only Image,
- * attached and disabled, same native Session graph only. Ownership is not
- * transferred. Close and byte/flag access refuse while registered or uncertain.
+/* Application-owned registration: C2, Health, Instrumentation, Scheduling, Stacked
+ * and control-only Image, attached and disabled, same native Session graph only.
+ * Ownership is not transferred. Close and property/byte/flag access refuse while
+ * registered or uncertain. This does not transfer instrumentation-data payloads.
  * A refusal/exception after provider entry retains the association for explicit
  * unregister cleanup. Successful unregister is not callback quiescence; extra
  * provider ownership and unresolved Image checkouts continue to block access
@@ -3286,7 +3287,9 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_instrumentation_metadata_event_close(
     ams_mel_ir_instrumentation_metadata_event **event, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
-/* Stops admission and wakes metadata receivers; queued reports can drain.
+/* Refuses an outstanding application Buffer obligation or in-flight Buffer
+ * operation before consuming the owner or stopping either metadata stream.
+ * Otherwise stops admission and wakes both metadata receivers; queued reports can drain.
  * Cleanup disables only an outstanding enable cycle, detaches, destroys the
  * channel and drains bridge callbacks while retaining the provider graph. An
  * admitted request or lifecycle call can defer cleanup after logical stop.
