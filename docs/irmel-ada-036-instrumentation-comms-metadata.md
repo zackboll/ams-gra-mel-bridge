@@ -99,3 +99,78 @@ Fetched baseline `5600e18cef3fb702407e3aa5f5ebfda599260889` (tree
 standalone Disable and shared receiver precede this change. Qualification uses
 compiled mock providers only: no real-provider, hardware or ThreadSanitizer
 qualification is claimed.
+
+## Local qualification record
+
+The compiled-source candidate is `e32457594e45f802e7e088c010c4e9243b59cdde`
+(tree `8921366fc1b2acd5f26f04d2ae8551dd19b76e26`). Qualification logs are in
+`build/irmel036/logs` in the development checkout. This record changes only this
+document. The shared Make/Alire build trees were used serially; the compiler
+matrix, sanitizers, ABI comparison, Clippy and docs had isolated output.
+
+- `make test-native` (GCC 14.2 Debug), GCC Release, and Clang 19.1 Debug and
+  Release passed **1,174/1,174 each**. The focused shared communications and
+  Instrumentation Disable matrix passed **171/171**, including #035's
+  handoff/sticky failure and the new two-stream pause between stops. Fourteen
+  registration, callback, ownership and handoff cases passed 25 times each in
+  GCC Release and both Clang modes (**1,050** executions).
+- Strict C11/C++20 (`-pedantic-errors -Wall -Wextra -Werror`) passed on both
+  compiler families for the affected translation units and public ABI header.
+- Clang ASan/UBSan passed **607/607** broad communications, Instrumentation and
+  Scheduling lifecycle/metadata cases with leak detection off, including
+  intentional failure retention. A **57/57** run and **420** deterministic
+  repeat executions passed with leak detection on, excluding the deliberate
+  deferred-detach retention cases. No sanitizer suppressions were added.
+- `make format-ada`, `make check-ada-format` and `make check-ada-docs-changed`
+  passed. `make test-ada` passed under Alire's GNAT 16.1.0/GPRbuild 26.0.0
+  environment. The public parity test verifies **12 actual callbacks and 12
+  independent futures**; the #281 complete Scheduling example and negative
+  companion also passed 30 times each against the isolated production facade
+  and Release mock.
+- `make check`, `alr -n -C ada build` and `alr -n -C ada/tests run` passed.
+  The aggregate check exercised both build-isolation directions, the full
+  native and Ada suites, coverage, formatting and whitespace checks.
+- `make test-python` passed **1,003** tests and `compileall`. `make test-rust`
+  passed **834** tests with **16** existing ignores. Each Make target's native
+  prerequisite passed **1,174/1,174**. `cargo fmt --manifest-path rust/Cargo.toml
+  --all -- --check` and workspace all-target Clippy with `-D warnings` passed.
+- `make check-ir-api-coverage` passed **94** controls. All **825** vendor files
+  and eight workflows passed source integrity. Vendor tree
+  `47a16b10c1382f84814d63549f1d082c852d1c79`, upstream evidence, and export map
+  are unchanged; final newline and Git whitespace checks passed.
+- Isolated GCC Release production builds from the exact baseline and candidate
+  (tests off) matched **362/362** defined functions, including names, types,
+  binding, visibility and versions. The sorted `nm -D --defined-only` type/name
+  inventory (including the version node) SHA-256 is
+  `f0c2a5bb6b308eeeeab4ce4dd524a1eb95b617c0450e8eb86a2f078ac760955f` for both.
+  `readelf` confirmed the identical version node `AMS_MEL_0.1` and SONAME
+  `libams_mel_c.so.0`, with no RPATH/RUNPATH. C and Ada public declaration
+  changes are comments only.
+- `make docs` built and verified **3,176** files from the exact candidate in
+  current-Git mode with GNATdoc 26.0.0 and the hash-verified enhancer 0.1.8.
+  It reported **5,438/5,450** documented elements and **123** advisory warnings.
+  `make test-docs-ci` and all **11** `make test-documentation-source` controls
+  passed, including navigation and rejection of removed links and tampered
+  artifacts with recomputed hashes.
+
+### Initial and baseline failures (not counted as passes)
+
+- The initial native shared matrix passed **1,165/1,165** before the combined
+  companion cases were added. The first focused companion run passed 170/171:
+  the new handoff fixture incorrectly reused a pause that asserted lifecycle
+  reentry was already refused, before it had called Close. Separating the pure
+  pause from those assertions yielded **171/171**; the original #035 reentry
+  assertions remain active. The initial final-newline check also caught this
+  document's missing newline, corrected before the candidate commit.
+- The extra legacy `scripts/test_docs_portal.py` invocation first used system
+  Python without the enhancer. With the pinned interpreter it failed six of
+  thirteen cases: the local `_site` fixture omitted 17 public package pages.
+  The same six inventory failures reproduced at the untouched baseline with
+  the same fixture and interpreter. No fixture or control was suppressed or
+  changed. This is separate from the passing current-Git documentation build.
+
+## Disposition
+
+**READY_FOR_INDEPENDENT_REVIEW**: the requested local qualification passed.
+Hosted checks and independent technical review remain separate gates.
+Auto-merge is disabled.
