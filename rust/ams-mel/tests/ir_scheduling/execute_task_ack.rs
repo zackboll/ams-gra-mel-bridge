@@ -730,6 +730,14 @@ fn independent_track_list(log: &Log) {
     );
     next(&mut stream, (command.command_id, 1));
     request.close().unwrap();
+    // Terminal Wait can precede retirement of the completion worker; wait
+    // for the TrackList final-owner notification (probe family 12).
+    let mut observed = 0;
+    // SAFETY: test-only handshake with an exact writable output slot.
+    assert_eq!(
+        unsafe { ams_mel_test_completion_owner_notify(12, 0, 0, &mut observed) },
+        1
+    );
     stream.close().unwrap();
     channel.close().unwrap();
     session.close().unwrap();
