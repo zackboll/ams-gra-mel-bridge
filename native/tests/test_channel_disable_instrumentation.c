@@ -19,6 +19,7 @@ static ams_mel_session *session;
 static ams_mel_ir_instrumentation *owner;
 static ams_mel_ir_channel *view, *second;
 static ams_mel_ir_instrumentation_metadata *metadata;
+static ams_mel_ir_channel_comms_metadata *comms_metadata;
 static const ams_mel_ir_instrumentation_level_command_v1 command = {ENABLE_ID, AMS_MEL_IR_PRIORITY_DEBUG};
 static const ams_mel_ir_channel_comms_test_request_v1 comms_command = {1U, 2U, 3U};
 static char log_path[] = "/tmp/ams-instr-disable-XXXXXX";
@@ -28,6 +29,7 @@ static int entered, released;
 
 extern int ams_mel_test_completion_owner(unsigned, uint64_t, uint64_t *);
 extern int ams_mel_test_instrumentation_callbacks(const ams_mel_ir_instrumentation_metadata *, size_t *);
+extern int ams_mel_test_comms_metadata_probe(ams_mel_ir_channel_comms_metadata *, unsigned, void (*)(void));
 
 static unsigned log_count(const char *event)
 {
@@ -111,14 +113,19 @@ static void close_reentry(void)
     no_detach();
 }
 
-static void barrier(void)
+static void pause_callback(void)
 {
-    reenter();
     CHECK(!pthread_mutex_lock(&mutex));
     entered = 1;
     CHECK(!pthread_cond_broadcast(&ready));
     while (!released) CHECK(!pthread_cond_wait(&ready, &mutex));
     CHECK(!pthread_mutex_unlock(&mutex));
+}
+
+static void barrier(void)
+{
+    reenter();
+    pause_callback();
 }
 
 static void *lifecycle_thread(void *enable_owner)
@@ -491,6 +498,222 @@ static void deferred_sticky_failure(void)
     CHECK(!log_count("channel_detach_failed\n"));
 }
 
+static void comms_open(void)
+{
+    ams_mel_ir_return_t registration = UINT32_MAX;
+    CALL(ams_mel_ir_channel_comms_metadata_open, view, 8U, &comms_metadata, &registration);
+    CHECK(registration == AMS_MEL_IR_RETURN_SUCCESS);
+}
+
+static void comms_empty(ams_mel_status_t expected)
+{
+    ams_mel_ir_channel_comms_test_report_v1 report = {UINT32_MAX, UINT32_MAX};
+    CHECK(ams_mel_ir_channel_comms_metadata_receive(comms_metadata, 0, &report, ARGS) == expected);
+    CHECK(report.command_id == UINT32_MAX && report.request_id == UINT32_MAX);
+}
+
+static ams_mel_ir_channel_comms_test_report_v1 comms_receive(uint32_t command_id, uint32_t request_id)
+{
+    ams_mel_ir_channel_comms_test_report_v1 report;
+    CALL(ams_mel_ir_channel_comms_metadata_receive, comms_metadata, 0, &report);
+    CHECK(report.command_id == command_id && report.request_id == request_id);
+    return report;
+}
+
+static void comms_duplicate(void)
+{
+    ams_mel_ir_channel_comms_metadata *duplicate = NULL;
+    ams_mel_ir_return_t registration = UINT32_MAX;
+    CHECK(ams_mel_ir_channel_comms_metadata_open(second, 1, &duplicate, &registration, ARGS) ==
+          AMS_MEL_PROVIDER_FAILED);
+    CHECK(!duplicate && registration == UINT32_MAX);
+}
+
+static void combined_streams(const char *which)
+{
+    const int fail = !strcmp(which, "comms-deferred-detach");
+    const int close_comms = !strcmp(which, "comms-close-comms");
+    const int close_reports = !strcmp(which, "comms-close-reports");
+    ams_mel_ir_instrumentation_request *level = NULL;
+    ams_mel_ir_return_request *keep = NULL;
+    ams_mel_ir_channel_comms_request *comms = NULL;
+    ams_mel_ir_instrumentation_result_v1 level_result;
+    ams_mel_ir_return_result_v1 keep_result;
+    ams_mel_ir_channel_comms_test_result_v1 comms_result;
+    // Match the command ID of the enable callback in both request families.
+    const ams_mel_ir_channel_comms_test_request_v1 cmd = {UINT32_MAX, 0U, 0x80000000U};
+    CALL(ams_mel_ir_instrumentation_metadata_open, owner, 4U, &metadata);
+    comms_open();
+    CALL(ams_mel_ir_instrumentation_enable, owner);
+    CALL(ams_mel_ir_instrumentation_submit_level, owner, &command, &level);
+    CALL(ams_mel_ir_channel_send_keepalive, view, &keep);
+    CALL(ams_mel_ir_channel_submit_comms_test, view, &cmd, &comms);
+    disable(view, AMS_MEL_OK, AMS_MEL_IR_RETURN_SUCCESS);
+    disable(second, AMS_MEL_OK, UINT32_MAX);
+    ams_mel_ir_instrumentation_request *denied = NULL;
+    CHECK(ams_mel_ir_instrumentation_submit_level(owner, &command, &denied, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(!denied);
+    counters(2U, 0U);
+    ams_mel_ir_metadata_counters_v1 counts;
+    CALL(ams_mel_ir_channel_comms_metadata_get_counters, comms_metadata, &counts);
+    CHECK(counts.events_received == 3U && !counts.events_dropped_queue_full && !counts.malformed_or_unsupported);
+    drain_one(ENABLE_ID); drain_one(DISABLE_ID);
+    (void)comms_receive(UINT32_MAX, 0x80000000U);
+    (void)comms_receive(cmd.command_id, cmd.request_id);
+    (void)comms_receive(0U, UINT32_MAX);
+    empty(AMS_MEL_TIMEOUT); comms_empty(AMS_MEL_TIMEOUT);
+    if (close_comms) CALL(ams_mel_ir_channel_comms_metadata_close, &comms_metadata);
+    if (close_reports) CALL(ams_mel_ir_instrumentation_metadata_close, &metadata);
+    CHECK(ams_mel_ir_instrumentation_request_wait(level, 0, &level_result, ARGS) == AMS_MEL_TIMEOUT);
+    CHECK(ams_mel_ir_return_request_wait(keep, 0, &keep_result, ARGS) == AMS_MEL_TIMEOUT);
+    CHECK(ams_mel_ir_channel_comms_request_wait(comms, 0, &comms_result, ARGS) == AMS_MEL_TIMEOUT);
+    release_request(3U);
+    CALL(ams_mel_ir_instrumentation_request_wait, level, 5000U, &level_result);
+    report_is(level_result.report, REPORT_ID);
+    CALL(ams_mel_ir_instrumentation_request_close, &level);
+    CHECK(ams_mel_ir_return_request_wait(keep, 0, &keep_result, ARGS) == AMS_MEL_TIMEOUT);
+    CHECK(ams_mel_ir_channel_comms_request_wait(comms, 0, &comms_result, ARGS) == AMS_MEL_TIMEOUT);
+    release_request(1U);
+    CALL(ams_mel_ir_return_request_wait, keep, 5000U, &keep_result);
+    CHECK(keep_result.value == AMS_MEL_IR_RETURN_SUCCESS);
+    CALL(ams_mel_ir_return_request_close, &keep);
+    release_request(2U);
+    CALL(ams_mel_ir_channel_comms_request_wait, comms, 5000U, &comms_result);
+    CHECK(comms_result.command_id == cmd.command_id && comms_result.request_id == cmd.request_id);
+    CALL(ams_mel_ir_channel_comms_request_close, &comms);
+    if (metadata) empty(AMS_MEL_TIMEOUT);
+    if (comms_metadata) comms_empty(AMS_MEL_TIMEOUT);
+
+    // Common requests can still be admitted while Attached, unlike level requests.
+    const ams_mel_ir_channel_comms_test_request_v1 attached = {0U, UINT32_MAX, UINT32_MAX};
+    CALL(ams_mel_ir_channel_submit_comms_test, second, &attached, &comms);
+    if (comms_metadata) (void)comms_receive(attached.command_id, attached.request_id);
+    release_request(2U);
+    CALL(ams_mel_ir_channel_comms_request_wait, comms, 5000U, &comms_result);
+    CHECK(comms_result.command_id == attached.command_id && comms_result.request_id == attached.request_id);
+    CALL(ams_mel_ir_channel_comms_request_close, &comms);
+    comms_duplicate();
+    CALL(ams_mel_ir_instrumentation_enable, owner);
+    CALL(ams_mel_ir_instrumentation_submit_level, owner, &command, &level);
+    CALL(ams_mel_ir_instrumentation_close, &owner);
+    CALL(ams_mel_session_close, &session);
+    no_detach();
+    comms_duplicate();
+    ams_mel_ir_instrumentation_metadata_event *owned_level = metadata ? receive(ENABLE_ID) : NULL;
+    ams_mel_ir_channel_comms_test_report_v1 owned_comms = {0};
+    if (comms_metadata) owned_comms = comms_receive(UINT32_MAX, 0x80000000U);
+    if (metadata) empty(AMS_MEL_STREAM_STOPPED);
+    if (comms_metadata) comms_empty(AMS_MEL_STREAM_STOPPED);
+    release_request(3U);
+    CHECK(ams_mel_ir_instrumentation_request_wait(level, 5000U, &level_result, ARGS) ==
+          (fail ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK));
+    CALL(ams_mel_ir_instrumentation_request_close, &level);
+    if (metadata) empty(fail ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_STREAM_STOPPED);
+    if (comms_metadata) comms_empty(fail ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_STREAM_STOPPED);
+    CHECK(log_count("common_comms_registration\n") == 1U);
+    CHECK(log_count("instrumentation_callback_registered\n") == 1U);
+    if (!fail) {
+        await_event("library_unloaded\n");
+        if (owned_level) {
+            const ams_mel_ir_instrumentation_metadata_event_v1 *owned;
+            CALL(ams_mel_ir_instrumentation_metadata_event_view, owned_level, &owned);
+            report_is(owned->report, ENABLE_ID);
+        }
+        if (comms_metadata) CHECK(owned_comms.command_id == UINT32_MAX && owned_comms.request_id == 0x80000000U);
+    }
+    CALL(ams_mel_ir_instrumentation_metadata_event_close, &owned_level);
+}
+
+static void combined_handoff(void)
+{
+    char callback[128], closing[128], path[180];
+    CHECK(snprintf(callback, sizeof callback, "%s-callback", log_path) > 0);
+    CHECK(snprintf(closing, sizeof closing, "%s-close", log_path) > 0);
+    CHECK(!setenv("AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_BARRIER", callback, 1));
+    CHECK(!setenv("AMS_MEL_TEST_COMMS_BARRIER", callback, 1));
+    CHECK(!setenv("AMS_MEL_TEST_INSTRUMENTATION_COMMS_STOP_BARRIER", closing, 1));
+    CALL(ams_mel_ir_instrumentation_metadata_open, owner, 4U, &metadata);
+    comms_open();
+    CHECK(ams_mel_test_comms_metadata_probe(comms_metadata, 1U, pause_callback));
+    ams_mel_ir_return_request *keep = NULL;
+    ams_mel_ir_return_result_v1 result;
+    CALL(ams_mel_ir_channel_send_keepalive, view, &keep);
+    CALL(ams_mel_session_close, &session);
+    marker(callback, "start", 1);
+    marker(callback, "entered", 0);
+    CHECK(!pthread_mutex_lock(&mutex));
+    while (!entered) CHECK(!pthread_cond_wait(&ready, &mutex));
+    CHECK(!pthread_mutex_unlock(&mutex));
+    pthread_t thread;
+    CHECK(!pthread_create(&thread, NULL, close_thread, NULL));
+    marker(closing, "entered", 0); // report stream stopped, communications not yet stopped
+    empty(AMS_MEL_STREAM_STOPPED);
+    comms_empty(AMS_MEL_TIMEOUT);
+    release_request(1U);
+    CALL(ams_mel_ir_return_request_wait, keep, 5000U, &result);
+    no_detach();
+    marker(closing, "release", 1);
+    await_event("channel_detached\n"); // InstrumentationReport payload retired here
+    comms_empty(AMS_MEL_STREAM_STOPPED);
+    CHECK(!log_count("library_unloaded\n"));
+    CHECK(!log_count("common_comms_callback_returned\n") && !log_count("instrumentation_callback_returned\n"));
+    marker(callback, "release", 1);
+    CHECK(!pthread_mutex_lock(&mutex));
+    released = 1;
+    CHECK(!pthread_cond_broadcast(&ready));
+    CHECK(!pthread_mutex_unlock(&mutex));
+    CHECK(!pthread_join(thread, NULL));
+    CHECK(log_count("common_comms_callback_returned\n") == 1U);
+    CHECK(log_count("instrumentation_callback_returned\n") == 1U);
+    counters(1U, 0U);
+    ams_mel_ir_metadata_counters_v1 counts;
+    CALL(ams_mel_ir_channel_comms_metadata_get_counters, comms_metadata, &counts);
+    CHECK(counts.events_received == 2U && !counts.events_dropped_queue_full && counts.malformed_or_unsupported == 1U);
+    empty(AMS_MEL_STREAM_STOPPED); comms_empty(AMS_MEL_STREAM_STOPPED);
+    CALL(ams_mel_ir_return_request_close, &keep);
+    const char *suffixes[] = {"start", "entered", "release"};
+    for (unsigned i = 0; i < 3U; ++i) {
+        CHECK(snprintf(path, sizeof path, "%s.%s", callback, suffixes[i]) > 0 && !unlink(path));
+        if (i) CHECK(snprintf(path, sizeof path, "%s.%s", closing, suffixes[i]) > 0 && !unlink(path));
+    }
+}
+
+static void comms_transition(void)
+{
+    install_hook(1, comms_duplicate);
+    CALL(ams_mel_ir_instrumentation_enable, owner);
+    install_hook(0, comms_duplicate);
+    disable(view, AMS_MEL_OK, AMS_MEL_IR_RETURN_SUCCESS);
+    CHECK(!log_count("common_comms_registration\n"));
+    comms_open();
+    CALL(ams_mel_ir_instrumentation_close, &owner);
+    comms_empty(AMS_MEL_STREAM_STOPPED);
+}
+
+static void comms_shared_failure(const char *which)
+{
+    const int sticky = !strcmp(which, "comms-sticky");
+    CALL(ams_mel_ir_instrumentation_metadata_open, owner, 4U, &metadata);
+    comms_open();
+    CALL(ams_mel_ir_instrumentation_enable, owner);
+    if (sticky) {
+        disable(view, AMS_MEL_PROVIDER_FAILED, AMS_MEL_IR_RETURN_FAIL);
+        comms_duplicate();
+    }
+    CHECK(ams_mel_ir_instrumentation_close(&owner, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK((owner == NULL) == sticky);
+    if (sticky) {
+        drain_one(ENABLE_ID);
+        (void)comms_receive(UINT32_MAX, 0x80000000U);
+        CHECK(log_count("instrumentation_disabled\n") == 1U);
+    }
+    empty(AMS_MEL_PROVIDER_FAILED); comms_empty(AMS_MEL_PROVIDER_FAILED);
+    if (!sticky) {
+        CALL(ams_mel_ir_instrumentation_close, &owner);
+        empty(AMS_MEL_PROVIDER_FAILED); comms_empty(AMS_MEL_PROVIDER_FAILED);
+    }
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 2);
@@ -499,8 +722,13 @@ int main(int argc, char **argv)
     CHECK(fd >= 0 && !close(fd));
     CHECK(!setenv("AMS_MEL_TEST_LIFETIME_LOG", log_path, 1));
     char scenario[96];
-    CHECK(snprintf(scenario, sizeof scenario, "instr-disable035-%s",
-                   !strcmp(which, "deferred-sticky") ? "fail" : which) > 0);
+    if (!strncmp(which, "comms-", 6)) {
+        const char *name = which + 6;
+        if (!strncmp(name, "close-", 6)) name = "pending";
+        if (!strcmp(name, "detach-fail")) CHECK(snprintf(scenario, sizeof scenario, "common-meta-%s", name) > 0);
+        else CHECK(snprintf(scenario, sizeof scenario, "common-meta-instrumentation-%s", name) > 0);
+    } else CHECK(snprintf(scenario, sizeof scenario, "instr-disable035-%s",
+                          !strcmp(which, "deferred-sticky") ? "fail" : which) > 0);
     CALL(ams_mel_session_open, AMS_MEL_TEST_MOCK_PROVIDER, scenario, "", &session);
     ams_mel_ir_instrumentation_config_v1 config = {0};
     config.channel_type = AMS_MEL_IR_CHANNEL_INSTRUMENTATION;
@@ -523,7 +751,17 @@ int main(int argc, char **argv)
             {"enable-throw-before", AMS_MEL_PROVIDER_EXCEPTION, UINT32_MAX},
             {"enable-throw-after", AMS_MEL_PROVIDER_EXCEPTION, UINT32_MAX},
         };
-    if (!strcmp(which, "never")) {
+    if (!strcmp(which, "comms-handoff")) combined_handoff();
+    else if (!strcmp(which, "comms-transient")) comms_transition();
+    else if (!strcmp(which, "comms-sticky") || !strcmp(which, "comms-detach-fail")) comms_shared_failure(which);
+    else if (!strcmp(which, "comms-report-fail")) {
+        CHECK(ams_mel_ir_instrumentation_metadata_open(owner, 4U, &metadata, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(!metadata);
+        comms_open();
+        CALL(ams_mel_ir_instrumentation_close, &owner);
+        comms_empty(AMS_MEL_STREAM_STOPPED);
+    } else if (!strncmp(which, "comms-", 6)) combined_streams(which);
+    else if (!strcmp(which, "never")) {
         CALL(ams_mel_ir_instrumentation_close, &owner);
         CHECK(!log_count("instrumentation_disabled\n"));
     } else if (!strcmp(which, "cycles")) cycles();
@@ -560,7 +798,8 @@ int main(int argc, char **argv)
     CALL(ams_mel_ir_channel_close, &second);
     disable(second, AMS_MEL_INVALID_ARGUMENT, UINT32_MAX);
     CALL(ams_mel_ir_instrumentation_metadata_close, &metadata);
-    if (strcmp(which, "deferred-detach")) {
+    CALL(ams_mel_ir_channel_comms_metadata_close, &comms_metadata);
+    if (strcmp(which, "deferred-detach") && strcmp(which, "comms-deferred-detach")) {
         await_event("library_unloaded\n");
         CHECK(log_count("library_unloaded\n") == 1U);
         CHECK(log_count("channel_detached\n") == 1U);

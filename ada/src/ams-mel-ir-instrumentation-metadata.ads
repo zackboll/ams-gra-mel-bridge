@@ -8,6 +8,8 @@ package AMS.MEL.IR.Instrumentation.Metadata is
    --  closure is distinct from physical provider-channel destruction. Successful common
    --  Channel.Disable leaves registration, queued reports and counters intact; delivery may
    --  continue while disabled or after re-enable without registering again.
+   --  The inherited Channel.Metadata communications receiver has its own registration, queue
+   --  and Close; closing either receiver does not close the other.
 
    type Metadata_Channel is limited private;
    --  Limited public metadata-consumption owner. Callback state belongs to the typed

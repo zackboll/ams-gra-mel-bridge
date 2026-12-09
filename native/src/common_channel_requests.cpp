@@ -424,7 +424,10 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_comms_metadata_open(
                 status = AMS_MEL_PROVIDER_FAILED;
             }
         }
-        if (status == AMS_MEL_OK) *output = owner.release();
+        if (status == AMS_MEL_OK && !access.publish_metadata(state, owner, output)) {
+            diagnostic("channel closed during ChannelCommsTestRep registration", out, capacity, required);
+            status = AMS_MEL_PROVIDER_FAILED;
+        }
     } catch (...) {
         diagnostic(provider_entered ? "provider exception during ChannelCommsTestRep registration" :
                    "ChannelCommsTestRep metadata preparation failed", out, capacity, required);

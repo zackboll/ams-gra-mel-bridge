@@ -34,6 +34,7 @@ static ams_mel_ir_health *health;
 static ams_mel_ir_stream *image;
 static ams_mel_ir_stacked *stacked;
 static ams_mel_ir_scheduling *scheduling;
+static ams_mel_ir_instrumentation *instrumentation;
 static ams_mel_ir_channel *view;
 static ams_mel_ir_channel_comms_metadata *metadata;
 static const char *lifetime_log;
@@ -62,6 +63,7 @@ static void close_typed(void)
     CALL(ams_mel_ir_stream_close, &image);
     CALL(ams_mel_ir_stacked_close, &stacked);
     CALL(ams_mel_ir_scheduling_close, &scheduling);
+    CALL(ams_mel_ir_instrumentation_close, &instrumentation);
 }
 static void close_reentry(void)
 {
@@ -202,6 +204,7 @@ int main(int argc, char **argv)
     ams_mel_ir_stream_config_v1 ac = {0};
     ams_mel_ir_c2_config_v1 cc = {0};
     ams_mel_ir_scheduling_config_v1 sched = {0};
+    ams_mel_ir_instrumentation_config_v1 instr = {0};
     char scenario[80], log[] = "/tmp/ams-comms-log-XXXXXX", base[] = "/tmp/ams-comms-gate-XXXXXX";
     const char *which; unsigned family, i; int fd; void *pin = NULL;
     CHECK(argc == 3); which = argv[2];
@@ -231,7 +234,14 @@ int main(int argc, char **argv)
     ic.channel_type = ac.channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE;
     cc.channel_type = AMS_MEL_IR_CHANNEL_COMMAND_AND_CONTROL;
     sched.channel_type = AMS_MEL_IR_CHANNEL_SCHEDULING;
-    if (!strcmp(argv[1], "scheduling")) {
+    instr.channel_type = AMS_MEL_IR_CHANNEL_INSTRUMENTATION;
+    const int instrumented = !strcmp(argv[1], "instrumentation");
+    if (instrumented) {
+        family = AMS_MEL_IR_CHANNEL_INSTRUMENTATION; /* mock routing selector */
+        CALL(ams_mel_ir_instrumentation_open, session, &instr, &instrumentation);
+        CALL(ams_mel_ir_channel_from_instrumentation, instrumentation, &view);
+        CALL(ams_mel_ir_channel_from_instrumentation, instrumentation, &second);
+    } else if (!strcmp(argv[1], "scheduling")) {
         family = 3; CALL(ams_mel_ir_scheduling_open, session, &sched, &scheduling);
         CALL(ams_mel_ir_channel_from_scheduling, scheduling, &view);
         CALL(ams_mel_ir_channel_from_scheduling, scheduling, &second);
@@ -257,6 +267,7 @@ int main(int argc, char **argv)
         if (stacked) CALL(ams_mel_ir_stacked_enable, stacked);
         if (image) CALL(ams_mel_ir_stream_start, image);
         if (scheduling) CALL(ams_mel_ir_scheduling_enable, scheduling);
+        if (instrumentation) CALL(ams_mel_ir_instrumentation_enable, instrumentation);
     }
     CHECK(ams_mel_ir_channel_comms_metadata_open(view, 0, &metadata, &registration, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT);
     CHECK(ams_mel_ir_channel_comms_metadata_open(view, 2, NULL, &registration, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT);
@@ -288,8 +299,10 @@ int main(int argc, char **argv)
         if (!strcmp(which, "bad-pointer")) expected = AMS_MEL_IR_RETURN_BAD_POINTER;
         if (!strcmp(which, "unknown") || !strcmp(which, "throw")) expected = UINT32_MAX;
         const int failed = expected != AMS_MEL_IR_RETURN_SUCCESS;
-        CHECK(status == (!strcmp(which, "throw") ? AMS_MEL_PROVIDER_EXCEPTION : failed ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK));
-        CHECK((metadata != NULL) == !failed);
+        const int closed_in_registration = instrumented && !strcmp(which, "register-reentry");
+        CHECK(status == (!strcmp(which, "throw") ? AMS_MEL_PROVIDER_EXCEPTION :
+                        failed || closed_in_registration ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK));
+        CHECK((metadata != NULL) == !(failed || closed_in_registration));
         CHECK(registration == expected);
         CHECK(ams_mel_ir_channel_comms_metadata_open(second, 2, &duplicate, &registration, NULL, 0, NULL) == AMS_MEL_PROVIDER_FAILED);
         CHECK(!duplicate); CHECK(count(log, "common_comms_registration\n") == 1);
@@ -299,6 +312,13 @@ int main(int argc, char **argv)
                 CALL(ams_mel_ir_channel_get_capabilities, second, &capability);
                 CALL(ams_mel_ir_channel_capability_close, &capability);
                 CALL(ams_mel_ir_scheduling_enable, scheduling);
+            }
+            if (instrumentation) {
+                ams_mel_ir_instrumentation_metadata *reports = NULL;
+                CALL(ams_mel_ir_instrumentation_metadata_open, instrumentation, 2, &reports);
+                CALL(ams_mel_ir_instrumentation_enable, instrumentation);
+                CALL(ams_mel_ir_instrumentation_metadata_close, &reports);
+                CHECK(count(log, "instrumentation_callback_registered\n") == 1);
             }
             goto done;
         }
@@ -310,12 +330,15 @@ int main(int argc, char **argv)
         CHECK(ams_mel_ir_channel_comms_metadata_get_counters(metadata, NULL, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT);
     }
     if (!strcmp(which, "register-reentry")) {
-        CHECK(!health && !image && !stacked && !scheduling && !view);
-        CHECK(ams_mel_ir_channel_comms_metadata_receive(metadata, 0, &report, NULL, 0, NULL) == AMS_MEL_STREAM_STOPPED);
+        CHECK(!health && !image && !stacked && !scheduling && !instrumentation && !view);
         CHECK(count(log, "common_comms_registration_callback_returned\n") == 1);
         CHECK(count(log, "channel_detached\n") == 1);
-        CALL(ams_mel_ir_channel_comms_metadata_get_counters, metadata, &counters);
-        CHECK(counters.events_received == 1 && !counters.events_dropped_queue_full && !counters.malformed_or_unsupported);
+        if (instrumented) CHECK(!metadata);
+        else {
+            CHECK(ams_mel_ir_channel_comms_metadata_receive(metadata, 0, &report, NULL, 0, NULL) == AMS_MEL_STREAM_STOPPED);
+            CALL(ams_mel_ir_channel_comms_metadata_get_counters, metadata, &counters);
+            CHECK(counters.events_received == 1 && !counters.events_dropped_queue_full && !counters.malformed_or_unsupported);
+        }
     } else if (!strcmp(which, "scheduling-pending") || !strcmp(which, "scheduling-deferred-detach")) {
         pending_scheduling(log, which, &session, &cc);
     } else if (!strcmp(which, "disable-fail") || !strcmp(which, "detach-fail") ||
@@ -329,11 +352,12 @@ int main(int argc, char **argv)
         if (health) status = ams_mel_ir_health_close(&health, NULL, 0, NULL);
         else if (stacked) status = ams_mel_ir_stacked_close(&stacked, NULL, 0, NULL);
         else if (scheduling) status = ams_mel_ir_scheduling_close(&scheduling, NULL, 0, NULL);
+        else if (instrumentation) status = ams_mel_ir_instrumentation_close(&instrumentation, NULL, 0, NULL);
         else status = ams_mel_ir_stream_close(&image, NULL, 0, NULL);
         CHECK(status == AMS_MEL_PROVIDER_FAILED);
         CHECK(ams_mel_ir_channel_comms_metadata_receive(metadata, 0, &report, NULL, 0, NULL) == AMS_MEL_PROVIDER_FAILED);
         CHECK(count(log, "library_unloaded\n") == 0);
-        if (!strcmp(which, "detach-fail")) CHECK(health || stacked || image || scheduling);
+        if (!strcmp(which, "detach-fail")) CHECK(health || stacked || image || scheduling || instrumentation);
         if (!strcmp(which, "scheduling-sticky-disable")) CHECK(count(log, "scheduling_disabled\n") == 1);
         if (image) {
             /* Image preserves the poisoned cleanup result even after a retry
@@ -422,7 +446,7 @@ int main(int argc, char **argv)
         } else if (strcmp(which, "held")) {
             CHECK(ams_mel_ir_channel_comms_metadata_receive(metadata, 0, &report, NULL, 0, NULL) == AMS_MEL_TIMEOUT);
         }
-        if (family == 3 && !strcmp(which, "parity")) {
+        if ((family == 3 || instrumented) && !strcmp(which, "parity")) {
             // Keep duplicate and descending IDs in FIFO, without routing by the direct selector.
             const ams_mel_ir_channel_comms_test_request_v1 requests[] = {
                 {UINT32_MAX, UINT32_MAX, 0}, {UINT32_MAX, UINT32_MAX, 0}, {0, UINT32_MAX, UINT32_MAX}};

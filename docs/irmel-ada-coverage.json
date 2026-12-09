@@ -1836,9 +1836,21 @@
         {
           "path": "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb",
           "symbol": "Run"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "combined_streams"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "combined_handoff"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb",
+          "symbol": "Instrumentation_Lifecycle"
         }
       ],
-      "notes": "Explicit actual-provider callback reception on C2 (existing C2 queue) and on HealthAndStatus, Image including control-only, StackedImage and Scheduling (shared common receiver). Future completion never manufactures metadata. Partial overall: Instrumentation and Track remain missing.",
+      "notes": "Explicit actual-provider callback reception on C2 (existing C2 queue) and on HealthAndStatus, Image including control-only, StackedImage, Scheduling and Instrumentation (shared common receiver). Future completion never manufactures metadata. Partial overall: Track remains missing.",
       "limitations": [
         "No unregister; one attempt per typed channel including failure. Close deactivates admission, not provider callback registration. Mock qualification is not real communications transport qualification."
       ],
@@ -16302,9 +16314,9 @@
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
-      "status": "missing",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
-      "notes": "No exposed registration path on this family; sends alone do not implement callbacks or buffers."
+      "notes": "IRMEL-ADA-036: Instrumentation.As_Channel and Channel.Metadata.Open reuse the common scalar FIFO. The distinct InstrumentationReport stream and all three request futures remain independent. Disable preserves both registrations; typed Close stops both streams before physical cleanup."
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
@@ -16522,8 +16534,8 @@
     }
   ],
   "priorities": [
-    "Complete Instrumentation inherited standalone Disable as an isolated lifecycle slice, with failure, re-entry and pending-request controls; do not change Track or Image eligibility.",
-    "Qualify the remaining Instrumentation and Track inherited communications metadata and Buffer registration independently of their existing feature-specific services.",
+    "Qualify the remaining Instrumentation and Track application Buffer operations independently of their existing services.",
+    "Evaluate Track inherited communications metadata and standalone Disable as isolated slices.",
     "Evaluate Health LFStatus, the two Image candidate callbacks and the shared LOS3D dependency closure; qualify StackedImage acquisition and image-format/buffer extensions as separate slices."
   ],
   "qualifications": [
@@ -16561,6 +16573,7 @@
     "IRMEL-ADA-032: only the Scheduling inherited ChannelCommsTestRep registration gains safe Ada credit. Scheduling inherited 5/8 -> 6/8, total 16/19 -> 17/19. Unique safe Ada operations remain 66 and production exports remain 362. See docs/irmel-ada-032-scheduling-comms-metadata.md.",
     "IRMEL-ADA-033: Scheduling Buffer registration and unregistration gain inherited safe Ada credit; Scheduling inherited 6/8 -> 8/8, total 17/19 -> 19/19. Unique safe Ada operations and production exports remain 66 and 362, respectively. See docs/irmel-ada-033-scheduling-buffer-registration.md.",
     "IRMEL-ADA-034 integration evidence (no classification change): ada/tests/src/ams_mel_ir_scheduling_complete_example.adb exercises all 19 consumer paths on one owner with the compiled mock; ams_mel_ir_scheduling_complete_negative.adb exercises lifecycle rejection and optional refusal. See docs/irmel-ada-034-scheduling-completeness.md for the pinned traceability matrix and qualification.",
-    "IRMEL-ADA-035: Instrumentation standalone Disable gains inherited safe Ada credit; Instrumentation inherited 4/8 -> 5/8, total 6/10 -> 7/10. Unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-035-instrumentation-disable.md."
+    "IRMEL-ADA-035: Instrumentation standalone Disable gains inherited safe Ada credit; Instrumentation inherited 4/8 -> 5/8, total 6/10 -> 7/10. Unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-035-instrumentation-disable.md.",
+    "IRMEL-ADA-036: Instrumentation inherited ChannelCommsTestRep registration gains safe Ada credit; inherited 5/8 -> 6/8, total 7/10 -> 8/10. Instrumentation-specific remains 2/2, Scheduling remains 19/19, and unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-036-instrumentation-comms-metadata.md."
   ]
 }
