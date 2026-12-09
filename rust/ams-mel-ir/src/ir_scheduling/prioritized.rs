@@ -5,7 +5,8 @@
 //! the shared submission and diagnostic conventions of the Scheduling family.
 use super::*;
 
-/// Published IR MEL `Task` discriminator, as carried by [`SchedulingTrackData`].
+/// Published IR MEL `Task` discriminator, as carried by [`SchedulingTrackData`]
+/// and [`TaskExecutingRep`].
 ///
 /// All seventeen published alternatives are representable, including the six
 /// reserved values, which are passed through without operational meaning. The
@@ -49,6 +50,31 @@ pub enum TaskKind {
     Reserved5 = 15,
     /// Upstream `Reserved6` (16); preserved, without operational meaning.
     Reserved6 = 16,
+}
+
+impl TaskKind {
+    pub(super) fn from_raw(value: u32) -> Option<Self> {
+        Some(match value {
+            sys::AMS_MEL_IR_TASK_NO_TASK => Self::NoTask,
+            sys::AMS_MEL_IR_TASK_ABORT_TASK => Self::AbortTask,
+            sys::AMS_MEL_IR_TASK_IRST_CAM_CAL => Self::IrstCamCal,
+            sys::AMS_MEL_IR_TASK_CAM_CAL => Self::CamCal,
+            sys::AMS_MEL_IR_TASK_IRST_BORESIGHT => Self::IrstBoresight,
+            sys::AMS_MEL_IR_TASK_IDLE => Self::Idle,
+            sys::AMS_MEL_IR_TASK_IRST_SCAN => Self::IrstScan,
+            sys::AMS_MEL_IR_TASK_IRST_POSITION => Self::IrstPosition,
+            sys::AMS_MEL_IR_TASK_IRST_STT => Self::IrstStt,
+            sys::AMS_MEL_IR_TASK_IRST_MTT => Self::IrstMtt,
+            sys::AMS_MEL_IR_TASK_IRST_UPDATE => Self::IrstUpdate,
+            sys::AMS_MEL_IR_TASK_RESERVED_1 => Self::Reserved1,
+            sys::AMS_MEL_IR_TASK_RESERVED_2 => Self::Reserved2,
+            sys::AMS_MEL_IR_TASK_RESERVED_3 => Self::Reserved3,
+            sys::AMS_MEL_IR_TASK_RESERVED_4 => Self::Reserved4,
+            sys::AMS_MEL_IR_TASK_RESERVED_5 => Self::Reserved5,
+            sys::AMS_MEL_IR_TASK_RESERVED_6 => Self::Reserved6,
+            _ => return None,
+        })
+    }
 }
 
 /// Owned upstream `RangeAzEl`: four independent binary64 components.
