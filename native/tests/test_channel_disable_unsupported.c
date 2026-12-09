@@ -39,7 +39,7 @@ int main(void)
             CHECK(ams_mel_ir_channel_disable(views[i], &result, ARGS) ==
                   (i == 0 || i == 2 ? AMS_MEL_OK : AMS_MEL_PROVIDER_FAILED));
             CHECK(result == ((i == 0 || i == 2) && pass ? AMS_MEL_IR_RETURN_SUCCESS : UINT32_MAX));
-            if (i == 2) continue; /* Scheduling Buffer admission is covered by the registration matrix. */
+            if (i == 0 || i == 2) continue; /* Eligible when Attached; see registration matrix. */
             CHECK(ams_mel_ir_channel_register_buffer(views[i], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
             CHECK(ams_mel_ir_channel_unregister_buffer(views[i], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);

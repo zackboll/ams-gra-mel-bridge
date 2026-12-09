@@ -89,9 +89,9 @@ class CoverageTests(unittest.TestCase):
             if "::Channel::registerBuffer(" in entry["id"] or "::Channel::unregisterBuffer(" in entry["id"]:
                 self.assertFalse(any(e["path"] == "native/src/ir_buffer.cpp" for e in entry["native"]))
 
-    def test_application_registration_five_families_only(self):
+    def test_application_registration_six_families_only(self):
         supported = {"C2Channel", "HealthStatusChannel", "StackedImageChannel", "ImageChannel",
-                     "SchedulingChannel"}
+                     "SchedulingChannel", "InstrumentationChannel"}
         for method in ("registerBuffer(", "unregisterBuffer("):
             operation = self.operation("Channel", method)
             self.assertEqual(operation["status"], "partial")
@@ -110,9 +110,9 @@ class CoverageTests(unittest.TestCase):
         path.write_text(path.read_text().replace("        ams_mel_ir_channel_register_buffer;\n", ""))
         self.reject("missing native export")
 
-    def test_application_registration_does_not_cover_track_or_instrumentation(self):
+    def test_application_registration_does_not_cover_track(self):
         for entry in self.coverage["inherited"]:
-            if entry["id"].split("|")[0] in {"InstrumentationChannel", "TrackChannel"} and (
+            if entry["id"].startswith("TrackChannel|") and (
                 "::registerBuffer(" in entry["id"] or "::unregisterBuffer(" in entry["id"]
             ):
                 entry["status"] = "safe_ada"
@@ -196,12 +196,21 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 66)
 
     def test_instrumentation_consumer_coverage(self):
+        channel = next(t for t in self.coverage["types"] if t["id"].endswith("::InstrumentationChannel"))
+        self.assertEqual(channel["status"], "safe_ada")
+        self.assertEqual(channel["representation"], [])
+        entries = {e["id"]: e["status"] for e in self.coverage["operations"]}
+        specific = [entries[o["id"]] for o in self.upstream["operations"]
+                    if o["interface"] == "InstrumentationChannel" and o["category"] != "destructor"]
         inherited = [e["status"] for e in self.coverage["inherited"]
                      if e["id"].startswith("InstrumentationChannel|")]
-        self.assertCountEqual(inherited, ["safe_ada"] * 6 + ["missing"] * 2)
-        specific = [self.operation("InstrumentationChannel", signature)["status"]
-                    for signature in ("send(InstrumentationLevelCmd)", "InstrumentationReport")]
+        self.assertEqual(inherited, ["safe_ada"] * 8)
         self.assertEqual(specific, ["safe_ada", "safe_ada"])
+
+    def test_instrumentation_buffer_evidence_cannot_be_borrowed(self):
+        channel = next(t for t in self.coverage["types"] if t["id"].endswith("::InstrumentationChannel"))
+        channel["tests"][0] = {"path": "native/tests/test_channel_disable_unsupported.c", "symbol": "main"}
+        self.reject("unreviewed binding/classification claim: types")
 
     def test_common_comms_metadata_six_families_not_seven(self):
         operation = self.operation("Channel", "ChannelCommsTestRep")

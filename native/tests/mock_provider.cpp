@@ -2277,7 +2277,9 @@ public:
         }
         if (removing) {
             if (scenario == "registration020-retain-unregistered" ||
-                scenario == "registration020-scheduling-ada-reconcile") application_retained = entry->second.retained;
+                scenario == "registration020-scheduling-ada-reconcile" ||
+                scenario == "registration020-instrumentation-ada-reconcile")
+                application_retained = entry->second.retained;
             registrations_.erase(entry);
         }
         return Return::Success;
@@ -4433,13 +4435,15 @@ public:
         return held_request(std::make_shared<irmel::ChannelCommsTestRep>(
             request.getCommandID(), request.getRequestID()), 2);
     }
-    Return registerBuffer(std::shared_ptr<irmel::Buffer>) override
-    { return Return::NotSupported; }
-    Return unregisterBuffer(std::shared_ptr<irmel::Buffer>) override
-    { return Return::NotSupported; }
+    Return registerBuffer(std::shared_ptr<irmel::Buffer> buffer) override
+    { return application_buffer(std::move(buffer), false); }
+    Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override
+    { return application_buffer(std::move(buffer), true); }
     Return enable() override
     {
         record("instrumentation_enabled");
+        if (scenario_ == "registration020-enable-failed") return Return::Fail;
+        if (scenario_ == "registration020-transient") standalone_enable_hook();
         if (scenario_ == "instr-enable-throw" || scenario_ == "instr-disable035-enable-throw-before")
             throw std::runtime_error("mock Instrumentation enable exception");
         if (scenario_ == "instr-enable-fail") return Return::Fail;
@@ -4462,6 +4466,9 @@ public:
     Return disable() override
     {
         record("instrumentation_disabled");
+        if (scenario_ == "registration020-disable-failed") return Return::Fail;
+        if (scenario_ == "registration020-transient")
+            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
         if (scenario_ == "common-meta-instrumentation-sticky" || scenario_ == "common-meta-disable-fail")
             return Return::Fail;
         if (scenario_ == "instr-disable035-throw-before")
@@ -4491,6 +4498,7 @@ public:
     }
     irmel::ChannelCapability getCapabilities() const override
     {
+        if (scenario_ == "registration020-instrumentation-ada-reconcile") application_retained.reset();
         auto value = rich_channel_capability();
         value.setChannelTypes(scenario_ == "instr-capability-wrong" ?
             std::vector<irmel::ChannelType>{irmel::ChannelType::HealthAndStatus} :
@@ -4498,14 +4506,16 @@ public:
         value.setChannelMetadataCapabilities(
             {irmel::ChannelMetadataCapabilityType::InstrumentationReport,
              irmel::ChannelMetadataCapabilityType::ChannelCommsTestRep});
-        if (common_metadata_scenario(scenario_)) value.setChannelMetadataCapabilities({});
+        if (common_metadata_scenario(scenario_) || scenario_.starts_with("registration020-"))
+            value.setChannelMetadataCapabilities({});
         return value;
     }
     Return registerMetadataCallback(CommonCommsCallback callback) override
     {
-        if (!common_metadata_scenario(scenario_)) return Return::NotSupported;
+        if (!common_metadata_scenario(scenario_) && !buffer_metadata()) return Return::NotSupported;
         return common_comms_.install(scenario_ == "common-meta-instrumentation-handoff" ?
-            "common-meta-guarded-typed" : scenario_, *this, std::move(callback));
+            "common-meta-guarded-typed" : buffer_metadata() ? "common-meta-instrumentation-buffer" : scenario_,
+            *this, std::move(callback));
     }
     Return registerMetadataCallback(
         std::function<void(irmel::Channel&,
@@ -4595,7 +4605,7 @@ public:
         }
         std::promise<mel::ErrorOr<std::shared_ptr<irmel::InstrumentationReport>>> promise;
         auto future = promise.get_future();
-        if (scenario_ == "completion-scale" || scenario_ == "instr-disable035-requests")
+        if (scenario_ == "completion-scale" || scenario_ == "instr-disable035-requests" || buffer_metadata())
             return held_request(response, 4);
         if (scenario_ == "instr-reject")
             promise.set_value(mel::ErrorOr<std::shared_ptr<irmel::InstrumentationReport>>{
@@ -4664,6 +4674,22 @@ public:
     // acquired payload admission. ASan catches a read after detach retires it.
     void retire_detach_payload() { detach_payload_.reset(); }
 private:
+    bool buffer_metadata() const
+    {
+        return scenario_ == "registration020-instrumentation-complete" ||
+               scenario_ == "registration020-unregister-fail-metadata";
+    }
+    Return application_buffer(std::shared_ptr<irmel::Buffer> buffer, bool removing)
+    {
+        if (!scenario_.starts_with("registration020-")) return Return::NotSupported;
+        if (enabled_) throw std::logic_error("Instrumentation Buffer operation while Enabled");
+        const auto status = application_.call(scenario_, std::move(buffer), removing);
+        if (buffer_metadata()) {
+            lifecycle_report(removing ? 22U : 21U);
+            common_comms_.publish(*this, 20U, removing ? 2U : 1U);
+        }
+        return status;
+    }
     bool disable035() const { return scenario_.starts_with("instr-disable035-"); }
     bool comms_lifecycle() const
     {
@@ -4681,6 +4707,7 @@ private:
         record("instrumentation_lifecycle_callback_returned");
     }
     std::string scenario_;
+    ApplicationRegistration application_;
     std::atomic<bool> enabled_{};
     unsigned close_disables_{};
     bool release_{};
@@ -7315,7 +7342,7 @@ public:
                 value.setChannelTypes({irmel::ChannelType::Scheduling});
                 capabilities_.push_back(std::move(value));
             }
-            if (common_metadata_scenario(instance_)) {
+            if (common_metadata_scenario(instance_) || instance_.starts_with("registration020-")) {
                 irmel::ChannelCapability value;
                 value.setChannelTypes({irmel::ChannelType::Instrumentation});
                 capabilities_.push_back(std::move(value));

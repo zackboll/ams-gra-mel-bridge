@@ -1146,11 +1146,15 @@
         {
           "path": "native/tests/test_ir_scheduling_scan_performance.c",
           "symbol": "rejected_buffer_close"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "buffer_obligations"
         }
       ],
-      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine.",
+      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path.",
       "limitations": [
-        "Instrumentation and Track remain unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
+        "Track remains unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
       ],
       "representation": []
     },
@@ -1318,11 +1322,15 @@
         {
           "path": "native/tests/test_ir_scheduling_scan_performance.c",
           "symbol": "rejected_buffer_close"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "buffer_obligations"
         }
       ],
-      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine.",
+      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path.",
       "limitations": [
-        "Instrumentation and Track remain unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
+        "Track remains unsupported. Full Mono8 application registration is not exposed. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
       ],
       "representation": []
     },
@@ -10990,12 +10998,54 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::InstrumentationChannel",
-      "status": "partial",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "Interface operations classified individually; representation of this C++ class is deliberately not exported. Typed safe owners exist, but see individual gaps and image-domain restrictions.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_instrumentation.cpp",
+          "symbol": "ams_mel_ir_instrumentation_open"
+        },
+        {
+          "path": "native/src/ir_instrumentation.cpp",
+          "symbol": "ams_mel_ir_instrumentation_close"
+        },
+        {
+          "path": "native/src/common_channel_requests.cpp",
+          "symbol": "ams_mel_ir_channel_register_buffer"
+        },
+        {
+          "path": "native/src/common_channel_requests.cpp",
+          "symbol": "ams_mel_ir_channel_unregister_buffer"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-instrumentation.ads",
+          "symbol": "Instrumentation_Channel"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-instrumentation.ads",
+          "symbol": "As_Channel"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_channel_buffer_registration.c",
+          "symbol": "main"
+        },
+        {
+          "path": "native/tests/test_channel_disable_instrumentation.c",
+          "symbol": "buffer_obligations"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_registration_tests.adb",
+          "symbol": "Run"
+        }
+      ],
+      "notes": "Opaque limited owner and weak common view cover 2 Instrumentation-specific and 8 inherited consumer operations. No additional public getters or fields require representation. Provider construction/destruction and C++ layout remain outside the binding.",
+      "limitations": [
+        "Conditional Instrumentation support and provider Return handling still apply. Buffer registration requires an attached, disabled owner and is not instrumentation-data transfer or callback quiescence.",
+        "Mock-provider qualification only; no real provider or hardware qualification."
+      ],
       "representation": []
     },
     {
@@ -15669,9 +15719,9 @@
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "status": "missing",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "notes": "No exposed registration path on this family; sends alone do not implement callbacks or buffers."
+      "notes": "IRMEL-ADA-037: Register the exact original provider Buffer before Enable or after successful Disable. The obligation guards typed Close before either metadata stream is stopped."
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
@@ -15693,9 +15743,9 @@
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "status": "missing",
+      "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "notes": "No exposed registration path on this family; sends alone do not implement callbacks or buffers."
+      "notes": "IRMEL-ADA-037: Explicit same-channel unregister while Attached. Extra shared ownership blocks access, Enable and Close until reconciliation without provider replay."
     },
     {
       "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -15912,7 +15962,7 @@
     "ada/src/ams-mel-ir-capability_conversion.adb": "d3b5180fc9af805054972a3923344cb30ca1b7cd84d8a8402e260e51073dbced",
     "ada/src/ams-mel-ir-capability_conversion.ads": "26a27f95e177af2ec1a8111f8461152e5e5665ed39e6ec7d1beffeeaaa6c86bc",
     "ada/src/ams-mel-ir-channel.adb": "6ea8f8e0456feccf5bd2e760cd016d418a56b0699918c4a57bf9ebbcac385517",
-    "ada/src/ams-mel-ir-channel.ads": "72c9872bfb9052f378c00cc5a6f6fec729717168cd801df97660b2fb5b87349d",
+    "ada/src/ams-mel-ir-channel.ads": "d9f8d6d8847b2dcad9c572e35f76b44d48998ad2f64c2bd47e8dc4895c426249",
     "ada/src/ams-mel-ir-health_status-metadata.adb": "dfbc5defd764489d92e5cb999f1a676100ed961233a87d7950086964a5a8f996",
     "ada/src/ams-mel-ir-health_status-metadata.ads": "b10d2858ca35009e9131839023eec9b644006d37fdda14e558324123a179b4bb",
     "ada/src/ams-mel-ir-health_status.adb": "d114a876d51b9912c0e129ba1141ac8dfd8585e6b0cc43c50613b7083a74682b",
@@ -15924,7 +15974,7 @@
     "ada/src/ams-mel-ir-instrumentation-metadata.adb": "f15f64a5bc9cf852d48b401482e2fdafbcad8b74db3ff9b33f5a197765de087d",
     "ada/src/ams-mel-ir-instrumentation-metadata.ads": "c18006f5c3a88217df7bd84642c5bb0584bbc73d35df36e564ec1b520d8f9bd2",
     "ada/src/ams-mel-ir-instrumentation.adb": "892db54f14e65ed4fe8639f58d7a4c8f1ec65537a3726d17ab24adeb5d70865e",
-    "ada/src/ams-mel-ir-instrumentation.ads": "cc24bd3ebef8fd7bb8d5d158047a8f57aa3dddb02851f45e8b5d9b3d968a7cdb",
+    "ada/src/ams-mel-ir-instrumentation.ads": "52b916f9d8685e8988cf95e5b5aeb566250815310784bed3b5eb411e36cfa8fc",
     "ada/src/ams-mel-ir-nuc.ads": "2085b42bacea22eb26bd18b3635c95d7ea4d581aee812000866f6dcc399ce148",
     "ada/src/ams-mel-ir-nuc_conversion.adb": "1d79490802ffc1b8c43f995c642f01e65745ca132dbe95e6103705780ccb5044",
     "ada/src/ams-mel-ir-nuc_conversion.ads": "5ec9f9cb273418069d80fae0b04e15ef043d5ae3309f02fffe3420578ab4f945",
@@ -15943,7 +15993,7 @@
     "ada/src/ams-mel.adb": "5f3abf3e9ee264da4da5898ad7500ea1e550d5a7ce76563243463f1f287fe7db",
     "ada/src/ams-mel.ads": "8356a8d10aa905993f849affe0e01d23b4343a4f81b1f8d0704ba0366a9fc426",
     "ada/src/ams-mel_c_api.ads": "41cfc59c4b8f54610df41dc66e2a4ef9e65503835da070454e4e94e4f364503a",
-    "native/include/ams_mel/abi.h": "73af3fa375a64547acab78a207ca7c3016be14438a5e4cf24a6d467a966df89b",
+    "native/include/ams_mel/abi.h": "965bd20220c5f21935a615a051b3cb599c81530b2e98891ee2b9d35db3b0221d",
     "native/src/abi.cpp": "a8a2c41770297b7bb5a3b0d8f8e50fce89ea275a596cc56d207fe41f345501b1",
     "native/src/common_channel_requests.cpp": "5ad22ee843c42d585506908d4f4d68869218c7439e0962d60c9a57b89a8fd99f",
     "native/src/completion_probe.cpp": "b8470e409b4013f001039d800060eaeda4c045935c13e9c7e67c03dd5abfcb10",
@@ -15964,7 +16014,7 @@
     "native/src/ir_channel.cpp": "d72e0666fa0e6966a6abc766be1ce21a577ec031908851bc09500e2fc970d149",
     "native/src/ir_health.cpp": "75b201d22169e7f7b09b1fb6dbe572d1b3108995b691c8be3fb5da1bb38f9d9b",
     "native/src/ir_image.cpp": "51a264c8fd3879b6b8b7b3e41cf8616539a326744d4361c11c3a98bcf2274132",
-    "native/src/ir_instrumentation.cpp": "68a4cf1e43c6c4c6b1c2ff8a89a27a9bf49020c4631d43b3a54620f24c5ff2cd",
+    "native/src/ir_instrumentation.cpp": "9544a19b847ae423999282e566cf512357068d2754e73ef250c0069c1370f537",
     "native/src/ir_navigation.cpp": "b86b2c1ec5545e2009b479ccd852303d7aa25cc54bc4abd4c10ff8ac5fbfcc00",
     "native/src/ir_nuc.cpp": "0c03402deaf1c1ea6779bd5f051e461e4c3b0428ce4657822ded23a3ed089fb4",
     "native/src/ir_stream.cpp": "1dc51de777e8a4d56615d20eeba678d6ea30f0d327951995f65f8f0c70cb4905",
@@ -15978,17 +16028,17 @@
     "ada/src/ams-mel-ir-channel-metadata.ads": "a6922aec8f8e86066003cd8153dee4e872f1dc70b0a539ec7d29577662748390",
     "ada/src/ams-mel-ir-channel-metadata.adb": "666e2fdecf574393e7fd482d47d4c4d3cded7dfe32b5d0aee6d4b26bef84c230",
     "native/src/ir_buffer.cpp": "1d1f3eff25b3729f89230842125555eb5937ddb55271186f50277357db3c726a",
-    "ada/src/ams-mel-ir-buffer.ads": "9ae5f4f33ae203c6e12ad9d04e6f47a2d637c3a23211cb855cfbbfd9e7e8d574",
+    "ada/src/ams-mel-ir-buffer.ads": "757bf8ea5529a124784b5e77c028dd45b4db0667cda25adeba8b486728ddc665",
     "ada/src/ams-mel-ir-buffer.adb": "308eaa2ca9adc70b21f3f2331b5eab4c77928522ab7e3986cfe333eebe8f3c91",
     "native/src/internal/channel_disable.hpp": "c1a33fc89412f36a0908cdd7014c085496bb5dcda2a8f90c4a73fc2ebd8fb259",
     "native/tests/test_channel_disable.c": "2b0a253c5ed1092af6fd20ce6550bb7637e978603b16c2a726f99654075b3b2b",
-    "native/tests/test_channel_disable_unsupported.c": "e94d175a596f88f65d14917488594e2f8cd197a4a302bee8f0f6b8062ff0c27e",
+    "native/tests/test_channel_disable_unsupported.c": "d40b9370fb891a236da3e94e94af34e348eb9a58b4242fd5af15e747751ed087",
     "ada/tests/src/ams_mel_ir_disable_tests.adb": "fb3cc9169cafc3e75857def4270e93c810878f11e3772005827c27716d7bd9d2",
     "ada/tests/src/ams_mel_ir_disable_tests.ads": "8f9e5f4ccac59d160f49d8ba545e31329784d34ef524b094140dd74ce33995b0",
-    "native/src/internal/channel_buffer_registration.hpp": "11ce8d0318a4f3abefcb6ab7ae48b322695b6a7a8f743a6046baca01a1dc85e8",
+    "native/src/internal/channel_buffer_registration.hpp": "049849a527ccc771ad45b79868c44a34ef7c1c726618d74f58bb60fd68e6ab65",
     "native/src/internal/ir_buffer.hpp": "f6a61f833659dcdae895b583443f837f19fb128ff127d12bd0ba89371250ef30",
-    "native/tests/test_channel_buffer_registration.c": "8e72e0f21b37f791d7a4ebdda8b6cdd4e42012a12e79d6b793d87ce137b07a26",
-    "ada/tests/src/ams_mel_ir_registration_tests.adb": "2933d79cac4a6be92f01d1dbf24e94fd1bfbd4b2a158e17cfca002524a03f2a7",
+    "native/tests/test_channel_buffer_registration.c": "ed434796ec59a6bbca52c7b389110915fa616374d10e037888c815af29915e88",
+    "ada/tests/src/ams_mel_ir_registration_tests.adb": "a552c83c5eb31008be2558f33227621a01351c3daff56b28b4c4367d9adc48f2",
     "ada/tests/src/ams_mel_ir_registration_tests.ads": "3145334bbd3bd81e90dd68d73f76a5f5b5f5cde1ef95848c09adfe925253888c",
     "ada/src/ams-mel-ir-image-checkouts.ads": "ac5872615056ce712f3fafe0097c0b1ff01357cd4d524b119daae689a7a37cab",
     "ada/src/ams-mel-ir-image-checkouts.adb": "297102e6e99de76ac5430da8da6eb86ab62945105abc08d2a781c14bf53d69c2",

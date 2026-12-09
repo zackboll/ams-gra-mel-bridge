@@ -58,15 +58,17 @@ package AMS.MEL.IR.Instrumentation is
    --  @return Owned common channel capability snapshot.
    --  @exception Provider_Error Invalid lifecycle or provider/native query or conversion failure.
    function As_Channel (Channel : Instrumentation_Channel) return IR.Channel.View;
-   --  Creates a weak common Channel view. Inherited Disable, KeepAlive, CommsTest and capabilities
-   --  are accessed through common Channel support, not duplicated instrumentation
-   --  methods. The view does not keep the typed owner alive, and closing the view does not close
-   --  it.
+   --  Creates a weak common Channel view for Disable, KeepAlive, CommsTest, capabilities,
+   --  communications metadata and application Buffer registration. Buffer operations require an
+   --  attached, disabled owner and do not transfer instrumentation-data payloads. Closing the view
+   --  does not close the typed owner or resolve Buffer obligations.
    --  @param Channel Attached or enabled typed owner.
    --  @return New weak common channel view.
    --  @exception Provider_Error Closed/failed owner or native view creation failure.
    procedure Close (Channel : in out Instrumentation_Channel);
-   --  Idempotently closes the typed public owner and stops new metadata copies. Queued reports
+   --  Outstanding Buffer obligations or an in-flight registration operation refuse Close before
+   --  consuming the owner or stopping either metadata stream. Disable, explicitly unregister and
+   --  reconcile ownership before closing. Otherwise Close stops new metadata copies. Queued reports
    --  can drain. Admitted requests or lifecycle calls defer teardown. Cleanup disables any
    --  outstanding enable cycle, detaches and destroys the provider channel before draining bridge
    --  callbacks. A failed standalone Disable is reported, not repeated.
@@ -74,8 +76,8 @@ package AMS.MEL.IR.Instrumentation is
    --  the provider graph. Automatic finalization attempts non-raising cleanup, not guaranteed
    --  immediate unload.
    --  @param Channel Typed owner to close; serialize against other uses.
-   --  @exception Provider_Error Disable/detach or native cleanup failure; handle may remain for
-   --  retry.
+   --  @exception Provider_Error Outstanding Buffer obligation, in-flight Buffer operation or
+   --  Disable/detach or native cleanup failure; handle may remain for retry.
 
    type Priority is (Normal, Debug);
    --  Exactly the two upstream instrumentation data-recording levels: Normal = 0 and Debug = 1. No

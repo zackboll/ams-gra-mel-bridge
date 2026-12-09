@@ -3,7 +3,7 @@ with AMS.MEL;
 with AMS.MEL.IR;
 with AMS.MEL.IR.Buffer;
 with AMS.MEL.IR.Channel;
-with AMS.MEL.IR.Scheduling;
+with AMS.MEL.IR.Instrumentation;
 
 procedure AMS_MEL_IR_Registration_Example is
    package IR renames AMS.MEL.IR;
@@ -12,21 +12,21 @@ procedure AMS_MEL_IR_Registration_Example is
    ID       : constant IR.UCI_ID := IR.Create_UCI_ID ([others => 0], "example");
    Location : constant IR.Component_Location :=
      IR.Create_Component_Location (0.0, 0.0, 0.0, "", "");
-   Owner    : IR.Scheduling.Scheduling_Channel :=
-     IR.Scheduling.Open (Parent, IR.Scheduling.Create_Config (ID, ID, Location));
+   Owner    : IR.Instrumentation.Instrumentation_Channel :=
+     IR.Instrumentation.Open (Parent, IR.Instrumentation.Create_Config (ID, ID, Location));
    Object   : IR.Buffer.Host_Buffer := IR.Buffer.Open (Parent, 16, -20);
-   View     : IR.Channel.View := IR.Scheduling.As_Channel (Owner);
+   View     : IR.Channel.View := IR.Instrumentation.As_Channel (Owner);
 begin
    IR.Buffer.Write_Storage (Object, 0, [1 .. 16 => 16#A5#]);
    IR.Buffer.Set_Flags (Object, [IR.Buffer.Host]);
    IR.Channel.Register_Buffer (View, Object);
-   IR.Scheduling.Enable (Owner);
+   IR.Instrumentation.Enable (Owner);
    begin
-      IR.Scheduling.Close (Owner);
-      raise Program_Error with "registered Buffer must block Scheduling Close";
+      IR.Instrumentation.Close (Owner);
+      raise Program_Error with "registered Buffer must block Instrumentation Close";
    exception
       when AMS.MEL.Provider_Error =>
-         if not IR.Scheduling.Is_Open (Owner) then
+         if not IR.Instrumentation.Is_Open (Owner) then
             raise Program_Error with "refused Close consumed the owner";
          end if;
    end;
@@ -37,6 +37,6 @@ begin
       raise Program_Error;
    end if;
    IR.Buffer.Close (Object);
-   IR.Scheduling.Close (Owner);
+   IR.Instrumentation.Close (Owner);
    IR.Channel.Close (View);
 end AMS_MEL_IR_Registration_Example;
