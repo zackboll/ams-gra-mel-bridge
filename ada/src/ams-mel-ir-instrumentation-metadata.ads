@@ -5,7 +5,9 @@ package AMS.MEL.IR.Instrumentation.Metadata is
    --  Bounded owned polling of instrumentation report callbacks. Native callbacks validate and
    --  copy the four-field report into a drop-incoming queue without calling Ada. Receive returns
    --  independent Ada values. Upstream has no callback unregister operation; public consumption
-   --  closure is distinct from physical provider-channel destruction.
+   --  closure is distinct from physical provider-channel destruction. Successful common
+   --  Channel.Disable leaves registration, queued reports and counters intact; delivery may
+   --  continue while disabled or after re-enable without registering again.
 
    type Metadata_Channel is limited private;
    --  Limited public metadata-consumption owner. Callback state belongs to the typed

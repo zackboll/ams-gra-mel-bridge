@@ -6,6 +6,7 @@ with AMS.MEL.IR.Health_Status;
 with AMS.MEL.IR.Stacked_Image;
 with AMS.MEL.IR.Image;
 with AMS.MEL.IR.Instrumentation;
+with AMS.MEL.IR.Instrumentation.Metadata;
 with AMS.MEL.IR.Track;
 with AMS.MEL.IR.Scheduling;
 with AMS.MEL.IR.Scheduling.Commands;
@@ -19,7 +20,11 @@ package body AMS_MEL_IR_Disable_Tests is
    package Sch renames IR.Scheduling;
    package Cmd renames Sch.Commands;
    package Meta renames Sch.Metadata;
+   package Ins renames IR.Instrumentation;
+   package Reports renames Ins.Metadata;
    use type V.Outcome;
+   use type Ins.Instrumentation_Outcome;
+   use type Ins.Instrumentation_Report;
    use type Interfaces.Unsigned_32;
    use type V.Channel_Type;
    ID       : constant IR.UCI_ID := IR.Create_UCI_ID ([others => 0], "disable");
@@ -174,6 +179,86 @@ package body AMS_MEL_IR_Disable_Tests is
    --  Scope exit must not raise despite sticky cleanup failure.
    end Scheduling_Failed_Finalization;
 
+   procedure Instrumentation_Cycle (Provider_Path : String) is
+      Session : constant AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "instr-disable035-ada");
+      Channel : Ins.Instrumentation_Channel :=
+        Ins.Open (Session, Ins.Create_Config (ID, ID, Location));
+      View    : V.View := Ins.As_Channel (Channel);
+      Stream  : constant Reports.Metadata_Channel := Reports.Open (Channel, 4);
+      Command : constant Ins.Instrumentation_Level_Command := (16#E123_4567#, Ins.Debug);
+
+      procedure Check_Request is
+         Request : constant Ins.Instrumentation_Request := Ins.Submit (Channel, Command);
+         Result  : constant Ins.Instrumentation_Result := Ins.Wait (Request, 1_000);
+      begin
+         if Ins.Status (Result) /= Ins.Success
+           or else Ins.Report (Result) /= (16#F123_4567#, 16#89AB_CDEF#, -8_765_432_109, Ins.Debug)
+         then
+            raise Program_Error with "Instrumentation request did not return its full report";
+         end if;
+      end Check_Request;
+
+      procedure Check_Report (Expected : Interfaces.Unsigned_32) is
+      begin
+         if Reports.Receive (Stream) /= (Expected, 16#89AB_CDEF#, -8_765_432_109, Ins.Debug) then
+            raise Program_Error with "Instrumentation metadata lost across Disable/Enable";
+         end if;
+      end Check_Report;
+   begin
+      V.Disable (View);
+      Ins.Enable (Channel);
+      Check_Request;
+      V.Disable (View);
+      begin
+         declare
+            Request : constant Ins.Instrumentation_Request := Ins.Submit (Channel, Command);
+            pragma Unreferenced (Request);
+         begin
+            raise Program_Error with "Disabled Instrumentation accepted a typed submission";
+         end;
+      exception
+         when AMS.MEL.Provider_Error =>
+            null;
+      end;
+      if V.Channel_Type_At (V.Capabilities (View), 1) /= V.Instrumentation then
+         raise Program_Error with "Instrumentation capability unavailable after Disable";
+      end if;
+      Check_Report (16#E123_4567#);
+      Check_Report (16#E123_4568#);
+      Ins.Enable (Channel);
+      Check_Request;
+      Ins.Close (Channel);
+      Check_Report (16#E123_4567#);
+      begin
+         declare
+            Unexpected : constant Ins.Instrumentation_Report := Reports.Receive (Stream);
+            pragma Unreferenced (Unexpected);
+         begin
+            raise Program_Error with "Metadata did not stop after Close";
+         end;
+      exception
+         when IR.Stream_Stopped =>
+            null;
+      end;
+      Refused (View);
+      V.Close (View);
+      Refused (View);
+   end Instrumentation_Cycle;
+
+   procedure Instrumentation_Failed_Finalization (Provider_Path : String) is
+      Session : constant AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "instr-disable035-refuse");
+      Channel : Ins.Instrumentation_Channel :=
+        Ins.Open (Session, Ins.Create_Config (ID, ID, Location));
+      View    : constant V.View := Ins.As_Channel (Channel);
+   begin
+      Ins.Enable (Channel);
+      Refused (View);
+      if not Ins.Is_Open (Channel) then
+         raise Program_Error with "failed Disable consumed Instrumentation owner";
+      end if;
+   --  Scope exit must not raise despite sticky cleanup failure.
+   end Instrumentation_Failed_Finalization;
+
    procedure Run (Provider_Path : String) is
    begin
       for Family in 1 .. 4 loop
@@ -181,20 +266,16 @@ package body AMS_MEL_IR_Disable_Tests is
       end loop;
       Scheduling_Cycle (Provider_Path);
       Scheduling_Failed_Finalization (Provider_Path);
+      Instrumentation_Cycle (Provider_Path);
+      Instrumentation_Failed_Finalization (Provider_Path);
       declare
          Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "sched-ada-common");
-         Instr   : IR.Instrumentation.Instrumentation_Channel :=
-           IR.Instrumentation.Open (Session, IR.Instrumentation.Create_Config (ID, ID, Location));
          Track   : IR.Track.Track_Channel :=
            IR.Track.Open (Session, IR.Track.Create_Config (ID, ID, Location));
-         IV      : V.View := IR.Instrumentation.As_Channel (Instr);
          TV      : V.View := IR.Track.As_Channel (Track);
       begin
-         Refused (IV);
          Refused (TV);
-         V.Close (IV);
          V.Close (TV);
-         IR.Instrumentation.Close (Instr);
          IR.Track.Close (Track);
          AMS.MEL.Close (Session);
       end;
