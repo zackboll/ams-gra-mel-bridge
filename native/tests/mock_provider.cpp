@@ -2085,7 +2085,10 @@ Return standalone_disable(const std::string& scenario, unsigned family)
 extern "C" __attribute__((visibility("default"))) void mock_comms_reentry(void (*hook)())
 { common_comms_reentry = hook; }
 bool common_metadata_scenario(const std::string& scenario)
-{ return scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada"; }
+{
+    return scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
+           scenario == "registration020-scheduling-complete";
+}
 void route_common_comms(unsigned destination, const irmel::ChannelCommsTestRep& report)
 {
     const auto found = common_comms_routes.find(destination);
@@ -2174,7 +2177,8 @@ public:
             callback_(*channel_, nullptr);
             callback_(*channel_, nullptr);
         }
-        if (scenario != "common-meta-future-only" && callback_) callback_(*channel_, report.get());
+        if (scenario != "common-meta-future-only" && scenario != "registration020-scheduling-complete" && callback_)
+            callback_(*channel_, report.get());
         if (scenario == "common-meta-held" || scenario == "common-meta-disable019-pending" ||
             scenario == "common-meta-scheduling-deferred-detach" ||
             scenario == "common-meta-scheduling-pending")
@@ -6477,6 +6481,7 @@ public:
     Return enable() override
     {
         record("scheduling_enabled");
+        if (complete_consumer()) complete_metadata();
         if (scenario_.starts_with("registration020-")) {
             if (registration_metadata()) lifecycle_metadata(71U, 1U);
             standalone_enable_hook();
@@ -6498,6 +6503,7 @@ public:
     Return disable() override
     {
         record("scheduling_disabled");
+        if (complete_consumer()) complete_metadata();
         if (scenario_.starts_with("registration020-")) {
             if (registration_metadata()) lifecycle_metadata(72U, 2U);
             if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
@@ -6572,7 +6578,7 @@ public:
     mel::RequestFor<irmel::TrackListResponse> send(irmel::PrioritizedTrackListCmd command) override
     {
         using Receipt = irmel::TrackListResponse;
-        if (!scenario_.starts_with("sched-prioritized-") && !holds_all_scheduling_commands())
+        if (!scenario_.starts_with("sched-prioritized-") && !holds_all_scheduling_commands() && !complete_consumer())
             return unsupported<Receipt>("scheduling_prioritized_track_list_sent");
         ++prioritized_calls;
         record("scheduling_prioritized_track_list_sent");
@@ -6634,7 +6640,7 @@ public:
     Return registerMetadataCallback(
         ScheduleCreatedCallback callback) override
     {
-        if (scenario_.rfind("sched-created-", 0U) != 0U && scenario_ != "sched-both-sync" &&
+        if (!complete_consumer() && scenario_.rfind("sched-created-", 0U) != 0U && scenario_ != "sched-both-sync" &&
             metadata_scenario() != "sched-both-all-events" && scenario_ != "sched-both-events-drain")
             return unsupported_registration("scheduling_sched_created_registered");
         record("scheduling_sched_created_registered");
@@ -6678,7 +6684,7 @@ public:
     Return registerMetadataCallback(
         UpdateTrackListCallback callback) override
     {
-        if (!scenario_.starts_with("sched-update-") && scenario_ != "sched-both-sync" &&
+        if (!complete_consumer() && !scenario_.starts_with("sched-update-") && scenario_ != "sched-both-sync" &&
             metadata_scenario() != "sched-both-all-events" && scenario_ != "sched-both-events-drain" &&
             scenario_ != "sched-prioritized-update-independent")
             return unsupported_registration("scheduling_update_track_list_registered");
@@ -6719,7 +6725,7 @@ public:
     }
     Return registerMetadataCallback(TaskEventsCallback callback) override
     {
-        if (!scenario_.starts_with("sched-events-") && scenario_ != "sched-performance-not-supported" &&
+        if (!complete_consumer() && !scenario_.starts_with("sched-events-") && scenario_ != "sched-performance-not-supported" &&
             metadata_scenario() != "sched-both-all-events" &&
             scenario_ != "sched-both-events-drain")
             return unsupported_registration("scheduling_task_events_registered");
@@ -6761,7 +6767,7 @@ public:
     }
     Return registerMetadataCallback(ScanPerformanceCallback callback) override
     {
-        if (!scenario_.starts_with("sched-performance-") && metadata_scenario() != "sched-both-all-events" &&
+        if (!complete_consumer() && !scenario_.starts_with("sched-performance-") && metadata_scenario() != "sched-both-all-events" &&
             scenario_ != "sched-both-events-drain")
             return unsupported_registration("scheduling_scan_performance_registered");
         record("scheduling_scan_performance_registered");
@@ -6798,7 +6804,8 @@ public:
     }
     mel::RequestFor<Return> exec(irmel::AbortTask) override
     {
-        if (scenario_.rfind("sched-abort-", 0) != 0 && !holds_all_scheduling_commands() && scenario_ != "sched-disable031-ada")
+        if (scenario_.rfind("sched-abort-", 0) != 0 && !holds_all_scheduling_commands() &&
+            scenario_ != "sched-disable031-ada" && !complete_consumer())
             return unsupported<Return>("scheduling_abort_task_exec");
         ++scheduling_abort_calls;
         record("scheduling_abort_task_exec");
@@ -6832,7 +6839,7 @@ public:
     }
     mel::RequestFor<Return> exec(irmel::IRSTScanTask task) override
     {
-        if (scenario_.rfind("sched-scan-", 0) != 0 && !holds_all_scheduling_commands())
+        if (scenario_.rfind("sched-scan-", 0) != 0 && !holds_all_scheduling_commands() && !complete_consumer())
             return unsupported<Return>("scheduling_scan_task_exec");
         const auto params = task.getParams();
         const auto center = params.getCenter();
@@ -6895,7 +6902,7 @@ public:
     }
     mel::RequestFor<Return> exec(irmel::IRSTStareTask task) override
     {
-        if (scenario_.rfind("sched-stare-", 0) != 0 && !holds_all_scheduling_commands())
+        if (scenario_.rfind("sched-stare-", 0) != 0 && !holds_all_scheduling_commands() && !complete_consumer())
             return unsupported<Return>("scheduling_stare_task_exec");
         const auto params = task.getParams();
         const auto center = params.getCenter();
@@ -6948,7 +6955,7 @@ public:
     }
     mel::RequestFor<Return> exec(irmel::IRSTTrackTask task) override
     {
-        if (scenario_.rfind("sched-track-", 0) != 0 && !holds_all_scheduling_commands())
+        if (scenario_.rfind("sched-track-", 0) != 0 && !holds_all_scheduling_commands() && !complete_consumer())
             return unsupported<Return>("scheduling_track_task_exec");
         const auto params = task.getParams();
         const auto info = task.getTaskInfo();
@@ -7009,6 +7016,26 @@ public:
         return ready_request(std::make_shared<Return>(value));
     }
 private:
+    bool complete_consumer() const { return scenario_ == "registration020-scheduling-complete"; }
+    void complete_metadata()
+    {
+        // Delivery is a synchronous provider lifecycle fixture, never a consequence
+        // of sending or consuming a future. Reuse the qualified payload builders.
+        const auto step = ++complete_metadata_step_;
+        (void)mock_scheduling_ack_deliver(step, 100U + step, 0U);
+        auto executing = rep_sync[1];
+        executing.command_id = step;
+        (void)mock_scheduling_rep_deliver(&executing, 0);
+        if (created_) {
+            auto report = build_created(1U);
+            report.setCommandID(step);
+            created_(*this, &report);
+        }
+        if (update_) deliver_update(update_, *this, step, 2U);
+        if (events_) deliver_task_event(events_, *this, 4U, step, 200U + step, -17, 8U);
+        if (performance_) deliver_performance(performance_, *this, step - 1U);
+        common_comms_.publish(*this, step, 300U + step);
+    }
     bool registration_metadata() const
     {
         return scenario_ == "registration020-scheduling-metadata" ||
@@ -7023,6 +7050,8 @@ private:
     const std::string& metadata_scenario() const
     {
         static const std::string all{"sched-both-all-events"};
+        static const std::string complete{"sched-both-034"};
+        if (complete_consumer()) return complete;
         return registration_metadata() || scenario_.starts_with("sched-disable031-") ||
             scenario_.starts_with("common-meta-scheduling-seven")
             ? all : scenario_;
@@ -7064,6 +7093,7 @@ private:
     MockCommonComms common_comms_{3U};
     ApplicationRegistration application_registration_;
     std::string scenario_;
+    std::uint32_t complete_metadata_step_{};
     MockExecuteTaskAck execute_task_ack_;
     MockTaskExecuting task_executing_;
     ScheduleCreatedCallback created_;

@@ -46,7 +46,7 @@ imports or enum vocabulary. Individual source specifications remain authoritativ
 | Surface | Implemented scope | Important boundary |
 |---|---|---|
 | C ABI | Provider lifecycle; IR image, channel, C2 and metadata families; Health/Status plus conditional Instrumentation/Track services; RF DataMEL, ProductRx, Admin, C2, VirtualAperture (VA) and Job families | Low-level opaque owners, versioned records, explicit close and borrowed-span rules; incomplete upstream coverage |
-| Ada | IR capability discovery, acquisition/control-only Image attachment, Mono8 image copies and leases, common channels, C2 commands/navigation and metadata; Health/Status, conditional Instrumentation/Track, Scheduling lifecycle/metadata and StackedImage lifecycle/common services; RF DataMEL/ProductRx/Admin/C2/VA/Job and query/observer families | Safe owned values and limited resource owners; conditional operations still require provider support; Scheduling task submission and stack acquisition remain unbound |
+| Ada | IR capability discovery, acquisition/control-only Image attachment, Mono8 image copies and leases, common channels, C2 commands/navigation and metadata; Health/Status, conditional Instrumentation/Track, all Scheduling consumer operations, and StackedImage lifecycle/common services; RF DataMEL/ProductRx/Admin/C2/VA/Job and query/observer families | Safe owned values and limited resource owners; conditional operations still require provider support; stack acquisition remains unbound |
 | Rust | Session/version, owned-copy IR Mono8, C2 Operate/TaskSched and BIT no-op; weak C2/Image channel views with KeepAlive, CommsTest and complete owned capability snapshots | No safe RF, general Mode/ConfigSet, payload-bearing BIT, metadata queues or Health/Instrumentation/Track owners |
 | Python | Session/version and discovery; owned-bytes Mono8 and control-only Image, navigation requests, C2 Mode/ConfigSet and BIT no-op; Health/Instrumentation and StackedImage owners; copied metadata and weak common channel services; RF Admin | Dependency-free development API with owned values; RF Data/C2, Track/Scheduling owners, payload-bearing BIT, generic buffers and stack acquisition are not exposed |
 | Native C++ (direct upstream path) | Uses the provider's published C++ MEL interfaces directly | Not a wrapper implemented by this project; supported behavior belongs to that provider |
@@ -56,8 +56,8 @@ camera-protection/calibration streams, Image bad-pixel, line-of-sight and naviga
 responses, independent NUC/temperature, CameraResponse, OpticalDistortionMap and
 LineOfSightQuaternion streams, Health/Status reports,
 InstrumentationReport, and Track report/system-data-request/candidate/preprocessed-
-candidate events. Scheduling receives ExecuteTaskAck and TaskExecutingRep;
-Health, Image and StackedImage receive common communications metadata through
+candidate events. Scheduling exposes six independent task metadata streams;
+Scheduling, Health, Image and StackedImage receive common communications metadata through
 `AMS.MEL.IR.Channel.Metadata`. Track update and SystemTrackDataResponse sends are represented;
 the provider must support the corresponding conditional or optional operation.
 See the IR workflow guide for the exact kinds and receive contracts.
@@ -210,10 +210,11 @@ No real-provider or hardware run is implied by an ordinary passing test suite.
 - **Experimental ABI:** version 0.1 is this bridge's version, not an upstream MEL,
   AMS GRA or provider version. Versioned records have explicit compatibility
   rules; see the [ABI policy](docs/c-abi-policy.md).
-- **Partial upstream coverage:** Scheduling provides lifecycle/common services
-  and two metadata streams, while task submission remains unbound. StackedImage
+- **Partial upstream coverage:** Ada exposes the complete Scheduling consumer
+  API; see the [Scheduling consumer guide](docs/irmel-ada-034-scheduling-completeness.md#consumer-guide).
+  StackedImage
   provides lifecycle/common services and communications metadata, while stack
-  acquisition remains unbound. Application-exposed generic/device buffers and
+  acquisition remains unbound. General device buffers and
   broader RF resource/RDMA/VADB operations are also unbound. Represented
   capabilities are not guarantees that a particular provider supports an operation.
 - **Explicit ownership:** use documented Close operations and serialize access

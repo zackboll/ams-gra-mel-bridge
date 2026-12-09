@@ -15,6 +15,15 @@ fn ir_types_are_identical_not_wrapped() {
     let _error: fn(ir::Error) -> legacy::Error = |value| value;
     let _version: fn(ir::ProviderVersion) -> legacy::ProviderVersion = |value| value;
     let _uci: fn(ir::UciId) -> legacy::UciId = |value| value;
+    let _track_list: fn(ir::TrackListRequest) -> legacy::TrackListRequest = |value| value;
+    let _track_list_result: fn(ir::TrackListResult) -> legacy::TrackListResult = |value| value;
+    let _receipt: fn(ir::TrackListResponse) -> legacy::TrackListResponse = |value| value;
+    let _command: fn(
+        ir::SchedulingPrioritizedTrackListCommand,
+    ) -> legacy::SchedulingPrioritizedTrackListCommand = |value| value;
+    let _track: fn(ir::SchedulingTrackData) -> legacy::SchedulingTrackData = |value| value;
+    let _range: fn(ir::RangeAzimuthElevation) -> legacy::RangeAzimuthElevation = |value| value;
+    let _task: fn(ir::TaskKind) -> legacy::TaskKind = |value| value;
 }
 
 #[test]

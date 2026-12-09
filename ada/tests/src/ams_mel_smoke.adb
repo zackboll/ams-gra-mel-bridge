@@ -303,18 +303,20 @@ begin
    AMS_MEL_IR_Scheduling_Created_Tests.Run (Provider_Path);
    AMS_MEL_IR_Scheduling_Update_Tests.Run (Provider_Path);
    AMS_MEL_IR_Scheduling_Events_Tests.Run (Provider_Path);
-   --  Several earlier tests deliberately retain an uncertain provider graph.
-   --  Check this receiver's unload in a fresh process with no prior owners.
+   --  Use fresh processes: earlier tests deliberately retain provider graphs.
    declare
       Arguments : GNAT.OS_Lib.Argument_List := [new String'(Provider_Path)];
-      Code      : constant Integer :=
-        GNAT.OS_Lib.Spawn
-          (Workspace_Root & "/ada/tests/bin/ams_mel_ir_scheduling_performance_focused", Arguments);
+      procedure Run_Scheduling (Name : String) is
+      begin
+         if GNAT.OS_Lib.Spawn (Workspace_Root & "/ada/tests/bin/" & Name, Arguments) /= 0 then
+            raise Program_Error with "isolated Scheduling test failed: " & Name;
+         end if;
+      end Run_Scheduling;
    begin
+      Run_Scheduling ("ams_mel_ir_scheduling_performance_focused");
+      Run_Scheduling ("ams_mel_ir_scheduling_complete_example");
+      Run_Scheduling ("ams_mel_ir_scheduling_complete_negative");
       GNAT.OS_Lib.Free (Arguments (1));
-      if Code /= 0 then
-         raise Program_Error with "isolated Scheduling ScanPerformanceReport suite failed";
-      end if;
    end;
    AMS_MEL_IR_Channel_Tests.Run (Provider_Path);
    AMS_MEL_RF_Tests.Run (Test_Provider_Directory & "/libmock_rf_provider.so");
