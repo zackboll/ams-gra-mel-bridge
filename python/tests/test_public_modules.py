@@ -91,6 +91,28 @@ class PublicModuleTests(unittest.TestCase):
         self.assertIs(_scheduling.ChannelView, ir.ChannelView)
         self.assertIs(ir.Session, ams_mel.Session)
 
+    def test_scheduling_execute_task_ack_identity_and_pickle(self):
+        from ams_mel import _scheduling, _scheduling_execute_task_ack as impl
+
+        for name in ("ExecuteTaskAck", "ExecuteTaskAckCounters", "ExecuteTaskAckOpenError",
+                     "ExecuteTaskAckStream"):
+            with self.subTest(name=name):
+                value = getattr(impl, name)
+                for module in (ams_mel, ir):
+                    self.assertEqual(module.__all__.count(name), 1)
+                    self.assertIs(getattr(module, name), value)
+                self.assertNotIn(name, common.__all__)
+                self.assertNotIn(name, rf.__all__)
+                self.assertEqual(value.__module__, "ams_mel")
+                self.assertIs(pickle.loads(pickle.dumps(value)), value)
+        self.assertIs(_scheduling.ExecuteTaskAckStream, ir.ExecuteTaskAckStream)
+        self.assertTrue(issubclass(ir.ExecuteTaskAckOpenError, ams_mel.MelError))
+        for value in (ir.ExecuteTaskAck(0, 0xFFFFFFFF),
+                      ir.ExecuteTaskAckCounters((1 << 64) - 1, 0, 1)):
+            restored = pickle.loads(pickle.dumps(value))
+            self.assertIs(type(restored), type(value))
+            self.assertEqual(restored, value)
+
     def test_track_identity_and_canonical_shared_values(self):
         from ams_mel import _track, _types
 

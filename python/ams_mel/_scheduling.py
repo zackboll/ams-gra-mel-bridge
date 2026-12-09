@@ -9,6 +9,7 @@ from . import _native
 from ._common import ChannelView, _open_channel_view
 from ._errors import ErrorKind, MelError, _call_with_diagnostic, _local_error
 from ._ffi import _channel_capabilities
+from ._scheduling_execute_task_ack import ExecuteTaskAckStream, _open_execute_task_ack
 from ._types import ChannelCapability
 
 
@@ -75,6 +76,17 @@ class SchedulingChannel:
         """Return a weak common view that retains neither this owner nor Session."""
         self._require_open()
         return _open_channel_view(_native.ams_mel_ir_channel_from_scheduling, self._owner)
+
+    def open_execute_task_ack(self, queue_capacity: int = 16) -> ExecuteTaskAckStream:
+        """Explicitly register one-shot ExecuteTaskAck metadata reception.
+
+        Permitted while Attached or Enabled; it never enables. Local validation
+        and preparation failures leave the attempt available. Once native
+        registration is invoked, refusal, exception or an unknown result
+        consumes it. Failures raise :class:`ExecuteTaskAckOpenError`.
+        Serialize registration against other operations on this owner.
+        """
+        return _open_execute_task_ack(self, queue_capacity)
 
     def close(self) -> None:
         """Close, or explicitly retry only a proven retained detach failure.

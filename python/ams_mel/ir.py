@@ -225,6 +225,12 @@ from ._stacked import (
     StackedChannel,
 )
 from ._scheduling import SchedulingChannel
+from ._scheduling_execute_task_ack import (
+    ExecuteTaskAck,
+    ExecuteTaskAckCounters,
+    ExecuteTaskAckOpenError,
+    ExecuteTaskAckStream,
+)
 from ._track import TrackChannel
 from ._track_data_update import (
     TrackDataUpdateCompleted, TrackDataUpdateRejected, TrackDataUpdateRequest,
@@ -481,6 +487,10 @@ __all__ = [
     "StackedChannel",
     "SchedulingConfig",
     "SchedulingChannel",
+    "ExecuteTaskAck",
+    "ExecuteTaskAckCounters",
+    "ExecuteTaskAckOpenError",
+    "ExecuteTaskAckStream",
     "TrackConfig",
     "TrackChannel",
     "TrackStatus",
