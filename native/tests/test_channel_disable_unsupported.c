@@ -42,9 +42,12 @@ int main(void)
             CHECK(result == (i != 3 && pass ? AMS_MEL_IR_RETURN_SUCCESS : UINT32_MAX));
             if (i == 0 || i == 2) continue; /* Eligible when Attached; see registration matrix. */
             if (i == 1) {
+                result = UINT32_MAX;
                 CHECK(ams_mel_ir_channel_comms_metadata_open(views[i], 1U, &comms, &result, ARGS) ==
                       AMS_MEL_PROVIDER_FAILED);
-                CHECK(!comms); /* Common metadata does not set Return on local refusal. */
+                /* This legacy provider refuses the first attempt; the second
+                 * is a bridge-local duplicate and leaves Return untouched. */
+                CHECK(!comms && result == (pass ? UINT32_MAX : AMS_MEL_IR_RETURN_NOT_SUPPORTED));
             }
             CHECK(ams_mel_ir_channel_register_buffer(views[i], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);

@@ -46,6 +46,8 @@ package AMS.MEL.IR.Track.Metadata is
    --  share one bounded drop-incoming FIFO ordered by successful enqueue, not
    --  provider timestamps. Native callbacks never invoke Ada. Positive behavior
    --  is mock-qualified; pinned Squall cannot attach this Track channel.
+   --  Inherited ChannelCommsTestRep uses Channel.Metadata on an As_Channel view;
+   --  it is not a fifth event kind and is registered and closed independently.
 
    type Metadata_Channel is limited private;
    --  Limited controlled owner of queue consumption, not the Track/Session or

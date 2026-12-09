@@ -28,6 +28,7 @@ import test_image_stream as images
 import test_instrumentation as instrumentation
 import test_ir_health as health
 import test_ir_image_control as image_control
+import test_ir_track_foundation as track
 from test_ir_c2_metadata import diagnostic
 
 
@@ -237,6 +238,24 @@ class CommsMetadataTests(health._HealthTestCase):
                         self.assertEqual(report, m.InstrumentationReport(
                             0xE1234567, 0x89ABCDEF, -8765432109, m.InstrumentationPriority.DEBUG))
                     self.assertEqual(stream.receive(), m.CommsTestReport(0xFFFFFFFF, 0x80000000))
+                    expected = m.CommsTestReport(0x80000001, 0xFFFFFFFF)
+                    with closing(view.submit_comms_test(m.CommsTestRequest(
+                            expected.command_id, 0, expected.request_id))) as future:
+                        channel.close()
+                        owned = stream.receive()
+                        self.assertEqual(future.wait(1000), m.CommsCompleted(expected))
+                    self.error(m.ErrorKind.STREAM_STOPPED, stream.receive)
+                self.assertEqual(owned, expected)
+
+    def test_track_common_view_and_independent_typed_receiver(self):
+        with m.Session.open(health.provider(), "common-meta-track-ada", "") as session:
+            with session.open_track_channel(track.config()) as channel:
+                with channel.channel_view() as view, view.open_comms_metadata() as stream:
+                    with channel.open_metadata() as typed:
+                        channel.enable()
+                        track_event = typed.receive(1000)
+                        self.assertIs(track_event.kind, m.TrackMetadataKind.IRST_TRACK_REPORT)
+                    self.assertEqual(stream.receive(), m.CommsTestReport(0xFFFFFFFE, 0x80000001))
                     expected = m.CommsTestReport(0x80000001, 0xFFFFFFFF)
                     with closing(view.submit_comms_test(m.CommsTestRequest(
                             expected.command_id, 0, expected.request_id))) as future:

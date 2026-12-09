@@ -11,6 +11,9 @@ with AMS.MEL.IR.Instrumentation;
 with AMS.MEL.IR.Instrumentation.Metadata;
 with AMS.MEL.IR.Scheduling;
 with AMS.MEL.IR.Stacked_Image;
+with AMS.MEL.IR.Track.Metadata;
+with AMS.MEL.IR.Track.System_Data;
+with AMS.MEL.IR.Track.Updates;
 with Interfaces;
 
 package body AMS_MEL_IR_Comms_Metadata_Tests is
@@ -22,6 +25,10 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
    package Sch renames IR.Scheduling;
    package Inst renames IR.Instrumentation;
    package IM renames Inst.Metadata;
+   package Trk renames IR.Track;
+   package TM renames Trk.Metadata;
+   package Upd renames Trk.Updates;
+   package Sys renames Trk.System_Data;
    use type V.Comms_Test_Report;
    use type V.Outcome;
    use type V.Command_ID;
@@ -46,7 +53,7 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
    end Require;
 
    --  Pure safe Ada parity: two actual callbacks per required destination,
-   --  twelve independent future results. No image frame or sensor telemetry.
+   --  fourteen independent future results. No image frame or sensor telemetry.
    procedure Parity (Provider_Path : String) is
       Session         : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "common-meta-parity");
       C2              : IR.C2.Control_Channel :=
@@ -61,18 +68,22 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
         Sch.Open (Session, Sch.Create_Config (ID, ID, Location));
       Instrumentation : Inst.Instrumentation_Channel :=
         Inst.Open (Session, Inst.Create_Config (ID, ID, Location));
+      Track           : Trk.Track_Channel :=
+        Trk.Open (Session, Trk.Create_Config (ID, ID, Location));
       CV              : V.View := IR.C2.As_Channel (C2);
       HV              : V.View := IR.Health_Status.As_Channel (Health);
       IV              : V.View := IR.Image.As_Channel (Image);
       SV              : V.View := IR.Stacked_Image.As_Channel (Stacked);
       TV              : V.View := Sch.As_Channel (Scheduling);
       NV              : V.View := Inst.As_Channel (Instrumentation);
+      RV              : V.View := Trk.As_Channel (Track);
       C_Metadata      : CM.Metadata_Stream := CM.Open (C2);
       H_Metadata      : M.Comms_Metadata_Stream := M.Open (HV);
       I_Metadata      : M.Comms_Metadata_Stream := M.Open (IV);
       S_Metadata      : M.Comms_Metadata_Stream := M.Open (SV);
       T_Metadata      : M.Comms_Metadata_Stream := M.Open (TV);
       N_Metadata      : M.Comms_Metadata_Stream := M.Open (NV);
+      R_Metadata      : M.Comms_Metadata_Stream := M.Open (RV);
       Total           : Natural := 0;
 
       procedure Check_Future (Request : V.Comms_Request; Expected : V.Comms_Test_Report) is
@@ -181,7 +192,9 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
       Destination (TV, 3, T_Metadata);
       --  The mock routes by pinned ChannelType ordinals (Instrumentation = 5).
       Destination (NV, 5, N_Metadata);
-      Require (Total = 12, "exactly twelve callbacks and twelve independently checked futures");
+      --  IRSTTrack is ordinal zero in the pinned enum and mock routing table.
+      Destination (RV, 0, R_Metadata);
+      Require (Total = 14, "exactly fourteen callbacks and fourteen independently checked futures");
       Require (CM.Counters (C_Metadata).Events_Received = 2, "exactly two C2 callbacks");
       --  Weak views close first; registrations remain attached to typed owners.
       V.Close (CV);
@@ -190,22 +203,144 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
       V.Close (SV);
       V.Close (TV);
       V.Close (NV);
+      V.Close (RV);
       CM.Close (C_Metadata);
       M.Close (H_Metadata);
       M.Close (I_Metadata);
       M.Close (S_Metadata);
       M.Close (T_Metadata);
       M.Close (N_Metadata);
+      M.Close (R_Metadata);
       IR.C2.Close (C2);
       IR.Health_Status.Close (Health);
       IR.Close (Image);
       IR.Stacked_Image.Close (Stacked);
       Sch.Close (Scheduling);
       Inst.Close (Instrumentation);
+      Trk.Close (Track);
       AMS.MEL.Close (Session);
    end Parity;
 
    procedure Expect_Refusal (View : V.View);
+
+   procedure Track_Lifecycle (Provider_Path : String) is
+      use type TM.Metadata_Kind;
+      use type Upd.Update_Outcome;
+      use type Sys.Response_Outcome;
+      Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "common-meta-track-ada");
+      Channel : Trk.Track_Channel := Trk.Open (Session, Trk.Create_Config (ID, ID, Location));
+      View    : constant V.View := Trk.As_Channel (Channel);
+      Second  : constant V.View := Trk.As_Channel (Channel);
+      Reports : TM.Metadata_Channel := TM.Open (Channel, 16);
+      Comms   : constant M.Comms_Metadata_Stream := M.Open (View, 8);
+      Update  : constant Upd.Track_Data_Update :=
+        (0,
+         ID,
+         ID,
+         0,
+         ID,
+         Upd.Predict,
+         0.0,
+         0.0,
+         (others => 0.0),
+         (others => 0.0),
+         (others => 0.0),
+         0.0,
+         0.0);
+      Reply   : constant Sys.System_Track_Data_Response :=
+        (0, 1, 2, 3, 0.0, 0.0, 0.0, 0.0, False, (others => 0.0), (others => 0.0), False);
+      Direct  : constant V.Comms_Test_Report := (16#FFFF_FFFF#, 16#8000_0000#);
+
+      procedure Read_Batch (Phase : Interfaces.Unsigned_32) is
+         Report  : constant TM.Metadata_Event := TM.Receive_Event (Reports);
+         Objects : constant TM.Metadata_Event := TM.Receive_Event (Reports);
+         Request : constant TM.Metadata_Event := TM.Receive_Event (Reports);
+         PreProc : constant TM.Metadata_Event := TM.Receive_Event (Reports);
+      begin
+         Require
+           (Report.Kind = TM.IRST_Track_Report_Event
+            and then Report.Report.Activity_ID = Phase
+            and then Objects.Kind = TM.Candidate_Object_Message_Event
+            and then TM.Candidate_Object_Count (Objects.Candidates) = 3
+            and then Request.Kind = TM.Request_System_Track_Data_Event
+            and then PreProc.Kind = TM.Candidate_Object_PreProc_Message_Event
+            and then TM.Candidate_Object_PreProc_Count (PreProc.Candidate_PreProcs) = 2,
+            "four Track alternatives and owned collection lengths");
+      end Read_Batch;
+
+      procedure Check_Phase (Phase : Interfaces.Unsigned_32) is
+      begin
+         Require
+           (M.Receive (Comms) = (16#FFFF_FFFF# - Phase, 16#8000_0000# + Phase),
+            "Track lifecycle callback IDs");
+      end Check_Phase;
+
+      procedure Send_Both is
+         U : constant Upd.Update_Request := Upd.Submit (Channel, Update);
+         S : constant Sys.Response_Request := Sys.Submit (Channel, Reply);
+      begin
+         Require (Upd.Status (Upd.Wait (U, 1_000)) = Upd.Success, "independent update result");
+         Require (Sys.Status (Sys.Wait (S, 1_000)) = Sys.Success, "independent response result");
+      end Send_Both;
+   begin
+      Trk.Enable (Channel);
+      Send_Both;
+      declare
+         Request : constant V.Comms_Request :=
+           V.Submit_Comms_Test (View, V.Command_ID'Last, Direct.Command_ID, Direct.Request_ID);
+         Keep    : constant V.Return_Request := V.Send_Keep_Alive (View);
+      begin
+         V.Disable (View);
+         Read_Batch (0);
+         Read_Batch (1);
+         Read_Batch (2);
+         Check_Phase (1);
+         Require (M.Receive (Comms) = Direct, "Track direct report survives Disable");
+         Check_Phase (2);
+         declare
+            Result : constant V.Comms_Result := V.Wait (Request, 1_000);
+         begin
+            Require
+              (V.Status (Result) = V.Success and then V.Report (Result) = Direct,
+               "Track direct future survives Disable independently");
+         end;
+         Require (V.Status (V.Wait (Keep, 1_000)) = V.Success, "Track KeepAlive future");
+      end;
+      Expect_Refusal (Second);
+      Trk.Enable (Channel);
+      Send_Both;
+      Read_Batch (1);
+      TM.Close (Reports);
+      declare
+         Request : constant V.Comms_Request :=
+           V.Submit_Comms_Test (Second, 0, Direct.Command_ID, Direct.Request_ID);
+         Result  : constant V.Comms_Result := V.Wait (Request, 1_000);
+         Saved   : constant V.Comms_Test_Report := M.Receive (Comms);
+      begin
+         Trk.Close (Channel);
+         AMS.MEL.Close (Session);
+         Require (Saved = (16#FFFF_FFFE#, 16#8000_0001#), "owned callback after provider closure");
+         Require (M.Receive (Comms) = Direct, "Track typed closure drains common FIFO");
+         Require
+           (V.Status (Result) = V.Success and then V.Report (Result) = Direct,
+            "owned future result after provider closure");
+         Require
+           (M.Counters (Comms).Events_Received = 6,
+            "Track communications counters survive lifecycle");
+         begin
+            declare
+               Extra : constant V.Comms_Test_Report := M.Receive (Comms);
+            begin
+               raise Program_Error
+                 with "stopped Track returned another report" & Extra.Command_ID'Image;
+            end;
+         exception
+            when IR.Stream_Stopped =>
+               null;
+         end;
+      end;
+   --  The stopped common receiver and weak views finalize without raising.
+   end Track_Lifecycle;
 
    procedure Instrumentation_Lifecycle (Provider_Path : String) is
       Session         : AMS.MEL.Session :=
@@ -507,6 +642,7 @@ package body AMS_MEL_IR_Comms_Metadata_Tests is
       Zero_Layout_Image (Provider_Path);
       Scheduling_Lifecycle (Provider_Path);
       Instrumentation_Lifecycle (Provider_Path);
+      Track_Lifecycle (Provider_Path);
       Scheduling_Refusal_And_Finalization (Provider_Path);
       Cases (Provider_Path, "sync");
       Cases (Provider_Path, "refuse");

@@ -2,6 +2,7 @@
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
 #include "internal/completion_probe.hpp"
+#include "internal/channel_comms_metadata.hpp"
 #include "internal/channel_disable.hpp"
 #include "internal/common_channel_requests.hpp"
 #include "internal/system_track_data.hpp"
@@ -520,11 +521,16 @@ struct MetadataState {
     std::size_t payload_copies{}; // protected by mutex, like admission
     std::atomic<std::uint64_t> callbacks_in_flight{};
 
-    void deactivate()
+    void stop_admission()
     {
-        std::unique_lock lock{mutex};
+        std::lock_guard lock{mutex};
         if (lifecycle == MetadataLifecycle::Active) lifecycle = MetadataLifecycle::Inactive;
         ready.notify_all();
+    }
+
+    void await_payload_copies()
+    {
+        std::unique_lock lock{mutex};
         copies_done.wait(lock, [&] { return payload_copies == 0U; });
     }
 
@@ -727,6 +733,7 @@ struct TrackState {
     /* Callback-accessible state belongs to the channel, not to the public
      * metadata wrapper: upstream declares no unregister operation. */
     std::shared_ptr<MetadataState> metadata;
+    std::shared_ptr<CommsMetadataState> comms_metadata;
     Lifecycle lifecycle{Lifecycle::Attached};
     /* The single pending-request accounting domain, shared by the
      * @RequiredIfTrackUpdate TrackDataUpdate requests and the @Optional
@@ -737,6 +744,7 @@ struct TrackState {
     bool disable_failed{}; // sticky standalone failure; never replayed
     bool close_disable_failed{}; // preserve failure across detach retry
     bool metadata_attempted{};
+    bool comms_metadata_attempted{};
     /* Whether the channel advertised ChannelMetadataCapabilityType::
      * CandidateObjectMessage at Open. Private state only: no new public API
      * exposes it. When false, the @RequiredIfDetectCandidateObjects callback is
@@ -789,6 +797,7 @@ bool cleanup(const std::shared_ptr<TrackState>& state, bool retain_orphan)
 {
     std::shared_ptr<irmel::Channel> channel;
     std::shared_ptr<MetadataState> metadata;
+    std::shared_ptr<CommsMetadataState> comms;
     bool disable = false;
     bool ok = true;
     {
@@ -799,6 +808,7 @@ bool cleanup(const std::shared_ptr<TrackState>& state, bool retain_orphan)
         state->cleanup_started = true;
         channel = state->channel;
         metadata = state->metadata;
+        comms = state->comms_metadata;
         // Only Close's own Disable can be replayed after unproven detach.
         disable = state->disable_owed;
         ok = !state->disable_failed && !state->close_disable_failed;
@@ -823,6 +833,7 @@ bool cleanup(const std::shared_ptr<TrackState>& state, bool retain_orphan)
          * retry; the metadata is failed rather than stopped because quiescence
          * was never established. */
         if (metadata) metadata->fail();
+        if (comms) comms->deactivate(true);
         {
             std::lock_guard lock{state->mutex};
             state->close_disable_failed |= close_disable_failed;
@@ -840,6 +851,10 @@ bool cleanup(const std::shared_ptr<TrackState>& state, bool retain_orphan)
     /* Keep the Session through channel destruction and the remaining bridge
      * callback drain. This does not count provider-owned invocation frames. */
     channel.reset();
+    if (comms) {
+        comms->drain();
+        if (!ok) comms->deactivate(true);
+    }
     if (metadata) {
         auto outstanding = metadata->callbacks_in_flight.load(std::memory_order_acquire);
         while (outstanding != 0U) {
@@ -1097,7 +1112,19 @@ CommonChannelAccess common_from_track(const ams_mel_ir_track *owner)
            char *out, std::size_t capacity, std::size_t *required) noexcept {
             return track_capability(std::static_pointer_cast<TrackState>(erased),
                                     output, out, capacity, required);
-         }, nullptr,
+         },
+         [](const std::shared_ptr<void>& erased, const std::shared_ptr<CommsMetadataState>& queue) {
+             const auto state = std::static_pointer_cast<TrackState>(erased);
+             std::lock_guard lock{state->mutex};
+             // Recheck after the temporary claim: terminal Close must see every
+             // queue whose callback may actually be installed by the provider.
+             if (state->comms_metadata_attempted ||
+                 (state->lifecycle != Lifecycle::Attached && state->lifecycle != Lifecycle::Enabled))
+                 return false;
+             state->comms_metadata_attempted = true;
+             state->comms_metadata = queue;
+             return true;
+         },
          [](const std::shared_ptr<void>& erased, ams_mel_ir_return_t *result,
             char *out, std::size_t capacity, std::size_t *required) noexcept {
              auto state = std::static_pointer_cast<TrackState>(erased);
@@ -1110,6 +1137,15 @@ CommonChannelAccess common_from_track(const ams_mel_ir_track *owner)
                  diagnostic("provider exception during Track disable", out, capacity, required);
              else diagnostic("Track disable failed or channel is ineligible", out, capacity, required);
              return status;
+         }, nullptr,
+         [](const std::shared_ptr<void>& erased,
+            std::unique_ptr<ams_mel_ir_channel_comms_metadata>& receiver,
+            ams_mel_ir_channel_comms_metadata **output) {
+             const auto state = std::static_pointer_cast<TrackState>(erased);
+             std::lock_guard lock{state->mutex};
+             if (state->lifecycle == Lifecycle::Closed) return false;
+             *output = receiver.release();
+             return true;
          }};
 }
 } // namespace ams_mel_common
@@ -2040,10 +2076,12 @@ extern "C" ams_mel_status_t ams_mel_ir_track_close(
     try {
         auto state = owner->state;
         std::shared_ptr<MetadataState> metadata;
+        std::shared_ptr<CommsMetadataState> comms;
         {
             std::lock_guard lock{state->mutex};
             state->lifecycle = Lifecycle::Closed;
             metadata = state->metadata;
+            comms = state->comms_metadata;
         }
         // Stop admission and finish payload reads before permitting the last
         // outstanding claim to detach. Queued events remain available.
@@ -2051,7 +2089,13 @@ extern "C" ams_mel_status_t ams_mel_ir_track_close(
         if (const char *base = std::getenv("AMS_MEL_TEST_TRACK_CLOSE_BARRIER"))
             metadata_test_barrier(base);
 #endif
-        if (metadata) metadata->deactivate();
+        if (metadata) metadata->stop_admission();
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (const char *base = std::getenv("AMS_MEL_TEST_TRACK_COMMS_STOP_BARRIER"))
+            metadata_test_barrier(base);
+#endif
+        if (comms) comms->deactivate();
+        if (metadata) metadata->await_payload_copies();
         bool now;
         bool disable_failed;
         {
