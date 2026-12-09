@@ -60,10 +60,6 @@ int main(void)
             CALL(ams_mel_ir_stream_start, image);
         }
     }
-    ams_mel_ir_channel_comms_metadata *comms = NULL;
-    CHECK(ams_mel_ir_channel_comms_metadata_open(views[0], 4U, &comms, &result, ARGS) ==
-          AMS_MEL_PROVIDER_FAILED);
-    CHECK(!comms);
     CALL(ams_mel_ir_instrumentation_close, &instrumentation);
     CALL(ams_mel_ir_track_close, &track);
     CALL(ams_mel_ir_scheduling_close, &scheduling);

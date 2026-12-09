@@ -2,7 +2,8 @@ private with Ada.Finalization;
 private with AMS.MEL_C_API;
 
 package AMS.MEL.IR.Channel.Metadata is
-   --  Required ChannelCommsTestRep reception for Health, Image, StackedImage and Scheduling.
+   --  Required ChannelCommsTestRep reception for Health, Image, StackedImage, Scheduling and
+   --  Instrumentation. The InstrumentationReport receiver is independent.
    --  C2 uses C2.Metadata.Enable_Comms_Test_Events and its existing shared queue.
    --  No callback is inferred from a request future. Serialize operations and
    --  Close on the same stream. No Ada code executes on a provider thread.
@@ -15,15 +16,16 @@ package AMS.MEL.IR.Channel.Metadata is
    --  stream. Callback delivery is independent of request-future completion.
 
    function Open (Channel : View; Queue_Capacity : Positive := 16) return Comms_Metadata_Stream;
-   --  Explicit one-shot registration while Health, StackedImage or Scheduling
+   --  Explicit one-shot registration while Health, StackedImage, Scheduling or Instrumentation
    --  is Attached or Enabled,
    --  or Image is Attached/Running, including a control-only Image attachment.
    --  No layout or capability-advertisement prerequisite. An actual provider
    --  attempt is consumed even through another weak View. Synchronous
    --  delivery is supported. Refusal/exception raises Provider_Error; no owner
    --  escapes. Partially installed callbacks retain inactive queue state.
+   --  Instrumentation Close during registration refuses stream publication.
    --  Successful standalone Disable preserves the registration and queue.
-   --  @param Channel Weak view of an eligible Health, Image, StackedImage or Scheduling owner
+   --  @param Channel Weak view of an eligible Health, Image, StackedImage, Scheduling or Instrumentation owner
    --  whose communications-metadata registration has not been attempted.
    --  @param Queue_Capacity Positive maximum number of queued reports, default sixteen.
    --  @return Limited consumer of the channel's communications-test callback reports.

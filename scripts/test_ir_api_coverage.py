@@ -198,12 +198,12 @@ class CoverageTests(unittest.TestCase):
     def test_instrumentation_consumer_coverage(self):
         inherited = [e["status"] for e in self.coverage["inherited"]
                      if e["id"].startswith("InstrumentationChannel|")]
-        self.assertCountEqual(inherited, ["safe_ada"] * 5 + ["missing"] * 3)
+        self.assertCountEqual(inherited, ["safe_ada"] * 6 + ["missing"] * 2)
         specific = [self.operation("InstrumentationChannel", signature)["status"]
                     for signature in ("send(InstrumentationLevelCmd)", "InstrumentationReport")]
         self.assertEqual(specific, ["safe_ada", "safe_ada"])
 
-    def test_common_comms_metadata_five_families_not_seven(self):
+    def test_common_comms_metadata_six_families_not_seven(self):
         operation = self.operation("Channel", "ChannelCommsTestRep")
         self.assertEqual(operation["status"], "partial")
         self.assertIn({"path": "native/src/common_channel_requests.cpp",
@@ -219,8 +219,12 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(exposures, {
             "C2Channel": "safe_ada", "HealthStatusChannel": "safe_ada",
             "ImageChannel": "safe_ada", "StackedImageChannel": "safe_ada",
-            "InstrumentationChannel": "missing", "TrackChannel": "missing",
+            "InstrumentationChannel": "safe_ada", "TrackChannel": "missing",
             "SchedulingChannel": "safe_ada"})
+        self.assertIn({"path": "native/tests/test_channel_disable_instrumentation.c",
+                       "symbol": "combined_streams"}, operation["tests"])
+        self.assertIn({"path": "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb",
+                       "symbol": "Instrumentation_Lifecycle"}, operation["tests"])
         self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 66)
 
     def test_control_discovery_needs_c_and_ada_tests(self):

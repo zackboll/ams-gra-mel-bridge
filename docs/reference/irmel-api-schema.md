@@ -90,8 +90,8 @@ Outgoing includes `send`, `exec`, `sendKeepAliveRep`; metadata includes only
 `registerMetadataCallback`. Destructors, buffer methods and image callbacks are
 inventoried separately. Nineteen metadata declarations have a working path, but
 the common CommsTest registration is partial overall: C2, HealthStatus, Image
-(including control-only), StackedImage and Scheduling expose it; Instrumentation
-and Track do not. Inherited exposure improvements do not add unique operations.
+(including control-only), StackedImage, Scheduling and Instrumentation expose it;
+Track does not. Inherited exposure improvements do not add unique operations.
 
 ## Extraction limits and reviewed exceptions
 

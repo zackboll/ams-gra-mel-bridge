@@ -37,6 +37,8 @@ public:
         ams_mel_ir_channel_capability **, char *, std::size_t, std::size_t *) noexcept;
     using MetadataFunction = bool (*)(const std::shared_ptr<void>&,
         const std::shared_ptr<CommsMetadataState>&);
+    using MetadataPublishFunction = bool (*)(const std::shared_ptr<void>&,
+        std::unique_ptr<ams_mel_ir_channel_comms_metadata>&, ams_mel_ir_channel_comms_metadata **);
     using DisableFunction = ams_mel_status_t (*)(const std::shared_ptr<void>&,
         ams_mel_ir_return_t *, char *, std::size_t, std::size_t *) noexcept;
     using BufferFunction = ams_mel_status_t (*)(const std::shared_ptr<void>&,
@@ -48,9 +50,11 @@ public:
                         ClaimFunction claim, CapabilityFunction capability,
                         MetadataFunction metadata = nullptr,
                         DisableFunction disable = nullptr,
-                        BufferFunction buffer = nullptr) noexcept
+                        BufferFunction buffer = nullptr,
+                        MetadataPublishFunction publish_metadata = nullptr) noexcept
         : state_{std::move(state)}, admission_{admission}, claim_{claim},
-          capability_{capability}, metadata_{metadata}, disable_{disable}, buffer_{buffer} {}
+          capability_{capability}, metadata_{metadata}, disable_{disable}, buffer_{buffer},
+          publish_metadata_{publish_metadata} {}
     ams_mel_status_t buffer(const std::shared_ptr<void>& state,
         ams_mel_ir_buffer& object, bool removing, ams_mel_ir_return_t *result) const noexcept
     { return buffer_ ? buffer_(state, object, removing, result) : AMS_MEL_PROVIDER_FAILED; }
@@ -72,6 +76,16 @@ public:
     bool metadata(const std::shared_ptr<void>& state,
                   const std::shared_ptr<CommsMetadataState>& queue) const
     { return metadata_ && metadata_(state, queue); }
+    // Some families require public receiver publication to linearize against
+    // typed Close, even when the provider returns Success after reentrant Close.
+    bool publish_metadata(const std::shared_ptr<void>& state,
+                          std::unique_ptr<ams_mel_ir_channel_comms_metadata>& owner,
+                          ams_mel_ir_channel_comms_metadata **output) const
+    {
+        if (publish_metadata_) return publish_metadata_(state, owner, output);
+        *output = owner.release();
+        return true;
+    }
 private:
     std::weak_ptr<void> state_;
     AdmissionFunction admission_;
@@ -80,6 +94,7 @@ private:
     MetadataFunction metadata_;
     DisableFunction disable_;
     BufferFunction buffer_{};
+    MetadataPublishFunction publish_metadata_{};
 };
 static_assert(std::is_nothrow_move_constructible_v<CommonChannelAccess>);
 

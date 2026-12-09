@@ -1226,7 +1226,9 @@ if(AMS_MEL_BUILD_TESTS)
     foreach(case never cycles metadata-late requests fail refuse not-implemented bad-pointer unknown
             throw-before throw-after enable-throw-before enable-throw-after detach-fail sticky-detach
             close-retry deferred-detach deferred-sticky reentry enable-close disable-close concurrent-enable
-            concurrent-disable handoff)
+            concurrent-disable handoff comms-pending comms-close-comms comms-close-reports
+            comms-handoff comms-transient comms-sticky comms-detach-fail comms-deferred-detach
+            comms-report-fail)
         add_test(NAME channel_disable_instrumentation_${case}
             COMMAND test_channel_disable_instrumentation ${case})
         set_tests_properties(channel_disable_instrumentation_${case} PROPERTIES TIMEOUT 30)
@@ -1328,12 +1330,16 @@ if(AMS_MEL_BUILD_TESTS)
     target_link_libraries(test_channel_comms_metadata PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS} Threads::Threads)
     add_dependencies(test_channel_comms_metadata mock_ir_provider)
     ams_mel_warnings(test_channel_comms_metadata)
-    foreach(family IN ITEMS health image stacked acquisition scheduling)
+    foreach(family IN ITEMS health image stacked acquisition scheduling instrumentation)
         foreach(case IN ITEMS parity sync refuse fail partial throw null overflow future-only held async async-typed reentry saturation register-reentry disable-fail detach-fail enabled expired concurrent owner-first)
             add_test(NAME comms_metadata_${family}_${case}
                 COMMAND test_channel_comms_metadata ${family} ${case})
             set_tests_properties(comms_metadata_${family}_${case} PROPERTIES TIMEOUT 30)
         endforeach()
+    endforeach()
+    foreach(case IN ITEMS not-implemented bad-pointer unknown)
+        add_test(NAME comms_metadata_instrumentation_${case} COMMAND test_channel_comms_metadata instrumentation ${case})
+        set_tests_properties(comms_metadata_instrumentation_${case} PROPERTIES TIMEOUT 30)
     endforeach()
     foreach(case IN ITEMS not-implemented bad-pointer unknown scheduling-pending scheduling-deferred-detach scheduling-sticky-disable)
         add_test(NAME comms_metadata_scheduling_${case} COMMAND test_channel_comms_metadata scheduling ${case})

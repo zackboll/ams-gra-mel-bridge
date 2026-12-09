@@ -44,8 +44,14 @@ and communications metadata have separate subscriptions and queues. The method
 is family-generic, ready for a future StackedImage weak view, but **no safe Python
 StackedImage attachment exists** here. Native/Ada tests remain its authority.
 C2 common views are rejected: use `control.open_metadata()` followed by
-`enable_comms_test_events()` instead. Instrumentation/Track/Scheduling are not
-made supported, and no second C2 callback owner is installed.
+`enable_comms_test_events()` instead. This slice did not add Instrumentation,
+Track or Scheduling support, and installed no second C2 callback owner.
+
+On a facade that includes [IRMEL-ADA-036](irmel-ada-036-instrumentation-comms-metadata.md),
+the existing Instrumentation `channel_view().open_comms_metadata()` can succeed
+on an accepting provider. It registers and closes independently of
+`InstrumentationChannel.open_metadata()`. The historical qualification below
+applies to PY-MEL-015, not this later native eligibility change.
 
 ## Ownership, queue and errors
 

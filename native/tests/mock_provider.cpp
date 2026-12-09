@@ -2111,6 +2111,7 @@ public:
     {
         record("common_comms_registration");
         if (!common_metadata_scenario(scenario)) return Return::NotSupported;
+        if (callback_) return Return::Fail;
         if (scenario == "common-meta-refuse") return Return::NotSupported;
         if (scenario == "common-meta-fail") return Return::Fail;
         if (scenario == "common-meta-not-implemented") return Return::NotImplemented;
@@ -2124,8 +2125,9 @@ public:
             auto hook = std::exchange(common_comms_reentry, nullptr);
             if (!hook) std::abort();
             hook();
-            irmel::ChannelCommsTestRep report{0xabcdef01U, 0xfedcba98U};
-            callback_(channel, &report);
+            if (family_ == static_cast<unsigned>(irmel::ChannelType::Instrumentation))
+                publish_inaccessible(channel); // reentry closed this owner
+            else publish(channel, 0xabcdef01U, 0xfedcba98U);
             record("common_comms_registration_callback_returned");
         }
         if (scenario == "common-meta-sync" || scenario == "common-meta-partial" ||
@@ -2181,7 +2183,9 @@ public:
             callback_(*channel_, report.get());
         if (scenario == "common-meta-held" || scenario == "common-meta-disable019-pending" ||
             scenario == "common-meta-scheduling-deferred-detach" ||
-            scenario == "common-meta-scheduling-pending")
+            scenario == "common-meta-scheduling-pending" ||
+            scenario == "common-meta-instrumentation-pending" ||
+            scenario == "common-meta-instrumentation-deferred-detach")
             return held_request(std::move(report), family_ == 6 ? 14 : 2);
         return ready_request(std::move(report));
     }
@@ -4405,13 +4409,17 @@ public:
         c2_send_boundary(1);
         record("keepalive_sent");
         if (scenario_ == "keepalive-send-throw") throw std::runtime_error("mock keepalive send exception");
-        if (scenario_ == "instr-ada-common") return ready_request(std::make_shared<Return>(Return::Success));
+        if (scenario_ == "instr-ada-common" || scenario_ == "common-meta-instrumentation-ada" ||
+            (common_metadata_scenario(scenario_) &&
+                !comms_lifecycle() && scenario_ != "common-meta-instrumentation-handoff"))
+            return ready_request(std::make_shared<Return>(Return::Success));
         return held_request(std::make_shared<Return>(Return::Success), 1);
     }
     mel::RequestFor<irmel::ChannelCommsTestRep> send(irmel::ChannelCommsTestReq request) override
     {
         c2_send_boundary(2);
         record("comms_sent");
+        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, request);
         if (scenario_ == "comms-send-throw") throw std::runtime_error("mock comms send exception");
         if (scenario_ == "comms-high-held" &&
             (request.getCommandID() != 0x80000001U ||
@@ -4436,6 +4444,12 @@ public:
             throw std::runtime_error("mock Instrumentation enable exception");
         if (scenario_ == "instr-enable-fail") return Return::Fail;
         enabled_ = true;
+        if (comms_lifecycle()) {
+            lifecycle_report(0xe1234567U);
+            common_comms_.publish(*this, UINT32_MAX, 0x80000000U);
+            standalone_enable_hook();
+        }
+        if (scenario_ == "common-meta-instrumentation-transient") standalone_enable_hook();
         if (disable035()) {
             lifecycle_report(0xe1234567U);
             standalone_enable_hook();
@@ -4448,6 +4462,8 @@ public:
     Return disable() override
     {
         record("instrumentation_disabled");
+        if (scenario_ == "common-meta-instrumentation-sticky" || scenario_ == "common-meta-disable-fail")
+            return Return::Fail;
         if (scenario_ == "instr-disable035-throw-before")
             throw std::runtime_error("mock Instrumentation disable exception before effect");
         if (scenario_ == "instr-disable035-fail" || scenario_ == "instr-disable035-sticky-detach" ||
@@ -4458,6 +4474,12 @@ public:
         if (scenario_ == "instr-disable035-bad-pointer") return Return::BadPointer;
         if (scenario_ == "instr-disable035-unknown") return static_cast<Return>(77U);
         enabled_ = false;
+        if (comms_lifecycle()) {
+            lifecycle_report(0xe1234568U);
+            common_comms_.publish(*this, 0U, UINT32_MAX);
+        }
+        if (scenario_ == "common-meta-instrumentation-transient")
+            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
         if (disable035()) {
             lifecycle_report(0xe1234568U);
             if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
@@ -4476,21 +4498,27 @@ public:
         value.setChannelMetadataCapabilities(
             {irmel::ChannelMetadataCapabilityType::InstrumentationReport,
              irmel::ChannelMetadataCapabilityType::ChannelCommsTestRep});
+        if (common_metadata_scenario(scenario_)) value.setChannelMetadataCapabilities({});
         return value;
     }
-    Return registerMetadataCallback(
-        std::function<void(irmel::Channel&, const irmel::ChannelCommsTestRep *const)>) override
-    { return Return::NotSupported; }
+    Return registerMetadataCallback(CommonCommsCallback callback) override
+    {
+        if (!common_metadata_scenario(scenario_)) return Return::NotSupported;
+        return common_comms_.install(scenario_ == "common-meta-instrumentation-handoff" ?
+            "common-meta-guarded-typed" : scenario_, *this, std::move(callback));
+    }
     Return registerMetadataCallback(
         std::function<void(irmel::Channel&,
                            const irmel::InstrumentationReport *const)> cb) override
     {
-        if (scenario_ == "instr-register-fail") return Return::Fail;
+        if (scenario_ == "instr-register-fail" || scenario_ == "common-meta-instrumentation-report-fail")
+            return Return::Fail;
         report_callback_ = std::move(cb);
         record("instrumentation_callback_registered");
-        if (scenario_ == "instr-common-metadata" || scenario_ == "instr-disable035-handoff") {
+        if (scenario_ == "instr-common-metadata" || scenario_ == "instr-disable035-handoff" ||
+            scenario_ == "common-meta-instrumentation-handoff") {
             const irmel::InstrumentationReport *borrowed = nullptr;
-            if (scenario_ == "instr-disable035-handoff") {
+            if (scenario_ != "instr-common-metadata") {
                 detach_payload_ = std::make_unique<irmel::InstrumentationReport>(
                     rich_instrumentation_report());
                 borrowed = detach_payload_.get();
@@ -4554,6 +4582,9 @@ public:
 
         auto response = std::make_shared<irmel::InstrumentationReport>(
             rich_instrumentation_report());
+        if (scenario_ == "common-meta-instrumentation-pending" ||
+            scenario_ == "common-meta-instrumentation-deferred-detach")
+            return held_request(std::move(response), 3);
         /* A provider is permitted to invoke metadata callbacks synchronously
          * from inside send(); prove the adapter does not deadlock. */
         if (report_callback_ && (scenario_ == "instr-rich" || scenario_ == "instr-lifetime" ||
@@ -4634,6 +4665,13 @@ public:
     void retire_detach_payload() { detach_payload_.reset(); }
 private:
     bool disable035() const { return scenario_.starts_with("instr-disable035-"); }
+    bool comms_lifecycle() const
+    {
+        return scenario_ == "common-meta-instrumentation-ada" ||
+               scenario_ == "common-meta-instrumentation-pending" ||
+               scenario_ == "common-meta-instrumentation-deferred-detach" ||
+               scenario_ == "common-meta-instrumentation-sticky";
+    }
     void lifecycle_report(std::uint32_t command_id)
     {
         if (!report_callback_ || scenario_ == "instr-disable035-handoff") return;
@@ -4653,6 +4691,8 @@ private:
     std::unique_ptr<irmel::InstrumentationReport> detach_payload_;
     std::function<void(irmel::Channel&, const irmel::InstrumentationReport *const)>
         report_callback_;
+    // The fixture's routing table uses pinned ChannelType ordinals, not UUIDs.
+    MockCommonComms common_comms_{static_cast<unsigned>(irmel::ChannelType::Instrumentation)};
 };
 
 /* Task 029B2 positively implements the @RequiredIfTrack IRSTTrackReport
@@ -7275,6 +7315,11 @@ public:
                 value.setChannelTypes({irmel::ChannelType::Scheduling});
                 capabilities_.push_back(std::move(value));
             }
+            if (common_metadata_scenario(instance_)) {
+                irmel::ChannelCapability value;
+                value.setChannelTypes({irmel::ChannelType::Instrumentation});
+                capabilities_.push_back(std::move(value));
+            }
             return;
         }
         if (instance_.rfind("stacked-", 0U) == 0U) {
@@ -7576,7 +7621,7 @@ public:
     }
     Return detachChannel(std::shared_ptr<irmel::Channel> channel) override
     {
-        if (instance_ == "instr-disable035-handoff")
+        if (instance_ == "instr-disable035-handoff" || instance_ == "common-meta-instrumentation-handoff")
             std::dynamic_pointer_cast<MockInstrumentationChannel>(channel)->retire_detach_payload();
         if (!std::dynamic_pointer_cast<MockImageChannel>(channel) &&
             !std::dynamic_pointer_cast<MockC2Channel>(channel) &&
@@ -7598,6 +7643,7 @@ public:
              instance_.rfind("c2-comms-r1-close-detach", 0U) == 0U ||
              instance_ == "common-meta-detach-fail" ||
              instance_ == "common-meta-scheduling-deferred-detach" ||
+             instance_ == "common-meta-instrumentation-deferred-detach" ||
              instance_ == "stacked-detach-fail" ||
              instance_ == "stacked-enabled-detach-fail" ||
              instance_ == "stacked-open-detach-fail" ||

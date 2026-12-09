@@ -3,6 +3,7 @@
 #include "internal/ir_channel.hpp"
 #include "internal/completion_probe.hpp"
 #include "internal/channel_disable.hpp"
+#include "internal/channel_comms_metadata.hpp"
 #include "internal/common_channel_requests.hpp"
 
 #include <irmel/library/instrumentation/InstrumentationChannel.h>
@@ -237,11 +238,13 @@ struct ChannelState {
     std::shared_ptr<irmel::Channel> channel;
     std::shared_ptr<irmel::InstrumentationChannel> instrumentation;
     std::shared_ptr<MetadataState> metadata;
+    std::shared_ptr<CommsMetadataState> comms_metadata;
     Lifecycle lifecycle{Lifecycle::Attached};
     bool disable_owed{};
     bool disable_failed{}; // sticky standalone Disable failure
     bool close_disable_failed{}; // preserve earlier cleanup failure across detach retry
     bool metadata_attempted{};
+    bool comms_metadata_attempted{};
     std::size_t requests{};
     bool cleanup_deferred{};
     bool cleanup_started{};
@@ -277,6 +280,7 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
 {
     std::shared_ptr<irmel::Channel> channel;
     std::shared_ptr<MetadataState> metadata;
+    std::shared_ptr<CommsMetadataState> comms;
     bool disable = false;
     bool ok = true;
     {
@@ -285,6 +289,7 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
         state->cleanup_started = true;
         channel = state->channel;
         metadata = state->metadata;
+        comms = state->comms_metadata;
         // Preserve the existing Close-only retry on unproven detach. Standalone
         // Disable, by contrast, consumes disable_owed before provider entry.
         disable = state->disable_owed;
@@ -305,6 +310,7 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
     }
     if (!detached) {
         if (metadata) metadata->fail();
+        if (comms) comms->deactivate(true);
         {
             std::lock_guard lock{state->mutex};
             state->close_disable_failed |= close_disable_failed;
@@ -322,6 +328,10 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
     // Keep the Session graph through channel destruction and the remaining
     // bridge callbacks. Do not wait for unadmitted frames before detach.
     channel.reset();
+    if (comms) {
+        comms->drain();
+        if (!ok) comms->deactivate(true);
+    }
     if (metadata) {
         auto outstanding = metadata->callbacks.load(std::memory_order_acquire);
         while (outstanding != 0U) {
@@ -540,7 +550,19 @@ CommonChannelAccess common_from_instrumentation(const ams_mel_ir_instrumentation
            char *out, std::size_t capacity, std::size_t *required) noexcept {
             return instrumentation_capability(std::static_pointer_cast<ChannelState>(erased),
                                               output, out, capacity, required);
-        }, nullptr,
+        },
+        [](const std::shared_ptr<void>& erased, const std::shared_ptr<CommsMetadataState>& queue) {
+            const auto state = std::static_pointer_cast<ChannelState>(erased);
+            std::lock_guard lock{state->mutex};
+            // The temporary claim protects the graph, not the lifecycle.
+            // Publish the queue for typed Close before entering the provider.
+            if (state->comms_metadata_attempted ||
+                (state->lifecycle != Lifecycle::Attached && state->lifecycle != Lifecycle::Enabled))
+                return false;
+            state->comms_metadata_attempted = true;
+            state->comms_metadata = queue;
+            return true;
+        },
         [](const std::shared_ptr<void>& erased, ams_mel_ir_return_t *result,
            char *out, std::size_t capacity, std::size_t *required) noexcept {
             auto state = std::static_pointer_cast<ChannelState>(erased);
@@ -554,6 +576,15 @@ CommonChannelAccess common_from_instrumentation(const ams_mel_ir_instrumentation
             else if (*result != UINT32_MAX)
                 diagnostic("Instrumentation disable or deferred cleanup failed", out, capacity, required);
             return status;
+        }, nullptr,
+        [](const std::shared_ptr<void>& erased,
+           std::unique_ptr<ams_mel_ir_channel_comms_metadata>& receiver,
+           ams_mel_ir_channel_comms_metadata **output) {
+            const auto state = std::static_pointer_cast<ChannelState>(erased);
+            std::lock_guard lock{state->mutex};
+            if (state->lifecycle == Lifecycle::Closed) return false;
+            *output = receiver.release();
+            return true;
         }};
 }
 } // namespace ams_mel_common
@@ -1051,10 +1082,12 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close(
     try {
         auto state = owner->state;
         std::shared_ptr<MetadataState> metadata;
+        std::shared_ptr<CommsMetadataState> comms;
         {
             std::lock_guard lock{state->mutex};
             state->lifecycle = Lifecycle::Closed;
             metadata = state->metadata;
+            comms = state->comms_metadata;
         }
         // Stop admission and finish admitted payload reads before handing
         // teardown to a concurrent completion. Queued reports still drain.
@@ -1063,6 +1096,11 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close(
             metadata_test_barrier(base);
 #endif
         if (metadata) metadata->deactivate();
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (const char *base = std::getenv("AMS_MEL_TEST_INSTRUMENTATION_COMMS_STOP_BARRIER"))
+            metadata_test_barrier(base);
+#endif
+        if (comms) comms->deactivate();
         bool now;
         bool disable_failed;
         {
