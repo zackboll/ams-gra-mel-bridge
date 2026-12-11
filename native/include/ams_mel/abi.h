@@ -3321,10 +3321,10 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_track_open(
     const ams_mel_session *session, const ams_mel_ir_track_config_v1 *config,
     ams_mel_ir_track **out_track, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
-/* Attached -> Enabled. An already enabled channel returns AMS_MEL_OK. A failed
- * or closed channel returns AMS_MEL_PROVIDER_FAILED. A non-Success provider
- * enable marks the channel failed and returns AMS_MEL_PROVIDER_FAILED; a
- * throwing enable marks it failed and returns AMS_MEL_PROVIDER_EXCEPTION. */
+/* Attached -> Enabling -> Enabled, including after common standalone Disable.
+ * Already Enabled is a no-op. Incompatible lifecycle calls are refused. A
+ * non-Success provider Enable fails the lifecycle; the provider call runs
+ * unlocked and cannot override terminal Close. */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_track_enable(
     ams_mel_ir_track *track, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
@@ -3333,22 +3333,19 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_track_get_capabilities(
     ams_mel_ir_track *track, ams_mel_ir_channel_capability **out_capability,
     char *diagnostic, size_t diagnostic_capacity,
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
-/* Marks any Track metadata inactive and wakes its receivers immediately, then,
- * with no pending update requests, disables when enable was attempted, detaches
- * and destroys the provider channel. A failed disable does not prove ownership
- * safety, so detach is still attempted; when that detach succeeds the caller
- * owner is cleared and AMS_MEL_PROVIDER_FAILED is returned. A failed
- * synchronous detach leaves the caller owner non-null, retains the complete
- * callback/provider graph, marks the metadata failed, and permits a later close
- * retry. After a successful detach the provider channel is destroyed first,
- * then callback quiescence is awaited, and only then does the metadata
- * lifecycle become stopped.
+/* Publishes Closed, stops new metadata payload reads, wakes receivers and
+ * drains admitted copies before physical teardown. Queued events survive.
+ * Teardown disables any outstanding Enable cycle and attempts detach even if
+ * Disable failed. Failed standalone Disable is never replayed; a failed
+ * synchronous detach retains the owner for Close retry, without erasing an
+ * earlier cleanup failure. Successful detach consumes the owner, even if it
+ * reports a Disable failure. The Session graph stays alive through provider
+ * destruction and the remaining bridge callback drain.
  *
- * With pending TrackDataUpdate requests, Close clears the public Track owner,
- * returns AMS_MEL_OK, and defers physical provider teardown to final request
- * completion; the request owns the Track state graph meanwhile. A deferred
- * detach failure after the public owner is gone retains the complete graph
- * permanently and makes that request's terminal result AMS_MEL_PROVIDER_FAILED. */
+ * All four request families and admitted lifecycle calls defer teardown to
+ * the last claim. Close clears the public owner when deferred; failed deferred
+ * detach retains the orphaned graph. No cancellation or provider invocation
+ * frame quiescence is implied. Serialize use and Close of this typed wrapper. */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_track_close(
     ams_mel_ir_track **track, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
@@ -3998,7 +3995,8 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_scheduling_scan_performance_event_close(
 
 /* Registers the @RequiredIfTrack IRSTTrackReport callback and opens bounded
  * owned polling of it. Valid while the Track channel is attached or enabled;
- * registration may occur before Enable.
+ * registration may occur before Enable or after successful standalone Disable.
+ * Disable and re-enable do not reset the registration, FIFO or counters.
  *
  * Registration is one-shot: upstream declares no unregister operation, so only
  * one attempt per Track owner is permitted. Every later call returns
@@ -4226,13 +4224,13 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_channel_submit_comms_test(
  * Instrumentation/Track: Attached or Enabled; Image: provider channel present
  * and not Stopping, Stopped, or Failed). The returned snapshot is independent
  * of the view, typed owner, Session, and provider library. */
-/* Non-terminal Disable: C2, HealthAndStatus, Instrumentation, Scheduling,
+/* Non-terminal Disable: C2, HealthAndStatus, Instrumentation, Scheduling, Track,
  * StackedImage and control-only Image. Never-enabled/already-disabled is an OK no-op. No detach,
  * cancellation, callback removal or quiescence is implied. Lifecycle operations
  * in progress and failed/closed/unsupported targets are refused. A failed
  * provider Disable consumes this cycle's attempt; Close detaches without retry.
- * Instrumentation report registration, counters and queues survive success;
- * new InstrumentationLevelCmd submissions require explicit re-enable.
+ * Instrumentation, Scheduling and Track metadata registration, counters and
+ * queues survive success; their typed submissions require explicit re-enable.
  * out_return is required and UINT32_MAX unless the provider actually returned
  * a Return (including on no-op and exception). Non-Success is PROVIDER_FAILED;
  * a thrown provider exception is PROVIDER_EXCEPTION. Distinct weak views can
@@ -4250,12 +4248,13 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_channel_get_capabilities(
  * NULL. It does not close the typed owner, cancel pending requests, or enable,
  * disable, or detach anything. */
 /* Explicit required common metadata registration on Health, Image (including
- * control-only), StackedImage, Scheduling and Instrumentation. C2 uses its own
- * metadata queue. Scheduling and Instrumentation allow registration while
- * Attached or Enabled. InstrumentationReport registration is independent. One provider
- * attempt per typed channel, including refusal/exception; no capability gate.
- * registration receives the exact known provider Return on normal return.
- * Instrumentation Close during registration prevents publication of a receiver.
+ * control-only), Track, StackedImage, Scheduling and Instrumentation. C2 uses
+ * its own metadata queue. Track, Scheduling and Instrumentation allow
+ * registration while Attached or Enabled, independently of typed metadata.
+ * One provider attempt per typed channel, including refusal/exception; no
+ * capability gate. registration receives the exact known provider Return on
+ * normal return and is unchanged when no known Return is available.
+ * Track or Instrumentation Close during registration prevents publication.
  * A synchronous callback is allowed. No callback is synthesized from a future.
  * The independent queue drops incoming events when full. All counters saturate.
  * Typed closure stops admission; queued copies drain before STOPPED or failure.

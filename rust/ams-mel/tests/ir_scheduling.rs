@@ -678,12 +678,18 @@ scenarios! {
 
 #[path = "ir_scheduling/abort.rs"]
 mod abort;
+#[path = "ir_scheduling/execute_task_ack.rs"]
+mod execute_task_ack;
 #[path = "ir_scheduling/prioritized.rs"]
 mod prioritized;
 #[path = "ir_scheduling/scan.rs"]
 mod scan;
+#[path = "ir_scheduling/schedule_created.rs"]
+mod schedule_created;
 #[path = "ir_scheduling/stare.rs"]
 mod stare;
+#[path = "ir_scheduling/task_executing.rs"]
+mod task_executing;
 #[path = "ir_scheduling/track.rs"]
 mod track;
 
@@ -703,8 +709,11 @@ fn scenario_child() {
             pending(&scenario, &log)
         }
         scenario if scenario.starts_with("abort-") => abort::run(scenario, &log),
+        scenario if scenario.starts_with("ack-") => execute_task_ack::run(scenario, &log),
         scenario if scenario.starts_with("prioritized-") => prioritized::run(scenario, &log),
+        scenario if scenario.starts_with("rep-") => task_executing::run(scenario, &log),
         scenario if scenario.starts_with("scan-") => scan::run(scenario, &log),
+        scenario if scenario.starts_with("created-") => schedule_created::run(scenario, &log),
         scenario if scenario.starts_with("stare-") => stare::run(scenario, &log),
         scenario if scenario.starts_with("track-") => track::run(scenario, &log),
         _ => enable_or_close_failure(&scenario, &log),

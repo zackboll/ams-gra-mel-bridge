@@ -53,6 +53,12 @@ on an accepting provider. It registers and closes independently of
 `InstrumentationChannel.open_metadata()`. The historical qualification below
 applies to PY-MEL-015, not this later native eligibility change.
 
+On a facade with [IRMEL-ADA-039](irmel-ada-039-track-comms-metadata.md),
+`TrackChannel.channel_view().open_comms_metadata()` also works with an accepting
+provider. It is separate from `TrackChannel.open_metadata()` and does not add a
+fifth Track event kind. A communications report is independent of the matching
+request future. Closing Track lets the common receiver drain accepted copies.
+
 ## Ownership, queue and errors
 
 The new `CommsMetadataStream` owns only one native consumption handle. It has

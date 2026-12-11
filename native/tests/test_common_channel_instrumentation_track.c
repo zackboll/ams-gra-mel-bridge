@@ -632,7 +632,6 @@ int main(int argc, char **argv)
         CHECK(ams_mel_test_completion_owner(comms ? 2U : 1U, 1U, &observed));
         uint32_t active = 99, maximum = 0;
         CHECK(ams_mel_test_admission(NULL, 1U, &token, &active, &maximum) && active == 0U);
-        CHECK(ams_mel_test_admission(NULL, 2U, &token, NULL, NULL));
         if (finish || detach) CHECK(count(path, "control_destroyed\n") == 0U);
         else {
             CHECK(count(path, track ? "track_channel_destroyed\n" : "instrumentation_channel_destroyed\n") == 1U);
@@ -646,6 +645,8 @@ int main(int argc, char **argv)
         CHECK(ams_mel_test_common_submit_comms_test(common, &command, &reply, NULL, 0, NULL) == AMS_MEL_PROVIDER_FAILED);
         CHECK(!ret && !reply);
     }
+    /* The weak, Close-first and throw paths also allocated this observer. */
+    CHECK(ams_mel_test_admission(NULL, 2U, &token, NULL, NULL));
     CHECK(dlclose(pin) == 0);
     if (weak) CHECK(count(path, "library_unloaded\n") == 1U);
     ams_mel_test_common_close(&common);

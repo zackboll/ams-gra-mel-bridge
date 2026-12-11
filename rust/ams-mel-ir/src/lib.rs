@@ -45,7 +45,10 @@
 //! metadata callback registration.
 //! [`SchedulingChannel`] provides attachment, explicit Enable, capability
 //! snapshots, weak common requests and [`SchedulingChannel::exec_abort`].
-//! Other task operations and Scheduling metadata registration are not exposed.
+//! Later tasks added the Stare, Scan and Track tasks and prioritized track
+//! lists. Three of the six Scheduling-specific metadata callbacks are exposed:
+//! ExecuteTaskAck (RUST-IR-028), TaskExecutingRep (RUST-IR-029) and
+//! SchedCreatedRep (RUST-IR-030).
 //!
 //! Scheduling prioritized track lists (RUST-IR-027):
 //! [`SchedulingChannel::send_prioritized_tracks`] submits a complete owned
@@ -53,6 +56,21 @@
 //! [`TrackListRequest`], not a [`ReturnRequest`]. Its [`TrackListResult`]
 //! separates the four [`TrackListResponse`] receipts from MEL rejections whose
 //! descriptions are exact bytes. No receipt establishes physical tracking.
+//!
+//! Scheduling ExecuteTaskAck metadata (RUST-IR-028):
+//! [`SchedulingChannel::open_execute_task_ack`] registers the upstream callback
+//! once and returns an independent [`ExecuteTaskAckStream`] over the native
+//! bounded queue. Each [`ExecuteTaskAck`] is a fully owned copy of both
+//! identifiers. An acknowledgement only shows that the provider delivered the
+//! payload, not that a task completed.
+//!
+//! Scheduling TaskExecutingRep metadata (RUST-IR-029):
+//! [`SchedulingChannel::open_task_executing`] independently registers the
+//! report callback and returns a [`TaskExecutingStream`] with its own bounded
+//! native queue. Each owned [`TaskExecutingRep`] preserves all ten fields,
+//! including a status for the previous task only. A report is not proof of
+//! execution or completion. Four other Scheduling metadata families remain
+//! unavailable in safe Rust.
 //!
 //! IR HealthStatus metadata (RUST-IR-002):
 //! [`HealthStatusChannel::open_metadata`] returns an independent
@@ -168,11 +186,14 @@ pub use ir_nuc::{
     NucCounters, NucOpenError, NucPixelValue, NucPointType, NucStream, NucTempData, NucTempPoint,
 };
 pub use ir_scheduling::{
-    RangeAzimuthElevation, SchedulingChannel, SchedulingConfig,
+    ActivityRecord, ExecuteTaskAck, ExecuteTaskAckCounters, ExecuteTaskAckOpenError,
+    ExecuteTaskAckStream, RangeAzimuthElevation, SchedCreatedRep, ScheduleCreatedCounters,
+    ScheduleCreatedOpenError, ScheduleCreatedStream, SchedulingChannel, SchedulingConfig,
     SchedulingPrioritizedTrackListCommand, SchedulingScanTask, SchedulingStareParameters,
     SchedulingStareTask, SchedulingTaskInfo, SchedulingTrackData, SchedulingTrackParameters,
-    SchedulingTrackTarget, SchedulingTrackTask, TaskKind, TaskListAction, TrackListRequest,
-    TrackListResponse, TrackListResult, SCHEDULING_TRACK_TARGET_CAPACITY,
+    SchedulingTrackTarget, SchedulingTrackTask, TaskCompletionStatus, TaskExecutingCounters,
+    TaskExecutingOpenError, TaskExecutingRep, TaskExecutingStream, TaskKind, TaskListAction,
+    TrackListRequest, TrackListResponse, TrackListResult, SCHEDULING_TRACK_TARGET_CAPACITY,
 };
 pub use ir_stacked::{StackedChannel, StackedConfig};
 

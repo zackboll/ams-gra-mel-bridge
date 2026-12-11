@@ -217,7 +217,8 @@ extern "C" __attribute__((visibility("default"))) int mock_completion_gate(
  * 9 is CalibrationConfigurationCmd (probe family CalibrationConfiguration);
  * 10 is CalibrationStatusCmd (probe family CalibrationStatus);
  * 11 is EraseCommand (probe family Erase); 12 is the C2
- * SystemTrackDataResponse send (probe family C2SystemResponse). */
+ * SystemTrackDataResponse send (probe family C2SystemResponse). Track Disable
+ * qualification uses 5 for updates and 19 for system responses (both Track). */
 extern "C" __attribute__((visibility("default"))) int mock_completion_release_family(
     unsigned family, unsigned amount)
 {
@@ -2100,13 +2101,14 @@ public:
     explicit MockCommonComms(unsigned family) : family_{family} {}
     ~MockCommonComms()
     {
-        if (producer_.joinable()) producer_.join();
+        join_producer();
         if (partial_ && callback_) {
             publish_inaccessible(*channel_);
             record("common_comms_partial_callback_at_destruction");
         }
-        common_comms_routes.erase(family_);
+        if (callback_) common_comms_routes.erase(family_);
     }
+    void join_producer() { if (producer_.joinable()) producer_.join(); }
     Return install(const std::string& scenario, irmel::Channel& channel, CommonCommsCallback callback)
     {
         record("common_comms_registration");
@@ -2125,7 +2127,8 @@ public:
             auto hook = std::exchange(common_comms_reentry, nullptr);
             if (!hook) std::abort();
             hook();
-            if (family_ == static_cast<unsigned>(irmel::ChannelType::Instrumentation))
+            if (family_ == static_cast<unsigned>(irmel::ChannelType::Instrumentation) ||
+                family_ == static_cast<unsigned>(irmel::ChannelType::IRSTTrack))
                 publish_inaccessible(channel); // reentry closed this owner
             else publish(channel, 0xabcdef01U, 0xfedcba98U);
             record("common_comms_registration_callback_returned");
@@ -2145,7 +2148,16 @@ public:
             }
         }
         const bool guarded = scenario == "common-meta-guarded" || scenario == "common-meta-guarded-typed";
-        if (guarded || scenario == "common-meta-async" || scenario == "common-meta-async-typed") {
+        if (scenario == "common-meta-track-handoff") {
+            retire_on_detach_ = std::make_unique<irmel::ChannelCommsTestRep>(0xabcdef01U, 0xfedcba98U);
+            producer_ = std::thread{[this, &channel, report = retire_on_detach_.get()] {
+                const char *base = std::getenv("AMS_MEL_TEST_COMMS_BARRIER");
+                if (!base) std::abort();
+                wait_for_file(std::string{base} + ".start");
+                callback_(channel, report);
+                record("common_comms_callback_returned");
+            }};
+        } else if (guarded || scenario == "common-meta-async" || scenario == "common-meta-async-typed") {
             producer_ = std::thread{[this, &channel, guarded] {
                 const char *base = std::getenv("AMS_MEL_TEST_COMMS_BARRIER");
                 if (!base) std::abort();
@@ -2185,11 +2197,18 @@ public:
             scenario == "common-meta-scheduling-deferred-detach" ||
             scenario == "common-meta-scheduling-pending" ||
             scenario == "common-meta-instrumentation-pending" ||
-            scenario == "common-meta-instrumentation-deferred-detach")
+            scenario == "common-meta-instrumentation-deferred-detach" ||
+            scenario == "common-meta-track-requests" || scenario == "common-meta-track-deferred-detach")
             return held_request(std::move(report), family_ == 6 ? 14 : 2);
         return ready_request(std::move(report));
     }
     void bind(irmel::Channel& channel) noexcept { channel_ = &channel; }
+    void retire_detach_payload()
+    {
+        if (!retire_on_detach_) return;
+        retire_on_detach_.reset();
+        record("common_comms_payload_retired");
+    }
 private:
     // Neither getter can run on this non-null, deliberately inaccessible object.
     void publish_inaccessible(irmel::Channel& channel)
@@ -2208,6 +2227,7 @@ private:
     irmel::Channel *channel_{};
     CommonCommsCallback callback_;
     std::thread producer_;
+    std::unique_ptr<irmel::ChannelCommsTestRep> retire_on_detach_;
     bool partial_{};
 };
 
@@ -5081,7 +5101,8 @@ irmel::CandidateObjectPreProcMessage rich_candidate_preproc_message()
 
 class MockTrackChannel final : public irmel::TrackChannel {
 public:
-    explicit MockTrackChannel(std::string scenario) : scenario_{std::move(scenario)} {}
+    explicit MockTrackChannel(std::string scenario) : scenario_{std::move(scenario)}
+    { common_comms_.bind(*this); }
     ~MockTrackChannel() override
     {
         /* The pending-update producer must be joined before this channel dies;
@@ -5101,14 +5122,17 @@ public:
          * remains the callback-quiescence boundary for the @Optional
          * CandidateObjectPreProcMessage kind too. */
         if (preproc_producer_.joinable()) preproc_producer_.join();
+        common_comms_.join_producer();
         record("track_channel_destroyed");
     }
     mel::RequestFor<Return> sendKeepAliveRep() override
     {
         c2_send_boundary(1);
         record("keepalive_sent");
+        if (held_typed() && !enabled_) lifecycle_metadata(3U);
         if (scenario_ == "keepalive-send-throw") throw std::runtime_error("mock keepalive send exception");
-        if (scenario_ == "track-ada-common") return ready_request(std::make_shared<Return>(Return::Success));
+        if (scenario_ == "track-ada-common" || scenario_ == "common-meta-track-ada")
+            return ready_request(std::make_shared<Return>(Return::Success));
         return held_request(std::make_shared<Return>(Return::Success), 1);
     }
     mel::RequestFor<irmel::ChannelCommsTestRep> send(irmel::ChannelCommsTestReq request) override
@@ -5122,6 +5146,7 @@ public:
              request.getRequestID() != 0xe0000003U))
             throw std::runtime_error("CommsTest request conversion mismatch");
         require_ada_common_high_ids(scenario_, request);
+        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, request);
         if (scenario_ == "track-ada-common")
             return ready_request(std::make_shared<irmel::ChannelCommsTestRep>(
                 request.getCommandID(), request.getRequestID()));
@@ -5135,16 +5160,43 @@ public:
     Return enable() override
     {
         record("track_enabled");
-        if (scenario_ == "track-enable-throw")
+        if (scenario_ == "track-enable-throw" || scenario_ == "track-disable038-enable-throw-before")
             throw std::runtime_error("mock Track enable exception");
-        if (scenario_ == "track-enable-fail") return Return::Fail;
+        if (scenario_ == "track-enable-fail" || scenario_ == "track-disable038-enable-fail") return Return::Fail;
         enabled_ = true;
+        if (track_lifecycle_fixture()) {
+            lifecycle_metadata(1U);
+            standalone_enable_hook();
+            record("track_enable_leaving");
+            if (scenario_ == "track-disable038-enable-throw-after")
+                throw std::runtime_error("mock Track enable exception after effect");
+        }
         return Return::Success;
     }
     Return disable() override
     {
-        enabled_ = false;
         record("track_disabled");
+        if (scenario_ == "common-meta-disable-fail") return Return::Fail;
+        if (track_lifecycle_fixture()) {
+            if (scenario_ == "track-disable038-fail" || scenario_ == "track-disable038-sticky-detach" ||
+                scenario_ == "track-disable038-deferred-sticky" ||
+                (scenario_ == "track-disable038-close-retry" && ++close_disables_ == 1U))
+                return Return::Fail;
+            if (scenario_ == "track-disable038-refuse") return Return::NotSupported;
+            if (scenario_ == "track-disable038-not-implemented") return Return::NotImplemented;
+            if (scenario_ == "track-disable038-bad-pointer") return Return::BadPointer;
+            if (scenario_ == "track-disable038-unknown") return static_cast<Return>(77U);
+            if (scenario_ == "track-disable038-throw-before")
+                throw std::runtime_error("mock Track disable exception before effect");
+            enabled_ = false;
+            lifecycle_metadata(2U);
+            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
+            record("track_disable_leaving");
+            if (scenario_ == "track-disable038-throw-after")
+                throw std::runtime_error("mock Track disable exception after effect");
+            return Return::Success;
+        }
+        enabled_ = false;
         /* Deterministic late-callback lifetime coverage: the retained
          * IRSTTrackReport callback is invoked during teardown, after the public
          * metadata owner was closed. The ordered log proves the callback
@@ -5177,6 +5229,7 @@ public:
             preproc_callback_(*this, &message);
             record("track_preproc_late_callback_returned");
         }
+        if (scenario_ == "track-disable-fail") return Return::Fail;
         return scenario_ == "track-disable-fail" ? Return::Fail : Return::Success;
     }
     irmel::ChannelCapability getCapabilities() const override
@@ -5214,20 +5267,32 @@ public:
         if (exercises_preproc())
             metadata.insert(
                 irmel::ChannelMetadataCapabilityType::CandidateObjectPreProcMessage);
+        // The parity fixture also proves common registration does not depend
+        // on a ChannelCommsTestRep advertisement.
+        if (scenario_ == "common-meta-parity")
+            metadata.erase(irmel::ChannelMetadataCapabilityType::ChannelCommsTestRep);
         value.setChannelMetadataCapabilities(metadata);
         return value;
     }
-    Return registerMetadataCallback(
-        std::function<void(irmel::Channel&, const irmel::ChannelCommsTestRep *const)>) override
-    { return Return::NotSupported; }
+    Return registerMetadataCallback(CommonCommsCallback callback) override
+    {
+        if (!common_metadata_scenario(scenario_)) return Return::NotSupported;
+        return common_comms_.install(scenario_, *this, std::move(callback));
+    }
 
     /* The one positively implemented @Optional Track send. */
     mel::RequestFor<irmel::CommandStatus> send(
         irmel::SystemTrackDataResponse response) override
     {
+        if (track_lifecycle_fixture()) c2_send_boundary(19U);
         record("track_system_track_data_response_sent");
         if (!enabled_)
             throw std::logic_error("SystemTrackDataResponse sent before enable");
+        if (track_lifecycle_fixture()) {
+            auto result = rich_track_response_command_status();
+            if (held_typed()) return held_request(std::move(result), 19U);
+            return ready_request(std::move(result));
+        }
         /* Boolean coverage: the false/false scenario carries exactly the same
            distinctive numbers, so only the two bool values differ. */
         if (scenario_ == "track-response-flags-false")
@@ -5319,6 +5384,11 @@ public:
         c2_send_boundary(5);
         record("track_data_update_sent");
         if (!enabled_) throw std::logic_error("TrackDataUpdate sent before enable");
+        if (track_lifecycle_fixture()) {
+            auto result = rich_track_command_status();
+            if (held_typed()) return held_request(std::move(result), 5U);
+            return ready_request(std::move(result));
+        }
         if (scenario_ != "track-update-any" && scenario_ != "track-mixed-requests" &&
             scenario_ != "completion-scale")
             verify_rich_track_update(update);
@@ -5430,7 +5500,8 @@ public:
         record("track_report_registered");
         if (scenario_ == "track-report-register-throw")
             throw std::runtime_error("mock Track report registration exception");
-        if (scenario_ == "track-report-register-fail") return Return::Fail;
+        if (scenario_ == "track-report-register-fail" || scenario_ == "common-meta-track-report-fail")
+            return Return::Fail;
         if (!callback) return Return::Fail;
         report_callback_ = std::move(callback);
         if (scenario_ == "track-common-metadata") {
@@ -5442,7 +5513,7 @@ public:
                 report_callback_(*this, &report);
                 record("track_callback_returned");
             }};
-        } else emit_synchronous_reports();
+        } else if (!track_lifecycle_fixture()) emit_synchronous_reports();
         return Return::Success;
     }
     /* The @Optional RequestSystemTrackData callback, positively implemented so
@@ -5488,14 +5559,74 @@ public:
         /* Every scenario that does not positively exercise this @Optional kind
          * refuses it, exactly as a provider without CandidateObjectPreProc
          * support does. This must stay non-fatal. */
-        if (!exercises_preproc()) return Return::NotSupported;
+        if (!exercises_preproc() && !track_lifecycle_fixture()) return Return::NotSupported;
         if (!callback) return Return::Fail;
         preproc_callback_ = std::move(callback);
+        if (track_lifecycle_fixture()) {
+            if (payload_race()) start_payload_race();
+            else lifecycle_metadata(0U);
+            return Return::Success;
+        }
         emit_synchronous_preprocs();
         return Return::Success;
     }
+    void retire_detach_payload()
+    {
+        race_report_.reset();
+        race_candidate_.reset();
+        record("track_payload_retired");
+        common_comms_.retire_detach_payload();
+    }
 
-private:
+    bool held_typed() const
+    { return scenario_ == "track-disable038-requests" || scenario_ == "common-meta-track-requests"; }
+
+    bool track_lifecycle_fixture() const
+    {
+        return scenario_.starts_with("track-disable038-") || scenario_ == "common-meta-track-requests" ||
+               scenario_ == "common-meta-track-ada" || scenario_ == "common-meta-track-handoff" ||
+               scenario_ == "common-meta-track-admitted-copy" || scenario_ == "common-meta-track-deferred-detach" ||
+               scenario_ == "common-meta-track-report-fail";
+    }
+    bool payload_race() const
+    {
+        return scenario_.starts_with("track-disable038-handoff-") ||
+               scenario_ == "track-disable038-admitted-copy" ||
+               scenario_ == "common-meta-track-handoff" || scenario_ == "common-meta-track-admitted-copy";
+    }
+
+    void start_payload_race()
+    {
+        const bool fixed = scenario_ == "track-disable038-handoff-fixed";
+        if (fixed) race_report_ = std::make_unique<irmel::IRSTTrackReport>(rich_track_report());
+        else race_candidate_ = std::make_unique<irmel::CandidateObjectMessage>(rich_candidate_object_message());
+        request_producer_ = std::thread{[this, report = race_report_.get(), candidate = race_candidate_.get()] {
+            if (report) report_callback_(*this, report);
+            else candidate_callback_(*this, candidate);
+            record("track_callback_returned");
+        }};
+    }
+
+    void lifecycle_metadata(std::uint32_t phase)
+    {
+        if (phase != 0U && track_lifecycle_fixture() && !payload_race())
+            common_comms_.publish(*this, UINT32_MAX - phase, 0x80000000U + phase);
+        if (!preproc_callback_ || payload_race()) return;
+        auto report = rich_track_report();
+        report.setActivityId(phase);
+        report_callback_(*this, &report);
+        const auto candidate = rich_candidate_object_message();
+        candidate_callback_(*this, &candidate);
+        const auto request = rich_request_system_track_data();
+        request_callback_(*this, &request);
+        const auto preproc = rich_candidate_preproc_message();
+        preproc_callback_(*this, &preproc);
+    }
+
+    MockCommonComms common_comms_{static_cast<unsigned>(irmel::ChannelType::IRSTTrack)};
+    unsigned close_disables_{};
+    std::unique_ptr<irmel::IRSTTrackReport> race_report_;
+    std::unique_ptr<irmel::CandidateObjectMessage> race_candidate_;
     /* Deterministic scenario-selected synchronous emission from inside
      * registerMetadataCallback. No thread and no sleep is involved. */
     void emit_synchronous_reports()
@@ -5685,7 +5816,7 @@ private:
         /* The four-kind FIFO scenario additionally needs the
          * @RequiredIfDetectCandidateObjects callback registered, so it
          * advertises the capability too. */
-        return scenario_.rfind("track-candidate", 0U) == 0U ||
+        return track_lifecycle_fixture() || scenario_.rfind("track-candidate", 0U) == 0U ||
                scenario_ == "track-preproc-mixed";
     }
 
@@ -7347,6 +7478,11 @@ public:
                 value.setChannelTypes({irmel::ChannelType::Instrumentation});
                 capabilities_.push_back(std::move(value));
             }
+            if (instance_.starts_with("common-meta-")) {
+                irmel::ChannelCapability value;
+                value.setChannelTypes({irmel::ChannelType::IRSTTrack});
+                capabilities_.push_back(std::move(value));
+            }
             return;
         }
         if (instance_.rfind("stacked-", 0U) == 0U) {
@@ -7650,6 +7786,9 @@ public:
     {
         if (instance_ == "instr-disable035-handoff" || instance_ == "common-meta-instrumentation-handoff")
             std::dynamic_pointer_cast<MockInstrumentationChannel>(channel)->retire_detach_payload();
+        if (instance_.starts_with("track-disable038-handoff-") || instance_ == "track-disable038-admitted-copy" ||
+            instance_ == "common-meta-track-handoff" || instance_ == "common-meta-track-admitted-copy")
+            std::dynamic_pointer_cast<MockTrackChannel>(channel)->retire_detach_payload();
         if (!std::dynamic_pointer_cast<MockImageChannel>(channel) &&
             !std::dynamic_pointer_cast<MockC2Channel>(channel) &&
             !std::dynamic_pointer_cast<MockHealthStatusChannel>(channel) &&
@@ -7671,6 +7810,7 @@ public:
              instance_ == "common-meta-detach-fail" ||
              instance_ == "common-meta-scheduling-deferred-detach" ||
              instance_ == "common-meta-instrumentation-deferred-detach" ||
+             instance_ == "common-meta-track-deferred-detach" ||
              instance_ == "stacked-detach-fail" ||
              instance_ == "stacked-enabled-detach-fail" ||
              instance_ == "stacked-open-detach-fail" ||
@@ -7690,6 +7830,10 @@ public:
              instance_ == "instr-disable035-sticky-detach" ||
              instance_ == "instr-disable035-close-retry" ||
              instance_ == "instr-disable035-deferred-detach" ||
+             instance_ == "track-disable038-detach-fail" ||
+             instance_ == "track-disable038-sticky-detach" ||
+             instance_ == "track-disable038-close-retry" ||
+             instance_ == "track-disable038-deferred-detach" ||
              instance_ == "track-detach-fail" ||
              instance_ == "track-update-detach-fail" ||
              instance_ == "track-response-detach-fail" ||

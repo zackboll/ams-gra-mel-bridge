@@ -88,10 +88,12 @@ non-destructor Channel methods are mapped onto each of seven derived families.
 These 56 exposures are not added again to the 21 outgoing/38 metadata totals.
 Outgoing includes `send`, `exec`, `sendKeepAliveRep`; metadata includes only
 `registerMetadataCallback`. Destructors, buffer methods and image callbacks are
-inventoried separately. Nineteen metadata declarations have a working path, but
-the common CommsTest registration is partial overall: C2, HealthStatus, Image
-(including control-only), StackedImage, Scheduling and Instrumentation expose it;
-Track does not. Inherited exposure improvements do not add unique operations.
+inventoried separately. The common CommsTest registration is `safe_ada`: C2,
+HealthStatus, Image (ordinary and control-only), Track, StackedImage, Scheduling
+and Instrumentation expose the complete two-field report. Completing the last
+inherited exposure promotes the existing unique declaration, without counting
+any exposure as a separate unique operation. In contrast, standalone Disable
+remains `partial` overall because acquisition Image does not expose it.
 
 ## Extraction limits and reviewed exceptions
 

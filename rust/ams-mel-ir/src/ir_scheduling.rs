@@ -3,7 +3,14 @@ use super::*;
 use crate::ir_scan_conversion::raw_scan_parameters;
 use std::{fmt, marker::PhantomData};
 
+mod execute_task_ack;
+mod metadata;
 mod prioritized;
+mod schedule_created;
+mod task_executing;
+pub use execute_task_ack::{
+    ExecuteTaskAck, ExecuteTaskAckCounters, ExecuteTaskAckOpenError, ExecuteTaskAckStream,
+};
 #[cfg(test)]
 use prioritized::{
     raw_prioritized_command, raw_tracks, send_prioritized_with, submit_track_list_with,
@@ -12,6 +19,14 @@ use prioritized::{
 pub use prioritized::{
     RangeAzimuthElevation, SchedulingPrioritizedTrackListCommand, SchedulingTrackData, TaskKind,
     TrackListRequest, TrackListResponse, TrackListResult,
+};
+pub use schedule_created::{
+    ActivityRecord, SchedCreatedRep, ScheduleCreatedCounters, ScheduleCreatedOpenError,
+    ScheduleCreatedStream,
+};
+pub use task_executing::{
+    TaskCompletionStatus, TaskExecutingCounters, TaskExecutingOpenError, TaskExecutingRep,
+    TaskExecutingStream,
 };
 
 /// Task list action carried unchanged in [`SchedulingTaskInfo`].

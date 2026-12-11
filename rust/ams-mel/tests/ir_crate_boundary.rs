@@ -24,6 +24,23 @@ fn ir_types_are_identical_not_wrapped() {
     let _track: fn(ir::SchedulingTrackData) -> legacy::SchedulingTrackData = |value| value;
     let _range: fn(ir::RangeAzimuthElevation) -> legacy::RangeAzimuthElevation = |value| value;
     let _task: fn(ir::TaskKind) -> legacy::TaskKind = |value| value;
+    let _ack: fn(ir::ExecuteTaskAck) -> legacy::ExecuteTaskAck = |value| value;
+    let _ack_counters: fn(ir::ExecuteTaskAckCounters) -> legacy::ExecuteTaskAckCounters =
+        |value| value;
+    let _ack_open: fn(ir::ExecuteTaskAckOpenError) -> legacy::ExecuteTaskAckOpenError =
+        |value| value;
+    let _ack_stream: fn(ir::ExecuteTaskAckStream) -> legacy::ExecuteTaskAckStream = |value| value;
+    let _report: fn(ir::TaskExecutingRep) -> legacy::TaskExecutingRep = |value| value;
+    let _status: fn(ir::TaskCompletionStatus) -> legacy::TaskCompletionStatus = |value| value;
+    let _counters: fn(ir::TaskExecutingCounters) -> legacy::TaskExecutingCounters = |value| value;
+    let _open_error: fn(ir::TaskExecutingOpenError) -> legacy::TaskExecutingOpenError =
+        |value| value;
+    let _stream: fn(ir::TaskExecutingStream) -> legacy::TaskExecutingStream = |value| value;
+    let _open: fn(
+        &mut legacy::SchedulingChannel,
+        usize,
+    ) -> Result<ir::TaskExecutingStream, ir::TaskExecutingOpenError> =
+        legacy::SchedulingChannel::open_task_executing;
 }
 
 #[test]
@@ -31,4 +48,20 @@ fn direct_and_facade_module_paths_are_compatible() {
     let left: ir::ir_nuc::NucPixelValue = ir::NucPixelValue::U8(3);
     let right: legacy::ir_nuc::NucPixelValue = left;
     assert_eq!(right, legacy::NucPixelValue::U8(3));
+}
+
+#[test]
+fn schedule_created_types_are_identical_not_wrapped() {
+    let _activity: fn(ir::ActivityRecord) -> legacy::ActivityRecord = |value| value;
+    let _report: fn(ir::SchedCreatedRep) -> legacy::SchedCreatedRep = |value| value;
+    let _counters: fn(ir::ScheduleCreatedCounters) -> legacy::ScheduleCreatedCounters =
+        |value| value;
+    let _open_error: fn(ir::ScheduleCreatedOpenError) -> legacy::ScheduleCreatedOpenError =
+        |value| value;
+    let _stream: fn(ir::ScheduleCreatedStream) -> legacy::ScheduleCreatedStream = |value| value;
+    let _open: fn(
+        &mut legacy::SchedulingChannel,
+        usize,
+    ) -> Result<ir::ScheduleCreatedStream, ir::ScheduleCreatedOpenError> =
+        legacy::SchedulingChannel::open_schedule_created;
 }
