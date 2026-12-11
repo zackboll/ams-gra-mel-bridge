@@ -8,6 +8,7 @@ mod metadata;
 mod prioritized;
 mod schedule_created;
 mod task_executing;
+mod update_track_list;
 pub use execute_task_ack::{
     ExecuteTaskAck, ExecuteTaskAckCounters, ExecuteTaskAckOpenError, ExecuteTaskAckStream,
 };
@@ -27,6 +28,10 @@ pub use schedule_created::{
 pub use task_executing::{
     TaskCompletionStatus, TaskExecutingCounters, TaskExecutingOpenError, TaskExecutingRep,
     TaskExecutingStream,
+};
+pub use update_track_list::{
+    UpdateTrackListCounters, UpdateTrackListOpenError, UpdateTrackListResponse,
+    UpdateTrackListStream,
 };
 
 /// Task list action carried unchanged in [`SchedulingTaskInfo`].

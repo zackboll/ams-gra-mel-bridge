@@ -164,10 +164,12 @@ pub struct SchedulingPrioritizedTrackListCommand {
     pub tracks: Vec<SchedulingTrackData>,
 }
 
-/// Published `TrackListResponse` receipt carried by a successful future.
+/// Published `TrackListResponse` receipt carried by a successful
+/// [`TrackListRequest`] and by [`UpdateTrackListResponse`] metadata.
 ///
-/// All four values are completed provider payloads. [`Self::Rejected`] and
-/// [`Self::RejectedExpired`] are receipts, not MEL `ErrorOr` rejections. No
+/// All four values are provider payloads. [`Self::Rejected`] and
+/// [`Self::RejectedExpired`] are receipts, not MEL `ErrorOr` rejections or
+/// malformed metadata. Unknown native values are rejected, never mapped. No
 /// value establishes physical tracking or schedule execution.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum TrackListResponse {
@@ -332,7 +334,8 @@ impl SchedulingChannel {
     /// `track_count` is passed independently of `tracks.len()`.
     ///
     /// This does not register, synthesize or correlate `UpdateTrackListResponse`
-    /// metadata; that callback payload is separate from this future's receipt.
+    /// metadata; [`SchedulingChannel::open_update_track_list`] registers that
+    /// separate callback, whose payloads never complete or alter this future.
     /// Neither submission nor an `Accepted` receipt establishes physical
     /// tracking or schedule execution.
     ///
@@ -454,7 +457,10 @@ pub(super) fn submit_track_list_with(
     Ok(owner)
 }
 
-fn track_list_response(value: u32) -> Result<TrackListResponse, Error> {
+/// Checked receipt conversion shared by the typed Wait and the
+/// UpdateTrackListResponse metadata view. `source` names the native output
+/// in the diagnostic; an unknown value never becomes a receipt.
+pub(super) fn track_list_response(value: u32, source: &str) -> Result<TrackListResponse, Error> {
     match value {
         sys::AMS_MEL_IR_TRACK_LIST_RESPONSE_NONE => Ok(TrackListResponse::None),
         sys::AMS_MEL_IR_TRACK_LIST_RESPONSE_REJECTED => Ok(TrackListResponse::Rejected),
@@ -463,7 +469,7 @@ fn track_list_response(value: u32) -> Result<TrackListResponse, Error> {
         }
         sys::AMS_MEL_IR_TRACK_LIST_RESPONSE_ACCEPTED => Ok(TrackListResponse::Accepted),
         unknown => Err(protocol(&format!(
-            "native wait returned unknown TrackListResponse value {unknown}"
+            "{source} returned unknown TrackListResponse value {unknown}"
         ))),
     }
 }
@@ -527,7 +533,7 @@ pub(super) fn wait_for_track_list_with(
                 return Err(protocol("successful native wait returned an error code"));
             }
             Ok(TrackListResult::Completed {
-                response: track_list_response(result.value)?,
+                response: track_list_response(result.value, "native wait")?,
             })
         }
         sys::AMS_MEL_COMMAND_REJECTED => {

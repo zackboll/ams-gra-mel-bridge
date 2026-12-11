@@ -44,7 +44,8 @@ pub use ams_mel_ir::{
     StreamCounters, SubsystemDependency, SubsystemStatus, TaskCompletionStatus,
     TaskExecutingCounters, TaskExecutingOpenError, TaskExecutingRep, TaskExecutingStream, TaskKind,
     TaskListAction, TemperatureState, TemperatureStatus, TrackListRequest, TrackListResponse,
-    TrackListResult, UciId, SCHEDULING_TRACK_TARGET_CAPACITY,
+    TrackListResult, UciId, UpdateTrackListCounters, UpdateTrackListOpenError,
+    UpdateTrackListResponse, UpdateTrackListStream, SCHEDULING_TRACK_TARGET_CAPACITY,
 };
 
 #[doc(inline)]
