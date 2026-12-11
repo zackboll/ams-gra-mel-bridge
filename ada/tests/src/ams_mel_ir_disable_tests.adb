@@ -417,7 +417,7 @@ package body AMS_MEL_IR_Disable_Tests is
       end Refuse_Start;
 
       procedure Failure (Scenario, Expected : String) is
-         Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, Scenario);
+         Session : constant AMS.MEL.Session := AMS.MEL.Open (Provider_Path, Scenario);
          Owner   : IR.Image_Stream := IR.Open_Image_Stream (Session, Config);
          Channel : constant V.View := Image.As_Channel (Owner);
       begin

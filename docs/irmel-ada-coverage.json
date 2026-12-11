@@ -1595,7 +1595,7 @@
     },
     {
       "id": "ir:operation:ams::iface::irmel::Channel::disable()",
-      "status": "partial",
+      "status": "safe_ada",
       "native": [
         {
           "path": "native/src/ir_stream.cpp",
@@ -1608,6 +1608,10 @@
         {
           "path": "native/src/common_channel_requests.cpp",
           "symbol": "ams_mel_ir_channel_disable"
+        },
+        {
+          "path": "native/src/ir_stream.cpp",
+          "symbol": "ams_mel_ir_stream_start"
         }
       ],
       "ada": [
@@ -1668,11 +1672,20 @@
         {
           "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
           "symbol": "Track_Cycle"
+        },
+        {
+          "path": "native/tests/test_channel_disable_image.c",
+          "symbol": "main"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
+          "symbol": "Acquisition_Cycle"
         }
       ],
-      "notes": "IRMEL-ADA-019: common non-terminal Disable supports C2, HealthStatus, StackedImage and control-only Image. IRMEL-ADA-031 adds Scheduling, IRMEL-ADA-035 adds Instrumentation, and IRMEL-ADA-038 adds Track through the same weak-view ABI. Unique operation stays partial: acquisition Image has terminal Stop but no standalone Disable.",
+      "notes": "IRMEL-ADA-019/031/035/038/041: non-terminal Disable through a common weak view of all seven families, including both Image profiles. Acquisition Image keeps its attachment, pool, listener, metadata registrations, queued frames and held leases; explicit Start re-enables the same owner.",
       "limitations": [
-        "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. No application buffer registration."
+        "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. No application buffer registration.",
+        "Acquisition Image rejects Disable before Start and duplicate Disable after success. No application Buffer registration/unregistration on acquisition Image."
       ],
       "representation": []
     },
@@ -16307,7 +16320,7 @@
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::disable()",
-      "notes": "IRMEL-ADA-019: control-only Image supports non-terminal Channel.Disable and subsequent Start, with zero buffers. Acquisition standalone Disable is rejected; existing terminal Stop and retained-frame safety are unchanged."
+      "notes": "IRMEL-ADA-019: control-only Image standalone Disable/Start with zero acquisition buffers. IRMEL-ADA-041: acquisition Image now supports standalone Disable and explicit Start on the same registered pool, preserving queued frames, leases and callback registration. Stop remains terminal."
     },
     {
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
@@ -16687,6 +16700,7 @@
     "IRMEL-ADA-037: Instrumentation inherited registerBuffer and unregisterBuffer gain safe Ada credit; inherited 6/8 -> 8/8 and total 8/10 -> 10/10. The InstrumentationChannel type is safe_ada. Instrumentation-specific remains 2/2, Scheduling remains 19/19, and unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-037-instrumentation-buffer-registration.md.",
     "IRMEL-ADA-038: Track standalone Disable gains inherited safe Ada credit; Track inherited 4/8 -> 5/8, total 10/14 -> 11/14, Track-specific remains 6/6. Instrumentation and Scheduling remain 10/10 and 19/19. Acquisition Image keeps unique Channel Disable partial; unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-038-track-disable.md.",
     "IRMEL-ADA-039: Track inherited ChannelCommsTestRep registration gains safe Ada credit; inherited 5/8 -> 6/8, total 11/14 -> 12/14, Track-specific remains 6/6. All seven families and both Image profiles now expose the operation, so the existing unique declaration becomes safe_ada (66 -> 67). Production exports remain 362. Track remains partial because application Buffer registration and unregistration are missing. See docs/irmel-ada-039-track-comms-metadata.md.",
-    "IRMEL-ADA-040: Track inherited registerBuffer and unregisterBuffer gain safe Ada credit; inherited 6/8 -> 8/8, total 12/14 -> 14/14, Track-specific remains 6/6. TrackChannel is safe_ada. Both unique Buffer operations remain partial because acquisition Image is excluded. Unique safe Ada operations remain 67 and production exports remain 362. See docs/irmel-ada-040-track-buffer-registration.md."
+    "IRMEL-ADA-040: Track inherited registerBuffer and unregisterBuffer gain safe Ada credit; inherited 6/8 -> 8/8, total 12/14 -> 14/14, Track-specific remains 6/6. TrackChannel is safe_ada. Both unique Buffer operations remain partial because acquisition Image is excluded. Unique safe Ada operations remain 67 and production exports remain 362. See docs/irmel-ada-040-track-buffer-registration.md.",
+    "IRMEL-ADA-041: acquisition Image completes the existing inherited Disable edge; unique Channel Disable becomes safe_ada (67 -> 68 safe Ada operations). No additional inherited declaration is counted; Scheduling 19/19, Instrumentation 10/10, Track 14/14 and Image application Buffer exclusions are unchanged. Zero ABI delta (362 exports). See docs/irmel-ada-041-image-disable.md."
   ]
 }
