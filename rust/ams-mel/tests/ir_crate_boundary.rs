@@ -65,3 +65,21 @@ fn schedule_created_types_are_identical_not_wrapped() {
     ) -> Result<ir::ScheduleCreatedStream, ir::ScheduleCreatedOpenError> =
         legacy::SchedulingChannel::open_schedule_created;
 }
+
+#[test]
+fn update_track_list_types_are_identical_not_wrapped() {
+    let _report: fn(ir::UpdateTrackListResponse) -> legacy::UpdateTrackListResponse = |value| value;
+    let _counters: fn(ir::UpdateTrackListCounters) -> legacy::UpdateTrackListCounters =
+        |value| value;
+    let _open_error: fn(ir::UpdateTrackListOpenError) -> legacy::UpdateTrackListOpenError =
+        |value| value;
+    let _stream: fn(ir::UpdateTrackListStream) -> legacy::UpdateTrackListStream = |value| value;
+    // The report reuses the one existing receipt enumeration.
+    let _receipt: fn(legacy::UpdateTrackListResponse) -> ir::TrackListResponse =
+        |value| value.response;
+    let _open: fn(
+        &mut legacy::SchedulingChannel,
+        usize,
+    ) -> Result<ir::UpdateTrackListStream, ir::UpdateTrackListOpenError> =
+        legacy::SchedulingChannel::open_update_track_list;
+}

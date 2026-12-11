@@ -46,9 +46,10 @@
 //! [`SchedulingChannel`] provides attachment, explicit Enable, capability
 //! snapshots, weak common requests and [`SchedulingChannel::exec_abort`].
 //! Later tasks added the Stare, Scan and Track tasks and prioritized track
-//! lists. Three of the six Scheduling-specific metadata callbacks are exposed:
-//! ExecuteTaskAck (RUST-IR-028), TaskExecutingRep (RUST-IR-029) and
-//! SchedCreatedRep (RUST-IR-030).
+//! lists. Four of the six Scheduling-specific metadata callbacks are exposed:
+//! ExecuteTaskAck (RUST-IR-028), TaskExecutingRep (RUST-IR-029),
+//! SchedCreatedRep (RUST-IR-030) and UpdateTrackListResponse (RUST-IR-031).
+//! TaskEvents and ScanPerformanceReport remain unavailable in safe Rust.
 //!
 //! Scheduling prioritized track lists (RUST-IR-027):
 //! [`SchedulingChannel::send_prioritized_tracks`] submits a complete owned
@@ -69,8 +70,15 @@
 //! report callback and returns a [`TaskExecutingStream`] with its own bounded
 //! native queue. Each owned [`TaskExecutingRep`] preserves all ten fields,
 //! including a status for the previous task only. A report is not proof of
-//! execution or completion. Four other Scheduling metadata families remain
-//! unavailable in safe Rust.
+//! execution or completion.
+//!
+//! Scheduling UpdateTrackListResponse metadata (RUST-IR-031):
+//! [`SchedulingChannel::open_update_track_list`] independently registers the
+//! callback and returns an [`UpdateTrackListStream`]. Each owned
+//! [`UpdateTrackListResponse`] carries the full-width command identifier and
+//! the existing [`TrackListResponse`] receipt. The stream never completes,
+//! correlates or cancels a [`TrackListRequest`], and a receipt is not proof
+//! of task execution or physical sensor behavior.
 //!
 //! IR HealthStatus metadata (RUST-IR-002):
 //! [`HealthStatusChannel::open_metadata`] returns an independent
@@ -193,7 +201,9 @@ pub use ir_scheduling::{
     SchedulingStareTask, SchedulingTaskInfo, SchedulingTrackData, SchedulingTrackParameters,
     SchedulingTrackTarget, SchedulingTrackTask, TaskCompletionStatus, TaskExecutingCounters,
     TaskExecutingOpenError, TaskExecutingRep, TaskExecutingStream, TaskKind, TaskListAction,
-    TrackListRequest, TrackListResponse, TrackListResult, SCHEDULING_TRACK_TARGET_CAPACITY,
+    TrackListRequest, TrackListResponse, TrackListResult, UpdateTrackListCounters,
+    UpdateTrackListOpenError, UpdateTrackListResponse, UpdateTrackListStream,
+    SCHEDULING_TRACK_TARGET_CAPACITY,
 };
 pub use ir_stacked::{StackedChannel, StackedConfig};
 
