@@ -248,13 +248,26 @@ package body AMS_MEL_IR_Registration_Tests is
         IR.Instrumentation.Open (Session, IR.Instrumentation.Create_Config (ID, ID, Location));
       Track_Owner           : IR.Track.Track_Channel :=
         IR.Track.Open (Session, IR.Track.Create_Config (ID, ID, Location));
-      View                  : V.View :=
-        (case Family is
-           when Scheduling      => IR.Scheduling.As_Channel (Scheduling_Owner),
-           when Instrumentation => IR.Instrumentation.As_Channel (Instrumentation_Owner),
-           when Track           => IR.Track.As_Channel (Track_Owner));
-      Object                : B.Host_Buffer := B.Open (Session, 16, -20);
-      Pattern               : constant IR.Pixel_Array (1 .. 16) := [others => 16#A5#];
+
+      --  Return the weak view directly. A conditional-expression initializer
+      --  lets GNAT finalize the temporary view and close its native handle.
+      function Open_View return V.View is
+      begin
+         case Family is
+            when Scheduling      =>
+               return IR.Scheduling.As_Channel (Scheduling_Owner);
+
+            when Instrumentation =>
+               return IR.Instrumentation.As_Channel (Instrumentation_Owner);
+
+            when Track           =>
+               return IR.Track.As_Channel (Track_Owner);
+         end case;
+      end Open_View;
+
+      View    : V.View := Open_View;
+      Object  : B.Host_Buffer := B.Open (Session, 16, -20);
+      Pattern : constant IR.Pixel_Array (1 .. 16) := [others => 16#A5#];
 
       procedure Enable is
       begin

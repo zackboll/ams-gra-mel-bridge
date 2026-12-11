@@ -106,3 +106,97 @@ Fetched `origin/main` was `f35c584061b9f92ecb52bc6b3825f029d5666121`, tree
 `698b31ccc480f53826b9f554e823c891f3e7efb2`; its qualified Track implementation
 remained present. No overlapping open PR or remote feature branch was found.
 The pinned Channel, Buffer and TrackChannel declarations were inspected.
+
+## Qualification evidence
+
+The native implementation and native tests are in
+`99a02390046c3682f39a49862afb81362f221e91` (tree
+`5c99c94694d7466c2c673deb5249617017010ca0`). The reviewed candidate
+`7d63ac36cfb28c4eb131856be16717b130c6d96a` (tree
+`47ff1090d3ba1a76fd468132eda8c5dc4b4b50ec`) adds C header comments and
+their integrity anchor only. The qualification record changes neither
+implementation nor test source. Logs are under `build/irmel040/logs`.
+
+The first hosted Ada run on `7d63ac3` failed with `STORAGE_ERROR`. A GNAT 13
+reproduction with ASan showed that the Ada reconciliation test initialized a
+weak `Channel.View` from a conditional expression. GNAT finalized the temporary
+view, freeing its native handle before `Register_Buffer` used it. This was a
+test-source lifetime error, not a native adapter or ownership defect. The
+follow-up commit returns the view from a function, matching the existing
+seven-family helper. That makes the native, Ada and documentation qualification
+above specific to `7d63ac3`; the corrected Ada results below run on the PR head.
+Native and production sources are unchanged.
+
+- GCC 14.2 and Clang 19.1 Debug and Release: **1,284/1,284** CTest cases
+  per build, including `make test-native` (GCC Debug). The 123-case Buffer
+  matrix requalifies the six older families and includes 23 Track cases.
+  The full runs include 178 common communications cases, the #038 and #039
+  Track request/receiver race controls and both #037 Instrumentation Buffer
+  cases. The two new combined cases verify refused Close and separate
+  completion of four futures while both receivers stay active; they drain
+  accepted fixed and variable-length metadata after terminal Close. Strict
+  C11/C++20 checks passed for the affected translation units and public
+  header with both compiler families. Release assertions remain active.
+- With `ctest --repeat until-fail:25`, 19 selected ownership/lifecycle cases
+  passed on GCC Release and both Clang modes (**1,425** executions); 21
+  selected cases passed under each of ASan and ASan/UBSan with leak detection
+  (**525** executions per build).
+- Separate test-disabled GCC Release builds of fetched main and the candidate
+  matched **362** exports by name, type, binding, visibility and version. The
+  version definitions and SONAME `libams_mel_c.so.0` match; neither has
+  RPATH/RUNPATH. Sorted `nm -D --defined-only` type/name inventory SHA-256
+  (including the version node):
+  `f0c2a5bb6b308eeeeab4ce4dd524a1eb95b617c0450e8eb86a2f078ac760955f`.
+- Public Ada formatting and changed-declaration annotation checks passed.
+  `make check-ir-api-coverage` passed **96** controls and `make test-docs-ci`
+  passed **134** controls. The current-Git documentation build and navigation
+  verification passed on `7d63ac3` using GNAT 16.1, GNATdoc 26.0.0 and enhancer
+  0.1.8: **3,216** manifest files, **5,438/5,450** documented elements and
+  **123** informational warnings. Vendor integrity verified 825 files;
+  the vendor tree remains `47a16b10c1382f84814d63549f1d082c852d1c79`.
+  Git whitespace and final-newline checks passed.
+- Private Python ctypes and raw Rust sys probes passed against the compiled
+  facade and mock: register through the Track view, enable, preserve the
+  original native owner on refused Close, reject enabled unregister, then
+  close the Session first, disable, unregister and close independently.
+  Workspace Cargo formatting and all-target Clippy (`-D warnings`) passed.
+
+### Sanitizer boundaries and initial failures
+
+- Corrected Ada qualification: with GNAT 13.2 and GNAT 16.1 under ASan, the
+  registration probe passed. GNAT 13 also passed 30 consecutive normal runs.
+  `make format-ada`, `make check-ada-format`, `make test-ada`,
+  `alr -n -C ada build` and `alr -n -C ada/tests run` passed with GNAT 16.1,
+  and 10 consecutive runs of the full Ada smoke executable passed. The first
+  corrected `alr run` was invoked with an inherited
+  `AMS_MEL_TEST_PROVIDER_DIR`, which Alire rejects; the clean rerun passed.
+  With the
+  original test, the GNAT 16 local `make test-ada` instead reported
+  `PROVIDER_ERROR: bad_function_call` in the checkout suite after the
+  registration suite completed. That symptom was not reproduced after the
+  correction, but no causal link to the freed view was established.
+
+- Full ASan with leaks off and default signal handling passed **1,279/1,284**.
+  The five RF ProductRx controls require raw child `SIGSEGV`; the same five
+  failures reproduce on fetched main. All **1,284/1,284** passed with
+  `ASAN_OPTIONS=detect_leaks=0:handle_segv=0`; the five baseline controls also
+  passed with that setting. Full default ASan with leak detection did not
+  pass (**1,200/1,284**); it includes the RF signal controls and legacy
+  retention/leak cases outside the scoped leak campaign.
+- Scoped ASan passed **722/722** with leak detection, including the malformed
+  Track metadata executable. ASan/UBSan passed **758/758** scoped cases with
+  leaks off, including intentional graph retention, and **721/721** scoped
+  cases with leaks on. The leak-gated selections omit intentional retention
+  controls (which run in the normal suites); the combined selection also
+  omits the legacy malformed Track metadata executable. That executable
+  independently reproduced the baseline UBSan invalid `HotRegionTypeEnum`
+  diagnostic at pinned `HotRegion.h:47`. No sanitizer suppression or vendor
+  modification was made, and excluded tests are not counted as passes.
+- The first focused run exposed a test fixture that tried to overwrite the
+  already populated wrong-Track view output. The corrected run passed
+  **162/162**. An initial combined sanitizer build overlapped a header comment
+  edit and failed to compile one C test; the clean-header rerun succeeded.
+  The first documentation-source invocation missed `GNATDOC_PREFIX`, and a
+  current-Git documentation verification rejected a revision change during
+  its run. The successful current-Git rerun used the exact, unchanged
+  candidate above. These initial failures are not counted as passes.
