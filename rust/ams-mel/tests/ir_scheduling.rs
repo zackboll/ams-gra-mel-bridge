@@ -692,6 +692,8 @@ mod stare;
 mod task_executing;
 #[path = "ir_scheduling/track.rs"]
 mod track;
+#[path = "ir_scheduling/update_track_list.rs"]
+mod update_track_list;
 
 #[test]
 #[ignore = "subprocess entry; exercised by the compiled-mock scenarios"]
@@ -716,6 +718,7 @@ fn scenario_child() {
         scenario if scenario.starts_with("created-") => schedule_created::run(scenario, &log),
         scenario if scenario.starts_with("stare-") => stare::run(scenario, &log),
         scenario if scenario.starts_with("track-") => track::run(scenario, &log),
+        scenario if scenario.starts_with("update-") => update_track_list::run(scenario, &log),
         _ => enable_or_close_failure(&scenario, &log),
     }
     println!("SCHEDULING_CHILD_COMPLETE {scenario}");
