@@ -49,3 +49,19 @@ fn direct_and_facade_module_paths_are_compatible() {
     let right: legacy::ir_nuc::NucPixelValue = left;
     assert_eq!(right, legacy::NucPixelValue::U8(3));
 }
+
+#[test]
+fn schedule_created_types_are_identical_not_wrapped() {
+    let _activity: fn(ir::ActivityRecord) -> legacy::ActivityRecord = |value| value;
+    let _report: fn(ir::SchedCreatedRep) -> legacy::SchedCreatedRep = |value| value;
+    let _counters: fn(ir::ScheduleCreatedCounters) -> legacy::ScheduleCreatedCounters =
+        |value| value;
+    let _open_error: fn(ir::ScheduleCreatedOpenError) -> legacy::ScheduleCreatedOpenError =
+        |value| value;
+    let _stream: fn(ir::ScheduleCreatedStream) -> legacy::ScheduleCreatedStream = |value| value;
+    let _open: fn(
+        &mut legacy::SchedulingChannel,
+        usize,
+    ) -> Result<ir::ScheduleCreatedStream, ir::ScheduleCreatedOpenError> =
+        legacy::SchedulingChannel::open_schedule_created;
+}

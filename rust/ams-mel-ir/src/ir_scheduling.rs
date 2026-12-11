@@ -6,6 +6,7 @@ use std::{fmt, marker::PhantomData};
 mod execute_task_ack;
 mod metadata;
 mod prioritized;
+mod schedule_created;
 mod task_executing;
 pub use execute_task_ack::{
     ExecuteTaskAck, ExecuteTaskAckCounters, ExecuteTaskAckOpenError, ExecuteTaskAckStream,
@@ -18,6 +19,10 @@ use prioritized::{
 pub use prioritized::{
     RangeAzimuthElevation, SchedulingPrioritizedTrackListCommand, SchedulingTrackData, TaskKind,
     TrackListRequest, TrackListResponse, TrackListResult,
+};
+pub use schedule_created::{
+    ActivityRecord, SchedCreatedRep, ScheduleCreatedCounters, ScheduleCreatedOpenError,
+    ScheduleCreatedStream,
 };
 pub use task_executing::{
     TaskCompletionStatus, TaskExecutingCounters, TaskExecutingOpenError, TaskExecutingRep,

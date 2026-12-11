@@ -46,8 +46,9 @@
 //! [`SchedulingChannel`] provides attachment, explicit Enable, capability
 //! snapshots, weak common requests and [`SchedulingChannel::exec_abort`].
 //! Later tasks added the Stare, Scan and Track tasks and prioritized track
-//! lists. Two of the six Scheduling-specific metadata callbacks are exposed:
-//! ExecuteTaskAck (RUST-IR-028) and TaskExecutingRep (RUST-IR-029).
+//! lists. Three of the six Scheduling-specific metadata callbacks are exposed:
+//! ExecuteTaskAck (RUST-IR-028), TaskExecutingRep (RUST-IR-029) and
+//! SchedCreatedRep (RUST-IR-030).
 //!
 //! Scheduling prioritized track lists (RUST-IR-027):
 //! [`SchedulingChannel::send_prioritized_tracks`] submits a complete owned
@@ -185,8 +186,9 @@ pub use ir_nuc::{
     NucCounters, NucOpenError, NucPixelValue, NucPointType, NucStream, NucTempData, NucTempPoint,
 };
 pub use ir_scheduling::{
-    ExecuteTaskAck, ExecuteTaskAckCounters, ExecuteTaskAckOpenError, ExecuteTaskAckStream,
-    RangeAzimuthElevation, SchedulingChannel, SchedulingConfig,
+    ActivityRecord, ExecuteTaskAck, ExecuteTaskAckCounters, ExecuteTaskAckOpenError,
+    ExecuteTaskAckStream, RangeAzimuthElevation, SchedCreatedRep, ScheduleCreatedCounters,
+    ScheduleCreatedOpenError, ScheduleCreatedStream, SchedulingChannel, SchedulingConfig,
     SchedulingPrioritizedTrackListCommand, SchedulingScanTask, SchedulingStareParameters,
     SchedulingStareTask, SchedulingTaskInfo, SchedulingTrackData, SchedulingTrackParameters,
     SchedulingTrackTarget, SchedulingTrackTask, TaskCompletionStatus, TaskExecutingCounters,
