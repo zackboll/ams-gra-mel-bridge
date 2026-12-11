@@ -113,6 +113,32 @@ class PublicModuleTests(unittest.TestCase):
             self.assertIs(type(restored), type(value))
             self.assertEqual(restored, value)
 
+    def test_scheduling_task_executing_identity_and_pickle(self):
+        from ams_mel import _scheduling, _scheduling_task_executing as impl
+
+        for name in ("TaskKind", "TaskCompletionStatus", "TaskExecutingRep", "TaskExecutingRepCounters",
+                     "TaskExecutingRepOpenError", "TaskExecutingRepStream"):
+            with self.subTest(name=name):
+                value = getattr(impl, name)
+                for module in (ams_mel, ir):
+                    self.assertEqual(module.__all__.count(name), 1)
+                    self.assertIs(getattr(module, name), value)
+                self.assertNotIn(name, common.__all__)
+                self.assertNotIn(name, rf.__all__)
+                self.assertEqual(value.__module__, "ams_mel")
+                self.assertIs(pickle.loads(pickle.dumps(value)), value)
+        self.assertIs(_scheduling.TaskExecutingRepStream, ir.TaskExecutingRepStream)
+        self.assertTrue(issubclass(ir.TaskExecutingRepOpenError, ams_mel.MelError))
+        self.assertIsNot(ir.TaskExecutingRepOpenError, ir.ExecuteTaskAckOpenError)
+        report = ir.TaskExecutingRep(0xFFFFFFFF, 0, 0x80000000, ir.TaskKind.RESERVED_6, -(1 << 63),
+                                     -(1 << 31), 1, 2, ir.TaskKind.IRST_SCAN,
+                                     ir.TaskCompletionStatus.SKIPPED)
+        for value in (report, ir.TaskExecutingRepCounters((1 << 64) - 1, 0, 1),
+                      ir.TaskKind.NO_TASK, ir.TaskCompletionStatus.ABORT):
+            restored = pickle.loads(pickle.dumps(value))
+            self.assertIs(type(restored), type(value))
+            self.assertEqual(restored, value)
+
     def test_track_identity_and_canonical_shared_values(self):
         from ams_mel import _track, _types
 
