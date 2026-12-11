@@ -177,6 +177,11 @@ multiband acquisition are unchanged.
   Ada test also passed **50 consecutive runs** linked to the test-disabled
   Release facade with the compiled mock. The `Pause_Image` source above was
   extracted, strictly compiled, and run against the production facade.
+- `make check` (including native build-tree isolation), `make check-ada-format`,
+  `make check-ada-docs-changed`, `alr -n -C ada build`, and
+  `alr -n -C ada/tests run` passed. Workspace `cargo fmt --all -- --check` and
+  `cargo clippy --workspace --all-targets -- -D warnings` passed. Final-newline
+  and Git diff checks passed.
 - `docs/tools/docs_ci.py build` passed current-source GNATdoc generation,
   source-mode 2 navigation and artifact verification on `ce33dbe`: GNAT 16.1,
   GNATdoc 26.0.0, pinned enhancer 0.1.8; **3,246** manifest files and
@@ -201,8 +206,15 @@ multiband acquisition are unchanged.
 
 ## Hosted gates
 
-Hosted CI and independent technical review are separate merge gates. Check
-the linked PR for check runs on the exact head and merge candidate. This
-change is not marked `READY_FOR_INDEPENDENT_REVIEW` because the broader ASan
-gate recorded a reproducible baseline failure. No self-approval, auto-merge
-or merge has been performed.
+[PR #295](https://github.com/zackboll/ams-gra-mel-bridge/pull/295) is open and
+non-draft. At the first hosted snapshot, Bootstrap policy passed; the other
+nine Bootstrap/documentation jobs were still running. That snapshot was of
+report head `a5d5ac16a3ec62a3f12b6cd7e81b67a17d255219`; its hosted merge ref
+had the verified integration tree `c1c29c56fe907831a74a50814af04f0d367c006a`.
+Use the PR checks for the current head; a previous check does not qualify a
+new head. The PR asks for independent technical review of the exact candidate;
+no independent collaborator was listed for formal reviewer assignment.
+Hosted CI and review remain separate merge gates. This change is not marked
+`READY_FOR_INDEPENDENT_REVIEW` because the broader ASan gate recorded a
+reproducible baseline failure. No self-approval, auto-merge or merge has been
+performed.
