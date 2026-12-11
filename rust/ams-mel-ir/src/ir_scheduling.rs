@@ -7,6 +7,7 @@ mod execute_task_ack;
 mod metadata;
 mod prioritized;
 mod schedule_created;
+mod task_events;
 mod task_executing;
 mod update_track_list;
 pub use execute_task_ack::{
@@ -24,6 +25,9 @@ pub use prioritized::{
 pub use schedule_created::{
     ActivityRecord, SchedCreatedRep, ScheduleCreatedCounters, ScheduleCreatedOpenError,
     ScheduleCreatedStream,
+};
+pub use task_events::{
+    TaskEventType, TaskEvents, TaskEventsCounters, TaskEventsOpenError, TaskEventsStream,
 };
 pub use task_executing::{
     TaskCompletionStatus, TaskExecutingCounters, TaskExecutingOpenError, TaskExecutingRep,
