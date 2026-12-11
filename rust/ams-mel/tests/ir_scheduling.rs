@@ -688,6 +688,8 @@ mod scan;
 mod schedule_created;
 #[path = "ir_scheduling/stare.rs"]
 mod stare;
+#[path = "ir_scheduling/task_events.rs"]
+mod task_events;
 #[path = "ir_scheduling/task_executing.rs"]
 mod task_executing;
 #[path = "ir_scheduling/track.rs"]
@@ -716,6 +718,7 @@ fn scenario_child() {
         scenario if scenario.starts_with("rep-") => task_executing::run(scenario, &log),
         scenario if scenario.starts_with("scan-") => scan::run(scenario, &log),
         scenario if scenario.starts_with("created-") => schedule_created::run(scenario, &log),
+        scenario if scenario.starts_with("events-") => task_events::run(scenario, &log),
         scenario if scenario.starts_with("stare-") => stare::run(scenario, &log),
         scenario if scenario.starts_with("track-") => track::run(scenario, &log),
         scenario if scenario.starts_with("update-") => update_track_list::run(scenario, &log),
