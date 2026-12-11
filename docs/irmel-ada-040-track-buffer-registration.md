@@ -107,6 +107,23 @@ Fetched `origin/main` was `f35c584061b9f92ecb52bc6b3825f029d5666121`, tree
 remained present. No overlapping open PR or remote feature branch was found.
 The pinned Channel, Buffer and TrackChannel declarations were inspected.
 
+Before delivery, main advanced to `e3f5bcdcd4768ca411fcdfb5eea5ed7e8febfd17`
+(tree `225af7765766ffae720c8309f04e1a5e5d5ec0a5`, merge of #292). It changes
+only safe Rust Scheduling SchedCreatedRep files and its task document. The
+merge `1db53ea243a9a90079f50dc6b164ce96414757dd` (tree
+`2ec317ee4898532c05f4e228a208757edb9b10ab`) was conflict-free. Its native,
+Ada, Python, script, coverage and reference inputs are byte-identical to the
+qualified head `38ca3f93f604d570f5381ff176edeaa0fb5f7500`. Therefore only
+the Rust tests and Cargo static gates were rerun after merging; the native,
+sanitizer, ABI, Ada and Python evidence below remains applicable.
+On the merge, workspace Cargo formatting and all-target Clippy
+(`-D warnings`) passed. `cargo test --workspace` passed **921** tests with
+**17** ignored against the isolated Clang Debug facade and complete
+test-provider directory. An initial run against the shared
+`native/build-tests` tree failed one RF Admin test. That directory lacked
+`libmissing_symbol_rf_provider.so`, so the expected `SymbolNotFound` became
+`LibraryLoadFailed`. That incomplete-artifact result is not counted.
+
 ## Qualification evidence
 
 The native implementation and native tests are in
