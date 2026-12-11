@@ -48,6 +48,7 @@ int main(void)
                 /* This legacy provider refuses the first attempt; the second
                  * is a bridge-local duplicate and leaves Return untouched. */
                 CHECK(!comms && result == (pass ? UINT32_MAX : AMS_MEL_IR_RETURN_NOT_SUPPORTED));
+                continue; /* Track Buffer eligibility and actual refusals are tested in the matrix. */
             }
             CHECK(ams_mel_ir_channel_register_buffer(views[i], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
@@ -61,6 +62,10 @@ int main(void)
             CHECK(ams_mel_ir_channel_unregister_buffer(views[0], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
             CALL(ams_mel_ir_track_enable, track);
+            CHECK(ams_mel_ir_channel_register_buffer(views[1], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+            CHECK(result == UINT32_MAX);
+            CHECK(ams_mel_ir_channel_unregister_buffer(views[1], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+            CHECK(result == UINT32_MAX);
             CALL(ams_mel_ir_scheduling_enable, scheduling);
             CHECK(ams_mel_ir_channel_register_buffer(views[2], buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
