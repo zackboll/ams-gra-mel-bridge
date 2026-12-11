@@ -1214,6 +1214,21 @@ if(AMS_MEL_BUILD_TESTS)
     ams_mel_warnings(test_channel_disable_unsupported)
     add_test(NAME channel_disable_unsupported COMMAND test_channel_disable_unsupported)
 
+    add_executable(test_channel_disable_image tests/test_channel_disable_image.c)
+    target_compile_features(test_channel_disable_image PRIVATE c_std_11)
+    set_target_properties(test_channel_disable_image PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_channel_disable_image PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_channel_disable_image PRIVATE
+        ams_mel::ams_mel_c ${CMAKE_DL_LIBS} Threads::Threads)
+    add_dependencies(test_channel_disable_image mock_ir_provider)
+    ams_mel_warnings(test_channel_disable_image)
+    foreach(case IN ITEMS cycles fail refuse unknown throw inflight concurrent-stop concurrent-close
+            reentry reentry-close deferred-detach start-close wrong-concrete)
+        add_test(NAME channel_disable_acquisition_${case} COMMAND test_channel_disable_image ${case})
+        set_tests_properties(channel_disable_acquisition_${case} PROPERTIES TIMEOUT 30)
+    endforeach()
+
     add_executable(test_channel_disable_instrumentation tests/test_channel_disable_instrumentation.c)
     target_compile_features(test_channel_disable_instrumentation PRIVATE c_std_11)
     set_target_properties(test_channel_disable_instrumentation PROPERTIES C_EXTENSIONS OFF)

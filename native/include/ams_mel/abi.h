@@ -2300,9 +2300,11 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_open(
     size_t diagnostic_capacity,
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
-/* Calls getBuffer/init/registerBuffer for every configured host buffer, then
- * enables the channel. Partial failure poisons and safely tears down the stream;
- * Start cannot retry a failed provider path.
+/* On first acquisition Start, calls getBuffer/init/registerBuffer for every
+ * configured host buffer, then enables the channel. After a successful
+ * standalone Disable, Start calls Enable on the same channel with the same
+ * registrations. Partial failure poisons and safely tears down the stream;
+ * Start cannot retry a failed provider path or a terminal Stop.
  */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_start(
     ams_mel_ir_stream *stream,
@@ -4226,8 +4228,12 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_channel_submit_comms_test(
  * and not Stopping, Stopped, or Failed). The returned snapshot is independent
  * of the view, typed owner, Session, and provider library. */
 /* Non-terminal Disable: C2, HealthAndStatus, Instrumentation, Scheduling, Track,
- * StackedImage and control-only Image. Never-enabled/already-disabled is an OK no-op. No detach,
- * cancellation, callback removal or quiescence is implied. Lifecycle operations
+ * StackedImage and Image. Never-enabled/already-disabled is rejected for
+ * acquisition Image and is an OK no-op for the other profiles. No detach,
+ * cancellation, callback removal or quiescence is implied. Acquisition Image
+ * stops admitting new frames; existing queued frames and leases remain valid
+ * and continue to owe their individual releases. Start explicitly re-enables
+ * the same Image attachment. Lifecycle operations
  * in progress and failed/closed/unsupported targets are refused. A failed
  * provider Disable consumes this cycle's attempt; Close detaches without retry.
  * Instrumentation, Scheduling and Track metadata registration, counters and

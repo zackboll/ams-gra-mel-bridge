@@ -41,7 +41,8 @@ using BufferFactory = std::shared_ptr<ams::iface::irmel::Buffer> (*)
  *   CallbackState::mutex is the single teardown lock. Every read and every
      *   write of requests, callback->retained_frames,
      *   callback->release_obligations, cleanup_in_progress, cleanup_complete,
- *   cleanup_ok, public_owner_closed, enable_attempted, channel and
+ *   cleanup_ok, public_owner_closed, enable_attempted, acquisition_transition,
+ *   stop_requested, channel and
  *   image_channel that can race between an application Stop/Close thread, a
  *   frame-lease close thread, the provider callback thread, and the adapter's
  *   own Navigation completion thread happens while that mutex is held.
@@ -82,7 +83,7 @@ struct ImageStreamState {
     /* Immutable operating mode; enabling control is not acquisition. */
     bool control_only{false};
     bool disable_failed{false};
-    bool control_stop_requested{false};
+    bool stop_requested{false};
     std::shared_ptr<SessionState> session;
     std::shared_ptr<CallbackState> callback;
     std::shared_ptr<Listener> listener;
@@ -137,6 +138,10 @@ struct ImageStreamState {
     std::shared_ptr<ams::iface::irmel::Channel> channel;
     std::shared_ptr<ams::iface::irmel::ImageChannel> image_channel;
     bool enable_attempted{false};
+    /* A counted acquisition Start/Disable can synchronously reenter Stop or
+     * Close. It must not join provider work or discard queued frames on that
+     * reentrant stack. Close hands off discard via public_owner_closed. */
+    bool acquisition_transition{false};
     std::size_t requests{};
     bool public_owner_closed{false};
     /* Exactly one caller may own physical teardown at a time. */
