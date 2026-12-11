@@ -819,6 +819,12 @@ public:
     void *getImageAddress() const override
     {
         if (scenario_ == "null-image") return nullptr;
+        if (scenario_ == "image-disable041-inflight" && context_ == 0) {
+            std::unique_lock lock{barrier_->mutex};
+            barrier_->callback_inside = true;
+            barrier_->ready.notify_all();
+            barrier_->ready.wait(lock, [this] { return barrier_->disable_called; });
+        }
         /* Task 030B corrective (PR #42 third review) teardown-race scenario.
          *
          * This runs on the provider callback thread while the bridge's
@@ -2064,6 +2070,16 @@ void standalone_enable_hook()
 }
 bool standalone_disable_scenario(const std::string& scenario)
 { return scenario.rfind("common-meta-disable019-", 0U) == 0U; }
+extern "C" __attribute__((visibility("default"))) void mock_image_disable_callback_gate(bool release)
+{
+    std::unique_lock lock{callback_barrier->mutex};
+    callback_barrier->ready.wait(lock, [] { return callback_barrier->callback_inside; });
+    if (release) {
+        callback_barrier->disable_called = true;
+        callback_barrier->ready.notify_all();
+        callback_barrier->ready.wait(lock, [] { return callback_barrier->callback_returned; });
+    }
+}
 Return standalone_disable(const std::string& scenario, unsigned family)
 {
     record("standalone_disable_entered");
@@ -2618,6 +2634,23 @@ public:
     {
         record("channel_enabled");
         standalone_enable_hook();
+        if (scenario_.starts_with("image-disable041-")) {
+            if (acquisition_enabled_ || buffers_.size() != 3U) std::abort();
+            acquisition_enabled_ = true;
+            if (scenario_ == "image-disable041-inflight" && !producer_.joinable()) {
+                producer_ = std::thread{[this] {
+                    if (!drive_one_callback()) std::abort();
+                    std::lock_guard lock{barrier_->mutex};
+                    barrier_->callback_returned = true;
+                    barrier_->ready.notify_all();
+                }};
+            } else if (!drive_one_callback()) std::abort();
+            if (bad_pixel_callback_) {
+                auto value = rich_bad_pixels();
+                bad_pixel_callback_(*this, &value);
+            }
+            return Return::Success;
+        }
         if (scenario_ == "checkout021-enable-callback") checkout_delivery(1U, false);
         if (application_registration(scenario_) || common_metadata_scenario(scenario_)) return Return::Success;
         if (scenario_ == "image-control-unexpected" ||
@@ -2652,6 +2685,21 @@ public:
     }
     Return disable() override
     {
+        if (scenario_.starts_with("image-disable041-")) {
+            if (!acquisition_enabled_) std::abort();
+            record("channel_disabled");
+            // Exercise a real listener callback (and release) on the provider stack.
+            if (!drive_one_callback()) std::abort();
+            auto hook = std::exchange(disable_reentry, nullptr);
+            if (hook) hook();
+            record("image_disable_returning");
+            if (scenario_ == "image-disable041-fail") return Return::Fail;
+            if (scenario_ == "image-disable041-refuse") return Return::NotSupported;
+            if (scenario_ == "image-disable041-unknown") return static_cast<Return>(77U);
+            if (scenario_ == "image-disable041-throw") throw std::runtime_error("mock Image Disable exception");
+            acquisition_enabled_ = false;
+            return Return::Success;
+        }
         if (scenario_ == "checkout021-disable-reentry") checkout_delivery(1U, false);
         if (application_registration(scenario_)) return Return::Success;
         if (standalone_disable_scenario(scenario_)) {
@@ -3292,6 +3340,7 @@ private:
     std::shared_ptr<irmel::ImageListener> listener_;
     std::vector<std::shared_ptr<irmel::Buffer>> buffers_;
     std::atomic<bool> stopping_{false};
+    bool acquisition_enabled_{}; // IRMEL-ADA-041 synchronous lifecycle scenarios
     std::thread producer_;
     std::thread metadata_producer_;
     std::thread navigation_producer_;
@@ -7637,6 +7686,9 @@ public:
         if (instance_.rfind("discovery-", 0U) == 0U) std::abort();
         record("channel_attached");
         if (instance_ == "attach-throw") throw std::runtime_error("mock attach exception");
+        if (instance_ == "image-disable041-wrong-concrete" &&
+            config.getChannelType() == irmel::ChannelType::IRSTImage)
+            return std::make_shared<MockHealthStatusChannel>(instance_);
         if (instance_ == "attach-null" || instance_ == "c2-attach-null") return {};
         if (config.getChannelType() == irmel::ChannelType::IRSTTrack) {
             if (instance_ == "track-attach-null") return {};
@@ -7792,6 +7844,7 @@ public:
             std::lock_guard lock{callback_barrier->mutex};
             callback_barrier->callback_inside = false;
             callback_barrier->disable_called = false;
+            if (instance_ == "image-disable041-inflight") callback_barrier->callback_returned = false;
         }
         auto image = std::make_shared<MockImageChannel>(instance_, config.getImgLstnr());
         if (instance_ == "image-control-attach-reentry" ||
@@ -7839,7 +7892,7 @@ public:
              instance_ == "stacked-open-detach-fail" ||
              instance_ == "stacked-capability-throw-detach-fail" ||
              instance_ == "stacked-deferred-detach-fail" ||
-             instance_ == "detach-fail" ||
+             instance_ == "detach-fail" || instance_ == "image-disable041-deferred-detach" ||
              instance_ == "image-control-detach-fail" ||
              instance_ == "image-control-open-detach-fail" ||
              /* Deterministic Image Navigation completion-vs-Close corrective

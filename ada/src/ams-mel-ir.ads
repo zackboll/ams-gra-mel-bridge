@@ -160,7 +160,10 @@ package AMS.MEL.IR is
    --  @exception Provider_Error Closed parent, invalid metadata or failed attach.
 
    procedure Start (Object : in out Image_Stream);
-   --  Initialize/register host buffers and enable an acquisition attachment.
+   --  Initialize/register host buffers on the first Start and enable acquisition.
+   --  After a successful standalone Channel.Disable, Start explicitly re-enables
+   --  the same attachment with its existing buffers, listener and metadata callbacks.
+   --  A failed Disable or terminal Stop cannot be restarted.
    --  For Open_Image_Control owners, only enable the channel (no acquisition).
    --  @param Object Open stream to start; serialize lifecycle operations on it.
    --  @exception Provider_Error Native registration, enable or state check fails.
@@ -271,7 +274,9 @@ package AMS.MEL.IR is
    --  @exception Provider_Error Native query fails, including a closed owner.
 
    procedure Stop (Object : in out Image_Stream);
-   --  Stop acceptance and disable the stream with native cleanup/lifetime rules.
+   --  Stop acquisition terminally and arrange provider detach with native
+   --  cleanup/lifetime rules. Use Channel.Disable through Image.As_Channel to
+   --  pause acquisition and permit explicit Start instead.
    --  Previously queued frames remain receivable before stopped reporting.
    --  This is not cancellation of every outstanding provider operation.
    --  @param Object Open stream to stop; serialize lifecycle operations.

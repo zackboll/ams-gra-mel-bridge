@@ -12,15 +12,17 @@ ams_mel_status_t disable_attached(const std::shared_ptr<State>& state,
     bool& disable_failed, std::size_t& requests,
     const std::shared_ptr<ams::iface::irmel::Channel>& provider,
     Finish finish, Retain retain, ams_mel_ir_return_t *result,
-    const bool *buffer_operation = nullptr) noexcept
+    const bool *conflicting_operation = nullptr, bool reject_attached = false,
+    std::type_identity_t<void (*)(State&) noexcept> on_claim = nullptr) noexcept
 {
     std::shared_ptr<ams::iface::irmel::Channel> channel;
     try {
         {
             std::lock_guard lock{mutex};
-            if (buffer_operation && *buffer_operation) return AMS_MEL_PROVIDER_FAILED;
+            if (conflicting_operation && *conflicting_operation) return AMS_MEL_PROVIDER_FAILED;
             if (!eligible || !provider) return AMS_MEL_PROVIDER_FAILED;
-            if (lifecycle == attached) return AMS_MEL_OK;
+            if (lifecycle == attached)
+                return reject_attached ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK;
             if (lifecycle != enabled) return AMS_MEL_PROVIDER_FAILED;
             channel = provider;
             ++requests;
@@ -28,6 +30,8 @@ ams_mel_status_t disable_attached(const std::shared_ptr<State>& state,
             // Consume this cycle's attempt before provider entry, even on failure.
             // Detach, not a silent second disable(), establishes cleanup safety.
             obligation = false;
+            // Family-local publication under the admission lock; no provider work.
+            if (on_claim) on_claim(*state);
         }
         ams_mel_status_t status = AMS_MEL_OK;
         try {
