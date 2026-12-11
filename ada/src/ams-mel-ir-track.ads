@@ -71,6 +71,8 @@ package AMS.MEL.IR.Track is
    --  Provider refusal/exception raises a provider error and marks failure;
    --  retrying Enable does not recover a failed lifecycle. Enable after successful
    --  common Disable starts a new cycle. Provider lifecycle calls run unlocked.
+   --  Known Buffer registrations permit Enable; an active Buffer operation or
+   --  unresolved ownership after provider entry raises Provider_Error.
    --  @param Channel Open Attached or already Enabled owner; serialize owner operations.
    function Capabilities (Channel : Track_Channel) return IR.Channel.Channel_Capability;
    --  Copy provider capabilities while Attached or Enabled. A closed/failed
@@ -83,10 +85,14 @@ package AMS.MEL.IR.Track is
    --  native failure raises a provider error. View closure leaves this typed
    --  owner intact; admitted common requests retain their own lifetime claims.
    --  Channel.Disable on the view does not detach the owner or cancel work.
+   --  Use Channel.Register_Buffer and Channel.Unregister_Buffer while Attached
+   --  and disabled with an application Buffer from the same native Session.
    --  @param Channel Open Track owner to reference weakly.
    --  @return Weak common view; its handle presence does not prove target existence.
    procedure Close (Channel : in out Track_Channel);
    --  Stop public admission and close the owner without cancelling futures.
+   --  An outstanding Buffer obligation or operation raises Provider_Error
+   --  before stopping either metadata receiver and leaves the owner open.
    --  Metadata stops admitting payload reads; queued events drain. Physical
    --  teardown waits for admitted copies, all four request families and lifecycle
    --  calls. Close disables any outstanding Enable cycle. A failed standalone

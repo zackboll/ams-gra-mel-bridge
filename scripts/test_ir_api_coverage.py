@@ -89,9 +89,9 @@ class CoverageTests(unittest.TestCase):
             if "::Channel::registerBuffer(" in entry["id"] or "::Channel::unregisterBuffer(" in entry["id"]:
                 self.assertFalse(any(e["path"] == "native/src/ir_buffer.cpp" for e in entry["native"]))
 
-    def test_application_registration_six_families_only(self):
+    def test_application_registration_seven_eligible_families(self):
         supported = {"C2Channel", "HealthStatusChannel", "StackedImageChannel", "ImageChannel",
-                     "SchedulingChannel", "InstrumentationChannel"}
+                     "SchedulingChannel", "InstrumentationChannel", "TrackChannel"}
         for method in ("registerBuffer(", "unregisterBuffer("):
             operation = self.operation("Channel", method)
             self.assertEqual(operation["status"], "partial")
@@ -99,10 +99,10 @@ class CoverageTests(unittest.TestCase):
                           operation["tests"])
             self.assertIn({"path": "ada/tests/src/ams_mel_ir_registration_tests.adb", "symbol": "Run"},
                           operation["tests"])
-            for entry in self.coverage["inherited"]:
-                if entry["coverage_id"] == operation["id"]:
-                    self.assertEqual(entry["status"], "safe_ada" if entry["id"].split("|")[0]
-                                     in supported else "missing")
+            exposures = [e for e in self.coverage["inherited"] if e["coverage_id"] == operation["id"]]
+            self.assertEqual({e["id"].split("|")[0] for e in exposures}, supported)
+            self.assertTrue(all(e["status"] == "safe_ada" for e in exposures))
+            self.assertIn("acquisition Image", " ".join(operation["limitations"]))
         self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 67)
 
     def test_application_registration_requires_native_export(self):
@@ -110,13 +110,11 @@ class CoverageTests(unittest.TestCase):
         path.write_text(path.read_text().replace("        ams_mel_ir_channel_register_buffer;\n", ""))
         self.reject("missing native export")
 
-    def test_application_registration_does_not_cover_track(self):
-        for entry in self.coverage["inherited"]:
-            if entry["id"].startswith("TrackChannel|") and (
-                "::registerBuffer(" in entry["id"] or "::unregisterBuffer(" in entry["id"]
-            ):
-                entry["status"] = "safe_ada"
-        self.reject("unreviewed binding/classification claim: inherited")
+    def test_application_registration_does_not_cover_acquisition_image(self):
+        operation = self.operation("Channel", "registerBuffer(")
+        operation["status"] = "safe_ada"
+        operation["limitations"] = []
+        self.reject("unreviewed binding/classification claim: operations")
 
     def test_application_unregister_requires_safe_ada_implementation(self):
         path = self.root / "ada/src/ams-mel-ir-channel.adb"
@@ -198,7 +196,10 @@ class CoverageTests(unittest.TestCase):
 
     def test_track_consumer_coverage(self):
         channel = next(t for t in self.coverage["types"] if t["id"].endswith("::TrackChannel"))
-        self.assertEqual(channel["status"], "partial")
+        self.assertEqual(channel["status"], "safe_ada")
+        self.assertEqual(channel["representation"], [])
+        self.assertIn({"path": "native/tests/test_channel_disable_track.c", "symbol": "buffer_obligations"},
+                      channel["tests"])
         entries = {e["id"]: e["status"] for e in self.coverage["operations"]}
         specific = [entries[o["id"]] for o in self.upstream["operations"]
                     if o["interface"] == "TrackChannel" and o["category"] != "destructor"]
@@ -206,10 +207,7 @@ class CoverageTests(unittest.TestCase):
         inherited = {e["id"].split("::Channel::", 1)[1]: e["status"]
                      for e in self.coverage["inherited"] if e["id"].startswith("TrackChannel|")}
         self.assertEqual(len(inherited), 8)
-        self.assertEqual(sum(s == "safe_ada" for s in inherited.values()), 6)
-        self.assertEqual(inherited["disable()"], "safe_ada")
-        self.assertEqual({op.split("(", 1)[0] for op, s in inherited.items() if s == "missing"},
-                         {"registerBuffer", "unregisterBuffer"})
+        self.assertTrue(all(s == "safe_ada" for s in inherited.values()))
 
     def test_instrumentation_consumer_coverage(self):
         channel = next(t for t in self.coverage["types"] if t["id"].endswith("::InstrumentationChannel"))

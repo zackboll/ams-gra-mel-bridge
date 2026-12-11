@@ -1249,6 +1249,7 @@ if(AMS_MEL_BUILD_TESTS)
             concurrent-enable concurrent-disable handoff-fixed handoff-variable admitted-copy
             update-ready update-throw response-ready response-throw comms-requests comms-handoff
             comms-admitted-copy comms-deferred-detach comms-typed-observer-first
+            buffer-obligations buffer-unregister-retry
             comms-common-observer-first comms-report-fail)
         add_test(NAME channel_disable_track_${case} COMMAND test_channel_disable_track ${case})
         set_tests_properties(channel_disable_track_${case} PROPERTIES TIMEOUT 30)
@@ -1286,14 +1287,14 @@ if(AMS_MEL_BUILD_TESTS)
     target_link_libraries(test_channel_buffer_registration PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS} Threads::Threads)
     add_dependencies(test_channel_buffer_registration mock_ir_provider)
     ams_mel_warnings(test_channel_buffer_registration)
-    foreach(family c2 health stacked image scheduling instrumentation)
+    foreach(family c2 health stacked image scheduling instrumentation track)
         foreach(case normal reentry concurrent register-bad-pointer register-fail register-fail-no-retain register-unsupported register-unimplemented register-throw register-retained unregister-fail unregister-throw retain-unregistered)
             add_test(NAME channel_buffer_registration_${family}_${case}
                 COMMAND test_channel_buffer_registration ${family} ${case})
             set_tests_properties(channel_buffer_registration_${family}_${case} PROPERTIES TIMEOUT 30)
         endforeach()
     endforeach()
-    foreach(family scheduling instrumentation)
+    foreach(family scheduling instrumentation track)
         foreach(case IN ITEMS multiple register-unknown unregister-bad-pointer unregister-unsupported
                 unregister-unimplemented unregister-unknown unregister-fail-no-retain enable-failed disable-failed)
             add_test(NAME channel_buffer_registration_${family}_${case}
@@ -1301,9 +1302,11 @@ if(AMS_MEL_BUILD_TESTS)
             set_tests_properties(channel_buffer_registration_${family}_${case} PROPERTIES TIMEOUT 30)
         endforeach()
     endforeach()
-    add_test(NAME channel_buffer_registration_instrumentation_transient
-        COMMAND test_channel_buffer_registration instrumentation transient)
-    set_tests_properties(channel_buffer_registration_instrumentation_transient PROPERTIES TIMEOUT 30)
+    foreach(family instrumentation track)
+        add_test(NAME channel_buffer_registration_${family}_transient
+            COMMAND test_channel_buffer_registration ${family} transient)
+        set_tests_properties(channel_buffer_registration_${family}_transient PROPERTIES TIMEOUT 30)
+    endforeach()
     foreach(case callback unregister-callback callback-fail)
         add_test(NAME channel_buffer_registration_image_${case}
             COMMAND test_channel_buffer_registration image ${case})

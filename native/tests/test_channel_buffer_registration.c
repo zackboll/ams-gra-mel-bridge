@@ -19,6 +19,7 @@ static ams_mel_ir_health *health;
 static ams_mel_ir_stacked *stacked;
 static ams_mel_ir_scheduling *scheduling;
 static ams_mel_ir_instrumentation *instrumentation;
+static ams_mel_ir_track *track;
 static ams_mel_ir_stream *image;
 static ams_mel_ir_channel *view, *second, *wrong;
 static ams_mel_ir_buffer *buffer;
@@ -62,6 +63,7 @@ static ams_mel_status_t enable(void)
     if (stacked) return ams_mel_ir_stacked_enable(stacked, ARGS);
     if (scheduling) return ams_mel_ir_scheduling_enable(scheduling, ARGS);
     if (instrumentation) return ams_mel_ir_instrumentation_enable(instrumentation, ARGS);
+    if (track) return ams_mel_ir_track_enable(track, ARGS);
     return ams_mel_ir_stream_start(image, ARGS);
 }
 static ams_mel_status_t close_typed(void)
@@ -71,6 +73,7 @@ static ams_mel_status_t close_typed(void)
     if (stacked) return ams_mel_ir_stacked_close(&stacked, ARGS);
     if (scheduling) return ams_mel_ir_scheduling_close(&scheduling, ARGS);
     if (instrumentation) return ams_mel_ir_instrumentation_close(&instrumentation, ARGS);
+    if (track) return ams_mel_ir_track_close(&track, ARGS);
     return ams_mel_ir_stream_close(&image, ARGS);
 }
 static void inaccessible(void)
@@ -87,7 +90,7 @@ static void inaccessible(void)
     CHECK(ams_mel_ir_buffer_get_info(buffer, &info, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_buffer_close(&buffer, ARGS) == AMS_MEL_PROVIDER_FAILED && buffer);
     CHECK(close_typed() == AMS_MEL_PROVIDER_FAILED);
-    CHECK(c2 || health || stacked || scheduling || instrumentation || image);
+    CHECK(c2 || health || stacked || scheduling || instrumentation || track || image);
 }
 static void refused_buffer_operations(void)
 {
@@ -104,7 +107,7 @@ static void reenter(void)
     CHECK(enable() == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_channel_disable(second, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
-    if (scheduling || instrumentation) {
+    if (scheduling || instrumentation || track) {
         ams_mel_ir_channel_capability *capability = NULL;
         CHECK(ams_mel_ir_channel_register_buffer(view, spare, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
         CHECK(result == UINT32_MAX);
@@ -173,9 +176,11 @@ int main(int argc, char **argv)
     ams_mel_ir_image_control_config_v1 ic = {0};
     ams_mel_ir_scheduling_config_v1 qc = {0};
     ams_mel_ir_instrumentation_config_v1 tc = {0};
+    ams_mel_ir_track_config_v1 trc = {0};
     ams_mel_ir_c2 *other = NULL;
     ams_mel_ir_scheduling *other_scheduling = NULL;
     ams_mel_ir_instrumentation *other_instrumentation = NULL;
+    ams_mel_ir_track *other_track = NULL;
     ams_mel_session *foreign = NULL;
     ams_mel_ir_buffer *foreign_buffer = NULL;
     uint32_t result, flags[] = {AMS_MEL_IR_BUFFER_HOST};
@@ -203,6 +208,7 @@ int main(int argc, char **argv)
     ic.channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE;
     qc.channel_type = AMS_MEL_IR_CHANNEL_SCHEDULING;
     tc.channel_type = AMS_MEL_IR_CHANNEL_INSTRUMENTATION;
+    trc.channel_type = AMS_MEL_IR_CHANNEL_IRST_TRACK;
     if (!strcmp(argv[1], "c2")) {
         CALL(ams_mel_ir_c2_open, session, &cc, &c2);
         CALL(ams_mel_ir_channel_from_c2, c2, &view);
@@ -229,13 +235,20 @@ int main(int argc, char **argv)
         CALL(ams_mel_ir_channel_from_instrumentation, instrumentation, &second);
         CALL(ams_mel_ir_channel_from_instrumentation, other_instrumentation, &wrong);
         CALL(ams_mel_ir_buffer_open, session, 16, -20, &spare, &result);
+    } else if (!strcmp(argv[1], "track")) {
+        CALL(ams_mel_ir_track_open, session, &trc, &track);
+        CALL(ams_mel_ir_track_open, session, &trc, &other_track);
+        CALL(ams_mel_ir_channel_from_track, track, &view);
+        CALL(ams_mel_ir_channel_from_track, track, &second);
+        CALL(ams_mel_ir_channel_from_track, other_track, &wrong);
+        CALL(ams_mel_ir_buffer_open, session, 16, -20, &spare, &result);
     } else {
         CHECK(!strcmp(argv[1], "image"));
         CALL(ams_mel_ir_image_control_open, session, &ic, &image);
         CALL(ams_mel_ir_channel_from_stream, image, &view);
         CALL(ams_mel_ir_channel_from_stream, image, &second);
     }
-    if (!scheduling && !instrumentation) {
+    if (!scheduling && !instrumentation && !track) {
         CALL(ams_mel_ir_c2_open, session, &cc, &other);
         CALL(ams_mel_ir_channel_from_c2, other, &wrong);
     }
@@ -280,6 +293,7 @@ int main(int argc, char **argv)
     CHECK(count("application_unregister_entered\n") == 0);
     if (scheduling) CALL(ams_mel_ir_scheduling_close, &other_scheduling);
     else if (instrumentation) CALL(ams_mel_ir_instrumentation_close, &other_instrumentation);
+    else if (track) CALL(ams_mel_ir_track_close, &other_track);
     else CALL(ams_mel_ir_c2_close, &other);
     detach_before_operation = count("channel_detached\n");
     CALL(ams_mel_ir_channel_close, &wrong);
@@ -299,7 +313,7 @@ int main(int argc, char **argv)
         return 0;
     }
     if (strncmp(which, "register-", 9)) {
-        if ((scheduling || instrumentation) && !strcmp(which, "multiple")) {
+        if ((scheduling || instrumentation || track) && !strcmp(which, "multiple")) {
             CALL(ams_mel_ir_channel_register_buffer, second, spare, &result);
             CALL(ams_mel_ir_channel_unregister_buffer, view, spare, &result);
             inaccessible(); // the first association still blocks typed Close
@@ -308,7 +322,7 @@ int main(int argc, char **argv)
         unsigned cycles = 0;
         for (; cycles != 3; ++cycles) {
             if (!strcmp(which, "transient")) install_enable(transient_reentry);
-            if (!strcmp(which, "reentry") && !instrumentation)
+            if (!strcmp(which, "reentry") && !instrumentation && !track)
                 install_enable(scheduling ? refused_buffer_operations : reenter);
             const ams_mel_status_t enabled = enable();
             if (!strcmp(which, "enable-failed")) {
@@ -339,8 +353,8 @@ int main(int argc, char **argv)
             CHECK(enable() == AMS_MEL_PROVIDER_FAILED);
             CHECK(ams_mel_ir_channel_disable(view, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
-            CHECK(count(instrumentation ? "instrumentation_enabled\n" : "scheduling_enabled\n") == 1);
-            CHECK(count(instrumentation ? "instrumentation_disabled\n" : "scheduling_disabled\n") ==
+            CHECK(count(track ? "track_enabled\n" : instrumentation ? "instrumentation_enabled\n" : "scheduling_enabled\n") == 1);
+            CHECK(count(track ? "track_disabled\n" : instrumentation ? "instrumentation_disabled\n" : "scheduling_disabled\n") ==
                   (unsigned)!strcmp(which, "disable-failed"));
             CHECK(count("channel_detached\n") == detach_before_operation);
             CHECK(count("application_unregister_entered\n") == 0);
@@ -359,6 +373,11 @@ int main(int argc, char **argv)
         if (instrumentation) {
             CHECK(count("instrumentation_enabled\n") == 3);
             CHECK(count("instrumentation_disabled\n") == 3);
+            if (!strcmp(which, "transient")) CHECK(transient_checks == 6);
+        }
+        if (track) {
+            CHECK(count("track_enabled\n") == 3);
+            CHECK(count("track_disabled\n") == 3);
             if (!strcmp(which, "transient")) CHECK(transient_checks == 6);
         }
     }
@@ -389,7 +408,7 @@ int main(int argc, char **argv)
     CHECK(ams_mel_ir_channel_unregister_buffer(view, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
     unsigned registers = 1;
-    if ((scheduling || instrumentation) && !strcmp(which, "multiple")) {
+    if ((scheduling || instrumentation || track) && !strcmp(which, "multiple")) {
         ams_mel_ir_buffer_info_v1 info;
         CHECK(close_typed() == AMS_MEL_PROVIDER_FAILED); // spare still registered
         CALL(ams_mel_ir_channel_register_buffer, view, buffer, &result);
@@ -403,7 +422,9 @@ int main(int argc, char **argv)
     }
     CHECK(count("application_register_entered\n") == registers);
     CHECK(count("application_unregister_entered\n") == unregisters);
+    const int is_track = track != NULL;
     CHECK(close_typed() == AMS_MEL_OK);
+    if (is_track) CHECK(count("track_channel_destroyed\n") == 2);
     CHECK(ams_mel_ir_channel_register_buffer(second, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
     CALL(ams_mel_ir_buffer_close, &buffer);
@@ -417,8 +438,8 @@ int main(int argc, char **argv)
     CHECK(count("frame_produced\n") == 0);
     CHECK(position("foundation_buffer_destroyed_with_storage\n") != 0);
     unsigned buffers = 2;
-    if (!strcmp(argv[1], "scheduling") || !strcmp(argv[1], "instrumentation")) {
-        const char *destroyed = !strcmp(argv[1], "instrumentation") ?
+    if (is_track || !strcmp(argv[1], "scheduling") || !strcmp(argv[1], "instrumentation")) {
+        const char *destroyed = is_track ? "track_channel_destroyed\n" : !strcmp(argv[1], "instrumentation") ?
             "instrumentation_channel_destroyed\n" : "scheduling_channel_destroyed\n";
         ++buffers;
         CHECK(last_position(destroyed) > last_position("application_unregister_returning\n"));

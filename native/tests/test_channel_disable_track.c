@@ -323,6 +323,103 @@ static void duplicate_comms(void)
     CHECK(!duplicate && returned == UINT32_MAX);
 }
 
+static void buffer_obligations(int retry)
+{
+    ams_mel_ir_buffer *first = NULL, *last = NULL;
+    ams_mel_ir_return_t returned;
+    const ams_mel_ir_track *original = owner;
+    const uint8_t pattern[] = {0U, 127U, 128U, 255U};
+    uint8_t bytes[sizeof pattern];
+    struct Requests r = {0};
+    ams_mel_ir_track_update_result_v1 u;
+    ams_mel_ir_track_system_response_result_v1 s;
+    ams_mel_ir_return_result_v1 k;
+    ams_mel_ir_channel_comms_test_result_v1 c;
+    CALL(ams_mel_ir_buffer_open, session, 16U, -20, &first, &returned);
+    CALL(ams_mel_ir_buffer_open, session, 16U, -20, &last, &returned);
+    CALL(ams_mel_ir_buffer_write_storage, last, 0, pattern, sizeof pattern);
+    CALL(ams_mel_ir_channel_register_buffer, view, first, &returned);
+    CALL(ams_mel_ir_track_metadata_open, owner, 20U, &metadata);
+    open_communications();
+    CALL(ams_mel_ir_channel_register_buffer, second, last, &returned);
+    batch(0U, NULL);
+    batch(21U, NULL);
+    phase_comms(21U);
+    CALL(ams_mel_ir_track_enable, owner);
+    submit_all(&r);
+    pending(&r);
+    CHECK(ams_mel_ir_track_close(&owner, ARGS) == AMS_MEL_PROVIDER_FAILED && owner == original);
+    CHECK(!count("track_disabled\n"));
+    no_detach();
+    batch(1U, NULL);
+    phase_comms(1U);
+    (void)receive_comms(comms.command_id, comms.request_id);
+    empty(AMS_MEL_TIMEOUT);
+    empty_comms(AMS_MEL_TIMEOUT);
+    pending(&r);
+
+    release_request(19U);
+    CALL(ams_mel_ir_track_system_response_request_wait, r.response, 10000U, &s);
+    CHECK(s.status.command_id != 0U);
+    CALL(ams_mel_ir_track_system_response_request_close, &r.response);
+    pending(&r);
+    release_request(1U);
+    CALL(ams_mel_ir_return_request_wait, r.keep, 10000U, &k);
+    CHECK(k.value == AMS_MEL_IR_RETURN_SUCCESS);
+    CALL(ams_mel_ir_return_request_close, &r.keep);
+    pending(&r);
+    release_request(5U);
+    CALL(ams_mel_ir_track_update_request_wait, r.update, 10000U, &u);
+    CHECK(u.status.command_id != 0U);
+    CALL(ams_mel_ir_track_update_request_close, &r.update);
+    pending(&r);
+    release_request(2U);
+    CALL(ams_mel_ir_channel_comms_request_wait, r.comms, 10000U, &c);
+    CHECK(c.command_id == comms.command_id && c.request_id == comms.request_id);
+    CALL(ams_mel_ir_channel_comms_request_close, &r.comms);
+
+    CALL(ams_mel_session_close, &session);
+    disable(view, AMS_MEL_OK, AMS_MEL_IR_RETURN_SUCCESS);
+    batch(2U, NULL);
+    phase_comms(2U);
+    if (retry) {
+        CHECK(ams_mel_ir_channel_unregister_buffer(view, first, &returned, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(returned == AMS_MEL_IR_RETURN_FAIL);
+        CHECK(ams_mel_ir_track_close(&owner, ARGS) == AMS_MEL_PROVIDER_FAILED && owner == original);
+        CHECK(ams_mel_ir_track_enable(owner, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        batch(22U, NULL);
+        phase_comms(22U);
+        empty(AMS_MEL_TIMEOUT);
+        empty_comms(AMS_MEL_TIMEOUT);
+    }
+    CALL(ams_mel_ir_channel_unregister_buffer, second, first, &returned);
+    CALL(ams_mel_ir_buffer_close, &first);
+    CHECK(ams_mel_ir_track_close(&owner, ARGS) == AMS_MEL_PROVIDER_FAILED && owner == original);
+    no_detach();
+    CHECK(ams_mel_ir_buffer_read_storage(last, 0, bytes, sizeof bytes, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CALL(ams_mel_ir_channel_unregister_buffer, view, last, &returned);
+    CALL(ams_mel_ir_buffer_read_storage, last, 0, bytes, sizeof bytes);
+    CHECK(!memcmp(bytes, pattern, sizeof bytes));
+    CALL(ams_mel_ir_track_close, &owner);
+    await("track_channel_destroyed\n");
+    CHECK(!count("library_unloaded\n")); // the independent Buffer still owns its Session
+    CALL(ams_mel_ir_buffer_close, &last);
+    await("library_unloaded\n");
+    for (unsigned i = 0; i < 2U; ++i) {
+        batch(22U, NULL);
+        phase_comms(22U);
+    }
+    empty(AMS_MEL_STREAM_STOPPED);
+    empty_comms(AMS_MEL_STREAM_STOPPED);
+    counters(24U + 4U * (unsigned)retry, 0U);
+    registrations_once();
+    CHECK(count("common_comms_registration\n") == 1U);
+    CHECK(count("track_enabled\n") == 1U && count("track_disabled\n") == 1U);
+    CHECK(count("application_register_entered\n") == 2U);
+    CHECK(count("application_unregister_entered\n") == 2U + (unsigned)retry);
+    CHECK(count("application_identity_verified\n") == 2U + (unsigned)retry);
+}
+
 static void independent_requests(int combined)
 {
     struct Requests r = {0};
@@ -745,8 +842,11 @@ int main(int argc, char **argv)
     if (combined) which += 6;
     const char *fixture = which;
     if (combined && strstr(which, "observer-first")) fixture = "requests";
+    const int buffers = !strncmp(which, "buffer-", 7);
+    const int retry = !strcmp(which, "buffer-unregister-retry");
     const int len = snprintf(scenario, sizeof scenario, "%s%s",
-                             combined ? "common-meta-track-" : "track-disable038-", fixture);
+                             buffers ? "registration020-" : combined ? "common-meta-track-" : "track-disable038-",
+                             buffers ? (retry ? "unregister-fail-track-metadata" : "track-metadata") : fixture);
     CHECK(len > 0 && (size_t)len < sizeof scenario);
     int fd = mkstemp(log_path);
     CHECK(fd >= 0 && !close(fd));
@@ -760,7 +860,8 @@ int main(int argc, char **argv)
     disable(view, AMS_MEL_OK, UINT32_MAX);
     disable(second, AMS_MEL_OK, UINT32_MAX);
     CHECK(!count("track_disabled\n"));
-    if (!strcmp(which, "never")) {
+    if (buffers) buffer_obligations(retry);
+    else if (!strcmp(which, "never")) {
         CALL(ams_mel_ir_track_close, &owner);
         CHECK(!count("track_disabled\n"));
     } else if (!strcmp(which, "cycles") || !strcmp(which, "reentry")) cycles(!strcmp(which, "reentry"));

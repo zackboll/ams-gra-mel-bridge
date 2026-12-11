@@ -2,6 +2,7 @@
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
 #include "internal/completion_probe.hpp"
+#include "internal/channel_buffer_registration.hpp"
 #include "internal/channel_comms_metadata.hpp"
 #include "internal/channel_disable.hpp"
 #include "internal/common_channel_requests.hpp"
@@ -740,6 +741,7 @@ struct TrackState {
      * SystemTrackDataResponse, inherited Channel requests and temporary
      * lifecycle calls. The final claim can take over after logical stop. */
     std::size_t requests{};
+    ams_mel_common::BufferRegistrations application_buffers;
     bool disable_owed{};
     bool disable_failed{}; // sticky standalone failure; never replayed
     bool close_disable_failed{}; // preserve failure across detach retry
@@ -1059,6 +1061,15 @@ SubmitFailpoint submit_failpoint(const char *variable) noexcept
 
 struct ams_mel_ir_track { std::shared_ptr<TrackState> state; };
 namespace {
+bool reconcile_application_buffer(ams_mel_ir_buffer& buffer) noexcept
+{
+    // Reconciliation resets the association while holding the lifecycle lock.
+    // Keep the state (and its mutex) alive until the helper unlocks it.
+    const auto state = std::static_pointer_cast<TrackState>(buffer.channel_owner);
+    return ams_mel_common::reconcile_buffer(buffer, state->mutex,
+        state->application_buffers, [] { return true; });
+}
+
 /* The one Track capability policy, shared by the typed export and the common
  * Channel adapter: Attached or Enabled, provider call under the Track mutex. */
 ams_mel_status_t track_capability(const std::shared_ptr<TrackState>& state,
@@ -1131,13 +1142,21 @@ CommonChannelAccess common_from_track(const ams_mel_ir_track *owner)
              const auto status = disable_attached(state, state->mutex, state->lifecycle,
                  Lifecycle::Attached, Lifecycle::Enabled, Lifecycle::Disabling,
                  Lifecycle::Failed, true, state->disable_owed, state->disable_failed,
-                 state->requests, state->channel, finish_request, retain_failed, result);
+                 state->requests, state->channel, finish_request, retain_failed, result,
+                 &state->application_buffers.operation);
              if (status == AMS_MEL_OK) diagnostic("", out, capacity, required);
              else if (status == AMS_MEL_PROVIDER_EXCEPTION)
                  diagnostic("provider exception during Track disable", out, capacity, required);
              else diagnostic("Track disable failed or channel is ineligible", out, capacity, required);
              return status;
-         }, nullptr,
+         },
+         [](const std::shared_ptr<void>& erased, ams_mel_ir_buffer& buffer,
+            bool removing, ams_mel_ir_return_t *result) noexcept {
+             const auto state = std::static_pointer_cast<TrackState>(erased);
+             return buffer_registration(state, state->mutex, state->lifecycle,
+                 Lifecycle::Attached, true, state->application_buffers, state->channel,
+                 buffer, removing, result, reconcile_application_buffer, [] { return true; });
+         },
          [](const std::shared_ptr<void>& erased,
             std::unique_ptr<ams_mel_ir_channel_comms_metadata>& receiver,
             ams_mel_ir_channel_comms_metadata **output) {
@@ -1357,6 +1376,10 @@ extern "C" ams_mel_status_t ams_mel_ir_track_enable(
         std::shared_ptr<irmel::Channel> channel;
         {
             std::lock_guard lock{state->mutex};
+            if (state->application_buffers.operation || state->application_buffers.uncertain) {
+                diagnostic("Track Buffer ownership unresolved", out, capacity, required);
+                return AMS_MEL_PROVIDER_FAILED;
+            }
             if (state->lifecycle == Lifecycle::Enabled) return AMS_MEL_OK;
             if (state->lifecycle != Lifecycle::Attached || !state->channel) {
                 diagnostic("Track channel is not attached", out, capacity, required);
@@ -2079,6 +2102,10 @@ extern "C" ams_mel_status_t ams_mel_ir_track_close(
         std::shared_ptr<CommsMetadataState> comms;
         {
             std::lock_guard lock{state->mutex};
+            if (state->application_buffers.count || state->application_buffers.operation) {
+                diagnostic("Track Buffer registrations outstanding", out, capacity, required);
+                return AMS_MEL_PROVIDER_FAILED;
+            }
             state->lifecycle = Lifecycle::Closed;
             metadata = state->metadata;
             comms = state->comms_metadata;

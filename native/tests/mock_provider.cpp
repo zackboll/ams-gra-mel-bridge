@@ -2085,10 +2085,16 @@ Return standalone_disable(const std::string& scenario, unsigned family)
 }
 extern "C" __attribute__((visibility("default"))) void mock_comms_reentry(void (*hook)())
 { common_comms_reentry = hook; }
+bool track_buffer_metadata(const std::string& scenario)
+{
+    return scenario == "registration020-track-metadata" ||
+           scenario == "registration020-unregister-fail-track-metadata";
+}
 bool common_metadata_scenario(const std::string& scenario)
 {
     return scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
-           scenario == "registration020-scheduling-complete";
+           scenario == "registration020-scheduling-complete" ||
+           track_buffer_metadata(scenario);
 }
 void route_common_comms(unsigned destination, const irmel::ChannelCommsTestRep& report)
 {
@@ -2198,7 +2204,8 @@ public:
             scenario == "common-meta-scheduling-pending" ||
             scenario == "common-meta-instrumentation-pending" ||
             scenario == "common-meta-instrumentation-deferred-detach" ||
-            scenario == "common-meta-track-requests" || scenario == "common-meta-track-deferred-detach")
+            scenario == "common-meta-track-requests" || scenario == "common-meta-track-deferred-detach" ||
+            track_buffer_metadata(scenario))
             return held_request(std::move(report), family_ == 6 ? 14 : 2);
         return ready_request(std::move(report));
     }
@@ -2290,7 +2297,8 @@ public:
             if (mode == "fail-no-retain") { entry->second.retained.reset(); return Return::Fail; }
             if (mode == "throw") throw std::runtime_error("application registration exception");
             if (mode == "bad-pointer") return Return::BadPointer;
-            if (mode == "fail" || mode == "retained" || mode == "fail-metadata") return Return::Fail;
+            if (mode == "fail" || mode == "retained" || mode == "fail-metadata" ||
+                mode == "fail-track-metadata") return Return::Fail;
             if (mode == "unsupported") return Return::NotSupported;
             if (mode == "unimplemented") return Return::NotImplemented;
             if (mode == "unknown") return static_cast<Return>(77U);
@@ -2298,7 +2306,8 @@ public:
         if (removing) {
             if (scenario == "registration020-retain-unregistered" ||
                 scenario == "registration020-scheduling-ada-reconcile" ||
-                scenario == "registration020-instrumentation-ada-reconcile")
+                scenario == "registration020-instrumentation-ada-reconcile" ||
+                scenario == "registration020-track-ada-reconcile")
                 application_retained = entry->second.retained;
             registrations_.erase(entry);
         }
@@ -5153,16 +5162,17 @@ public:
         return held_request(std::make_shared<irmel::ChannelCommsTestRep>(
             request.getCommandID(), request.getRequestID()), 2);
     }
-    Return registerBuffer(std::shared_ptr<irmel::Buffer>) override
-    { return Return::NotSupported; }
-    Return unregisterBuffer(std::shared_ptr<irmel::Buffer>) override
-    { return Return::NotSupported; }
+    Return registerBuffer(std::shared_ptr<irmel::Buffer> buffer) override
+    { return application_buffer(std::move(buffer), false); }
+    Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override
+    { return application_buffer(std::move(buffer), true); }
     Return enable() override
     {
         record("track_enabled");
         if (scenario_ == "track-enable-throw" || scenario_ == "track-disable038-enable-throw-before")
             throw std::runtime_error("mock Track enable exception");
-        if (scenario_ == "track-enable-fail" || scenario_ == "track-disable038-enable-fail") return Return::Fail;
+        if (scenario_ == "track-enable-fail" || scenario_ == "track-disable038-enable-fail" ||
+            scenario_ == "registration020-enable-failed") return Return::Fail;
         enabled_ = true;
         if (track_lifecycle_fixture()) {
             lifecycle_metadata(1U);
@@ -5176,7 +5186,8 @@ public:
     Return disable() override
     {
         record("track_disabled");
-        if (scenario_ == "common-meta-disable-fail") return Return::Fail;
+        if (scenario_ == "common-meta-disable-fail" || scenario_ == "registration020-disable-failed")
+            return Return::Fail;
         if (track_lifecycle_fixture()) {
             if (scenario_ == "track-disable038-fail" || scenario_ == "track-disable038-sticky-detach" ||
                 scenario_ == "track-disable038-deferred-sticky" ||
@@ -5236,6 +5247,7 @@ public:
     {
         if (scenario_ == "track-capability-throw")
             throw std::runtime_error("mock Track capability exception");
+        if (scenario_ == "registration020-track-ada-reconcile") application_retained.reset();
         auto value = rich_channel_capability();
         value.setChannelTypes(scenario_ == "track-capability-wrong" ?
             std::vector<irmel::ChannelType>{irmel::ChannelType::HealthAndStatus} :
@@ -5579,11 +5591,21 @@ public:
     }
 
     bool held_typed() const
-    { return scenario_ == "track-disable038-requests" || scenario_ == "common-meta-track-requests"; }
+    { return scenario_ == "track-disable038-requests" || scenario_ == "common-meta-track-requests" || track_buffer_metadata(scenario_); }
+
+    Return application_buffer(std::shared_ptr<irmel::Buffer> buffer, bool removing)
+    {
+        if (!scenario_.starts_with("registration020-")) return Return::NotSupported;
+        if (enabled_) throw std::logic_error("Track Buffer operation while Enabled");
+        const auto status = application_.call(scenario_, std::move(buffer), removing);
+        if (track_buffer_metadata(scenario_)) lifecycle_metadata(removing ? 22U : 21U);
+        return status;
+    }
 
     bool track_lifecycle_fixture() const
     {
-        return scenario_.starts_with("track-disable038-") || scenario_ == "common-meta-track-requests" ||
+        return scenario_.starts_with("track-disable038-") || scenario_.starts_with("registration020-") ||
+               scenario_ == "common-meta-track-requests" ||
                scenario_ == "common-meta-track-ada" || scenario_ == "common-meta-track-handoff" ||
                scenario_ == "common-meta-track-admitted-copy" || scenario_ == "common-meta-track-deferred-detach" ||
                scenario_ == "common-meta-track-report-fail";
@@ -5624,6 +5646,7 @@ public:
     }
 
     MockCommonComms common_comms_{static_cast<unsigned>(irmel::ChannelType::IRSTTrack)};
+    ApplicationRegistration application_;
     unsigned close_disables_{};
     std::unique_ptr<irmel::IRSTTrackReport> race_report_;
     std::unique_ptr<irmel::CandidateObjectMessage> race_candidate_;
@@ -7478,7 +7501,7 @@ public:
                 value.setChannelTypes({irmel::ChannelType::Instrumentation});
                 capabilities_.push_back(std::move(value));
             }
-            if (instance_.starts_with("common-meta-")) {
+            if (common_metadata_scenario(instance_) || instance_.starts_with("registration020-")) {
                 irmel::ChannelCapability value;
                 value.setChannelTypes({irmel::ChannelType::IRSTTrack});
                 capabilities_.push_back(std::move(value));

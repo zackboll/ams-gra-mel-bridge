@@ -93,7 +93,10 @@ HealthStatus, Image (ordinary and control-only), Track, StackedImage, Scheduling
 and Instrumentation expose the complete two-field report. Completing the last
 inherited exposure promotes the existing unique declaration, without counting
 any exposure as a separate unique operation. In contrast, standalone Disable
-remains `partial` overall because acquisition Image does not expose it.
+remains `partial` overall because acquisition Image does not expose it. Both
+application Buffer operations have eligible Attached, disabled profiles in all
+seven families, including Track, but remain `partial` as unique operations:
+acquisition Image rejects application Buffer registration and unregistration.
 
 ## Extraction limits and reviewed exceptions
 
