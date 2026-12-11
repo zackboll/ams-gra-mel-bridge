@@ -193,3 +193,66 @@ the source was restored byte for byte.
 Qualification uses the compiled mock on Linux x86-64 only. No real provider,
 Squall, hardware, ThreadSanitizer, general callback quiescence or non-LP64
 target is qualified.
+
+## Source identities and production ABI
+
+- Starting and incorporated `origin/main`: PR #294 merge
+  `fad2d84cd4e5856073a53ea431f94c00f2d44ae8` (tree
+  `2ee8600534c8b520ffe730d23e8fe8ff4679340b`). It remained current through
+  qualification. Open PRs #290 (Python) and #295 (Ada Image Disable) do not
+  touch this feature's files.
+- Qualified source: `9f1aa11ba59fb4c9be4a5e0e9415295eade58459` (tree
+  `e2c7940a398809acf5cb16fc30e88b7f5f7eeac5`). Its native tree,
+  `fdfa5863b1b50fad835646a84e04a3709b9ac181`, matches main.
+- Native artifacts were **rebuilt, not reused**. Since RUST-IR-031, main has
+  merged IRMEL-ADA-040 (#293, Track Buffer registration), which changed the
+  native tree from `d30ef5e…` to `fdfa586…`. The prior GCC Release, Clang
+  Debug/Release and Clang ASan/UBSan trees therefore no longer matched their
+  source inputs. All four test trees and the production tree were rebuilt
+  from this worktree with GCC 14.2.0 and Clang 19.1.7, using the same
+  configuration and instrumentation flags as RUST-IR-030.
+- Production DSO: SHA-256
+  `19592e113c8cd02a612c403d35e2860597d9b0d5f3df8dbe658808c9486d3090`.
+  It has 362 exports at `AMS_MEL_0.1` (including the six
+  `ams_mel_ir_scheduling_task_events_*` functions), no test exports and
+  SONAME `libams_mel_c.so.0`. A separate production build from a detached
+  `origin/main` worktree is byte-identical, with identical export and SONAME
+  inventories. `git diff origin/main` is empty for `native` and
+  `rust/ams-mel-sys`. Production ABI delta: **zero**.
+
+Local evidence (runners, identities, status files with exit codes, logs and
+export inventories) is in `/home/zboll/git/ams-rust-ir-032-evidence/`.
+Rust 1.98.1 was used.
+
+## Local qualification
+
+| Gate | Result |
+| --- | --- |
+| `cargo test --locked -p ams-mel-sys --test scheduling_task_events_abi` | Passed on all three native trees, with the matching `CC`. This includes the strict C11 layout probe (32 bytes, alignment 8, offsets 0/4/8/16/24) and all eight enum constants. |
+| CTest inventory | The `^ir_scheduling_task_events_` regex matches **zero** tests. The 17 cases, including `ir_scheduling_events_layout`, are registered as `^ir_scheduling_events_`, which qualification uses. |
+| GCC Release, Clang Debug, Clang Release | Per tree: 17/17 TaskEvents and 297/297 Scheduling CTest cases. Per profile: 65 private Scheduling Rust tests (6 new), 204 compiled-mock Scheduling tests (15 new) and 5 crate-boundary tests (1 new). One ignored subprocess entry point per suite. |
+| Deterministic native lifetime repetitions | 180/180 on Clang Debug (9 cases × 20): sync, wake, unpin, close-copy, overlap, detach failure, commands, five-family coexistence and five-family drain. |
+| Deterministic Rust repetitions | 375/375 against GCC Release (15 scenarios × 25). |
+| Clang ASan/UBSan (fatal) | 17/17 TaskEvents and 297/297 Scheduling cases; 90/90 lifetime repetitions (9 × 10). |
+| Rust ASan (`-Zsanitizer=address`) vs GCC Release | 65 private and 204 compiled-mock tests and the example passed. |
+| Mixed: uninstrumented Rust vs sanitized facade/mock | 65 private and 204 compiled-mock tests passed. |
+| `make check` | Exit 0: build-tree isolation, 1,284/1,284 native CTest, Ada format and the full Ada smoke suite (including the TaskEvents Ada tests), newline and whitespace checks. |
+| `make test-policy`; `make check-ir-api-coverage`; source integrity; final newlines; `git diff --check` | Exit 0 each. |
+| No shared-contract delta | `git diff --exit-code origin/main` passed for native, Ada, Python, `ams-mel-sys`, `docs/coverage.md`, the Ada coverage inventories and `docs/reference`. |
+| `make test-python` | Exit 0; 1,041 tests. |
+| `make test-rust` and `cargo test --locked --workspace` | 973 passed, including 95 doctests; 17 ignored; none failed. |
+| `cargo check`/`clippy -D warnings` (all targets); `cargo fmt --check` | Passed. |
+| `cargo doc --no-deps` | Passed with `-D warnings`; the four safe crates also deny `missing_docs`. |
+| Pinned `make docs` (GNATdoc 26.0.0) | Exit 0 at the qualified source. `TaskEvents`, `TaskEventType`, `TaskEventsStream`, `TaskEventsCounters`, `TaskEventsOpenError` and `method.open_task_events` are all present under both `ams_mel_ir` and `ams_mel` in `.doc-tools/current/published/rust`. |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | Exit 0 each. |
+| Example | 8 events retained after closure; counters 11 received, 0 dropped, 3 malformed. |
+
+None of the documented intermittent qualification failures occurred in these
+runs: the Python KeepAlive/CameraProtect lifetime failures and the Ada
+`bad_function_call` failure. That does not show they are fixed. The full
+native sanitizer suite was not rerun, because this task changes only a safe
+Rust wrapper and native sources are identical to main. The six documented
+baseline findings and the RF interval-event timeout recorded by
+[RUST-IR-030](rust-ir-030-scheduling-schedule-created.md#sanitizer-findings)
+therefore remain open QA issues: unresolved, unsuppressed and not counted as
+passes.
