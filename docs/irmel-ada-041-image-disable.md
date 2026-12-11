@@ -124,5 +124,85 @@ real-provider, hardware, or ThreadSanitizer qualification.
 Acquisition still uses the existing bounded Mono8 single-band profile.
 Application Buffer registration/unregistration on acquisition Image is still
 unsupported; this task adds no opaque-buffer, pixel, geometry, metadata, or
-processing capability. Existing optional Image operations remain limited as
-recorded in the structured inventory.
+processing capability. Image `CandidateObjectMessage`,
+`CandidateObjectPreProcMessage`, and `LOS3D_KinematicsType` callback bindings
+remain missing. Stacked acquisition and higher-bit-depth, RGB, Bayer and
+multiband acquisition are unchanged.
+
+## Reconciliation, coverage and ABI
+
+- Reconciled against `fad2d84cd4e5856073a53ea431f94c00f2d44ae8` (PR #294),
+  tree `2ee8600534c8b520ffe730d23e8fe8ff4679340b`. The incoming changes were
+  confined to Rust Scheduling and its documentation; native sources, vendor
+  and the Ada inventory matched the initial baseline. The independent
+  `git merge-tree --write-tree` result for the implementation merge was
+  `ed0a3135ca5820ffffdfae6031b6608ed789efaf`, equal to the recorded merge tree.
+- Qualified code and API inventory: `ce33dbe45c869d590cb46fa873025aa1a6b37060`,
+  tree `7e4792db3300289a18bd340a83e37a172aa32bfd`. This report is a follow-up
+  to that source; the PR head and exact integration tree are identified in the
+  PR description. No code, test or generated inventory changes in the report
+  follow-up.
+- `make check-ir-api-coverage`: **96/96** controls on main and candidate.
+  Both report **127 headers, 148 unique operations**. Safe Ada **67 → 68**,
+  partial **10 → 9**, missing **7**, provider-only **64**, native-only **0**.
+  The Image inherited row already credited control-only; its acquisition gap
+  is closed without adding another inherited row or unique overload.
+  Scheduling **19/19**, Instrumentation **10/10**, Track **14/14** unchanged.
+  Unique inherited `registerBuffer` and `unregisterBuffer` remain partial.
+- Independently built test-disabled GCC Release main and candidate: **362 → 362**
+  defined production exports; exact names, versions, symbol types, binding and
+  visibility match. The normalized `readelf --dyn-syms` export inventory digest
+  is `011d2010062cc81afb0eb9d5674be41793d7a29db53c0ad687bed35f426351e5`.
+  SONAME `libams_mel_c.so.0`, `AMS_MEL_0.1` version definitions and absence of
+  RPATH/RUNPATH match. No test exports, no export map change and only comments
+  changed in the public C header. Vendor integrity: 825 verified files; unchanged
+  tree `47a16b10c1382f84814d63549f1d082c852d1c79`.
+
+## Local qualification and sanitizer limits
+
+- `make native`, `make test-native`, `make test-python` (**1,041 tests**),
+  `make test-rust` (**945 passed, 17 ignored**) and `make test-policy`
+  (**339 tests**) passed. GCC 14.2 and Clang 19.1 Debug and Release each passed
+  **1,297/1,297** native CTest cases. Strict C11 and C++20 syntax checks with
+  both toolchains passed for the public header and affected translation units.
+- The 13 new native cases passed `ctest --repeat until-fail:50` in each of
+  those four builds (**2,600 executions**). They use provider virtual dispatch,
+  actual buffer callbacks/releases, an attachment/registration timeline and
+  condition-variable gates, including one callback held across Disable/Start.
+  They verify distinct weak views, a wrong concrete provider type at attachment,
+  callback reentry, concurrent Stop/Close, sticky refusal/exception, exact
+  unknown Return, leases, deferred teardown, unload, and retention on refused
+  deferred detach. No cast of an unrelated opaque handle is a supported ABI use.
+- `make format-ada` and `make test-ada` passed. The acquisition-focused public
+  Ada test also passed **50 consecutive runs** linked to the test-disabled
+  Release facade with the compiled mock. The `Pause_Image` source above was
+  extracted, strictly compiled, and run against the production facade.
+- `docs/tools/docs_ci.py build` passed current-source GNATdoc generation,
+  source-mode 2 navigation and artifact verification on `ce33dbe`: GNAT 16.1,
+  GNATdoc 26.0.0, pinned enhancer 0.1.8; **3,246** manifest files and
+  **5,438/5,450** documented elements, with **123** informational warnings.
+  The first invocation failed on the installed development enhancer; the
+  repository's hash-pinned installation passed without a policy change.
+- Clang ASan and combined ASan/UBSan: all 13 new scenarios exercised with
+  leaks off. Leak-enabled focused runs passed **12/12 × 50** for each build
+  (**600 executions each**); the sole excluded scenario intentionally keeps
+  the provider graph alive after detach refusal and is covered with leaks off.
+  The broader `^(channel_disable_|ir_stream|ir_image|image_checkout)` selection
+  passed **192/192** under combined ASan/UBSan and **191/192** on the initial
+  ASan run. Five subsequent ASan runs passed **192/192** on the candidate and
+  **179/179** on independently built main (which lacks the 13 new cases).
+- **Unresolved ASan failure:** `channel_disable_track_comms-requests` crashed
+  in `__cxa_finalize` on a Track update completion thread. An isolated 200-run
+  loop on main passed; under load (800 invocations per revision, 12 parallel
+  per revision), the same signature reproduced **8/800** on unmodified main
+  and **3/800** on the candidate. This is not a passing broader ASan gate.
+  No failures were suppressed. A full-suite sanitizer run, real provider,
+  hardware and ThreadSanitizer are not claimed.
+
+## Hosted gates
+
+Hosted CI and independent technical review are separate merge gates. Check
+the linked PR for check runs on the exact head and merge candidate. This
+change is not marked `READY_FOR_INDEPENDENT_REVIEW` because the broader ASan
+gate recorded a reproducible baseline failure. No self-approval, auto-merge
+or merge has been performed.
