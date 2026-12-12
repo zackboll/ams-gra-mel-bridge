@@ -684,6 +684,8 @@ mod execute_task_ack;
 mod prioritized;
 #[path = "ir_scheduling/scan.rs"]
 mod scan;
+#[path = "ir_scheduling/scan_performance.rs"]
+mod scan_performance;
 #[path = "ir_scheduling/schedule_created.rs"]
 mod schedule_created;
 #[path = "ir_scheduling/stare.rs"]
@@ -717,6 +719,7 @@ fn scenario_child() {
         scenario if scenario.starts_with("prioritized-") => prioritized::run(scenario, &log),
         scenario if scenario.starts_with("rep-") => task_executing::run(scenario, &log),
         scenario if scenario.starts_with("scan-") => scan::run(scenario, &log),
+        scenario if scenario.starts_with("performance-") => scan_performance::run(scenario, &log),
         scenario if scenario.starts_with("created-") => schedule_created::run(scenario, &log),
         scenario if scenario.starts_with("events-") => task_events::run(scenario, &log),
         scenario if scenario.starts_with("stare-") => stare::run(scenario, &log),
