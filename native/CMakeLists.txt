@@ -1824,6 +1824,9 @@ if(AMS_MEL_BUILD_TESTS)
     add_library(ams_mel_test_unload_quiescence STATIC tests/unload_quiescence.c)
     target_compile_features(ams_mel_test_unload_quiescence PRIVATE c_std_11)
     set_target_properties(ams_mel_test_unload_quiescence PROPERTIES C_EXTENSIONS OFF)
+    # The wrapper calls into the facade: link it ahead of the facade so GNU ld
+    # with --as-needed (GCC default on Debian) resolves the probe.
+    target_link_libraries(ams_mel_test_unload_quiescence PUBLIC ams_mel::ams_mel_c)
     ams_mel_warnings(ams_mel_test_unload_quiescence)
     get_property(ams_mel_all_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
     set(ams_mel_unload_wrapped 0)
