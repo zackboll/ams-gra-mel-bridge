@@ -114,12 +114,19 @@ extern "C" fn reenter_capabilities() {
 
 fn arm_reentry(pin: &Pin, name: &std::ffi::CStr, view: ChannelView) {
     REENTRY.set(Some((view, false)));
-    // SAFETY: callers name the mock's one-shot reentry setters; the DSO is pinned.
-    unsafe {
-        let symbol = dlsym(pin.0, name.as_ptr());
-        assert!(!symbol.is_null());
-        let set: unsafe extern "C" fn(extern "C" fn()) = std::mem::transmute(symbol);
-        set(reenter_capabilities);
+    pin.install_reentry(name, reenter_capabilities);
+}
+
+impl Pin {
+    fn install_reentry(&self, name: &std::ffi::CStr, callback: extern "C" fn()) {
+        // SAFETY: callers name mock-only reentry setters with this exact
+        // signature. The test keeps the DSO pinned while the hook is armed.
+        unsafe {
+            let symbol = dlsym(self.0, name.as_ptr());
+            assert!(!symbol.is_null());
+            let set: unsafe extern "C" fn(extern "C" fn()) = std::mem::transmute(symbol);
+            set(callback);
+        }
     }
 }
 
@@ -629,6 +636,18 @@ fn application_buffer(log: &Log) {
     log.check("channel_detached", 0);
     drop(session);
     view.disable().unwrap();
+    log.check("scheduling_disabled", 1);
+    log.check("application_unregister_entered", 0);
+    assert!(
+        buffer.info().is_err(),
+        "Disable does not release the Buffer"
+    );
+    assert_eq!(
+        owner.close().unwrap_err().diagnostic(),
+        Some("Scheduling Close requires explicit Buffer unregister and reconciliation")
+    );
+    assert!(owner.is_open());
+    log.check("channel_detached", 0);
     view.unregister_buffer(&mut buffer).unwrap();
     assert_eq!(buffer.read_storage(0, 16).unwrap(), [0xa5; 16]);
     buffer.close().unwrap();
@@ -678,6 +697,8 @@ scenarios! {
 
 #[path = "ir_scheduling/abort.rs"]
 mod abort;
+#[path = "ir_scheduling/disable.rs"]
+mod disable;
 #[path = "ir_scheduling/execute_task_ack.rs"]
 mod execute_task_ack;
 #[path = "ir_scheduling/prioritized.rs"]
@@ -715,6 +736,7 @@ fn scenario_child() {
             pending(&scenario, &log)
         }
         scenario if scenario.starts_with("abort-") => abort::run(scenario, &log),
+        scenario if scenario.starts_with("disable-") => disable::run(scenario, &log),
         scenario if scenario.starts_with("ack-") => execute_task_ack::run(scenario, &log),
         scenario if scenario.starts_with("prioritized-") => prioritized::run(scenario, &log),
         scenario if scenario.starts_with("rep-") => task_executing::run(scenario, &log),
