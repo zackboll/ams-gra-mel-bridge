@@ -104,6 +104,79 @@ closing the stream, Scheduling owner and Session.
 Starting and incorporated main: `de1cc45f21b0decc280101eb8fec02f8dc56c8b3`
 (tree `53fd21e07f527c4f677411bbc39f1d388fc18f9c`). The prerequisite PR #296
 merge `9f248ddb823dd3dab381b9351f7c47053ba72b5a` is ancestral. The only open
-PR at preflight (#295, Ada Image Disable) was unrelated. Changes from #296 to
-the fetched base are Python-only implementation changes and documentation.
-Native tree `fdfa5863b1b50fad835646a84e04a3709b9ac181` matches RUST-IR-032.
+PR at preflight (#295, Image standalone Disable) did not overlap any changed
+file. Changes from #296 to the fetched base are Python-only implementation
+changes and documentation. Native tree
+`fdfa5863b1b50fad835646a84e04a3709b9ac181` matches RUST-IR-032.
+
+## Qualification
+
+The qualified implementation/test source is
+`0759413ace3b49dd292d21d5dbbe3da0aeb56e19` (tree
+`d46e62117e4fb93dcc243a6abb5479965ee771bf`). Local evidence (runner scripts,
+source and artifact identities, logs, and exit statuses) is in
+`/home/zboll/git/ams-rust-ir-033-evidence/`. The PR records delivered HEAD,
+its tree and the synthetic merge identity. Qualification is on x86-64 Linux,
+GCC 14.2.0, Clang 19.1.7 and Rust 1.98.1; Rust 1.100.1 also passed formatting
+and Clippy. No real provider, Squall, hardware, ThreadSanitizer or non-LP64
+target was qualified.
+
+The RUST-IR-032 GCC Release, Clang Debug/Release, Clang ASan/UBSan and
+production artifacts were reused after checking the native Git tree, compiler
+and configuration settings, linked dependencies and instrumentation. GCC
+Debug was built for this matrix; the repository gates used separate build
+trees. The existing production baseline and feature DSOs are byte-identical
+(SHA-256 `19592e113c8cd02a612c403d35e2860597d9b0d5f3df8dbe658808c9486d3090`).
+They both have 362 versioned exports at `AMS_MEL_0.1`, including the six
+ScanPerformanceReport exports, no test hooks and SONAME `libams_mel_c.so.0`.
+`git diff` has no native or sys delta. **Production ABI delta: zero.**
+
+| Local command or configuration | Actual result |
+| --- | --- |
+| `cargo test --locked -p ams-mel-sys --test scheduling_scan_performance_abi` | Passed with matching GCC/Clang C11 probes across all four Debug/Release configurations. |
+| `ctest --test-dir <test-build> -R '^ir_scheduling_performance_' --no-tests=error --output-on-failure` | Inventory rechecked: 18 cases, including layout. All 18 passed on GCC/Clang Debug and Release. |
+| Focused native Scheduling, communications metadata and Buffer lifecycle tests | 350 passed per configuration, including `ir_scheduling_scan_conversion` (both directions), standalone Disable metadata coexistence, and outstanding Buffer Close obligations. |
+| Focused Rust Scheduling, C2 ModeCmd and crate identity | Per configuration: 67 private Scheduling tests (2 new), 219 compiled-mock Scheduling scenarios (15 new), 7 private and 9 compiled-mock ModeCmd tests, and 6 crate identity tests. Scheduling ScanTask and existing metadata regressions are included. |
+| Deterministic repetitions | 160 native Clang Debug (8 cases × 20) and 375 Rust against GCC Release (15 × 25); all passed. |
+| Focused Clang ASan/UBSan | 18/18 performance, 350/350 related native cases, and 80/80 lifecycle repetitions. UBSan fatal; leak detection off for intentional failed-detach retention. |
+| Rust ASan against GCC Release, then ordinary Rust against instrumented Clang facade/mock | Both passed 67 private and 219 compiled-mock Scheduling tests; the Rust ASan example also passed. |
+| `cargo test --locked --workspace`; `make test-rust` | Both passed: 995 Rust tests including 99 doctests (four new compile-fail ownership tests); 17 ignored. The Make target also passed all 1,284 native tests. |
+| Cargo check, Clippy `-D warnings` (all targets), formatting and Rustdoc | Passed. Safe-crate Rustdoc also denies missing documentation. |
+| `make check` | Exit 0: native build-tree isolation, 1,284/1,284 native CTest, Ada formatting and the full Ada smoke suite and examples. |
+| `make test-policy`; `make check-ir-api-coverage` | Both exit 0. The audit checked 127 headers and 148 operations; all 96 coverage regression tests passed. |
+| `make test-python` | Exit 0: 1,087 Python tests, compileall and the native prerequisite passed. |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | Both exit 0 (Alire 2.1.1); the latter ran the Ada smoke suite. |
+| Source integrity, final-newline, whitespace and no-shared-delta checks | Passed; 825 vendored files unchanged and no native, sys, Ada, Python or historical coverage change. |
+| Pinned mixed-language `make docs` with GNATdoc 26.0.0 | Exit 0 on `3f47f3380a28f5266cf0bb11fa631aeec7729c05` (tree `cb4b31656728d5d08cf4438ab759d485b2109535`); subsequent source changes were test-only. All four type pages and `method.open_scan_performance` verified in both public crates. |
+| Public example | Passed with test and production facades and the mock provider. 21 callbacks, 0 dropped, 7 malformed; retained scan IDs 17 and 4026531843 printed after closure. |
+
+Private tests rotate distinct bit patterns through all fourteen float
+positions, including positive/negative signaling NaNs, exercise every
+discriminator and check whole-report rejection on either side. The compiled
+mock independently checks every field of both scans after unload; an existing
+native view failpoint corrupts each discriminator in turn and proves one
+event close per error, with recovery. The mock also covers registration
+refusals, queue overflow, malformed input while full, allocation failure,
+fresh delivery to all other five families after this stream closes, admitted
+copy drainage, direct detach failure/retry, and deferred cleanup with and
+without failed detach. Native barriers, stable environment variables and
+isolated child processes are used, not sleeps. Shared-helper hostile-output
+and native concurrency matrices remain in their existing suites.
+
+Initial Clippy rejected two parity expressions in the private test fixture;
+the expressions were corrected without changing the fixture values. An
+existing TaskEvents optional-registration subprocess intermittently exited
+with SIGABRT after printing its completion marker in the Clang Debug and
+mixed runs. The same failure reproduced on the pre-feature RUST-IR-032
+branch twice in 16 full Scheduling runs. The regression test now waits for
+the existing final-owner notification after closing its KeepAlive observer;
+all four profiles and both sanitizer variants passed the affected test after
+that change, and 16 further full Clang Debug Scheduling runs passed. No
+production teardown behavior changed.
+
+The full native sanitizer suite was not rerun. The six prior sanitizer
+diagnostics and the separate RF interval-event timeout in
+[RUST-IR-030](rust-ir-030-scheduling-schedule-created.md#sanitizer-findings)
+remain open. The previously documented intermittent Python KeepAlive and
+CameraProtect lifetime failures and Ada `bad_function_call` remain open
+independently of these results; they did not reproduce in these local gates.
