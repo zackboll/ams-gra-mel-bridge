@@ -32,7 +32,8 @@ fn parameters(n: usize) -> ScanParameters {
             0xdead_beef,
         ][(n + offset) % 8]
     };
-    let (el, az) = if n % 2 == 0 {
+    let elevation_defined_with_range_and_altitude = n & 1 != 0;
+    let (el, az) = if !elevation_defined_with_range_and_altitude {
         (
             CoordinateFrameReference::Aircraft,
             CoordinateFrameReference::Inertial,
@@ -44,7 +45,7 @@ fn parameters(n: usize) -> ScanParameters {
         )
     };
     ScanParameters {
-        elevation_defined_with_range_and_altitude: n % 2 != 0,
+        elevation_defined_with_range_and_altitude,
         center_az_rad: float(0),
         center_el_rad: float(1),
         center_frame_ref_el: el,
