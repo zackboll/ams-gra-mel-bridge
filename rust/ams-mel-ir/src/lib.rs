@@ -46,10 +46,11 @@
 //! [`SchedulingChannel`] provides attachment, explicit Enable, capability
 //! snapshots, weak common requests and [`SchedulingChannel::exec_abort`].
 //! Later tasks added the Stare, Scan and Track tasks and prioritized track
-//! lists. Four of the six Scheduling-specific metadata callbacks are exposed:
+//! lists. Five of the six Scheduling-specific metadata callbacks are exposed:
 //! ExecuteTaskAck (RUST-IR-028), TaskExecutingRep (RUST-IR-029),
-//! SchedCreatedRep (RUST-IR-030) and UpdateTrackListResponse (RUST-IR-031).
-//! TaskEvents and ScanPerformanceReport remain unavailable in safe Rust.
+//! SchedCreatedRep (RUST-IR-030), UpdateTrackListResponse (RUST-IR-031) and
+//! TaskEvents (RUST-IR-032). ScanPerformanceReport remains unavailable in
+//! safe Rust.
 //!
 //! Scheduling prioritized track lists (RUST-IR-027):
 //! [`SchedulingChannel::send_prioritized_tracks`] submits a complete owned
@@ -79,6 +80,15 @@
 //! the existing [`TrackListResponse`] receipt. The stream never completes,
 //! correlates or cancels a [`TrackListRequest`], and a receipt is not proof
 //! of task execution or physical sensor behavior.
+//!
+//! Scheduling TaskEvents metadata (RUST-IR-032):
+//! [`SchedulingChannel::open_task_events`] independently registers the
+//! optional callback and returns a [`TaskEventsStream`]. Each owned
+//! [`TaskEvents`] carries a checked [`TaskEventType`] (including `NotSet` and
+//! both reserved values), the unsigned scan bar, stop number and track ID,
+//! and signed system time in nanoseconds. A provider `NotSupported` remains
+//! visible in [`TaskEventsOpenError::registration`]. An event is not proof of
+//! task success, physical motion or time synchronization.
 //!
 //! IR HealthStatus metadata (RUST-IR-002):
 //! [`HealthStatusChannel::open_metadata`] returns an independent
@@ -199,7 +209,8 @@ pub use ir_scheduling::{
     ScheduleCreatedOpenError, ScheduleCreatedStream, SchedulingChannel, SchedulingConfig,
     SchedulingPrioritizedTrackListCommand, SchedulingScanTask, SchedulingStareParameters,
     SchedulingStareTask, SchedulingTaskInfo, SchedulingTrackData, SchedulingTrackParameters,
-    SchedulingTrackTarget, SchedulingTrackTask, TaskCompletionStatus, TaskExecutingCounters,
+    SchedulingTrackTarget, SchedulingTrackTask, TaskCompletionStatus, TaskEventType, TaskEvents,
+    TaskEventsCounters, TaskEventsOpenError, TaskEventsStream, TaskExecutingCounters,
     TaskExecutingOpenError, TaskExecutingRep, TaskExecutingStream, TaskKind, TaskListAction,
     TrackListRequest, TrackListResponse, TrackListResult, UpdateTrackListCounters,
     UpdateTrackListOpenError, UpdateTrackListResponse, UpdateTrackListStream,

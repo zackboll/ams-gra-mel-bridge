@@ -83,3 +83,18 @@ fn update_track_list_types_are_identical_not_wrapped() {
     ) -> Result<ir::UpdateTrackListStream, ir::UpdateTrackListOpenError> =
         legacy::SchedulingChannel::open_update_track_list;
 }
+
+#[test]
+fn task_events_types_are_identical_not_wrapped() {
+    let _report: fn(ir::TaskEvents) -> legacy::TaskEvents = |value| value;
+    let _kind: fn(ir::TaskEventType) -> legacy::TaskEventType = |value| value;
+    let _counters: fn(ir::TaskEventsCounters) -> legacy::TaskEventsCounters = |value| value;
+    let _open_error: fn(ir::TaskEventsOpenError) -> legacy::TaskEventsOpenError = |value| value;
+    let _stream: fn(ir::TaskEventsStream) -> legacy::TaskEventsStream = |value| value;
+    let _event_type: fn(legacy::TaskEvents) -> ir::TaskEventType = |value| value.event_type;
+    let _open: fn(
+        &mut legacy::SchedulingChannel,
+        usize,
+    ) -> Result<ir::TaskEventsStream, ir::TaskEventsOpenError> =
+        legacy::SchedulingChannel::open_task_events;
+}

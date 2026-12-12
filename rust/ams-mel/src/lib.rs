@@ -41,11 +41,12 @@ pub use ams_mel_ir::{
     SecurityFileManagementCategory, SecurityIntegrityCategory, SecurityKeyManagementCategory,
     SecurityOutcome, SecuritySanitizationCategory, SecuritySeverity, SecuritySystemCategory,
     SensorType, Session, SessionOptions, StackedChannel, StackedConfig, StateTransitionStatus,
-    StreamCounters, SubsystemDependency, SubsystemStatus, TaskCompletionStatus,
-    TaskExecutingCounters, TaskExecutingOpenError, TaskExecutingRep, TaskExecutingStream, TaskKind,
-    TaskListAction, TemperatureState, TemperatureStatus, TrackListRequest, TrackListResponse,
-    TrackListResult, UciId, UpdateTrackListCounters, UpdateTrackListOpenError,
-    UpdateTrackListResponse, UpdateTrackListStream, SCHEDULING_TRACK_TARGET_CAPACITY,
+    StreamCounters, SubsystemDependency, SubsystemStatus, TaskCompletionStatus, TaskEventType,
+    TaskEvents, TaskEventsCounters, TaskEventsOpenError, TaskEventsStream, TaskExecutingCounters,
+    TaskExecutingOpenError, TaskExecutingRep, TaskExecutingStream, TaskKind, TaskListAction,
+    TemperatureState, TemperatureStatus, TrackListRequest, TrackListResponse, TrackListResult,
+    UciId, UpdateTrackListCounters, UpdateTrackListOpenError, UpdateTrackListResponse,
+    UpdateTrackListStream, SCHEDULING_TRACK_TARGET_CAPACITY,
 };
 
 #[doc(inline)]
