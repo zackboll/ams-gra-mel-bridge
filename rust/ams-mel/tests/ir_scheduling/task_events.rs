@@ -489,6 +489,9 @@ fn registration(fixture: &str, kind: ErrorKind, value: Option<CommandReturn>, lo
             }
         );
         keepalive.close().unwrap();
+        // A terminal result can precede retirement of the native worker's
+        // final owner. Wait before closing the parents and exiting the child.
+        wait_for_return_cleanup();
         view.close().unwrap();
     }
     channel.close().unwrap();
