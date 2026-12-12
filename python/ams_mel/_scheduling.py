@@ -10,6 +10,7 @@ from ._common import ChannelView, _open_channel_view
 from ._errors import ErrorKind, MelError, _call_with_diagnostic, _local_error
 from ._ffi import _channel_capabilities
 from ._scheduling_execute_task_ack import ExecuteTaskAckStream, _open_execute_task_ack
+from ._scheduling_schedule_created import ScheduleCreatedStream, _open_schedule_created
 from ._scheduling_task_executing import TaskExecutingRepStream, _open_task_executing
 from ._types import ChannelCapability
 
@@ -100,6 +101,18 @@ class SchedulingChannel:
         Serialize registration against other operations on this owner.
         """
         return _open_task_executing(self, queue_capacity)
+
+    def open_schedule_created(self, queue_capacity: int = 16) -> ScheduleCreatedStream:
+        """Explicitly register one-shot SchedCreatedRep metadata reception.
+
+        Permitted while Attached or Enabled; it never enables. Capacity limits
+        the number of queued reports, not their total activity-vector bytes.
+        This registration is independent of all other families. Local validation
+        and preparation failures leave the attempt available; native invocation
+        consumes it. MEL failures raise :class:`ScheduleCreatedOpenError`.
+        Serialize registration against other operations on this owner.
+        """
+        return _open_schedule_created(self, queue_capacity)
 
     def close(self) -> None:
         """Close, or explicitly retry only a proven retained detach failure.
