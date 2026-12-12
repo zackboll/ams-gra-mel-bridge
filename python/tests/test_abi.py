@@ -390,7 +390,8 @@ class AbiTests(unittest.TestCase):
         for module in (ams_mel, ir):
             self.assertEqual({name for name in dir(module)
                               if not name.startswith("_") and "schedul" in name.lower()},
-                             {"SchedulingConfig", "SchedulingChannel"})
+                             {"SchedulingConfig", "SchedulingChannel", "ScheduleCreatedCounters",
+                              "ScheduleCreatedOpenError", "ScheduleCreatedStream"})
 
     def test_private_scheduling_track_layout(self) -> None:
         """Raw TrackTask ABI only, checked against a strict compiled C11 probe."""

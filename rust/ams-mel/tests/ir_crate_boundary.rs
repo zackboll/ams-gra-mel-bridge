@@ -98,3 +98,20 @@ fn task_events_types_are_identical_not_wrapped() {
     ) -> Result<ir::TaskEventsStream, ir::TaskEventsOpenError> =
         legacy::SchedulingChannel::open_task_events;
 }
+
+#[test]
+fn scan_performance_types_are_identical_not_wrapped() {
+    let _report: fn(ir::ScanPerformanceReport) -> legacy::ScanPerformanceReport = |value| value;
+    let _counters: fn(ir::ScanPerformanceCounters) -> legacy::ScanPerformanceCounters =
+        |value| value;
+    let _error: fn(ir::ScanPerformanceOpenError) -> legacy::ScanPerformanceOpenError =
+        |value| value;
+    let _stream: fn(ir::ScanPerformanceStream) -> legacy::ScanPerformanceStream = |value| value;
+    let _scans: fn(legacy::ScanPerformanceReport) -> (ir::ScanParameters, ir::ScanParameters) =
+        |value| (value.commanded, value.achieved);
+    let _open: fn(
+        &mut legacy::SchedulingChannel,
+        usize,
+    ) -> Result<ir::ScanPerformanceStream, ir::ScanPerformanceOpenError> =
+        legacy::SchedulingChannel::open_scan_performance;
+}

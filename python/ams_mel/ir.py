@@ -231,6 +231,14 @@ from ._scheduling_execute_task_ack import (
     ExecuteTaskAckOpenError,
     ExecuteTaskAckStream,
 )
+from ._scheduling_schedule_created import (
+    ActivityRecord,
+    RangeAzimuthElevation,
+    SchedCreatedRep,
+    ScheduleCreatedCounters,
+    ScheduleCreatedOpenError,
+    ScheduleCreatedStream,
+)
 from ._scheduling_task_executing import (
     TaskCompletionStatus,
     TaskExecutingRep,
@@ -505,6 +513,12 @@ __all__ = [
     "TaskExecutingRepCounters",
     "TaskExecutingRepOpenError",
     "TaskExecutingRepStream",
+    "ActivityRecord",
+    "RangeAzimuthElevation",
+    "SchedCreatedRep",
+    "ScheduleCreatedCounters",
+    "ScheduleCreatedOpenError",
+    "ScheduleCreatedStream",
     "TrackConfig",
     "TrackChannel",
     "TrackStatus",
