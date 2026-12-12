@@ -83,7 +83,15 @@ fn created_probe(operation: u32) {
 }
 
 impl Pin {
-    fn event_raw(&self, kind: u32, bar: u32, stop: u32, time: i64, track: u32, null: bool) {
+    pub(super) fn event_raw(
+        &self,
+        kind: u32,
+        bar: u32,
+        stop: u32,
+        time: i64,
+        track: u32,
+        null: bool,
+    ) {
         // SAFETY: exact mock-only symbol/signature, while a live test DSO
         // reference and the provider's registered callback state exist.
         unsafe {
@@ -119,7 +127,7 @@ impl Pin {
 
     /// Fresh deliveries to the four other implemented families, via their
     /// existing mock hooks. Each returns whether a callback was invoked.
-    fn other_families_deliver(&self) {
+    pub(super) fn other_families_deliver(&self) {
         // SAFETY: exact mock-only symbols/signatures; the DSO is pinned.
         unsafe {
             let ack = dlsym(self.0, c"mock_scheduling_ack_deliver".as_ptr());
@@ -481,6 +489,9 @@ fn registration(fixture: &str, kind: ErrorKind, value: Option<CommandReturn>, lo
             }
         );
         keepalive.close().unwrap();
+        // A terminal result can precede retirement of the native worker's
+        // final owner. Wait before closing the parents and exiting the child.
+        wait_for_return_cleanup();
         view.close().unwrap();
     }
     channel.close().unwrap();

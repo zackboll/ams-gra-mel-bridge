@@ -6,6 +6,7 @@ use std::{fmt, marker::PhantomData};
 mod execute_task_ack;
 mod metadata;
 mod prioritized;
+mod scan_performance;
 mod schedule_created;
 mod task_events;
 mod task_executing;
@@ -21,6 +22,9 @@ use prioritized::{
 pub use prioritized::{
     RangeAzimuthElevation, SchedulingPrioritizedTrackListCommand, SchedulingTrackData, TaskKind,
     TrackListRequest, TrackListResponse, TrackListResult,
+};
+pub use scan_performance::{
+    ScanPerformanceCounters, ScanPerformanceOpenError, ScanPerformanceReport, ScanPerformanceStream,
 };
 pub use schedule_created::{
     ActivityRecord, SchedCreatedRep, ScheduleCreatedCounters, ScheduleCreatedOpenError,
