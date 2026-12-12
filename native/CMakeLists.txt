@@ -20,6 +20,7 @@ add_library(ams_mel_c SHARED src/abi.cpp src/provider.cpp src/ir_stream.cpp src/
     src/ir_scheduling_task_events.cpp
     src/ir_scheduling_scan_performance.cpp
     src/completion_probe.cpp
+    src/unload_probe.cpp
     src/rf_data.cpp src/rf_product_rx.cpp src/rf_admin.cpp src/rf_c2.cpp src/rf_virtual_aperture.cpp
     src/rf_job.cpp src/rf_job_interval_status.cpp src/rf_va_status.cpp)
 add_library(ams_mel::ams_mel_c ALIAS ams_mel_c)
@@ -61,7 +62,7 @@ if(UNIX AND NOT APPLE)
             ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_health_callbacks;\n        ams_mel_test_health_requests;\n        ams_mel_test_health_metadata_public_owners;\n        ams_mel_test_admission;\n        ams_mel_test_c2_requests;\n        ams_mel_test_calibration_callback;\n        ams_mel_test_calibration_status_callback;\n        ams_mel_test_image_odm_probe;\n        ams_mel_test_image_los_quaternion_probe;\n        ams_mel_test_navigation_requests;\n        ams_mel_test_instrumentation_requests;\n        ams_mel_test_track_requests;"
             ams_mel_test_exports "${ams_mel_test_exports}")
-        string(REPLACE "    global:" "    global:\n        ams_mel_test_common_from_instrumentation;\n        ams_mel_test_common_from_track;\n        ams_mel_test_common_from_health;\n        ams_mel_test_common_from_c2;\n        ams_mel_test_common_from_stream;\n        ams_mel_test_common_send_keepalive;\n        ams_mel_test_common_submit_comms_test;\n        ams_mel_test_common_close;\n        ams_mel_test_c2_submission;\n        ams_mel_test_completion_snapshot;\n        ams_mel_test_completion_wait;\n        ams_mel_test_completion_owner;\n        ams_mel_test_completion_boundary;\n        ams_mel_test_completion_owner_notify;\n        ams_mel_test_lost_cleanup_inspect;\n        ams_mel_test_lost_cleanup_rescue;"
+        string(REPLACE "    global:" "    global:\n        ams_mel_test_common_from_instrumentation;\n        ams_mel_test_common_from_track;\n        ams_mel_test_common_from_health;\n        ams_mel_test_common_from_c2;\n        ams_mel_test_common_from_stream;\n        ams_mel_test_common_send_keepalive;\n        ams_mel_test_common_submit_comms_test;\n        ams_mel_test_common_close;\n        ams_mel_test_c2_submission;\n        ams_mel_test_completion_snapshot;\n        ams_mel_test_completion_wait;\n        ams_mel_test_completion_owner;\n        ams_mel_test_completion_boundary;\n        ams_mel_test_completion_owner_notify;\n        ams_mel_test_unload_quiescence;\n        ams_mel_test_lost_cleanup_inspect;\n        ams_mel_test_lost_cleanup_rescue;"
             ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_rf_rx_observer_from;\n        ams_mel_test_rf_rx_observer_from_last_registration;\n        ams_mel_test_rf_rx_observe;\n        ams_mel_test_rf_rx_waiters;\n        ams_mel_test_rf_rx_drain_waiters;\n        ams_mel_test_rf_rx_preset_counters;\n        ams_mel_test_rf_rx_observer_close;\n        ams_mel_test_rf_rx_failpoint;\n        ams_mel_test_rf_rx_negative_control;\n        ams_mel_test_rf_rx_hold_next;\n        ams_mel_test_rf_rx_permanent_registrations;\n        ams_mel_test_rf_rx_corrupt_view;\n        ams_mel_test_rf_rx_events_closed;"
             ams_mel_test_exports "${ams_mel_test_exports}")
@@ -1799,6 +1800,44 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_diagnostic_allocation mock_ir_provider)
     ams_mel_warnings(test_diagnostic_allocation)
     add_test(NAME diagnostic_allocation COMMAND test_diagnostic_allocation)
+
+    # NATIVE-QA-002 deterministic regression for exit-time provider unload.
+    add_executable(test_unload_quiescence tests/test_unload_quiescence.c)
+    target_compile_features(test_unload_quiescence PRIVATE c_std_11)
+    set_target_properties(test_unload_quiescence PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_unload_quiescence PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_unload_quiescence PRIVATE
+        ams_mel::ams_mel_c ${CMAKE_DL_LIBS} Threads::Threads)
+    add_dependencies(test_unload_quiescence mock_ir_provider)
+    ams_mel_warnings(test_unload_quiescence)
+    foreach(case IN ITEMS worker-unload main-unload retained repeated early-exit-detected
+            sealed-late-unload exit-ordering provider-code-retired)
+        add_test(NAME unload_quiescence_${case} COMMAND test_unload_quiescence ${case})
+        set_tests_properties(unload_quiescence_${case} PROPERTIES TIMEOUT 60)
+    endforeach()
+
+    # NATIVE-QA-002: every compiled-C contract executable that links the
+    # contract-test facade waits for exit-time provider-unload quiescence
+    # after main returns (see tests/unload_quiescence.c). One shared wrapper,
+    # not a per-test or per-family workaround.
+    add_library(ams_mel_test_unload_quiescence STATIC tests/unload_quiescence.c)
+    target_compile_features(ams_mel_test_unload_quiescence PRIVATE c_std_11)
+    set_target_properties(ams_mel_test_unload_quiescence PROPERTIES C_EXTENSIONS OFF)
+    ams_mel_warnings(ams_mel_test_unload_quiescence)
+    get_property(ams_mel_all_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    set(ams_mel_unload_wrapped 0)
+    foreach(candidate IN LISTS ams_mel_all_targets)
+        get_target_property(candidate_type ${candidate} TYPE)
+        get_target_property(candidate_links ${candidate} LINK_LIBRARIES)
+        if(candidate_type STREQUAL "EXECUTABLE" AND candidate_links AND
+           "ams_mel::ams_mel_c" IN_LIST candidate_links)
+            target_link_libraries(${candidate} PRIVATE
+                -Wl,--wrap=main ams_mel_test_unload_quiescence)
+            math(EXPR ams_mel_unload_wrapped "${ams_mel_unload_wrapped} + 1")
+        endif()
+    endforeach()
+    message(STATUS "NATIVE-QA-002 unload quiescence wrapper: ${ams_mel_unload_wrapped} executables")
 endif()
 
 install(TARGETS ams_mel_c EXPORT ams_mel_cTargets
