@@ -231,6 +231,14 @@ from ._scheduling_execute_task_ack import (
     ExecuteTaskAckOpenError,
     ExecuteTaskAckStream,
 )
+from ._scheduling_task_executing import (
+    TaskCompletionStatus,
+    TaskExecutingRep,
+    TaskExecutingRepCounters,
+    TaskExecutingRepOpenError,
+    TaskExecutingRepStream,
+    TaskKind,
+)
 from ._track import TrackChannel
 from ._track_data_update import (
     TrackDataUpdateCompleted, TrackDataUpdateRejected, TrackDataUpdateRequest,
@@ -491,6 +499,12 @@ __all__ = [
     "ExecuteTaskAckCounters",
     "ExecuteTaskAckOpenError",
     "ExecuteTaskAckStream",
+    "TaskKind",
+    "TaskCompletionStatus",
+    "TaskExecutingRep",
+    "TaskExecutingRepCounters",
+    "TaskExecutingRepOpenError",
+    "TaskExecutingRepStream",
     "TrackConfig",
     "TrackChannel",
     "TrackStatus",

@@ -57,6 +57,9 @@ SchedulingChannel.open_execute_task_ack is explicit and one-shot. Receive,
 counters and close on one ExecuteTaskAckStream, and registration versus other
 operations on its Scheduling owner, require external serialization. The stream
 retains no Python parent; an acknowledgement is not request completion.
+SchedulingChannel.open_task_executing is a separate explicit one-shot with the
+same serialization and no-parent contract; a TaskExecutingRep reports what the
+provider says is executing, not task completion, success or request correlation.
 """
 
 from __future__ import annotations
@@ -246,6 +249,12 @@ from .ir import (
     ExecuteTaskAckCounters,
     ExecuteTaskAckOpenError,
     ExecuteTaskAckStream,
+    TaskKind,
+    TaskCompletionStatus,
+    TaskExecutingRep,
+    TaskExecutingRepCounters,
+    TaskExecutingRepOpenError,
+    TaskExecutingRepStream,
     TrackConfig,
     TrackChannel,
     TrackStatus,
@@ -489,6 +498,12 @@ for _public_symbol in (
     ExecuteTaskAckCounters,
     ExecuteTaskAckOpenError,
     ExecuteTaskAckStream,
+    TaskKind,
+    TaskCompletionStatus,
+    TaskExecutingRep,
+    TaskExecutingRepCounters,
+    TaskExecutingRepOpenError,
+    TaskExecutingRepStream,
     TrackConfig,
     TrackChannel,
     TrackStatus,
@@ -731,6 +746,12 @@ __all__ = [
     "ExecuteTaskAckCounters",
     "ExecuteTaskAckOpenError",
     "ExecuteTaskAckStream",
+    "TaskKind",
+    "TaskCompletionStatus",
+    "TaskExecutingRep",
+    "TaskExecutingRepCounters",
+    "TaskExecutingRepOpenError",
+    "TaskExecutingRepStream",
     "TrackConfig",
     "TrackChannel",
     "TrackStatus",

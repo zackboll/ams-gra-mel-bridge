@@ -109,7 +109,8 @@ class ConfigTests(SchedulingCase):
             m.SchedulingChannel()
         self.assertEqual({name for name in dir(m.SchedulingChannel) if not name.startswith("_")},
                          {"is_open", "enable", "capabilities", "channel_view", "close",
-                          "open_execute_task_ack"})  # PY-MEL-032: explicit opt-in only.
+                          "open_execute_task_ack",  # PY-MEL-032: explicit opt-in only.
+                          "open_task_executing"})  # PY-MEL-033: explicit opt-in only.
         self.assertFalse(hasattr(m.ChannelView, "disable"))
         with m.Session.open(provider(), "sched-config", "") as session:
             with session.open_scheduling_channel(value) as scheduling:
