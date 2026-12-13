@@ -11,6 +11,7 @@ from ._errors import ErrorKind, MelError, _call_with_diagnostic, _local_error
 from ._ffi import _channel_capabilities
 from ._requests import ReturnRequest
 from ._scheduling_execute_task_ack import ExecuteTaskAckStream, _open_execute_task_ack
+from ._scheduling_scan import SchedulingScanTask, _marshal_scan_task
 from ._scheduling_scan_performance import ScanPerformanceStream, _open_scan_performance
 from ._scheduling_schedule_created import ScheduleCreatedStream, _open_schedule_created
 from ._scheduling_stare import SchedulingStareTask, _marshal_stare_task
@@ -108,7 +109,18 @@ class SchedulingChannel:
         self._require_open()
         return self._submit_return(_marshal_stare_task(task), "ams_mel_ir_scheduling_exec_stare", "StareTask")
 
-    def _submit_return(self, raw: _native.IrTaskInfoV1 | _native.IrStareTaskV1,
+    def exec_scan(self, task: SchedulingScanTask) -> ReturnRequest:
+        """Submit the ScanTask overload once; native admission requires Enabled.
+
+        The complete task is validated and copied for submission. Observe
+        completion separately; timeout and observer closure do not cancel
+        admitted work. No metadata is registered or consumed. Serialize with
+        other operations on this owner, including close.
+        """
+        self._require_open()
+        return self._submit_return(_marshal_scan_task(task), "ams_mel_ir_scheduling_exec_scan", "ScanTask")
+
+    def _submit_return(self, raw: _native.IrTaskInfoV1 | _native.IrStareTaskV1 | _native.IrScanTaskV1,
                        symbol: str, operation: str) -> ReturnRequest:
         request = ReturnRequest._from_owner(_native.IrReturnRequestHandle())
 
