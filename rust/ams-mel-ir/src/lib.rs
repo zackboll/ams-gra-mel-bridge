@@ -41,8 +41,8 @@
 //! [`ChannelView`].
 //! [`StackedChannel`] provides the required fourth-channel foundation: owned
 //! [`StackedConfig`], discovery-derived attachment, explicit Enable, complete
-//! capabilities and weak common requests. It does not provide acquisition or
-//! metadata callback registration.
+//! capabilities and a weak view for common requests and communications
+//! metadata. It does not provide acquisition.
 //! [`SchedulingChannel`] provides attachment, explicit Enable, capability
 //! snapshots, weak common requests and [`SchedulingChannel::exec_abort`].
 //! Later tasks added the Stare, Scan and Track tasks and prioritized track
@@ -51,8 +51,8 @@
 //! SchedCreatedRep (RUST-IR-030), UpdateTrackListResponse (RUST-IR-031),
 //! TaskEvents (RUST-IR-032), and ScanPerformanceReport (RUST-IR-033).
 //! This covers the Scheduling-specific interface, not every inherited service.
-//! The existing generic [`ChannelView`] operations (standalone Disable,
-//! ChannelCommsTestRep reception and Buffer registration/unregistration) are unchanged.
+//! Use its weak [`ChannelView`] for [standalone Disable](ChannelView::disable)
+//! and independent [communications metadata](ChannelView::open_comms_metadata).
 //!
 //! Scheduling prioritized track lists (RUST-IR-027):
 //! [`SchedulingChannel::send_prioritized_tracks`] submits a complete owned
