@@ -462,9 +462,13 @@ package AMS.MEL.IR.Channel is
 
    procedure Disable (Channel : View);
    --  Explicitly disable C2, HealthAndStatus, Instrumentation, Scheduling, Track,
-   --  StackedImage or control-only Image without detaching it. Success leaves the owner Attached;
-   --  never-enabled and already-disabled owners are no-ops. Subsequent explicit
-   --  Enable/Start attempts the provider again. Acquisition Image is unsupported.
+   --  StackedImage or Image without detaching it. Success leaves the same owner
+   --  attached; explicit Enable/Start attempts the provider again. For acquisition
+   --  Image, Disable requires a running stream; before Start and after Disable
+   --  it is rejected. Those cases are no-ops for the other profiles.
+   --  Acquisition stops accepting new frames, but queued frames, live leases,
+   --  registered buffers and metadata receivers keep their existing ownership.
+   --  This is not terminal Stop or Close. Start reuses the existing buffers.
    --  This neither cancels requests nor removes callbacks or proves quiescence.
    --  Instrumentation, Scheduling and Track typed commands require re-enable; their existing metadata
    --  streams, queued reports, counters and admitted futures remain available. Application
@@ -474,8 +478,8 @@ package AMS.MEL.IR.Channel is
    --  If an outstanding Buffer obligation prevents Close and the failed lifecycle
    --  prevents unregister, the provider graph remains retained.
    --  @param Channel Weak view of an eligible channel; serialize against Close of this view.
-   --  @exception Provider_Error Closed or ineligible channel, provider refusal,
-   --    provider exception, or uncertain lifecycle state.
+   --  @exception Provider_Error Closed or ineligible channel, provider refusal
+   --    (with the numeric Return when available), provider exception, or uncertain lifecycle state.
 
    type Outcome is (Success, Rejected);
    --  Terminal upstream result category, not submission status or evidence of
