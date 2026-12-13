@@ -413,5 +413,26 @@ class PythonReferenceTests(unittest.TestCase):
         self.assertNotEqual(before["sources"], after["sources"])
 
 
+class SchedulingScanReferenceTests(unittest.TestCase):
+    def test_scan_task_and_submission_are_documented_with_canonical_types(self):
+        model = reference.inventory(ROOT)
+        modules = {module["name"]: module["exports"] for module in model["public_modules"]}
+        self.assertEqual([name for name, values in modules.items() if "SchedulingScanTask" in values],
+                         ["ams_mel.ir"])
+        exports = {item["name"]: item for item in model["exports"]}
+        task = exports["SchedulingScanTask"]
+        self.assertTrue(task["frozen"])
+        self.assertEqual([(field["name"], field["annotation"]) for field in task["fields"]],
+                         [("command_id", "int"), ("parameters", "ScanParameters"),
+                          ("task_info", "SchedulingTaskInfo")])
+        channel = exports["SchedulingChannel"]
+        submit, = (method for method in channel["members"] if method["name"] == "exec_scan")
+        self.assertEqual(submit["signature"], "exec_scan(self, task: SchedulingScanTask) -> ReturnRequest")
+        files, _ = reference.generate(ROOT)
+        self.assertIn(b'api/SchedulingChannel.html#exec_scan', files["api/ReturnRequest.html"])
+        self.assertIn(b'ScanParameters.html', files["api/SchedulingScanTask.html"])
+        self.assertIn(b'SchedulingTaskInfo.html', files["api/SchedulingScanTask.html"])
+
+
 if __name__ == "__main__":
     unittest.main()

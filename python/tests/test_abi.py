@@ -391,7 +391,8 @@ class AbiTests(unittest.TestCase):
             self.assertEqual({name for name in dir(module)
                               if not name.startswith("_") and "schedul" in name.lower()},
                              {"SchedulingConfig", "SchedulingChannel", "SchedulingTaskInfo",
-                              "SchedulingStareParameters", "SchedulingStareTask", "ScheduleCreatedCounters",
+                              "SchedulingScanTask", "SchedulingStareParameters", "SchedulingStareTask",
+                              "ScheduleCreatedCounters",
                               "ScheduleCreatedOpenError", "ScheduleCreatedStream"})
 
     def test_private_scheduling_track_layout(self) -> None:
@@ -434,7 +435,7 @@ class AbiTests(unittest.TestCase):
         self.assertEqual(actual, expected)
 
     def test_private_scheduling_scan_layout(self) -> None:
-        """Raw ScanTask ABI only, checked against a strict compiled C11 probe."""
+        """ScanTask ABI checked against a strict compiled C11 probe."""
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as temp:
             executable = Path(temp) / "layout"
@@ -445,6 +446,11 @@ class AbiTests(unittest.TestCase):
             actual = [int(v) for v in subprocess.check_output([str(executable)], text=True).split()]
         self.assertEqual(actual, self._layout(_native.IrScanTaskV1,
                                              "scan_parameters", "task_info", "command_id"))
+        # The general-mode and AbortTask probes cover these exact nested records.
+        self.assertEqual(_native.IrScanTaskV1._fields_, [
+            ("scan_parameters", _native.IrScanParamV1), ("task_info", _native.IrTaskInfoV1),
+            ("command_id", ctypes.c_uint32),
+        ])
 
     def test_private_scheduling_stare_layout(self) -> None:
         """StareTask ABI checked against a strict compiled C11 probe."""
