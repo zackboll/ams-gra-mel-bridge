@@ -9,11 +9,13 @@ from . import _native
 from ._common import ChannelView, _open_channel_view
 from ._errors import ErrorKind, MelError, _call_with_diagnostic, _local_error
 from ._ffi import _channel_capabilities
+from ._requests import ReturnRequest
 from ._scheduling_execute_task_ack import ExecuteTaskAckStream, _open_execute_task_ack
 from ._scheduling_scan_performance import ScanPerformanceStream, _open_scan_performance
 from ._scheduling_schedule_created import ScheduleCreatedStream, _open_schedule_created
 from ._scheduling_task_events import TaskEventsStream, _open_task_events
 from ._scheduling_task_executing import TaskExecutingRepStream, _open_task_executing
+from ._scheduling_task_info import SchedulingTaskInfo, _marshal_task_info
 from ._scheduling_update_track_list import UpdateTrackListStream, _open_update_track_list
 from ._types import ChannelCapability
 
@@ -81,6 +83,39 @@ class SchedulingChannel:
         """Return a weak common view that retains neither this owner nor Session."""
         self._require_open()
         return _open_channel_view(_native.ams_mel_ir_channel_from_scheduling, self._owner)
+
+    def exec_abort(self, info: SchedulingTaskInfo) -> ReturnRequest:
+        """Submit the AbortTask overload once; native admission requires Enabled.
+
+        The supplied action is not rewritten. Submission and completion are
+        separate; submission failure does not prove the provider did no work.
+        Waiting or closing the request does not cancel admitted work. No
+        metadata is registered or consumed. Serialize with other operations
+        on this channel, including close.
+        """
+        self._require_open()
+        raw = _marshal_task_info(info)
+        request = ReturnRequest._from_owner(_native.IrReturnRequestHandle())
+
+        def submit(diagnostic, required):
+            dispatch = _native.ams_mel_ir_scheduling_exec_abort
+            args = (_ctypes.byref(raw), request._owner_pointer, diagnostic,
+                    len(diagnostic), _ctypes.byref(required))
+            self._require_open()
+            return dispatch(self._owner, *args)
+
+        try:
+            _call_with_diagnostic(submit)
+            if not request.is_open:
+                raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,
+                                   "AbortTask submission succeeded without returning a request owner")
+        except BaseException:
+            # One best-effort attempt for an unexpected publication. Do not
+            # let finalization retry if native close leaves ownership uncertain.
+            request.__del__()
+            request._owner.value = None
+            raise
+        return request
 
     def open_execute_task_ack(self, queue_capacity: int = 16) -> ExecuteTaskAckStream:
         """Explicitly register one-shot ExecuteTaskAck metadata reception.

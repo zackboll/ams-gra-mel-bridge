@@ -113,7 +113,7 @@ std::deque<HeldCompletion> completion_gate_pending;
 std::uint64_t completion_gate_submitted{};
 std::uint64_t completion_gate_released{};
 bool completion_gate_exception{};
-bool completion_gate_resource_rejection{};
+unsigned completion_gate_rejected_families{};
 std::vector<std::pair<unsigned, std::weak_ptr<void>>> completion_results;
 
 extern "C" __attribute__((visibility("default"))) unsigned mock_completion_live_results(
@@ -135,7 +135,7 @@ mel::RequestFor<T> held_request(std::shared_ptr<T> result, unsigned family)
         std::lock_guard lock{completion_gate_mutex};
         completion_results.emplace_back(family, result);
         const bool exceptional = completion_gate_exception;
-        const bool rejected = completion_gate_resource_rejection && family == 0U;
+        const bool rejected = (completion_gate_rejected_families & (1U << family)) != 0U;
         completion_gate_pending.push_back({family, [promise, exceptional, rejected, result = std::move(result)] () mutable {
             if (exceptional) {
                 result.reset();
@@ -185,7 +185,12 @@ extern "C" __attribute__((visibility("default"))) int mock_completion_gate(
 {
     if (operation > 4U) return 0;
     if (operation == 3U) completion_gate_exception = true;
-    if (operation == 4U) completion_gate_resource_rejection = true;
+    if (operation == 4U) {
+        // Legacy zero selects Mode; an explicit mask can select the two
+        // inherited request families without changing the promise gate.
+        std::lock_guard lock{completion_gate_mutex};
+        completion_gate_rejected_families = amount == 0 ? 1U : static_cast<unsigned>(amount);
+    }
     if (operation == 1U) {
         std::unique_lock lock{completion_gate_mutex};
         if (!completion_gate_ready.wait_for(lock, std::chrono::seconds{15},
@@ -7986,7 +7991,7 @@ public:
         }
         if (config.getChannelType() == irmel::ChannelType::Instrumentation) {
             if (instance_ == "instr-attach-null") return {};
-            if (instance_ == "instr-wrong-type")
+            if (instance_ == "instr-wrong-type" || instance_ == "instr-open-detach-fail")
                 return std::make_shared<MockHealthStatusChannel>(instance_);
             if (instance_ == "instr-config") {
                 const auto& channel_id = config.getChanID();
@@ -8116,6 +8121,7 @@ public:
              instance_ == "c2-detach-fail" ||
              instance_ == "health-detach-fail" ||
              instance_ == "instr-detach-fail" ||
+             instance_ == "instr-open-detach-fail" ||
              instance_ == "instr-disable035-detach-fail" ||
              instance_ == "instr-disable035-sticky-detach" ||
              instance_ == "instr-disable035-close-retry" ||

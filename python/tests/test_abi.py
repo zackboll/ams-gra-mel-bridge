@@ -390,7 +390,7 @@ class AbiTests(unittest.TestCase):
         for module in (ams_mel, ir):
             self.assertEqual({name for name in dir(module)
                               if not name.startswith("_") and "schedul" in name.lower()},
-                             {"SchedulingConfig", "SchedulingChannel", "ScheduleCreatedCounters",
+                             {"SchedulingConfig", "SchedulingChannel", "SchedulingTaskInfo", "ScheduleCreatedCounters",
                               "ScheduleCreatedOpenError", "ScheduleCreatedStream"})
 
     def test_private_scheduling_track_layout(self) -> None:
