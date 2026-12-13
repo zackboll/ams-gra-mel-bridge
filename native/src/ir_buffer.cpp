@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/provider_common.hpp"
@@ -47,6 +48,7 @@ extern "C" ams_mel_status_t ams_mel_ir_buffer_open(
     ams_mel_ir_buffer **output, std::uint32_t *result,
     char *d, std::size_t cap, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     if (result) *result = UINT32_MAX;
     return boundary(d, cap, required, [&]() -> ams_mel_status_t {
         if (!output || *output || !session || !session->state || !result || !size ||
@@ -84,6 +86,7 @@ extern "C" ams_mel_status_t ams_mel_ir_buffer_get_info(
     ams_mel_ir_buffer *b, ams_mel_ir_buffer_info_v1 *output,
     char *d, std::size_t cap, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return boundary(d, cap, required, [&]() -> ams_mel_status_t {
         if (!b || !output) return AMS_MEL_INVALID_ARGUMENT;
         std::lock_guard lock{b->mutex};
@@ -108,6 +111,7 @@ extern "C" ams_mel_status_t ams_mel_ir_buffer_get_flags(
     std::size_t *count, std::uint32_t *result,
     char *d, std::size_t cap, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     if (count) *count = 0;
     if (result) *result = UINT32_MAX;
     return boundary(d, cap, required, [&]() -> ams_mel_status_t {
@@ -133,6 +137,7 @@ extern "C" ams_mel_status_t ams_mel_ir_buffer_set_flags(
     ams_mel_ir_buffer *b, const std::uint32_t *flags, std::size_t count,
     char *d, std::size_t cap, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return boundary(d, cap, required, [&]() -> ams_mel_status_t {
         if (!b || (!flags && count) || count > std::vector<irmel::BufferFlag>{}.max_size())
             return AMS_MEL_INVALID_ARGUMENT;
@@ -153,6 +158,7 @@ extern "C" ams_mel_status_t ams_mel_ir_buffer_add_flag(
     ams_mel_ir_buffer *b, std::uint32_t flag,
     char *d, std::size_t cap, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return boundary(d, cap, required, [&]() -> ams_mel_status_t {
         if (!b || flag > AMS_MEL_IR_BUFFER_RDMA) return AMS_MEL_INVALID_ARGUMENT;
         std::lock_guard lock{b->mutex};
@@ -166,6 +172,7 @@ extern "C" ams_mel_status_t ams_mel_ir_buffer_read_storage(
     ams_mel_ir_buffer *b, std::uint64_t offset, std::uint8_t *bytes, std::size_t count,
     char *d, std::size_t cap, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return boundary(d, cap, required, [&]() -> ams_mel_status_t {
         if (!b) return AMS_MEL_INVALID_ARGUMENT;
         std::lock_guard lock{b->mutex};
@@ -180,6 +187,7 @@ extern "C" ams_mel_status_t ams_mel_ir_buffer_write_storage(
     ams_mel_ir_buffer *b, std::uint64_t offset, const std::uint8_t *bytes, std::size_t count,
     char *d, std::size_t cap, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return boundary(d, cap, required, [&]() -> ams_mel_status_t {
         if (!b) return AMS_MEL_INVALID_ARGUMENT;
         std::lock_guard lock{b->mutex};
@@ -193,6 +201,7 @@ extern "C" ams_mel_status_t ams_mel_ir_buffer_write_storage(
 extern "C" ams_mel_status_t ams_mel_ir_buffer_close(
     ams_mel_ir_buffer **b, char *d, std::size_t cap, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return boundary(d, cap, required, [&]() -> ams_mel_status_t {
         if (!b) return AMS_MEL_INVALID_ARGUMENT;
         if (!*b) return AMS_MEL_OK;

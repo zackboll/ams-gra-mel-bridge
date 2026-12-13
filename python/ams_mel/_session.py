@@ -17,6 +17,7 @@ from ._errors import (
 )
 from ._validation import (
     _utf8_input,
+    _validate_timeout,
     _validate_uint32,
 )
 from ._types import (
@@ -57,6 +58,25 @@ from ._health import (
 from ._scheduling import SchedulingChannel
 from ._stacked import StackedChannel
 from ._track import TrackChannel
+
+
+def shutdown(timeout_ms: int) -> None:
+    """Establish the final IR and RF shutdown fence for this native facade.
+
+    Stop submissions, close provider-backed owners and release leases before
+    normal process exit. No new provider opens are allowed after even a
+    zero-time poll. Raises ``MelError`` (``TIMEOUT``) if loader references or
+    workers remain, including permanent retention. Retry is allowed. This does
+    not cancel work, force unload, or replace explicit close. Call outside
+    provider callbacks; never install this as an implicit finalizer.
+    """
+    _validate_timeout(timeout_ms)
+    native_shutdown = _native.ams_mel_shutdown
+    if native_shutdown is None:
+        raise _local_error(ErrorKind.SYMBOL_NOT_FOUND, "native facade has no shutdown fence")
+    _call_with_diagnostic(
+        lambda buffer, required: native_shutdown(timeout_ms, buffer, len(buffer), required)
+    )
 
 
 def abi_version() -> AbiVersion:

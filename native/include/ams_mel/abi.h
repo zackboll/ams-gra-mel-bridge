@@ -2228,6 +2228,34 @@ typedef struct ams_mel_provider_version_v1 {
 AMS_MEL_API ams_mel_status_t ams_mel_get_abi_version(
     ams_mel_abi_version_v1 *out_version) AMS_MEL_NOEXCEPT;
 
+/* Final shutdown fence, shared by all IR and RF owners using this instance of
+ * the facade. Stop application work and close provider-backed owners, including
+ * independent Buffer owners and frame leases; synchronize other threads before
+ * normal exit. Existing handles can still be used and closed after this call
+ * begins, but top-level opens not already admitted are refused before loading
+ * a provider, with AMS_MEL_LIBRARY_LOAD_FAILED.
+ * Even a zero-time poll or a timeout closes that admission permanently.
+ *
+ * AMS_MEL_OK means all facade loader references have been released, their
+ * dlclose calls returned successfully, and all facade completion workers have
+ * been joined. It does not certify disposal of independent provider loader
+ * references, provider-owned threads or arbitrary callbacks. Request result
+ * availability is not this fence. Shutdown neither closes handles, cancels
+ * work nor forces unload. Live owners, unsettled futures and intentionally
+ * retained libraries can cause AMS_MEL_TIMEOUT indefinitely. A failure or
+ * timeout is not permission to proceed with ordinary process termination.
+ *
+ * timeout_ms bounds synchronization waiting; zero polls. Concurrent calls
+ * have independent deadlines. Repeated calls retry the same drain; after OK,
+ * valid calls remain successful. Invalid diagnostic storage, or reentry on a
+ * facade provider-call, loader, or completion-worker stack, returns
+ * AMS_MEL_INVALID_ARGUMENT without changing admission. Do not call from any
+ * provider callback. See docs/native-qa-003-production-shutdown-quiescence.md.
+ */
+AMS_MEL_API ams_mel_status_t ams_mel_shutdown(
+    uint32_t timeout_ms, char *diagnostic, size_t diagnostic_capacity,
+    size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
 /* Opens library_path with the platform dynamic loader, resolves the pinned IR
  * MEL getAPI_Manager/getControl C-linkage exports, creates both objects, and
  * calls Control::init(aperture_config_id). All input strings must be valid,
@@ -2273,10 +2301,11 @@ AMS_MEL_API ams_mel_status_t ams_mel_session_get_provider_version(
     size_t diagnostic_capacity,
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
-/* Destroys Control, then API_Manager, then unloads the provider library, and
- * clears the caller's owner. Passing a valid owner already cleared to NULL is
- * a successful no-op. session itself must not be NULL. No other thread may use
- * the same session while this operation runs.
+/* Clears the caller's owner. If children or admitted operations still use the
+ * Session, destruction of Control then API_Manager and provider-library release
+ * are deferred. This is not a shutdown fence; see ams_mel_shutdown. Passing an
+ * owner already cleared to NULL is a successful no-op. session itself must not
+ * be NULL. No other thread may use the same session while this operation runs.
  */
 AMS_MEL_API ams_mel_status_t ams_mel_session_close(
     ams_mel_session **session,

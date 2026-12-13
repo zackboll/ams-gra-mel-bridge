@@ -4,7 +4,7 @@
  *
  * The request engine is the established request architecture, unchanged:
  * Session CompletionPermit, a C2 lifetime claim taken under the C2 lock, an
- * unlocked provider send, a detached completion worker that is the only
+ * unlocked provider send, a completion worker that is the only
  * future::get() caller, and the allocation-free emergency retention path. The
  * C2 adapter (lifecycle rule + channel copy + CommonRequestClaim + typed send)
  * lives in ir_c2.cpp beside the private ChannelState.

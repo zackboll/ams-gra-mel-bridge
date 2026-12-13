@@ -3311,6 +3311,13 @@ pub struct AmsMelRfProductRxCountersV1 {
 extern "C" {
     pub fn ams_mel_get_abi_version(out_version: *mut AmsMelAbiVersionV1) -> AmsMelStatus;
 
+    pub fn ams_mel_shutdown(
+        timeout_ms: u32,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+
     pub fn ams_mel_session_open(
         library_path: *const c_char,
         instance: *const c_char,

@@ -3,8 +3,10 @@ project(ams_mel_c VERSION 0.1.0 LANGUAGES C CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
+find_package(Threads REQUIRED)
 
 option(AMS_MEL_BUILD_TESTS "Build native facade and mock-provider tests" OFF)
+option(AMS_MEL_BUILD_SHUTDOWN_REGRESSION "Test shutdown against the uninstrumented facade" OFF)
 # Scripts use this marker to reset build trees created before runtime-path
 # sanitization was introduced.
 set(AMS_MEL_SANITIZED_BUILD_ENVIRONMENT ON CACHE BOOL
@@ -21,6 +23,7 @@ add_library(ams_mel_c SHARED src/abi.cpp src/provider.cpp src/ir_stream.cpp src/
     src/ir_scheduling_scan_performance.cpp
     src/completion_probe.cpp
     src/unload_probe.cpp
+    src/shutdown.cpp
     src/rf_data.cpp src/rf_product_rx.cpp src/rf_admin.cpp src/rf_c2.cpp src/rf_virtual_aperture.cpp
     src/rf_job.cpp src/rf_job_interval_status.cpp src/rf_va_status.cpp)
 add_library(ams_mel::ams_mel_c ALIAS ams_mel_c)
@@ -43,7 +46,7 @@ target_include_directories(ams_mel_c SYSTEM PRIVATE
 target_include_directories(ams_mel_c SYSTEM PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/vendor/rf-mel/include
     ${CMAKE_CURRENT_SOURCE_DIR}/vendor/ams-vita/include)
-target_link_libraries(ams_mel_c PRIVATE ${CMAKE_DL_LIBS})
+target_link_libraries(ams_mel_c PRIVATE ${CMAKE_DL_LIBS} Threads::Threads)
 if(UNIX AND NOT APPLE)
     set(ams_mel_export_map "${CMAKE_CURRENT_SOURCE_DIR}/src/exports.map")
     if(AMS_MEL_BUILD_TESTS)
@@ -96,6 +99,29 @@ function(ams_mel_warnings target)
     endif()
 endfunction()
 ams_mel_warnings(ams_mel_c)
+
+if(AMS_MEL_BUILD_SHUTDOWN_REGRESSION)
+    if(AMS_MEL_BUILD_TESTS)
+        message(FATAL_ERROR "Shutdown regression requires AMS_MEL_BUILD_TESTS=OFF")
+    endif()
+    set(AMS_MEL_SHUTDOWN_IR_MOCK "" CACHE FILEPATH "Path to the separately built IR mock")
+    set(AMS_MEL_SHUTDOWN_RF_MOCK "" CACHE FILEPATH "Path to the separately built RF mock")
+    if(NOT EXISTS "${AMS_MEL_SHUTDOWN_IR_MOCK}" OR NOT EXISTS "${AMS_MEL_SHUTDOWN_RF_MOCK}")
+        message(FATAL_ERROR "Shutdown regression requires separate IR and RF mock DSOs")
+    endif()
+    enable_testing()
+    add_executable(test_production_shutdown tests/manual/native_qa_003_shutdown.c)
+    target_compile_features(test_production_shutdown PRIVATE c_std_11)
+    set_target_properties(test_production_shutdown PROPERTIES C_EXTENSIONS OFF ENABLE_EXPORTS ON)
+    target_link_libraries(test_production_shutdown PRIVATE ams_mel::ams_mel_c Threads::Threads ${CMAKE_DL_LIBS})
+    ams_mel_warnings(test_production_shutdown)
+    foreach(case IN ITEMS poll ready pending unscheduled unload retirement retained retained-detach
+            multi image reentry)
+        add_test(NAME production_shutdown_${case} COMMAND test_production_shutdown
+            "${AMS_MEL_SHUTDOWN_IR_MOCK}" "${AMS_MEL_SHUTDOWN_RF_MOCK}" ${case})
+        set_tests_properties(production_shutdown_${case} PROPERTIES TIMEOUT 25)
+    endforeach()
+endif()
 
 if(AMS_MEL_BUILD_TESTS)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)

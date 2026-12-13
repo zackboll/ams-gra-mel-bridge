@@ -1801,6 +1801,7 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_session_open_with_options",
                 "ams_mel_session_get_provider_version",
                 "ams_mel_session_close",
+                "ams_mel_shutdown",
                 "ams_mel_ir_stream_open",
                 "ams_mel_ir_image_control_open",
                 "ams_mel_ir_stream_start",
@@ -2048,8 +2049,8 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_rf_product_rx_event_close",
             ),
         )
-        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 362)
-        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 362)
+        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 363)
+        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 363)
         repository = Path(__file__).resolve().parents[2]
         exports = (repository / "native/src/exports.map").read_text(encoding="utf-8")
         exported = sorted(
@@ -2057,7 +2058,7 @@ class AbiTests(unittest.TestCase):
             for line in exports.splitlines()
             if line.strip().startswith("ams_mel_")
         )
-        self.assertEqual(len(exported), 362)
+        self.assertEqual(len(exported), 363)
         self.assertEqual(sorted(_native.BOUND_FUNCTION_NAMES), exported)
         for name in _native.BOUND_FUNCTION_NAMES:
             function = getattr(_native, name)

@@ -1,6 +1,7 @@
 /* Task 034B1A: RF AdminMEL is independent of DataMEL. No children are
  * published. Shutdown failure permanently retains the complete provider graph
  * through a pre-existing shared_ptr control block, without allocating. */
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/provider_common.hpp"
 #include "internal/shared_library.hpp"
@@ -81,6 +82,7 @@ extern "C" ams_mel_status_t ams_mel_rf_admin_open(
     const char *library_path, const char *configuration, ams_mel_rf_admin **out_admin,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (library_path == nullptr || configuration == nullptr || out_admin == nullptr ||
         *out_admin != nullptr || invalid_diagnostic(diagnostic, capacity)) {
@@ -89,7 +91,11 @@ extern "C" ams_mel_status_t ams_mel_rf_admin_open(
     }
     std::shared_ptr<SharedLibrary> library;
     try { library = std::make_shared<SharedLibrary>(library_path); }
-    catch (const std::bad_alloc&) {
+    catch (const ams_mel::internal::LoadAdmissionClosed&) {
+        write_diagnostic("provider load admission permanently closed by shutdown",
+                         diagnostic, capacity, required);
+        return AMS_MEL_LIBRARY_LOAD_FAILED;
+    } catch (const std::bad_alloc&) {
         write_diagnostic("allocation failed", diagnostic, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
     } catch (const std::exception& error) {
@@ -143,6 +149,7 @@ extern "C" ams_mel_status_t ams_mel_rf_admin_command_state(
     ams_mel_rf_admin *admin, ams_mel_rf_mfa_state_t state, std::uint32_t *accepted,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (admin == nullptr || !admin->state || !admin->state->admin || accepted == nullptr ||
         state >= AMS_MEL_IR_MFA_STATE_MAX_EXCLUSIVE ||
@@ -174,6 +181,7 @@ extern "C" ams_mel_status_t ams_mel_rf_admin_close(
     ams_mel_rf_admin **admin, char *diagnostic, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (admin == nullptr || invalid_diagnostic(diagnostic, capacity)) {
         write_diagnostic("invalid argument", diagnostic, capacity, required);

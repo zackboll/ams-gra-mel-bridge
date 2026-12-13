@@ -3,7 +3,7 @@
  * Ownership graph (never exposed through C):
  *
  *   ams_mel_rf_product_rx_request --shared_ptr--> CreateCompletion
- *   detached worker (sole future.get() caller) --> CreateWorkerInput
+ *   completion worker (sole future.get() caller) --> CreateWorkerInput
  *        CreateCompletion owns: cached outcome, unclaimed endpoint, RfChildClaim
  *
  *   ams_mel_rf_product_rx (claimed) owns: provider endpoint, the SAME
@@ -15,6 +15,7 @@
  *        -- and NOT the DataMEL, the endpoint, the public owner, or events.
  *
  *   ams_mel_rf_product_rx_event: immutable plain copies only. */
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/provider_common.hpp"
 #include "internal/rf_product_rx.hpp"
@@ -40,7 +41,6 @@
 #include <string>
 #include <string_view>
 #include <system_error>
-#include <thread>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -697,7 +697,7 @@ struct CreateCompletion {
     bool associations_enabled{};
 };
 
-/* Owned by the detached worker. Allocated before the provider call so that a
+/* Owned by the completion worker. Allocated before the provider call so that a
  * valid returned future always has an owner. */
 struct CreateWorkerInput {
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
@@ -974,7 +974,6 @@ static ams_mel_status_t submit_product_rx(
     std::shared_ptr<CreateCompletion> completion;
     std::shared_ptr<CreateWorkerInput> input;
     std::unique_ptr<ams_mel_rf_product_rx_request> owner;
-    std::unique_ptr<std::thread> worker;
     try {
         completion = std::make_shared<CreateCompletion>(version == 9U);
         completion->queue_capacity = config->queue_capacity;
@@ -985,7 +984,6 @@ static ams_mel_status_t submit_product_rx(
         input->completion = completion;
         owner = std::make_unique<ams_mel_rf_product_rx_request>();
         owner->completion = completion;
-        worker = std::make_unique<std::thread>();
     } catch (...) {
         write_diagnostic("allocation failed before provider create", diagnostic,
                          diagnostic_capacity, diagnostic_required);
@@ -1025,12 +1023,11 @@ static ams_mel_status_t submit_product_rx(
          * including by broken_promise, before it can trigger teardown. */
         input->expect_never_ready = take_failpoint(ExpectNeverReady);
         if (input->expect_never_ready)
-            *worker = std::thread{[input]() mutable noexcept { run_create_worker(std::move(input)); }};
+            start_completion_worker([input]() mutable noexcept { run_create_worker(std::move(input)); });
         else
 #endif
-            *worker = std::thread{AMS_MEL_COMPLETION_TASK(
-                [input]() mutable noexcept { run_create_worker(std::move(input)); })};
-        worker->detach();
+            start_completion_worker(AMS_MEL_COMPLETION_TASK(
+                [input]() mutable noexcept { run_create_worker(std::move(input)); }));
     } catch (...) {
         /* A valid future with no consumer: retain it, its completion, and
          * the child claim forever. No request is published. */
@@ -1048,6 +1045,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_submit_product_rx(
     ams_mel_rf_product_rx_request **out_request, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_product_rx(data, config, out_request, diagnostic,
                              diagnostic_capacity, diagnostic_required, 1U);
 }
@@ -1057,6 +1055,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_submit_product_rx_v2(
     ams_mel_rf_product_rx_request **out_request, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_product_rx(data, config, out_request, diagnostic,
                              diagnostic_capacity, diagnostic_required, 2U);
 }
@@ -1066,6 +1065,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_submit_product_rx_v3(
     ams_mel_rf_product_rx_request **out_request, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_product_rx(data, config, out_request, diagnostic,
                              diagnostic_capacity, diagnostic_required, 3U);
 }
@@ -1075,6 +1075,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_submit_product_rx_v4(
     ams_mel_rf_product_rx_request **out_request, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_product_rx(data, config, out_request, diagnostic,
                              diagnostic_capacity, diagnostic_required, 4U);
 }
@@ -1084,6 +1085,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_submit_product_rx_v5(
     ams_mel_rf_product_rx_request **out_request, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_product_rx(data, config, out_request, diagnostic,
                              diagnostic_capacity, diagnostic_required, 5U);
 }
@@ -1093,6 +1095,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_submit_product_rx_v6(
     ams_mel_rf_product_rx_request **out_request, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_product_rx(data, config, out_request, diagnostic,
                              diagnostic_capacity, diagnostic_required, 6U);
 }
@@ -1102,6 +1105,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_submit_product_rx_v7(
     ams_mel_rf_product_rx_request **out_request, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_product_rx(data, config, out_request, diagnostic,
                              diagnostic_capacity, diagnostic_required, 7U);
 }
@@ -1111,6 +1115,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_submit_product_rx_v8(
     ams_mel_rf_product_rx_request **out_request, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_product_rx(data, config, out_request, diagnostic,
                              diagnostic_capacity, diagnostic_required, 8U);
 }
@@ -1120,6 +1125,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_submit_product_rx_v9(
     ams_mel_rf_product_rx_request **out_request, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_product_rx(data, config, out_request, diagnostic,
                              diagnostic_capacity, diagnostic_required, 9U);
 }
@@ -1129,6 +1135,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_request_wait(
     ams_mel_rf_product_rx_request_result_v1 *out_result, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || request == nullptr ||
         !request->completion || out_result == nullptr)
@@ -1159,6 +1166,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_request_claim(
     ams_mel_rf_product_rx_info_v1 *out_info, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || request == nullptr ||
         !request->completion || out_endpoint == nullptr || *out_endpoint != nullptr ||
@@ -1313,6 +1321,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_request_close(
     ams_mel_rf_product_rx_request **request, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || request == nullptr)
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1344,6 +1353,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_receive(
     ams_mel_rf_product_rx_event **out_event, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || endpoint == nullptr ||
         !endpoint->state || out_event == nullptr || *out_event != nullptr)
@@ -1377,6 +1387,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_get_counters(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || endpoint == nullptr ||
         !endpoint->state || out_counters == nullptr)
@@ -1396,6 +1407,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_close(
     ams_mel_rf_product_rx **endpoint, char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || endpoint == nullptr)
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1440,6 +1452,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_event_view(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || event == nullptr ||
         out_view == nullptr || !event->association_ids.empty() || !event->stabilization_points.empty())
@@ -1458,6 +1471,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_event_view_v2(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || event == nullptr ||
         out_view == nullptr || !event->association_ids.empty() || !event->stabilization_points.empty())
@@ -1474,6 +1488,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_event_view_v3(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || event == nullptr ||
         out_view == nullptr || !event->association_ids.empty() || !event->stabilization_points.empty())
@@ -1489,6 +1504,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_event_view_v4(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || event == nullptr || out_view == nullptr || !event->association_ids.empty() || !event->stabilization_points.empty())
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1503,6 +1519,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_event_view_v5(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || event == nullptr || out_view == nullptr || !event->association_ids.empty() || !event->stabilization_points.empty())
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1517,6 +1534,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_event_view_v6(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || event == nullptr || out_view == nullptr || !event->association_ids.empty() || !event->stabilization_points.empty())
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1531,6 +1549,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_event_view_v7(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || event == nullptr || out_view == nullptr || !event->association_ids.empty() || !event->stabilization_points.empty())
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1543,6 +1562,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_event_view_v8(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || event == nullptr || out_view == nullptr || !event->stabilization_points.empty())
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1555,6 +1575,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_event_view_v9(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || event == nullptr || out_view == nullptr)
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1588,6 +1609,7 @@ extern "C" ams_mel_status_t ams_mel_rf_product_rx_event_close(
     ams_mel_rf_product_rx_event **event, char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (bad_diagnostic(diagnostic, diagnostic_capacity) || event == nullptr)
         return AMS_MEL_INVALID_ARGUMENT;

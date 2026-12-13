@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
@@ -450,12 +451,14 @@ extern "C" __attribute__((visibility("default"))) int ams_mel_test_health_metada
 
 extern "C" ams_mel_status_t ams_mel_ir_health_open(const ams_mel_session* session,const ams_mel_ir_health_config_v1* config,ams_mel_ir_health** output,char* out,std::size_t capacity,std::size_t* required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("",out,capacity,required);if(!session||!session->state||!config||!output||*output||(!out&&capacity)||config->channel_type!=AMS_MEL_IR_CHANNEL_HEALTH_AND_STATUS||!valid_view(config->channel_id.descriptive_label)||!valid_view(config->platform_id.descriptive_label)||!valid_view(config->sensor_location.key)||!valid_view(config->sensor_location.system_name))return AMS_MEL_INVALID_ARGUMENT;std::shared_ptr<HealthState> state;
     try{state=std::make_shared<HealthState>();state->session=session->state;mel::ForeignKey key{copy_view(config->sensor_location.key),copy_view(config->sensor_location.system_name)};mel::ComponentLocation location{config->sensor_location.offset_x_m,config->sensor_location.offset_y_m,config->sensor_location.offset_z_m,key};irmel::Config upstream{convert_id(config->channel_id),irmel::ChannelType::HealthAndStatus,convert_id(config->platform_id),std::move(location),{},false,false};state->channel=state->session->control->attachChannel(upstream);if(!state->channel){diagnostic("attachChannel returned null",out,capacity,required);return AMS_MEL_FACTORY_FAILED;}state->health=std::dynamic_pointer_cast<irmel::HealthStatusChannel>(state->channel);if(!state->health||!has_health(state->channel->getCapabilities())){bool detached=false;try{detached=state->session->control->detachChannel(state->channel)==irmel::Return::Success;}catch(...){}if(!detached)retain_failed(state);diagnostic(detached?"attached channel is not compatible HealthAndStatus":"incompatible HealthAndStatus channel and detach failed",out,capacity,required);return detached?AMS_MEL_INITIALIZATION_FAILED:AMS_MEL_PROVIDER_FAILED;}auto owner=std::make_unique<ams_mel_ir_health>();owner->state=std::move(state);*output=owner.release();return AMS_MEL_OK;}catch(const std::bad_alloc&){if(state&&state->channel)retain_failed(state);diagnostic("allocation failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}catch(...){if(state&&state->channel)retain_failed(state);diagnostic("provider exception during Health open",out,capacity,required);return AMS_MEL_PROVIDER_EXCEPTION;}
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_health_enable(ams_mel_ir_health* health,char* out,std::size_t capacity,std::size_t* required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!health || !health->state || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto state = health->state;
@@ -493,10 +496,12 @@ extern "C" ams_mel_status_t ams_mel_ir_health_enable(ams_mel_ir_health* health,c
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_health_get_capabilities(ams_mel_ir_health* health,ams_mel_ir_channel_capability** output,char* out,std::size_t capacity,std::size_t* required) noexcept
-{diagnostic("",out,capacity,required);if(!health||!health->state||!output||*output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;return health_capability(health->state,output,out,capacity,required);}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!health||!health->state||!output||*output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;return health_capability(health->state,output,out,capacity,required);}
 
 extern "C" ams_mel_status_t ams_mel_ir_health_metadata_open(ams_mel_ir_health* health,std::size_t queue_capacity,ams_mel_ir_health_metadata** output,char* out,std::size_t capacity,std::size_t* required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("",out,capacity,required);if(!health||!health->state||!queue_capacity||!output||*output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{std::shared_ptr<MetadataState> state;{std::lock_guard lock{health->state->mutex};if((health->state->lifecycle!=Lifecycle::Attached&&health->state->lifecycle!=Lifecycle::Enabled)||health->state->metadata_attempted)return AMS_MEL_INVALID_ARGUMENT;health->state->metadata_attempted=true;state=std::make_shared<MetadataState>();state->capacity=queue_capacity;health->state->metadata=state;}auto& channel=*health->state->health;
         auto one=channel.registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_Status*const)>{[state](irmel::Channel&,const mel::MFA_Status* value)noexcept{callback(state,[&]{return copy_mfa_status(value);});}});
         auto two=one==irmel::Return::Success?channel.registerMetadataCallback(std::function<void(irmel::Channel&,const mel::BIT_Status*const)>{[state](irmel::Channel&,const mel::BIT_Status* value)noexcept{callback(state,[&]{return copy_bit_status(value);});}}):irmel::Return::Fail;
@@ -508,21 +513,27 @@ extern "C" ams_mel_status_t ams_mel_ir_health_metadata_open(ams_mel_ir_health* h
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_health_metadata_receive(ams_mel_ir_health_metadata* metadata,std::uint32_t timeout_ms,ams_mel_ir_health_metadata_event** output,char* out,std::size_t capacity,std::size_t* required) noexcept
-{diagnostic("",out,capacity,required);if(!metadata||!metadata->state||!output||*output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{std::unique_lock lock{metadata->state->mutex};if(metadata->state->queue.empty()&&metadata->state->lifecycle==MetadataLifecycle::Active&&timeout_ms)metadata->state->ready.wait_for(lock,std::chrono::milliseconds{timeout_ms},[&]{return !metadata->state->queue.empty()||metadata->state->lifecycle!=MetadataLifecycle::Active;});if(!metadata->state->queue.empty()){auto owner=std::make_unique<ams_mel_ir_health_metadata_event>();owner->data=std::move(metadata->state->queue.front());metadata->state->queue.pop_front();*output=owner.release();return AMS_MEL_OK;}if(metadata->state->lifecycle==MetadataLifecycle::Failed)return AMS_MEL_PROVIDER_FAILED;if(metadata->state->lifecycle!=MetadataLifecycle::Active)return AMS_MEL_STREAM_STOPPED;return AMS_MEL_TIMEOUT;}catch(...){diagnostic("Health metadata receive failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!metadata||!metadata->state||!output||*output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{std::unique_lock lock{metadata->state->mutex};if(metadata->state->queue.empty()&&metadata->state->lifecycle==MetadataLifecycle::Active&&timeout_ms)metadata->state->ready.wait_for(lock,std::chrono::milliseconds{timeout_ms},[&]{return !metadata->state->queue.empty()||metadata->state->lifecycle!=MetadataLifecycle::Active;});if(!metadata->state->queue.empty()){auto owner=std::make_unique<ams_mel_ir_health_metadata_event>();owner->data=std::move(metadata->state->queue.front());metadata->state->queue.pop_front();*output=owner.release();return AMS_MEL_OK;}if(metadata->state->lifecycle==MetadataLifecycle::Failed)return AMS_MEL_PROVIDER_FAILED;if(metadata->state->lifecycle!=MetadataLifecycle::Active)return AMS_MEL_STREAM_STOPPED;return AMS_MEL_TIMEOUT;}catch(...){diagnostic("Health metadata receive failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}}
 
 extern "C" ams_mel_status_t ams_mel_ir_health_metadata_get_counters(const ams_mel_ir_health_metadata* metadata,ams_mel_ir_metadata_counters_v1* output,char* out,std::size_t capacity,std::size_t* required) noexcept
-{diagnostic("",out,capacity,required);if(!metadata||!metadata->state||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{std::lock_guard lock{metadata->state->mutex};*output=metadata->state->counters;return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!metadata||!metadata->state||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{std::lock_guard lock{metadata->state->mutex};*output=metadata->state->counters;return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
 
 extern "C" ams_mel_status_t ams_mel_ir_health_metadata_close(ams_mel_ir_health_metadata** metadata,char* out,std::size_t capacity,std::size_t* required) noexcept
-{diagnostic("",out,capacity,required);if(!metadata||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{auto* owner=std::exchange(*metadata,nullptr);if(owner){std::lock_guard lock{owner->state->mutex};if(owner->state->lifecycle==MetadataLifecycle::Active)owner->state->lifecycle=MetadataLifecycle::Inactive;owner->state->ready.notify_all();}delete owner;return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!metadata||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{auto* owner=std::exchange(*metadata,nullptr);if(owner){std::lock_guard lock{owner->state->mutex};if(owner->state->lifecycle==MetadataLifecycle::Active)owner->state->lifecycle=MetadataLifecycle::Inactive;owner->state->ready.notify_all();}delete owner;return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
 
 extern "C" ams_mel_status_t ams_mel_ir_health_metadata_event_view(const ams_mel_ir_health_metadata_event* event,const ams_mel_ir_health_metadata_event_v1** output,char* out,std::size_t capacity,std::size_t* required) noexcept
-{diagnostic("",out,capacity,required);if(!event||!event->data||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;*output=&event->data->view;return AMS_MEL_OK;}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!event||!event->data||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;*output=&event->data->view;return AMS_MEL_OK;}
 extern "C" ams_mel_status_t ams_mel_ir_health_metadata_event_close(ams_mel_ir_health_metadata_event** event,char* out,std::size_t capacity,std::size_t* required) noexcept
-{diagnostic("",out,capacity,required);if(!event||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{delete std::exchange(*event,nullptr);return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!event||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{delete std::exchange(*event,nullptr);return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
 
 extern "C" ams_mel_status_t ams_mel_ir_health_close(ams_mel_ir_health** health,char* out,std::size_t capacity,std::size_t* required) noexcept
-{diagnostic("",out,capacity,required);if(!health||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;auto* owner=*health;if(!owner)return AMS_MEL_OK;try{auto state=owner->state;bool now;std::shared_ptr<MetadataState> metadata;std::shared_ptr<NucState> nuc;{std::lock_guard lock{state->mutex};if(state->application_buffers.count)return AMS_MEL_PROVIDER_FAILED;state->lifecycle=Lifecycle::Closed;if(state->comms_metadata)state->comms_metadata->deactivate();now=state->requests==0U;metadata=state->metadata;nuc=state->nuc;}if(metadata){std::lock_guard lock{metadata->mutex};if(metadata->lifecycle==MetadataLifecycle::Active)metadata->lifecycle=MetadataLifecycle::Inactive;metadata->ready.notify_all();}if(nuc)nuc->deactivate();if(!now){*health=nullptr;delete owner;return AMS_MEL_OK;}const bool ok=cleanup(state,false);if(state->channel){diagnostic("Health detach failed; provider state retained",out,capacity,required);return AMS_MEL_PROVIDER_FAILED;}*health=nullptr;delete owner;if(!ok){diagnostic("Health disable failed",out,capacity,required);return AMS_MEL_PROVIDER_FAILED;}return AMS_MEL_OK;}catch(...){diagnostic("Health close failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!health||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;auto* owner=*health;if(!owner)return AMS_MEL_OK;try{auto state=owner->state;bool now;std::shared_ptr<MetadataState> metadata;std::shared_ptr<NucState> nuc;{std::lock_guard lock{state->mutex};if(state->application_buffers.count)return AMS_MEL_PROVIDER_FAILED;state->lifecycle=Lifecycle::Closed;if(state->comms_metadata)state->comms_metadata->deactivate();now=state->requests==0U;metadata=state->metadata;nuc=state->nuc;}if(metadata){std::lock_guard lock{metadata->mutex};if(metadata->lifecycle==MetadataLifecycle::Active)metadata->lifecycle=MetadataLifecycle::Inactive;metadata->ready.notify_all();}if(nuc)nuc->deactivate();if(!now){*health=nullptr;delete owner;return AMS_MEL_OK;}const bool ok=cleanup(state,false);if(state->channel){diagnostic("Health detach failed; provider state retained",out,capacity,required);return AMS_MEL_PROVIDER_FAILED;}*health=nullptr;delete owner;if(!ok){diagnostic("Health disable failed",out,capacity,required);return AMS_MEL_PROVIDER_FAILED;}return AMS_MEL_OK;}catch(...){diagnostic("Health close failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}}
 
 /* IRMEL-ADA-002: opt-in @Optional HealthStatusChannel NUC_TempData
  * registration, independent of ams_mel_ir_health_metadata_open. */
@@ -531,6 +542,7 @@ extern "C" ams_mel_status_t ams_mel_ir_health_nuc_open(
     ams_mel_ir_nuc_metadata **output, ams_mel_ir_return_t *registration,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!health || !health->state || !queue_capacity || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;

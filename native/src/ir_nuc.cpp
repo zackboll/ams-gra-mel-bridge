@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/ir_nuc.hpp"
 
@@ -174,6 +175,7 @@ extern "C" ams_mel_status_t ams_mel_ir_nuc_receive(
     ams_mel_ir_nuc_event **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     nuc_diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -206,6 +208,7 @@ extern "C" ams_mel_status_t ams_mel_ir_nuc_get_counters(
     const ams_mel_ir_nuc_metadata *metadata, ams_mel_ir_metadata_counters_v1 *output,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     nuc_diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -222,6 +225,7 @@ extern "C" ams_mel_status_t ams_mel_ir_nuc_close(
     ams_mel_ir_nuc_metadata **metadata, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     nuc_diagnostic("", out, capacity, required);
     if (!metadata || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = std::exchange(*metadata, nullptr);
@@ -234,6 +238,7 @@ extern "C" ams_mel_status_t ams_mel_ir_nuc_event_view(
     const ams_mel_ir_nuc_event *event, const ams_mel_ir_nuc_temp_data_event_v1 **output,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     nuc_diagnostic("", out, capacity, required);
     if (!event || !event->data || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -245,6 +250,7 @@ extern "C" ams_mel_status_t ams_mel_ir_nuc_event_close(
     ams_mel_ir_nuc_event **event, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     nuc_diagnostic("", out, capacity, required);
     if (!event || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*event, nullptr);

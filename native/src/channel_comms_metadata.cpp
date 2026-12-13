@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include "internal/channel_comms_metadata.hpp"
 
 #include <chrono>
@@ -78,6 +79,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_comms_metadata_receive(
     ams_mel_ir_channel_comms_test_report_v1 *report, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     if (required) *required = 1;
     if (out && capacity) *out = '\0';
     if (!owner || !owner->state || !report || (!out && capacity))
@@ -105,6 +107,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_comms_metadata_get_counters(
     ams_mel_ir_metadata_counters_v1 *output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     if (required) *required = 1;
     if (out && capacity) *out = '\0';
     if (!owner || !owner->state || !output || (!out && capacity))
@@ -120,6 +123,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_comms_metadata_close(
     ams_mel_ir_channel_comms_metadata **owner, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     if (required) *required = 1;
     if (out && capacity) *out = '\0';
     if (!owner || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;

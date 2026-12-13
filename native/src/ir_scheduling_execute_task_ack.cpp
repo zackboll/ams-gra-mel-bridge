@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/ir_scheduling_execute_task_ack.hpp"
 
@@ -307,6 +308,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_execute_task_ack_open(
     ams_mel_ir_scheduling_execute_task_ack_metadata **output, ams_mel_ir_return_t *registration,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     ack_diagnostic("", out, capacity, required);
     /* Local argument rejection happens before the one shot is consumed. */
     if (!scheduling || !queue_capacity || !output || *output || (!out && capacity))
@@ -372,6 +374,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_execute_task_ack_receive(
     ams_mel_ir_scheduling_execute_task_ack_event **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     ack_diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -412,6 +415,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_execute_task_ack_get_counters(
     ams_mel_ir_metadata_counters_v1 *output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     ack_diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -429,6 +433,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_execute_task_ack_close(
     ams_mel_ir_scheduling_execute_task_ack_metadata **metadata, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     ack_diagnostic("", out, capacity, required);
     if (!metadata || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = std::exchange(*metadata, nullptr);
@@ -444,6 +449,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_execute_task_ack_event_view(
     const ams_mel_ir_execute_task_ack_v1 **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     ack_diagnostic("", out, capacity, required);
     if (!event || !event->data || !output || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = &event->data->view;
@@ -454,6 +460,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_execute_task_ack_event_close(
     ams_mel_ir_scheduling_execute_task_ack_event **event, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     ack_diagnostic("", out, capacity, required);
     if (!event || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*event, nullptr);

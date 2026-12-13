@@ -25,6 +25,18 @@ package AMS.MEL is
    --  @exception Program_Error The native query fails or a number cannot be
    --  represented by Natural.
 
+   function Shutdown (Timeout_Milliseconds : Natural) return Boolean;
+   --  Final IR and RF shutdown fence for the linked facade, not a Session close.
+   --  Stop submitting work, close provider-backed owners and return all frame
+   --  leases before normal process exit. Even a timed-out call permanently
+   --  refuses new provider opens. This neither cancels requests nor forces unload.
+   --  Invoke outside provider callbacks; do not use as a finalizer.
+   --  @param Timeout_Milliseconds Maximum synchronization wait; zero polls.
+   --  @return True once facade loader releases and completion thread joins are
+   --  complete; False on timeout (including indefinite retention). Retry is safe.
+   --  @exception Provider_Error Shutdown could not establish the fence, or was
+   --  called on a completion worker or during synchronous provider reentry.
+
    Provider_Error : exception;
    --  Native bridge or provider operation failure. This includes load, symbol,
    --  initialization and version-query failures; it is not a direct propagation

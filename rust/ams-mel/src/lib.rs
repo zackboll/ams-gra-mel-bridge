@@ -6,6 +6,8 @@
 //! This façade does not load providers or implement an additional native ABI.
 //! Provider acceptance and API coverage do not prove physical execution.
 
+pub use ams_mel_ir::shutdown;
+
 #[doc(inline)]
 pub use ams_mel_ir::{
     abi_version, ir_nuc, AbiVersion, About, ActiveBit, ActivityRecord, AttitudeRate,

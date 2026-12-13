@@ -36,7 +36,7 @@ class PublicModuleTests(unittest.TestCase):
     def test_shared_and_domain_specific_contracts_have_unambiguous_homes(self):
         self.assertEqual(set(common.__all__), {
             'AbiVersion', 'ProviderVersion', 'UciId', 'ComponentLocation',
-            'ErrorKind', 'MelError', 'MFAState', 'abi_version',
+            'ErrorKind', 'MelError', 'MFAState', 'abi_version', 'shutdown',
         })
         self.assertIn('RFAdmin', rf.__all__)
         self.assertNotIn('Session', rf.__all__)

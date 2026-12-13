@@ -6,7 +6,7 @@
  * (C2Channel::send(CameraCommand) and ImageChannel::send(CameraCommand)). The
  * engine is the established request architecture: Session CompletionPermit,
  * a family lifetime claim taken under the family lock, an unlocked provider
- * send, a detached completion worker that is the only future::get() caller,
+ * send, a completion worker that is the only future::get() caller,
  * and the allocation-free emergency retention path. Each family supplies only
  * a claim adapter (lifecycle rule + channel copy + CommonRequestClaim) and a
  * typed send adapter; the C2 adapter lives in ir_c2.cpp beside its private
