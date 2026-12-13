@@ -223,7 +223,19 @@ impl Session {
 /// 5. At process shutdown, after all IR and RF owners are released, use
 ///    [`crate::shutdown`] to wait for facade loader releases and worker joins.
 ///
-/// See the [runnable complete and negative examples and qualification record](https://github.com/zackboll/ams-gra-mel-bridge/blob/main/docs/rust-ir-037-scheduling-completeness.md).
+/// With the repository's test facade and compiled mock built, run the complete
+/// workflow and its negative companion from the checkout root:
+///
+/// ```sh
+/// for example in scheduling_complete scheduling_complete_negative; do
+///   AMS_MEL_NATIVE_LIB_DIR="$PWD/native/build-tests/lib" \
+///     AMS_MEL_TEST_PROVIDER_DIR="$PWD/native/build-tests/test-providers" \
+///     cargo run --locked --manifest-path rust/Cargo.toml -p ams-mel-ir --example "$example"
+/// done
+/// ```
+///
+/// The sources are in `rust/ams-mel-ir/examples`; the operation matrix and
+/// ownership audit are in `docs/rust-ir-037-scheduling-completeness.md`.
 /// The 19-operation inventory applies to the pinned interface and compiled
 /// mock, not to physical task execution or universal provider support.
 ///
