@@ -6,13 +6,19 @@ use std::{
     ffi::{c_char, c_void, CString},
     fs,
     path::{Path, PathBuf},
-    process::Command,
+    process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant},
 };
 
 #[path = "../../ams-mel-ir/examples/instrumentation_foundation.rs"]
 mod example;
 #[path = "../../ams-mel-ir/examples/instrumentation_level.rs"]
 mod level_example;
+#[path = "ir_instrumentation/metadata.rs"]
+mod metadata;
+#[path = "../../ams-mel-ir/examples/instrumentation_metadata.rs"]
+mod metadata_example;
 
 const CASE: &str = "AMS_MEL_RUST_INSTRUMENTATION_CASE";
 const LOG: &str = "AMS_MEL_TEST_LIFETIME_LOG";
@@ -826,6 +832,12 @@ fn level_retained_detach() {
 #[ignore = "subprocess entry; exercised by the public qualification tests"]
 fn child() {
     let case = env::var(CASE).unwrap();
+    if let Some(case) = case.strip_prefix("metadata-") {
+        metadata::run(case);
+        assert_eq!(count("common_comms_registration"), 0);
+        println!("INSTRUMENTATION_CHILD_COMPLETE metadata-{case}");
+        return;
+    }
     let sent = match case.as_str() {
         "level-example" => {
             level_example::run(&provider()).unwrap();
@@ -874,27 +886,52 @@ fn child() {
 }
 
 fn check_child(case: &str) {
-    let log = env::temp_dir().join(format!(
-        "ams-rust-instrumentation-{}-{case}.log",
+    let directory = env::temp_dir().join(format!(
+        "ams-rust-instrumentation-{}-{case}",
         std::process::id()
     ));
+    fs::create_dir(&directory).unwrap();
+    let log = directory.join("lifetime.log");
+    let stdout = directory.join("stdout");
+    let stderr = directory.join("stderr");
     fs::File::create(&log).unwrap();
-    let output = Command::new(env::current_exe().unwrap())
+    let mut child = Command::new(env::current_exe().unwrap())
         .args(["--ignored", "--exact", "child", "--nocapture"])
         .env(CASE, case)
         .env(LOG, &log)
-        .output()
+        .env("AMS_MEL_TEST_INSTRUMENTATION_HOLD", &directory)
+        .env_remove("AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_BARRIER")
+        .envs((case == "metadata-callback-close").then(|| {
+            (
+                "AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_BARRIER",
+                directory.join("callback"),
+            )
+        }))
+        .stdout(Stdio::from(fs::File::create(&stdout).unwrap()))
+        .stderr(Stdio::from(fs::File::create(&stderr).unwrap()))
+        .spawn()
         .unwrap();
-    let stdout = String::from_utf8_lossy(&output.stdout);
+    let deadline = Instant::now() + Duration::from_secs(25);
+    let status = loop {
+        if let Some(status) = child.try_wait().unwrap() {
+            break Some(status);
+        }
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            child.wait().unwrap();
+            break None;
+        }
+        thread::park_timeout(Duration::from_millis(10));
+    };
+    let stdout = fs::read_to_string(stdout).unwrap();
     assert!(
-        output.status.success()
+        status.is_some_and(|status| status.success())
             && stdout.contains(&format!("INSTRUMENTATION_CHILD_COMPLETE {case}")),
-        "{case}: {}\n{stdout}\n{}\n{}",
-        output.status,
-        String::from_utf8_lossy(&output.stderr),
+        "{case}: {status:?} (None means watchdog expiry)\n{stdout}\n{}\n{}\nlogs: {directory:?}",
+        fs::read_to_string(stderr).unwrap(),
         fs::read_to_string(&log).unwrap()
     );
-    fs::remove_file(log).unwrap();
+    fs::remove_dir_all(directory).unwrap();
 }
 
 #[test]
@@ -991,4 +1028,34 @@ fn level_public_example() {
 #[test]
 fn level_intentionally_retained_graph_prevents_shutdown() {
     check_child("level-retained");
+}
+
+#[test]
+fn metadata_fifo_and_registration() {
+    for case in [
+        "metadata-instr-overflow",
+        "metadata-instr-callback-null",
+        "metadata-instr-callback-invalid-priority",
+        "metadata-instr-callback-allocation",
+        "metadata-registration-refused",
+    ] {
+        check_child(case);
+    }
+}
+
+#[test]
+fn metadata_request_and_callback_lifetime() {
+    check_child("metadata-held");
+    check_child("metadata-callback-close");
+    check_child("metadata-rich-unload");
+}
+
+#[test]
+fn metadata_public_example() {
+    check_child("metadata-example");
+}
+
+#[test]
+fn metadata_retained_detach_prevents_shutdown() {
+    check_child("metadata-retained");
 }

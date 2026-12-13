@@ -16,10 +16,7 @@
 //! Native code owns callbacks, the bounded FIFO, counters and provider
 //! retention. No Rust callback, worker, queue or executor exists here.
 use super::*;
-
-/// Native release operation for a uniquely owned handle.
-pub(super) type Release<T> =
-    unsafe extern "C" fn(*mut *mut T, *mut c_char, usize, *mut usize) -> i32;
+pub(super) use crate::metadata_owner::{Owned, Release};
 
 /// Native view operation for an event owner.
 pub(super) type View<E, V> =
@@ -28,58 +25,6 @@ pub(super) type View<E, V> =
 /// Registration output value written before native Open. Every published
 /// `ams_mel_ir_return_t` is below it, so an unchanged slot means "no Return".
 pub(super) const REGISTRATION_UNPUBLISHED: u32 = u32::MAX;
-
-/// Unique guard for one native handle.
-pub(super) struct Owned<T> {
-    pub(super) raw: *mut T,
-    pub(super) release: Release<T>,
-}
-
-impl<T> Owned<T> {
-    pub(super) fn empty(release: Release<T>) -> Self {
-        Self {
-            raw: ptr::null_mut(),
-            release,
-        }
-    }
-
-    pub(super) fn is_open(&self) -> bool {
-        !self.raw.is_null()
-    }
-
-    /// One explicit release attempt. The handle is cleared *before* native
-    /// entry, so no failure, malformed diagnostic or uncleared output can
-    /// cause a second release by Close or Drop. Succeeds without native entry
-    /// when already released.
-    pub(super) fn release(&mut self, family: &str) -> Result<(), Error> {
-        let mut raw = mem::replace(&mut self.raw, ptr::null_mut());
-        if raw.is_null() {
-            return Ok(());
-        }
-        let release = self.release;
-        call_with_diagnostic(|d, c, r| {
-            // SAFETY: this guard uniquely owned `raw`; it is never offered again.
-            unsafe { release(&mut raw, d, c, r) }
-        })?;
-        if !raw.is_null() {
-            return Err(protocol(&format!(
-                "{family} release succeeded without clearing its handle"
-            )));
-        }
-        Ok(())
-    }
-}
-
-impl<T> Drop for Owned<T> {
-    fn drop(&mut self) {
-        let mut raw = mem::replace(&mut self.raw, ptr::null_mut());
-        if !raw.is_null() {
-            // SAFETY: unique handle; null diagnostics are supported by every
-            // release operation. Allocation-free, non-panicking, never retried.
-            let _ = unsafe { (self.release)(&mut raw, ptr::null_mut(), 0, ptr::null_mut()) };
-        }
-    }
-}
 
 /// Raw event operations for one metadata family.
 pub(super) struct EventOps<E, V> {
