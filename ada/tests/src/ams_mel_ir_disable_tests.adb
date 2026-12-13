@@ -5,6 +5,8 @@ with AMS.MEL.IR.Channel;
 with AMS.MEL.IR.Health_Status;
 with AMS.MEL.IR.Stacked_Image;
 with AMS.MEL.IR.Image;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
 with AMS.MEL.IR.Instrumentation;
 with AMS.MEL.IR.Instrumentation.Metadata;
 with AMS.MEL.IR.Track;
@@ -33,6 +35,7 @@ package body AMS_MEL_IR_Disable_Tests is
    use type Ins.Instrumentation_Outcome;
    use type Ins.Instrumentation_Report;
    use type Interfaces.Unsigned_32;
+   use type IR.Byte;
    use type V.Channel_Type;
    ID       : constant IR.UCI_ID := IR.Create_UCI_ID ([others => 0], "disable");
    Location : constant IR.Component_Location :=
@@ -395,6 +398,89 @@ package body AMS_MEL_IR_Disable_Tests is
       end if;
    end Track_Failed_Finalization;
 
+   procedure Acquisition_Cycle (Provider_Path : String) is
+      package Image renames IR.Image;
+      Config    : constant IR.Image_Config := IR.Create_Image_Config (ID, ID, Location, 3, 64, 4);
+      Parent    : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "image-disable041-cycles");
+      Stream    : IR.Image_Stream := IR.Open_Image_Stream (Parent, Config);
+      Weak      : constant V.View := Image.As_Channel (Stream);
+      Invalid   : V.View;
+      Frame_IDs : constant array (Positive range <>) of Interfaces.Unsigned_32 := [3, 5, 7];
+
+      procedure Refuse_Start (Object : in out IR.Image_Stream) is
+      begin
+         IR.Start (Object);
+         raise Program_Error with "ineligible acquisition Start succeeded";
+      exception
+         when AMS.MEL.Provider_Error =>
+            null;
+      end Refuse_Start;
+
+      procedure Failure (Scenario, Expected : String) is
+         Session : constant AMS.MEL.Session := AMS.MEL.Open (Provider_Path, Scenario);
+         Owner   : IR.Image_Stream := IR.Open_Image_Stream (Session, Config);
+         Channel : constant V.View := Image.As_Channel (Owner);
+      begin
+         IR.Start (Owner);
+         begin
+            V.Disable (Channel);
+            raise Program_Error with "failed provider Disable succeeded";
+         exception
+            when E : AMS.MEL.Provider_Error =>
+               if Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E), Expected) = 0 then
+                  raise;
+               end if;
+         end;
+         Refused (Channel);
+         Refuse_Start (Owner);
+         begin
+            IR.Close (Owner);
+            raise Program_Error with "Close lost sticky Disable failure";
+         exception
+            when AMS.MEL.Provider_Error =>
+               if IR.Is_Open (Owner) then
+                  raise Program_Error with "safe cleanup did not consume failed owner";
+               end if;
+         end;
+      end Failure;
+   begin
+      Refused (Invalid);
+      Refused (Weak);
+      IR.Start (Stream);
+      declare
+         Lease : Image.Frame_Lease := Image.Acquire_Frame (Stream, 1_000);
+      begin
+         V.Disable (Weak);
+         Refused (Weak);
+         if not IR.Is_Open (Stream)
+           or else Image.Frame_ID (Lease) /= 1
+           or else Image.Copy_Pixels (Lease) (1) /= 16
+         then
+            raise Program_Error with "Disable lost the stream or its leased pixels";
+         end if;
+         Image.Close (Lease);
+      end;
+      for Expected of Frame_IDs loop
+         IR.Start (Stream);
+         V.Disable (Weak);
+         declare
+            Frame : constant Image.Full_Frame := Image.Receive (Stream, 1_000);
+         begin
+            if Image.Frame_ID (Frame) /= Expected then
+               raise Program_Error with "wrong frame after explicit re-enable";
+            end if;
+         end;
+      end loop;
+      IR.Stop (Stream);
+      Refuse_Start (Stream);
+      IR.Close (Stream);
+      Refused (Weak);
+      AMS.MEL.Close (Parent);
+      Failure ("image-disable041-unknown", "provider Return: 77");
+      Failure ("image-disable041-throw", "Image Disable");
+      Ada.Text_IO.Put_Line ("PASS: public Ada Image standalone Disable and re-enable");
+   end Acquisition_Cycle;
+
    procedure Run (Provider_Path : String) is
    begin
       for Family in 1 .. 4 loop
@@ -406,6 +492,7 @@ package body AMS_MEL_IR_Disable_Tests is
       Instrumentation_Failed_Finalization (Provider_Path);
       Track_Cycle (Provider_Path);
       Track_Failed_Finalization (Provider_Path);
+      Acquisition_Cycle (Provider_Path);
       Ada.Text_IO.Put_Line ("PASS: safe Ada standalone common Disable");
    end Run;
 end AMS_MEL_IR_Disable_Tests;

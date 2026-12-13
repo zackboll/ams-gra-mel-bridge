@@ -48,3 +48,6 @@ LD_LIBRARY_PATH="$root/native/build/lib" \
 LD_LIBRARY_PATH="$root/native/build/lib" \
     "$root/ada/tests/bin/ams_mel_ir_scheduling_complete_negative" \
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
+LD_LIBRARY_PATH="$root/native/build/lib" \
+    "$root/ada/tests/bin/ams_mel_ir_image_disable_focused" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
