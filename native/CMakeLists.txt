@@ -1009,6 +1009,21 @@ if(AMS_MEL_BUILD_TESTS)
     ams_mel_warnings(test_ir_image_odm_layout)
     add_test(NAME ir_image_odm_layout COMMAND test_ir_image_odm_layout)
 
+    add_executable(test_ir_image_candidate tests/test_ir_image_candidate.c)
+    target_compile_features(test_ir_image_candidate PRIVATE c_std_11)
+    set_target_properties(test_ir_image_candidate PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_ir_image_candidate PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_ir_image_candidate PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS} Threads::Threads)
+    add_dependencies(test_ir_image_candidate mock_ir_provider)
+    ams_mel_warnings(test_ir_image_candidate)
+    add_test(NAME ir_image_candidate_contract COMMAND test_ir_image_candidate)
+    set_tests_properties(ir_image_candidate_contract PROPERTIES TIMEOUT 40)
+    foreach(case IN ITEMS stop close drain)
+        add_test(NAME ir_image_candidate_${case} COMMAND test_ir_image_candidate ${case})
+        set_tests_properties(ir_image_candidate_${case} PROPERTIES TIMEOUT 20)
+    endforeach()
+
     # IRMEL-ADA-010: opt-in Image LineOfSightQuaternion reception, compiled as
     # C. The in-flight teardown case runs in its own process because it leaves a
     # deliberately non-quiescing provider thread joined only at library unload.
