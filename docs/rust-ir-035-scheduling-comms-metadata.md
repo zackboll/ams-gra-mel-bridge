@@ -144,11 +144,13 @@ The first workspace run failed the existing `common_channel` test
 `multiple_c2_views_are_independent_and_weak`: prior request retirement appended
 test-only lines after the unload snapshot, violating its assertion that expired
 view operations append exactly two lines. This does not establish a provider
-call from an expired view. The exact assertion reproduced **3/64** times
-running the unchanged common-channel binary built from `969b124` with the
-same GCC Debug facade and mock. The isolated test also failed the adjacent
-log-suffix assertion **1/48** times on that base. The workspace recheck passed;
-the first run is not counted as a pass and no C2 test or implementation changed.
+call from an expired view. On unchanged `969b124` with the same GCC Debug
+facade and mock, the same test failed an adjacent teardown log-suffix assertion
+**3/64** times in the common-channel suite and **1/48** times in isolation. A
+CPU-affinity run hit the subsequent View Close log assertion **1/96** times,
+again because retirement appended lines. The exact original assertion was not
+reproduced on baseline. The workspace recheck passed; the first run is not
+counted as a pass and no C2 test or implementation changed.
 
 An initial pinned `make docs` run reached site generation but rejected the
 untracked task report at its clean-source verification step. That run is not
