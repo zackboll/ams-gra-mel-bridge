@@ -43,16 +43,10 @@
 //! [`StackedConfig`], discovery-derived attachment, explicit Enable, complete
 //! capabilities and a weak view for common requests and communications
 //! metadata. It does not provide acquisition.
-//! [`SchedulingChannel`] provides attachment, explicit Enable, capability
-//! snapshots, weak common requests and [`SchedulingChannel::exec_abort`].
-//! Later tasks added the Stare, Scan and Track tasks and prioritized track
-//! lists. All six Scheduling-specific metadata callbacks are exposed:
-//! ExecuteTaskAck (RUST-IR-028), TaskExecutingRep (RUST-IR-029),
-//! SchedCreatedRep (RUST-IR-030), UpdateTrackListResponse (RUST-IR-031),
-//! TaskEvents (RUST-IR-032), and ScanPerformanceReport (RUST-IR-033).
-//! This covers the Scheduling-specific interface, not every inherited service.
-//! Use its weak [`ChannelView`] for [standalone Disable](ChannelView::disable)
-//! and independent [communications metadata](ChannelView::open_comms_metadata).
+//! [`SchedulingChannel`]'s [complete consumer workflow](SchedulingChannel#complete-consumer-workflow)
+//! covers all 11 Scheduling-specific and eight inherited Channel operations,
+//! qualified against the compiled mock. It is not a claim of universal
+//! provider support, hardware execution or acquisition completeness.
 //!
 //! Scheduling prioritized track lists (RUST-IR-027):
 //! [`SchedulingChannel::send_prioritized_tracks`] submits a complete owned

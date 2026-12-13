@@ -198,6 +198,33 @@ impl Session {
 /// native completion claims; timeout, request Close and parent closure do not
 /// cancel provider work.
 ///
+/// # Complete consumer workflow
+///
+/// 1. [`Session::open`], discover with [`Session::capabilities`], construct a
+///    [`SchedulingConfig`], and [`Session::open_scheduling_channel`] (Attached).
+///    Obtain a weak [`Self::channel_view`] and snapshot [`Self::capabilities`]
+///    or [`ChannelView::capabilities`]. Initialize a [`HostBuffer`] and
+///    [`ChannelView::register_buffer`] while Attached, if needed.
+/// 2. Opt in separately using [`Self::open_execute_task_ack`],
+///    [`Self::open_task_executing`], [`Self::open_schedule_created`],
+///    [`Self::open_update_track_list`], [`Self::open_task_events`],
+///    [`Self::open_scan_performance`] and [`ChannelView::open_comms_metadata`].
+/// 3. [`Self::enable`], then submit via [`Self::exec_abort`],
+///    [`Self::exec_stare`], [`Self::exec_scan`], [`Self::exec_track`],
+///    [`Self::send_prioritized_tracks`], [`ChannelView::send_keepalive`] and
+///    [`ChannelView::submit_comms_test`]. Observe the independent cached results
+///    with [`ReturnRequest::wait`], [`TrackListRequest::wait`] or
+///    [`CommsRequest::wait`]; close request observers explicitly.
+/// 4. [`ChannelView::disable`], explicitly [`ChannelView::unregister_buffer`]
+///    and reconcile any remaining Buffer obligation before terminal
+///    [`Self::close`]. Enable again explicitly to start a new cycle. Drain
+///    queued reports after terminal Close, close the streams and weak view,
+///    and keep any owned reports or capability values you still need.
+///
+/// See the [runnable complete and negative examples and qualification record](https://github.com/zackboll/ams-gra-mel-bridge/blob/main/docs/rust-ir-037-scheduling-completeness.md).
+/// The 19-operation inventory applies to the pinned interface and compiled
+/// mock, not to physical task execution or universal provider support.
+///
 /// In addition to the six Scheduling-specific metadata streams, opt in to
 /// inherited `ChannelCommsTestRep` reception with
 /// [`ChannelView::open_comms_metadata`] while attached or enabled. This is an
