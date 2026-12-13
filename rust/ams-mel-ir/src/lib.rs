@@ -99,6 +99,14 @@
 //! calculating performance. [`ScanPerformanceOpenError::registration`] preserves
 //! a provider `NotSupported` separately from the bridge error.
 //!
+//! Scheduling application Buffer registration (RUST-IR-036):
+//! [`SchedulingChannel::channel_view`] exposes inherited
+//! [`ChannelView::register_buffer`] and [`ChannelView::unregister_buffer`]. Use
+//! a [`HostBuffer`] from the same native Session while attached and disabled.
+//! The application keeps its unique owner, but logical unregister alone does
+//! not restore access if the provider still holds a reference. After release,
+//! Buffer access or Close reconciles the obligation without another unregister.
+//!
 //! IR HealthStatus metadata (RUST-IR-002):
 //! [`HealthStatusChannel::open_metadata`] returns an independent
 //! [`HealthMetadataStream`] that polls the native bounded queue and returns

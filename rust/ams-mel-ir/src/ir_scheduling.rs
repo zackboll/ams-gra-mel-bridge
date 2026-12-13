@@ -205,6 +205,18 @@ impl Session {
 /// [`ChannelView::submit_comms_test`]. Closing it does not affect the other
 /// streams or pending requests.
 ///
+/// Use [`ChannelView::register_buffer`] and [`ChannelView::unregister_buffer`]
+/// on a live view of this attachment while attached and disabled, before the
+/// first Enable or after standalone Disable. The [`crate::HostBuffer`] must
+/// originate from the exact same native Session and remains application-owned.
+/// A provider failure leaves an obligation on the original attachment; use
+/// explicit unregister to reconcile it. Successful logical unregister does
+/// not guarantee that the provider has released its last reference. Until
+/// release and reconciliation through Buffer access or Close, the Buffer stays
+/// protected and Scheduling Enable and Close remain refused. Do not repeat
+/// unregister after logical success. This is bookkeeping, not acquisition or
+/// image checkout.
+///
 /// Use [`ChannelView::disable`] on a view from [`Self::channel_view`] for
 /// standalone Disable. Success leaves the same owner attached, with its
 /// metadata registrations, queues, pending requests and application Buffer
