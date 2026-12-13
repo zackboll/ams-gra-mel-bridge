@@ -139,3 +139,27 @@ comparison for this Python-only change uses the incorporated base, not the
 362-export inventory before #305. Qualification is compiled-mock only on Linux
 x86-64 with CPython 3.13.5; no Squall, real provider, hardware, ThreadSanitizer,
 or 32-bit qualification is claimed.
+
+The implementation and tests were qualified on `11991bc39c3d1ed1a1c28cd3bacd50911c8c127e`
+(tree `d2cef2b206368b5802dcda9f6db38c7b74b7fa68`). The delivery ledger on PR
+#306 tracks the final HEAD and trial merge separately from the tested source.
+
+| Local check | Result |
+| --- | --- |
+| `make check` (Unix Makefiles) | Exit 0: build-tree isolation, 11 production shutdown cases, 1,306 native cases, Ada formatting, smoke suite and public examples. |
+| `ctest --test-dir native/build-tests -R '^ir_scheduling_performance_' --no-tests=error --output-on-failure` | Exit 0; 18/18, including the C11 layout test. Related native regression selection: 361/361. |
+| Focused `python3 -W error -m unittest -v` | Exit 0; 317 tests including the 24 new tests, existing Scheduling, C2 general-mode, public modules, ABI and shutdown. ScanPerformance C11/ctypes probe also passed with `CC=clang-19`. |
+| `make test-python` | Exit 0; native prerequisite passed 1,306/1,306, all 1,195 Python tests passed, and `compileall` passed. |
+| `python3 -W error scripts/test_scheduling_scan_performance_python_mutations.py` | Exit 0; 4 original controls, 10 intended assertion failures, 4 restored controls. Also passed against the instrumented facade. |
+| Clang 19 ASan/UBSan, focused CTest and Python | Exit 0: 18/18 ScanPerformance, 158/158 related native, 239/239 focused Python and 1/1 shutdown after building the additional RF mock. No suppressions; leak checks off for retention scenarios. A non-retaining, leak-enabled native selection passed 9/9. |
+| Deterministic lifetime repetitions | Exit 0; 80/80 ordinary and 80/80 instrumented Python subprocesses; 60/60 instrumented native executions. |
+| `make test-policy`; `make check-ir-api-coverage` | Both exit 0; 339 policy unittest executions and 96 coverage controls. Audit: 127 headers, 148 operations, 68 `safe_ada`. |
+| Pinned `docs/tools/docs_ci.py build`; production-backed `scripts/qualify_python_reference.py` | Both exit 0 using GNATdoc 26.0.0 and enhancer 0.1.8. The generated Scheduling method and all four type pages are present. |
+| Final-newline, source-integrity, `compileall` and `git diff --check` | Exit 0; 825 vendor files unchanged, no native, Ada or Rust delta. |
+| Production ABI | 363 unchanged `AMS_MEL_0.1` exports, no test hooks; SONAME `libams_mel_c.so.0`. The public example also passed using the production facade. |
+
+The complete sanitizer campaign was not repeated. The five RF protected-page
+failures and the Track invalid-enum UBSan failure remain unresolved, as do the
+separate RF interval-event timeout and historical lifetime/teardown findings.
+See the [PY-MEL-036-R1 ledger](https://github.com/zackboll/ams-gra-mel-bridge/pull/303#issuecomment-7665176964)
+and the [RUST-IR-030 sanitizer findings](rust-ir-030-scheduling-schedule-created.md#sanitizer-findings).
