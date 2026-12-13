@@ -1874,7 +1874,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_update(
             throw std::system_error{
                 std::make_error_code(std::errc::resource_unavailable_try_again)};
 #endif
-        *worker = std::thread{[input] { run_worker(input); }};
+        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input] { run_worker(input); })};
         worker->detach();
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);
@@ -2031,7 +2031,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_system_track_data_response(
             throw std::system_error{
                 std::make_error_code(std::errc::resource_unavailable_try_again)};
 #endif
-        *worker = std::thread{[input] { run_worker(input); }};
+        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input] { run_worker(input); })};
         worker->detach();
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);
