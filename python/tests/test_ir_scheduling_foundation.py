@@ -111,7 +111,7 @@ class ConfigTests(SchedulingCase):
                          {"is_open", "enable", "capabilities", "channel_view", "close",
                           "open_execute_task_ack",  # PY-MEL-032: explicit opt-in only.
                           "open_task_executing", "open_schedule_created", "open_update_track_list",
-                          "open_task_events", "open_scan_performance", "exec_abort"})
+                          "open_task_events", "open_scan_performance", "exec_abort", "exec_stare"})
         self.assertFalse(hasattr(m.ChannelView, "disable"))
         with m.Session.open(provider(), "sched-config", "") as session:
             with session.open_scheduling_channel(value) as scheduling:

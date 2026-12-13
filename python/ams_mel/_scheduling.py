@@ -13,6 +13,7 @@ from ._requests import ReturnRequest
 from ._scheduling_execute_task_ack import ExecuteTaskAckStream, _open_execute_task_ack
 from ._scheduling_scan_performance import ScanPerformanceStream, _open_scan_performance
 from ._scheduling_schedule_created import ScheduleCreatedStream, _open_schedule_created
+from ._scheduling_stare import SchedulingStareTask, _marshal_stare_task
 from ._scheduling_task_events import TaskEventsStream, _open_task_events
 from ._scheduling_task_executing import TaskExecutingRepStream, _open_task_executing
 from ._scheduling_task_info import SchedulingTaskInfo, _marshal_task_info
@@ -94,11 +95,25 @@ class SchedulingChannel:
         on this channel, including close.
         """
         self._require_open()
-        raw = _marshal_task_info(info)
+        return self._submit_return(_marshal_task_info(info), "ams_mel_ir_scheduling_exec_abort", "AbortTask")
+
+    def exec_stare(self, task: SchedulingStareTask) -> ReturnRequest:
+        """Submit the StareTask overload once; native admission requires Enabled.
+
+        The task is validated and copied for submission, not physical execution.
+        Observe completion separately with the returned request. Timeout and
+        observer closure do not cancel admitted work. No metadata is registered
+        or consumed. Serialize with other operations on this owner and close.
+        """
+        self._require_open()
+        return self._submit_return(_marshal_stare_task(task), "ams_mel_ir_scheduling_exec_stare", "StareTask")
+
+    def _submit_return(self, raw: _native.IrTaskInfoV1 | _native.IrStareTaskV1,
+                       symbol: str, operation: str) -> ReturnRequest:
         request = ReturnRequest._from_owner(_native.IrReturnRequestHandle())
 
         def submit(diagnostic, required):
-            dispatch = _native.ams_mel_ir_scheduling_exec_abort
+            dispatch = getattr(_native, symbol)
             args = (_ctypes.byref(raw), request._owner_pointer, diagnostic,
                     len(diagnostic), _ctypes.byref(required))
             self._require_open()
@@ -108,7 +123,7 @@ class SchedulingChannel:
             _call_with_diagnostic(submit)
             if not request.is_open:
                 raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,
-                                   "AbortTask submission succeeded without returning a request owner")
+                                   f"{operation} submission succeeded without returning a request owner")
         except BaseException:
             # One best-effort attempt for an unexpected publication. Do not
             # let finalization retry if native close leaves ownership uncertain.

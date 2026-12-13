@@ -390,7 +390,8 @@ class AbiTests(unittest.TestCase):
         for module in (ams_mel, ir):
             self.assertEqual({name for name in dir(module)
                               if not name.startswith("_") and "schedul" in name.lower()},
-                             {"SchedulingConfig", "SchedulingChannel", "SchedulingTaskInfo", "ScheduleCreatedCounters",
+                             {"SchedulingConfig", "SchedulingChannel", "SchedulingTaskInfo",
+                              "SchedulingStareParameters", "SchedulingStareTask", "ScheduleCreatedCounters",
                               "ScheduleCreatedOpenError", "ScheduleCreatedStream"})
 
     def test_private_scheduling_track_layout(self) -> None:
@@ -446,7 +447,7 @@ class AbiTests(unittest.TestCase):
                                              "scan_parameters", "task_info", "command_id"))
 
     def test_private_scheduling_stare_layout(self) -> None:
-        """Raw StareTask ABI only, checked against a strict compiled C11 probe."""
+        """StareTask ABI checked against a strict compiled C11 probe."""
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as temp:
             executable = Path(temp) / "layout"
@@ -458,6 +459,13 @@ class AbiTests(unittest.TestCase):
         self.assertEqual(actual, self._layout(_native.IrStareTaskV1,
                                              "center_azimuth_rad", "center_elevation_rad", "duration_ns",
                                              "elevation_frame", "azimuth_frame", "command_id", "task_info"))
+        # The AbortTask C11 probe checks the full layout of this exact nested type.
+        self.assertEqual(_native.IrStareTaskV1._fields_, [
+            ("center_azimuth_rad", ctypes.c_double), ("center_elevation_rad", ctypes.c_double),
+            ("duration_ns", ctypes.c_int64), ("elevation_frame", ctypes.c_uint32),
+            ("azimuth_frame", ctypes.c_uint32), ("command_id", ctypes.c_uint32),
+            ("task_info", _native.IrTaskInfoV1),
+        ])
 
     def test_private_scheduling_abort_layout(self) -> None:
         """Raw AbortTask ABI only, checked against a strict compiled C11 probe."""
