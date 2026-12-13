@@ -1,6 +1,7 @@
 /* Ordered provider-created RX/TX commands and one C2 child claim per async Job. */
 #include <ams_mel/abi.h>
 #include "internal/provider_common.hpp"
+#include "internal/unload_probe.hpp"
 #include "internal/rf_va_job_parent.hpp"
 #include "internal/rf_job_interval_status.hpp"
 #include <rfmel/c2/ElementGroupCommand.h>
@@ -1438,7 +1439,7 @@ ams_mel_status_t submit_prepared(ams_mel_rf_virtual_aperture *va, Build&& build,
         if (failpoint("post-provider-allocation")) throw std::bad_alloc{};
         if (failpoint("worker-launch"))
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
-        *worker = std::thread{[input]() noexcept { run_worker(input); }};
+        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input]() noexcept { run_worker(input); })};
         worker->detach();
         if (failpoint("publication")) throw std::bad_alloc{};
         *out_request = owner.release();
@@ -1942,7 +1943,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_finalize(
                 try {
                     if (failpoint("finalize-worker-launch"))
                         throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again));
-                    std::thread{[input] { finalize_worker(input); }}.detach();
+                    std::thread{AMS_MEL_COMPLETION_TASK([input] { finalize_worker(input); })}.detach();
                     input->emergency_self.reset();
                     input->launch_state.store(1U, std::memory_order_release);
                 } catch (...) {

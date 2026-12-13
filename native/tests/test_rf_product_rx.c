@@ -958,6 +958,7 @@ static void test_never_ready(void)
 {
     ams_mel_rf_data *data = open_rx("rx:never");
     pin p = take_pin();
+    ams_mel_test_rf_rx_failpoint(7U); /* ExpectNeverReady: permanent mock promise */
     ams_mel_rf_product_rx_request *request = submit(data, 4U, 16U);
     ams_mel_rf_product_rx_request_result_v1 result;
     CHECK(ams_mel_rf_product_rx_request_wait(request, 0U, &result, NULL, 0, NULL) ==

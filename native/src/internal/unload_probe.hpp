@@ -12,10 +12,10 @@
  * lets exit() run __run_exit_handlers concurrently with the worker's
  * __cxa_finalize and free the exit-function list the worker is still walking.
  *
- * This probe counts unload entry/return and, for a non-main unloading thread,
- * the thread's retirement. Retirement is observed by a thread_local guard whose
- * destructor runs from __call_tls_dtors after the thread function returned:
- * past that point the thread executes only libc thread teardown.
+ * Count completion tasks before launch, not just unloads already in progress.
+ * For non-main unloads, retirement means reaching this guard's TLS destructor
+ * after the thread function returned. It is NOT a join: other TLS destructors,
+ * pthread key destructors and runtime cleanup may still follow.
  *
  * All synchronization lives in placement-constructed static storage that is
  * never destroyed (same discipline as the IR-CAMERA-CI-002 completion probe):
@@ -29,6 +29,7 @@
 #include <new>
 #include <sys/syscall.h>
 #include <unistd.h>
+#include <utility>
 
 namespace ams_mel_test_unload {
 struct State {
@@ -38,9 +39,10 @@ struct State {
     std::uint64_t returned{};     // dlclose returned
     std::uint64_t threads_live{}; // non-main unloading threads not yet retired
     std::uint64_t threads_retired{};
+    std::uint64_t completions{}; // launch through destruction of worker captures
     std::uint64_t waiters{};      // threads blocked in the quiescence wait
-    /* Deterministic regression control: when armed, the next unload parks
-     * after dlclose returned and before its thread can retire. */
+    /* Park just before the TLS marker, after even the task ticket has
+     * dropped. This independently exercises the threads_live predicate. */
     bool hold_armed{};
     bool held{};
     /* Deterministic control BEFORE dlclose, so a test can drop its own loader
@@ -56,6 +58,37 @@ inline State& state = *::new (static_cast<void *>(storage)) State;
 
 inline bool main_thread() noexcept
 { return static_cast<pid_t>(::syscall(SYS_gettid)) == ::getpid(); }
+
+/* Construct on the submitter, before std::thread can run. Move exactly one
+ * obligation into the thread. Construction failure unwinds it too. Declare it
+ * FIRST so even a last release in the callable's captures precedes the drop.
+ * This tracks executable work, not graphs retained after a launch failure or
+ * a failed detach. The separate TLS guard still covers unloading threads. */
+struct Ticket {
+    bool owned{true};
+    Ticket() noexcept
+    {
+        std::lock_guard lock{state.mutex};
+        ++state.completions;
+    }
+    Ticket(Ticket&& other) noexcept : owned{std::exchange(other.owned, false)} {}
+    ~Ticket()
+    {
+        if (!owned) return;
+        std::lock_guard lock{state.mutex};
+        --state.completions;
+        state.changed.notify_all();
+    }
+};
+
+template<class Function> struct CompletionTask {
+    Ticket ticket;
+    Function run;
+    void operator()() noexcept { run(); }
+};
+
+template<class Function> auto observe(Function run) noexcept
+{ return CompletionTask<Function>{{}, std::move(run)}; }
 
 /* Appends one line to AMS_MEL_TEST_UNLOAD_LOG when set. Deliberately a
  * separate sink: existing lifetime-log assertions are unchanged. */
@@ -77,12 +110,16 @@ struct Retirement {
     }
     ~Retirement()
     {
-        event("unloading_thread_retired");
-        {
-            std::lock_guard lock{state.mutex};
-            --state.threads_live;
-            ++state.threads_retired;
+        std::unique_lock lock{state.mutex};
+        if (state.hold_armed) {
+            state.hold_armed = false;
+            state.held = true;
+            state.changed.notify_all();
+            state.changed.wait(lock, [] { return !state.held; });
         }
+        event("unloading_thread_retired");
+        --state.threads_live;
+        ++state.threads_retired;
         state.changed.notify_all();
     }
 };
@@ -119,16 +156,12 @@ inline void begin() noexcept
 inline void end() noexcept
 {
     event("provider_dlclose_returned");
-    std::unique_lock lock{state.mutex};
+    std::lock_guard lock{state.mutex};
     ++state.returned;
-    if (state.hold_armed) {
-        state.hold_armed = false;
-        state.held = true;
-        state.changed.notify_all();
-        state.changed.wait(lock, [] { return !state.held; });
-    }
-    lock.unlock();
     state.changed.notify_all();
 }
 } // namespace ams_mel_test_unload
+#define AMS_MEL_COMPLETION_TASK(...) ams_mel_test_unload::observe(__VA_ARGS__)
+#else
+#define AMS_MEL_COMPLETION_TASK(...) __VA_ARGS__
 #endif

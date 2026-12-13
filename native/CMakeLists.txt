@@ -1812,7 +1812,7 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_unload_quiescence mock_ir_provider)
     ams_mel_warnings(test_unload_quiescence)
     foreach(case IN ITEMS worker-unload main-unload retained repeated early-exit-detected
-            sealed-late-unload exit-ordering provider-code-retired)
+            sealed-late-unload exit-ordering pending-exit provider-code-retired)
         add_test(NAME unload_quiescence_${case} COMMAND test_unload_quiescence ${case})
         set_tests_properties(unload_quiescence_${case} PROPERTIES TIMEOUT 60)
     endforeach()
