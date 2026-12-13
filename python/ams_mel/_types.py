@@ -509,7 +509,7 @@ class MfaMode(IntEnum):
 
 
 class CoordinateFrameReference(IntEnum):
-    """Inertial or aircraft reference for the corresponding scan-centre angle."""
+    """Inertial or aircraft reference for the corresponding scan or stare centre angle."""
 
     INERTIAL = _native.AMS_MEL_IR_COORD_FRAME_INERTIAL
     AIRCRAFT = _native.AMS_MEL_IR_COORD_FRAME_AIRCRAFT

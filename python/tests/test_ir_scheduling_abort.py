@@ -125,6 +125,13 @@ class BoundaryTests(foundation.SchedulingCase):
                 self.error(INVALID, lambda: self.parent.exec_abort(value))
             submit.assert_not_called()
 
+    def test_rejects_mutated_integer_that_ctypes_would_truncate(self):
+        corrupted = replace(INFO)
+        object.__setattr__(corrupted, "request_id", U32_MAX + 1)
+        with mock.patch.object(n, SUBMIT) as submit:
+            self.error(INVALID, lambda: self.parent.exec_abort(corrupted))
+            submit.assert_not_called()
+
     def test_preparation_failure_does_not_dispatch(self):
         for module, name in ((_scheduling_task_info._native, "IrTaskInfoV1"),
                              (m.ReturnRequest, "_from_owner"),
