@@ -176,6 +176,24 @@ class PublicModuleTests(unittest.TestCase):
         for module in (ams_mel, ir):
             self.assertEqual({name for name in dir(module) if name.startswith("TaskEvent")}, names)
 
+    def test_scheduling_scan_performance_identity_and_private_boundary(self):
+        from ams_mel import _scheduling_scan_performance as impl
+
+        names = {"ScanPerformanceReport", "ScanPerformanceCounters", "ScanPerformanceOpenError",
+                 "ScanPerformanceStream"}
+        for name in names:
+            with self.subTest(name=name):
+                value = getattr(impl, name)
+                for module in (ams_mel, ir):
+                    self.assertEqual(module.__all__.count(name), 1)
+                    self.assertIs(getattr(module, name), value)
+                self.assertNotIn(name, common.__all__)
+                self.assertNotIn(name, rf.__all__)
+                self.assertEqual(value.__module__, "ams_mel")
+                self.assertIs(pickle.loads(pickle.dumps(value)), value)
+        for module in (ams_mel, ir):
+            self.assertEqual({name for name in dir(module) if name.startswith("ScanPerformance")}, names)
+
     def test_track_identity_and_canonical_shared_values(self):
         from ams_mel import _track, _types
 

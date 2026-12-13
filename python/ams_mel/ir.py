@@ -231,6 +231,12 @@ from ._scheduling_execute_task_ack import (
     ExecuteTaskAckOpenError,
     ExecuteTaskAckStream,
 )
+from ._scheduling_scan_performance import (
+    ScanPerformanceReport,
+    ScanPerformanceCounters,
+    ScanPerformanceOpenError,
+    ScanPerformanceStream,
+)
 from ._scheduling_schedule_created import (
     ActivityRecord,
     RangeAzimuthElevation,
@@ -543,6 +549,10 @@ __all__ = [
     "TaskEventsCounters",
     "TaskEventsOpenError",
     "TaskEventsStream",
+    "ScanPerformanceReport",
+    "ScanPerformanceCounters",
+    "ScanPerformanceOpenError",
+    "ScanPerformanceStream",
     "TrackConfig",
     "TrackChannel",
     "TrackStatus",
