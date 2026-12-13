@@ -681,6 +681,12 @@ fn buffer_refusal(log: &Log) {
     let mut buffer = session.open_host_buffer(16, -20).unwrap();
     view.register_buffer(&mut buffer).unwrap();
     next(&mut stream, (81, 82));
+    channel.enable().unwrap();
+    next(&mut stream, (71, 72));
+    view.disable().unwrap();
+    next(&mut stream, (72, 73));
+    log.check("application_unregister_entered", 0);
+    log.check("scheduling_disabled", 1);
     let error = channel.close().unwrap_err();
     assert_eq!(error.kind(), &ErrorKind::ProviderFailed);
     assert!(channel.is_open());
@@ -692,8 +698,9 @@ fn buffer_refusal(log: &Log) {
     next(&mut stream, (82, 83));
     buffer.close().unwrap();
     channel.close().unwrap();
+    log.check("scheduling_disabled", 1);
     status(&mut stream, 0, ErrorKind::StreamStopped);
-    assert_eq!(stream.counters().unwrap(), counters(7, 0, 0));
+    assert_eq!(stream.counters().unwrap(), counters(9, 0, 0));
     stream.close().unwrap();
     view.close().unwrap();
     session.close().unwrap();

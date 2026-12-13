@@ -198,6 +198,14 @@ impl Session {
 /// native completion claims; timeout, request Close and parent closure do not
 /// cancel provider work.
 ///
+/// Use [`ChannelView::disable`] on a view from [`Self::channel_view`] for
+/// standalone Disable. Success leaves the same owner attached, with its
+/// metadata registrations, queues, pending requests and application Buffer
+/// obligations intact. It does not guarantee that provider callbacks have
+/// stopped. Call [`Self::enable`] explicitly to start another cycle. An Enable
+/// attempt owes one provider Disable for that cycle; a standalone attempt
+/// consumes that obligation even if it fails, leaving the lifecycle failed.
+///
 /// ```compile_fail,E0277
 /// fn require_send<T: Send>() {}
 /// require_send::<ams_mel_ir::SchedulingChannel>();
@@ -230,7 +238,8 @@ impl SchedulingChannel {
         !self.raw.is_null()
     }
 
-    /// Explicitly enables the attached channel. Idempotent after success.
+    /// Explicitly enables the attached channel, including after successful
+    /// [`ChannelView::disable`]. Idempotent while already enabled.
     ///
     /// # Errors
     /// A provider refusal or exception fails the native lifecycle and preserves
@@ -380,9 +389,10 @@ impl SchedulingChannel {
         )
     }
 
-    /// Stops admission, then delegates disable/detach to native code. Disable
-    /// runs at most once and only if Enable was attempted. Pending requests can
-    /// defer physical teardown. Closing an already consumed owner is a no-op.
+    /// Stops admission, then delegates disable/detach to native code. Close
+    /// calls provider Disable only if this Enable cycle still owes an attempt;
+    /// it does not repeat a standalone Disable, even a failed one. Pending
+    /// requests can defer physical teardown. Closing a consumed owner is a no-op.
     ///
     /// # Errors
     /// Disable failure is reported even when detach consumes the owner. Only a
