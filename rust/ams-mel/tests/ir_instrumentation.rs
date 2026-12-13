@@ -11,6 +11,8 @@ use std::{
 
 #[path = "../../ams-mel-ir/examples/instrumentation_foundation.rs"]
 mod example;
+#[path = "../../ams-mel-ir/examples/instrumentation_level.rs"]
+mod level_example;
 
 const CASE: &str = "AMS_MEL_RUST_INSTRUMENTATION_CASE";
 const LOG: &str = "AMS_MEL_TEST_LIFETIME_LOG";
@@ -28,6 +30,26 @@ const COMMS: CommsTestResult = CommsTestResult::Completed {
         request_id: IDS.request_id,
     },
 };
+const LEVEL: InstrumentationLevelCommand = InstrumentationLevelCommand {
+    command_id: 0xe123_4567,
+    priority: InstrumentationPriority::Debug,
+};
+const LEVEL_RESULT: InstrumentationResult = InstrumentationResult::Completed {
+    report: InstrumentationReport {
+        command_id: 0xf123_4567,
+        size: 0x89ab_cdef,
+        timestamp_ns: -8_765_432_109,
+        priority: InstrumentationPriority::Debug,
+    },
+};
+// These two numbering domains are independent. They happen to agree for
+// these completion-scale / instr-disable035-requests mock promise queues.
+const MOCK_KEEPALIVE: u32 = 1;
+const MOCK_COMMS: u32 = 2;
+const MOCK_LEVEL: u32 = 4;
+const PROBE_KEEPALIVE: u32 = 1;
+const PROBE_COMMS: u32 = 2;
+const PROBE_LEVEL: u32 = 4;
 
 fn provider() -> PathBuf {
     env::var_os("AMS_MEL_TEST_PROVIDER_DIR")
@@ -562,23 +584,287 @@ fn native_failure(scenario: &str) {
     assert_eq!(count("library_unloaded"), 1);
 }
 
+fn level_fixture(scenario: &str) -> usize {
+    let session = Session::open(provider(), scenario, "").unwrap();
+    let mut channel = open(&session, &config());
+    let not_enabled = |channel: &mut InstrumentationChannel| {
+        error(
+            channel.submit_level(&LEVEL).unwrap_err(),
+            ErrorKind::ProviderFailed,
+            "Instrumentation channel is not enabled",
+        );
+        assert_eq!(count("instrumentation_level_sent"), 0);
+    };
+    not_enabled(&mut channel);
+    assert_eq!(count("instrumentation_enabled"), 0);
+    let sent = match scenario {
+        "instr-enable-fail" | "instr-enable-throw" => {
+            let expected = if scenario == "instr-enable-fail" {
+                ErrorKind::ProviderFailed
+            } else {
+                ErrorKind::ProviderException
+            };
+            assert_eq!(channel.enable().unwrap_err().kind(), &expected);
+            not_enabled(&mut channel);
+            0
+        }
+        "instr-send-throw" => {
+            channel.enable().unwrap();
+            error(
+                channel.submit_level(&LEVEL).unwrap_err(),
+                ErrorKind::ProviderException,
+                "mock Instrumentation send exception",
+            );
+            1
+        }
+        _ => {
+            channel.enable().unwrap();
+            let command: ams_mel_ir::InstrumentationLevelCommand =
+                if scenario == "instr-normal-priority" {
+                    InstrumentationLevelCommand {
+                        command_id: 7,
+                        priority: InstrumentationPriority::Normal,
+                    }
+                } else {
+                    LEVEL
+                };
+            let mut request: ams_mel_ir::InstrumentationRequest =
+                channel.submit_level(&command).unwrap();
+            let first: Result<ams_mel_ir::InstrumentationResult, _> = request.wait(5_000);
+            assert_eq!(request.wait(0), first);
+            match scenario {
+                "instr-rich" | "instr-normal-priority" => assert_eq!(first.unwrap(), LEVEL_RESULT),
+                "instr-reject" => {
+                    let description = format!("{}€{}", "x".repeat(510), "y".repeat(100));
+                    assert_eq!(description.len(), 613);
+                    assert_eq!(
+                        first.unwrap(),
+                        InstrumentationResult::Rejected {
+                            code: MelErrorCode::InvalidState,
+                            description
+                        }
+                    );
+                }
+                "instr-unknown-error" => error(
+                    first.unwrap_err(),
+                    ErrorKind::ProviderFailed,
+                    "provider returned unknown MEL error code",
+                ),
+                "instr-null" => error(
+                    first.unwrap_err(),
+                    ErrorKind::ProviderFailed,
+                    "provider returned null successful InstrumentationReport",
+                ),
+                "instr-invalid-priority" => error(
+                    first.unwrap_err(),
+                    ErrorKind::ProviderFailed,
+                    "provider returned unknown Instrumentation Priority",
+                ),
+                "instr-future-throw" => error(
+                    first.unwrap_err(),
+                    ErrorKind::ProviderException,
+                    "mock Instrumentation future exception",
+                ),
+                _ => panic!("unknown Instrumentation fixture: {scenario}"),
+            }
+            request.close().unwrap();
+            1
+        }
+    };
+    channel.close().unwrap();
+    error(
+        channel.submit_level(&LEVEL).unwrap_err(),
+        ErrorKind::ProviderFailed,
+        "IR Instrumentation channel is closed",
+    );
+    session.close().unwrap();
+    shutdown(5_000).unwrap();
+    assert_eq!(count("library_unloaded"), 1);
+    sent
+}
+
+fn level_lifetime(observer_first: bool) {
+    let session = Session::open(provider(), "completion-scale", "").unwrap();
+    let mut channel = open(&session, &config());
+    channel.enable().unwrap();
+    let mut view = channel.channel_view().unwrap();
+    let mut level = {
+        let command = LEVEL;
+        channel.submit_level(&command).unwrap()
+    };
+    let mut keepalive = view.send_keepalive().unwrap();
+    let mut comms = view.submit_comms_test(IDS).unwrap();
+    assert_eq!(level.wait(0).unwrap_err().kind(), &ErrorKind::Timeout);
+    assert_eq!(keepalive.wait(0).unwrap_err().kind(), &ErrorKind::Timeout);
+    assert_eq!(comms.wait(0).unwrap_err().kind(), &ErrorKind::Timeout);
+    let mut level = if observer_first {
+        drop(level);
+        None
+    } else {
+        Some(level)
+    };
+    channel.close().unwrap();
+    session.close().unwrap();
+    view.close().unwrap();
+    assert_eq!(count("channel_detached"), 0);
+    assert_eq!(count("library_unloaded"), 0);
+    let pin = Pin::loaded();
+    pin.release(MOCK_COMMS);
+    assert_eq!(comms.wait(5_000).unwrap(), COMMS);
+    comms.close().unwrap();
+    wait_for_owner_release(PROBE_COMMS);
+    assert_eq!(keepalive.wait(0).unwrap_err().kind(), &ErrorKind::Timeout);
+    if let Some(level) = level.as_mut() {
+        assert_eq!(level.wait(0).unwrap_err().kind(), &ErrorKind::Timeout);
+    }
+    pin.release(MOCK_KEEPALIVE);
+    assert_eq!(keepalive.wait(5_000).unwrap(), KEEPALIVE);
+    keepalive.close().unwrap();
+    wait_for_owner_release(PROBE_KEEPALIVE);
+    // No public parent or other request can keep this attachment alive now.
+    assert_eq!(count("channel_detached"), 0);
+    drop(pin);
+    let pin = Pin::loaded();
+    pin.release(MOCK_LEVEL);
+    if let Some(mut level) = level {
+        assert_eq!(level.wait(5_000).unwrap(), LEVEL_RESULT);
+        assert_eq!(level.wait(0).unwrap(), LEVEL_RESULT);
+        level.close().unwrap();
+    }
+    wait_for_owner_release(PROBE_LEVEL);
+    assert_eq!(count("channel_detached"), 1);
+    drop(pin);
+    // Final-owner notification alone is not evidence of worker retirement.
+    shutdown(5_000).unwrap();
+    assert_eq!(count("library_unloaded"), 1);
+    assert_eq!(count("keepalive_sent"), 1);
+    assert_eq!(count("comms_sent"), 1);
+}
+
+fn level_shared_admission() {
+    let session = Session::open_with_options(
+        provider(),
+        "completion-scale",
+        "",
+        SessionOptions {
+            max_async_requests: 1,
+        },
+    )
+    .unwrap();
+    let mut channel = open(&session, &config());
+    channel.enable().unwrap();
+    let mut view = channel.channel_view().unwrap();
+    let pin = Pin::loaded();
+    let mut comms = view.submit_comms_test(IDS).unwrap();
+    error(
+        channel.submit_level(&LEVEL).unwrap_err(),
+        ErrorKind::ResourceExhausted,
+        "async request limit reached",
+    );
+    assert_eq!(count("instrumentation_level_sent"), 0);
+    pin.release(MOCK_COMMS);
+    assert_eq!(comms.wait(5_000).unwrap(), COMMS);
+    wait_for_owner_release(PROBE_COMMS);
+    // The completed observer itself does not consume an admission permit.
+    let request = channel.submit_level(&LEVEL).unwrap();
+    request.close().unwrap(); // Closing a pending observer does not free the permit.
+    error(
+        view.send_keepalive().unwrap_err(),
+        ErrorKind::ResourceExhausted,
+        "async request limit reached",
+    );
+    assert_eq!(count("keepalive_sent"), 0);
+    pin.release(MOCK_LEVEL);
+    wait_for_owner_release(PROBE_LEVEL);
+    let mut keepalive = view.send_keepalive().unwrap();
+    pin.release(MOCK_KEEPALIVE);
+    assert_eq!(keepalive.wait(5_000).unwrap(), KEEPALIVE);
+    keepalive.close().unwrap();
+    comms.close().unwrap();
+    view.close().unwrap();
+    channel.close().unwrap();
+    session.close().unwrap();
+    drop(pin);
+    shutdown(5_000).unwrap();
+    assert_eq!(count("library_unloaded"), 1);
+}
+
+fn level_retained_detach() {
+    let session = Session::open(
+        provider(),
+        "common-meta-instrumentation-deferred-detach",
+        "",
+    )
+    .unwrap();
+    let mut channel = open(&session, &config());
+    channel.enable().unwrap();
+    let mut request = channel.submit_level(&LEVEL).unwrap();
+    assert_eq!(request.wait(0).unwrap_err().kind(), &ErrorKind::Timeout);
+    channel.close().unwrap();
+    session.close().unwrap();
+    let pin = Pin::loaded();
+    pin.release(3); // This fixture's promise queue is 3; native probe is still 4.
+    error(
+        request.wait(5_000).unwrap_err(),
+        ErrorKind::ProviderFailed,
+        "deferred Instrumentation cleanup failed",
+    );
+    request.close().unwrap();
+    wait_for_owner_release(PROBE_LEVEL);
+    drop(pin);
+    assert_eq!(count("channel_detach_failed"), 1);
+    assert_eq!(count("channel_detached"), 0);
+    assert_eq!(count("library_unloaded"), 0);
+    error(
+        shutdown(0).unwrap_err(),
+        ErrorKind::Timeout,
+        "provider loader references are still outstanding (possibly retained)",
+    );
+}
+
 #[test]
 #[ignore = "subprocess entry; exercised by the public qualification tests"]
 fn child() {
     let case = env::var(CASE).unwrap();
-    match case.as_str() {
-        "foundation" => foundation(),
-        "held-parent-first" => held(false),
-        "held-observer-first" => held(true),
-        "future-failure-and-admission" => future_failure_and_admission(),
-        "provider-rejections" => provider_rejections(),
-        "retained-deferred-detach" => retained_deferred_detach(),
-        "retained-attach-rollback" => retained_attach_rollback(),
-        "example" => example::run(&provider()).unwrap(),
-        scenario => native_failure(scenario),
-    }
+    let sent = match case.as_str() {
+        "level-example" => {
+            level_example::run(&provider()).unwrap();
+            1
+        }
+        "level-held-parent-first" => {
+            level_lifetime(false);
+            1
+        }
+        "level-held-observer-first" => {
+            level_lifetime(true);
+            1
+        }
+        "level-admission" => {
+            level_shared_admission();
+            1
+        }
+        "level-retained" => {
+            level_retained_detach();
+            1
+        }
+        scenario if scenario.starts_with("level:") => level_fixture(&scenario[6..]),
+        _ => {
+            match case.as_str() {
+                "foundation" => foundation(),
+                "held-parent-first" => held(false),
+                "held-observer-first" => held(true),
+                "future-failure-and-admission" => future_failure_and_admission(),
+                "provider-rejections" => provider_rejections(),
+                "retained-deferred-detach" => retained_deferred_detach(),
+                "retained-attach-rollback" => retained_attach_rollback(),
+                "example" => example::run(&provider()).unwrap(),
+                scenario => native_failure(scenario),
+            }
+            0
+        }
+    };
+    assert_eq!(count("instrumentation_level_sent"), sent);
     for event in [
-        "instrumentation_level_sent",
         "instrumentation_callback_registered",
         "common_comms_registration",
     ] {
@@ -666,4 +952,43 @@ fn public_example() {
 fn intentionally_retained_graph_prevents_shutdown() {
     check_child("retained-deferred-detach");
     check_child("retained-attach-rollback");
+}
+
+#[test]
+fn level_payload_admission_and_provider_errors() {
+    for fixture in [
+        "instr-rich",
+        "instr-normal-priority",
+        "instr-reject",
+        "instr-unknown-error",
+        "instr-null",
+        "instr-invalid-priority",
+        "instr-send-throw",
+        "instr-future-throw",
+        "instr-enable-fail",
+        "instr-enable-throw",
+    ] {
+        check_child(&format!("level:{fixture}"));
+    }
+}
+
+#[test]
+fn level_observer_lifetime_and_shared_admission() {
+    for case in [
+        "level-held-parent-first",
+        "level-held-observer-first",
+        "level-admission",
+    ] {
+        check_child(case);
+    }
+}
+
+#[test]
+fn level_public_example() {
+    check_child("level-example");
+}
+
+#[test]
+fn level_intentionally_retained_graph_prevents_shutdown() {
+    check_child("level-retained");
 }

@@ -1,6 +1,12 @@
-//! Typed ownership of the native Instrumentation attachment.
+//! Typed ownership of the native Instrumentation attachment and level requests.
 use super::*;
 use std::marker::PhantomData;
+
+mod level;
+pub use level::{
+    InstrumentationLevelCommand, InstrumentationPriority, InstrumentationReport,
+    InstrumentationRequest, InstrumentationResult,
+};
 
 /// Owned Instrumentation attachment configuration. Reusable across opens.
 #[derive(Clone, Debug, PartialEq)]
@@ -51,7 +57,9 @@ impl Session {
 /// Use [`Self::channel_view`] for inherited operations, including
 /// [`ChannelView::send_keepalive`] and [`ChannelView::submit_comms_test`]. The
 /// view is weak; admitted requests retain independent native completion claims.
-/// There is no typed Instrumentation level command or report receiver here.
+/// Use [`Self::submit_level`] for a typed level command. Its report comes from
+/// the request future; InstrumentationReport metadata registration is not
+/// exposed through the safe Rust API.
 ///
 /// This owner is neither `Send`, `Sync`, `Clone`, nor `Copy`:
 ///
