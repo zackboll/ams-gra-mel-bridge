@@ -155,6 +155,9 @@ application-level step, not a `Drop`, `Finalize`, `__del__` or `atexit` action.
   `f329ba069da68c0c11333de263c9f52bd6943b6dca69ea30154c62bf09ee4ee0` and
   `4c1c79b1a646921499d6cbe87ff3d2ddf265b6f16f32cb7a26bece63675c73a9`;
   `libams_mel_c.so.0`, version definitions and lack of RPATH/RUNPATH preserved.
+  The compared x86-64 candidate also records the GNU dynamic loader as a
+  dependency (TLS access); the maximum GLIBC version requirement is 2.34 in
+  both builds.
 - Build the compiled-C regression with `AMS_MEL_BUILD_TESTS=OFF` and
   `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`, passing the separate mock DSOs as
   `AMS_MEL_SHUTDOWN_IR_MOCK` and `AMS_MEL_SHUTDOWN_RF_MOCK`. This is also run
@@ -175,8 +178,36 @@ application-level step, not a `Drop`, `Finalize`, `__del__` or `atexit` action.
   150 runs; the other 34 were sanitizer failures without that symbol, not
   successes. The candidate's otherwise equivalent zero-timeout polling
   consumer, with explicit shutdown, passed 1,500/1,500 with the same mock and
-  parallelism, with ASan leak detection off. No production sleep, sanitizer
-  suppression or provider pin was introduced.
+  another 1,500/1,500 with the current mock, both at 24-way parallelism and
+  with ASan leak detection off. No production sleep, sanitizer suppression
+  or provider pin was introduced.
+
+## Local qualification
+
+Native source qualified in `67e176c6dbd66602a4ad9ece9b36c10268bef05f`, tree
+`e32f4ab8d4756c671ecba1a4405c2d2344f219a4`. The follow-up updates Python
+test-only inventories and this report; PR #305 records the final head and
+hosted integration identity.
+
+| Gate | Result |
+| --- | --- |
+| CMake `-DAMS_MEL_BUILD_TESTS=ON`, build and `ctest --output-on-failure` | GCC 14.2 and Clang 19.1.7, Debug and Release: 1,306/1,306 each |
+| Test-disabled `ctest --repeat until-fail:30` | GCC Debug/Release: all 11 production cases |
+| Test-disabled Clang ASan and ASan/UBSan, Debug | `ctest --repeat until-fail:30`: all 11 cases in each build; same with `detect_leaks=1 -E retained`: nine non-retaining scenarios in each. The two retention cases deliberately cannot report successful normal exit. |
+| Existing lifecycle tests, Clang ASan and ASan/UBSan | `ctest -R '^(channel_disable_(track\|acquisition)_\|unload_quiescence_\|rf-data)'`: 79/79 in each build |
+| `make test-policy`; `make check-ir-api-coverage` | 339 policy tests and 96 coverage checks, respectively |
+| `make format-ada`; `make check-ada-format`; `make check-ada-docs-changed` | Passed; one new public declaration, zero annotation gaps |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | Both passed; the Ada shutdown-only subprocess also passed linked to the production facade |
+| `cargo check`, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` | Passed; workspace test invocation against separate test facade: 1,028 passed, 17 intentionally ignored |
+| `python3 -W error -m unittest discover -s python/tests -v` and `compileall` | 1,144 tests passed against a separately configured test tree; production shutdown subprocess and pre-shutdown facade import compatibility checked separately |
+| Strict C11/C++20 with GCC and Clang (`-pedantic-errors -Werror`); vendor and text checks | Passed for shutdown regression and implementation; vendor integrity verified 825 files |
+| Current-source docs with pinned enhancer 0.1.8, GNATdoc 26 and GNAT 16 | Passed: Rustdoc and Python references generated, 3,300 manifest files, GNATdoc 5,441/5,453 documented, 123 informational warnings |
+
+Sanitizer builds use `-fsanitize=address[,undefined] -shared-libasan
+-fno-sanitize-recover=all -fno-omit-frame-pointer -g` with the matching Clang
+runtime on `LD_LIBRARY_PATH`. The leak-enabled mixed test explicitly clears
+the RF mock's pre-existing test heap roots after facade quiescence. It does not
+hide allocations from the sanitizer or clear any production retention.
 
 ## Qualification limits
 
@@ -186,4 +217,9 @@ Track metadata invalid-enum UBSan failure documented in NATIVE-QA-002. Focused
 sanitizer results and exact candidate/integration identities are recorded on
 the delivery PR. ThreadSanitizer's installed runtime does not intercept GNU
 `pthread_tryjoin_np` or `pthread_clockjoin_np`; its full run also conflicts with
-the regression's pthread interposer. It is not a clean race qualification.
+pthread interposer. A standalone TSan control reports a thread leak for a
+successfully joined `pthread_clockjoin_np` worker, but not for the same
+worker joined via `pthread_join`. With the pthread interposer removed, the
+production poll still reports this join diagnostic. This is not a clean race
+qualification; no instrumentation or suppression changes were made to the
+production facade to obtain a pass.
