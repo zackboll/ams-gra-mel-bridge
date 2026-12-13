@@ -6,6 +6,17 @@
 <body><a class="skip" href="#main">Skip to content</a>
 <header><p>AMS MEL developer documentation</p>{{navigation}}</header>
 <main id="main"><h1>API Map</h1>
+<h2 id="mel-coverage">Pinned consumer API coverage</h2>
+<p>Complete / applicable. Partial, raw and unverified entries receive no credit.
+Conditional and optional operations are included. This is not interoperability or hardware qualification.</p>
+<ul id="mel-coverage-matrix">
+<li>COMMON representations: Native 65/66, Ada 65/66, Rust 57/66, Python 65/66.</li>
+<li>IR operations: Native 72/84, Ada 72/84, Rust 46/84, Python 55/84.</li>
+<li>IR representations: Native 104/117, Ada 104/117, Rust 72/117, Python 90/117.</li>
+<li>RF operations: Native 65/226, Ada 65/226, Rust 24/226, Python 2/226.</li>
+<li>RF representations: Native 39/137, Ada 39/137, Rust 4/137, Python 0/137.</li>
+</ul>
+<p>For interface breakdowns, evidence and remaining work see <code>docs/coverage/summary.md</code> in the matching source revision.</p>
 <p>Choose the family matching your task, then consult its generated package
 reference for exact types, preconditions and provider conditions. The directory
 below is generated from the current public library packages. A type or enum declaration

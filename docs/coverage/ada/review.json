@@ -1,0 +1,43 @@
+{
+  "mappings": {
+    "rf.json": "f040ca3f6f36c5a8d4824e927f1e76a96e64ed2359cb304f8d7907de79809039"
+  },
+  "sources": {
+    "ada/src/ams-mel-rf-admin.adb": "0374fcfde9870d6ba9531df3d35a095620d9f15553177dfa7547451749e09774",
+    "ada/src/ams-mel-rf-admin.ads": "e6693ac514c6d72a015b9b62f9598e7e9d9e6806517c8a00f613ca4a955b0c92",
+    "ada/src/ams-mel-rf-c2-data_pipes.adb": "02ef8022b3ee24e93d5524c79859440731baea7dc64998ab3d4a9fef4bf41caa",
+    "ada/src/ams-mel-rf-c2-data_pipes.ads": "124fb9c92666b398c4ab556ddd97e8690d255abd6ec30af48a7953f66e0949b4",
+    "ada/src/ams-mel-rf-c2-element_groups.adb": "e54092cd5c1acbb77bac4457e8c54653be4376c758048a240019f36c53748e2f",
+    "ada/src/ams-mel-rf-c2-element_groups.ads": "6ae6054f4e8b2e2f70fd6951028f1d1e7f842d741681e0caf99921c29b056d7a",
+    "ada/src/ams-mel-rf-c2-interval_status.adb": "490b264a2ff238ed4a1490d0161d165b0283ceae9b0955c04b095f2e853d01a5",
+    "ada/src/ams-mel-rf-c2-interval_status.ads": "09bae963e39aa8a5b3bce36e3ce27a6f6d9f012e6f3c905d5be2e6ca0c2f4ad9",
+    "ada/src/ams-mel-rf-c2-local_functions.adb": "2bfba1cb65eb4032e75863d6d1ea1e7ae83f0d375ec92849554578655bc5622e",
+    "ada/src/ams-mel-rf-c2-local_functions.ads": "45fa3ce1f740186db786ffb8d87bbbca0dc7a4d393715431b13d39c225b44333",
+    "ada/src/ams-mel-rf-c2-transmit_power.adb": "87bc44479d40ad6795c525c9d29952949a76cb8352385bd17cf6ac3492066587",
+    "ada/src/ams-mel-rf-c2-transmit_power.ads": "a4b008408e62fca841a9c045b7ae85636d161bb25215ce16c4447d4ba1f551e6",
+    "ada/src/ams-mel-rf-c2-virtual_aperture_notifications.adb": "6695a385e30a0aa5d9b3b838e53322809718643422aeec7be0e7fe7a5f690a49",
+    "ada/src/ams-mel-rf-c2-virtual_aperture_notifications.ads": "0287d6c2332220a609ce87b64c716954f55261587e47e5d227cff29ee3c3408a",
+    "ada/src/ams-mel-rf-c2-virtual_aperture_queries.adb": "e404d1448559835fbb13039adfc599f9246720892d8f78ebee1af4245e7e1548",
+    "ada/src/ams-mel-rf-c2-virtual_aperture_queries.ads": "fffd0d8f6db47e6f8746d3dedc2770b08ce6fa2b358f1107ccb7c636646c3a12",
+    "ada/src/ams-mel-rf-c2.adb": "482ae6812786a5175a5fab4c6ea3e5b09929751c5262af3d85181882d90af909",
+    "ada/src/ams-mel-rf-c2.ads": "509c94edb5f7d3a95d057a8c2064b77c0379a15115d436d282592ee37ba232aa",
+    "ada/src/ams-mel-rf-product_rx.adb": "7fd413cb5022d21de32d557e8dcad012f522e22fd6d59b7c199fd548272d3dde",
+    "ada/src/ams-mel-rf-product_rx.ads": "dfa6d851e81e7619d824ca5c87e1c9e473dfd0f5f58b4dbc63a0f47ec823d578",
+    "ada/src/ams-mel-rf.adb": "e3e78a67a5f10853278c4255c4231ef176ab6d89f0ea02ac4e8b32d98996aca3",
+    "ada/src/ams-mel-rf.ads": "2b3ea02932d9218deff5bab00bb949839e2cf3eb409636a65966c214ef0941b8",
+    "ada/tests/src/ams_mel_rf_admin_tests.adb": "e0500e2d30ed3713f1d108e02b49b8b1e89cc607ee21a671f74f605d3a7e3bb8",
+    "ada/tests/src/ams_mel_rf_c2_tests.adb": "71cb853785f18cc40a3a48a0e4dffb6dc8f5a9639f9d7e33b99f2d317f9d8108",
+    "ada/tests/src/ams_mel_rf_data_pipes.adb": "044b388ad90012b0e43e4285301bab57ff1945ab3f7913ae9446fe9d2b1782fe",
+    "ada/tests/src/ams_mel_rf_element_groups.adb": "8ba37d1d878eec455524f823da459819bd61b48faf597008a2865af7a8a308a7",
+    "ada/tests/src/ams_mel_rf_interval_status.adb": "797cce7ff4f864388bc08857946c07229a3177ab7f6d26a42263187dab7c1ecb",
+    "ada/tests/src/ams_mel_rf_job_extension.adb": "d09ec720e1c21422d1456af3cd89f63147635ae5759732efe8dd95d534352027",
+    "ada/tests/src/ams_mel_rf_job_tests.adb": "3107dd4e2e84717b60c25f454e95b25aaafb9107dd0ed5a35ac1963546c94ec7",
+    "ada/tests/src/ams_mel_rf_job_tx_groups.adb": "e34569d275c144fc38a951535f53eb178ef530ceefff82e3ef359449379a753b",
+    "ada/tests/src/ams_mel_rf_local_functions.adb": "c578f753265563e4b8fa9cb58ceb5003f06c3b63ecb97c45ae3659dce6b35116",
+    "ada/tests/src/ams_mel_rf_product_rx_tests.adb": "ee4c981ceb1ffcf0ed1b2736b99e7bb641b3170da4d2eeecce1ba03e9f9f2e41",
+    "ada/tests/src/ams_mel_rf_tests.adb": "c1690d23d781bb989608c4b5619da9f04c40af7d3b334a79e089be25aa23f9af",
+    "ada/tests/src/ams_mel_rf_transmit_power.adb": "2fbc5461aa5762c04d2210b5db2b330f23e7ad979a8d96fc17ac17a1cb5ef6d0",
+    "ada/tests/src/ams_mel_rf_va_notifications.adb": "e50d2a8629596d63ea5d0b82662596e596367ae5175653ffb711aa88126309e5",
+    "ada/tests/src/ams_mel_rf_va_queries.adb": "757751a4a1782da0473f3abd7d8e89e997d1dcbde72c253f7e703b3c99b414a6"
+  }
+}

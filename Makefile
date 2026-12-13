@@ -3,7 +3,7 @@
 TEST_TREE := $(CURDIR)/native/build-tests
 
 .PHONY: test-policy
-test-policy:
+test-policy: check-mel-api-coverage
 	@python3 -W error -m unittest discover -s scripts -p test_doc_source_integrity.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_source_tests.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p test_qualify_history.py -v
@@ -46,6 +46,9 @@ help:
 	  'make test-ada     Build/run Ada smoke test using GPRbuild on PATH' \
 	  'make test-minimal-ir-ada Opt-in pinned real-provider Ada parity (MINIMAL_MEL_REFERENCE_DIR)' \
 	  'make check-ir-api-coverage Offline pinned IR API audit and regression tests' \
+	  'make check-mel-api-coverage Validate all MEL inventories, reports and tests' \
+	  'make generate-mel-api-coverage Regenerate reports from verified evidence' \
+	  'make test-mel-api-coverage Exercise MEL coverage regression controls' \
 	  'make format-ada       Format Ada crate sources with GNATformat' \
 	  'make check-ada-format Verify Ada crate sources are GNATformat-clean' \
 	  'make check-ada-docs-changed Check structured docs on changed public Ada APIs' \
@@ -81,6 +84,16 @@ test-minimal-ir-ada:
 	@sh integration/minimal-mel-example/run-ada.sh
 
 .PHONY: check-ir-api-coverage
+.PHONY: check-mel-api-coverage generate-mel-api-coverage test-mel-api-coverage
+check-mel-api-coverage: check-ir-api-coverage test-mel-api-coverage
+	@python3 scripts/check_mel_api_coverage.py
+
+generate-mel-api-coverage:
+	@python3 scripts/check_mel_api_coverage.py --write
+
+test-mel-api-coverage:
+	@python3 -W error -m unittest discover -s scripts -p 'test_mel_api_coverage.py' -v
+
 check-ir-api-coverage:
 	@python3 scripts/check_ir_api_coverage.py
 	@python3 -m unittest discover -s scripts -p 'test_ir_api_coverage.py' -v

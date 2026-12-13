@@ -96,6 +96,9 @@ def declarations(repo, path, blob, source):
     counted. See the schema document for the reviewed dialect exceptions.
     """
     text = uncomment(source)
+    if repo == "rf":
+        # Alignment is not the class name. Preserve offsets for source evidence.
+        text = re.sub(r"alignas\(sizeof\(T\) \+ sizeof\(U\)\)", lambda m: ' ' * len(m[0]), text)
     types, operations = [], []
     spans = []
     namespace_spans = []
@@ -156,12 +159,17 @@ def declarations(repo, path, blob, source):
                 continue
             is_virtual = "virtual " in head or " override" in head
             helper = "/factory/" in path or "/utils/" in path
+            if repo == "rf":
+                helper = (helper and "operator=" not in head) or " create(" in head
             if (not is_virtual and not helper) or "(" not in head or "= delete" in head or head.startswith("decltype("):
                 continue
             # Nested class text is handled independently, not as a method.
             if head.startswith(("class ", "struct ", "enum ")):
                 continue
-            name_match = re.search(r"(~?\w+)\s*\(", head)
+            # RF also returns function objects and has two DataPipe operators.
+            expr = r"(~?\w+|operator==)\s*\(" if repo == 'rf' else r"(~?\w+)\s*\("
+            name_match = next((m for m in re.finditer(expr, head)
+                               if repo != 'rf' or m[1] != 'void'), None)
             require(name_match is not None, "unrecognized virtual: " + head)
             name = name_match[1]
             if not is_virtual and name in {match[2], "~" + match[2]}:
@@ -169,6 +177,9 @@ def declarations(repo, path, blob, source):
             opening = head.index("(", name_match.start())
             closing = matching(head, opening, "(", ")")
             parameters = head[opening + 1:closing]
+            if repo == 'rf':
+                parameters = re.sub(r'\s*=\s*(std::nullopt|DataPipe::DEFAULT|nullptr|0)', '', parameters)
+                parameters = parameters.replace('size_t VirtualApertureInstanceID', 'size_t')
             # Drop identifiers, not types; inner callback Channel& channel too.
             parameters = re.sub(r'\s*=\s*""', "", parameters)
             parameters = re.sub(r"(?<=[&*>])\s*\b(?!const\b)[a-z_]\w*\b", "", parameters)
@@ -187,6 +198,8 @@ def declarations(repo, path, blob, source):
             # Requirement tags belong to the immediately preceding doc block.
             before = source[start:raw_position]
             block = before[before.rfind(";") + 1:]
+            if repo == 'rf':
+                block = before[len(text[start:raw_position].rstrip()):]
             tags = list(dict.fromkeys(re.findall(r"@(Required\w*|Optional)\b", block)))
             operations.append({"id": repo + ":operation:" + symbol + "::" + identity,
                                "symbol": symbol + "::" + name, "interface": match[2],
@@ -229,10 +242,10 @@ def declarations(repo, path, blob, source):
     return types, operations
 
 
-def frozen_sources(evidence):
+def frozen_sources(evidence, pins=PINS):
     require(evidence.get("schema_version") == 1, "evidence schema")
     result = []
-    for name, (url, commit, tree) in PINS.items():
+    for name, (url, commit, tree) in pins.items():
         entry = evidence["repositories"][name]
         require((entry["url"], entry["commit"], entry["tree"]) == (url, commit, tree), "upstream pin")
         objects = {}
@@ -263,10 +276,10 @@ def frozen_sources(evidence):
     return sorted(result)
 
 
-def catalog(evidence):
+def catalog(evidence, pins=PINS, external_types=()):
     headers, types, operations = [], [], []
-    for repo, path, blob, data in frozen_sources(evidence):
-        vendor = "native/vendor/" + ("ir-mel/" if repo == "ir" else "common-mel/") + path
+    for repo, path, blob, data in frozen_sources(evidence, pins):
+        vendor = "native/vendor/" + repo + "-mel/" + path
         headers.append({"id": repo + ":header:" + path, "repository": repo,
                         "path": path, "blob": blob, "sha256": sha(data),
                         "section": "utility" if "/utils/" in path else "library",
@@ -278,14 +291,16 @@ def catalog(evidence):
     # Explicit declaration links for operation inputs/results and nested data
     # dependencies. Prefer the declaring namespace over an identically named
     # type in the other MEL (notably the two BIT_Command types).
-    by_symbol = {t["symbol"]: t for t in types}
+    by_symbol = {t["symbol"]: t for t in [*types, *external_types]}
     by_name = {}
-    for declaration in types:
+    for declaration in by_symbol.values():
         by_name.setdefault(declaration["symbol"].split("::")[-1], []).append(declaration)
 
     def references(text, repository, own_id):
         candidates = {}
         for token in set(re.findall(r"\b[A-Za-z_]\w*(?:::\w+)*", text)):
+            if repository == 'rf' and token.startswith(('mel::', 'rfmel::')):
+                token = 'ams::iface::' + token
             if token in by_symbol:
                 declaration = by_symbol[token]
                 candidates[declaration["id"]] = declaration
@@ -300,7 +315,7 @@ def catalog(evidence):
     for operation in operations:
         operation["required_types"] = references(operation["signature"], operation["repository"], operation["id"])
     return {"schema_version": 1,
-            "repositories": {name: dict(zip(("url", "commit", "tree"), pin)) for name, pin in PINS.items()},
+            "repositories": {name: dict(zip(("url", "commit", "tree"), pin)) for name, pin in pins.items()},
             "headers": headers, "types": sorted(types, key=lambda x: x["id"]),
             "operations": sorted(operations, key=lambda x: x["id"])}
 

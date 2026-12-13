@@ -1,0 +1,5000 @@
+{
+  "all/inherited": {
+    "native": {
+      "complete": 68,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 72,
+      "unverified": 0,
+      "total": 140,
+      "percent": 48.57
+    },
+    "ada": {
+      "complete": 68,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 72,
+      "unverified": 0,
+      "total": 140,
+      "percent": 48.57
+    },
+    "rust": {
+      "complete": 44,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 17,
+      "missing": 72,
+      "unverified": 4,
+      "total": 140,
+      "percent": 31.43
+    },
+    "python": {
+      "complete": 36,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 32,
+      "missing": 72,
+      "unverified": 0,
+      "total": 140,
+      "percent": 25.71
+    }
+  },
+  "all/operation": {
+    "native": {
+      "complete": 137,
+      "partial": 35,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 138,
+      "unverified": 0,
+      "total": 310,
+      "percent": 44.19
+    },
+    "ada": {
+      "complete": 137,
+      "partial": 35,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 138,
+      "unverified": 0,
+      "total": 310,
+      "percent": 44.19
+    },
+    "rust": {
+      "complete": 70,
+      "partial": 19,
+      "native_only": 0,
+      "raw_binding_only": 83,
+      "missing": 138,
+      "unverified": 0,
+      "total": 310,
+      "percent": 22.58
+    },
+    "python": {
+      "complete": 57,
+      "partial": 8,
+      "native_only": 0,
+      "raw_binding_only": 107,
+      "missing": 138,
+      "unverified": 0,
+      "total": 310,
+      "percent": 18.39
+    }
+  },
+  "all/representation": {
+    "native": {
+      "complete": 208,
+      "partial": 17,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 38,
+      "unverified": 57,
+      "total": 320,
+      "percent": 65.0
+    },
+    "ada": {
+      "complete": 208,
+      "partial": 17,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 38,
+      "unverified": 57,
+      "total": 320,
+      "percent": 65.0
+    },
+    "rust": {
+      "complete": 133,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 38,
+      "unverified": 146,
+      "total": 320,
+      "percent": 41.56
+    },
+    "python": {
+      "complete": 155,
+      "partial": 4,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 38,
+      "unverified": 123,
+      "total": 320,
+      "percent": 48.44
+    }
+  },
+  "common/constants": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 2,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 2,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 2,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 2,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "common/inherited": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 0,
+      "percent": null
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 0,
+      "percent": null
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 0,
+      "percent": null
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 0,
+      "percent": null
+    }
+  },
+  "common/operation": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 0,
+      "percent": null
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 0,
+      "percent": null
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 0,
+      "percent": null
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 0,
+      "percent": null
+    }
+  },
+  "common/representation": {
+    "native": {
+      "complete": 65,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 66,
+      "percent": 98.48
+    },
+    "ada": {
+      "complete": 65,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 66,
+      "percent": 98.48
+    },
+    "rust": {
+      "complete": 57,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 8,
+      "total": 66,
+      "percent": 86.36
+    },
+    "python": {
+      "complete": 65,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 66,
+      "percent": 98.48
+    }
+  },
+  "ir/acquisition": {
+    "native": {
+      "complete": 2,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 10,
+      "percent": 20.0
+    },
+    "ada": {
+      "complete": 2,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 10,
+      "percent": 20.0
+    },
+    "rust": {
+      "complete": 2,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 10,
+      "percent": 20.0
+    },
+    "python": {
+      "complete": 2,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 6,
+      "unverified": 0,
+      "total": 10,
+      "percent": 20.0
+    }
+  },
+  "ir/category/buffer_lifecycle": {
+    "native": {
+      "complete": 8,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 11,
+      "percent": 72.73
+    },
+    "ada": {
+      "complete": 8,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 11,
+      "percent": 72.73
+    },
+    "rust": {
+      "complete": 6,
+      "partial": 5,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 11,
+      "percent": 54.55
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 11,
+      "missing": 0,
+      "unverified": 0,
+      "total": 11,
+      "percent": 0.0
+    }
+  },
+  "ir/category/factory": {
+    "native": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 3,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 3,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 3,
+      "percent": 100.0
+    },
+    "python": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 0,
+      "unverified": 0,
+      "total": 3,
+      "percent": 66.67
+    }
+  },
+  "ir/category/image_delivery": {
+    "native": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    }
+  },
+  "ir/category/lifecycle": {
+    "native": {
+      "complete": 5,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 62.5
+    },
+    "ada": {
+      "complete": 5,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 62.5
+    },
+    "rust": {
+      "complete": 3,
+      "partial": 5,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 37.5
+    },
+    "python": {
+      "complete": 4,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 50.0
+    }
+  },
+  "ir/category/metadata": {
+    "native": {
+      "complete": 35,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 38,
+      "percent": 92.11
+    },
+    "ada": {
+      "complete": 35,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 38,
+      "percent": 92.11
+    },
+    "rust": {
+      "complete": 24,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 10,
+      "missing": 3,
+      "unverified": 0,
+      "total": 38,
+      "percent": 63.16
+    },
+    "python": {
+      "complete": 33,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 2,
+      "missing": 3,
+      "unverified": 0,
+      "total": 38,
+      "percent": 86.84
+    }
+  },
+  "ir/category/outgoing": {
+    "native": {
+      "complete": 21,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 21,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 21,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 21,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 10,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 9,
+      "missing": 0,
+      "unverified": 0,
+      "total": 21,
+      "percent": 47.62
+    },
+    "python": {
+      "complete": 16,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 4,
+      "missing": 0,
+      "unverified": 0,
+      "total": 21,
+      "percent": 76.19
+    }
+  },
+  "ir/constants": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 4,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 4,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 4,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 4,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "ir/inherited": {
+    "native": {
+      "complete": 56,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 56,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 56,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 56,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 41,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 8,
+      "missing": 0,
+      "unverified": 4,
+      "total": 56,
+      "percent": 73.21
+    },
+    "python": {
+      "complete": 35,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 21,
+      "missing": 0,
+      "unverified": 0,
+      "total": 56,
+      "percent": 62.5
+    }
+  },
+  "ir/inherited/C2Channel": {
+    "native": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "python": {
+      "complete": 5,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 62.5
+    }
+  },
+  "ir/inherited/HealthStatusChannel": {
+    "native": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "python": {
+      "complete": 5,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 62.5
+    }
+  },
+  "ir/inherited/ImageChannel": {
+    "native": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 5,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 62.5
+    },
+    "python": {
+      "complete": 5,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 62.5
+    }
+  },
+  "ir/inherited/InstrumentationChannel": {
+    "native": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 4,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 4,
+      "total": 8,
+      "percent": 50.0
+    },
+    "python": {
+      "complete": 5,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 62.5
+    }
+  },
+  "ir/inherited/SchedulingChannel": {
+    "native": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "python": {
+      "complete": 5,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 62.5
+    }
+  },
+  "ir/inherited/StackedImageChannel": {
+    "native": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "python": {
+      "complete": 5,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 62.5
+    }
+  },
+  "ir/inherited/TrackChannel": {
+    "native": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 8,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 5,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 62.5
+    }
+  },
+  "ir/interface": {
+    "native": {
+      "complete": 3,
+      "partial": 8,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 12,
+      "percent": 25.0
+    },
+    "ada": {
+      "complete": 3,
+      "partial": 8,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 12,
+      "percent": 25.0
+    },
+    "rust": {
+      "complete": 1,
+      "partial": 9,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 1,
+      "unverified": 0,
+      "total": 12,
+      "percent": 8.33
+    },
+    "python": {
+      "complete": 0,
+      "partial": 10,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 1,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    }
+  },
+  "ir/operation": {
+    "native": {
+      "complete": 72,
+      "partial": 7,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 84,
+      "percent": 85.71
+    },
+    "ada": {
+      "complete": 72,
+      "partial": 7,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 84,
+      "percent": 85.71
+    },
+    "rust": {
+      "complete": 46,
+      "partial": 14,
+      "native_only": 0,
+      "raw_binding_only": 19,
+      "missing": 5,
+      "unverified": 0,
+      "total": 84,
+      "percent": 54.76
+    },
+    "python": {
+      "complete": 55,
+      "partial": 5,
+      "native_only": 0,
+      "raw_binding_only": 19,
+      "missing": 5,
+      "unverified": 0,
+      "total": 84,
+      "percent": 65.48
+    }
+  },
+  "ir/operation/Buffer": {
+    "native": {
+      "complete": 6,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 9,
+      "percent": 66.67
+    },
+    "ada": {
+      "complete": 6,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 9,
+      "percent": 66.67
+    },
+    "rust": {
+      "complete": 6,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 9,
+      "percent": 66.67
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 9,
+      "missing": 0,
+      "unverified": 0,
+      "total": 9,
+      "percent": 0.0
+    }
+  },
+  "ir/operation/C2Channel": {
+    "native": {
+      "complete": 15,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 15,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 15,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 15,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 6,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 9,
+      "missing": 0,
+      "unverified": 0,
+      "total": 15,
+      "percent": 40.0
+    },
+    "python": {
+      "complete": 13,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 0,
+      "unverified": 0,
+      "total": 15,
+      "percent": 86.67
+    }
+  },
+  "ir/operation/Channel": {
+    "native": {
+      "complete": 7,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 87.5
+    },
+    "ada": {
+      "complete": 7,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 87.5
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 8,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 4,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 50.0
+    }
+  },
+  "ir/operation/Control": {
+    "native": {
+      "complete": 3,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 5,
+      "percent": 60.0
+    },
+    "ada": {
+      "complete": 3,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 5,
+      "percent": 60.0
+    },
+    "rust": {
+      "complete": 3,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 5,
+      "percent": 60.0
+    },
+    "python": {
+      "complete": 3,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 5,
+      "percent": 60.0
+    }
+  },
+  "ir/operation/FactoryFunctions": {
+    "native": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 3,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 3,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 3,
+      "percent": 100.0
+    },
+    "python": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 0,
+      "unverified": 0,
+      "total": 3,
+      "percent": 66.67
+    }
+  },
+  "ir/operation/HealthStatusChannel": {
+    "native": {
+      "complete": 7,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 8,
+      "percent": 87.5
+    },
+    "ada": {
+      "complete": 7,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 8,
+      "percent": 87.5
+    },
+    "rust": {
+      "complete": 7,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 8,
+      "percent": 87.5
+    },
+    "python": {
+      "complete": 7,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 8,
+      "percent": 87.5
+    }
+  },
+  "ir/operation/ImageChannel": {
+    "native": {
+      "complete": 12,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 13,
+      "percent": 92.31
+    },
+    "ada": {
+      "complete": 12,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 13,
+      "percent": 92.31
+    },
+    "rust": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 4,
+      "missing": 1,
+      "unverified": 0,
+      "total": 13,
+      "percent": 61.54
+    },
+    "python": {
+      "complete": 9,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 1,
+      "unverified": 0,
+      "total": 13,
+      "percent": 69.23
+    }
+  },
+  "ir/operation/ImageListener": {
+    "native": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "ir/operation/InstrumentationChannel": {
+    "native": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 100.0
+    },
+    "python": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 100.0
+    }
+  },
+  "ir/operation/SchedulingChannel": {
+    "native": {
+      "complete": 11,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 11,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 11,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 11,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 11,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 11,
+      "percent": 100.0
+    },
+    "python": {
+      "complete": 9,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 2,
+      "missing": 0,
+      "unverified": 0,
+      "total": 11,
+      "percent": 81.82
+    }
+  },
+  "ir/operation/StackedImageChannel": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "ir/operation/StackedImageListener": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "ir/operation/TrackChannel": {
+    "native": {
+      "complete": 6,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 6,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 6,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 6,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 6,
+      "missing": 0,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 6,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 6,
+      "percent": 100.0
+    }
+  },
+  "ir/representation": {
+    "native": {
+      "complete": 104,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 11,
+      "unverified": 0,
+      "total": 117,
+      "percent": 88.89
+    },
+    "ada": {
+      "complete": 104,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 11,
+      "unverified": 0,
+      "total": 117,
+      "percent": 88.89
+    },
+    "rust": {
+      "complete": 72,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 11,
+      "unverified": 31,
+      "total": 117,
+      "percent": 61.54
+    },
+    "python": {
+      "complete": 90,
+      "partial": 4,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 11,
+      "unverified": 12,
+      "total": 117,
+      "percent": 76.92
+    }
+  },
+  "ir/requirement/conditional": {
+    "native": {
+      "complete": 20,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 22,
+      "percent": 90.91
+    },
+    "ada": {
+      "complete": 20,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 22,
+      "percent": 90.91
+    },
+    "rust": {
+      "complete": 11,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 9,
+      "missing": 2,
+      "unverified": 0,
+      "total": 22,
+      "percent": 50.0
+    },
+    "python": {
+      "complete": 16,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 4,
+      "missing": 2,
+      "unverified": 0,
+      "total": 22,
+      "percent": 72.73
+    }
+  },
+  "ir/requirement/optional": {
+    "native": {
+      "complete": 15,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 17,
+      "percent": 88.24
+    },
+    "ada": {
+      "complete": 15,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 17,
+      "percent": 88.24
+    },
+    "rust": {
+      "complete": 5,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 10,
+      "missing": 2,
+      "unverified": 0,
+      "total": 17,
+      "percent": 29.41
+    },
+    "python": {
+      "complete": 14,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 2,
+      "unverified": 0,
+      "total": 17,
+      "percent": 82.35
+    }
+  },
+  "ir/requirement/required": {
+    "native": {
+      "complete": 34,
+      "partial": 7,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 41,
+      "percent": 82.93
+    },
+    "ada": {
+      "complete": 34,
+      "partial": 7,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 41,
+      "percent": 82.93
+    },
+    "rust": {
+      "complete": 27,
+      "partial": 14,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 41,
+      "percent": 65.85
+    },
+    "python": {
+      "complete": 23,
+      "partial": 5,
+      "native_only": 0,
+      "raw_binding_only": 13,
+      "missing": 0,
+      "unverified": 0,
+      "total": 41,
+      "percent": 56.1
+    }
+  },
+  "ir/requirement/unspecified": {
+    "native": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 4,
+      "percent": 75.0
+    },
+    "ada": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 4,
+      "percent": 75.0
+    },
+    "rust": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 4,
+      "percent": 75.0
+    },
+    "python": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 1,
+      "unverified": 0,
+      "total": 4,
+      "percent": 50.0
+    }
+  },
+  "rf/category/callback": {
+    "native": {
+      "complete": 1,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 14,
+      "unverified": 0,
+      "total": 17,
+      "percent": 5.88
+    },
+    "ada": {
+      "complete": 1,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 14,
+      "unverified": 0,
+      "total": 17,
+      "percent": 5.88
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 14,
+      "unverified": 0,
+      "total": 17,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 14,
+      "unverified": 0,
+      "total": 17,
+      "percent": 0.0
+    }
+  },
+  "rf/category/factory": {
+    "native": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 16,
+      "unverified": 0,
+      "total": 19,
+      "percent": 15.79
+    },
+    "ada": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 16,
+      "unverified": 0,
+      "total": 19,
+      "percent": 15.79
+    },
+    "rust": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 16,
+      "unverified": 0,
+      "total": 19,
+      "percent": 10.53
+    },
+    "python": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 2,
+      "missing": 16,
+      "unverified": 0,
+      "total": 19,
+      "percent": 5.26
+    }
+  },
+  "rf/category/lifecycle": {
+    "native": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/category/method": {
+    "native": {
+      "complete": 61,
+      "partial": 25,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 102,
+      "unverified": 0,
+      "total": 188,
+      "percent": 32.45
+    },
+    "ada": {
+      "complete": 61,
+      "partial": 25,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 102,
+      "unverified": 0,
+      "total": 188,
+      "percent": 32.45
+    },
+    "rust": {
+      "complete": 22,
+      "partial": 4,
+      "native_only": 0,
+      "raw_binding_only": 60,
+      "missing": 102,
+      "unverified": 0,
+      "total": 188,
+      "percent": 11.7
+    },
+    "python": {
+      "complete": 1,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 83,
+      "missing": 102,
+      "unverified": 0,
+      "total": 188,
+      "percent": 0.53
+    }
+  },
+  "rf/category/outgoing": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/constants": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 16,
+      "total": 16,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 16,
+      "total": 16,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 16,
+      "total": 16,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 16,
+      "total": 16,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited": {
+    "native": {
+      "complete": 12,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 72,
+      "unverified": 0,
+      "total": 84,
+      "percent": 14.29
+    },
+    "ada": {
+      "complete": 12,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 72,
+      "unverified": 0,
+      "total": 84,
+      "percent": 14.29
+    },
+    "rust": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 9,
+      "missing": 72,
+      "unverified": 0,
+      "total": 84,
+      "percent": 3.57
+    },
+    "python": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 11,
+      "missing": 72,
+      "unverified": 0,
+      "total": 84,
+      "percent": 1.19
+    }
+  },
+  "rf/inherited/AdminMEL": {
+    "native": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 50.0
+    },
+    "ada": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 50.0
+    },
+    "rust": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 50.0
+    },
+    "python": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 50.0
+    }
+  },
+  "rf/inherited/BIT_Control": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/BIT_Monitor": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/C2MEL": {
+    "native": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 50.0
+    },
+    "ada": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 50.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/COSITEMEL": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/CalibrationControl": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/CalibrationMonitor": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/DEAMEL": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/DataMEL": {
+    "native": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 100.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 2,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/DirectAccessEndpoint": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/DirectAccessVirtualAperture": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 8,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 8,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 8,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 8,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/EMCON_Control": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/EMCON_Monitor": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/InhibitVirtualAperture": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 8,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 8,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 8,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 8,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/MonitorMEL": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/PNT_Control": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/PNT_Monitor": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/StatusControl": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/StatusMonitor": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/VirtualAperture": {
+    "native": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 8,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 8,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 8,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    }
+  },
+  "rf/inherited/WaveformTxEndpoint": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/interface": {
+    "native": {
+      "complete": 2,
+      "partial": 12,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 28,
+      "unverified": 0,
+      "total": 42,
+      "percent": 4.76
+    },
+    "ada": {
+      "complete": 2,
+      "partial": 12,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 28,
+      "unverified": 0,
+      "total": 42,
+      "percent": 4.76
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 6,
+      "native_only": 0,
+      "raw_binding_only": 8,
+      "missing": 28,
+      "unverified": 0,
+      "total": 42,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 4,
+      "native_only": 0,
+      "raw_binding_only": 10,
+      "missing": 28,
+      "unverified": 0,
+      "total": 42,
+      "percent": 0.0
+    }
+  },
+  "rf/operation": {
+    "native": {
+      "complete": 65,
+      "partial": 28,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 133,
+      "unverified": 0,
+      "total": 226,
+      "percent": 28.76
+    },
+    "ada": {
+      "complete": 65,
+      "partial": 28,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 133,
+      "unverified": 0,
+      "total": 226,
+      "percent": 28.76
+    },
+    "rust": {
+      "complete": 24,
+      "partial": 5,
+      "native_only": 0,
+      "raw_binding_only": 64,
+      "missing": 133,
+      "unverified": 0,
+      "total": 226,
+      "percent": 10.62
+    },
+    "python": {
+      "complete": 2,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 88,
+      "missing": 133,
+      "unverified": 0,
+      "total": 226,
+      "percent": 0.88
+    }
+  },
+  "rf/operation/AdminMEL": {
+    "native": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/BIT_Base": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/BIT_Control": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/BaseEndpoint": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/BaseVirtualAperture": {
+    "native": {
+      "complete": 0,
+      "partial": 8,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 8,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 8,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 8,
+      "missing": 0,
+      "unverified": 0,
+      "total": 8,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/C2MEL": {
+    "native": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 6,
+      "percent": 16.67
+    },
+    "ada": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 6,
+      "percent": 16.67
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 5,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 5,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/COSITEMEL": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/CachedWaveform": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/CalibrationBase": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/CalibrationControl": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/DEAMEL": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/DataMEL": {
+    "native": {
+      "complete": 0,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 2,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 2,
+      "missing": 2,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/DataPipe": {
+    "native": {
+      "complete": 4,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 6,
+      "percent": 66.67
+    },
+    "ada": {
+      "complete": 4,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 6,
+      "percent": 66.67
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 4,
+      "missing": 2,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 4,
+      "missing": 2,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/DirectAccessEndpoint": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/DirectAccessVirtualAperture": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/EMCON_Base": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/EMCON_Control": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/ElementGroupCommand": {
+    "native": {
+      "complete": 0,
+      "partial": 6,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 9,
+      "unverified": 0,
+      "total": 15,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 6,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 9,
+      "unverified": 0,
+      "total": 15,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 6,
+      "missing": 9,
+      "unverified": 0,
+      "total": 15,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 6,
+      "missing": 9,
+      "unverified": 0,
+      "total": 15,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/ElementGroupDescriptor": {
+    "native": {
+      "complete": 7,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 7,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 7,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 7,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 7,
+      "missing": 0,
+      "unverified": 0,
+      "total": 7,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 7,
+      "missing": 0,
+      "unverified": 0,
+      "total": 7,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/ExternalEndpoint": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/InhibitVirtualAperture": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 3,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/JobDetail": {
+    "native": {
+      "complete": 13,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 16,
+      "percent": 81.25
+    },
+    "ada": {
+      "complete": 13,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 16,
+      "percent": 81.25
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 15,
+      "missing": 1,
+      "unverified": 0,
+      "total": 16,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 15,
+      "missing": 1,
+      "unverified": 0,
+      "total": 16,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/MonitorMEL": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 5,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 5,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 5,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 5,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/PNT_Base": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/ProductRxEndpoint": {
+    "native": {
+      "complete": 2,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 4,
+      "percent": 50.0
+    },
+    "ada": {
+      "complete": 2,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 4,
+      "percent": 50.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 1,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 1,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/RFCreateFunctions": {
+    "native": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 6,
+      "percent": 50.0
+    },
+    "ada": {
+      "complete": 3,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 6,
+      "percent": 50.0
+    },
+    "rust": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 3,
+      "unverified": 0,
+      "total": 6,
+      "percent": 33.33
+    },
+    "python": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 2,
+      "missing": 3,
+      "unverified": 0,
+      "total": 6,
+      "percent": 16.67
+    }
+  },
+  "rf/operation/RFFactory": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 6,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/RFMEL": {
+    "native": {
+      "complete": 0,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 2,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 0,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/RFMFAInfo": {
+    "native": {
+      "complete": 24,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 24,
+      "percent": 100.0
+    },
+    "ada": {
+      "complete": 24,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 0,
+      "total": 24,
+      "percent": 100.0
+    },
+    "rust": {
+      "complete": 21,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 0,
+      "unverified": 0,
+      "total": 24,
+      "percent": 87.5
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 24,
+      "missing": 0,
+      "unverified": 0,
+      "total": 24,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/SettingsControl": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/StatusBase": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 12,
+      "unverified": 0,
+      "total": 12,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/StatusControl": {
+    "native": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 50.0
+    },
+    "ada": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 50.0
+    },
+    "rust": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 50.0
+    },
+    "python": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 2,
+      "percent": 50.0
+    }
+  },
+  "rf/operation/SubsystemConfiguration": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/UCI_Control": {
+    "native": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 1,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 5,
+      "unverified": 0,
+      "total": 6,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/UCI_Monitor": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/VirtualAperture": {
+    "native": {
+      "complete": 10,
+      "partial": 5,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 18,
+      "percent": 55.56
+    },
+    "ada": {
+      "complete": 10,
+      "partial": 5,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 18,
+      "percent": 55.56
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 15,
+      "missing": 3,
+      "unverified": 0,
+      "total": 18,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 15,
+      "missing": 3,
+      "unverified": 0,
+      "total": 18,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/VirtualApertureDatabase": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 4,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/VirtualApertureDefinition": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 23,
+      "unverified": 0,
+      "total": 23,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 23,
+      "unverified": 0,
+      "total": 23,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 23,
+      "unverified": 0,
+      "total": 23,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 23,
+      "unverified": 0,
+      "total": 23,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/WaveformTxEndpoint": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 2,
+      "unverified": 0,
+      "total": 2,
+      "percent": 0.0
+    }
+  },
+  "rf/operation/vadb": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 1,
+      "unverified": 0,
+      "total": 1,
+      "percent": 0.0
+    }
+  },
+  "rf/representation": {
+    "native": {
+      "complete": 39,
+      "partial": 15,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 26,
+      "unverified": 57,
+      "total": 137,
+      "percent": 28.47
+    },
+    "ada": {
+      "complete": 39,
+      "partial": 15,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 26,
+      "unverified": 57,
+      "total": 137,
+      "percent": 28.47
+    },
+    "rust": {
+      "complete": 4,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 26,
+      "unverified": 107,
+      "total": 137,
+      "percent": 2.92
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 26,
+      "unverified": 111,
+      "total": 137,
+      "percent": 0.0
+    }
+  },
+  "rf/requirement/conditional": {
+    "native": {
+      "complete": 18,
+      "partial": 6,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 38,
+      "unverified": 0,
+      "total": 62,
+      "percent": 29.03
+    },
+    "ada": {
+      "complete": 18,
+      "partial": 6,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 38,
+      "unverified": 0,
+      "total": 62,
+      "percent": 29.03
+    },
+    "rust": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 22,
+      "missing": 38,
+      "unverified": 0,
+      "total": 62,
+      "percent": 3.23
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 24,
+      "missing": 38,
+      "unverified": 0,
+      "total": 62,
+      "percent": 0.0
+    }
+  },
+  "rf/requirement/optional": {
+    "native": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 4,
+      "percent": 25.0
+    },
+    "ada": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 3,
+      "unverified": 0,
+      "total": 4,
+      "percent": 25.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 3,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 1,
+      "missing": 3,
+      "unverified": 0,
+      "total": 4,
+      "percent": 0.0
+    }
+  },
+  "rf/requirement/required": {
+    "native": {
+      "complete": 42,
+      "partial": 22,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 76,
+      "unverified": 0,
+      "total": 140,
+      "percent": 30.0
+    },
+    "ada": {
+      "complete": 42,
+      "partial": 22,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 76,
+      "unverified": 0,
+      "total": 140,
+      "percent": 30.0
+    },
+    "rust": {
+      "complete": 20,
+      "partial": 5,
+      "native_only": 0,
+      "raw_binding_only": 39,
+      "missing": 76,
+      "unverified": 0,
+      "total": 140,
+      "percent": 14.29
+    },
+    "python": {
+      "complete": 1,
+      "partial": 3,
+      "native_only": 0,
+      "raw_binding_only": 60,
+      "missing": 76,
+      "unverified": 0,
+      "total": 140,
+      "percent": 0.71
+    }
+  },
+  "rf/requirement/unspecified": {
+    "native": {
+      "complete": 4,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 16,
+      "unverified": 0,
+      "total": 20,
+      "percent": 20.0
+    },
+    "ada": {
+      "complete": 4,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 16,
+      "unverified": 0,
+      "total": 20,
+      "percent": 20.0
+    },
+    "rust": {
+      "complete": 2,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 2,
+      "missing": 16,
+      "unverified": 0,
+      "total": 20,
+      "percent": 10.0
+    },
+    "python": {
+      "complete": 1,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 3,
+      "missing": 16,
+      "unverified": 0,
+      "total": 20,
+      "percent": 5.0
+    }
+  },
+  "rf/unresolved": {
+    "native": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 3,
+      "total": 3,
+      "percent": 0.0
+    },
+    "ada": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 3,
+      "total": 3,
+      "percent": 0.0
+    },
+    "rust": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 3,
+      "total": 3,
+      "percent": 0.0
+    },
+    "python": {
+      "complete": 0,
+      "partial": 0,
+      "native_only": 0,
+      "raw_binding_only": 0,
+      "missing": 0,
+      "unverified": 3,
+      "total": 3,
+      "percent": 0.0
+    }
+  }
+}

@@ -1,0 +1,2211 @@
+{
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_c2",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "disable",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "abi": "ams_mel_ir_c2_enable",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_c2",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "enable",
+    "test": "rust/ams-mel/tests/c2.rs"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "abi": "ams_mel_ir_channel_get_capabilities",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_c2",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "capabilities",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_register_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_c2",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "register_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "abi": "ams_mel_ir_c2_metadata_register_comms_test",
+    "dispatch": "rust/ams-mel-ir/src/ir_c2_metadata.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_c2",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_c2_metadata.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "enable_comms_test_events",
+    "test": "rust/ams-mel/tests/ir_c2_metadata.rs"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "abi": "ams_mel_ir_channel_submit_comms_test",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_c2",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_comms_test",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "abi": "ams_mel_ir_channel_send_keepalive",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_c2",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "send_keepalive",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_unregister_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_c2",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "unregister_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_health",
+      "dispatch": "rust/ams-mel-ir/src/ir_health.rs",
+      "public": "rust/ams-mel-ir/src/ir_health.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_health.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "disable",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "abi": "ams_mel_ir_health_enable",
+    "dispatch": "rust/ams-mel-ir/src/ir_health.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_health",
+      "dispatch": "rust/ams-mel-ir/src/ir_health.rs",
+      "public": "rust/ams-mel-ir/src/ir_health.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_health.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_health.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "enable",
+    "test": "rust/ams-mel/tests/ir_health.rs"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "abi": "ams_mel_ir_channel_get_capabilities",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_health",
+      "dispatch": "rust/ams-mel-ir/src/ir_health.rs",
+      "public": "rust/ams-mel-ir/src/ir_health.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_health.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "capabilities",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_register_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_health",
+      "dispatch": "rust/ams-mel-ir/src/ir_health.rs",
+      "public": "rust/ams-mel-ir/src/ir_health.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_health.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "register_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "abi": "ams_mel_ir_channel_comms_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_comms_metadata.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_health",
+      "dispatch": "rust/ams-mel-ir/src/ir_health.rs",
+      "public": "rust/ams-mel-ir/src/ir_health.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_health.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_comms_metadata.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_comms_metadata",
+    "task": "docs/rust-ir-017-common-comms-metadata.md",
+    "test": "rust/ams-mel/tests/ir_common_comms_metadata.rs"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "abi": "ams_mel_ir_channel_submit_comms_test",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_health",
+      "dispatch": "rust/ams-mel-ir/src/ir_health.rs",
+      "public": "rust/ams-mel-ir/src/ir_health.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_health.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_comms_test",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "abi": "ams_mel_ir_channel_send_keepalive",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_health",
+      "dispatch": "rust/ams-mel-ir/src/ir_health.rs",
+      "public": "rust/ams-mel-ir/src/ir_health.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_health.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "send_keepalive",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_unregister_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_health",
+      "dispatch": "rust/ams-mel-ir/src/ir_health.rs",
+      "public": "rust/ams-mel-ir/src/ir_health.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_health.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "unregister_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "limit": "Control-only qualified, acquisition profile not established.",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stream",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "disable",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "abi": "ams_mel_ir_stream_start",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stream",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "start",
+    "test": "rust/ams-mel/tests/image_stream.rs"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "abi": "ams_mel_ir_channel_get_capabilities",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stream",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "capabilities",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_register_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "limit": "Control-only qualified, acquisition profile not established.",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stream",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "register_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "abi": "ams_mel_ir_channel_comms_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_comms_metadata.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stream",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_comms_metadata.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_comms_metadata",
+    "task": "docs/rust-ir-017-common-comms-metadata.md",
+    "test": "rust/ams-mel/tests/ir_common_comms_metadata.rs"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "abi": "ams_mel_ir_channel_submit_comms_test",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stream",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_comms_test",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "abi": "ams_mel_ir_channel_send_keepalive",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stream",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "send_keepalive",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_unregister_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "limit": "Control-only qualified, acquisition profile not established.",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stream",
+      "dispatch": "rust/ams-mel-ir/src/lib.rs",
+      "public": "rust/ams-mel-ir/src/lib.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/common_channel.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "unregister_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "limit": "Generic path exists but no family-specific qualification in RUST-IR-040.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "abi": "ams_mel_ir_instrumentation_enable",
+    "dispatch": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_instrumentation",
+      "dispatch": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "public": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "enable",
+    "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "abi": "ams_mel_ir_channel_get_capabilities",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_instrumentation",
+      "dispatch": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "public": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "capabilities",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "limit": "Generic path exists but no family-specific qualification in RUST-IR-040.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "limit": "Generic path exists but no family-specific qualification in RUST-IR-040.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "abi": "ams_mel_ir_channel_submit_comms_test",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_instrumentation",
+      "dispatch": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "public": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_comms_test",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "abi": "ams_mel_ir_channel_send_keepalive",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_instrumentation",
+      "dispatch": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "public": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "send_keepalive",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "limit": "Generic path exists but no family-specific qualification in RUST-IR-040.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_scheduling",
+      "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_scheduling.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "disable",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/disable.rs"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "abi": "ams_mel_ir_scheduling_enable",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_scheduling",
+      "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_scheduling.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "enable",
+    "test": "rust/ams-mel/tests/ir_scheduling.rs"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "abi": "ams_mel_ir_channel_get_capabilities",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_scheduling",
+      "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_scheduling.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "capabilities",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_register_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_scheduling",
+      "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_scheduling.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "register_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/buffer_registration.rs"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "abi": "ams_mel_ir_channel_comms_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_comms_metadata.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_scheduling",
+      "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_scheduling.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_comms_metadata.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_comms_metadata",
+    "task": "docs/rust-ir-017-common-comms-metadata.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/comms_metadata.rs"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "abi": "ams_mel_ir_channel_submit_comms_test",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_scheduling",
+      "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_scheduling.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_comms_test",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "abi": "ams_mel_ir_channel_send_keepalive",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_scheduling",
+      "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_scheduling.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "send_keepalive",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_unregister_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_scheduling",
+      "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_scheduling.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "unregister_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/buffer_registration.rs"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stacked",
+      "dispatch": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "public": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_stacked.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "disable",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "abi": "ams_mel_ir_stacked_enable",
+    "dispatch": "rust/ams-mel-ir/src/ir_stacked.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stacked",
+      "dispatch": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "public": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_stacked.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_stacked.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "enable",
+    "test": "rust/ams-mel/tests/ir_stacked.rs"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "abi": "ams_mel_ir_channel_get_capabilities",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stacked",
+      "dispatch": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "public": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_stacked.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "capabilities",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_register_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stacked",
+      "dispatch": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "public": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_stacked.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "register_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "abi": "ams_mel_ir_channel_comms_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_comms_metadata.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stacked",
+      "dispatch": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "public": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_stacked.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_comms_metadata.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_comms_metadata",
+    "task": "docs/rust-ir-017-common-comms-metadata.md",
+    "test": "rust/ams-mel/tests/ir_common_comms_metadata.rs"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "abi": "ams_mel_ir_channel_submit_comms_test",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stacked",
+      "dispatch": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "public": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_stacked.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_comms_test",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "abi": "ams_mel_ir_channel_send_keepalive",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stacked",
+      "dispatch": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "public": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_stacked.rs"
+    },
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "send_keepalive",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_unregister_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stacked",
+      "dispatch": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "public": "rust/ams-mel-ir/src/ir_stacked.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_stacked.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "unregister_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "abi": "ams_mel_ir_channel_from_track",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "abi": "ams_mel_ir_track_enable",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "abi": "ams_mel_ir_channel_from_track",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_from_track",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "abi": "ams_mel_ir_channel_from_track",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "abi": "ams_mel_ir_channel_from_track",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "abi": "ams_mel_ir_channel_from_track",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_from_track",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)": {
+    "abi": "ams_mel_ir_buffer_add_flag",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "limit": "Host buffer; report containment, not native addresses.",
+    "public": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "add_flag",
+    "task": "docs/rust-ir-019-buffer-foundation.md",
+    "test": "rust/ams-mel-ir/tests/ir_buffer.rs"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const": {
+    "abi": "ams_mel_ir_buffer_get_info",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "limit": "Host buffer; report containment, not native addresses.",
+    "public": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "info",
+    "task": "docs/rust-ir-019-buffer-foundation.md",
+    "test": "rust/ams-mel-ir/tests/ir_buffer.rs"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::getContext() const": {
+    "abi": "ams_mel_ir_buffer_get_info",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "limit": "Host buffer; report containment, not native addresses.",
+    "public": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "info",
+    "task": "docs/rust-ir-019-buffer-foundation.md",
+    "test": "rust/ams-mel-ir/tests/ir_buffer.rs"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const": {
+    "abi": "ams_mel_ir_buffer_get_flags",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "limit": "Host buffer; report containment, not native addresses.",
+    "public": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "flags",
+    "task": "docs/rust-ir-019-buffer-foundation.md",
+    "test": "rust/ams-mel-ir/tests/ir_buffer.rs"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const": {
+    "abi": "ams_mel_ir_buffer_get_info",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "limit": "Host buffer; report containment, not native addresses.",
+    "public": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "info",
+    "task": "docs/rust-ir-019-buffer-foundation.md",
+    "test": "rust/ams-mel-ir/tests/ir_buffer.rs"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::getSize() const": {
+    "abi": "ams_mel_ir_buffer_get_info",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "limit": "Host buffer; report containment, not native addresses.",
+    "public": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "info",
+    "task": "docs/rust-ir-019-buffer-foundation.md",
+    "test": "rust/ams-mel-ir/tests/ir_buffer.rs"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)": {
+    "abi": "ams_mel_ir_buffer_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "limit": "Host buffer; report containment, not native addresses.",
+    "public": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_host_buffer",
+    "task": "docs/rust-ir-019-buffer-foundation.md",
+    "test": "rust/ams-mel-ir/tests/ir_buffer.rs"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::release()": {
+    "abi": "ams_mel_ir_image_checkout_lease_close",
+    "dispatch": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+    "limit": "Opaque Image checkout lease only.",
+    "public": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "close",
+    "task": "docs/rust-ir-021-image-checkout-release.md",
+    "test": "rust/ams-mel-ir/tests/image_checkout.rs"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)": {
+    "abi": "ams_mel_ir_buffer_set_flags",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "limit": "Host buffer; report containment, not native addresses.",
+    "public": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "set_flags",
+    "task": "docs/rust-ir-019-buffer-foundation.md",
+    "test": "rust/ams-mel-ir/tests/ir_buffer.rs"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CameraProtectCmdResp*const)>)": {
+    "abi": "ams_mel_ir_c2_camera_protect_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)": {
+    "abi": "ams_mel_ir_c2_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_c2_metadata.rs",
+    "public": "rust/ams-mel-ir/src/ir_c2_metadata.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "task": "docs/rust-ir-005-c2-metadata.md",
+    "test": "rust/ams-mel/tests/ir_c2_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Configuration*const)>)": {
+    "abi": "ams_mel_ir_c2_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_c2_metadata.rs",
+    "public": "rust/ams-mel-ir/src/ir_c2_metadata.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "task": "docs/rust-ir-005-c2-metadata.md",
+    "test": "rust/ams-mel/tests/ir_c2_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)": {
+    "abi": "ams_mel_ir_c2_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_c2_metadata.rs",
+    "public": "rust/ams-mel-ir/src/ir_c2_metadata.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "task": "docs/rust-ir-005-c2-metadata.md",
+    "test": "rust/ams-mel/tests/ir_c2_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::CalibrationConfiguration*const)>)": {
+    "abi": "ams_mel_ir_c2_calibration_configuration_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::CalibrationStatus*const)>)": {
+    "abi": "ams_mel_ir_c2_calibration_status_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(BIT_Command)": {
+    "abi": "ams_mel_ir_c2_submit_bit",
+    "dispatch": "rust/ams-mel-ir/src/ir_bit.rs",
+    "limit": "One action per command.",
+    "public": "rust/ams-mel-ir/src/ir_bit.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_bit",
+    "task": "docs/rust-ir-011-full-bit-command.md",
+    "test": "rust/ams-mel/tests/ir_bit.rs"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(CalibrationConfigurationCmd)": {
+    "abi": "ams_mel_ir_c2_submit_calibration_configuration",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(CalibrationStatusCmd)": {
+    "abi": "ams_mel_ir_c2_submit_calibration_status",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(CameraCommand)": {
+    "abi": "ams_mel_ir_c2_submit_camera_command",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)": {
+    "abi": "ams_mel_ir_c2_submit_camera_protect",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(ConfigSetCommand)": {
+    "abi": "ams_mel_ir_c2_submit_config_set",
+    "dispatch": "rust/ams-mel-ir/src/ir_config_set.rs",
+    "public": "rust/ams-mel-ir/src/ir_config_set.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_config_set",
+    "task": "docs/rust-ir-010-config-set.md",
+    "test": "rust/ams-mel/tests/ir_config_set.rs"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(EraseCommand)": {
+    "abi": "ams_mel_ir_c2_submit_erase",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)": {
+    "abi": "ams_mel_ir_c2_submit_mode",
+    "dispatch": "rust/ams-mel-ir/src/ir_mode.rs",
+    "public": "rust/ams-mel-ir/src/ir_mode.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_mode",
+    "task": "docs/rust-ir-009-general-mode-command.md",
+    "test": "rust/ams-mel/tests/ir_mode.rs"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(SystemTrackDataResponse)": {
+    "abi": "ams_mel_ir_c2_submit_system_track_data_response",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::Channel::disable()": {
+    "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "limit": "See inherited family and profile restrictions.",
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "disable",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "ir:operation:ams::iface::irmel::Channel::enable()": {
+    "abi": "ams_mel_ir_c2_enable",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "limit": "See inherited family and profile restrictions.",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "enable",
+    "test": "rust/ams-mel/tests/c2.rs"
+  },
+  "ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "abi": "ams_mel_ir_channel_get_capabilities",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "limit": "See inherited family and profile restrictions.",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "capabilities",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_register_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "limit": "See inherited family and profile restrictions.",
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "register_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "abi": "ams_mel_ir_channel_comms_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_comms_metadata.rs",
+    "limit": "See inherited family and profile restrictions.",
+    "public": "rust/ams-mel-ir/src/ir_comms_metadata.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "open_comms_metadata",
+    "task": "docs/rust-ir-017-common-comms-metadata.md",
+    "test": "rust/ams-mel/tests/ir_common_comms_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "abi": "ams_mel_ir_channel_submit_comms_test",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "limit": "See inherited family and profile restrictions.",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "submit_comms_test",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "abi": "ams_mel_ir_channel_send_keepalive",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "limit": "See inherited family and profile restrictions.",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "send_keepalive",
+    "test": "rust/ams-mel/tests/common_channel.rs"
+  },
+  "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_channel_unregister_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "limit": "See inherited family and profile restrictions.",
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "unregister_buffer",
+    "task": "docs/rust-ir-020-buffer-registration.md",
+    "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
+  },
+  "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)": {
+    "abi": "ams_mel_ir_stream_open",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "limit": "Typed attachments and legacy copied Mono8 Frame only; not generic Config or full FrameHeader.",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "open_image_stream",
+    "test": "rust/ams-mel/tests/image_stream.rs"
+  },
+  "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)": {
+    "abi": "ams_mel_ir_stream_close",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "limit": "Typed attachments and legacy copied Mono8 Frame only; not generic Config or full FrameHeader.",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "close",
+    "test": "rust/ams-mel/tests/image_stream.rs"
+  },
+  "ir:operation:ams::iface::irmel::Control::getCapabilities() const": {
+    "abi": "ams_mel_ir_capability_list_create",
+    "dispatch": "rust/ams-mel-ir/src/ir_discovery.rs",
+    "public": "rust/ams-mel-ir/src/ir_discovery.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "capabilities",
+    "task": "docs/rust-ir-013-control-discovery.md",
+    "test": "rust/ams-mel/tests/ir_discovery.rs"
+  },
+  "ir:operation:ams::iface::irmel::Control::getVersionInfo() const": {
+    "abi": "ams_mel_session_get_provider_version",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "provider_version",
+    "test": "rust/ams-mel/tests/session.rs"
+  },
+  "ir:operation:ams::iface::irmel::Control::init(const std::string&)": {
+    "abi": "ams_mel_session_open_with_options",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open",
+    "test": "rust/ams-mel/tests/session.rs"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)": {
+    "abi": "ams_mel_ir_health_nuc_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_health.rs",
+    "public": "rust/ams-mel-ir/src/ir_health.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_nuc",
+    "task": "docs/rust-ir-003-nuc-temperature.md",
+    "test": "rust/ams-mel/tests/ir_nuc.rs"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)": {
+    "abi": "ams_mel_ir_health_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_health_metadata.rs",
+    "public": "rust/ams-mel-ir/src/ir_health.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "test": "rust/ams-mel/tests/ir_health_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)": {
+    "abi": "ams_mel_ir_health_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_health_metadata.rs",
+    "public": "rust/ams-mel-ir/src/ir_health.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "test": "rust/ams-mel/tests/ir_health_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)": {
+    "abi": "ams_mel_ir_health_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_health_metadata.rs",
+    "public": "rust/ams-mel-ir/src/ir_health.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "test": "rust/ams-mel/tests/ir_health_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)": {
+    "abi": "ams_mel_ir_health_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_health_metadata.rs",
+    "public": "rust/ams-mel-ir/src/ir_health.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "test": "rust/ams-mel/tests/ir_health_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)": {
+    "abi": "ams_mel_ir_health_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_health_metadata.rs",
+    "public": "rust/ams-mel-ir/src/ir_health.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "test": "rust/ams-mel/tests/ir_health_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)": {
+    "abi": "ams_mel_ir_health_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_health_metadata.rs",
+    "public": "rust/ams-mel-ir/src/ir_health.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "test": "rust/ams-mel/tests/ir_health_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)": {
+    "abi": "ams_mel_ir_image_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "task": "docs/rust-ir-004-image-metadata.md",
+    "test": "rust/ams-mel/tests/ir_image_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CameraCommandResp*const)>)": {
+    "abi": "ams_mel_ir_image_camera_response_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)": {
+    "abi": "ams_mel_ir_image_candidate_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)": {
+    "abi": "ams_mel_ir_image_candidate_preproc_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)": {
+    "abi": "ams_mel_ir_image_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "task": "docs/rust-ir-004-image-metadata.md",
+    "test": "rust/ams-mel/tests/ir_image_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightQuaternion*const)>)": {
+    "abi": "ams_mel_ir_image_los_quaternion_open",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_line_of_sight_quaternion",
+    "task": "docs/rust-ir-007-line-of-sight-quaternion.md",
+    "test": "rust/ams-mel/tests/ir_los_quaternion.rs"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)": {
+    "abi": "ams_mel_ir_image_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "task": "docs/rust-ir-004-image-metadata.md",
+    "test": "rust/ams-mel/tests/ir_image_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)": {
+    "abi": "ams_mel_ir_image_nuc_open",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_nuc",
+    "task": "docs/rust-ir-003-nuc-temperature.md",
+    "test": "rust/ams-mel/tests/ir_nuc.rs"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)": {
+    "abi": "ams_mel_ir_image_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "task": "docs/rust-ir-004-image-metadata.md",
+    "test": "rust/ams-mel/tests/ir_image_metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const OpticalDistortionMap*const)>)": {
+    "abi": "ams_mel_ir_image_odm_open",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_optical_distortion_map",
+    "task": "docs/rust-ir-006-optical-distortion-map.md",
+    "test": "rust/ams-mel/tests/ir_optical_distortion_map.rs"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::send(CameraCommand)": {
+    "abi": "ams_mel_ir_stream_submit_camera_command",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::send(NavigationReport)": {
+    "abi": "ams_mel_ir_stream_submit_navigation_report",
+    "dispatch": "rust/ams-mel-ir/src/ir_navigation.rs",
+    "public": "rust/ams-mel-ir/src/ir_navigation.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_navigation_report",
+    "task": "docs/rust-ir-008-navigation-report.md",
+    "test": "rust/ams-mel/tests/ir_navigation.rs"
+  },
+  "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)": {
+    "abi": "ams_mel_ir_stream_receive",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "limit": "Typed attachments and legacy copied Mono8 Frame only; not generic Config or full FrameHeader.",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "receive",
+    "test": "rust/ams-mel/tests/image_stream.rs"
+  },
+  "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)": {
+    "abi": "ams_mel_ir_instrumentation_metadata_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_instrumentation/metadata.rs",
+    "public": "rust/ams-mel-ir/src/ir_instrumentation/metadata.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_metadata",
+    "task": "docs/rust-ir-040-instrumentation-metadata.md",
+    "test": "rust/ams-mel/tests/ir_instrumentation/metadata.rs"
+  },
+  "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)": {
+    "abi": "ams_mel_ir_instrumentation_submit_level",
+    "dispatch": "rust/ams-mel-ir/src/ir_instrumentation/level.rs",
+    "public": "rust/ams-mel-ir/src/ir_instrumentation/level.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "submit_level",
+    "task": "docs/rust-ir-039-instrumentation-level-command.md",
+    "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)": {
+    "abi": "ams_mel_ir_scheduling_exec_abort",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "exec_abort",
+    "task": "docs/rust-ir-023-scheduling-abort.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/abort.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTScanTask)": {
+    "abi": "ams_mel_ir_scheduling_exec_scan",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "exec_scan",
+    "task": "docs/rust-ir-025-scheduling-scan.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/scan.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTStareTask)": {
+    "abi": "ams_mel_ir_scheduling_exec_stare",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "exec_stare",
+    "task": "docs/rust-ir-024-scheduling-stare.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/stare.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)": {
+    "abi": "ams_mel_ir_scheduling_exec_track",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "exec_track",
+    "task": "docs/rust-ir-026-scheduling-track.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/track.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ExecuteTaskAck*const)>)": {
+    "abi": "ams_mel_ir_scheduling_execute_task_ack_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling/execute_task_ack.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling/execute_task_ack.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_execute_task_ack",
+    "task": "docs/rust-ir-028-scheduling-execute-task-ack.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/execute_task_ack.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ScanPerformanceReport*const)>)": {
+    "abi": "ams_mel_ir_scheduling_scan_performance_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling/scan_performance.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling/scan_performance.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_scan_performance",
+    "task": "docs/rust-ir-033-scheduling-scan-performance.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/scan_performance.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const SchedCreatedRep*const)>)": {
+    "abi": "ams_mel_ir_scheduling_schedule_created_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling/schedule_created.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling/schedule_created.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_schedule_created",
+    "task": "docs/rust-ir-030-scheduling-schedule-created.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/schedule_created.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskEvents*const)>)": {
+    "abi": "ams_mel_ir_scheduling_task_events_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling/task_events.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling/task_events.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_task_events",
+    "task": "docs/rust-ir-032-scheduling-task-events.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/task_events.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskExecutingRep*const)>)": {
+    "abi": "ams_mel_ir_scheduling_task_executing_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling/task_executing.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling/task_executing.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_task_executing",
+    "task": "docs/rust-ir-029-scheduling-task-executing.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/task_executing.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const UpdateTrackListResponse*const)>)": {
+    "abi": "ams_mel_ir_scheduling_update_track_list_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling/update_track_list.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling/update_track_list.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_update_track_list",
+    "task": "docs/rust-ir-031-scheduling-update-track-list.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/update_track_list.rs"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)": {
+    "abi": "ams_mel_ir_scheduling_send_prioritized_tracks",
+    "dispatch": "rust/ams-mel-ir/src/ir_scheduling/prioritized.rs",
+    "public": "rust/ams-mel-ir/src/ir_scheduling/prioritized.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "send_prioritized_tracks",
+    "task": "docs/rust-ir-027-prioritized-track-list.md",
+    "test": "rust/ams-mel/tests/ir_scheduling/prioritized.rs"
+  },
+  "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:operation:ams::iface::irmel::StackedImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)": {
+    "abi": "ams_mel_ir_track_metadata_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)": {
+    "abi": "ams_mel_ir_track_metadata_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)": {
+    "abi": "ams_mel_ir_track_metadata_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)": {
+    "abi": "ams_mel_ir_track_metadata_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::send(SystemTrackDataResponse)": {
+    "abi": "ams_mel_ir_track_submit_system_track_data_response",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)": {
+    "abi": "ams_mel_ir_track_submit_update",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)": {
+    "abi": "ams_mel_ir_buffer_open",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "limit": "Host buffer; report containment, not native addresses.",
+    "public": "rust/ams-mel-ir/src/ir_buffer.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_host_buffer",
+    "task": "docs/rust-ir-019-buffer-foundation.md",
+    "test": "rust/ams-mel-ir/tests/ir_buffer.rs"
+  },
+  "ir:operation:ams::iface::irmel::getControl::getControl(std::string_view,std::shared_ptr<::API_Manager>)": {
+    "abi": "ams_mel_session_open_with_options",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open",
+    "test": "rust/ams-mel/tests/session.rs"
+  },
+  "ir:operation:getAPI_Manager::getAPI_Manager(const std::string&)": {
+    "abi": "ams_mel_session_open_with_options",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open",
+    "test": "rust/ams-mel/tests/session.rs"
+  },
+  "ir:profile:Bayer": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:Control-only Image attachment": {
+    "abi": "ams_mel_ir_image_control_open",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open_image_control",
+    "test": "rust/ams-mel/tests/ir_image_control.rs"
+  },
+  "ir:profile:GPU/RDMA buffers": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:Generic application-managed buffers": {
+    "limit": "Host buffers; no arbitrary provider memory.",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "via": "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)"
+  },
+  "ir:profile:Higher-bit-depth monochrome": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:Mono8 single-band": {
+    "abi": "ams_mel_ir_stream_receive",
+    "dispatch": "rust/ams-mel-ir/src/lib.rs",
+    "limit": "Single-band host copy only.",
+    "public": "rust/ams-mel-ir/src/lib.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "receive",
+    "test": "rust/ams-mel/tests/image_stream.rs"
+  },
+  "ir:profile:Multiband": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:Packed pixel formats": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:RGB": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:StackedImage": {
+    "limit": "Attachment only, no stack delivery.",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "via": "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()"
+  },
+  "ir:type:ams::iface::irmel::AbortTask": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)"
+  },
+  "ir:type:ams::iface::irmel::AbsoluteReferencePoint": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::ActivityRecord": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const SchedCreatedRep*const)>)"
+  },
+  "ir:type:ams::iface::irmel::AzElAnglePair": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::AzElUncertainty": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::BIT_Command": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::send(BIT_Command)"
+  },
+  "ir:type:ams::iface::irmel::BadPixel": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)"
+  },
+  "ir:type:ams::iface::irmel::BadPixelList": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)"
+  },
+  "ir:type:ams::iface::irmel::BadPixelReason": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)"
+  },
+  "ir:type:ams::iface::irmel::BandInfo": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+  },
+  "ir:type:ams::iface::irmel::BandType": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+  },
+  "ir:type:ams::iface::irmel::BufferFlag": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const"
+  },
+  "ir:type:ams::iface::irmel::CSCIMode": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+  },
+  "ir:type:ams::iface::irmel::CalibrationConfigurationCmd": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::C2Channel::send(CalibrationConfigurationCmd)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CalibrationStatusCmd": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::C2Channel::send(CalibrationStatusCmd)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CameraCommand": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::C2Channel::send(CameraCommand)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CameraCommandResp": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CameraCommandResp*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CameraProtectCmd": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CameraProtectCmdResp": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CameraProtectCmdResp*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CandidateObject": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CandidateObjectHeader": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CandidateObjectMessage": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CandidateObjectPreProc": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CannotComply": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)"
+  },
+  "ir:type:ams::iface::irmel::ChannelCapability": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+  },
+  "ir:type:ams::iface::irmel::ChannelCapability::BandIndex": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+  },
+  "ir:type:ams::iface::irmel::ChannelCommsTestRep": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+  },
+  "ir:type:ams::iface::irmel::ChannelCommsTestReq": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+  },
+  "ir:type:ams::iface::irmel::ChannelMetadataCapabilityType": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+  },
+  "ir:type:ams::iface::irmel::ChannelType": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+  },
+  "ir:type:ams::iface::irmel::CmdResp": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CameraProtectCmdResp*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CommandState": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)"
+  },
+  "ir:type:ams::iface::irmel::CommandStatus": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)"
+  },
+  "ir:type:ams::iface::irmel::Config": {
+    "limit": "Typed identity, location and listener; no generic Config or freely selectable support flags.",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "via": "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)"
+  },
+  "ir:type:ams::iface::irmel::ConfigSetCommand": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ConfigSetCommand)"
+  },
+  "ir:type:ams::iface::irmel::ContributingSensor": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::CoordFrameRef": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+  },
+  "ir:type:ams::iface::irmel::CoordinateSystemType": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+  },
+  "ir:type:ams::iface::irmel::DegradationMethod": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+  },
+  "ir:type:ams::iface::irmel::EraseCommand": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::C2Channel::send(EraseCommand)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::EraseCommandType": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::C2Channel::send(EraseCommand)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::EventType": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskEvents*const)>)"
+  },
+  "ir:type:ams::iface::irmel::ExecuteTaskAck": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ExecuteTaskAck*const)>)"
+  },
+  "ir:type:ams::iface::irmel::Failure": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+  },
+  "ir:type:ams::iface::irmel::FaultEnum": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::ForwardRightDown": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const OpticalDistortionMap*const)>)"
+  },
+  "ir:type:ams::iface::irmel::FrameHeader": {
+    "limit": "Legacy Frame omits sensor identity and navigation collections.",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "via": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+  },
+  "ir:type:ams::iface::irmel::HotRegion": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::HotRegionTypeEnum": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::IRSTScanTask": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTScanTask)"
+  },
+  "ir:type:ams::iface::irmel::IRSTStareTask": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTStareTask)"
+  },
+  "ir:type:ams::iface::irmel::IRSTTrackReport": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::IRSTTrackTask": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
+  },
+  "ir:type:ams::iface::irmel::IR_Directional": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::ImageFlag": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+  },
+  "ir:type:ams::iface::irmel::ImageFlip": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+  },
+  "ir:type:ams::iface::irmel::ImageType": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+  },
+  "ir:type:ams::iface::irmel::InstrumentationLevelCmd": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)"
+  },
+  "ir:type:ams::iface::irmel::InstrumentationReport": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+  },
+  "ir:type:ams::iface::irmel::IrstTrackMode": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::IrstTrackState": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::LFStatus": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::LFStatusEnum": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::LOS3D_KinematicsType": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::LOS3D_OrientationCovariance": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::LineOfSightEuler": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)"
+  },
+  "ir:type:ams::iface::irmel::LineOfSightQuaternion": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightQuaternion*const)>)"
+  },
+  "ir:type:ams::iface::irmel::LineOfSightReport": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)"
+  },
+  "ir:type:ams::iface::irmel::MFA_Mode": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+  },
+  "ir:type:ams::iface::irmel::ModeCmd": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+  },
+  "ir:type:ams::iface::irmel::NUC_TempData": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)"
+  },
+  "ir:type:ams::iface::irmel::NavError": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::NavigationReportResp": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+  },
+  "ir:type:ams::iface::irmel::OpticalDistortionMap": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const OpticalDistortionMap*const)>)"
+  },
+  "ir:type:ams::iface::irmel::PixelFormat": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+  },
+  "ir:type:ams::iface::irmel::PrioritizedTrackListCmd": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+  },
+  "ir:type:ams::iface::irmel::Priority": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+  },
+  "ir:type:ams::iface::irmel::Quaternion": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightQuaternion*const)>)"
+  },
+  "ir:type:ams::iface::irmel::ReferenceFrame": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::RequestSystemTrackData": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::Return": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ConfigSetCommand)"
+  },
+  "ir:type:ams::iface::irmel::RowCol": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const OpticalDistortionMap*const)>)"
+  },
+  "ir:type:ams::iface::irmel::ScanDir": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::C2Channel::send(CameraCommand)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::ScanParam": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+  },
+  "ir:type:ams::iface::irmel::ScanPerformanceReport": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ScanPerformanceReport*const)>)"
+  },
+  "ir:type:ams::iface::irmel::ScanType": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+  },
+  "ir:type:ams::iface::irmel::SchedCreatedRep": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const SchedCreatedRep*const)>)"
+  },
+  "ir:type:ams::iface::irmel::SensorIDType": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::SensorInertialState": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::SensorNavState": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::SensorType": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+  },
+  "ir:type:ams::iface::irmel::StackFrameHeader": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::StareTaskParam": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTStareTask)"
+  },
+  "ir:type:ams::iface::irmel::SubsystemCSCIInfo": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+  },
+  "ir:type:ams::iface::irmel::SubsystemDepInfo": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+  },
+  "ir:type:ams::iface::irmel::SubsystemStatusResp": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+  },
+  "ir:type:ams::iface::irmel::SystemTrackDataResponse": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::send(SystemTrackDataResponse)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::Task": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskExecutingRep*const)>)"
+  },
+  "ir:type:ams::iface::irmel::TaskCompStatus": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskExecutingRep*const)>)"
+  },
+  "ir:type:ams::iface::irmel::TaskEvents": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskEvents*const)>)"
+  },
+  "ir:type:ams::iface::irmel::TaskExecutingRep": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskExecutingRep*const)>)"
+  },
+  "ir:type:ams::iface::irmel::TaskInfo": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)"
+  },
+  "ir:type:ams::iface::irmel::TaskListAction": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)"
+  },
+  "ir:type:ams::iface::irmel::TempPoint": {
+    "limit": "Private optional tempError has no accessor.",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)"
+  },
+  "ir:type:ams::iface::irmel::TempPoint::PixelValue": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)"
+  },
+  "ir:type:ams::iface::irmel::TempPointType": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)"
+  },
+  "ir:type:ams::iface::irmel::TrackData": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+  },
+  "ir:type:ams::iface::irmel::TrackDataUpdate": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::TrackListResponse": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const UpdateTrackListResponse*const)>)"
+  },
+  "ir:type:ams::iface::irmel::TrackStatus": {
+    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::TrackTaskData": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
+  },
+  "ir:type:ams::iface::irmel::TrackTaskParam": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
+  },
+  "ir:type:ams::iface::irmel::Uncertainty": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "ir:type:ams::iface::irmel::UpdateTrackListResponse": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const UpdateTrackListResponse*const)>)"
+  },
+  "ir:type:ams::iface::irmel::Version": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+  }
+}
