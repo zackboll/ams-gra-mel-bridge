@@ -198,6 +198,13 @@ impl Session {
 /// native completion claims; timeout, request Close and parent closure do not
 /// cancel provider work.
 ///
+/// In addition to the six Scheduling-specific metadata streams, opt in to
+/// inherited `ChannelCommsTestRep` reception with
+/// [`ChannelView::open_comms_metadata`] while attached or enabled. This is an
+/// independent stream of owned reports, not the result of
+/// [`ChannelView::submit_comms_test`]. Closing it does not affect the other
+/// streams or pending requests.
+///
 /// Use [`ChannelView::disable`] on a view from [`Self::channel_view`] for
 /// standalone Disable. Success leaves the same owner attached, with its
 /// metadata registrations, queues, pending requests and application Buffer
