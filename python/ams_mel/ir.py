@@ -225,6 +225,7 @@ from ._stacked import (
     StackedChannel,
 )
 from ._scheduling import SchedulingChannel
+from ._scheduling_task_info import SchedulingTaskInfo, TaskListAction
 from ._scheduling_execute_task_ack import (
     ExecuteTaskAck,
     ExecuteTaskAckCounters,
@@ -523,6 +524,8 @@ __all__ = [
     "StackedChannel",
     "SchedulingConfig",
     "SchedulingChannel",
+    "SchedulingTaskInfo",
+    "TaskListAction",
     "ExecuteTaskAck",
     "ExecuteTaskAckCounters",
     "ExecuteTaskAckOpenError",
