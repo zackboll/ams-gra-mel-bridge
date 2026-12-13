@@ -277,14 +277,22 @@ fn retained(close_reconciles: bool, log: &Log) {
         &ErrorKind::ProviderFailed
     );
     refused(view.unregister_buffer(&mut buffer));
-    if !close_reconciles {
+    if close_reconciles {
+        // No Buffer access before Close: Close alone must clear the obligation.
+        buffer.close().unwrap();
+        assert!(!buffer.is_open());
+        owner.enable().unwrap();
+        view.disable().unwrap();
+    } else {
         restored(&buffer, info, 0x7c);
+        // Access alone must have cleared the channel obligation. Check Enable
+        // and Disable before Buffer Close can reconcile anything.
+        owner.enable().unwrap();
         assert!(buffer.is_open());
+        view.disable().unwrap();
+        calls(log, 1, 1);
+        buffer.close().unwrap();
     }
-    buffer.close().unwrap();
-    assert!(!buffer.is_open());
-    owner.enable().unwrap();
-    view.disable().unwrap();
     owner.close().unwrap();
     view.close().unwrap();
     calls(log, 1, 1);

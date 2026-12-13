@@ -8,3 +8,11 @@ build = "build.rs"
 [dependencies]
 ams-mel-common = { path = "../ams-mel-common" }
 ams-mel-sys = { path = "../ams-mel-sys" }
+
+[[example]]
+name = "scheduling_complete"
+test = true
+
+[[example]]
+name = "scheduling_complete_negative"
+test = true
