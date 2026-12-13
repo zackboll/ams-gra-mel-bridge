@@ -112,9 +112,10 @@ drops incoming messages when full; allocation exceptions fail the queue without
 publishing partial data. Published events drain first. Terminal Stop/Close
 closes admission and wakes waiters; an unfinished copy cannot publish after
 that point. Physical cleanup waits unlocked for admitted payload reads before
-disable/detach, then drains bridge callback entries after channel destruction.
-This does not prove quiescence of arbitrary provider code. Failed detach retains
-the graph and fails the receiver. Neither a snapshot nor a receiver holds the
+disable/detach. Only successful detach permits channel destruction and the
+subsequent bridge callback drain. This does not prove quiescence of arbitrary
+provider code. Failed detach retains the graph and fails the receiver without
+waiting for callback entries to retire. Neither a snapshot nor a receiver holds the
 provider library open. The production shutdown fence remains explicit.
 
 **One additive C11 export:** `ams_mel_ir_image_candidate_open@@AMS_MEL_0.1`.
@@ -191,3 +192,96 @@ candidate `f07bcc9f4c1d0420d9a28a06b580a5285d68ea6ae5febb6b36e34b7de5420163`.
   rerun passed. Cause not established; no C2 behavior or test was changed.
   A separate full Python run against the final GCC Release test facade also
   passed 1,195/1,195, and the Rust workspace passed again against that build.
+
+## IRMEL-ADA-043-R1 — failed detach with an entered callback
+
+### Reproduction and correction
+
+The fetched PR #311 head matched the reviewed `acda4a7f33ea76a1c13c3e1725eedc42c1076777`.
+Main had advanced through #309 and #310 to `dbff5ce21027fc71b6469e4da5be7cb173064a9f`
+(tree `a1dd0c9271a9154c46438a30712cd0a59f8e92cd`). Integration commit
+`4d2bf78b49074b9c943de690a502a13390265df7` brought those changes, including
+unrelated mock edits, into the PR branch. `git diff --exit-code acda4a7 --
+native/src native/include` confirmed the reviewed facade was unchanged before
+the negative control. Corrected source `61e653f7ecf8877b0457076bead15a95fee679ec`
+has tree `64fc96ae48055d27cb7c60a2ff7013e241ef7af6`, also the result of
+`git merge-tree --write-tree origin/main HEAD` at that commit. The final
+report-only commit and GitHub integration identities are recorded on #311.
+
+**Confirmed defect.** The failed-detach branch called `drain_image_candidates`
+with `failed=true`. That flag selected the state *after* waiting for every
+counted bridge entry, not a non-waiting failure transition. Refusal provides
+no guarantee that such entries will retire or that new entries will cease.
+Cleanup also released its ownership before publishing the receiver failure.
+
+`ir_image_candidate_stop` and `ir_image_candidate_close` use the existing
+`AMS_MEL_TEST_TRACK_CALLBACK_BARRIER` after entry accounting and before the
+second admission check. The test queues one valid message, closes the public
+Session and parks the next callback with **no** payload-copy claim. The mock
+keeps the channel on refusal and checks its identity on retry. Monotonic
+deadlines, marker files, an atomic return flag and separate CTest processes
+bound the scenarios without sleep-based scheduling assumptions.
+
+* Before correction, `ctest -R '^ir_image_candidate_(stop|close)$' -j2
+  --output-on-failure` on GCC Release failed **both** cases (CTest exit 8).
+  The refusal was logged, the deadline expired and each operation returned
+  `PROVIDER_FAILED` (11) only after callback release. Replaying the final
+  `test_ir_image_candidate stop` and `close` binaries with `LD_LIBRARY_PATH`
+  selecting the saved pre-fix facade reproduced both failures (exit 1 each).
+* `image_stream_cleanup` now calls the private `fail_image_candidates` helper
+  before restoring the channel and clearing `cleanup_in_progress`. It reuses
+  Track's `MetadataState::fail()` under the queue mutex, wakes receivers and
+  leaves the FIFO intact. No retry can acquire cleanup ownership before that
+  failure is visible. The existing typed-owner retry and orphan retention
+  paths are unchanged. This is not a timeout on provider calls.
+* Both calls now fail with the entry still parked and the typed owner intact.
+  The accepted message drains first; empty Receive reports `PROVIDER_FAILED`
+  before and after release and after retry. No extra event appears. Shutdown(0)
+  times out both while parked and after entry retirement. Retried Close detaches
+  successfully and consumes the owner but still reports the sticky failure.
+  Channel and Control destruction, library unload and successful shutdown follow.
+* `ir_image_candidate_drain` instead observes successful channel destruction
+  and a test-only marker in the outstanding-entry drain before releasing the
+  callback. Stop is still pending there and succeeds afterwards. The original
+  contract also parks a separate **admitted** copy, with and without receiver
+  Close, and observes the pre-destruction copy wait. Neither barrier nor the
+  new drain marker is present in the production facade.
+
+### R1 focused qualification (mock only)
+
+Rebuilt the existing CMake trees with `cmake --build <tree>` (sanitizers:
+`--target test_ir_image_candidate`). All CTest selections below used
+`ctest --test-dir <tree> --output-on-failure`.
+
+* GCC and Clang Release: `-R '^ir_image_candidate_(stop|close|drain)$'
+  --repeat until-fail:50` passed **150/150 per compiler**. Each also passed
+  `-R '^(ir_image_(candidate|odm|los_quaternion|metadata)|ir_track_metadata|channel_disable_acquisition|channel_buffer_registration_acquisition|ir_stream)'`
+  (62/62) and `-R '^(channel_disable_track_|ir_track_.*contract$|ir_.*layout$|.*abi.*contract$)'`
+  (58/58, overlapping selections). These cover independent receivers, retained
+  registration callbacks, Track candidate and PreProc, restart, refused cleanup
+  with application Buffers and live frame leases. Both compilers passed
+  `-fsyntax-only -Wall -Wextra -Werror -pedantic-errors` on changed translation
+  units with `-std=c11` or `-std=c++20`.
+* Clang ASan and ASan/UBSan with the build flags above and
+  `ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`:
+  `-R '^ir_image_candidate_'` (4/4) plus the three new tests with
+  `--repeat until-fail:5` (15/15) per build, **38/38** with no findings.
+  These cases all reach ordinary cleanup; no broad sanitizer rerun.
+* Uninstrumented Release with separate Release mocks: production shutdown
+  `--repeat until-fail:5` passed 65/65. With `LD_LIBRARY_PATH` selecting that
+  facade, `ams_mel_ir_image_candidate_example <IR-mock>` passed 10/10.
+* `make check` passed (exit 0): tree isolation, Debug production shutdown
+  13/13, native 1,346/1,346, Ada formatting, coverage, Ada suite including
+  the Image candidate tests and example, final newlines and diff checks.
+  `ams_mel_smoke` also passed with `LD_LIBRARY_PATH` and
+  `AMS_MEL_TEST_PROVIDER_DIR` selecting the GCC Release test tree.
+* `make check-ir-api-coverage` passed 98/98. Compared with the reviewed PR,
+  the inventory and generated report are byte-identical: 71 safe Ada, 7 partial,
+  6 missing, 0 native-only, 64 provider-only. No binding or coverage promotion;
+  the checker's historical `source_sha256` baseline was not rewritten.
+* `git diff --exit-code acda4a7 -- native/include native/src/exports.map native/vendor`
+  passed. No layout, declaration, version, loader, worker or payload change.
+  `nm -D --defined-only` and the sorted `readelf --dyn-syms --wide` comparison
+  above give the same 364 exports and `caa74c98…` digest; `readelf -d -V`
+  confirms `libams_mel_c.so.0` and `AMS_MEL_0.1`. `sha256sum -c` verified
+  all 825 vendor entries. No new evidence connects the prior Python abort to R1.
