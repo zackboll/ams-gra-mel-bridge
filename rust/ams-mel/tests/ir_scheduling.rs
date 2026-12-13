@@ -697,6 +697,8 @@ scenarios! {
 
 #[path = "ir_scheduling/abort.rs"]
 mod abort;
+#[path = "ir_scheduling/comms_metadata.rs"]
+mod comms_metadata;
 #[path = "ir_scheduling/disable.rs"]
 mod disable;
 #[path = "ir_scheduling/execute_task_ack.rs"]
@@ -736,6 +738,7 @@ fn scenario_child() {
             pending(&scenario, &log)
         }
         scenario if scenario.starts_with("abort-") => abort::run(scenario, &log),
+        scenario if scenario.starts_with("comms-") => comms_metadata::run(scenario, &log),
         scenario if scenario.starts_with("disable-") => disable::run(scenario, &log),
         scenario if scenario.starts_with("ack-") => execute_task_ack::run(scenario, &log),
         scenario if scenario.starts_with("prioritized-") => prioritized::run(scenario, &log),
