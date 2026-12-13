@@ -5,6 +5,8 @@
 //! directly; shared identities and errors remain in `ams-mel-common`.
 //! This façade does not load providers or implement an additional native ABI.
 //! Provider acceptance and API coverage do not prove physical execution.
+//! [`InstrumentationChannel`] and [`InstrumentationConfig`] are the same types
+//! exported by `ams-mel-ir`; use [`ChannelView`] for inherited requests.
 
 pub use ams_mel_ir::shutdown;
 
@@ -26,12 +28,12 @@ pub use ams_mel_ir::{
     HealthMetadataEvent, HealthMetadataKind, HealthMetadataStream, HealthStatusChannel, HostBuffer,
     ImageBand, ImageCheckoutCounters, ImageCheckoutLease, ImageCheckoutReceiver, ImageConfig,
     ImageControlConfig, ImageFlip, ImageLocation, ImageMetadataCounters, ImageMetadataEvent,
-    ImageMetadataStream, ImageStream, ImageType, InstallationDetails, LineOfSightEuler,
-    LineOfSightQuaternion, LineOfSightQuaternionOpenError, LineOfSightQuaternionStream,
-    LineOfSightReport, MelErrorCode, MetadataCapability, MfaComponent, MfaMode, MfaState,
-    MfaStatus, ModeCommand, ModeRequest, ModeResult, NameValuePair, NavigationReport,
-    NavigationRequest, NavigationResponse, NavigationResult, NorthEastDown, NucCounters,
-    NucOpenError, NucPixelValue, NucPointType, NucStream, NucTempData, NucTempPoint,
+    ImageMetadataStream, ImageStream, ImageType, InstallationDetails, InstrumentationChannel,
+    InstrumentationConfig, LineOfSightEuler, LineOfSightQuaternion, LineOfSightQuaternionOpenError,
+    LineOfSightQuaternionStream, LineOfSightReport, MelErrorCode, MetadataCapability, MfaComponent,
+    MfaMode, MfaState, MfaStatus, ModeCommand, ModeRequest, ModeResult, NameValuePair,
+    NavigationReport, NavigationRequest, NavigationResponse, NavigationResult, NorthEastDown,
+    NucCounters, NucOpenError, NucPixelValue, NucPointType, NucStream, NucTempData, NucTempPoint,
     OpticalDistortionMap, OpticalDistortionMapOpenError, OpticalDistortionMapStream, PixelFormat,
     PositionSolutionState, PositionVelocityCovariance, ProviderVersion, Quaternion,
     RangeAzimuthElevation, ReturnRequest, ReturnResult, RowCol, ScanParameters,

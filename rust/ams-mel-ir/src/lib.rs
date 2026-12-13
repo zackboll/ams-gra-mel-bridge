@@ -1,6 +1,6 @@
 //! Safe Rust provider sessions, IR Mono8 frames, IR C2, IR HealthAndStatus
-//! lifecycle, and the common Channel façade for C2, Image, Health, Scheduling
-//! and Stacked through `ams_mel_c`.
+//! lifecycle, and the common Channel façade for C2, Image, Health,
+//! Instrumentation, Scheduling and Stacked through `ams_mel_c`.
 //!
 //! [`Session`], [`ImageStream`], [`ControlChannel`], [`HealthStatusChannel`],
 //! [`ModeRequest`], [`ReturnRequest`], [`ChannelView`], and [`CommsRequest`]
@@ -29,12 +29,17 @@
 //! Common Channel coverage (Task 032B3, RUST-IR-001):
 //!
 //! ```text
-//! safe Rust common Channel:      C2 + Image + Health + Scheduling + Stacked
+//! safe Rust common Channel:      C2 + Image + Health + Instrumentation + Scheduling + Stacked
 //! native C / safe Ada common:    C2/Image/Health/Instrumentation/Track/Scheduling/Stacked
 //! ```
 //!
-//! Safe Rust has no typed Instrumentation or Track owners, so no common
-//! Channel view of those families is offered here.
+//! Safe Rust has no typed Track owner or common Channel view of Track.
+//!
+//! IR Instrumentation (RUST-IR-038): [`Session::open_instrumentation_channel`]
+//! attaches using an owned [`InstrumentationConfig`]. [`InstrumentationChannel`]
+//! provides explicit Enable, complete capability snapshots and terminal Close.
+//! The weak [`ChannelView`] uses the existing KeepAlive and CommsTest request
+//! APIs. Typed Instrumentation level commands and report metadata are not exposed.
 //!
 //! IR HealthAndStatus (RUST-IR-001): [`HealthStatusChannel`] covers Open,
 //! explicit Enable, capability snapshots, retryable Close, and its weak
@@ -157,6 +162,7 @@ mod ir_discovery;
 mod ir_health;
 mod ir_health_metadata;
 mod ir_image_checkout;
+mod ir_instrumentation;
 pub use ir_image_checkout::{
     CheckoutReleaseError, ImageCheckoutCounters, ImageCheckoutLease, ImageCheckoutReceiver,
 };
@@ -208,6 +214,7 @@ pub use ir_image_metadata::{
     ImageMetadataEvent, ImageMetadataStream, LineOfSightEuler, LineOfSightReport,
     NavigationResponse,
 };
+pub use ir_instrumentation::{InstrumentationChannel, InstrumentationConfig};
 pub use ir_mode::{
     CoordinateFrameReference, DegradationMethod, MfaState, ModeCommand, ScanParameters, ScanType,
 };
@@ -579,11 +586,11 @@ pub enum ChannelType {
     IrstImage,
     /// C2 channel, represented by [`ControlChannel`].
     CommandAndControl,
-    /// Scheduling channel (no safe Rust typed owner here).
+    /// Scheduling channel (see [`SchedulingChannel`]).
     Scheduling,
     /// Health/status channel, represented by [`HealthStatusChannel`].
     HealthAndStatus,
-    /// Instrumentation channel (no safe Rust typed owner here).
+    /// Instrumentation channel (see [`InstrumentationChannel`]).
     Instrumentation,
     /// Stacked-image channel; not a Mono8 acquisition promise.
     StackedImage,
@@ -1806,7 +1813,8 @@ impl Drop for ReturnRequest {
 }
 
 /// Weak common Channel view of one safe typed owner ([`ControlChannel`],
-/// [`ImageStream`], [`HealthStatusChannel`], [`StackedChannel`] or [`SchedulingChannel`]).
+/// [`ImageStream`], [`HealthStatusChannel`], [`InstrumentationChannel`],
+/// [`StackedChannel`] or [`SchedulingChannel`]).
 ///
 /// Ownership model:
 ///
@@ -1818,8 +1826,8 @@ impl Drop for ReturnRequest {
 ///     owns only weak family state
 /// ```
 ///
-/// A `ChannelView` therefore retains no `ControlChannel`, `ImageStream`,
-/// `Session`, provider Channel, Control, or provider library, and it has no
+/// A `ChannelView` therefore retains no typed owner, `Session`, provider
+/// Channel, Control, or provider library, and it has no
 /// Rust lifetime tied to its source. Keeping a View alive never delays
 /// provider teardown. After typed teardown, work/capability operations return
 /// [`ErrorKind::ProviderFailed`]; [`Self::is_open`] still reports only view-handle
