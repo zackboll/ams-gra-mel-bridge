@@ -12,6 +12,26 @@ from ams_mel import _native
 
 
 class AbiTests(unittest.TestCase):
+    def test_los3d_layout(self) -> None:
+        self.assertEqual(ctypes.sizeof(_native.IrLos3dV1), 152)
+        self.assertEqual(_native.IrLos3dV1.reference_frame.offset, 144)
+        self.assertEqual(_native.IrLos3dV1.azimuth.offset, 88)
+        pointer = ctypes.POINTER
+        owner = _native.IrLos3dHandle
+        registration = [ctypes.c_size_t, pointer(owner), pointer(ctypes.c_uint32)]
+        signatures = {
+            "image_los3d_open": [_native.IrStreamHandle, *registration],
+            "stacked_los3d_open": [_native.IrStackedHandle, *registration],
+            "los3d_receive": [owner, ctypes.c_uint32, pointer(_native.IrLos3dV1)],
+            "los3d_get_counters": [owner, pointer(_native.IrC2MetadataCountersV1)],
+            "los3d_close": [pointer(owner)],
+        }
+        for suffix, args in signatures.items():
+            function = getattr(_native, "ams_mel_ir_" + suffix)
+            self.assertEqual(function.argtypes, args + [
+                _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
+            self.assertIs(function.restype, ctypes.c_int32)
+
     def test_track_update_reuses_private_abi(self) -> None:
         from dataclasses import fields
 
@@ -1936,6 +1956,11 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_ir_scheduling_close",
                 "ams_mel_ir_image_candidate_open",
                 "ams_mel_ir_image_candidate_preproc_open",
+                "ams_mel_ir_image_los3d_open",
+                "ams_mel_ir_stacked_los3d_open",
+                "ams_mel_ir_los3d_receive",
+                "ams_mel_ir_los3d_get_counters",
+                "ams_mel_ir_los3d_close",
                 "ams_mel_ir_track_metadata_open",
                 "ams_mel_ir_track_metadata_receive",
                 "ams_mel_ir_track_metadata_get_counters",
@@ -2065,8 +2090,8 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_rf_product_rx_event_close",
             ),
         )
-        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 365)
-        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 365)
+        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 370)
+        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 370)
         repository = Path(__file__).resolve().parents[2]
         exports = (repository / "native/src/exports.map").read_text(encoding="utf-8")
         exported = sorted(
@@ -2074,7 +2099,7 @@ class AbiTests(unittest.TestCase):
             for line in exports.splitlines()
             if line.strip().startswith("ams_mel_")
         )
-        self.assertEqual(len(exported), 365)
+        self.assertEqual(len(exported), 370)
         self.assertEqual(sorted(_native.BOUND_FUNCTION_NAMES), exported)
         for name in _native.BOUND_FUNCTION_NAMES:
             function = getattr(_native, name)

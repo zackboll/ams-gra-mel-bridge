@@ -1708,6 +1708,57 @@ ams_mel_ir_channel_close.argtypes = [ctypes.POINTER(IrChannelHandle), *_CHANNEL_
 ams_mel_ir_channel_close.restype = ctypes.c_int32
 
 IrChannelCommsMetadataHandle = ctypes.c_void_p
+IrLos3dHandle = ctypes.c_void_p
+AMS_MEL_IR_LOS3D_BODY = 0
+AMS_MEL_IR_LOS3D_MFA = 1
+AMS_MEL_IR_LOS3D_NED = 2
+
+
+class IrLos3dV1(ctypes.Structure):
+    _fields_ = [
+        ("timestamp_ns", ctypes.c_int64),
+        ("slant_range", ctypes.c_double),
+        ("slant_range_error", ctypes.c_double),
+        ("slant_range_rate", ctypes.c_double),
+        ("slant_range_rate_error", ctypes.c_double),
+        ("rv_rv", ctypes.c_double),
+        ("rv_rh", ctypes.c_double),
+        ("rh_rh", ctypes.c_double),
+        ("ps_rv", ctypes.c_double),
+        ("ps_rh", ctypes.c_double),
+        ("ps_ps", ctypes.c_double),
+        ("azimuth", ctypes.c_double),
+        ("elevation", ctypes.c_double),
+        ("azimuth_uncertainty", ctypes.c_double),
+        ("elevation_uncertainty", ctypes.c_double),
+        ("latitude", ctypes.c_double),
+        ("longitude", ctypes.c_double),
+        ("altitude", ctypes.c_double),
+        ("reference_frame", ctypes.c_uint32),
+    ]
+
+
+ams_mel_ir_image_los3d_open = getattr(_LIBRARY, "ams_mel_ir_image_los3d_open", None)
+if ams_mel_ir_image_los3d_open is not None:
+    ams_mel_ir_image_los3d_open.argtypes = [IrStreamHandle, ctypes.c_size_t, ctypes.POINTER(IrLos3dHandle), ctypes.POINTER(ctypes.c_uint32), *_CHANNEL_DIAGNOSTIC]
+    ams_mel_ir_image_los3d_open.restype = ctypes.c_int32
+ams_mel_ir_stacked_los3d_open = getattr(_LIBRARY, "ams_mel_ir_stacked_los3d_open", None)
+if ams_mel_ir_stacked_los3d_open is not None:
+    ams_mel_ir_stacked_los3d_open.argtypes = [IrStackedHandle, ctypes.c_size_t, ctypes.POINTER(IrLos3dHandle), ctypes.POINTER(ctypes.c_uint32), *_CHANNEL_DIAGNOSTIC]
+    ams_mel_ir_stacked_los3d_open.restype = ctypes.c_int32
+ams_mel_ir_los3d_receive = getattr(_LIBRARY, "ams_mel_ir_los3d_receive", None)
+if ams_mel_ir_los3d_receive is not None:
+    ams_mel_ir_los3d_receive.argtypes = [IrLos3dHandle, ctypes.c_uint32, ctypes.POINTER(IrLos3dV1), *_CHANNEL_DIAGNOSTIC]
+    ams_mel_ir_los3d_receive.restype = ctypes.c_int32
+ams_mel_ir_los3d_get_counters = getattr(_LIBRARY, "ams_mel_ir_los3d_get_counters", None)
+if ams_mel_ir_los3d_get_counters is not None:
+    ams_mel_ir_los3d_get_counters.argtypes = [IrLos3dHandle, ctypes.POINTER(IrC2MetadataCountersV1), *_CHANNEL_DIAGNOSTIC]
+    ams_mel_ir_los3d_get_counters.restype = ctypes.c_int32
+ams_mel_ir_los3d_close = getattr(_LIBRARY, "ams_mel_ir_los3d_close", None)
+if ams_mel_ir_los3d_close is not None:
+    ams_mel_ir_los3d_close.argtypes = [ctypes.POINTER(IrLos3dHandle), *_CHANNEL_DIAGNOSTIC]
+    ams_mel_ir_los3d_close.restype = ctypes.c_int32
+
 ams_mel_ir_channel_comms_metadata_open = _LIBRARY.ams_mel_ir_channel_comms_metadata_open
 ams_mel_ir_channel_comms_metadata_open.argtypes = [IrChannelHandle, ctypes.c_size_t, ctypes.POINTER(IrChannelCommsMetadataHandle), ctypes.POINTER(ctypes.c_uint32), *_CHANNEL_DIAGNOSTIC]
 ams_mel_ir_channel_comms_metadata_open.restype = ctypes.c_int32
@@ -2907,6 +2958,11 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_scheduling_close",
     "ams_mel_ir_image_candidate_open",
     "ams_mel_ir_image_candidate_preproc_open",
+    "ams_mel_ir_image_los3d_open",
+    "ams_mel_ir_stacked_los3d_open",
+    "ams_mel_ir_los3d_receive",
+    "ams_mel_ir_los3d_get_counters",
+    "ams_mel_ir_los3d_close",
     "ams_mel_ir_track_metadata_open",
     "ams_mel_ir_track_metadata_receive",
     "ams_mel_ir_track_metadata_get_counters",

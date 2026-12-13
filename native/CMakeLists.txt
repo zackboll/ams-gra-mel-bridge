@@ -12,7 +12,7 @@ option(AMS_MEL_BUILD_SHUTDOWN_REGRESSION "Test shutdown against the uninstrument
 set(AMS_MEL_SANITIZED_BUILD_ENVIRONMENT ON CACHE BOOL
     "Native build was configured without caller LD_RUN_PATH" FORCE)
 
-add_library(ams_mel_c SHARED src/abi.cpp src/provider.cpp src/ir_stream.cpp src/ir_image.cpp src/ir_image_odm.cpp src/ir_image_los_quaternion.cpp src/ir_nuc.cpp src/ir_camera_command.cpp src/ir_camera_protect.cpp src/ir_erase.cpp src/ir_c2_system_response.cpp src/system_track_data.cpp src/ir_calibration_configuration.cpp
+add_library(ams_mel_c SHARED src/abi.cpp src/provider.cpp src/ir_stream.cpp src/ir_image.cpp src/ir_image_odm.cpp src/ir_image_los_quaternion.cpp src/ir_los3d.cpp src/ir_nuc.cpp src/ir_camera_command.cpp src/ir_camera_protect.cpp src/ir_erase.cpp src/ir_c2_system_response.cpp src/system_track_data.cpp src/ir_calibration_configuration.cpp
     src/ir_calibration_status.cpp
     src/channel_comms_metadata.cpp src/ir_channel.cpp src/ir_c2.cpp src/common_channel_requests.cpp src/ir_health.cpp src/ir_navigation.cpp
     src/ir_instrumentation.cpp src/ir_track.cpp src/ir_scheduling.cpp src/ir_stacked.cpp src/ir_buffer.cpp
@@ -69,7 +69,7 @@ if(UNIX AND NOT APPLE)
             ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_rf_rx_observer_from;\n        ams_mel_test_rf_rx_observer_from_last_registration;\n        ams_mel_test_rf_rx_observe;\n        ams_mel_test_rf_rx_waiters;\n        ams_mel_test_rf_rx_drain_waiters;\n        ams_mel_test_rf_rx_preset_counters;\n        ams_mel_test_rf_rx_observer_close;\n        ams_mel_test_rf_rx_failpoint;\n        ams_mel_test_rf_rx_negative_control;\n        ams_mel_test_rf_rx_hold_next;\n        ams_mel_test_rf_rx_permanent_registrations;\n        ams_mel_test_rf_rx_corrupt_view;\n        ams_mel_test_rf_rx_events_closed;"
             ams_mel_test_exports "${ams_mel_test_exports}")
-        string(REPLACE "    global:" "    global:\n        ams_mel_test_sample_preparation;"
+        string(REPLACE "    global:" "    global:\n        ams_mel_test_los3d_probe;\n        ams_mel_test_sample_preparation;"
             ams_mel_test_exports "${ams_mel_test_exports}")
         set(ams_mel_export_map "${CMAKE_CURRENT_BINARY_DIR}/test-exports.map")
         file(WRITE "${ams_mel_export_map}" "${ams_mel_test_exports}")
@@ -116,7 +116,8 @@ if(AMS_MEL_BUILD_SHUTDOWN_REGRESSION)
     target_link_libraries(test_production_shutdown PRIVATE ams_mel::ams_mel_c Threads::Threads ${CMAKE_DL_LIBS})
     ams_mel_warnings(test_production_shutdown)
     foreach(case IN ITEMS poll ready pending unscheduled unload retirement retained retained-detach
-            multi image reentry image-buffer image-buffer-retained)
+            multi image reentry image-buffer image-buffer-retained
+            los3d-image-reentry los3d-image-refusal los3d-stacked-reentry los3d-stacked-refusal)
         add_test(NAME production_shutdown_${case} COMMAND test_production_shutdown
             "${AMS_MEL_SHUTDOWN_IR_MOCK}" "${AMS_MEL_SHUTDOWN_RF_MOCK}" ${case})
         set_tests_properties(production_shutdown_${case} PROPERTIES TIMEOUT 25)
@@ -1008,6 +1009,21 @@ if(AMS_MEL_BUILD_TESTS)
     target_link_libraries(test_ir_image_odm_layout PRIVATE ams_mel::ams_mel_c)
     ams_mel_warnings(test_ir_image_odm_layout)
     add_test(NAME ir_image_odm_layout COMMAND test_ir_image_odm_layout)
+
+    add_executable(test_ir_los3d tests/test_ir_los3d.c)
+    target_compile_features(test_ir_los3d PRIVATE c_std_11)
+    set_target_properties(test_ir_los3d PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_ir_los3d PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_ir_los3d PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS} Threads::Threads)
+    add_dependencies(test_ir_los3d mock_ir_provider)
+    ams_mel_warnings(test_ir_los3d)
+    foreach(family image stacked)
+        foreach(case contract reentry refusal drain copy)
+            add_test(NAME ir_los3d_${family}_${case} COMMAND test_ir_los3d ${family} ${case})
+            set_tests_properties(ir_los3d_${family}_${case} PROPERTIES TIMEOUT 30)
+        endforeach()
+    endforeach()
 
     add_executable(test_ir_image_candidate tests/test_ir_image_candidate.c)
     target_compile_features(test_ir_image_candidate PRIVATE c_std_11)

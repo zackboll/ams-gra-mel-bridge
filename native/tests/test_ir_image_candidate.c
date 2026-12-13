@@ -272,6 +272,9 @@ static void acquisition(void)
     ams_mel_ir_channel *view = NULL;
     ams_mel_ir_buffer *buffer = NULL;
     uint32_t result;
+    ams_mel_ir_los3d *los = NULL;
+    ams_mel_ir_los3d_v1 value;
+    CALL(ams_mel_ir_image_los3d_open, image, 3, &los, NULL);
     CALL(ams_mel_ir_channel_from_stream, image, &view);
     CALL(ams_mel_ir_buffer_open, session, 16, -20, &buffer, &result);
     CALL(ams_mel_ir_channel_register_buffer, view, buffer, &result);
@@ -284,6 +287,8 @@ static void acquisition(void)
         CHECK(ams_mel_ir_stream_close(&image, ARGS) == AMS_MEL_PROVIDER_FAILED && image);
         CHECK(ams_mel_ir_stream_stop(image, ARGS) == AMS_MEL_PROVIDER_FAILED);
         CALL(ams_mel_ir_channel_disable, view, &result);
+        CALL(ams_mel_ir_los3d_receive, los, 0, &value);
+        CHECK(value.reference_frame == cycle);
         rich_preproc();
         ams_mel_ir_track_metadata_event *event = receive(3);
         CALL(ams_mel_ir_track_metadata_event_close, &event);
@@ -295,6 +300,9 @@ static void acquisition(void)
     CALL(ams_mel_ir_buffer_close, &buffer);
     CALL(ams_mel_ir_channel_close, &view);
     detach();
+    CALL(ams_mel_ir_los3d_receive, los, 0, &value);
+    CHECK(value.reference_frame == AMS_MEL_IR_LOS3D_NED);
+    CALL(ams_mel_ir_los3d_close, &los);
     rich_preproc();
     preproc_empty(AMS_MEL_STREAM_STOPPED);
     CALL(ams_mel_ir_track_metadata_close, &preprocs);

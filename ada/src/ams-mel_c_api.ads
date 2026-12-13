@@ -3221,6 +3221,63 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_channel_send_keepalive";
+   type LOS3D_Handle is new System.Address;
+   Null_LOS3D : constant LOS3D_Handle := LOS3D_Handle (System.Null_Address);
+   type IR_LOS3D_V1 is record
+      Timestamp_NS                                                             :
+        Interfaces.Integer_64;
+      Slant_Range, Slant_Range_Error, Slant_Range_Rate, Slant_Range_Rate_Error :
+        Interfaces.C.double;
+      Rv_Rv, Rv_Rh, Rh_Rh, Ps_Rv, Ps_Rh, Ps_Ps                                 :
+        Interfaces.C.double;
+      Azimuth, Elevation, Azimuth_Uncertainty, Elevation_Uncertainty           :
+        Interfaces.C.double;
+      Latitude, Longitude, Altitude                                            :
+        Interfaces.C.double;
+      Reference_Frame                                                          :
+        Interfaces.Unsigned_32;
+   end record
+   with Convention => C, Size => 152 * 8, Alignment => 8;
+   pragma Compile_Time_Error (Interfaces.C.double'Size /= 64, "unsupported LOS3D C double");
+   function IR_Image_LOS3D_Open
+     (Handle              : Stream_Handle;
+      Queue_Capacity      : Size_T;
+      Output              : access LOS3D_Handle;
+      Registration        : access Interfaces.Unsigned_32;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_image_los3d_open";
+   function IR_Stacked_LOS3D_Open
+     (Handle              : Stacked_Handle;
+      Queue_Capacity      : Size_T;
+      Output              : access LOS3D_Handle;
+      Registration        : access Interfaces.Unsigned_32;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stacked_los3d_open";
+   function IR_LOS3D_Receive
+     (Handle              : LOS3D_Handle;
+      Timeout_MS          : Interfaces.Unsigned_32;
+      Output              : access IR_LOS3D_V1;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_los3d_receive";
+   function IR_LOS3D_Get_Counters
+     (Handle              : LOS3D_Handle;
+      Output              : access Metadata_Counters_V1;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_los3d_get_counters";
+   function IR_LOS3D_Close
+     (Handle              : access LOS3D_Handle;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_los3d_close";
    function IR_Channel_Comms_Metadata_Open
      (Handle              : Channel_Handle;
       Queue_Capacity      : Size_T;

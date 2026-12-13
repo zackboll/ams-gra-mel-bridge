@@ -427,4 +427,14 @@ package body AMS.MEL.IR is
       when others =>
          Object.Handle := C.Null_Calibration_Status_Request;
    end Finalize;
+
+   overriding
+   procedure Finalize (Object : in out LOS3D_Receiver) is
+      Ignored : Interfaces.Integer_32;
+   begin
+      Ignored := C.IR_LOS3D_Close (Object.Handle'Access, System.Null_Address, 0, null);
+   exception
+      when others =>
+         Object.Handle := C.Null_LOS3D;
+   end Finalize;
 end AMS.MEL.IR;
