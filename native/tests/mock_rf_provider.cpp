@@ -849,6 +849,23 @@ mel::RequestFor<rfmel::ProductRxEndpoint> rx_create(const std::string& name,
 std::mutex buffer_mutex;
 std::vector<ComplexI16> *reuse_buffer = new std::vector<ComplexI16>(64U);
 
+/* This fixture may unload after all its delayed futures have been released.
+ * Remove heap roots explicitly for leak qualification, while the caller's
+ * loader pin still protects provider-owned control-block deleters. Other
+ * fixtures (especially rx:never) must not dispose of these roots. */
+extern "C" __attribute__((visibility("default"))) void mock_rf_shutdown_fixture_cleanup()
+{
+    std::scoped_lock lock{pending_mutex, endpoints_mutex, retained_mutex, buffer_mutex};
+    if (!never_creates->empty() || !retained_by_id->empty()) std::abort();
+    for (const auto& item : *delayed_creates)
+        if (!item.mode.empty()) std::abort();
+    delete std::exchange(delayed_creates, nullptr);
+    delete std::exchange(never_creates, nullptr);
+    delete std::exchange(live_endpoints, nullptr);
+    delete std::exchange(retained_by_id, nullptr);
+    delete std::exchange(reuse_buffer, nullptr);
+}
+
 /* Invokes a provider-held callback WITHOUT holding the endpoint: like a real
  * provider receive thread, only the retained callback is kept alive. */
 std::atomic<unsigned> empty_invocations{};

@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include "internal/common_channel_requests.hpp"
 #include "internal/channel_comms_metadata.hpp"
 
@@ -8,7 +9,6 @@
 #include <new>
 #include <system_error>
 #include <string_view>
-#include <thread>
 #include <utility>
 
 namespace {
@@ -203,22 +203,17 @@ ams_mel_status_t submit_common(const CommonChannelAccess& access, Owner **output
         return AMS_MEL_INTERNAL_ERROR;
     }
 
-    /* Thread construction AND detach can throw. Both happen before dispatch.
-     * The gate prevents the prepared thread from inspecting the future/claim.
-     * A detach failure leaves a joinable, gated thread: abort it and join while
-     * no provider task exists. No joinable thread object is abandoned. */
-    std::thread worker;
+    /* Worker establishment can fail before dispatch. The gate prevents the
+     * prepared worker from inspecting the future/claim. The legacy detach
+     * failpoint now refuses registration before a worker can be launched. */
     try {
-        if (failure == CommonFailure::WorkerLaunch)
+        if (failure == CommonFailure::WorkerLaunch || failure == CommonFailure::Detach)
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
-        worker = std::thread{AMS_MEL_COMPLETION_TASK([input, run] { run(input); })};
-        if (failure == CommonFailure::Detach)
-            throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
-        worker.detach();
+        ams_mel::internal::start_completion_worker(
+            AMS_MEL_COMPLETION_TASK([input, run] { run(input); }));
     } catch (...) {
         input->launch_state.store(2U, std::memory_order_release);
         input->launch_state.notify_one();
-        if (worker.joinable()) worker.join();
         channel.reset();
         (void)completion->claim.finish();
         diagnostic("worker establishment failed before provider send", out, capacity, required);
@@ -363,17 +358,24 @@ ams_mel_status_t channel_buffer_operation(const ams_mel_ir_channel *view,
 extern "C" ams_mel_status_t ams_mel_ir_channel_register_buffer(
     const ams_mel_ir_channel *view, ams_mel_ir_buffer *buffer, ams_mel_ir_return_t *result,
     char *out, std::size_t capacity, std::size_t *required) noexcept
-{ return channel_buffer_operation(view, buffer, false, result, out, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return channel_buffer_operation(view, buffer, false, result, out, capacity, required);
+}
 
 extern "C" ams_mel_status_t ams_mel_ir_channel_unregister_buffer(
     const ams_mel_ir_channel *view, ams_mel_ir_buffer *buffer, ams_mel_ir_return_t *result,
     char *out, std::size_t capacity, std::size_t *required) noexcept
-{ return channel_buffer_operation(view, buffer, true, result, out, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return channel_buffer_operation(view, buffer, true, result, out, capacity, required);
+}
 
 extern "C" ams_mel_status_t ams_mel_ir_channel_disable(
     const ams_mel_ir_channel *view, ams_mel_ir_return_t *result,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("channel is expired, ineligible, or standalone Disable is unsupported",
                out, capacity, required);
     if (result) *result = UINT32_MAX;
@@ -390,6 +392,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_comms_metadata_open(
     ams_mel_ir_channel_comms_metadata **output, ams_mel_ir_return_t *registration,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!view || !queue_capacity || !output || *output || !registration || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -478,22 +481,32 @@ ams_mel_status_t channel_from(const Source *source,
 extern "C" ams_mel_status_t ams_mel_ir_channel_from_c2(
     const ams_mel_ir_c2 *source, ams_mel_ir_channel **out_channel, char *out,
     std::size_t capacity, std::size_t *required) noexcept
-{ return channel_from(source, ams_mel_common::common_from_c2, out_channel, out, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return channel_from(source, ams_mel_common::common_from_c2, out_channel, out, capacity, required);
+}
 
 extern "C" ams_mel_status_t ams_mel_ir_channel_from_stream(
     const ams_mel_ir_stream *source, ams_mel_ir_channel **out_channel, char *out,
     std::size_t capacity, std::size_t *required) noexcept
-{ return channel_from(source, ams_mel_common::common_from_stream, out_channel, out, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return channel_from(source, ams_mel_common::common_from_stream, out_channel, out, capacity, required);
+}
 
 extern "C" ams_mel_status_t ams_mel_ir_channel_from_health(
     const ams_mel_ir_health *source, ams_mel_ir_channel **out_channel, char *out,
     std::size_t capacity, std::size_t *required) noexcept
-{ return channel_from(source, ams_mel_common::common_from_health, out_channel, out, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return channel_from(source, ams_mel_common::common_from_health, out_channel, out, capacity, required);
+}
 
 extern "C" ams_mel_status_t ams_mel_ir_channel_from_instrumentation(
     const ams_mel_ir_instrumentation *source, ams_mel_ir_channel **out_channel, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return channel_from(source, ams_mel_common::common_from_instrumentation,
                         out_channel, out, capacity, required);
 }
@@ -501,13 +514,17 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_from_instrumentation(
 extern "C" ams_mel_status_t ams_mel_ir_channel_from_track(
     const ams_mel_ir_track *source, ams_mel_ir_channel **out_channel, char *out,
     std::size_t capacity, std::size_t *required) noexcept
-{ return channel_from(source, ams_mel_common::common_from_track, out_channel, out, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return channel_from(source, ams_mel_common::common_from_track, out_channel, out, capacity, required);
+}
 
 /* IRMEL-ADA-016: weak conversion only; common request engines are unchanged. */
 extern "C" ams_mel_status_t ams_mel_ir_channel_from_stacked(
     const ams_mel_ir_stacked *source, ams_mel_ir_channel **out_channel, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return channel_from(source, ams_mel_common::common_from_stacked,
                         out_channel, out, capacity, required);
 }
@@ -518,6 +535,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_from_scheduling(
     const ams_mel_ir_scheduling *source, ams_mel_ir_channel **out_channel, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return channel_from(source, ams_mel_common::common_from_scheduling,
                         out_channel, out, capacity, required);
 }
@@ -528,6 +546,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_send_keepalive(
     const ams_mel_ir_channel *channel, ams_mel_ir_return_request **out_request,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!channel) return AMS_MEL_INVALID_ARGUMENT;
     return ams_mel_common::submit_common_keepalive(channel->access, out_request,
@@ -541,6 +560,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_submit_comms_test(
     ams_mel_ir_channel_comms_request **out_request, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!channel) return AMS_MEL_INVALID_ARGUMENT;
     return ams_mel_common::submit_common_comms(channel->access, request, out_request,
@@ -553,6 +573,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_get_capabilities(
     const ams_mel_ir_channel *channel, ams_mel_ir_channel_capability **out_capability,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!channel || !out_capability || *out_capability || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -570,6 +591,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_close(
     ams_mel_ir_channel **channel, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!channel || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*channel, nullptr);
@@ -881,6 +903,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_list_request_wait(
     ams_mel_ir_track_list_result_v1 *result, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return wait_common(request, timeout_ms, result, out, capacity, required, "TrackListResponse wait failed");
 }
 
@@ -888,6 +911,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_list_request_close(
     ams_mel_ir_track_list_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*request, nullptr);
@@ -899,6 +923,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_comms_request_wait(
     ams_mel_ir_channel_comms_test_result_v1 *result, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return wait_common(request, timeout_ms, result, out, capacity, required, "CommsTest request wait failed");
 }
 
@@ -906,6 +931,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_comms_request_close(
     ams_mel_ir_channel_comms_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { delete std::exchange(*request, nullptr); return AMS_MEL_OK; }
@@ -916,6 +942,7 @@ extern "C" ams_mel_status_t ams_mel_ir_return_request_wait(
     ams_mel_ir_return_result_v1 *result, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return wait_common(request, timeout_ms, result, out, capacity, required, "return request wait failed");
 }
 
@@ -923,6 +950,7 @@ extern "C" ams_mel_status_t ams_mel_ir_return_request_close(
     ams_mel_ir_return_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { delete std::exchange(*request, nullptr); return AMS_MEL_OK; }

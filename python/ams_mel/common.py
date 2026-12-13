@@ -27,6 +27,7 @@ from ._types import (
 
 from ._session import (
     abi_version,
+    shutdown,
 )
 
 
@@ -39,4 +40,5 @@ __all__ = [
     "MelError",
     "MFAState",
     "abi_version",
+    "shutdown",
 ]

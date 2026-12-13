@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include "internal/ir_scan_param.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
@@ -647,7 +648,7 @@ void run_worker(const std::shared_ptr<WorkerInput>& input) noexcept
     try {
         complete(input->completion, input->future); AMS_MEL_PROBE_RETURN(Mode);
     } catch (...) {
-        /* A mutex/system failure must neither escape the detached thread nor
+        /* A mutex/system failure must neither escape the completion thread nor
          * destroy an unaccounted future/provider graph. */
         arm_worker(input);
         retain_worker(input);
@@ -815,7 +816,6 @@ ams_mel_status_t submit_mode_command(
     std::shared_ptr<Completion> completion;
     std::shared_ptr<WorkerInput> input;
     std::unique_ptr<ams_mel_ir_mode_request> owner;
-    std::unique_ptr<std::thread> worker;
     try {
         completion = std::make_shared<Completion>();
         completion->channel = state;
@@ -823,7 +823,6 @@ ams_mel_status_t submit_mode_command(
         input->completion = completion;
         owner = std::make_unique<ams_mel_ir_mode_request>();
         owner->state = completion;
-        worker = std::make_unique<std::thread>();
     } catch (...) {
         diagnostic("allocation failed before provider send", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -867,8 +866,7 @@ ams_mel_status_t submit_mode_command(
         if (failpoint == SubmitFailpoint::WorkerLaunch)
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
 #endif
-        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input] { run_worker(input); })};
-        worker->detach();
+        ams_mel::internal::start_completion_worker(AMS_MEL_COMPLETION_TASK([input] { run_worker(input); }));
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);
         *out_request = owner.release();
@@ -879,7 +877,6 @@ ams_mel_status_t submit_mode_command(
         return AMS_MEL_INTERNAL_ERROR;
     } catch (...) {
         retain_worker(input);
-        if (worker && worker->joinable()) (void)worker.release();
         input->launch_state.store(2U, std::memory_order_release);
         diagnostic("facade worker launch failed", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -930,6 +927,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_open(
     ams_mel_ir_c2 **out_c2, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!session || !session->state || !config || !out_c2 || *out_c2 ||
         (!out && capacity) ||
@@ -1009,6 +1007,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_enable(
     ams_mel_ir_c2 *c2, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto state = c2->state;
@@ -1052,6 +1051,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_operate(
     ams_mel_ir_mode_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || !out_request || *out_request || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1067,6 +1067,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_mode(
     ams_mel_ir_mode_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     mel::MFA_State state{};
     irmel::MFA_Mode mode{};
@@ -1118,6 +1119,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_camera_command(
     ams_mel_ir_camera_command_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state) {
         diagnostic("invalid CameraCommand input", out, capacity, required);
@@ -1154,6 +1156,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_camera_protect(
     ams_mel_ir_camera_protect_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state) {
         diagnostic("invalid CameraProtectCmd input", out, capacity, required);
@@ -1190,6 +1193,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_erase(
     ams_mel_ir_erase_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state) {
         diagnostic("invalid EraseCommand input", out, capacity, required);
@@ -1228,6 +1232,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_system_track_data_response(
     ams_mel_ir_c2_system_response_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state) {
         diagnostic("invalid SystemTrackDataResponse input", out, capacity, required);
@@ -1246,6 +1251,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_camera_protect_open(
     ams_mel_ir_camera_protect_metadata **output, ams_mel_ir_return_t *registration,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || !queue_capacity || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1333,6 +1339,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_calibration_configuration(
     ams_mel_ir_calibration_configuration_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state) {
         diagnostic("invalid CalibrationConfigurationCmd input", out, capacity, required);
@@ -1351,6 +1358,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_calibration_configuration_open(
     ams_mel_ir_calibration_configuration_metadata **output, ams_mel_ir_return_t *registration,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || !queue_capacity || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1438,6 +1446,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_calibration_status(
     ams_mel_ir_calibration_status_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state) {
         diagnostic("invalid CalibrationStatusCmd input", out, capacity, required);
@@ -1456,6 +1465,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_calibration_status_open(
     ams_mel_ir_calibration_status_metadata **output, ams_mel_ir_return_t *registration,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || !queue_capacity || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1521,6 +1531,7 @@ extern "C" ams_mel_status_t ams_mel_ir_mode_request_wait(
     ams_mel_ir_mode_result_v1 *result, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || !request->state || !result || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1551,6 +1562,7 @@ extern "C" ams_mel_status_t ams_mel_ir_mode_request_close(
     ams_mel_ir_mode_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { delete std::exchange(*request, nullptr); return AMS_MEL_OK; }
@@ -1562,6 +1574,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_bit_noop(
     ams_mel_ir_return_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || !out_request || *out_request || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1575,6 +1588,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_bit(
     ams_mel_ir_return_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || !input || !out_request || *out_request || (!out && capacity) ||
         !valid_span(input->initiate_bit_ids) || !valid_span(input->cancel_bit_ids) ||
@@ -1609,6 +1623,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_config_set(
     ams_mel_ir_return_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || !input || !out_request || *out_request || (!out && capacity) ||
         !valid_view(input->config)) {
@@ -1631,6 +1646,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_send_keepalive(
     ams_mel_ir_c2 *c2, ams_mel_ir_return_request **out_request, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || !out_request || *out_request || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1644,6 +1660,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_submit_comms_test(
     ams_mel_ir_channel_comms_request **out_request, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || !request || !out_request || *out_request || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1665,6 +1682,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_get_capabilities(
     ams_mel_ir_c2 *c2, ams_mel_ir_channel_capability **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || !c2->state || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1675,6 +1693,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_open(
     ams_mel_ir_c2 *c2, std::size_t queue_capacity, ams_mel_ir_c2_metadata **output,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("",out,capacity,required);
     if(!c2||!c2->state||!queue_capacity||!output||*output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;
     std::shared_ptr<MetadataState> state;
@@ -1699,6 +1718,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_register_comms_test(
     ams_mel_ir_c2_metadata *metadata, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto channel = metadata->channel.lock();
@@ -1758,6 +1778,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_register_comms_test(
 
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_receive(ams_mel_ir_c2_metadata *metadata,std::uint32_t timeout_ms,ams_mel_ir_c2_metadata_event **output,char *out,std::size_t capacity,std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("",out,capacity,required);if(!metadata||!metadata->state||!output||*output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;
     try{std::unique_lock lock{metadata->state->mutex};if(metadata->state->queue.empty()&&metadata->state->lifecycle==MetadataLifecycle::Active&&!metadata->state->ready.wait_for(lock,std::chrono::milliseconds{timeout_ms},[&]{return !metadata->state->queue.empty()||metadata->state->lifecycle!=MetadataLifecycle::Active;}))return AMS_MEL_TIMEOUT;
         if(!metadata->state->queue.empty()){auto owner=std::make_unique<ams_mel_ir_c2_metadata_event>();owner->data=std::move(metadata->state->queue.front());metadata->state->queue.pop_front();*output=owner.release();return AMS_MEL_OK;}
@@ -1765,19 +1786,24 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_receive(ams_mel_ir_c2_metadat
     }catch(...){diagnostic("metadata receive failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}
 }
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_get_counters(const ams_mel_ir_c2_metadata *metadata,ams_mel_ir_c2_metadata_counters_v1 *output,char *out,std::size_t capacity,std::size_t *required) noexcept
-{diagnostic("",out,capacity,required);if(!metadata||!metadata->state||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{std::lock_guard lock{metadata->state->mutex};*output=metadata->state->counters;return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!metadata||!metadata->state||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{std::lock_guard lock{metadata->state->mutex};*output=metadata->state->counters;return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_close(ams_mel_ir_c2_metadata **metadata,char *out,std::size_t capacity,std::size_t *required) noexcept
-{diagnostic("",out,capacity,required);if(!metadata||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{auto owner=std::exchange(*metadata,nullptr);if(owner){std::lock_guard lock{owner->state->mutex};if(owner->state->lifecycle==MetadataLifecycle::Active)owner->state->lifecycle=MetadataLifecycle::Inactive;owner->state->ready.notify_all();delete owner;}return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!metadata||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{auto owner=std::exchange(*metadata,nullptr);if(owner){std::lock_guard lock{owner->state->mutex};if(owner->state->lifecycle==MetadataLifecycle::Active)owner->state->lifecycle=MetadataLifecycle::Inactive;owner->state->ready.notify_all();delete owner;}return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_event_view(const ams_mel_ir_c2_metadata_event *event,const ams_mel_ir_c2_metadata_event_v1 **output,char *out,std::size_t capacity,std::size_t *required) noexcept
-{diagnostic("",out,capacity,required);if(!event||!event->data||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;*output=&event->data->view;return AMS_MEL_OK;}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!event||!event->data||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;*output=&event->data->view;return AMS_MEL_OK;}
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_event_close(ams_mel_ir_c2_metadata_event **event,char *out,std::size_t capacity,std::size_t *required) noexcept
-{diagnostic("",out,capacity,required);if(!event||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{delete std::exchange(*event,nullptr);return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!event||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{delete std::exchange(*event,nullptr);return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
 
 
 extern "C" ams_mel_status_t ams_mel_ir_c2_close(
     ams_mel_ir_c2 **c2, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     ams_mel_ir_c2 *owner = *c2;

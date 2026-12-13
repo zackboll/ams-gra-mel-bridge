@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/provider_common.hpp"
@@ -247,6 +248,10 @@ static ams_mel_status_t open_session_impl(
     std::unique_ptr<SharedLibrary> library;
     try {
         library = std::make_unique<SharedLibrary>(library_path);
+    } catch (const ams_mel::internal::LoadAdmissionClosed&) {
+        write_diagnostic("provider load admission permanently closed by shutdown",
+                         diagnostic, diagnostic_capacity, diagnostic_required);
+        return AMS_MEL_LIBRARY_LOAD_FAILED;
     } catch (const std::bad_alloc&) {
         write_diagnostic("allocation failed", diagnostic, diagnostic_capacity,
                          diagnostic_required);
@@ -332,6 +337,7 @@ extern "C" ams_mel_status_t ams_mel_session_open(
     ams_mel_session **out_session, char *diagnostic, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return open_session_impl(library_path, instance, aperture_config_id, 0U,
                              out_session, diagnostic, capacity, required);
 }
@@ -341,6 +347,7 @@ extern "C" ams_mel_status_t ams_mel_session_open_with_options(
     const ams_mel_session_options_v1 *options, ams_mel_session **out_session,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     if (!options) {
         clear_diagnostic(diagnostic, capacity, required);
         write_diagnostic("invalid argument", diagnostic, capacity, required);
@@ -356,6 +363,7 @@ extern "C" ams_mel_status_t ams_mel_session_get_provider_version(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (session == nullptr ||
         (diagnostic == nullptr && diagnostic_capacity != 0U) ||
@@ -382,6 +390,7 @@ extern "C" ams_mel_status_t ams_mel_session_close(
     ams_mel_session **session, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (session == nullptr ||
         (diagnostic == nullptr && diagnostic_capacity != 0U)) {

@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
@@ -1869,6 +1870,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_open(
     ams_mel_ir_image_checkout **output, char *out, std::size_t bytes,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return checkout_boundary(out, bytes, required, [&]() -> ams_mel_status_t {
         if (!image || !output || *output || !capacity || capacity > limit ||
             limit > std::numeric_limits<std::size_t>::max() - 2U) return AMS_MEL_INVALID_ARGUMENT;
@@ -1919,6 +1921,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_receive(
     ams_mel_ir_image_checkout_lease **output, char *out, std::size_t bytes,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return checkout_boundary(out, bytes, required, [&]() -> ams_mel_status_t {
         if (!receiver || !output || *output) return AMS_MEL_INVALID_ARGUMENT;
         auto state = receiver->state; // no subsequent access to the public handle
@@ -1951,6 +1954,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_get_counters(
     const ams_mel_ir_image_checkout *receiver, ams_mel_ir_image_checkout_counters_v1 *output,
     char *out, std::size_t bytes, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return checkout_boundary(out, bytes, required, [&]() -> ams_mel_status_t {
         if (!receiver || !output) return AMS_MEL_INVALID_ARGUMENT;
         const auto state = receiver->state;
@@ -1964,6 +1968,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_lease_close(
     ams_mel_ir_image_checkout_lease **handle, std::uint32_t *result,
     char *out, std::size_t bytes, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     if (result) *result = UINT32_MAX;
     return checkout_boundary(out, bytes, required, [&]() -> ams_mel_status_t {
         if (!handle || !result) return AMS_MEL_INVALID_ARGUMENT;
@@ -1980,6 +1985,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_close(
     ams_mel_ir_image_checkout **handle, char *out, std::size_t bytes,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return checkout_boundary(out, bytes, required, [&]() -> ams_mel_status_t {
         if (!handle) return AMS_MEL_INVALID_ARGUMENT;
         if (!*handle) return AMS_MEL_OK;
@@ -2624,6 +2630,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_open(
     ams_mel_ir_stream **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return open_image(session, config, output, out, capacity, required, false);
 }
 
@@ -2632,6 +2639,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_control_open(
     ams_mel_ir_stream **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     if (!config) return open_image(session, nullptr, output, out, capacity, required, true);
     const ams_mel_ir_stream_config_v1 attachment{config->channel_type,
         config->channel_id, config->platform_id, config->sensor_location, 0U, 0U, 0U};
@@ -2642,6 +2650,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
     ams_mel_ir_stream *stream, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stream || (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;
     if (stream->state->control_only) {
@@ -2850,6 +2859,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_receive(
     ams_mel_ir_frame_v1 *frame, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stream || !frame || (!frame->pixels && frame->pixel_capacity != 0U) ||
         (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;
@@ -2947,6 +2957,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_receive_snapshot(
     ams_mel_ir_frame_snapshot **snapshot, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stream || !snapshot || *snapshot || (!out && capacity != 0U))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -3035,6 +3046,7 @@ extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_view(
     const ams_mel_ir_frame_snapshot *snapshot, const ams_mel_ir_frame_snapshot_v1 **view,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!snapshot || !view || (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;
     *view = &snapshot->frame.view;
@@ -3045,6 +3057,7 @@ extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_close(
     ams_mel_ir_frame_snapshot **snapshot, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!snapshot || (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;
     /* Closing a null handle succeeds, so explicit Close stays idempotent. */
@@ -3095,6 +3108,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_get_counters(
     const ams_mel_ir_stream *stream, ams_mel_ir_stream_counters_v1 *counters,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     try {
         if (!stream || !counters || (!out && capacity != 0U))
@@ -3112,6 +3126,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_get_capabilities(
     ams_mel_ir_stream *stream, ams_mel_ir_channel_capability **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stream || !output || *output || (!out && capacity != 0U))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -3122,6 +3137,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_stop(
     ams_mel_ir_stream *stream, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     try {
         if (!stream || (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;
@@ -3157,6 +3173,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_close(
     ams_mel_ir_stream **stream, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     try {
         if (!stream || (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;

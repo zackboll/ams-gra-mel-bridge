@@ -7953,7 +7953,21 @@ private:
     bool detach_failed_{};
     std::vector<irmel::ChannelCapability> capabilities_;
 };
-struct UnloadRecorder { ~UnloadRecorder() { record("library_unloaded"); } } unload_recorder;
+struct UnloadRecorder {
+    ~UnloadRecorder()
+    {
+        record("library_unloaded");
+        /* Test-only fixture. Its destructor calls back into executable code
+         * while the facade's last dlclose is still on the stack. */
+        if (shutdown_unload_hook) shutdown_unload_hook();
+    }
+    void (*shutdown_unload_hook)(){};
+} unload_recorder;
+
+extern "C" __attribute__((visibility("default"))) void mock_shutdown_unload_hook(void (*hook)())
+{
+    unload_recorder.shutdown_unload_hook = hook;
+}
 /* IRMEL-ADA-009: constructed after unload_recorder, therefore destroyed before
  * it: the non-quiescing ODM producer is joined before "library_unloaded". */
 struct OdmProducerJoiner {

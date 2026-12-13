@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include "internal/ir_scheduling_task_events.hpp"
 
 #include <irmel/library/irmel-types/ChannelMetadataCapabilityType.h>
@@ -238,6 +239,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_task_events_open(
     ams_mel_ir_return_t *registration, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!scheduling || !queue_capacity || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -288,6 +290,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_task_events_receive(
     Stream *metadata, std::uint32_t timeout_ms, Event **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || !output || *output || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -321,6 +324,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_task_events_get_counters(
     const Stream *metadata, ams_mel_ir_metadata_counters_v1 *output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || !output || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -335,6 +339,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_task_events_get_counters(
 extern "C" ams_mel_status_t ams_mel_ir_scheduling_task_events_close(
     Stream **metadata, char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     std::unique_ptr<Stream> owner{std::exchange(*metadata, nullptr)};
@@ -346,6 +351,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_task_events_event_view(
     const Event *event, const View **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!event || !output || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = &event->view;
@@ -355,6 +361,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_task_events_event_view(
 extern "C" ams_mel_status_t ams_mel_ir_scheduling_task_events_event_close(
     Event **event, char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!event || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*event, nullptr);

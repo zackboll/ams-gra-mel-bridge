@@ -76,6 +76,7 @@ from .common import (
     MelError,
     MFAState,
     abi_version,
+    shutdown,
 )
 
 from .ir import (
@@ -599,6 +600,7 @@ for _public_symbol in (
     StreamCounters,
     UciId,
     abi_version,
+    shutdown,
 ):
     _public_symbol.__module__ = __name__
 del _public_symbol
@@ -864,4 +866,5 @@ __all__ = [
     "StreamCounters",
     "UciId",
     "abi_version",
+    "shutdown",
 ]

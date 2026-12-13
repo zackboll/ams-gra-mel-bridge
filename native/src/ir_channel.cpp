@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/ir_channel.hpp"
 #include "internal.hpp"
@@ -190,6 +191,7 @@ extern "C" ams_mel_status_t ams_mel_ir_capability_list_create(
     ams_mel_session *session, ams_mel_ir_capability_list **output,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("invalid capability discovery arguments", out, capacity, required);
     if (!output || *output || !session || !session->state ||
         !session->state->control || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
@@ -230,6 +232,7 @@ extern "C" ams_mel_status_t ams_mel_ir_capability_list_count(
     const ams_mel_ir_capability_list *list, std::size_t *output,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     if (output) *output = 0U;
     diagnostic("invalid capability list count arguments", out, capacity, required);
     if (!list || !output || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
@@ -243,6 +246,7 @@ extern "C" ams_mel_status_t ams_mel_ir_capability_list_get(
     ams_mel_ir_channel_capability **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("invalid capability list entry arguments or index", out, capacity, required);
     if (!list || !output || *output || index >= list->entries.size() ||
         (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
@@ -262,6 +266,7 @@ extern "C" ams_mel_status_t ams_mel_ir_capability_list_close(
     ams_mel_ir_capability_list **list, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("invalid capability list close arguments", out, capacity, required);
     if (!list || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*list, nullptr);
@@ -274,6 +279,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_capability_view(
     const ams_mel_ir_channel_capability_v1 **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!capability || !capability->data || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -285,6 +291,7 @@ extern "C" ams_mel_status_t ams_mel_ir_channel_capability_close(
     ams_mel_ir_channel_capability **capability, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!capability || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { delete std::exchange(*capability, nullptr); return AMS_MEL_OK; }

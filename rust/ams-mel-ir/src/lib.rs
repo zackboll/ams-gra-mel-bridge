@@ -914,6 +914,21 @@ pub struct SessionOptions {
     pub max_async_requests: u32,
 }
 
+/// Establish the final shutdown fence for all IR and RF owners of this facade.
+///
+/// Stop new work, close provider-backed owners and release frame leases before
+/// exiting normally. This does not cancel requests or force unload. A timeout
+/// (including a zero-time poll) still permanently closes new provider admission.
+/// `Ok(())` means the facade's loader releases and completion thread joins are
+/// complete. Retry on timeout; retained resources can prevent success indefinitely.
+/// Call outside provider callbacks, never from `Drop`.
+pub fn shutdown(timeout_ms: u32) -> Result<(), Error> {
+    call_with_diagnostic(|diagnostic, capacity, required| {
+        // SAFETY: This operation needs no handle; the helper owns the diagnostic.
+        unsafe { sys::ams_mel_shutdown(timeout_ms, diagnostic, capacity, required) }
+    })
+}
+
 impl Session {
     /// Loads and initializes a provider with unlimited asynchronous admission.
     ///

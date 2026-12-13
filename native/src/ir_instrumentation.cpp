@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
@@ -476,7 +477,7 @@ void run_worker(const std::shared_ptr<WorkerInput>& input) noexcept
     try {
         complete(input->completion, input->future); AMS_MEL_PROBE_RETURN(Instrumentation);
     } catch (...) {
-        /* A mutex/system failure must neither escape the detached thread nor
+        /* A mutex/system failure must neither escape the completion thread nor
          * destroy an unaccounted future/provider graph. */
         arm_worker(input);
         retain_worker(input);
@@ -664,6 +665,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_open(
     ams_mel_ir_instrumentation **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!session || !session->state || !config || !output || *output ||
         (!out && capacity) ||
@@ -727,6 +729,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_enable(
     ams_mel_ir_instrumentation *instrumentation, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!instrumentation || !instrumentation->state || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -783,6 +786,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_get_capabilities(
     ams_mel_ir_channel_capability **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!instrumentation || !instrumentation->state || !output || *output ||
         (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
@@ -795,6 +799,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_submit_level(
     ams_mel_ir_instrumentation_request **out_request, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     irmel::Priority priority{};
     if (!instrumentation || !instrumentation->state || !command || !out_request ||
@@ -808,7 +813,6 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_submit_level(
     std::shared_ptr<Completion> completion;
     std::shared_ptr<WorkerInput> input;
     std::unique_ptr<ams_mel_ir_instrumentation_request> owner;
-    std::unique_ptr<std::thread> worker;
     try {
         completion = std::make_shared<Completion>();
         completion->channel = instrumentation->state;
@@ -816,7 +820,6 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_submit_level(
         input->completion = completion;
         owner = std::make_unique<ams_mel_ir_instrumentation_request>();
         owner->state = completion;
-        worker = std::make_unique<std::thread>();
     } catch (...) {
         diagnostic("allocation failed before provider send", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -879,8 +882,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_submit_level(
             throw std::system_error{
                 std::make_error_code(std::errc::resource_unavailable_try_again)};
 #endif
-        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input] { run_worker(input); })};
-        worker->detach();
+        ams_mel::internal::start_completion_worker(AMS_MEL_COMPLETION_TASK([input] { run_worker(input); }));
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);
         *out_request = owner.release();
@@ -891,7 +893,6 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_submit_level(
         return AMS_MEL_INTERNAL_ERROR;
     } catch (...) {
         retain_worker(input);
-        if (worker && worker->joinable()) (void)worker.release();
         input->launch_state.store(2U, std::memory_order_release);
         diagnostic("facade worker launch failed", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -903,6 +904,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_request_wait(
     ams_mel_ir_instrumentation_result_v1 *result, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || !request->state || !result || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -933,6 +935,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_request_close(
     ams_mel_ir_instrumentation_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { delete std::exchange(*request, nullptr); return AMS_MEL_OK; }
@@ -947,6 +950,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_metadata_open(
     ams_mel_ir_instrumentation_metadata **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!instrumentation || !instrumentation->state || !queue_capacity || !output ||
         *output || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
@@ -1012,6 +1016,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_metadata_receive(
     ams_mel_ir_instrumentation_metadata_event **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1045,6 +1050,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_metadata_get_counters(
     ams_mel_ir_metadata_counters_v1 *output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1059,6 +1065,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_metadata_close(
     ams_mel_ir_instrumentation_metadata **metadata, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -1076,6 +1083,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_metadata_event_view(
     const ams_mel_ir_instrumentation_metadata_event_v1 **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!event || !event->data || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1087,6 +1095,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_metadata_event_close(
     ams_mel_ir_instrumentation_metadata_event **event, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!event || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { delete std::exchange(*event, nullptr); return AMS_MEL_OK; }
@@ -1097,6 +1106,7 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close(
     ams_mel_ir_instrumentation **instrumentation, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!instrumentation || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = *instrumentation;

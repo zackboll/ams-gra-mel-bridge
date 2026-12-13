@@ -1,0 +1,411 @@
+/* Derived from native_qa_002_conforming_consumer.c. No facade test exports
+ * and no main wrapper. Mock controls are reference-neutral at shutdown. */
+#define _GNU_SOURCE
+#include <ams_mel/abi.h>
+
+#include <dlfcn.h>
+#include <pthread.h>
+#include <sched.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#define ARGS NULL, 0, NULL
+#define CHECK(ok) do { if (!(ok)) { \
+    fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #ok); _Exit(2); \
+} } while (0)
+#define CALL(fn, ...) CHECK(fn(__VA_ARGS__, ARGS) == AMS_MEL_OK)
+
+enum stage { NO_GATE, THREAD_ENTRY, THREAD_EXIT };
+static enum stage next_worker;
+static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t changed = PTHREAD_COND_INITIALIZER;
+static unsigned parks, resumes;
+static bool waiting;
+static pthread_key_t exit_key;
+
+static void park(void)
+{
+    CHECK(!pthread_mutex_lock(&mutex));
+    const unsigned current = ++parks;
+    CHECK(!pthread_cond_broadcast(&changed));
+    while (resumes < current) CHECK(!pthread_cond_wait(&changed, &mutex));
+    CHECK(!pthread_mutex_unlock(&mutex));
+}
+
+static void wait_parked(unsigned count)
+{
+    CHECK(!pthread_mutex_lock(&mutex));
+    while (parks < count) CHECK(!pthread_cond_wait(&changed, &mutex));
+    CHECK(!pthread_mutex_unlock(&mutex));
+}
+
+static void unpark(void)
+{
+    CHECK(!pthread_mutex_lock(&mutex));
+    ++resumes;
+    CHECK(!pthread_cond_broadcast(&changed));
+    CHECK(!pthread_mutex_unlock(&mutex));
+}
+
+typedef void *(*entry_point)(void *);
+struct worker_launch { enum stage gate; entry_point entry; void *arg; };
+
+#ifndef AMS_MEL_NO_PTHREAD_INTERPOSE
+static void after_worker(void *unused)
+{
+    (void)unused;
+    /* The callable and its graph are gone, but the pthread has not retired. */
+    CHECK(ams_mel_shutdown(0, ARGS) == AMS_MEL_INVALID_ARGUMENT);
+    park();
+}
+
+static void *worker_entry(void *raw)
+{
+    const struct worker_launch launch = *(struct worker_launch *)raw;
+    free(raw);
+    if (launch.gate == THREAD_ENTRY) park();
+    if (launch.gate == THREAD_EXIT) CHECK(!pthread_setspecific(exit_key, &exit_key));
+    return launch.entry(launch.arg);
+}
+
+/* The bounded test gate delays the actual facade entry, not provider send or
+ * request publication. Disarmed in the other scenarios and stress campaign. */
+int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
+                   entry_point entry, void *arg)
+{
+    int (*real_create)(pthread_t *, const pthread_attr_t *, entry_point, void *);
+    void *symbol = dlsym(RTLD_NEXT, "pthread_create");
+    CHECK(symbol && sizeof symbol == sizeof real_create);
+    memcpy(&real_create, &symbol, sizeof real_create);
+    if (next_worker == NO_GATE) return real_create(thread, attr, entry, arg);
+    struct worker_launch *launch = malloc(sizeof *launch);
+    CHECK(launch);
+    *launch = (struct worker_launch){next_worker, entry, arg};
+    next_worker = NO_GATE;
+    const int status = real_create(thread, attr, worker_entry, launch);
+    if (status != 0) free(launch);
+    return status;
+}
+#endif
+
+/* Observe the waiter's actual first timed wait, without introducing a facade
+ * test export. The caller still owns the facade's lock at this point. */
+static _Thread_local bool observe_wait;
+static int (*real_clockwait)(pthread_cond_t *, pthread_mutex_t *, clockid_t,
+                             const struct timespec *);
+int pthread_cond_clockwait(pthread_cond_t *cond, pthread_mutex_t *lock,
+                           clockid_t clock, const struct timespec *until)
+{
+    if (observe_wait) {
+        observe_wait = false;
+        CHECK(!pthread_mutex_lock(&mutex));
+        waiting = true;
+        CHECK(!pthread_cond_broadcast(&changed));
+        CHECK(!pthread_mutex_unlock(&mutex));
+    }
+    return real_clockwait(cond, lock, clock, until);
+}
+
+static void *wait_shutdown(void *arg)
+{
+    observe_wait = true;
+    *(ams_mel_status_t *)arg = ams_mel_shutdown(10000U, ARGS);
+    return NULL;
+}
+
+static void wait_for_fence(void)
+{
+    CHECK(!pthread_mutex_lock(&mutex));
+    while (!waiting) CHECK(!pthread_cond_wait(&changed, &mutex));
+    CHECK(!pthread_mutex_unlock(&mutex));
+}
+
+static void resolve(void *pin, const char *name, void *out, size_t size)
+{
+    void *symbol = dlsym(pin, name);
+    CHECK(symbol && size == sizeof symbol);
+    memcpy(out, &symbol, size);
+}
+
+struct instrument {
+    ams_mel_session *session;
+    ams_mel_ir_instrumentation *channel;
+    ams_mel_ir_instrumentation_request *request;
+};
+
+static void open_instrument(struct instrument *value, const char *path, const char *mode)
+{
+    ams_mel_ir_instrumentation_config_v1 config = {0};
+    config.channel_type = AMS_MEL_IR_CHANNEL_INSTRUMENTATION;
+    CALL(ams_mel_session_open, path, mode, "", &value->session);
+    CALL(ams_mel_ir_instrumentation_open, value->session, &config, &value->channel);
+    CALL(ams_mel_ir_instrumentation_enable, value->channel);
+}
+
+static void submit(struct instrument *value)
+{
+    const ams_mel_ir_instrumentation_level_command_v1 command = {7U, AMS_MEL_IR_PRIORITY_DEBUG};
+    CALL(ams_mel_ir_instrumentation_submit_level, value->channel, &command, &value->request);
+}
+
+static void close_instrument(struct instrument *value)
+{
+    CALL(ams_mel_ir_instrumentation_close, &value->channel);
+    CALL(ams_mel_session_close, &value->session);
+}
+
+static void poll_result(struct instrument *value)
+{
+    ams_mel_ir_instrumentation_result_v1 result;
+    ams_mel_status_t status;
+    while ((status = ams_mel_ir_instrumentation_request_wait(value->request, 0U, &result, ARGS))
+           == AMS_MEL_TIMEOUT) sched_yield();
+    CHECK(status == AMS_MEL_OK);
+    CALL(ams_mel_ir_instrumentation_request_close, &value->request);
+}
+
+static void no_new_opens(const char *ir, const char *rf)
+{
+    ams_mel_session *session = NULL;
+    ams_mel_rf_data *data = NULL;
+    ams_mel_rf_admin *admin = NULL;
+    ams_mel_rf_c2 *c2 = NULL;
+    char diagnostic[128];
+    CHECK(ams_mel_session_open(ir, "shutdown", "", &session, diagnostic,
+                              sizeof diagnostic, NULL) == AMS_MEL_LIBRARY_LOAD_FAILED);
+    CHECK(strstr(diagnostic, "admission") && !session);
+    CHECK(ams_mel_rf_data_open(rf, "success", &data, ARGS) == AMS_MEL_LIBRARY_LOAD_FAILED && !data);
+    CHECK(ams_mel_rf_admin_open(rf, "success", &admin, ARGS) == AMS_MEL_LIBRARY_LOAD_FAILED && !admin);
+    CHECK(ams_mel_rf_c2_open(rf, "success", &c2, ARGS) == AMS_MEL_LIBRARY_LOAD_FAILED && !c2);
+}
+
+static void from_provider(void)
+{
+    CHECK(ams_mel_shutdown(10000, ARGS) == AMS_MEL_INVALID_ARGUMENT);
+}
+
+static void during_unload(void)
+{
+    from_provider();
+    park();
+}
+
+static void run_ir(const char *path, const char *mode)
+{
+    struct instrument value = {0};
+    open_instrument(&value, path, !strcmp(mode, "poll") ? "instr-delayed" : "instr-ready");
+    if (!strcmp(mode, "unload")) {
+        void *pin = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+        CHECK(pin);
+        void (*install)(void (*)(void));
+        resolve(pin, "mock_shutdown_unload_hook", &install, sizeof install);
+        install(during_unload);
+        CHECK(!dlclose(pin));
+        next_worker = THREAD_ENTRY;  // ensure the last release is on the worker
+    } else if (!strcmp(mode, "unscheduled")) next_worker = THREAD_ENTRY;
+    else if (!strcmp(mode, "retirement")) {
+#ifndef AMS_MEL_NO_PTHREAD_INTERPOSE
+        CHECK(!pthread_key_create(&exit_key, after_worker));
+        next_worker = THREAD_EXIT;
+#else
+        CHECK(false);  // this mode requires the pthread launch fixture
+#endif
+    }
+    submit(&value);
+    close_instrument(&value);
+    if (!strcmp(mode, "unload")) {
+        wait_parked(1);
+        unpark();
+    }
+    if (!strcmp(mode, "unscheduled")) {
+        wait_parked(1);
+        ams_mel_ir_instrumentation_result_v1 result;
+        CHECK(ams_mel_ir_instrumentation_request_wait(value.request, 0U, &result, ARGS) == AMS_MEL_TIMEOUT);
+        CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+        unpark();
+    }
+    if (!strcmp(mode, "unload")) {
+        /* Wait's notification follows final graph release; abandon the observer
+         * here so the destructor gate can test the independent fence. */
+        CALL(ams_mel_ir_instrumentation_request_close, &value.request);
+        wait_parked(2U);
+        CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+        CHECK(ams_mel_shutdown(1U, ARGS) == AMS_MEL_TIMEOUT);
+        unpark();
+        CALL(ams_mel_shutdown, 10000U);
+        return;
+    }
+    poll_result(&value);
+    if (!strcmp(mode, "retirement")) {
+        wait_parked(1U);
+        CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+        CHECK(ams_mel_shutdown(1U, ARGS) == AMS_MEL_TIMEOUT);
+        unpark();
+    }
+    CALL(ams_mel_shutdown, 10000U);
+    if (!strcmp(mode, "retirement")) CHECK(!pthread_key_delete(exit_key));
+}
+
+static void pending(const char *ir, const char *rf, bool multiple)
+{
+    struct instrument first = {0}, second = {0};
+    open_instrument(&first, ir, "instr-disable035-requests");
+    void *ir_pin = dlopen(ir, RTLD_NOW | RTLD_LOCAL);
+    CHECK(ir_pin);
+    int (*release_ir)(unsigned, unsigned);
+    resolve(ir_pin, "mock_completion_release_family", &release_ir, sizeof release_ir);
+    submit(&first);
+    close_instrument(&first);
+    CALL(ams_mel_ir_instrumentation_request_close, &first.request);  // abandon
+    void *rf_pin = NULL;
+    unsigned (*release_rf)(void) = NULL;
+    void (*cleanup_rf)(void) = NULL;
+    if (multiple) {
+        open_instrument(&second, ir, "instr-disable035-requests");
+        submit(&second);
+        close_instrument(&second);
+        ams_mel_rf_data *data = NULL;
+        ams_mel_rf_product_rx_request *request = NULL;
+        ams_mel_rf_product_rx_config_v1 config = {0};
+        config.data_format = AMS_MEL_RF_JOB_DATA_FORMAT_COMPLEX_INT16;
+        config.region_size_bytes = UINT64_C(65536);
+        config.queue_capacity = 4U;
+        config.max_samples_per_event = 16U;
+        CALL(ams_mel_rf_data_open, rf, "rx:delayed", &data);
+        rf_pin = dlopen(rf, RTLD_NOW | RTLD_LOCAL);
+        CHECK(rf_pin);
+        resolve(rf_pin, "mock_rf_rx_release", &release_rf, sizeof release_rf);
+        resolve(rf_pin, "mock_rf_shutdown_fixture_cleanup", &cleanup_rf, sizeof cleanup_rf);
+        CALL(ams_mel_rf_data_submit_product_rx, data, &config, &request);
+        CALL(ams_mel_rf_data_close, &data);
+        CALL(ams_mel_rf_product_rx_request_close, &request);
+    }
+    CHECK(ams_mel_shutdown(1U, ARGS) == AMS_MEL_TIMEOUT);
+    no_new_opens(ir, rf);
+    pthread_t one, two;
+    ams_mel_status_t status_one = AMS_MEL_INTERNAL_ERROR, status_two = AMS_MEL_INTERNAL_ERROR;
+    CHECK(!pthread_create(&one, NULL, wait_shutdown, &status_one));
+    wait_for_fence();  // first fence is actually blocked on outstanding work
+    CHECK(!pthread_create(&two, NULL, wait_shutdown, &status_two));
+    /* Each pin guarantees the release function can return. Neither pin is
+     * used to establish quiescence; the separate unload case proves dlclose. */
+    CHECK(release_ir(4U, multiple ? 2U : 1U));
+    if (multiple) {
+        poll_result(&second);
+        CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);  // RF still pending
+        CHECK(release_rf() == 1U);
+    }
+    CHECK(!dlclose(ir_pin));
+    CHECK(!pthread_join(one, NULL) && !pthread_join(two, NULL));
+    CHECK(status_one == AMS_MEL_OK && status_two == AMS_MEL_OK);
+    if (rf_pin) {
+        cleanup_rf();
+        CHECK(!dlclose(rf_pin));
+    }
+}
+
+static void image(const char *path, bool reenter)
+{
+    ams_mel_session *session = NULL;
+    ams_mel_ir_stream *stream = NULL;
+    ams_mel_ir_channel *view = NULL;
+    ams_mel_ir_frame_snapshot *frame = NULL;
+    ams_mel_ir_stream_config_v1 config = {0};
+    config.channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE;
+    config.buffer_count = 3;
+    config.buffer_size = 64;
+    config.queue_capacity = 4;
+    CALL(ams_mel_session_open, path, "image-disable041-cycles", "", &session);
+    CALL(ams_mel_ir_stream_open, session, &config, &stream);
+    CALL(ams_mel_ir_channel_from_stream, stream, &view);
+    if (reenter) {
+        void *pin = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+        CHECK(pin);
+        void (*install)(void (*)(void));
+        resolve(pin, "mock_enable_reentry", &install, sizeof install);
+        install(from_provider);
+        CHECK(!dlclose(pin));
+    }
+    CALL(ams_mel_ir_stream_start, stream);
+    CALL(ams_mel_ir_stream_receive_snapshot, stream, 0U, &frame);
+    ams_mel_session *other = NULL;
+    CALL(ams_mel_session_open, path, "shutdown", "", &other);  // no reentry side effect
+    CALL(ams_mel_session_close, &other);
+    uint32_t result = UINT32_MAX;
+    CALL(ams_mel_ir_channel_disable, view, &result);
+    CHECK(result == AMS_MEL_IR_RETURN_SUCCESS);
+    CALL(ams_mel_ir_stream_start, stream);
+    CALL(ams_mel_ir_channel_close, &view);
+    CALL(ams_mel_ir_stream_close, &stream);
+    CALL(ams_mel_session_close, &session);
+    CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+    CALL(ams_mel_ir_frame_snapshot_close, &frame);
+    CALL(ams_mel_shutdown, 10000U);
+}
+
+int main(int argc, char **argv)
+{
+    CHECK(argc == 4);
+    const char *ir = argv[1], *rf = argv[2], *mode = argv[3];
+    /* Resolve before any destructor can hold the dynamic loader lock. */
+    void *symbol = dlsym(RTLD_NEXT, "pthread_cond_clockwait");
+    CHECK(symbol && sizeof symbol == sizeof real_clockwait);
+    memcpy(&real_clockwait, &symbol, sizeof real_clockwait);
+    CHECK(dlsym(RTLD_DEFAULT, "ams_mel_test_unload_quiescence") == NULL);
+    CHECK(ams_mel_shutdown(0U, NULL, 1U, NULL) == AMS_MEL_INVALID_ARGUMENT);
+    if (!strcmp(mode, "pending") || !strcmp(mode, "multi")) pending(ir, rf, !strcmp(mode, "multi"));
+    else if (!strcmp(mode, "image") || !strcmp(mode, "reentry")) image(ir, !strcmp(mode, "reentry"));
+    else if (!strcmp(mode, "retained")) {
+        ams_mel_rf_data *data = NULL;
+        CALL(ams_mel_rf_data_open, rf, "shutdown-throw", &data);
+        CHECK(ams_mel_rf_data_close(&data, ARGS) == AMS_MEL_PROVIDER_EXCEPTION && !data);
+        CHECK(ams_mel_shutdown(1U, ARGS) == AMS_MEL_TIMEOUT);
+        no_new_opens(ir, rf);
+        CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+        _Exit(0);  // deliberately retained provider: no successful normal shutdown
+    } else if (!strcmp(mode, "retained-detach")) {
+        struct instrument value = {0};
+        open_instrument(&value, ir, "instr-disable035-deferred-detach");
+        ams_mel_ir_channel *view = NULL;
+        ams_mel_ir_return_request *request = NULL;
+        void *pin = dlopen(ir, RTLD_NOW | RTLD_LOCAL);
+        CHECK(pin);
+        int (*release)(unsigned, unsigned);
+        resolve(pin, "mock_completion_release_family", &release, sizeof release);
+        CALL(ams_mel_ir_channel_from_instrumentation, value.channel, &view);
+        CALL(ams_mel_ir_channel_send_keepalive, view, &request);
+        CALL(ams_mel_ir_channel_close, &view);
+        close_instrument(&value);
+        CHECK(release(1U, 1U) && !dlclose(pin));
+        ams_mel_ir_return_result_v1 result;
+        CHECK(ams_mel_ir_return_request_wait(request, 10000U, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        CALL(ams_mel_ir_return_request_close, &request);
+        CHECK(ams_mel_shutdown(1U, ARGS) == AMS_MEL_TIMEOUT);
+        _Exit(0);  // failed deferred detach permanently retained the graph
+    } else {
+        if (!strcmp(mode, "ready")) {
+            /* Synchronous loader-release cycles, with no external loader pin. */
+            char log[] = "/tmp/ams-mel-shutdown-XXXXXX";
+            const int fd = mkstemp(log);
+            CHECK(fd >= 0 && !close(fd) && !setenv("AMS_MEL_TEST_LIFETIME_LOG", log, 1));
+            for (unsigned i = 0; i < 8U; ++i) {
+                ams_mel_session *session = NULL;
+                CALL(ams_mel_session_open, ir, "shutdown", "", &session);
+                CALL(ams_mel_session_close, &session);
+            }
+            FILE *events = fopen(log, "r");
+            CHECK(events);
+            unsigned unloaded = 0;
+            char line[128];
+            while (fgets(line, sizeof line, events)) unloaded += !strcmp(line, "library_unloaded\n");
+            CHECK(unloaded == 8U && !fclose(events) && !unsetenv("AMS_MEL_TEST_LIFETIME_LOG") && !unlink(log));
+        }
+        run_ir(ir, mode);
+    }
+    CALL(ams_mel_shutdown, 0U);
+    no_new_opens(ir, rf);
+    return 0;
+}

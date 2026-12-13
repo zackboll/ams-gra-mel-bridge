@@ -148,6 +148,22 @@ else
 fi
 
 note ''
+note ''
+note '== E. Shutdown against a test-disabled facade =='
+shutdown=$(mktemp -d)
+trap 'rm -rf -- "$shutdown"' EXIT
+if env -u LD_RUN_PATH cmake -S "$root" -B "$shutdown" \
+        -DAMS_MEL_BUILD_TESTS=OFF -DAMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON \
+        -DAMS_MEL_SHUTDOWN_IR_MOCK="$tests/test-providers/libmock_ir_provider.so" \
+        -DAMS_MEL_SHUTDOWN_RF_MOCK="$tests/test-providers/libmock_rf_provider.so" \
+        -DCMAKE_BUILD_TYPE=Debug && \
+   env -u LD_RUN_PATH cmake --build "$shutdown" --parallel 2 && \
+   ctest --test-dir "$shutdown" --output-on-failure; then
+    pass 'production shutdown regression'
+else
+    fail 'production shutdown regression'
+fi
+
 if [ "$failures" -eq 0 ]; then
     note 'PASS: native production and contract-test build trees are isolated'
     exit 0

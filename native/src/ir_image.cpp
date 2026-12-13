@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/ir_stream.hpp"
 #include "internal/ir_nuc.hpp"
@@ -188,6 +189,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_metadata_open(
     ams_mel_ir_image_metadata **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stream || !stream->state || !queue_capacity || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -259,6 +261,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_metadata_receive(
     ams_mel_ir_image_metadata_event **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -289,6 +292,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_metadata_get_counters(
     const ams_mel_ir_image_metadata *metadata, ams_mel_ir_metadata_counters_v1 *output,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || !output || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { std::lock_guard lock{metadata->state->mutex}; *output = metadata->state->counters; return AMS_MEL_OK; }
@@ -299,6 +303,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_metadata_close(
     ams_mel_ir_image_metadata **metadata, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -319,6 +324,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_metadata_event_view(
     const ams_mel_ir_image_metadata_event_v1 **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!event || !event->data || !output || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = &event->data->view;
@@ -329,6 +335,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_metadata_event_close(
     ams_mel_ir_image_metadata_event **event, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!event || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { delete std::exchange(*event, nullptr); return AMS_MEL_OK; }
@@ -348,6 +355,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_nuc_open(
     ams_mel_ir_nuc_metadata **output, ams_mel_ir_return_t *registration,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stream || !stream->state || !queue_capacity || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;

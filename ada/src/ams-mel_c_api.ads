@@ -1455,6 +1455,13 @@ private package AMS.MEL_C_API is
    function Get_ABI_Version (Output : access Version_V1) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_get_abi_version";
 
+   function Shutdown
+     (Timeout_MS          : Interfaces.Unsigned_32;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Interfaces.C.size_t;
+      Diagnostic_Required : System.Address) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_shutdown";
+
    function Session_Open
      (Library_Path        : Interfaces.C.Strings.chars_ptr;
       Instance            : Interfaces.C.Strings.chars_ptr;

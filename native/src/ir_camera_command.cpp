@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/ir_camera_command.hpp"
 #include "internal/ir_nuc.hpp"
@@ -277,14 +278,12 @@ ams_mel_status_t submit(const CameraFamily& family, const void *context,
     std::shared_ptr<CameraCompletion> completion;
     std::shared_ptr<CameraWorkerInput> input;
     std::unique_ptr<ams_mel_ir_camera_command_request> owner;
-    std::unique_ptr<std::thread> worker;
     try {
         completion = std::make_shared<CameraCompletion>();
         input = std::make_shared<CameraWorkerInput>();
         input->completion = completion;
         owner = std::make_unique<ams_mel_ir_camera_command_request>();
         owner->state = completion;
-        worker = std::make_unique<std::thread>();
     } catch (...) {
         diagnostic("allocation failed before provider send", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -344,8 +343,7 @@ ams_mel_status_t submit(const CameraFamily& family, const void *context,
         if (failpoint == SubmitFailpoint::WorkerLaunch)
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
 #endif
-        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input] { run_worker(input); })};
-        worker->detach();
+        ams_mel::internal::start_completion_worker(AMS_MEL_COMPLETION_TASK([input] { run_worker(input); }));
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);
         *output = owner.release();
@@ -356,7 +354,6 @@ ams_mel_status_t submit(const CameraFamily& family, const void *context,
         return AMS_MEL_INTERNAL_ERROR;
     } catch (...) {
         retain_worker(input);
-        if (worker && worker->joinable()) (void)worker.release();
         input->launch_state.store(2U, std::memory_order_release);
         diagnostic("facade worker launch failed", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -422,6 +419,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_submit_camera_command(
     ams_mel_ir_camera_command_request **out_request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     ams_mel_camera::diagnostic("", out, capacity, required);
     if (!stream || !stream->state) {
         ams_mel_camera::diagnostic("invalid CameraCommand input", out, capacity, required);
@@ -436,6 +434,7 @@ extern "C" ams_mel_status_t ams_mel_ir_camera_command_request_wait(
     ams_mel_ir_camera_command_result_v1 *result, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     write("", out, capacity, required);
     if (!request || !request->state || !result || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -467,6 +466,7 @@ extern "C" ams_mel_status_t ams_mel_ir_camera_command_request_close(
     ams_mel_ir_camera_command_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     write("", out, capacity, required);
     if (!request || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { delete std::exchange(*request, nullptr); return AMS_MEL_OK; }
@@ -536,6 +536,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_camera_response_open(
     ams_mel_ir_camera_response_metadata **output, ams_mel_ir_return_t *registration,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     write("", out, capacity, required);
     if (!stream || !stream->state || !queue_capacity || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -590,6 +591,7 @@ extern "C" ams_mel_status_t ams_mel_ir_camera_response_receive(
     ams_mel_ir_camera_response_event **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     write("", out, capacity, required);
     if (!metadata || !metadata->state || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -620,6 +622,7 @@ extern "C" ams_mel_status_t ams_mel_ir_camera_response_get_counters(
     ams_mel_ir_metadata_counters_v1 *output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     write("", out, capacity, required);
     if (!metadata || !metadata->state || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -636,6 +639,7 @@ extern "C" ams_mel_status_t ams_mel_ir_camera_response_close(
     ams_mel_ir_camera_response_metadata **metadata, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     write("", out, capacity, required);
     if (!metadata || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = std::exchange(*metadata, nullptr);
@@ -649,6 +653,7 @@ extern "C" ams_mel_status_t ams_mel_ir_camera_response_event_view(
     const ams_mel_ir_camera_command_response_v1 **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     write("", out, capacity, required);
     if (!event || !output || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = &event->view;
@@ -659,6 +664,7 @@ extern "C" ams_mel_status_t ams_mel_ir_camera_response_event_close(
     ams_mel_ir_camera_response_event **event, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     write("", out, capacity, required);
     if (!event || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*event, nullptr);
