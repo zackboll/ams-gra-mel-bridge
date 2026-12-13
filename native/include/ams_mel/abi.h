@@ -1111,7 +1111,8 @@ typedef struct ams_mel_ir_channel_capability_v1 {
 
 /* Host-memory-only IRSTImage configuration. Labels and location strings are
  * UTF-8 byte views, need not be NUL-terminated, and are copied during open.
- * buffer_size bounds every provider buffer; queue_capacity uses DROP-INCOMING.
+ * buffer_count and buffer_size describe the internal pool. Application buffers
+ * are additional and must be at least buffer_size. queue_capacity uses DROP-INCOMING.
  */
 typedef struct ams_mel_ir_stream_config_v1 {
     ams_mel_ir_channel_type_t channel_type;
@@ -2330,9 +2331,9 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_open(
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
 /* On first acquisition Start, calls getBuffer/init/registerBuffer for every
- * configured host buffer, then enables the channel. After a successful
- * standalone Disable, Start calls Enable on the same channel with the same
- * registrations. Partial failure poisons and safely tears down the stream;
+ * configured internal buffer, then enables the channel. After a successful
+ * standalone Disable, Start reuses internal and current application registrations.
+ * Partial failure poisons the stream; unresolved registrations prevent teardown.
  * Start cannot retry a failed provider path or a terminal Stop.
  */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_start(
@@ -2592,7 +2593,10 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_submit_config_set(
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
 /* Application-owned registration: C2, Health, Instrumentation, Track, Scheduling, Stacked
- * and control-only Image, attached and disabled, same native Session graph only.
+ * and Image, attached and disabled, same native Session graph only.
+ * Mono8 acquisition: buffer_count internal plus at most 16 application buffers
+ * each at least buffer_size bytes. Drain all frames and leases before changing
+ * membership. Disable preserves registrations; unregister before Stop/Close.
  * Ownership is not transferred. Close and property/byte/flag access refuse while
  * registered or uncertain. This does not transfer instrumentation-data payloads.
  * A refusal/exception after provider entry retains the association for explicit

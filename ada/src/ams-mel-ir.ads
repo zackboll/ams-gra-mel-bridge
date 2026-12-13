@@ -106,8 +106,8 @@ package AMS.MEL.IR is
    --  @param Channel_ID Requested image-channel identity and descriptive label.
    --  @param Platform_ID Host platform identity and descriptive label.
    --  @param Sensor_Location Sensor mounting offsets and external location key.
-   --  @param Buffer_Count Positive number of host buffers to register.
-   --  @param Buffer_Size Positive storage capacity in bytes for each buffer.
+   --  @param Buffer_Count Number of internal host buffers, excluding application buffers.
+   --  @param Buffer_Size Internal capacity in bytes; minimum for each application buffer.
    --  @param Queue_Capacity Positive bound on queued frames awaiting consumption.
    --  @return Ada-owned configuration preserving all supplied values.
 
@@ -160,7 +160,8 @@ package AMS.MEL.IR is
    --  @exception Provider_Error Closed parent, invalid metadata or failed attach.
 
    procedure Start (Object : in out Image_Stream);
-   --  Initialize/register host buffers on the first Start and enable acquisition.
+   --  Initialize/register internal buffers on the first Start and enable acquisition.
+   --  Application registrations are reused; unresolved ownership blocks Start.
    --  After a successful standalone Channel.Disable, Start explicitly re-enables
    --  the same attachment with its existing buffers, listener and metadata callbacks.
    --  A failed Disable or terminal Stop cannot be restarted.
@@ -277,14 +278,16 @@ package AMS.MEL.IR is
    --  Stop acquisition terminally and arrange provider detach with native
    --  cleanup/lifetime rules. Use Channel.Disable through Image.As_Channel to
    --  pause acquisition and permit explicit Start instead.
+   --  Unresolved application registrations block Stop without stopping delivery.
    --  Previously queued frames remain receivable before stopped reporting.
    --  This is not cancellation of every outstanding provider operation.
    --  @param Object Open stream to stop; serialize lifecycle operations.
    --  @exception Provider_Error Native disable or cleanup/state check fails.
 
    procedure Close (Object : in out Image_Stream);
-   --  Release the public stream owner through native detach/cleanup. Repeated
-   --  closure of a closed owner is harmless. Retained frames/requests or uncertain
+   --  Release the public stream owner through native detach/cleanup. Unresolved
+   --  application registrations block Close without consuming the owner or
+   --  discarding frames. Repeated closure is harmless. Retained frames/requests or uncertain
    --  cleanup can retain the provider graph rather than unloading unsafe code.
    --  @param Object Stream to close; do not race closure with Receive or other
    --  operations on this Ada owner.

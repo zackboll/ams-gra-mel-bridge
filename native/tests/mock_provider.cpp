@@ -2258,10 +2258,17 @@ private:
  * registration behavior is unchanged outside this explicit scenario prefix. */
 bool application_registration(const std::string& scenario)
 { return scenario.starts_with("registration020-") || scenario.starts_with("checkout021-"); }
-std::function<void(unsigned, bool)> checkout_delivery;
+using CheckoutDelivery = std::function<void(unsigned, bool)>;
+// External C fixture hook targets the last installed channel. Provider calls
+// use their own attachment, even if a previous request retires concurrently.
+std::atomic<std::weak_ptr<CheckoutDelivery>> checkout_delivery;
 void (*checkout_release_hook)(){};
 extern "C" __attribute__((visibility("default"))) void mock_checkout_deliver(unsigned count, int null_buffer)
-{ if (!checkout_delivery) std::abort(); checkout_delivery(count, null_buffer != 0); }
+{
+    auto delivery = checkout_delivery.load().lock();
+    if (!delivery) std::abort();
+    (*delivery)(count, null_buffer != 0);
+}
 extern "C" __attribute__((visibility("default"))) void mock_checkout_release_hook(void (*hook)())
 { checkout_release_hook = hook; }
 void (*registration_reentry)(){};
@@ -2369,9 +2376,79 @@ public:
     }
 };
 
+// Different object and control block from the registered Buffer. A checkout
+// pins its original, but storage identity (not pointer equality) admits pixels.
+class PixelCheckout final : public irmel::Buffer {
+    std::shared_ptr<irmel::Buffer> original_;
+    std::string mode_;
+    void *stale_address_;
+    bool released_{};
+public:
+    PixelCheckout(std::shared_ptr<irmel::Buffer> original, std::string mode, void *stale = nullptr)
+        : original_{std::move(original)}, mode_{std::move(mode)}, stale_address_{stale} {}
+    ~PixelCheckout() override { if (!released_) std::abort(); }
+    Return init(void *, std::size_t, std::int64_t) override { std::abort(); }
+    void *getBufferAddress() const override
+    {
+        auto *base = static_cast<std::uint8_t *>(stale_address_ ? stale_address_ : original_->getBufferAddress());
+        return mode_ == "bad-base" ? base + 1 : base;
+    }
+    void *getImageAddress() const override
+    {
+        if (mode_ == "inflight") {
+            std::unique_lock lock{callback_barrier->mutex};
+            callback_barrier->callback_inside = true;
+            callback_barrier->ready.notify_all();
+            callback_barrier->ready.wait(lock, [] { return callback_barrier->disable_called; });
+        }
+        auto *base = static_cast<std::uint8_t *>(stale_address_ ? stale_address_ : original_->getBufferAddress());
+        return mode_ == "null" ? nullptr : base + (mode_ == "span" ? 5 : 4);
+    }
+    std::int64_t getSize() const override
+    {
+        if (mode_ == "negative") return -1;
+        if (mode_ == "short") return 15;
+        return original_->getSize() + (mode_ == "oversize" ? 1 : 0);
+    }
+    std::int64_t getContext() const override { std::abort(); }
+    Return getFlags(std::vector<irmel::BufferFlag>&) const override { std::abort(); }
+    void addFlag(irmel::BufferFlag) override { std::abort(); }
+    void setFlags(const std::vector<irmel::BufferFlag>&) override { std::abort(); }
+    Return release() override
+    {
+        if (std::exchange(released_, true)) std::abort();
+        record("pixel_released");
+        if (auto hook = std::exchange(checkout_release_hook, nullptr)) hook();
+        if (mode_ == "release-throw") throw std::runtime_error("pixel release");
+        return mode_ == "release-fail" ? Return::Fail : Return::Success;
+    }
+};
+
 class MockImageChannel final : public irmel::ImageChannel {
 ApplicationRegistration application_registration_;
+    std::shared_ptr<CheckoutDelivery> checkout_delivery_;
+    bool acquisition_test() const { return scenario_.starts_with("registration020-acquisition-"); }
+    std::string mode() const { return scenario_.substr(sizeof("registration020-acquisition-") - 1); }
+    std::vector<std::shared_ptr<irmel::Buffer>> applications_;
+    std::map<irmel::Buffer *, std::weak_ptr<PixelCheckout>> busy_;
+    unsigned cycle_{};
+    void *stale_address_{};
+    void deliver(const std::shared_ptr<irmel::Buffer>& original, unsigned id, const std::string& fault)
+    {
+        if (!busy_[original.get()].expired()) return; // still queued or leased
+        auto *bytes = static_cast<std::uint8_t *>(original->getBufferAddress());
+        for (unsigned i = 0; i < 12; ++i) bytes[4 + i] = static_cast<std::uint8_t>(id + i);
+        // A stale descriptor reports a removed address without touching its bytes.
+        auto checkout = std::make_shared<PixelCheckout>(original, fault, std::exchange(stale_address_, nullptr));
+        busy_[original.get()] = checkout;
+        irmel::FrameHeader header{std::chrono::nanoseconds{1}, std::chrono::nanoseconds{2},
+            4U, 3U, 8U, 1U, 0.25, 0.125, {}, irmel::PixelFormat::Mono, id, 2U, 4U,
+            irmel::ImageType::Staring, irmel::ImageFlip::Horizontal, {}, 0.5, -0.25, 7U, 9U, {}, {}, 3U};
+        record("pixel_delivered");
+        listener_->onImage(*this, header, std::move(checkout));
+    }
 public:
+    bool delivered_cycle() const { return cycle_ != 0; }
     MockImageChannel(std::string scenario, std::shared_ptr<irmel::ImageListener> listener)
         : scenario_{std::move(scenario)}, listener_{std::move(listener)},
           barrier_{callback_barrier}
@@ -2382,7 +2459,7 @@ public:
                 release_result = Return::Fail;
             else if (scenario_ == "checkout021-not-supported")
                 release_result = Return::NotSupported;
-            checkout_delivery = [this, release_result](unsigned count, bool null_buffer) {
+            checkout_delivery_ = std::make_shared<CheckoutDelivery>([this, release_result](unsigned count, bool null_buffer) {
                 for (unsigned i = 0; i < count; ++i) {
                     irmel::FrameHeader header; // deliberately unconfigured; never inspected
                     std::shared_ptr<irmel::Buffer> checkout;
@@ -2393,15 +2470,15 @@ public:
                     listener_->onImage(*this, header, std::move(checkout));
                     record("application_checkout_returned");
                 }
-            };
+            });
+            checkout_delivery.store(checkout_delivery_);
         }
         std::lock_guard lock{active_pool_mutex};
         active_pool = pool_;
     }
     ~MockImageChannel() override
     {
-        if (scenario_ == "checkout021-destruction-reentry") checkout_delivery(1U, false);
-        if (scenario_.starts_with("checkout021-")) checkout_delivery = {};
+        if (scenario_ == "checkout021-destruction-reentry") (*checkout_delivery_)(1U, false);
         stopping_ = true;
         if (scenario_.rfind("image-control-", 0U) == 0U && navigation_response_callback_) {
             /* Public metadata/channel owners may already be closed. Channel
@@ -2462,7 +2539,7 @@ public:
     }
     mel::RequestFor<Return> sendKeepAliveRep() override
     {
-        if (scenario_.starts_with("checkout021-")) checkout_delivery(1U, false);
+        if (scenario_.starts_with("checkout021-")) (*checkout_delivery_)(1U, false);
         c2_send_boundary(1);
         record("keepalive_sent");
         if (scenario_ == "keepalive-send-throw") throw std::runtime_error("mock keepalive send exception");
@@ -2579,6 +2656,21 @@ public:
     }
     Return registerBuffer(std::shared_ptr<irmel::Buffer> buffer) override
     {
+        if (acquisition_test()) {
+            if (buffer->getContext() >= 0) {
+                if (!buffers_.empty()) std::abort(); // exactly one internal in these fixtures
+                buffers_.push_back(buffer);
+                record("internal_registered");
+                return Return::Success;
+            }
+            const auto result = application_registration_.call("registration020-" + mode(), buffer, false);
+            if (result == Return::Success) applications_.push_back(buffer);
+            if (mode() == "callback") {
+                irmel::FrameHeader header{};
+                listener_->onImage(*this, header, std::make_shared<ApplicationCheckout>(buffer));
+            }
+            return result;
+        }
         if (application_registration(scenario_)) {
             const auto result = application_registration_.call(scenario_, buffer, false);
             if (scenario_ == "registration020-callback" || scenario_ == "registration020-callback-fail") {
@@ -2615,6 +2707,14 @@ public:
     }
     Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override
     {
+        if (acquisition_test()) {
+            const auto result = application_registration_.call("registration020-" + mode(), buffer, true);
+            if (result == Return::Success) {
+                std::erase(applications_, buffer);
+                if (mode() == "pixel-stale") stale_address_ = buffer->getBufferAddress();
+            }
+            return result;
+        }
         if (application_registration(scenario_)) {
             const auto result = application_registration_.call(scenario_, buffer, true);
             if (scenario_ == "registration020-unregister-callback") {
@@ -2634,6 +2734,35 @@ public:
     {
         record("channel_enabled");
         standalone_enable_hook();
+        if (acquisition_test()) {
+            if (mode() == "enable-failed") return Return::Fail;
+            if (acquisition_enabled_ || buffers_.size() != 1U) std::abort();
+            acquisition_enabled_ = true;
+            ++cycle_;
+            if (mode() == "pixel-inflight") {
+                // The wrong-attachment fixture has already destroyed its own
+                // channel and signalled the shared test barrier. Re-arm here.
+                std::lock_guard arm{barrier_->mutex};
+                barrier_->disable_called = false;
+                barrier_->callback_inside = false;
+                barrier_->callback_returned = false;
+                producer_ = std::thread{[this] {
+                    deliver(applications_.front(), 33, "inflight");
+                    std::lock_guard lock{barrier_->mutex};
+                    barrier_->callback_returned = true;
+                    barrier_->ready.notify_all();
+                }};
+            } else if (mode().starts_with("pixel-")) {
+                unsigned id = cycle_ * 32;
+                for (const auto& app : applications_) deliver(app, ++id, mode().substr(6));
+                deliver(buffers_.front(), cycle_ * 32, "");
+                if (bad_pixel_callback_) {
+                    auto value = rich_bad_pixels();
+                    bad_pixel_callback_(*this, &value);
+                }
+            }
+            return Return::Success;
+        }
         if (scenario_.starts_with("image-disable041-")) {
             if (acquisition_enabled_ || buffers_.size() != 3U) std::abort();
             acquisition_enabled_ = true;
@@ -2651,7 +2780,7 @@ public:
             }
             return Return::Success;
         }
-        if (scenario_ == "checkout021-enable-callback") checkout_delivery(1U, false);
+        if (scenario_ == "checkout021-enable-callback") (*checkout_delivery_)(1U, false);
         if (application_registration(scenario_) || common_metadata_scenario(scenario_)) return Return::Success;
         if (scenario_ == "image-control-unexpected" ||
             scenario_ == "image-control-release-fail" ||
@@ -2685,6 +2814,12 @@ public:
     }
     Return disable() override
     {
+        if (acquisition_test()) {
+            if (!std::exchange(acquisition_enabled_, false)) std::abort();
+            record("channel_disabled");
+            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
+            return mode() == "disable-failed" ? Return::Fail : Return::Success;
+        }
         if (scenario_.starts_with("image-disable041-")) {
             if (!acquisition_enabled_) std::abort();
             record("channel_disabled");
@@ -2700,7 +2835,7 @@ public:
             acquisition_enabled_ = false;
             return Return::Success;
         }
-        if (scenario_ == "checkout021-disable-reentry") checkout_delivery(1U, false);
+        if (scenario_ == "checkout021-disable-reentry") (*checkout_delivery_)(1U, false);
         if (application_registration(scenario_)) return Return::Success;
         if (standalone_disable_scenario(scenario_)) {
             record("channel_disabled");
@@ -2725,7 +2860,7 @@ public:
     }
     irmel::ChannelCapability getCapabilities() const override
     {
-        if (application_registration(scenario_) || standalone_disable_scenario(scenario_) || scenario_ == "common-meta-zero" || scenario_.rfind("image-control-", 0U) == 0U) {
+        if ((application_registration(scenario_) && !acquisition_test()) || standalone_disable_scenario(scenario_) || scenario_ == "common-meta-zero" || scenario_.rfind("image-control-", 0U) == 0U) {
             return control_image_capability();
         }
         if (scenario_ == "capability-inflight" && capability_calls_++ != 0U) {
@@ -7893,6 +8028,8 @@ public:
              instance_ == "stacked-capability-throw-detach-fail" ||
              instance_ == "stacked-deferred-detach-fail" ||
              instance_ == "detach-fail" || instance_ == "image-disable041-deferred-detach" ||
+             (instance_ == "registration020-acquisition-pixel-detach" &&
+              std::dynamic_pointer_cast<MockImageChannel>(channel)->delivered_cycle()) ||
              instance_ == "image-control-detach-fail" ||
              instance_ == "image-control-open-detach-fail" ||
              /* Deterministic Image Navigation completion-vs-Close corrective

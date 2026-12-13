@@ -189,7 +189,7 @@ static void acquisition_independence(void)
     config.sensor_location.key = (ams_mel_string_view_v1){"station-1", 9};
     config.sensor_location.system_name = (ams_mel_string_view_v1){"mock-aircraft", 13};
     config.buffer_count = 3;
-    config.buffer_size = 64;
+    config.buffer_size = 65; /* independent 64-byte Buffer is too small to join */
     config.queue_capacity = 4;
     memset(pattern, 0x5a, sizeof pattern);
     CHECK(ams_mel_ir_buffer_open(s, 64, INT64_MIN, &b, &result, D) == AMS_MEL_OK);
