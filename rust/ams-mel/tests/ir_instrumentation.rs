@@ -11,6 +11,10 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[path = "ir_instrumentation/disable.rs"]
+mod disable;
+#[path = "../../ams-mel-ir/examples/instrumentation_disable.rs"]
+mod disable_example;
 #[path = "../../ams-mel-ir/examples/instrumentation_foundation.rs"]
 mod example;
 #[path = "../../ams-mel-ir/examples/instrumentation_level.rs"]
@@ -832,6 +836,12 @@ fn level_retained_detach() {
 #[ignore = "subprocess entry; exercised by the public qualification tests"]
 fn child() {
     let case = env::var(CASE).unwrap();
+    if let Some(disable_case) = case.strip_prefix("disable-") {
+        disable::run(disable_case);
+        assert_eq!(count("common_comms_registration"), 0);
+        println!("INSTRUMENTATION_CHILD_COMPLETE {case}");
+        return;
+    }
     if let Some(case) = case.strip_prefix("metadata-") {
         metadata::run(case);
         assert_eq!(count("common_comms_registration"), 0);
@@ -901,12 +911,14 @@ fn check_child(case: &str) {
         .env(LOG, &log)
         .env("AMS_MEL_TEST_INSTRUMENTATION_HOLD", &directory)
         .env_remove("AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_BARRIER")
-        .envs((case == "metadata-callback-close").then(|| {
-            (
-                "AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_BARRIER",
-                directory.join("callback"),
-            )
-        }))
+        .envs(
+            (matches!(case, "metadata-callback-close" | "disable-callback-close")).then(|| {
+                (
+                    "AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_BARRIER",
+                    directory.join("callback"),
+                )
+            }),
+        )
         .stdout(Stdio::from(fs::File::create(&stdout).unwrap()))
         .stderr(Stdio::from(fs::File::create(&stderr).unwrap()))
         .spawn()
