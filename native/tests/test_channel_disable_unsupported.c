@@ -38,8 +38,8 @@ int main(void)
     for (unsigned pass = 0; pass < 2; ++pass) {
         for (unsigned i = 0; i < 4; ++i) {
             CHECK(ams_mel_ir_channel_disable(views[i], &result, ARGS) ==
-                  (i != 3 ? AMS_MEL_OK : AMS_MEL_PROVIDER_FAILED));
-            CHECK(result == (i != 3 && pass ? AMS_MEL_IR_RETURN_SUCCESS : UINT32_MAX));
+                  (i != 3 || pass ? AMS_MEL_OK : AMS_MEL_PROVIDER_FAILED));
+            CHECK(result == (pass ? AMS_MEL_IR_RETURN_SUCCESS : UINT32_MAX));
             if (i == 0 || i == 2) continue; /* Eligible when Attached; see registration matrix. */
             if (i == 1) {
                 result = UINT32_MAX;

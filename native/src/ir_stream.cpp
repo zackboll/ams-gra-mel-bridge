@@ -611,6 +611,7 @@ struct CallbackState {
     std::deque<QueuedFrame> queue;
     std::size_t capacity{};
     bool accepting{false};
+    std::uint64_t acquisition_epoch{}; // protected by mutex, never wraps
     bool control_only{false};
     Lifecycle lifecycle{Lifecycle::Attached};
     ams_mel_ir_stream_counters_v1 counters{};
@@ -861,18 +862,6 @@ struct CallbackState {
         }
     }
 
-    void fail() noexcept
-    {
-        try {
-            std::lock_guard lock{mutex};
-            accepting = false;
-            lifecycle = Lifecycle::Failed;
-            ready.notify_all();
-        } catch (...) {
-            /* No exception may cross the provider callback boundary. */
-        }
-    }
-
     void image(const irmel::FrameHeader& header,
                std::shared_ptr<irmel::Buffer> incoming) noexcept
     {
@@ -922,6 +911,8 @@ struct CallbackState {
             }
         } release{*this, std::move(incoming), no_retention_slot};
         const auto& buffer = release.value;
+        std::uint64_t epoch{};
+        bool acquisition_admitted = false;
 
         try {
             if (control_only) {
@@ -957,6 +948,8 @@ struct CallbackState {
                  * release() for this buffer can be attempted. Allocation-free:
                  * the slot objects and the free list were built at Start. */
                 release.retention = acquire_retention_slot();
+                epoch = acquisition_epoch;
+                acquisition_admitted = accepting;
             }
             if (release.retention == no_retention_slot) {
                 /* No slot: a non-conforming provider has more buffers
@@ -1069,7 +1062,8 @@ struct CallbackState {
             std::lock_guard lock{mutex};
             /* Both rejection arms leave release.value armed, so the buffer is
              * handed straight back to the provider when this call returns. */
-            if (!accepting) return;
+            // A callback crossing a complete Disable/Start must not enter the new queue epoch.
+            if (!acquisition_admitted || !accepting || epoch != acquisition_epoch) return;
             if (queue.size() >= capacity) {
                 increment(counters.frames_dropped_queue_full);
                 return;
@@ -1451,6 +1445,33 @@ bool finish_image_request(const std::shared_ptr<ImageStreamState>& stream,
 }
 
 namespace {
+bool discard_queued_frames(const std::shared_ptr<ImageStreamState>& state) noexcept;
+void logical_stop(ImageStreamState& stream, bool failed) noexcept;
+
+/* Close can run inside the provider operation (or on a thread it needs).
+ * Transfer queue discard as well as teardown: neither a release nor a join
+ * belongs on that Close stack. The operation's provider reference is already
+ * gone, and its counted claim still protects storage during discard. */
+bool finish_acquisition_transition(const std::shared_ptr<ImageStreamState>& state) noexcept
+{
+    try {
+        bool discard;
+        {
+            std::lock_guard lock{state->callback->mutex};
+            discard = state->public_owner_closed;
+            state->acquisition_transition = false;
+        }
+        const bool discarded = !discard || discard_queued_frames(state);
+        if (!discarded) image_stream_retain_failed(state);
+        const bool finished = finish_image_request(state);
+        return discarded && finished &&
+            !state->callback->uncertain_release.load(std::memory_order_acquire);
+    } catch (...) {
+        image_stream_retain_failed(state);
+        return false;
+    }
+}
+
 /* The one Image capability policy, shared by the typed export and the common
  * Channel adapter: the provider image channel must exist and the lifecycle must
  * not be Stopping, Stopped, or Failed. The channel is copied under the callback
@@ -1525,13 +1546,21 @@ CommonChannelAccess common_from_stream(const ams_mel_ir_stream *owner)
         [](const std::shared_ptr<void>& erased, ams_mel_ir_return_t *result,
            char *out, std::size_t capacity, std::size_t *required) noexcept {
             auto state = std::static_pointer_cast<ImageStreamState>(erased);
+            const bool acquisition = !state->control_only;
             const auto status = disable_attached(state, state->callback->mutex,
                 state->callback->lifecycle, Lifecycle::Attached, Lifecycle::Running,
-                Lifecycle::Disabling, Lifecycle::Failed, state->control_only,
+                Lifecycle::Disabling, Lifecycle::Failed, true,
                 state->enable_attempted, state->disable_failed, state->requests, state->channel,
-                [](const std::shared_ptr<ImageStreamState>& claimed) noexcept {
-                    return finish_image_request(claimed);
-                }, image_stream_retain_failed, result, &state->application_buffers.operation);
+                [acquisition](const std::shared_ptr<ImageStreamState>& claimed) noexcept {
+                    if (!acquisition) return finish_image_request(claimed);
+                    claimed->callback->ready.notify_all();
+                    return finish_acquisition_transition(claimed);
+                }, image_stream_retain_failed, result,
+                acquisition ? &state->acquisition_transition : &state->application_buffers.operation,
+                acquisition, acquisition ? +[](ImageStreamState& claimed) noexcept {
+                    claimed.acquisition_transition = true;
+                    claimed.callback->accepting = false;
+                } : nullptr);
             diagnostic(status == AMS_MEL_OK ? "" : "Image Disable failed or unavailable",
                        out, capacity, required);
             return status;
@@ -1642,8 +1671,8 @@ ImageCleanupOutcome finish_deferred_cleanup_from_external_owner(
                 if (state->cleanup_complete)
                     return state->cleanup_ok ? ImageCleanupOutcome::Succeeded
                                              : ImageCleanupOutcome::Failed;
-                if (state->control_only && state->disable_failed &&
-                    !state->control_stop_requested && !state->public_owner_closed && !close_public_owner)
+                if (state->disable_failed && !state->stop_requested &&
+                    !state->public_owner_closed && !close_public_owner)
                     return ImageCleanupOutcome::NotRequired;
                 const bool stopping = callback.lifecycle == Lifecycle::Stopping ||
                     callback.lifecycle == Lifecycle::Stopped ||
@@ -2003,7 +2032,7 @@ void logical_stop(ImageStreamState& stream, bool failed) noexcept
             std::lock_guard lock{stream.callback->mutex};
             if (stream.application_buffers.count) return;
             stream.callback->accepting = false;
-            stream.control_stop_requested = true;
+            stream.stop_requested = true;
             if (stream.comms_metadata) stream.comms_metadata->deactivate(failed);
             if (stream.callback->lifecycle != Lifecycle::Failed)
                 stream.callback->lifecycle = failed ? Lifecycle::Failed : Lifecycle::Stopping;
@@ -2163,6 +2192,8 @@ ImageCleanupOutcome image_stream_cleanup(
              * still-Attached or Running stream must never detach the provider
              * channel the application is still using. */
             if (deferred) {
+                if (stream.disable_failed && !stream.stop_requested && !stream.public_owner_closed)
+                    return ImageCleanupOutcome::NotRequired;
                 const bool stopping =
                     stream.callback->lifecycle == Lifecycle::Stopping ||
                     stream.callback->lifecycle == Lifecycle::Stopped ||
@@ -2175,6 +2206,7 @@ ImageCleanupOutcome image_stream_cleanup(
             failed = stream.callback->lifecycle == Lifecycle::Failed || stream.disable_failed;
             owner_closed = stream.public_owner_closed;
             disable_needed = stream.enable_attempted;
+            if (!stream.control_only) stream.enable_attempted = false;
             /* Move ownership out of the shared state under the lock so the
              * unlocked provider phase touches only local owners. */
             channel = std::move(stream.channel);
@@ -2397,6 +2429,11 @@ ams_mel_status_t teardown(const std::shared_ptr<ImageStreamState>& state_ptr, bo
     logical_stop(stream, failed);
     {
         std::unique_lock lock{stream.callback->mutex};
+        /* The counted operation completes the join outside provider code.
+         * Waiting for a callback-side release here can deadlock reentry. */
+        if (stream.acquisition_transition)
+            return stream.callback->lifecycle == Lifecycle::Failed || stream.disable_failed
+                ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK;
         /* Active and deferred callback-only releases are finite provider work,
          * not application-held leases. The external Stop/Close caller is the
          * safe joiner: a callback must never destroy and join its own channel. */
@@ -2647,10 +2684,17 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
             return AMS_MEL_INTERNAL_ERROR;
         }
     }
+    const auto state_ptr = stream->state;
+    auto& state = *state_ptr;
+    std::shared_ptr<irmel::Channel> channel;
+    bool prepare_buffers;
     try {
         {
-            std::lock_guard lock{stream->state->callback->mutex};
-            switch (stream->state->callback->lifecycle) {
+            std::lock_guard lock{state.callback->mutex};
+            if (state.acquisition_transition ||
+                state.callback->uncertain_release.load(std::memory_order_acquire))
+                return AMS_MEL_PROVIDER_FAILED;
+            switch (state.callback->lifecycle) {
             case Lifecycle::Running: return AMS_MEL_OK;
             case Lifecycle::Stopped: return AMS_MEL_STREAM_STOPPED;
             case Lifecycle::Failed: return AMS_MEL_PROVIDER_FAILED;
@@ -2677,26 +2721,24 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
             case Lifecycle::Stopping: return AMS_MEL_STREAM_STOPPED;
             case Lifecycle::Attached: break;
             }
-            stream->state->callback->lifecycle = Lifecycle::Starting;
+            if (!state.channel || state.callback->acquisition_epoch == UINT64_MAX)
+                return AMS_MEL_PROVIDER_FAILED;
+            prepare_buffers = state.buffers.empty();
+            channel = state.channel;
+            ++state.requests;
+            ++state.callback->acquisition_epoch;
+            state.acquisition_transition = true;
+            state.callback->lifecycle = Lifecycle::Starting;
         }
     } catch (...) {
         diagnostic("stream state transition failed", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
     }
+    auto status = AMS_MEL_OK;
     try {
-        auto& state = *stream->state;
-        /* Copy the provider channel owner out under the teardown lock, then
-           call into the provider unlocked. */
-        std::shared_ptr<irmel::Channel> channel;
-        {
-            std::lock_guard lock{state.callback->mutex};
-            channel = state.channel;
-        }
-        if (!channel) throw std::runtime_error("stream has no provider channel");
-        /* Control callbacks may already be in flight from attach. Their empty
-         * ownership slots were installed before attachment and must not be
-         * rebuilt here. Acquisition alone constructs registered host storage. */
-        if (!state.control_only) {
+        /* Register once. Re-enable can race an older callback or lease release:
+         * never rebuild its slot arrays, byte ranges or registered buffers. */
+        if (prepare_buffers) {
             state.storage.reserve(state.buffer_count);
             state.buffers.reserve(state.buffer_count);
             for (std::size_t i = 0; i < state.buffer_count; ++i) {
@@ -2724,11 +2766,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
                  * it from the configured buffer_count rather than a process-global
                  * constant. Every simultaneously registered provider buffer can
                  * therefore be owned permanently without allocating anything after
-                 * a release() has failed.
-                 *
-                 * Restart-safe: a slot already holding an uncertain buffer is
-                 * never reset or freed. Slots are only appended, and only indices
-                 * whose slot is currently empty go back on the free list. */
+                 * a release() has failed. */
                 if (state.callback->retention_slots.size() < state.buffer_count)
                     state.callback->retention_slots.resize(state.buffer_count);
                 state.callback->free_retention_slots.clear();
@@ -2760,36 +2798,50 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
                         state.callback->free_deferred_releases.push_back(i);
             }
         }
+        bool enable;
         {
             std::lock_guard lock{state.callback->mutex};
-            state.callback->accepting = !state.control_only;
-            /* Teardown-participating state: record under the teardown lock
-               that disable() is now owed to the provider. The lifecycle is
-               Starting here, so no deferred cleanup can be claiming ownership,
-               but the single-lock invariant is kept uniform. */
-            state.enable_attempted = true;
+            enable = state.callback->lifecycle == Lifecycle::Starting &&
+                !state.callback->uncertain_release.load(std::memory_order_acquire);
+            if (enable) {
+                state.callback->accepting = true;
+                /* An attempted Enable owes one cleanup Disable, even on failure. */
+                state.enable_attempted = true;
+            } else {
+                status = (state.callback->lifecycle == Lifecycle::Failed ||
+                          state.callback->lifecycle == Lifecycle::Starting)
+                    ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_STREAM_STOPPED;
+            }
         }
-        if (channel->enable() != irmel::Return::Success) {
-            throw std::runtime_error("channel enable failed");
-        }
-        bool callback_failed = false;
-        {
-            std::lock_guard lock{state.callback->mutex};
-            callback_failed = state.callback->lifecycle == Lifecycle::Failed;
-            if (!callback_failed) state.callback->lifecycle = Lifecycle::Running;
-        }
-        if (callback_failed) return teardown(stream->state, true, out, capacity, required);
-        return AMS_MEL_OK;
+        if (enable && channel->enable() != irmel::Return::Success)
+            status = AMS_MEL_PROVIDER_FAILED;
     } catch (const std::bad_alloc&) {
-        stream->state->callback->fail();
-        (void)teardown(stream->state, true, nullptr, 0U, nullptr);
-        diagnostic("allocation failed during stream start", out, capacity, required);
-        return AMS_MEL_INTERNAL_ERROR;
+        status = AMS_MEL_INTERNAL_ERROR;
     } catch (...) {
-        stream->state->callback->fail();
-        (void)teardown(stream->state, true, nullptr, 0U, nullptr);
-        diagnostic("provider failure during stream start", out, capacity, required);
-        return AMS_MEL_PROVIDER_FAILED;
+        status = AMS_MEL_PROVIDER_FAILED;
+    }
+    channel.reset();
+    try {
+        {
+            std::lock_guard lock{state.callback->mutex};
+            if (status == AMS_MEL_OK) {
+                switch (state.callback->lifecycle) {
+                case Lifecycle::Starting: state.callback->lifecycle = Lifecycle::Running; break;
+                case Lifecycle::Failed: status = AMS_MEL_PROVIDER_FAILED; break;
+                default: status = AMS_MEL_STREAM_STOPPED; break;
+                }
+            }
+        }
+        if (status != AMS_MEL_OK && status != AMS_MEL_STREAM_STOPPED) logical_stop(state, true);
+        if (!finish_acquisition_transition(state_ptr) &&
+            (status == AMS_MEL_OK || status == AMS_MEL_STREAM_STOPPED))
+            status = AMS_MEL_PROVIDER_FAILED;
+        diagnostic(status == AMS_MEL_OK ? "" : "acquisition Image Start failed or was stopped",
+                   out, capacity, required);
+        return status;
+    } catch (...) {
+        image_stream_retain_failed(state_ptr);
+        return AMS_MEL_INTERNAL_ERROR;
     }
 }
 
@@ -3118,6 +3170,13 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_close(
         {
             std::lock_guard lock{owned->state->callback->mutex};
             if (owned->state->application_buffers.count) return AMS_MEL_PROVIDER_FAILED;
+            if (owned->state->acquisition_transition) {
+                owned->state->public_owner_closed = true;
+                *stream = nullptr;
+                // The transition still owns the graph; never destroy it here.
+                delete owned;
+                return status;
+            }
         }
         auto& state = *owned->state;
         /* Task 030B Close policy. Close is not Stop: once the public stream

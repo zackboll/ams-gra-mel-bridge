@@ -63,7 +63,12 @@ package body AMS.MEL.IR.Channel is
       if C.IR_Channel_Disable (Channel.Handle, Result'Access, D'Address, D'Length, R'Access)
         /= C.Success
       then
-         raise Provider_Error with Failure_Message (D);
+         raise Provider_Error
+           with
+             Failure_Message (D)
+             & (if Result = Interfaces.Unsigned_32'Last
+                then ""
+                else "; provider Return:" & Result'Image);
       end if;
    end Disable;
 

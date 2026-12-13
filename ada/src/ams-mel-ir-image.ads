@@ -330,7 +330,10 @@ package AMS.MEL.IR.Image is
    --  registered host buffer into Ada. This is not end-to-end sensor zero-copy: pinned Squall
    --  copies UDP bytes into that host buffer; no DMA or kernel/network-stack zero-copy is claimed.
    --  Small metadata is copied at acquisition. A held lease keeps a provider buffer checked out;
-   --  slow consumers cause backpressure or possible provider drops. Public stream/Session closure
+   --  slow consumers cause backpressure or possible provider drops. Standalone Channel.Disable
+   --  does not invalidate held leases. Disable leaves each checkout
+   --  with its owner until Close of the lease; Start may reuse only buffers already released.
+   --  Public stream/Session closure
    --  can be logical while physical teardown remains deferred behind leases, requests and release
    --  obligations. Closing the final child can trigger retained cleanup. Finalization is
    --  non-raising and can deliberately retain resources after uncertain release. Do not race

@@ -956,7 +956,7 @@
     },
     {
       "id": "ir:operation:ams::iface::irmel::Channel::disable()",
-      "status": "partial",
+      "status": "safe_ada",
       "native": [
         {
           "path": "native/src/ir_stream.cpp",
@@ -969,6 +969,10 @@
         {
           "path": "native/src/common_channel_requests.cpp",
           "symbol": "ams_mel_ir_channel_disable"
+        },
+        {
+          "path": "native/src/ir_stream.cpp",
+          "symbol": "ams_mel_ir_stream_start"
         }
       ],
       "ada": [
@@ -1029,11 +1033,20 @@
         {
           "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
           "symbol": "Track_Cycle"
+        },
+        {
+          "path": "native/tests/test_channel_disable_image.c",
+          "symbol": "main"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_disable_tests.adb",
+          "symbol": "Acquisition_Cycle"
         }
       ],
-      "notes": "IRMEL-ADA-019: common non-terminal Disable supports C2, HealthStatus, StackedImage and control-only Image. IRMEL-ADA-031 adds Scheduling, IRMEL-ADA-035 adds Instrumentation, and IRMEL-ADA-038 adds Track through the same weak-view ABI. Unique operation stays partial: acquisition Image has terminal Stop but no standalone Disable.",
+      "notes": "IRMEL-ADA-019/031/035/038/041: non-terminal Disable through a common weak view of all seven families, including both Image profiles. Acquisition Image keeps its attachment, pool, listener, metadata registrations, queued frames and held leases; explicit Start re-enables the same owner.",
       "limitations": [
-        "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. No application buffer registration."
+        "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. No application buffer registration.",
+        "Acquisition Image rejects Disable before Start and duplicate Disable after success. No application Buffer registration/unregistration on acquisition Image."
       ],
       "representation": []
     },
@@ -15668,7 +15681,7 @@
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::disable()",
-      "notes": "IRMEL-ADA-019: control-only Image supports non-terminal Channel.Disable and subsequent Start, with zero buffers. Acquisition standalone Disable is rejected; existing terminal Stop and retained-frame safety are unchanged."
+      "notes": "IRMEL-ADA-019: control-only Image standalone Disable/Start with zero acquisition buffers. IRMEL-ADA-041: acquisition Image now supports standalone Disable and explicit Start on the same registered pool, preserving queued frames, leases and callback registration. Stop remains terminal."
     },
     {
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",

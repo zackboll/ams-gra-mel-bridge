@@ -100,10 +100,12 @@ impl ChannelView {
         )
     }
 
-    /// Disables C2, HealthAndStatus, Scheduling, StackedImage or control-only Image without
-    /// detaching. An already-disabled or never-enabled eligible channel succeeds
-    /// without a provider call. Does not unregister Buffers, stop Image, remove
-    /// callbacks, cancel pending work or guarantee callback quiescence.
+    /// Disables C2, HealthAndStatus, Scheduling, StackedImage or Image without
+    /// detaching. An already-disabled or never-enabled channel succeeds without
+    /// a provider call, except for acquisition Image, where it is rejected.
+    /// On acquisition Image this pauses frame admission, not terminal Stop.
+    /// Queued frames and outstanding leases are preserved. Does not unregister
+    /// Buffers, remove callbacks, cancel work or guarantee callback quiescence.
     /// The native common view also supports Instrumentation and Track, which have no
     /// safe Rust owners.
     ///
