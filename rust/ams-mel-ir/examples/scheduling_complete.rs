@@ -20,7 +20,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         .unwrap_or_else(|| {
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../../native/build-tests/test-providers")
         });
-    run(&mock_dir.join("libmock_ir_provider.so"))
+    run(&mock_dir.join("libmock_ir_provider.so"))?;
+    // Process-wide fence: run only after all provider-backed owners close.
+    ams_mel_ir::shutdown(5_000)?;
+    println!("All nineteen Scheduling consumer operations exercised against the compiled mock");
+    Ok(())
 }
 
 #[test]
@@ -302,6 +306,5 @@ fn run(mock: &Path) -> Result<(), Box<dyn Error>> {
     check_created(&saved, 4);
     assert_eq!(typed_caps.task_schedule_depth, 23);
     assert_eq!(common_caps, typed_caps);
-    println!("All nineteen Scheduling consumer operations exercised against the compiled mock");
     Ok(())
 }

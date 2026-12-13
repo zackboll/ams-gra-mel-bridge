@@ -220,6 +220,8 @@ impl Session {
 ///    [`Self::close`]. Enable again explicitly to start a new cycle. Drain
 ///    queued reports after terminal Close, close the streams and weak view,
 ///    and keep any owned reports or capability values you still need.
+/// 5. At process shutdown, after all IR and RF owners are released, use
+///    [`crate::shutdown`] to wait for facade loader releases and worker joins.
 ///
 /// See the [runnable complete and negative examples and qualification record](https://github.com/zackboll/ams-gra-mel-bridge/blob/main/docs/rust-ir-037-scheduling-completeness.md).
 /// The 19-operation inventory applies to the pinned interface and compiled

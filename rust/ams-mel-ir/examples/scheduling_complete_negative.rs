@@ -19,6 +19,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mock = mock_dir.join("libmock_ir_provider.so");
     lifecycle(&mock)?;
     optional_refusal(&mock)?;
+    // Sealing admission before the optional scenario would prevent its Session.
+    ams_mel_ir::shutdown(5_000)?;
     println!("Scheduling admission, recovery and optional provider refusal verified");
     Ok(())
 }
