@@ -1,4 +1,5 @@
 /* By-value payloads need no provider graph or callback drain on logical stop. */
+#include "internal/shutdown.hpp"
 #include "internal/rf_job_interval_status.hpp"
 #include "internal/provider_common.hpp"
 #include <atomic>
@@ -239,6 +240,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_interval_status_receive(
     ams_mel_rf_job_interval_status_event **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!stream || !stream->state || !output || *output || bad_diag(diagnostic, capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -267,6 +269,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_interval_status_get_counters(
     ams_mel_rf_job_interval_status_counters_v1 *output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!stream || !stream->state || !output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -279,6 +282,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_interval_status_close(
     ams_mel_rf_job_interval_status **stream, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!stream || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owned = std::exchange(*stream, nullptr);
@@ -290,6 +294,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_interval_status_event_view(
     const ams_mel_rf_job_interval_status_v1 **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!event || !output || *output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = &event->view;
@@ -299,6 +304,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_interval_status_event_close(
     ams_mel_rf_job_interval_status_event **event, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!event || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*event, nullptr);

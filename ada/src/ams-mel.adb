@@ -72,6 +72,23 @@ package body AMS.MEL is
       return (Major => Natural (Raw.Major), Minor => Natural (Raw.Minor));
    end ABI_Version;
 
+   function Shutdown (Timeout_Milliseconds : Natural) return Boolean is
+      Diagnostic : aliased Diagnostic_Array := [others => Interfaces.C.nul];
+      Status     : constant Interfaces.Integer_32 :=
+        C.Shutdown
+          (Interfaces.Unsigned_32 (Timeout_Milliseconds),
+           Diagnostic'Address,
+           Diagnostic'Length,
+           System.Null_Address);
+   begin
+      if Status = C.Timeout then
+         return False;
+      elsif Status /= C.Success then
+         raise Provider_Error with Message (Diagnostic);
+      end if;
+      return True;
+   end Shutdown;
+
    function API_Version (Value : Provider_Version) return Provider_Version_Number
    is (Value.API_Value);
 

@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/ir_c2_system_response.hpp"
 #include "internal/provider_common.hpp"
@@ -212,14 +213,12 @@ ams_mel_status_t submit(const Family& family, const void *context,
     std::shared_ptr<C2SystemResponseCompletion> completion;
     std::shared_ptr<C2SystemResponseWorkerInput> input;
     std::unique_ptr<ams_mel_ir_c2_system_response_request> owner;
-    std::unique_ptr<std::thread> worker;
     try {
         completion = std::make_shared<C2SystemResponseCompletion>();
         input = std::make_shared<C2SystemResponseWorkerInput>();
         input->completion = completion;
         owner = std::make_unique<ams_mel_ir_c2_system_response_request>();
         owner->state = completion;
-        worker = std::make_unique<std::thread>();
     } catch (...) {
         diagnostic("allocation failed before provider send", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -289,8 +288,7 @@ ams_mel_status_t submit(const Family& family, const void *context,
         if (failpoint == SubmitFailpoint::WorkerLaunch)
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
 #endif
-        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input] { run_worker(input); })};
-        worker->detach();
+        ams_mel::internal::start_completion_worker(AMS_MEL_COMPLETION_TASK([input] { run_worker(input); }));
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);
         *output = owner.release();
@@ -301,7 +299,6 @@ ams_mel_status_t submit(const Family& family, const void *context,
         return AMS_MEL_INTERNAL_ERROR;
     } catch (...) {
         retain_worker(input);
-        if (worker && worker->joinable()) (void)worker.release();
         input->launch_state.store(2U, std::memory_order_release);
         diagnostic("facade worker launch failed", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -315,6 +312,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_system_response_request_wait(
     ams_mel_ir_c2_system_response_result_v1 *result, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     write("", out, capacity, required);
     if (!request || !request->state || !result || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -346,6 +344,7 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_system_response_request_close(
     ams_mel_ir_c2_system_response_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     write("", out, capacity, required);
     if (!request || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     /* Drops the public observer only; pending provider work is not cancelled. */

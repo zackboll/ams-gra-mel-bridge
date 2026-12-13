@@ -10,11 +10,14 @@
 #include <stdexcept>
 
 #include "unload_probe.hpp"
+#include "shutdown.hpp"
 
 class SharedLibrary {
 public:
-    explicit SharedLibrary(const char *path) : handle_{dlopen(path, RTLD_NOW | RTLD_LOCAL)}
+    explicit SharedLibrary(const char *path)
     {
+        const ams_mel::internal::ProviderCallScope scope;
+        handle_ = dlopen(path, RTLD_NOW | RTLD_LOCAL);
         if (handle_ == nullptr) {
             const char *message = dlerror();
             throw std::runtime_error(message == nullptr ? "dlopen failed" : message);
@@ -24,10 +27,11 @@ public:
     ~SharedLibrary()
     {
         if (handle_ != nullptr) {
+            const ams_mel::internal::ProviderCallScope scope;
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
             ams_mel_test_unload::begin();
 #endif
-            (void)dlclose(handle_);
+            if (dlclose(handle_) != 0) ams_mel::internal::record_unload_failure();
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
             ams_mel_test_unload::end();
 #endif
@@ -53,5 +57,6 @@ public:
     }
 
 private:
-    void *handle_;
+    ams_mel::internal::LibraryObligation obligation_;
+    void *handle_{};
 };

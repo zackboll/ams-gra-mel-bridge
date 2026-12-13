@@ -14,6 +14,7 @@
  * SharedLibrary reference for the process lifetime.
  * An ams_mel_rf_mfa_info snapshot owns plain copies only and references no
  * RfDataState, provider object, or provider memory. */
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/provider_common.hpp"
 #include "internal/rf_product_rx.hpp"
@@ -229,6 +230,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_open(
     ams_mel_rf_data **out_data, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (library_path == nullptr || configuration == nullptr ||
         out_data == nullptr || *out_data != nullptr ||
@@ -243,6 +245,10 @@ extern "C" ams_mel_status_t ams_mel_rf_data_open(
     std::shared_ptr<SharedLibrary> library;
     try {
         library = std::make_shared<SharedLibrary>(library_path);
+    } catch (const ams_mel::internal::LoadAdmissionClosed&) {
+        write_diagnostic("provider load admission permanently closed by shutdown",
+                         diagnostic, diagnostic_capacity, diagnostic_required);
+        return AMS_MEL_LIBRARY_LOAD_FAILED;
     } catch (const std::bad_alloc&) {
         write_diagnostic("allocation failed", diagnostic, diagnostic_capacity,
                          diagnostic_required);
@@ -318,6 +324,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_get_provider_version(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (data == nullptr || !data->state || !data->state->data ||
         invalid_diagnostic(diagnostic, diagnostic_capacity) ||
@@ -344,6 +351,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_quantize_duration(
     std::int64_t *out_quantized_femtoseconds, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (data == nullptr || !data->state || !data->state->data ||
         out_quantized_femtoseconds == nullptr ||
@@ -442,6 +450,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_get_tx_power_modes(
     ams_mel_rf_tx_power_mode_snapshot **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return snapshot_tx_modes(data, face, 0, false, output, diagnostic, capacity, required);
 }
 
@@ -450,6 +459,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_get_tx_power_mode(
     ams_mel_rf_tx_power_mode_snapshot **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return snapshot_tx_modes(data, face, id, true, output, diagnostic, capacity, required);
 }
 
@@ -457,6 +467,7 @@ extern "C" ams_mel_status_t ams_mel_rf_tx_power_mode_snapshot_view(
     const ams_mel_rf_tx_power_mode_snapshot *snapshot, ams_mel_rf_tx_power_mode_span_v1 *view,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (snapshot == nullptr || view == nullptr || invalid_diagnostic(diagnostic, capacity)) {
         write_diagnostic("invalid argument", diagnostic, capacity, required);
@@ -470,6 +481,7 @@ extern "C" ams_mel_status_t ams_mel_rf_tx_power_mode_snapshot_close(
     ams_mel_rf_tx_power_mode_snapshot **snapshot, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (snapshot == nullptr || invalid_diagnostic(diagnostic, capacity)) {
         write_diagnostic("invalid argument", diagnostic, capacity, required);
@@ -484,6 +496,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_get_physical_data(
     ams_mel_rf_physical_data **out_physical, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (data == nullptr || !data->state || !data->state->data ||
         out_physical == nullptr || *out_physical != nullptr ||
@@ -533,6 +546,7 @@ extern "C" ams_mel_status_t ams_mel_rf_physical_data_view(
     const ams_mel_rf_physical_data *physical, const ams_mel_rf_physical_data_v1 **out_view,
     char *diagnostic, std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (physical == nullptr || out_view == nullptr || invalid_diagnostic(diagnostic, diagnostic_capacity)) {
         write_diagnostic("invalid argument", diagnostic, diagnostic_capacity, diagnostic_required);
@@ -546,6 +560,7 @@ extern "C" ams_mel_status_t ams_mel_rf_physical_data_close(
     ams_mel_rf_physical_data **physical, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (physical == nullptr || invalid_diagnostic(diagnostic, diagnostic_capacity)) {
         write_diagnostic("invalid argument", diagnostic, diagnostic_capacity, diagnostic_required);
@@ -560,6 +575,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_get_mfa_info(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (data == nullptr || !data->state || !data->state->data ||
         out_info == nullptr || *out_info != nullptr ||
@@ -656,6 +672,7 @@ extern "C" ams_mel_status_t ams_mel_rf_mfa_info_view(
     char *diagnostic, std::size_t diagnostic_capacity,
     std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (info == nullptr || out_view == nullptr ||
         invalid_diagnostic(diagnostic, diagnostic_capacity)) {
@@ -671,6 +688,7 @@ extern "C" ams_mel_status_t ams_mel_rf_mfa_info_close(
     ams_mel_rf_mfa_info **info, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (info == nullptr || invalid_diagnostic(diagnostic, diagnostic_capacity)) {
         write_diagnostic("invalid argument", diagnostic, diagnostic_capacity,
@@ -686,6 +704,7 @@ extern "C" ams_mel_status_t ams_mel_rf_data_close(
     ams_mel_rf_data **data, char *diagnostic,
     std::size_t diagnostic_capacity, std::size_t *diagnostic_required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
     if (data == nullptr || invalid_diagnostic(diagnostic, diagnostic_capacity)) {
         write_diagnostic("invalid argument", diagnostic, diagnostic_capacity,

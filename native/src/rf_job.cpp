@@ -1,4 +1,5 @@
 /* Ordered provider-created RX/TX commands and one C2 child claim per async Job. */
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/provider_common.hpp"
 #include "internal/unload_probe.hpp"
@@ -364,6 +365,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_interval_status_open(
     ams_mel_rf_job_interval_status **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!job || !job->state || !job->state->detail || !options || !output || *output ||
         bad_diag(diagnostic, capacity) || !valid_interval_status_options(*options))
@@ -1290,67 +1292,115 @@ ams_mel_status_t add_rx_intervals(
 extern "C" ams_mel_status_t ams_mel_rf_job_add_rx_intervals(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v1 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_rx_intervals_v2(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v2 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_rx_intervals_v3(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v3 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_rx_intervals_v4(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v4 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_rx_intervals_v5(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v5 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_rx_intervals_v6(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v6 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_rx_intervals_v7(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v7 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_rx_intervals_v8(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v8 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_intervals_v9(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v9 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_intervals_v10(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v10 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_intervals_v11(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v11 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_intervals_v12(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v12 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_intervals_v13(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v13 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_intervals_v14(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v14 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_intervals_v15(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v15 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 extern "C" ams_mel_status_t ams_mel_rf_job_add_intervals_v16(
     ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v16 inputs,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
-{ return add_rx_intervals(job, inputs, diagnostic, capacity, required); }
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return add_rx_intervals(job, inputs, diagnostic, capacity, required);
+}
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
 /* Sequential test-only weak observers. No strong owner or production root. */
 extern "C" __attribute__((visibility("default"))) std::size_t ams_mel_test_sample_preparation(
@@ -1367,6 +1417,7 @@ extern "C" __attribute__((visibility("default"))) std::size_t ams_mel_test_sampl
 extern "C" ams_mel_status_t ams_mel_rf_job_flush(
     ams_mel_rf_job *job, char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return interval_command(job, true, [](rfmel::JobDetail& detail) { detail.flush(); },
                             diagnostic, capacity, required);
 }
@@ -1375,6 +1426,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_extend_event(
     std::int64_t added_duration_femtoseconds, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return interval_command(job, false, [=](rfmel::JobDetail& detail) {
         detail.extendJobEvent(interval_id, event_id, Fs{added_duration_femtoseconds});
     }, diagnostic, capacity, required);
@@ -1382,6 +1434,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_extend_event(
 extern "C" ams_mel_status_t ams_mel_rf_job_cancel_remaining_intervals(
     ams_mel_rf_job *job, char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return interval_command(job, false, [](rfmel::JobDetail& detail) { detail.cancelRemainingJobIntervals(); },
                             diagnostic, capacity, required);
 }
@@ -1398,14 +1451,12 @@ ams_mel_status_t submit_prepared(ams_mel_rf_virtual_aperture *va, Build&& build,
     std::shared_ptr<Completion> completion;
     std::shared_ptr<WorkerInput> input;
     std::unique_ptr<ams_mel_rf_job_request> owner;
-    std::unique_ptr<std::thread> worker;
     try {
         completion = std::make_shared<Completion>();
         input = std::make_shared<WorkerInput>();
         input->completion = completion;
         owner = std::make_unique<ams_mel_rf_job_request>();
         owner->completion = completion;
-        worker = std::make_unique<std::thread>();
     } catch (...) {
         write_diagnostic("Job request preparation failed", diagnostic, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -1439,8 +1490,7 @@ ams_mel_status_t submit_prepared(ams_mel_rf_virtual_aperture *va, Build&& build,
         if (failpoint("post-provider-allocation")) throw std::bad_alloc{};
         if (failpoint("worker-launch"))
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
-        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input]() noexcept { run_worker(input); })};
-        worker->detach();
+        ams_mel::internal::start_completion_worker(AMS_MEL_COMPLETION_TASK([input]() noexcept { run_worker(input); }));
         if (failpoint("publication")) throw std::bad_alloc{};
         *out_request = owner.release();
         input->emergency_self.reset();
@@ -1448,7 +1498,6 @@ ams_mel_status_t submit_prepared(ams_mel_rf_virtual_aperture *va, Build&& build,
         return AMS_MEL_OK;
     } catch (...) {
         retain(input);
-        if (worker->joinable()) (void)worker.release();
         input->launch_state.store(2U, std::memory_order_release);
         write_diagnostic("Job worker/publication failed; future and parent retained",
                          diagnostic, capacity, required);
@@ -1537,6 +1586,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_submit_job(
     ams_mel_rf_job_request **out_request, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (bad_diag(diagnostic, capacity) || !va || !config || !out_request || *out_request)
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1744,6 +1794,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_submit_job_v2(
     ams_mel_rf_job_request **out_request, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_extended_job(va, config, out_request, diagnostic, capacity, required);
 }
 extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_submit_job_v3(
@@ -1751,6 +1802,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_submit_job_v3(
     ams_mel_rf_job_request **out_request, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_extended_job(va, config, out_request, diagnostic, capacity, required);
 }
 
@@ -1759,6 +1811,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_submit_job_v4(
     ams_mel_rf_job_request **out_request, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return submit_extended_job(va, config, out_request, diagnostic, capacity, required);
 }
 
@@ -1767,6 +1820,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_request_wait(
     ams_mel_rf_job_result_v1 *result, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!request || !request->completion || !result || bad_diag(diagnostic, capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1786,6 +1840,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_request_claim(
     ams_mel_rf_job_request *request, ams_mel_rf_job **out_job,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!request || !request->completion || !out_job || *out_job || bad_diag(diagnostic, capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1877,6 +1932,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_request_close(
     ams_mel_rf_job_request **request, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!request || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto owned = std::exchange(*request, nullptr);
@@ -1898,6 +1954,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_view(
     const ams_mel_rf_job *job, const ams_mel_rf_job_info_v1 **out_info,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!job || !job->state || !job->state->detail || !out_info || *out_info || bad_diag(diagnostic, capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1908,6 +1965,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_finalize(
     ams_mel_rf_job *job, char *diagnostic, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!job || !job->state || !job->state->detail || bad_diag(diagnostic, capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1943,7 +2001,8 @@ extern "C" ams_mel_status_t ams_mel_rf_job_finalize(
                 try {
                     if (failpoint("finalize-worker-launch"))
                         throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again));
-                    std::thread{AMS_MEL_COMPLETION_TASK([input] { finalize_worker(input); })}.detach();
+                    start_completion_worker(AMS_MEL_COMPLETION_TASK(
+                        [input] { finalize_worker(input); }));
                     input->emergency_self.reset();
                     input->launch_state.store(1U, std::memory_order_release);
                 } catch (...) {
@@ -1975,6 +2034,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_wait_status(
     ams_mel_rf_job_status_t *out_status, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!job || !job->state || !out_status || bad_diag(diagnostic, capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -2005,6 +2065,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_cancel(
     ams_mel_rf_job *job, ams_mel_rf_job_cancel_result_v1 *out_result,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!job || !job->state || !job->state->detail || !out_result || bad_diag(diagnostic, capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -2052,6 +2113,7 @@ extern "C" ams_mel_status_t ams_mel_rf_job_close(
     ams_mel_rf_job **job, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!job || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto owned = std::exchange(*job, nullptr);

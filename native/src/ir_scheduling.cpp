@@ -21,6 +21,7 @@
  * IRMEL-ADA-030 integrates the independent optional ScanPerformanceReport owner.
  * IRMEL-ADA-031 adds non-terminal Disable through the inherited weak view.
  * IRMEL-ADA-032 integrates the shared inherited communications receiver. */
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
@@ -417,6 +418,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_exec_abort(
     ams_mel_ir_return_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!owner || !owner->state || !task || !request || *request || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -443,6 +445,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_exec_stare(
     ams_mel_ir_return_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!owner || !owner->state || !task || !request || *request || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -469,6 +472,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_exec_scan(
     ams_mel_ir_return_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!owner || !owner->state || !task || !request || *request || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -495,6 +499,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_exec_track(
     ams_mel_ir_return_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!owner || !owner->state || !task || !request || *request || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -521,6 +526,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_send_prioritized_tracks(
     ams_mel_ir_track_list_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!owner || !owner->state || !input || !request || *request || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -736,6 +742,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_open(
     ams_mel_ir_scheduling **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!session || !session->state || !config || !output || *output ||
         (!out && capacity) ||
@@ -820,6 +827,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_enable(
     ams_mel_ir_scheduling *scheduling, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!scheduling || !scheduling->state || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -871,6 +879,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_get_capabilities(
     ams_mel_ir_scheduling *scheduling, ams_mel_ir_channel_capability **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!scheduling || !scheduling->state || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -881,6 +890,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
     ams_mel_ir_scheduling **scheduling, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!scheduling || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = *scheduling;

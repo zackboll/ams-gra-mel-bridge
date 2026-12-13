@@ -1,5 +1,6 @@
 AMS_MEL_0.1 {
     global:
+        ams_mel_shutdown;
         ams_mel_ir_scheduling_exec_stare;
         ams_mel_ir_scheduling_exec_scan;
         ams_mel_ir_scheduling_exec_track;

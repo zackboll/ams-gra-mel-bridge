@@ -1,4 +1,5 @@
 /* One C2 child claim follows a VA future into its single claimed VA. */
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/provider_common.hpp"
 #include "internal/unload_probe.hpp"
@@ -356,6 +357,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_tx_radiated_power(
     std::uint32_t instance, double *output, char *diagnostic, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return query_tx(va, group, weight, output, diagnostic, capacity, required,
         [=](const auto& provider, std::size_t g, std::size_t w) {
             return provider.getTxRadiatedPower(g, mode, attenuation, w, frequency,
@@ -367,6 +369,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_tx_peak_radiated_pow
     double attenuation, double frequency, std::uint32_t instance, double *output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return query_tx(va, group, 0, output, diagnostic, capacity, required,
         [=](const auto& provider, std::size_t g, std::size_t) {
             return provider.getTxPeakRadiatedPower(g, mode, attenuation, frequency, instance);
@@ -377,6 +380,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_tx_aperture_gain(
     std::uint64_t weight, double frequency, double u, double v, std::uint32_t instance,
     double *output, char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return query_tx(va, group, weight, output, diagnostic, capacity, required,
         [=](const auto& provider, std::size_t g, std::size_t w) {
             return provider.getTxApertureGain(g, mode, w, frequency, rfmel::AnglePair{u, v}, instance);
@@ -387,6 +391,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_max_tx_attenuation(
     std::uint32_t instance, double *output, char *diagnostic, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return query_tx(va, group, 0, output, diagnostic, capacity, required,
         [=](const auto& provider, std::size_t g, std::size_t) {
             return provider.getMaxTxAttenuation(g, mode, instance);
@@ -397,6 +402,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_id(
     const ams_mel_rf_virtual_aperture *va, std::uint32_t *output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { const auto value = va->va->getID(); *output = value; return AMS_MEL_OK; }
@@ -406,6 +412,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_status(
     const ams_mel_rf_virtual_aperture *va, ams_mel_rf_virtual_aperture_status_t *output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return query_va_status(va, output, diagnostic, capacity, required,
                           [](const auto& provider) { return provider.getStatus(); });
 }
@@ -414,6 +421,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_instance_status(
     ams_mel_rf_virtual_aperture_status_t *output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return query_va_status(va, output, diagnostic, capacity, required,
                           [id](const auto& provider) { return provider.getInstanceStatus(id); });
 }
@@ -421,6 +429,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_all_instances(
     const ams_mel_rf_virtual_aperture *va, ams_mel_rf_va_instance_list **output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return query_va_list(va, output, diagnostic, capacity, required,
                         [](const auto& provider) { return provider.getAllInstances(); });
 }
@@ -429,6 +438,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_instances(
     ams_mel_rf_va_instance_list **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return query_va_list(va, output, diagnostic, capacity, required,
                         [face](const auto& provider) { return provider.getInstances(face); });
 }
@@ -454,6 +464,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_is_cached_waveform_suppo
     const ams_mel_rf_virtual_aperture *va, std::uint32_t *output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return query_va_boolean(va, output, diagnostic, capacity, required,
         [](const auto& provider) { return provider.isCachedWaveformSupported(); });
 }
@@ -461,6 +472,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_dynamic_weights_supporte
     const ams_mel_rf_virtual_aperture *va, std::uint32_t *output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     return query_va_boolean(va, output, diagnostic, capacity, required,
         [](const auto& provider) { return provider.dynamicWeightsSupported(); });
 }
@@ -468,6 +480,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_local_functions(
     const ams_mel_rf_virtual_aperture *va, ams_mel_rf_va_local_function_list **output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !output || *output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -491,6 +504,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_local_function_statu
     ams_mel_rf_va_local_function_status **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !output || *output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -515,6 +529,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_local_function_list_view(
     const ams_mel_rf_va_local_function_list *owner, ams_mel_rf_va_local_function_info_span_v1 *output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || !output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = {owner->entries.empty() ? nullptr : owner->entries.data(), owner->entries.size()};
@@ -524,6 +539,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_local_function_status_view(
     const ams_mel_rf_va_local_function_status *owner, ams_mel_u32_span_v1 *output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || !output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = {owner->statuses.empty() ? nullptr : owner->statuses.data(), owner->statuses.size()};
@@ -533,6 +549,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_local_function_list_close(
     ams_mel_rf_va_local_function_list **owner, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*owner, nullptr);
@@ -542,6 +559,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_local_function_status_close(
     ams_mel_rf_va_local_function_status **owner, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*owner, nullptr);
@@ -551,6 +569,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_instance_list_view(
     const ams_mel_rf_va_instance_list *owner, ams_mel_u32_span_v1 *output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || !output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = {owner->ids.empty() ? nullptr : owner->ids.data(), owner->ids.size()};
@@ -560,6 +579,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_instance_list_close(
     ams_mel_rf_va_instance_list **owner, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*owner, nullptr);
@@ -570,6 +590,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_instance_status_repo
     ams_mel_rf_va_instance_status_report **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !output || *output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -614,6 +635,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_instance_status_report_view(
     const ams_mel_rf_va_instance_status_report_v1 **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || !output || *output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = &owner->view;
@@ -623,6 +645,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_instance_status_report_close(
     ams_mel_rf_va_instance_status_report **owner, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*owner, nullptr);
@@ -642,6 +665,7 @@ extern "C" ams_mel_status_t ams_mel_rf_c2_submit_virtual_aperture(
     ams_mel_rf_virtual_aperture_request **out_request, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (bad_diag(diagnostic, capacity) || !c2 || !c2->state || !config ||
         !out_request || *out_request ||
@@ -656,7 +680,6 @@ extern "C" ams_mel_status_t ams_mel_rf_c2_submit_virtual_aperture(
     std::shared_ptr<Completion> completion;
     std::shared_ptr<WorkerInput> input;
     std::unique_ptr<ams_mel_rf_virtual_aperture_request> owner;
-    std::unique_ptr<std::thread> worker;
     try {
         functions.reserve(config->local_function_info.size);
         for (std::size_t i = 0; i < config->local_function_info.size; ++i) {
@@ -678,7 +701,6 @@ extern "C" ams_mel_status_t ams_mel_rf_c2_submit_virtual_aperture(
         input->completion = completion;
         owner = std::make_unique<ams_mel_rf_virtual_aperture_request>();
         owner->completion = completion;
-        worker = std::make_unique<std::thread>();
     } catch (...) {
         write_diagnostic("VA request preparation failed", diagnostic, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -706,8 +728,7 @@ extern "C" ams_mel_status_t ams_mel_rf_c2_submit_virtual_aperture(
         if (failpoint("post-provider-allocation")) throw std::bad_alloc{};
         if (failpoint("worker-launch"))
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
-        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input]() noexcept { run_worker(input); })};
-        worker->detach();
+        ams_mel::internal::start_completion_worker(AMS_MEL_COMPLETION_TASK([input]() noexcept { run_worker(input); }));
         if (failpoint("publication")) throw std::bad_alloc{};
         *out_request = owner.release();
         input->emergency_self.reset();
@@ -715,7 +736,6 @@ extern "C" ams_mel_status_t ams_mel_rf_c2_submit_virtual_aperture(
         return AMS_MEL_OK;
     } catch (...) {
         retain(input);
-        if (worker->joinable()) (void)worker.release();
         input->launch_state.store(2U, std::memory_order_release);
         write_diagnostic("VA worker/publication failed; future and C2 retained",
                          diagnostic, capacity, required);
@@ -728,6 +748,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_request_wait(
     ams_mel_rf_virtual_aperture_result_v1 *result, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!request || !request->completion || !result || bad_diag(diagnostic, capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -747,6 +768,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_request_claim(
     ams_mel_rf_virtual_aperture_request *request, ams_mel_rf_virtual_aperture **out_va,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!request || !request->completion || !out_va || *out_va || bad_diag(diagnostic, capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -835,6 +857,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_request_close(
     ams_mel_rf_virtual_aperture_request **request, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!request || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto owned = std::exchange(*request, nullptr);
@@ -859,6 +882,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_view(
     const ams_mel_rf_virtual_aperture_info_v1 **out_info, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !out_info || *out_info || bad_diag(diagnostic, capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -869,6 +893,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_close(
     ams_mel_rf_virtual_aperture **va, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto owned = std::exchange(*va, nullptr);
@@ -904,6 +929,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_status_subscription_open(
     ams_mel_rf_virtual_aperture *va, ams_mel_rf_va_status_subscription **output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !output || *output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     if (va->registration) {
@@ -941,6 +967,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_status_subscription_unsubscribe(
     ams_mel_rf_virtual_aperture *va, ams_mel_rf_va_status_subscription *owner,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !owner || !owner->state || !va->registration ||
         va->registration->state != owner->state || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
@@ -954,6 +981,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_data_pipes(
     ams_mel_rf_va_data_pipe_connections_snapshot **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !output || *output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto invalid = [&]() noexcept {
@@ -1027,6 +1055,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_data_pipe_connections_snapshot_view(
     const ams_mel_rf_va_data_pipe_connections_snapshot_v1 **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || !output || *output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = &owner->view;
@@ -1036,6 +1065,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_data_pipe_connections_snapshot_close(
     ams_mel_rf_va_data_pipe_connections_snapshot **owner, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*owner, nullptr);
@@ -1077,6 +1107,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_associate_data_pipe_endp
     ams_mel_string_view_v1 pipe, std::uint64_t endpoint, std::uint32_t *output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !output || bad_diag(diagnostic, capacity) ||
         !valid_view(group) || !valid_view(pipe)) return AMS_MEL_INVALID_ARGUMENT;
@@ -1094,6 +1125,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_associate_data_pipe_endp
     ams_mel_string_view_v1 pipe, ams_mel_u64_span_v1 endpoints, std::uint32_t *output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !output || bad_diag(diagnostic, capacity) ||
         !valid_view(group) || !valid_view(pipe) || !valid_endpoint_span(endpoints)) return AMS_MEL_INVALID_ARGUMENT;
@@ -1115,6 +1147,7 @@ extern "C" ams_mel_status_t ams_mel_rf_virtual_aperture_get_element_groups(
     ams_mel_rf_element_group_snapshot **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!va || !va->va || !options || options->include_data_pipes > 1 ||
         !output || *output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
@@ -1207,6 +1240,7 @@ extern "C" ams_mel_status_t ams_mel_rf_element_group_snapshot_view(
     const ams_mel_rf_element_group_snapshot_v1 **output, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || !output || *output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     *output = &owner->view;
@@ -1216,6 +1250,7 @@ extern "C" ams_mel_status_t ams_mel_rf_element_group_snapshot_close(
     ams_mel_rf_element_group_snapshot **owner, char *diagnostic,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     delete std::exchange(*owner, nullptr);

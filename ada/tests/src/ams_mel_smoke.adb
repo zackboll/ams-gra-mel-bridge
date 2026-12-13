@@ -246,6 +246,21 @@ procedure AMS_MEL_Smoke is
 
    Value : constant AMS.MEL.Version := AMS.MEL.ABI_Version;
 begin
+   if Ada.Command_Line.Argument_Count = 1 and then Ada.Command_Line.Argument (1) = "shutdown-fence"
+   then
+      declare
+         Session : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "instance");
+      begin
+         if AMS.MEL.Shutdown (0) then
+            raise Program_Error with "shutdown succeeded with a live Session";
+         end if;
+         AMS.MEL.Close (Session);
+      end;
+      if not AMS.MEL.Shutdown (10_000) or else not AMS.MEL.Shutdown (0) then
+         raise Program_Error with "native shutdown fence did not complete";
+      end if;
+      return;
+   end if;
    Setup_Lifetime_Log;
    if Value /= (Major => 0, Minor => 1) or else AMS.MEL.ABI_Version /= Value then
       raise Program_Error with "unexpected AMS MEL C ABI version";
@@ -418,6 +433,15 @@ begin
       end if;
    end;
    Cleanup_Lifetime_Log;
+   declare
+      Args : GNAT.OS_Lib.Argument_List := [1 => new String'("shutdown-fence")];
+      Code : constant Integer := GNAT.OS_Lib.Spawn (Ada.Command_Line.Command_Name, Args);
+   begin
+      GNAT.OS_Lib.Free (Args (1));
+      if Code /= 0 then
+         raise Program_Error with "isolated shutdown fence test failed";
+      end if;
+   end;
    Ada.Text_IO.Put_Line ("PASS: Ada provider load/init/version/close/finalization contract");
 exception
    when others =>

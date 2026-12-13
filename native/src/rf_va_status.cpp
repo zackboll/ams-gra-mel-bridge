@@ -1,4 +1,5 @@
 /* Reference argument is intentionally unnamed and never inspected. */
+#include "internal/shutdown.hpp"
 #include "internal/rf_va_status.hpp"
 #include "internal/provider_common.hpp"
 #include <atomic>
@@ -109,6 +110,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_status_subscription_wait(
     ams_mel_rf_va_status_subscription *owner, std::uint32_t timeout_ms,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || !owner->state || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -131,6 +133,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_status_subscription_get_statistics(
     ams_mel_rf_va_status_subscription_statistics_v1 *output,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || !owner->state || !output || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -146,6 +149,7 @@ extern "C" ams_mel_status_t ams_mel_rf_va_status_subscription_close(
     ams_mel_rf_va_status_subscription **owner,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!owner || bad_diag(diagnostic, capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owned = std::exchange(*owner, nullptr);

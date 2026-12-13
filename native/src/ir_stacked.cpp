@@ -2,6 +2,7 @@
  * sensors without stack acquisition. No image buffers or listeners are created.
  * Application-owned buffers are supported separately from acquisition;
  * optional LOS3D is not registered. */
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
@@ -369,6 +370,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_open(
     ams_mel_ir_stacked **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!session || !session->state || !config || !output || *output ||
         (!out && capacity) ||
@@ -455,6 +457,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_enable(
     ams_mel_ir_stacked *stacked, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stacked || !stacked->state || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -502,6 +505,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_get_capabilities(
     ams_mel_ir_stacked *stacked, ams_mel_ir_channel_capability **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stacked || !stacked->state || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -515,6 +519,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_close(
     ams_mel_ir_stacked **stacked, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stacked || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = *stacked;

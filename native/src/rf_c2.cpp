@@ -1,4 +1,5 @@
 /* Distinct RF C2 factory and parent-first owner. */
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal/provider_common.hpp"
 #include "internal/rf_c2.hpp"
@@ -103,6 +104,7 @@ extern "C" ams_mel_status_t ams_mel_rf_c2_open(
     const char *library_path, const char *configuration, ams_mel_rf_c2 **out_c2,
     char *diagnostic, std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!library_path || !configuration || !out_c2 || *out_c2 ||
         bad_diagnostic(diagnostic, capacity)) {
@@ -111,7 +113,11 @@ extern "C" ams_mel_status_t ams_mel_rf_c2_open(
     }
     std::shared_ptr<SharedLibrary> library;
     try { library = std::make_shared<SharedLibrary>(library_path); }
-    catch (const std::bad_alloc&) {
+    catch (const ams_mel::internal::LoadAdmissionClosed&) {
+        write_diagnostic("provider load admission permanently closed by shutdown",
+                         diagnostic, capacity, required);
+        return AMS_MEL_LIBRARY_LOAD_FAILED;
+    } catch (const std::bad_alloc&) {
         write_diagnostic("allocation failed", diagnostic, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
     } catch (const std::exception& error) {
@@ -165,6 +171,7 @@ extern "C" ams_mel_status_t ams_mel_rf_c2_close(
     ams_mel_rf_c2 **c2, char *diagnostic, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     clear_diagnostic(diagnostic, capacity, required);
     if (!c2 || bad_diagnostic(diagnostic, capacity)) {
         write_diagnostic("invalid argument", diagnostic, capacity, required);

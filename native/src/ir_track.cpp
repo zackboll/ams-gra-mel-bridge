@@ -1,3 +1,4 @@
+#include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
@@ -1035,7 +1036,7 @@ void run_worker(const std::shared_ptr<WorkerInput>& input) noexcept
     try {
         complete(input->completion, input->future); AMS_MEL_PROBE_RETURN(Track);
     } catch (...) {
-        /* A mutex/system failure must neither escape the detached thread nor
+        /* A mutex/system failure must neither escape the completion thread nor
          * destroy an unaccounted future/provider graph. */
         arm_worker(input);
         retain_worker(input);
@@ -1274,6 +1275,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_open(
     ams_mel_ir_track **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!session || !session->state || !config || !output || *output ||
         (!out && capacity) ||
@@ -1368,6 +1370,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_enable(
     ams_mel_ir_track *track, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!track || !track->state || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1423,6 +1426,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_get_capabilities(
     ams_mel_ir_track *track, ams_mel_ir_channel_capability **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!track || !track->state || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1434,6 +1438,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_metadata_open(
     ams_mel_ir_track_metadata **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!track || !track->state || !queue_capacity || !output || *output ||
         (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
@@ -1641,6 +1646,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_metadata_receive(
     ams_mel_ir_track_metadata_event **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1675,6 +1681,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_metadata_get_counters(
     ams_mel_ir_metadata_counters_v1 *output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || !metadata->state || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1689,6 +1696,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_metadata_close(
     ams_mel_ir_track_metadata **metadata, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!metadata || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try {
@@ -1720,6 +1728,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_metadata_event_view(
     const ams_mel_ir_track_metadata_event_v1 **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!event || !event->data || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1739,6 +1748,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_metadata_event_view_v2(
     const ams_mel_ir_track_metadata_event_v2 **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!event || !event->data || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1756,6 +1766,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_metadata_event_view_v3(
     const ams_mel_ir_track_metadata_event_v3 **output, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!event || !event->data || !output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1767,6 +1778,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_metadata_event_close(
     ams_mel_ir_track_metadata_event **event, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!event || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     try { delete std::exchange(*event, nullptr); return AMS_MEL_OK; }
@@ -1779,6 +1791,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_update(
     ams_mel_ir_track_update_request **out_request, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     irmel::TrackStatus status{};
     if (!track || !track->state || !update || !out_request || *out_request ||
@@ -1796,7 +1809,6 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_update(
     std::shared_ptr<Completion> completion;
     std::shared_ptr<WorkerInput> input;
     std::unique_ptr<ams_mel_ir_track_update_request> owner;
-    std::unique_ptr<std::thread> worker;
     try {
         completion = std::make_shared<Completion>();
         completion->channel = track->state;
@@ -1804,7 +1816,6 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_update(
         input->completion = completion;
         owner = std::make_unique<ams_mel_ir_track_update_request>();
         owner->state = completion;
-        worker = std::make_unique<std::thread>();
     } catch (...) {
         diagnostic("allocation failed before provider send", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -1874,8 +1885,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_update(
             throw std::system_error{
                 std::make_error_code(std::errc::resource_unavailable_try_again)};
 #endif
-        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input] { run_worker(input); })};
-        worker->detach();
+        ams_mel::internal::start_completion_worker(AMS_MEL_COMPLETION_TASK([input] { run_worker(input); }));
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
@@ -1891,7 +1901,6 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_update(
         return AMS_MEL_INTERNAL_ERROR;
     } catch (...) {
         retain_worker(input);
-        if (worker && worker->joinable()) (void)worker.release();
         input->launch_state.store(2U, std::memory_order_release);
         diagnostic("facade worker launch failed", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -1903,6 +1912,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_update_request_wait(
     ams_mel_ir_track_update_result_v1 *result, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || !request->state || !result || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -1922,6 +1932,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_update_request_close(
     ams_mel_ir_track_update_request **request, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     /* Drops the public owner only. Pending provider work, the future, the
@@ -1936,6 +1947,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_system_track_data_response(
     ams_mel_ir_track_system_response_request **out_request, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!track || !track->state || !response || !out_request || *out_request ||
         (!out && capacity) || !ams_mel_system_track_data::valid_flags(*response)) {
@@ -1948,7 +1960,6 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_system_track_data_response(
     std::shared_ptr<Completion> completion;
     std::shared_ptr<WorkerInput> input;
     std::unique_ptr<ams_mel_ir_track_system_response_request> owner;
-    std::unique_ptr<std::thread> worker;
     try {
         completion = std::make_shared<Completion>();
         completion->channel = track->state;
@@ -1956,7 +1967,6 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_system_track_data_response(
         input->completion = completion;
         owner = std::make_unique<ams_mel_ir_track_system_response_request>();
         owner->state = completion;
-        worker = std::make_unique<std::thread>();
     } catch (...) {
         diagnostic("allocation failed before provider send", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -2031,8 +2041,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_system_track_data_response(
             throw std::system_error{
                 std::make_error_code(std::errc::resource_unavailable_try_again)};
 #endif
-        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input] { run_worker(input); })};
-        worker->detach();
+        ams_mel::internal::start_completion_worker(AMS_MEL_COMPLETION_TASK([input] { run_worker(input); }));
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
@@ -2048,7 +2057,6 @@ extern "C" ams_mel_status_t ams_mel_ir_track_submit_system_track_data_response(
         return AMS_MEL_INTERNAL_ERROR;
     } catch (...) {
         retain_worker(input);
-        if (worker && worker->joinable()) (void)worker.release();
         input->launch_state.store(2U, std::memory_order_release);
         diagnostic("facade worker launch failed", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
@@ -2061,6 +2069,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_system_response_request_wait(
     ams_mel_ir_track_system_response_result_v1 *result, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || !request->state || !result || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
@@ -2080,6 +2089,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_system_response_request_close(
     ams_mel_ir_track_system_response_request **request, char *out,
     std::size_t capacity, std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!request || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     /* Drops the public owner only. Pending provider work, the future, the
@@ -2092,6 +2102,7 @@ extern "C" ams_mel_status_t ams_mel_ir_track_close(
     ams_mel_ir_track **track, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
+    const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!track || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = *track;

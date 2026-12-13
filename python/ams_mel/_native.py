@@ -662,6 +662,14 @@ ams_mel_session_close.argtypes = [
 ]
 ams_mel_session_close.restype = ctypes.c_int32
 
+# Keep existing consumers importable with a pre-shutdown ABI 0.1 facade.
+ams_mel_shutdown = getattr(_LIBRARY, "ams_mel_shutdown", None)
+if ams_mel_shutdown is not None:
+    ams_mel_shutdown.argtypes = [
+        ctypes.c_uint32, ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)
+    ]
+    ams_mel_shutdown.restype = ctypes.c_int32
+
 ams_mel_ir_stream_open = _LIBRARY.ams_mel_ir_stream_open
 ams_mel_ir_stream_open.argtypes = [
     SessionHandle,
@@ -2764,6 +2772,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_session_open_with_options",
     "ams_mel_session_get_provider_version",
     "ams_mel_session_close",
+    "ams_mel_shutdown",
     "ams_mel_ir_stream_open",
     "ams_mel_ir_image_control_open",
     "ams_mel_ir_stream_start",
