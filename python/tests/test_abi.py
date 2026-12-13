@@ -520,17 +520,22 @@ class AbiTests(unittest.TestCase):
                             str(root / "native/tests/scheduling_update_track_list_layout_probe.c"),
                             "-o", str(executable)], check=True)
             actual = list(map(int, subprocess.check_output([executable]).split()))
+        from ams_mel import TrackListResponse
+
         record = _native.IrUpdateTrackListResponseV1
         owner = _native.IrSchedulingUpdateTrackListMetadataHandle
         event = _native.IrSchedulingUpdateTrackListEventHandle
         self.assertEqual(record._fields_, [("command_id", ctypes.c_uint32), ("response", ctypes.c_uint32)])
         expected = self._layout(record, "command_id", "response")
+        self.assertEqual(expected, [8, 4, 0, 4])
         for handle in (owner, event):
             expected += [ctypes.sizeof(handle), ctypes.alignment(handle)]
         expected += [getattr(_native, "AMS_MEL_IR_TRACK_LIST_RESPONSE_" + suffix)
                      for suffix in ("NONE", "REJECTED", "REJECTED_EXPIRED", "ACCEPTED")]
         expected += [_native.AMS_MEL_IR_METADATA_UPDATE_TRACK_LIST_RESPONSE]
         self.assertEqual(actual, expected)
+        self.assertEqual(actual[8:12], [0, 1, 2, 3])
+        self.assertEqual([value.value for value in TrackListResponse], actual[8:12])
         pointer = ctypes.POINTER
         signatures = {
             "open": [_native.IrSchedulingHandle, ctypes.c_size_t, pointer(owner), pointer(ctypes.c_uint32)],

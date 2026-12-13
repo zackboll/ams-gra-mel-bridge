@@ -12,6 +12,7 @@ from ._ffi import _channel_capabilities
 from ._scheduling_execute_task_ack import ExecuteTaskAckStream, _open_execute_task_ack
 from ._scheduling_schedule_created import ScheduleCreatedStream, _open_schedule_created
 from ._scheduling_task_executing import TaskExecutingRepStream, _open_task_executing
+from ._scheduling_update_track_list import UpdateTrackListStream, _open_update_track_list
 from ._types import ChannelCapability
 
 
@@ -113,6 +114,18 @@ class SchedulingChannel:
         Serialize registration against other operations on this owner.
         """
         return _open_schedule_created(self, queue_capacity)
+
+    def open_update_track_list(self, queue_capacity: int = 16) -> UpdateTrackListStream:
+        """Explicitly register one-shot UpdateTrackListResponse metadata reception.
+
+        Available while Attached or Enabled, without enabling or submitting a
+        command. The positive capacity bounds the number of queued reports.
+        Local validation and preparation failures leave this independent attempt
+        available; native invocation consumes it. MEL failures raise
+        :class:`UpdateTrackListOpenError`. Serialize registration against other
+        operations on this owner.
+        """
+        return _open_update_track_list(self, queue_capacity)
 
     def close(self) -> None:
         """Close, or explicitly retry only a proven retained detach failure.

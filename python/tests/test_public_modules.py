@@ -139,6 +139,26 @@ class PublicModuleTests(unittest.TestCase):
             self.assertIs(type(restored), type(value))
             self.assertEqual(restored, value)
 
+    def test_scheduling_update_track_list_identity_and_private_boundary(self):
+        from ams_mel import _scheduling_update_track_list as impl
+
+        for name in ("TrackListResponse", "UpdateTrackListResponse", "UpdateTrackListCounters",
+                     "UpdateTrackListOpenError", "UpdateTrackListStream"):
+            with self.subTest(name=name):
+                value = getattr(impl, name)
+                for module in (ams_mel, ir):
+                    self.assertEqual(module.__all__.count(name), 1)
+                    self.assertIs(getattr(module, name), value)
+                self.assertNotIn(name, common.__all__)
+                self.assertNotIn(name, rf.__all__)
+                self.assertEqual(value.__module__, "ams_mel")
+                self.assertIs(pickle.loads(pickle.dumps(value)), value)
+        for module in (ams_mel, ir):
+            self.assertEqual({name for name in dir(module) if not name.startswith("_")
+                              and ("TrackList" in name or "PrioritizedTrack" in name)},
+                             {"TrackListResponse", "UpdateTrackListResponse", "UpdateTrackListCounters",
+                              "UpdateTrackListOpenError", "UpdateTrackListStream"})
+
     def test_track_identity_and_canonical_shared_values(self):
         from ams_mel import _track, _types
 

@@ -239,6 +239,13 @@ from ._scheduling_schedule_created import (
     ScheduleCreatedOpenError,
     ScheduleCreatedStream,
 )
+from ._scheduling_update_track_list import (
+    TrackListResponse,
+    UpdateTrackListCounters,
+    UpdateTrackListOpenError,
+    UpdateTrackListResponse,
+    UpdateTrackListStream,
+)
 from ._scheduling_task_executing import (
     TaskCompletionStatus,
     TaskExecutingRep,
@@ -519,6 +526,11 @@ __all__ = [
     "ScheduleCreatedCounters",
     "ScheduleCreatedOpenError",
     "ScheduleCreatedStream",
+    "TrackListResponse",
+    "UpdateTrackListCounters",
+    "UpdateTrackListOpenError",
+    "UpdateTrackListResponse",
+    "UpdateTrackListStream",
     "TrackConfig",
     "TrackChannel",
     "TrackStatus",
