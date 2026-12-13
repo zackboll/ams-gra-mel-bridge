@@ -6,6 +6,10 @@ use ams_mel_sys::{
 
 const FLAGS: [BufferFlag; 3] = [BufferFlag::Host, BufferFlag::Rdma, BufferFlag::Host];
 
+unsafe extern "C" {
+    fn ams_mel_test_unload_quiescence(operation: u32, timeout_ms: u32, values: *mut u64) -> i32;
+}
+
 fn open(case: &str) -> (Session, SchedulingChannel, ChannelView) {
     let session = Session::open(provider(), format!("registration020-{case}"), "").unwrap();
     let owner = session.open_scheduling_channel(&config()).unwrap();
@@ -633,6 +637,16 @@ fn metadata(fail_unregister: bool, log: &Log) {
         assert_eq!(retired, 1);
     }
     drop(pin);
+    let mut unload = [0; 5];
+    // SAFETY: test-only wait-and-seal writes five counters. Final-owner
+    // notification alone need not mean the completion task has retired.
+    assert_eq!(
+        unsafe { ams_mel_test_unload_quiescence(10, 5_000, unload.as_mut_ptr()) },
+        1,
+        "completion or unload still active: {unload:?}"
+    );
+    assert_eq!(unload[0], unload[1]);
+    assert_eq!((unload[2], unload[4]), (0, 0));
     log.check_cleanup_order(true);
     for event in [
         "scheduling_execute_task_ack_registration_attempted",

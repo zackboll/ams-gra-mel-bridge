@@ -74,20 +74,26 @@ retained rather than attempting speculative cleanup.
   the final obligation clears, queued reports drain after logical Close;
   already-admitted KeepAlive and CommsTest retain their own results and defer
   detach. Existing completion barriers and final-owner notifications precede
-  unload checks and subprocess exit. The tests neither synthesize metadata
-  nor complete a request from the binding.
+  unload checks. NATIVE-QA-002's test-only wait-and-seal separately checks
+  completion-task and unload retirement before subprocess exit; an owner
+  notification alone does not make that guarantee. The tests neither
+  synthesize metadata nor complete a request from the binding.
 
 ## Source and artifact provenance
 
-Starting and incorporated `origin/main` were both
+Starting `origin/main` was
 `5241c6577dfd7148d39a17628e3d0a4dc22d1ae0` (PR #302), repository tree
 `3119ba6ea0f28b802eaca4a1d089fbdef67aa01e`. Preflight used an isolated feature
-worktree and found no overlapping open branch/PR. The qualified native tree
-is `fdfa5863b1b50fad835646a84e04a3709b9ac181`. The PR records the delivered
-commit/tree and hosted synthetic-merge identity, which are not self-embedded
-in the commit.
+worktree and found no overlapping Scheduling Buffer work. The incorporated
+base is `c2c92f20b3af620d79513e56ce1916807a6dd6d3` (PR #301, NATIVE-QA-002),
+repository tree `a716debd35cbd2fd32a7ba54aa6967a862224e0e`, native tree
+`1e2acda7db3df500a657c9aed458b11efa69cd22`. That native change belongs to
+main, not to RUST-IR-036. The PR records the delivered commit/tree and hosted
+synthetic-merge identity, which are not self-embedded in the commit.
 
-Reused RUST-IR-035's GCC Debug tree from RUST-IR-033 and GCC Release, Clang
+For the initial qualification (native tree
+`fdfa5863b1b50fad835646a84e04a3709b9ac181`), reused RUST-IR-035's GCC Debug
+tree from RUST-IR-033 and GCC Release, Clang
 Debug/Release, Clang ASan/UBSan, and production ABI artifacts from RUST-IR-032.
 Verified clean originating native source trees, compiler IDs and versions,
 compile/link settings, runtime dependencies, test vs. production mode,
@@ -101,7 +107,7 @@ SHA-256 `19592e113c8cd02a612c403d35e2860597d9b0d5f3df8dbe658808c9486d3090`,
 362 versioned `AMS_MEL_0.1` exports (no test hooks), and SONAME
 `libams_mel_c.so.0`. Production ABI delta: **zero**.
 
-## Qualification results
+## Initial qualification results
 
 The CMake source and `ctest -N` inventory select **24** cases (22 registration,
 two all-stream), using
@@ -134,3 +140,11 @@ retirement/log-observation failures remain open. See
 [RUST-IR-035](rust-ir-035-scheduling-comms-metadata.md) for specific assertions
 and the distinction between exact reproduction and adjacent failure variants.
 No test, timeout, fixture or ownership contract was weakened.
+
+The initial Python discovery run passed **1,143 tests**. An unchanged
+checkout of the starting base, using the same GCC Debug test facade and
+mock, failed `StackedIsolatedTests.test_stacked_keepalive_throw` with exit
+`-6` (`stacked-keepalive-throw`); 1,143 ran with one failure. That is a
+baseline-only observation, not a reproduction of a different KeepAlive or
+CameraProtect assertion. The PR records refreshed results on the incorporated
+native tree, including the repository and pinned-documentation gates.
