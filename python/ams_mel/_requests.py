@@ -98,7 +98,8 @@ class ReturnRequest:
     Created by :meth:`ControlChannel.submit_bit_noop` (C2 BIT),
     :meth:`ControlChannel.submit_config_set` (C2 ConfigSet),
     :meth:`SchedulingChannel.exec_abort` (Scheduling AbortTask),
-    :meth:`SchedulingChannel.exec_stare` (Scheduling StareTask), and
+    :meth:`SchedulingChannel.exec_stare` (Scheduling StareTask),
+    :meth:`SchedulingChannel.exec_scan` (Scheduling ScanTask), and
     :meth:`ChannelView.send_keepalive` (common KeepAlive). All use cached
     Wait; timeout is not cancellation, and the
     request owns the admitted native family graph independently of its parents.

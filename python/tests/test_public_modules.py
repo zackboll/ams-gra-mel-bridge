@@ -72,9 +72,9 @@ class PublicModuleTests(unittest.TestCase):
         self.assertIs(type(config.sensor_location), ams_mel.ComponentLocation)
 
     def test_scheduling_identity_and_canonical_shared_values(self):
-        from ams_mel import _scheduling, _types
+        from ams_mel import _scheduling, _scheduling_scan, _types
 
-        for value in (_types.SchedulingConfig, _scheduling.SchedulingChannel):
+        for value in (_types.SchedulingConfig, _scheduling.SchedulingChannel, _scheduling_scan.SchedulingScanTask):
             name = value.__name__
             for module in (ams_mel, ir):
                 self.assertIn(name, module.__all__)
