@@ -552,6 +552,8 @@ class AbiTests(unittest.TestCase):
             self.assertIs(function.restype, ctypes.c_int32)
 
     def test_private_scheduling_task_events_abi(self) -> None:
+        from ams_mel import TaskEventType
+
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as temp:
             executable = Path(temp) / "layout"
@@ -579,6 +581,8 @@ class AbiTests(unittest.TestCase):
                          "RESERVED_12", "ACCEL_START", "ACCEL_COMPLETE")]
         expected += [_native.AMS_MEL_IR_METADATA_TASK_EVENTS]
         self.assertEqual(actual, expected)
+        self.assertEqual(actual[:7], [32, 8, 0, 4, 8, 16, 24])
+        self.assertEqual([value.value for value in TaskEventType], actual[11:19])
         pointer = ctypes.POINTER
         signatures = {
             "open": [_native.IrSchedulingHandle, ctypes.c_size_t, pointer(owner), pointer(ctypes.c_uint32)],

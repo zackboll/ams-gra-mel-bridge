@@ -159,6 +159,23 @@ class PublicModuleTests(unittest.TestCase):
                              {"TrackListResponse", "UpdateTrackListResponse", "UpdateTrackListCounters",
                               "UpdateTrackListOpenError", "UpdateTrackListStream"})
 
+    def test_scheduling_task_events_identity_and_private_boundary(self):
+        from ams_mel import _scheduling_task_events as impl
+
+        names = {"TaskEventType", "TaskEvents", "TaskEventsCounters", "TaskEventsOpenError", "TaskEventsStream"}
+        for name in names:
+            with self.subTest(name=name):
+                value = getattr(impl, name)
+                for module in (ams_mel, ir):
+                    self.assertEqual(module.__all__.count(name), 1)
+                    self.assertIs(getattr(module, name), value)
+                self.assertNotIn(name, common.__all__)
+                self.assertNotIn(name, rf.__all__)
+                self.assertEqual(value.__module__, "ams_mel")
+                self.assertIs(pickle.loads(pickle.dumps(value)), value)
+        for module in (ams_mel, ir):
+            self.assertEqual({name for name in dir(module) if name.startswith("TaskEvent")}, names)
+
     def test_track_identity_and_canonical_shared_values(self):
         from ams_mel import _track, _types
 
