@@ -547,6 +547,10 @@ struct MetadataState {
     void drain_callbacks(bool failed)
     {
         auto outstanding = callbacks_in_flight.load(std::memory_order_acquire);
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (const char *path = std::getenv("AMS_MEL_TEST_IMAGE_CANDIDATE_DRAIN"); path && outstanding)
+            std::ofstream{path};
+#endif
         while (outstanding != 0U) {
             callbacks_in_flight.wait(outstanding, std::memory_order_acquire);
             outstanding = callbacks_in_flight.load(std::memory_order_acquire);
@@ -1282,6 +1286,11 @@ void await_image_candidate_copies(const ams_mel_ir_track_metadata& queue)
 {
     queue.state->stop_admission();
     queue.state->await_payload_copies();
+}
+
+void fail_image_candidates(const ams_mel_ir_track_metadata& queue) noexcept
+{
+    queue.state->fail();
 }
 
 void drain_image_candidates(const ams_mel_ir_track_metadata& queue, bool failed)

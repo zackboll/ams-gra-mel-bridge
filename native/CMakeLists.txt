@@ -1019,6 +1019,10 @@ if(AMS_MEL_BUILD_TESTS)
     ams_mel_warnings(test_ir_image_candidate)
     add_test(NAME ir_image_candidate_contract COMMAND test_ir_image_candidate)
     set_tests_properties(ir_image_candidate_contract PROPERTIES TIMEOUT 40)
+    foreach(case IN ITEMS stop close drain)
+        add_test(NAME ir_image_candidate_${case} COMMAND test_ir_image_candidate ${case})
+        set_tests_properties(ir_image_candidate_${case} PROPERTIES TIMEOUT 20)
+    endforeach()
 
     # IRMEL-ADA-010: opt-in Image LineOfSightQuaternion reception, compiled as
     # C. The in-flight teardown case runs in its own process because it leaves a

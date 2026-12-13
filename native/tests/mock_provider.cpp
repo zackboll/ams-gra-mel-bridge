@@ -2433,8 +2433,8 @@ irmel::CandidateObjectMessage rich_candidate_object_message();
 using ImageCandidateCallback =
     std::function<void(irmel::Channel&, const irmel::CandidateObjectMessage*)>;
 
-// Only the single-channel race scenario uses this hook. The test joins the
-// caller before Session Close; no mock DSO pin is needed.
+// Only the single-channel race fixtures use this hook. They keep the graph
+// or Session alive until the caller has returned into the test executable.
 std::function<void()> emit_image_candidate;
 extern "C" __attribute__((visibility("default"))) void mock_emit_image_candidate()
 {
@@ -2514,7 +2514,8 @@ public:
         los_quaternion_.finish(*this, scenario_);
         if (candidate_) {
             candidate_(*this, nullptr); // retained even after refusal/exception
-            if (scenario_ == "candidate43-race") emit_image_candidate = {};
+            if (scenario_ == "candidate43-race" || scenario_ == "candidate43-detach-fail")
+                emit_image_candidate = {};
         }
         if (scenario_ == "image-metadata-navigation-register-fail" ||
             scenario_ == "image-metadata-navigation-register-throw") {
@@ -3083,7 +3084,7 @@ public:
     {
         if (scenario_ == "candidate43-absent" || candidate_) std::abort();
         candidate_ = std::move(callback);
-        if (scenario_ == "candidate43-race") {
+        if (scenario_ == "candidate43-race" || scenario_ == "candidate43-detach-fail") {
             emit_image_candidate = [this, deliver = candidate_] {
                 auto message = rich_candidate_object_message();
                 deliver(*this, &message);
@@ -8089,6 +8090,16 @@ public:
             !std::dynamic_pointer_cast<MockTrackChannel>(channel) &&
             !std::dynamic_pointer_cast<MockSchedulingChannel>(channel) &&
             !std::dynamic_pointer_cast<MockStackedImageChannel>(channel)) std::abort();
+        if (instance_ == "candidate43-detach-fail") {
+            if (!detach_failed_) {
+                retained_image_ = channel;
+                detach_failed_ = true;
+                record("channel_detach_failed");
+                return Return::Fail;
+            }
+            if (retained_image_ != channel) std::abort();
+            retained_image_.reset();
+        }
         if (instance_ == "stacked-detach-throw" && !detach_failed_) {
             detach_failed_ = true;
             record("channel_detach_failed");
@@ -8171,6 +8182,7 @@ private:
     std::string instance_;
     bool initialized_{};
     bool detach_failed_{};
+    std::shared_ptr<irmel::Channel> retained_image_;
     std::vector<irmel::ChannelCapability> capabilities_;
 };
 struct UnloadRecorder {

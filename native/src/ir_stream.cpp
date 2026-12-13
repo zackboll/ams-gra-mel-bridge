@@ -2314,6 +2314,9 @@ ImageCleanupOutcome image_stream_cleanup(
         }
         image_cleanup_barrier(detached ? "detach-ok" : "detach-failed");
         if (!detached) {
+            // The provider can still enter callbacks. Fail the queue without
+            // draining entries, before releasing cleanup ownership to a retry.
+            if (stream.image_candidates) fail_image_candidates(*stream.image_candidates);
             /* Detach ownership is uncertain: the provider may still own the
              * channel. Restore the graph into the shared state under the lock
              * so a retry (public Close) can attempt detach again, and make the
@@ -2341,7 +2344,6 @@ ImageCleanupOutcome image_stream_cleanup(
             /* IRMEL-ADA-010: same fail-safe retention for the independent
              * LineOfSightQuaternion owner and its registered callback. */
             image_los_quaternion_stream_failed(los_quaternion);
-            if (stream.image_candidates) drain_image_candidates(*stream.image_candidates, true);
             if (stream.comms_metadata) stream.comms_metadata->deactivate(true);
             return ImageCleanupOutcome::Failed;
         }

@@ -3,9 +3,11 @@
 #include <dlfcn.h>
 #include <pthread.h>
 #include <sched.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "%d: %s\n", __LINE__, #x); exit(1); } } while (0)
@@ -208,6 +210,40 @@ static void (*emit)(void);
 static void *deliver(void *arg) { emit(); return arg; }
 static void *stop(void *arg) { CALL(ams_mel_ir_stream_stop, image); return arg; }
 
+static void open_emitter(const char *scenario)
+{
+    attach(scenario);
+    CALL(ams_mel_ir_image_candidate_open, image, 1, &queue, NULL);
+    void *lib = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_NOLOAD);
+    CHECK(lib);
+    void *symbol = dlsym(lib, "mock_emit_image_candidate");
+    CHECK(symbol && sizeof emit == sizeof symbol);
+    memcpy(&emit, &symbol, sizeof emit);
+    CHECK(!dlclose(lib));
+}
+
+static int64_t monotonic_ms(void)
+{
+    struct timespec now;
+    CHECK(!clock_gettime(CLOCK_MONOTONIC, &now));
+    return (int64_t)now.tv_sec * 1000 + now.tv_nsec / 1000000;
+}
+
+static void wait_marker(const char *path)
+{
+    const int64_t limit = monotonic_ms() + 5000;
+    while (access(path, F_OK)) {
+        CHECK(monotonic_ms() < limit);
+        sched_yield();
+    }
+}
+
+static void release_callback(const char *path)
+{
+    FILE *file = fopen(path, "w");
+    CHECK(file && !fclose(file));
+}
+
 static void race(int close_receiver)
 {
     char dir[] = "/tmp/ams-candidate-XXXXXX";
@@ -217,25 +253,17 @@ static void race(int close_receiver)
     snprintf(entered, sizeof entered, "%s.entered", base);
     snprintf(waiting, sizeof waiting, "%s.waiting", base);
     snprintf(release, sizeof release, "%s.release", base);
-    attach("candidate43-race");
-    CALL(ams_mel_ir_image_candidate_open, image, 1, &queue, NULL);
-    void *lib = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_NOLOAD);
-    CHECK(lib);
-    void *symbol = dlsym(lib, "mock_emit_image_candidate");
-    CHECK(symbol && sizeof emit == sizeof symbol);
-    memcpy(&emit, &symbol, sizeof emit);
-    CHECK(!dlclose(lib));
+    open_emitter("candidate43-race");
     CHECK(!setenv("AMS_MEL_TEST_TRACK_COPY_BARRIER", base, 1));
     CHECK(!setenv("AMS_MEL_TEST_IMAGE_CANDIDATE_WAIT", waiting, 1));
     pthread_t producer, closer;
     CHECK(!pthread_create(&producer, NULL, deliver, NULL));
-    while (access(entered, F_OK)) sched_yield();
+    wait_marker(entered);
     if (close_receiver) CALL(ams_mel_ir_track_metadata_close, &queue);
     CHECK(!pthread_create(&closer, NULL, stop, NULL));
-    while (access(waiting, F_OK)) sched_yield();
+    wait_marker(waiting);
     if (queue) empty(AMS_MEL_STREAM_STOPPED);
-    FILE *file = fopen(release, "w");
-    CHECK(file && !fclose(file));
+    release_callback(release);
     CHECK(!pthread_join(producer, NULL) && !pthread_join(closer, NULL));
     CHECK(!unsetenv("AMS_MEL_TEST_TRACK_COPY_BARRIER"));
     CHECK(!unsetenv("AMS_MEL_TEST_IMAGE_CANDIDATE_WAIT"));
@@ -245,8 +273,113 @@ static void race(int close_receiver)
     CHECK(!unlink(entered) && !unlink(waiting) && !unlink(release) && !rmdir(dir));
 }
 
-int main(void)
+struct terminal_job {
+    int close_owner;
+    atomic_int returned;
+    ams_mel_status_t status;
+};
+
+static void *terminate_image(void *arg)
 {
+    struct terminal_job *job = arg;
+    job->status = job->close_owner ? ams_mel_ir_stream_close(&image, ARGS)
+                                   : ams_mel_ir_stream_stop(image, ARGS);
+    atomic_store(&job->returned, 1);
+    return NULL;
+}
+
+static int recorded(const char *path, const char *event)
+{
+    FILE *file = fopen(path, "r");
+    char line[128];
+    int found = 0;
+    CHECK(file);
+    while (fgets(line, sizeof line, file))
+        if (!strcmp(line, event)) found = 1;
+    CHECK(!ferror(file) && !fclose(file));
+    return found;
+}
+
+/* Unlike race(), this barrier is after entry accounting but BEFORE admission.
+ * Run each case in its own process because shutdown closes loader admission. */
+static void parked_entry(const char *mode)
+{
+    const int drain = !strcmp(mode, "drain");
+    struct terminal_job job = {.close_owner = !strcmp(mode, "close")};
+    CHECK(drain || job.close_owner || !strcmp(mode, "stop"));
+    char dir[] = "/tmp/ams-entry-XXXXXX";
+    char base[128], entered[128], release[128], waiting[128], log[128];
+    CHECK(mkdtemp(dir));
+    snprintf(base, sizeof base, "%s/barrier", dir);
+    snprintf(entered, sizeof entered, "%s/barrier.entered", dir);
+    snprintf(release, sizeof release, "%s/barrier.release", dir);
+    snprintf(waiting, sizeof waiting, "%s/draining", dir);
+    snprintf(log, sizeof log, "%s/log", dir);
+    CHECK(!setenv("AMS_MEL_TEST_LIFETIME_LOG", log, 1));
+    open_emitter(drain ? "candidate43-race" : "candidate43-detach-fail");
+    emit(); /* Leave one accepted event queued across terminal cleanup. */
+    if (!drain) CALL(ams_mel_session_close, &session);
+    CHECK(!setenv("AMS_MEL_TEST_TRACK_CALLBACK_BARRIER", base, 1));
+    if (drain) CHECK(!setenv("AMS_MEL_TEST_IMAGE_CANDIDATE_DRAIN", waiting, 1));
+    pthread_t producer, closer;
+    CHECK(!pthread_create(&producer, NULL, deliver, NULL));
+    wait_marker(entered);
+    ams_mel_ir_metadata_counters_v1 counts;
+    CALL(ams_mel_ir_track_metadata_get_counters, queue, &counts);
+    CHECK(counts.events_received == 2 && !counts.events_dropped_queue_full);
+    CHECK(!pthread_create(&closer, NULL, terminate_image, &job));
+    if (drain) {
+        wait_marker(waiting);
+        CHECK(recorded(log, "channel_destroyed\n") && !atomic_load(&job.returned));
+    } else {
+        const int64_t limit = monotonic_ms() + 5000;
+        while (!atomic_load(&job.returned) && monotonic_ms() < limit) sched_yield();
+        if (!atomic_load(&job.returned)) {
+            CHECK(recorded(log, "channel_detach_failed\n"));
+            release_callback(release);
+            CHECK(!pthread_join(producer, NULL) && !pthread_join(closer, NULL));
+            fprintf(stderr, "%s: detach refused; terminal call missed deadline while parked; "
+                            "returned after callback release (status %d)\n", mode, (int)job.status);
+            _Exit(EXIT_FAILURE);
+        }
+        CHECK(job.status == AMS_MEL_PROVIDER_FAILED && image);
+        CHECK(recorded(log, "channel_detach_failed\n") && !recorded(log, "channel_destroyed\n"));
+        CHECK(!recorded(log, "control_destroyed\n") && !recorded(log, "library_unloaded\n"));
+        CHECK(ams_mel_shutdown(0, ARGS) == AMS_MEL_TIMEOUT);
+    }
+    ams_mel_ir_track_metadata_event *event = receive(3);
+    CALL(ams_mel_ir_track_metadata_event_close, &event);
+    const ams_mel_status_t terminal = drain ? AMS_MEL_STREAM_STOPPED : AMS_MEL_PROVIDER_FAILED;
+    empty(terminal);
+    release_callback(release);
+    CHECK(!pthread_join(producer, NULL) && !pthread_join(closer, NULL));
+    CHECK(!unsetenv("AMS_MEL_TEST_TRACK_CALLBACK_BARRIER"));
+    empty(terminal);
+    if (drain) {
+        CHECK(job.status == AMS_MEL_OK);
+        CHECK(!unsetenv("AMS_MEL_TEST_IMAGE_CANDIDATE_DRAIN") && !unlink(waiting));
+        detach();
+    } else {
+        CHECK(ams_mel_shutdown(0, ARGS) == AMS_MEL_TIMEOUT);
+        /* Retry detaches the retained channel, but the stream stays failed. */
+        CHECK(ams_mel_ir_stream_close(&image, ARGS) == AMS_MEL_PROVIDER_FAILED && !image);
+    }
+    CALL(ams_mel_shutdown, 10000);
+    CHECK(recorded(log, "channel_detached\n") && recorded(log, "channel_destroyed\n"));
+    CHECK(recorded(log, "control_destroyed\n") && recorded(log, "library_unloaded\n"));
+    empty(terminal);
+    CALL(ams_mel_ir_track_metadata_close, &queue);
+    CHECK(!unsetenv("AMS_MEL_TEST_LIFETIME_LOG"));
+    CHECK(!unlink(entered) && !unlink(release) && !unlink(log) && !rmdir(dir));
+}
+
+int main(int argc, char **argv)
+{
+    if (argc == 2) {
+        parked_entry(argv[1]);
+        return EXIT_SUCCESS;
+    }
+    CHECK(argc == 1);
     refuse("candidate43-absent", AMS_MEL_INITIALIZATION_FAILED, UINT32_MAX);
     refuse("candidate43-fail", AMS_MEL_PROVIDER_FAILED, AMS_MEL_IR_RETURN_FAIL);
     refuse("candidate43-bad-pointer", AMS_MEL_PROVIDER_FAILED, AMS_MEL_IR_RETURN_BAD_POINTER);

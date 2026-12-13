@@ -177,6 +177,8 @@ bool claim_image_candidates(ImageStreamState& stream,
     std::shared_ptr<ams::iface::irmel::ImageChannel>& channel);
 void stop_image_candidates(const ams_mel_ir_track_metadata& queue);
 void await_image_candidate_copies(const ams_mel_ir_track_metadata& queue);
+void fail_image_candidates(const ams_mel_ir_track_metadata& queue) noexcept;
+// Only after successful detach and channel destruction.
 void drain_image_candidates(const ams_mel_ir_track_metadata& queue, bool failed);
 
 void image_metadata_stream_stopped(const std::shared_ptr<ImageMetadataState>& state) noexcept;
