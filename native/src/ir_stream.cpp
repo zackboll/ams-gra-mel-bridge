@@ -129,8 +129,8 @@ void increment(std::uint64_t& value) noexcept
  *     dedicated, preallocated retention slot for that exact Buffer.
  *
  * The slot lives in CallbackState::retention_slots, a vector sized from the
- * configured buffer_count and filled in ams_mel_ir_stream_start() BEFORE
- * channel->enable(), i.e. strictly before any provider callback can occur.
+ * maximum combined pool and filled before attachment. In the sizing argument
+ * below, buffer_count includes all eligible application buffers.
  * Moving the exact callback shared_ptr<Buffer> into an already-constructed
  * empty slot allocates nothing and cannot throw, so an uncertain release
  * always has a permanent owner and the exact callback wrapper can never be
@@ -603,6 +603,7 @@ struct CallbackState {
         std::shared_ptr<irmel::Buffer> buffer;
         bool already_counted{};
     };
+    static constexpr std::size_t application_limit = 16U;
     struct HostRange {
         std::uintptr_t base;
         std::size_t size;
@@ -659,15 +660,14 @@ struct CallbackState {
      * emergency ownership for provider Buffers whose release() left ownership
      * uncertain.
      *
-     * Sized from the configured buffer_count and populated in
-     * ams_mel_ir_stream_start() before channel->enable(), so it is complete
+     * Sized from the maximum combined pool before attachment, so it is complete
      * before any provider callback can run. Each element is an empty
      * shared_ptr; moving a shared_ptr<Buffer> into an existing empty element
      * allocates nothing and cannot throw.
      *
      * free_retention_slots lists the indices currently available. acquire and
      * return are both O(1) and allocation-free (pop_back/push_back on a vector
-     * whose capacity was reserved at Start). Guarded by mutex. */
+     * whose capacity was reserved before attach). Guarded by mutex. */
     std::vector<std::shared_ptr<irmel::Buffer>> retention_slots;
     std::vector<std::size_t> free_retention_slots;
 
@@ -725,10 +725,42 @@ struct CallbackState {
     std::condition_variable release_ready;
     std::size_t release_obligations{};
 
+    // Unpublished state only. Never rebuild free lists over live obligations.
+    void prepare_slots(std::size_t slots)
+    {
+        retention_slots.resize(slots);
+        uncertain_slots.resize(slots);
+        deferred_releases.resize(slots);
+        free_retention_slots.reserve(slots);
+        free_uncertain_slots.reserve(slots);
+        free_deferred_releases.reserve(slots);
+        pending_deferred_releases.reserve(slots);
+        for (std::size_t i = 0; i < slots; ++i) {
+            free_retention_slots.push_back(i);
+            free_uncertain_slots.push_back(i);
+            free_deferred_releases.push_back(i);
+        }
+    }
+
+    // Called with the lifecycle mutex held. One outstanding checkout anywhere
+    // freezes membership: a wrapper need not share the original control block.
+    bool pool_idle() const noexcept
+    {
+        return !callbacks_in_flight.load(std::memory_order_acquire) && !retained_frames &&
+            !release_obligations && !release_executor_owned &&
+            !uncertain_release.load(std::memory_order_acquire);
+    }
+
     /* Acquires one dedicated retention (HOLD) slot, or no_retention_slot when
      * the pool is exhausted. Caller must hold mutex. Allocation-free. */
     std::size_t acquire_retention_slot() noexcept
     {
+        // Reserve for growth without granting more checkouts than the live
+        // pool. In particular, immediate reuse still requires the previous
+        // generation to hand off its HOLD slot before calling release().
+        if (!control_only && accepting &&
+            retention_slots.size() - free_retention_slots.size() >= registered_ranges.size())
+            return no_retention_slot;
         if (free_retention_slots.empty() || exhaust_retention_slots_failpoint())
             return no_retention_slot;
         const std::size_t index = free_retention_slots.back();
@@ -811,7 +843,7 @@ struct CallbackState {
      *
      *   1. publish uncertain_release and move the exact callback shared_ptr
      *      into this frame's dedicated preallocated slot. Allocation-free,
-     *      lock-free, and cannot throw: the slot was constructed at Start, is
+     *      lock-free, and cannot throw: the slot was constructed before attach, is
      *      owned exclusively by this frame, and retention_slots is never
      *      resized or cleared again. This alone guarantees the wrapper is
      *      never destroyed, so no destructor-driven second release can occur,
@@ -863,7 +895,7 @@ struct CallbackState {
         }
     }
 
-    void image(const irmel::FrameHeader& header,
+    void image(const irmel::Channel& source, const irmel::FrameHeader& header,
                std::shared_ptr<irmel::Buffer> incoming) noexcept
     {
         /* Task 030B checked-out-buffer state machine. Exactly one of the
@@ -947,7 +979,7 @@ struct CallbackState {
                 /* Acquire this frame's dedicated retention slot while it is
                  * still in a normal-success state, strictly before any
                  * release() for this buffer can be attempted. Allocation-free:
-                 * the slot objects and the free list were built at Start. */
+                 * the slot objects and the free list were built before attach. */
                 release.retention = acquire_retention_slot();
                 epoch = acquisition_epoch;
                 acquisition_admitted = accepting;
@@ -1011,6 +1043,9 @@ struct CallbackState {
                 increment(counters.malformed_or_unsupported_frames);
                 return;
             }
+            // No layout is required for disabled or registration-time reentry.
+            // The armed releaser still returns the exact checkout once.
+            if (!acquisition_admitted) return;
             if (header.getWidth() == 0U || header.getHeight() == 0U ||
                 header.getBitsPerPixel() != 8U || header.getNumBands() != 1U ||
                 header.getFormat() != irmel::PixelFormat::Mono ||
@@ -1042,6 +1077,11 @@ struct CallbackState {
             bool registered = false;
             {
                 std::lock_guard lock{mutex};
+                const auto graph = owner.lock();
+                if (!graph || graph->channel.get() != &source) {
+                    increment(counters.malformed_or_unsupported_frames);
+                    return;
+                }
                 for (const auto& range : registered_ranges) {
                     if (range.base == base && size <= range.size) {
                         registered = true;
@@ -1570,19 +1610,30 @@ CommonChannelAccess common_from_stream(const ams_mel_ir_stream *owner)
            bool removing, ams_mel_ir_return_t *result) noexcept {
             auto state = std::static_pointer_cast<ImageStreamState>(erased);
             return buffer_registration(state, state->callback->mutex, state->callback->lifecycle,
-                Lifecycle::Attached, state->control_only, state->application_buffers, state->channel,
+                Lifecycle::Attached, true, state->application_buffers, state->channel,
                 buffer, removing, result,
                 [](ams_mel_ir_buffer& object) noexcept {
                     auto owner = std::static_pointer_cast<ImageStreamState>(object.channel_owner);
                     return reconcile_buffer(object, owner->callback->mutex, owner->application_buffers,
-                        [&] { return owner->callback->callbacks_in_flight.load(std::memory_order_acquire) == 0 &&
-                            owner->callback->retained_frames == 0 && owner->callback->release_obligations == 0 &&
-                            !owner->callback->release_executor_owned &&
-                            !owner->callback->uncertain_release.load(std::memory_order_acquire); });
-                }, [&] { return !state->callback->uncertain_release.load(std::memory_order_acquire) &&
-                    state->callback->callbacks_in_flight.load(std::memory_order_acquire) == 0 &&
-                    state->callback->retained_frames == 0 && state->callback->release_obligations == 0 &&
-                    !state->callback->release_executor_owned; });
+                        [&] { return owner->callback->pool_idle(); });
+                }, [&] {
+                    return !state->acquisition_transition && state->callback->pool_idle() &&
+                        (state->control_only || removing ||
+                         (state->application_buffers.count < CallbackState::application_limit &&
+                          buffer.storage.size() >= state->buffer_size));
+                }, [](ImageStreamState& owner, const ams_mel_ir_buffer& object, bool remove) noexcept {
+                    if (owner.control_only) return;
+                    // Never use provider getters for allocation bounds. The
+                    // public owner cannot close until reconciliation succeeds.
+                    const auto base = reinterpret_cast<std::uintptr_t>(object.storage.data());
+                    auto& ranges = owner.callback->registered_ranges;
+                    if (remove) {
+                        // A refused register may never have published a range.
+                        std::erase_if(ranges, [base](const auto& r) { return r.base == base; });
+                    } else {
+                        ranges.push_back({base, object.storage.size()}); // reserved before attach
+                    }
+                });
         }};
 }
 } // namespace ams_mel_common
@@ -1614,7 +1665,7 @@ namespace {
  *
  * Corrective (PR #42 second review). The authoritative owner of a failed
  * Buffer is this frame's dedicated retention slot in
- * CallbackState::retention_slots, which was constructed at Start, before any
+ * CallbackState::retention_slots, which was constructed before attach, before any
  * provider callback and therefore long before this release() was attempted.
  * Moving the callback shared_ptr into that existing empty slot is
  * allocation-free and cannot throw, so the exact callback wrapper survives for
@@ -1669,6 +1720,7 @@ ImageCleanupOutcome finish_deferred_cleanup_from_external_owner(
             {
                 std::unique_lock lock{callback.mutex};
                 state->cleanup_done.wait(lock, [&] { return !state->cleanup_in_progress; });
+                if (state->application_buffers.count) return ImageCleanupOutcome::NotRequired;
                 if (state->cleanup_complete)
                     return state->cleanup_ok ? ImageCleanupOutcome::Succeeded
                                              : ImageCleanupOutcome::Failed;
@@ -1788,7 +1840,7 @@ int ams_mel_test_lost_cleanup_rescue() noexcept
 class Listener final : public irmel::ImageListener {
 public:
     explicit Listener(std::shared_ptr<CallbackState> state) : state_{std::move(state)} {}
-    void onImage(const irmel::Channel&, const irmel::FrameHeader& header,
+    void onImage(const irmel::Channel& source, const irmel::FrameHeader& header,
                  std::shared_ptr<irmel::Buffer> buffer) override
     {
         struct CallbackEntry {
@@ -1811,7 +1863,7 @@ public:
             }
         } entry{*state_};
         /* No listener-stack Buffer owner may survive executor completion. */
-        state_->image(header, std::move(buffer));
+        state_->image(source, header, std::move(buffer));
     }
 private:
     std::shared_ptr<CallbackState> state_;
@@ -1882,18 +1934,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_open(
         CallbackState prepared;
         prepared.checkouts.resize(capacity);
         const auto slots = limit + 2U;
-        prepared.retention_slots.resize(slots);
-        prepared.uncertain_slots.resize(slots);
-        prepared.deferred_releases.resize(slots);
-        prepared.free_retention_slots.reserve(slots);
-        prepared.free_uncertain_slots.reserve(slots);
-        prepared.free_deferred_releases.reserve(slots);
-        prepared.pending_deferred_releases.reserve(slots);
-        for (std::size_t i = 0; i < slots; ++i) {
-            prepared.free_retention_slots.push_back(i);
-            prepared.free_uncertain_slots.push_back(i);
-            prepared.free_deferred_releases.push_back(i);
-        }
+        prepared.prepare_slots(slots);
         auto& callback = *state->callback;
         std::lock_guard lock{callback.mutex};
         if (!state->control_only || !state->image_channel || callback.checkout_installed ||
@@ -2036,7 +2077,16 @@ void logical_stop(ImageStreamState& stream, bool failed) noexcept
     try {
         {
             std::lock_guard lock{stream.callback->mutex};
-            if (stream.application_buffers.count) return;
+            if (stream.application_buffers.count) {
+                // Start failure cannot roll back provider ownership. Refuse
+                // restart without discarding accepted data or attempting detach.
+                if (failed) {
+                    stream.callback->accepting = false;
+                    stream.callback->lifecycle = Lifecycle::Failed;
+                    stream.callback->ready.notify_all();
+                }
+                return;
+            }
             stream.callback->accepting = false;
             stream.stop_requested = true;
             if (stream.comms_metadata) stream.comms_metadata->deactivate(failed);
@@ -2509,6 +2559,8 @@ static ams_mel_status_t open_image(
         config->queue_capacity == 0U)) ||
         config->buffer_size > static_cast<std::size_t>(
             std::numeric_limits<std::int64_t>::max()) ||
+        (!control_only && config->buffer_count > std::numeric_limits<std::size_t>::max() -
+            CallbackState::application_limit) ||
         (!control_only && config->buffer_count - 1U > static_cast<std::size_t>(
             std::numeric_limits<std::int64_t>::max())) ||
         !valid_view(config->channel_id.descriptive_label) ||
@@ -2537,20 +2589,16 @@ static ams_mel_status_t open_image(
         state->buffer_count = config->buffer_count;
         state->buffer_size = config->buffer_size;
         state->instance = state->session->instance;
-        if (!control_only)
+        if (!control_only) {
             state->buffer_factory = state->session->library->symbol<BufferFactory>("getBuffer");
-        else {
-            /* These are empty callback ownership slots, NOT image buffers or
-             * sample storage. Install before attach, which may call the listener
-             * synchronously. Two slots allow release() to reenter the listener;
-             * arbitrary excess delivery falls back to fail-safe retention. */
-            state->callback->retention_slots.resize(2U);
-            state->callback->free_retention_slots = {1U, 0U};
-            state->callback->deferred_releases.resize(2U);
-            state->callback->free_deferred_releases = {1U, 0U};
-            state->callback->pending_deferred_releases.reserve(2U);
-            state->callback->uncertain_slots.resize(2U);
-            state->callback->free_uncertain_slots = {1U, 0U};
+            // Registration itself can reenter onImage before Start. Allocate
+            // ownership metadata (not the internal pixel pool) before attach.
+            const auto slots = state->buffer_count + CallbackState::application_limit;
+            state->callback->registered_ranges.reserve(slots);
+            state->callback->prepare_slots(slots);
+        } else {
+            // Control-only: allow an unsolicited callback and release reentry.
+            state->callback->prepare_slots(2U);
         }
         mel::ForeignKey key{copy_view(config->sensor_location.key),
                             copy_view(config->sensor_location.system_name)};
@@ -2700,7 +2748,8 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
     try {
         {
             std::lock_guard lock{state.callback->mutex};
-            if (state.acquisition_transition ||
+            if (state.acquisition_transition || state.application_buffers.operation ||
+                state.application_buffers.uncertain ||
                 state.callback->uncertain_release.load(std::memory_order_acquire))
                 return AMS_MEL_PROVIDER_FAILED;
             switch (state.callback->lifecycle) {
@@ -2763,48 +2812,10 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
             }
             {
                 std::lock_guard lock{state.callback->mutex};
-                state.callback->registered_ranges.clear();
-                state.callback->registered_ranges.reserve(state.storage.size());
-                for (const auto& bytes : state.storage) {
+                // Application ranges already published before first Start survive.
+                for (const auto& bytes : state.storage)
                     state.callback->registered_ranges.push_back(
                         {reinterpret_cast<std::uintptr_t>(bytes.data()), bytes.size()});
-                }
-                /* Corrective (PR #42 second review): build this stream's
-                 * emergency failed-buffer ownership BEFORE channel->enable(),
-                 * i.e. strictly before any provider callback can occur, and size
-                 * it from the configured buffer_count rather than a process-global
-                 * constant. Every simultaneously registered provider buffer can
-                 * therefore be owned permanently without allocating anything after
-                 * a release() has failed. */
-                if (state.callback->retention_slots.size() < state.buffer_count)
-                    state.callback->retention_slots.resize(state.buffer_count);
-                state.callback->free_retention_slots.clear();
-                state.callback->free_retention_slots.reserve(
-                    state.callback->retention_slots.size());
-                for (std::size_t i = state.callback->retention_slots.size(); i-- > 0U;) {
-                    if (!state.callback->retention_slots[i])
-                        state.callback->free_retention_slots.push_back(i);
-                }
-                /* One active execution slot enforces the provider-call bound.
-                 * Callback reentry cannot wait for that slot, so buffer_count
-                 * preallocated deferred owners cover every distinct checkout that
-                 * can be returned by a reentrant rejection. */
-                if (state.callback->deferred_releases.size() < state.buffer_count)
-                    state.callback->deferred_releases.resize(state.buffer_count);
-                if (state.callback->uncertain_slots.size() < state.buffer_count)
-                    state.callback->uncertain_slots.resize(state.buffer_count);
-                state.callback->free_uncertain_slots.clear();
-                state.callback->free_uncertain_slots.reserve(state.buffer_count);
-                for (std::size_t i = state.callback->uncertain_slots.size(); i-- > 0U;)
-                    if (!state.callback->uncertain_slots[i])
-                        state.callback->free_uncertain_slots.push_back(i);
-                state.callback->free_deferred_releases.clear();
-                state.callback->free_deferred_releases.reserve(state.buffer_count);
-                state.callback->pending_deferred_releases.clear();
-                state.callback->pending_deferred_releases.reserve(state.buffer_count);
-                for (std::size_t i = state.callback->deferred_releases.size(); i-- > 0U;)
-                    if (!state.callback->deferred_releases[i].buffer)
-                        state.callback->free_deferred_releases.push_back(i);
             }
         }
         bool enable;
@@ -3156,8 +3167,10 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_stop(
             failed = stream->state->callback->lifecycle == Lifecycle::Failed;
             if (!stream->state->channel)
                 return failed ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK;
-            if (stream->state->control_only)
-                stream->state->callback->lifecycle = failed ? Lifecycle::Failed : Lifecycle::Stopping;
+            // Linearize terminal admission with the registration count check;
+            // do not leave an Attached window before logical_stop().
+            stream->state->callback->accepting = false;
+            stream->state->callback->lifecycle = failed ? Lifecycle::Failed : Lifecycle::Stopping;
         }
         return teardown(stream->state, failed, out, capacity, required);
     } catch (const std::bad_alloc&) {

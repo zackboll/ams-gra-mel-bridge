@@ -4,7 +4,8 @@ private with AMS.MEL_C_API;
 package AMS.MEL.IR.Buffer is
    --  Standalone provider Buffer with stable, zero-initialized bridge-owned
    --  host bytes. Channel.Register_Buffer retains its native graph without
-   --  transferring ownership. No acquisition, image view or checkout release.
+   --  transferring ownership. For Mono8 acquisition use Image.Receive or
+   --  Image.Acquire_Frame, not direct storage access or checkout release here.
    --  While registration is active or uncertain, property/byte/flag operations
    --  and Close raise Provider_Error. Successful unregister must also reconcile
    --  remaining provider ownership before these operations become available.
@@ -127,7 +128,7 @@ package AMS.MEL.IR.Buffer is
    --  Implementation entry shared with Channel.Register_Buffer; retains native
    --  resources without transferring this limited owner's public ownership.
    --  @param Channel Weak view of an attached, disabled C2, Health, Instrumentation,
-   --  Track, Scheduling, Stacked or control-only Image channel from the same native Session.
+   --  Track, Scheduling, Stacked or Image channel from the same native Session.
    --  @param Object Initialized unregistered Buffer; bytes and flags are blocked
    --  after entry until successful unregister and safe ownership reconciliation.
    --  @exception Provider_Error Invalid association/lifecycle, duplicate,

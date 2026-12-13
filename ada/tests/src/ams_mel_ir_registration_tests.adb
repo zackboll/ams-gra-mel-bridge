@@ -414,8 +414,92 @@ package body AMS_MEL_IR_Registration_Tests is
       AMS.MEL.Close (Session);
    end Reentrant_Metadata;
 
+   procedure Acquisition (Provider_Path : String) is
+      package Image renames IR.Image;
+      Parent : AMS.MEL.Session :=
+        AMS.MEL.Open (Provider_Path, "registration020-acquisition-pixel-cycles");
+      Stream : IR.Image_Stream :=
+        IR.Open_Image_Stream (Parent, IR.Create_Image_Config (ID, ID, Location, 1, 16, 2));
+      Weak   : constant V.View := Image.As_Channel (Stream);
+      Object : B.Host_Buffer := B.Open (Parent, 16, -20);
+      procedure Blocked is
+      begin
+         V.Unregister_Buffer (Weak, Object);
+         raise Program_Error with "unsafe Image unregister";
+      exception
+         when AMS.MEL.Provider_Error =>
+            null;
+      end Blocked;
+   begin
+      V.Register_Buffer (Weak, Object);
+      AMS.MEL.Close (Parent);
+      for Cycle in 1 .. 2 loop
+         IR.Start (Stream);
+         Blocked;
+         begin
+            B.Add_Flag (Object, B.Host);
+            raise Program_Error with "registered Image Buffer allowed flag mutation";
+         exception
+            when AMS.MEL.Provider_Error =>
+               null;
+         end;
+         begin
+            IR.Close (Stream);
+            raise Program_Error with "Close accepted registered Buffer";
+         exception
+            when AMS.MEL.Provider_Error =>
+               if not IR.Is_Open (Stream) then
+                  raise Program_Error with "Close consumed Image";
+               end if;
+         end;
+         V.Disable (Weak);
+         Blocked;
+         declare
+            Lease    : Image.Frame_Lease := Image.Acquire_Frame (Stream, 1_000);
+            Internal : constant Image.Full_Frame := Image.Receive (Stream, 1_000);
+            Bytes    : constant IR.Pixel_Array := Image.Copy_Pixels (Lease);
+         begin
+            Blocked;
+            if Image.Frame_ID (Lease) /= Interfaces.Unsigned_32 (32 * Cycle + 1)
+              or else Image.Frame_ID (Internal) /= Interfaces.Unsigned_32 (32 * Cycle)
+            then
+               raise Program_Error with "mixed Image pool delivery";
+            end if;
+            Image.Close (Lease);
+            V.Unregister_Buffer (Weak, Object);
+            if B.Read_Storage (Object, 4, 12) /= Bytes then
+               raise Program_Error with "Image application storage changed";
+            end if;
+         end;
+         Blocked;
+         if Cycle = 1 then
+            V.Register_Buffer (Weak, Object);
+         end if;
+      end loop;
+      V.Register_Buffer (Weak, Object);
+      IR.Start (Stream);
+      V.Disable (Weak);
+      declare
+         Copied   : constant Image.Full_Frame := Image.Receive (Stream, 1_000);
+         Internal : constant IR.Frame := IR.Receive (Stream, 1_000);
+      begin
+         V.Unregister_Buffer (Weak, Object);
+         B.Write_Storage (Object, 4, [1 .. 12 => 0]);
+         if Image.Frame_ID (Copied) /= 97
+           or else Internal.Frame_ID /= 96
+           or else Image.Pixels (Copied)
+                   /= [97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108]
+         then
+            raise Program_Error with "copied application frame did not survive storage reuse";
+         end if;
+      end;
+      B.Close (Object);
+      IR.Close (Stream);
+   end Acquisition;
+
    procedure Run (Provider_Path : String) is
    begin
+      Acquisition (Provider_Path);
       for Family in 1 .. 7 loop
          Exercise (Provider_Path, Family, False);
          Exercise (Provider_Path, Family, True);

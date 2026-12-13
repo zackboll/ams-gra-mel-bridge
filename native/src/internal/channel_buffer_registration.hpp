@@ -17,7 +17,9 @@ ams_mel_status_t buffer_registration(const std::shared_ptr<State>& state,
     bool eligible, BufferRegistrations& registrations,
     const std::shared_ptr<ams::iface::irmel::Channel>& provider,
     ams_mel_ir_buffer& buffer, bool removing, ams_mel_ir_return_t *result,
-    bool (*reconcile)(ams_mel_ir_buffer&) noexcept, Safe safe) noexcept
+    bool (*reconcile)(ams_mel_ir_buffer&) noexcept, Safe safe,
+    std::type_identity_t<void (*)(State&, const ams_mel_ir_buffer&, bool) noexcept>
+        publish_range = nullptr) noexcept
 {
     std::shared_ptr<ams::iface::irmel::Channel> channel;
     try {
@@ -60,6 +62,9 @@ ams_mel_status_t buffer_registration(const std::shared_ptr<State>& state,
             buffer.registration = status == AMS_MEL_OK && !removing ?
                 BufferRegistration::Registered : BufferRegistration::OwnershipUncertain;
             buffer.logically_unregistered = removing && status == AMS_MEL_OK;
+            // Publish only confirmed membership, atomically with the transition.
+            // Logical removal revokes admission even when ownership must linger.
+            if (status == AMS_MEL_OK && publish_range) publish_range(*state, buffer, removing);
             if (buffer.registration == BufferRegistration::OwnershipUncertain)
                 ++registrations.uncertain;
             if (buffer.logically_unregistered && buffer.provider.use_count() == 1 && safe()) {

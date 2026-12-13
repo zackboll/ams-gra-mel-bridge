@@ -121,8 +121,7 @@ struct ImageStreamState {
      *
      * The AUTHORITATIVE owner of such a buffer is NOT this vector. It is the
      * frame's dedicated slot in CallbackState::retention_slots, preallocated
-     * from the configured buffer_count in ams_mel_ir_stream_start() before
-     * channel->enable() and therefore before any provider callback can run.
+     * for the internal plus bounded application pool before attachment.
      * Moving the exact callback shared_ptr into that existing empty slot is
      * allocation-free and cannot throw. This vector is an additional record
      * kept for ordinary diagnostics and is written only after that slot is

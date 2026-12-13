@@ -325,7 +325,7 @@ package AMS.MEL.IR.Image is
    --  @return Independent byte array indexed from one through the byte count.
 
    type Frame_Lease is limited private;
-   --  Limited owner of one native snapshot retaining a provider-owned registered host buffer. The
+   --  Limited owner of one native snapshot retaining an internal or application host buffer. The
    --  Frame Lease borrowed path performs no bulk image-payload copy from the MEL provider's
    --  registered host buffer into Ada. This is not end-to-end sensor zero-copy: pinned Squall
    --  copies UDP bytes into that host buffer; no DMA or kernel/network-stack zero-copy is claimed.
@@ -333,8 +333,9 @@ package AMS.MEL.IR.Image is
    --  slow consumers cause backpressure or possible provider drops. Standalone Channel.Disable
    --  does not invalidate held leases. Disable leaves each checkout
    --  with its owner until Close of the lease; Start may reuse only buffers already released.
-   --  Public stream/Session closure
-   --  can be logical while physical teardown remains deferred behind leases, requests and release
+   --  An application registration blocks stream Stop and Close; drain the queue, close leases
+   --  and unregister first. Otherwise public stream/Session closure can be logical while
+   --  physical teardown remains deferred behind leases, requests and release
    --  obligations. Closing the final child can trigger retained cleanup. Finalization is
    --  non-raising and can deliberately retain resources after uncertain release. Do not race
    --  lifecycle operations on a shared Ada object. Independent already-acquired leases may be

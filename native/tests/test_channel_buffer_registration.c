@@ -2,6 +2,7 @@
 #include <ams_mel/abi.h>
 #include <dlfcn.h>
 #include <pthread.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,6 +22,7 @@ static ams_mel_ir_scheduling *scheduling;
 static ams_mel_ir_instrumentation *instrumentation;
 static ams_mel_ir_track *track;
 static ams_mel_ir_stream *image;
+static int acquisition;
 static ams_mel_ir_channel *view, *second, *wrong;
 static ams_mel_ir_buffer *buffer;
 static ams_mel_ir_buffer *spare;
@@ -107,6 +109,10 @@ static void reenter(void)
     CHECK(enable() == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_channel_disable(second, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
+    if (acquisition) {
+        CHECK(ams_mel_ir_channel_register_buffer(second, spare, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(result == UINT32_MAX);
+    }
     if (scheduling || instrumentation || track) {
         ams_mel_ir_channel_capability *capability = NULL;
         CHECK(ams_mel_ir_channel_register_buffer(view, spare, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
@@ -168,12 +174,150 @@ static void concurrent(void (*install)(void (*)(void)), int remove)
     CHECK(!pthread_cond_broadcast(&ready)); CHECK(!pthread_mutex_unlock(&mutex));
     CHECK(!pthread_join(thread, NULL));
 }
+static ams_mel_ir_frame_snapshot *lease(unsigned id)
+{
+    ams_mel_ir_frame_snapshot *frame = NULL;
+    const ams_mel_ir_frame_snapshot_v1 *data = NULL;
+    CALL(ams_mel_ir_stream_receive_snapshot, image, 0, &frame);
+    CALL(ams_mel_ir_frame_snapshot_view, frame, &data);
+    CHECK(data && data->frame_id == id && data->pixels.size == 12);
+    for (unsigned i = 0; i < 12; ++i) CHECK(data->pixels.data[i] == id + i);
+    return frame;
+}
+
+static void consume(unsigned id)
+{
+    ams_mel_ir_frame_snapshot *frame = lease(id);
+    CALL(ams_mel_ir_frame_snapshot_close, &frame);
+}
+
+static void frozen(void)
+{
+    uint32_t result;
+    refused_buffer_operations();
+    CHECK(ams_mel_ir_channel_register_buffer(view, spare, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(result == UINT32_MAX);
+    CHECK(ams_mel_ir_stream_stop(image, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    inaccessible();
+}
+
+static void pixels(const char *which, void *pin)
+{
+    uint32_t result;
+    ams_mel_ir_buffer *extra[15] = {0};
+    ams_mel_ir_image_metadata *metadata = NULL;
+    const int cycles = !strcmp(which, "pixel-cycles");
+    const int full = !strcmp(which, "pixel-full");
+    const int detach = !strcmp(which, "pixel-detach");
+    if (full) {
+        for (unsigned i = 0; i < 15; ++i) {
+            CALL(ams_mel_ir_buffer_open, session, 16, -20, &extra[i], &result);
+            CALL(ams_mel_ir_channel_register_buffer, view, extra[i], &result);
+        }
+        CHECK(ams_mel_ir_channel_register_buffer(view, spare, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(result == UINT32_MAX && count("application_register_entered\n") == 16);
+    }
+    if (cycles) CALL(ams_mel_ir_image_metadata_open, image, 4, &metadata);
+    CALL(ams_mel_session_close, &session);
+    CALL(ams_mel_ir_stream_start, image);
+    void (*gate)(bool) = NULL;
+    if (!strcmp(which, "pixel-inflight")) {
+        void *symbol = dlsym(pin, "mock_image_disable_callback_gate");
+        CHECK(symbol); memcpy(&gate, &symbol, sizeof gate);
+        gate(false);
+    }
+    frozen();
+    CALL(ams_mel_ir_channel_disable, view, &result);
+    frozen(); // queued frames or an in-flight callback alone freeze membership
+    if (gate) {
+        gate(true);
+        CHECK(count("pixel_released\n") == 1);
+    } else if (cycles) {
+        ams_mel_ir_image_metadata_event *event = NULL;
+        CALL(ams_mel_ir_image_metadata_receive, metadata, 0, &event);
+        CALL(ams_mel_ir_image_metadata_event_close, &event);
+        ams_mel_ir_frame_snapshot *held = lease(33);
+        consume(32);
+        frozen(); // only a lease
+        CALL(ams_mel_ir_stream_start, image);
+        CALL(ams_mel_ir_channel_disable, view, &result);
+        CHECK(count("application_register_entered\n") == 1);
+        consume(64); // application slot still held, only internal available
+        void (*install)(void (*)(void));
+        void *symbol = dlsym(pin, "mock_checkout_release_hook");
+        CHECK(symbol); memcpy(&install, &symbol, sizeof install);
+        install(frozen); // reentry from active release, no queue
+        CALL(ams_mel_ir_frame_snapshot_close, &held);
+        CALL(ams_mel_ir_channel_unregister_buffer, second, buffer, &result);
+        uint8_t bytes[16];
+        CALL(ams_mel_ir_buffer_read_storage, buffer, 0, bytes, sizeof bytes);
+        for (unsigned i = 0; i < 16; ++i) CHECK(bytes[i] == (i < 4 ? 0xa5U : 33U + i - 4U));
+        CALL(ams_mel_ir_stream_start, image);
+        CALL(ams_mel_ir_channel_disable, view, &result);
+        consume(96);
+        CALL(ams_mel_ir_channel_register_buffer, view, buffer, &result);
+        CALL(ams_mel_ir_stream_start, image);
+        CALL(ams_mel_ir_channel_disable, view, &result);
+        consume(129); consume(128);
+        CHECK(count("pixel_released\n") == 6 && count("internal_registered\n") == 1);
+        CALL(ams_mel_ir_image_metadata_close, &metadata);
+    } else if (full) {
+        for (unsigned id = 33; id <= 48; ++id) consume(id);
+        consume(32);
+        for (unsigned i = 0; i < 15; ++i) {
+            CALL(ams_mel_ir_channel_unregister_buffer, view, extra[i], &result);
+            CALL(ams_mel_ir_buffer_close, &extra[i]);
+        }
+    } else if (!strncmp(which, "pixel-release-", 14)) {
+        ams_mel_ir_frame_snapshot *frame = lease(33);
+        consume(32);
+        CHECK(ams_mel_ir_frame_snapshot_close(&frame, ARGS) == AMS_MEL_PROVIDER_FAILED && !frame);
+        frozen();
+        CHECK(enable() == AMS_MEL_PROVIDER_FAILED && count("pixel_released\n") == 2);
+        CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+        return; // deliberate retention, no speculative release retry
+    } else if (!strcmp(which, "pixel-stale")) {
+        consume(33); consume(32);
+        CALL(ams_mel_ir_channel_unregister_buffer, view, buffer, &result);
+        CALL(ams_mel_ir_stream_start, image); // only internal registered, stale descriptor
+        ams_mel_ir_stream_counters_v1 counters;
+        CALL(ams_mel_ir_stream_get_counters, image, &counters);
+        CHECK(counters.malformed_or_unsupported_frames == 1 && count("pixel_released\n") == 3);
+        ams_mel_ir_frame_snapshot *empty = NULL;
+        CHECK(ams_mel_ir_stream_receive_snapshot(image, 0, &empty, ARGS) == AMS_MEL_TIMEOUT && !empty);
+        CALL(ams_mel_ir_channel_disable, view, &result);
+        CALL(ams_mel_ir_channel_register_buffer, view, buffer, &result);
+    } else if (detach) {
+        consume(33); consume(32);
+    } else {
+        ams_mel_ir_stream_counters_v1 counters;
+        CALL(ams_mel_ir_stream_get_counters, image, &counters);
+        CHECK(counters.malformed_or_unsupported_frames == 1 && count("pixel_released\n") == 1);
+        consume(32); // malformed application checkout was never queued
+    }
+    CALL(ams_mel_ir_channel_unregister_buffer, view, buffer, &result);
+    CALL(ams_mel_ir_buffer_close, &buffer);
+    CALL(ams_mel_ir_buffer_close, &spare);
+    if (detach) {
+        CHECK(ams_mel_ir_stream_stop(image, ARGS) == AMS_MEL_PROVIDER_FAILED && image);
+        CHECK(count("channel_detach_failed\n") == 1 && count("channel_destroyed\n") == 1);
+        CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+    }
+    const ams_mel_status_t closed = close_typed();
+    CHECK(closed == (detach ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK) && !image);
+    CHECK(count("pixel_released\n") == count("pixel_delivered\n"));
+    CALL(ams_mel_ir_channel_close, &view);
+    CALL(ams_mel_ir_channel_close, &second);
+    CALL(ams_mel_shutdown, 10000U);
+}
+
 int main(int argc, char **argv)
 {
     ams_mel_ir_c2_config_v1 cc = {0};
     ams_mel_ir_health_config_v1 hc = {0};
     ams_mel_ir_stacked_config_v1 sc = {0};
     ams_mel_ir_image_control_config_v1 ic = {0};
+    ams_mel_ir_stream *other_image = NULL;
     ams_mel_ir_scheduling_config_v1 qc = {0};
     ams_mel_ir_instrumentation_config_v1 tc = {0};
     ams_mel_ir_track_config_v1 trc = {0};
@@ -193,7 +337,9 @@ int main(int argc, char **argv)
     void (*install_disable)(void (*)(void));
     void (*drop)(void);
     CHECK(argc == 3 && signatures[0] && signatures[1]); which = argv[2];
-    CHECK(snprintf(scenario, sizeof scenario, "registration020-%s", which) > 0);
+    acquisition = !strcmp(argv[1], "acquisition");
+    CHECK(snprintf(scenario, sizeof scenario, "registration020-%s%s",
+                   acquisition ? "acquisition-" : "", which) > 0);
     fd = mkstemp(log_path); CHECK(fd >= 0); CHECK(!close(fd));
     CHECK(!setenv("AMS_MEL_TEST_LIFETIME_LOG", log_path, 1));
     pin = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_LOCAL); CHECK(pin);
@@ -242,13 +388,25 @@ int main(int argc, char **argv)
         CALL(ams_mel_ir_channel_from_track, track, &second);
         CALL(ams_mel_ir_channel_from_track, other_track, &wrong);
         CALL(ams_mel_ir_buffer_open, session, 16, -20, &spare, &result);
+    } else if (acquisition) {
+        ams_mel_ir_stream_config_v1 config = {0};
+        config.channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE;
+        config.buffer_count = 1;
+        config.buffer_size = 16;
+        config.queue_capacity = 17;
+        CALL(ams_mel_ir_stream_open, session, &config, &image);
+        CALL(ams_mel_ir_stream_open, session, &config, &other_image);
+        CALL(ams_mel_ir_channel_from_stream, image, &view);
+        CALL(ams_mel_ir_channel_from_stream, image, &second);
+        CALL(ams_mel_ir_channel_from_stream, other_image, &wrong);
+        CALL(ams_mel_ir_buffer_open, session, 16, -20, &spare, &result);
     } else {
         CHECK(!strcmp(argv[1], "image"));
         CALL(ams_mel_ir_image_control_open, session, &ic, &image);
         CALL(ams_mel_ir_channel_from_stream, image, &view);
         CALL(ams_mel_ir_channel_from_stream, image, &second);
     }
-    if (!scheduling && !instrumentation && !track) {
+    if (!scheduling && !instrumentation && !track && !acquisition) {
         CALL(ams_mel_ir_c2_open, session, &cc, &other);
         CALL(ams_mel_ir_channel_from_c2, other, &wrong);
     }
@@ -294,9 +452,17 @@ int main(int argc, char **argv)
     if (scheduling) CALL(ams_mel_ir_scheduling_close, &other_scheduling);
     else if (instrumentation) CALL(ams_mel_ir_instrumentation_close, &other_instrumentation);
     else if (track) CALL(ams_mel_ir_track_close, &other_track);
+    else if (acquisition) CALL(ams_mel_ir_stream_close, &other_image);
     else CALL(ams_mel_ir_c2_close, &other);
     detach_before_operation = count("channel_detached\n");
     CALL(ams_mel_ir_channel_close, &wrong);
+    if (acquisition && !strncmp(which, "pixel-", 6)) {
+        pixels(which, pin);
+        CHECK(!dlclose(pin));
+        CHECK(!unlink(log_path));
+        return 0;
+    }
+    if (acquisition && !strcmp(which, "callback")) CHECK(count("application_checkout_released\n") == 1);
     if (!strcmp(which, "callback-fail")) {
         CHECK(count("application_checkout_released\n") == 1);
         CHECK(enable() == AMS_MEL_PROVIDER_FAILED);
@@ -313,7 +479,7 @@ int main(int argc, char **argv)
         return 0;
     }
     if (strncmp(which, "register-", 9)) {
-        if ((scheduling || instrumentation || track) && !strcmp(which, "multiple")) {
+        if ((scheduling || instrumentation || track || acquisition) && !strcmp(which, "multiple")) {
             CALL(ams_mel_ir_channel_register_buffer, second, spare, &result);
             CALL(ams_mel_ir_channel_unregister_buffer, view, spare, &result);
             inaccessible(); // the first association still blocks typed Close
@@ -333,7 +499,7 @@ int main(int argc, char **argv)
             CHECK(ams_mel_ir_channel_register_buffer(view, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(ams_mel_ir_channel_unregister_buffer(view, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
-            if (scheduling && !strcmp(which, "reentry"))
+            if ((scheduling || acquisition) && !strcmp(which, "reentry"))
                 install_disable(refused_buffer_operations);
             if (!strcmp(which, "transient")) install_disable(transient_reentry);
             const ams_mel_status_t disabled = ams_mel_ir_channel_disable(view, &result, ARGS);
@@ -343,7 +509,8 @@ int main(int argc, char **argv)
             }
             CHECK(disabled == AMS_MEL_OK);
             CHECK(result == AMS_MEL_IR_RETURN_SUCCESS);
-            CALL(ams_mel_ir_channel_disable, second, &result);
+            CHECK(ams_mel_ir_channel_disable(second, &result, ARGS) ==
+                  (acquisition ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK));
             CHECK(result == UINT32_MAX);
         }
         if (cycles != 3) {
@@ -353,8 +520,8 @@ int main(int argc, char **argv)
             CHECK(enable() == AMS_MEL_PROVIDER_FAILED);
             CHECK(ams_mel_ir_channel_disable(view, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
             CHECK(result == UINT32_MAX);
-            CHECK(count(track ? "track_enabled\n" : instrumentation ? "instrumentation_enabled\n" : "scheduling_enabled\n") == 1);
-            CHECK(count(track ? "track_disabled\n" : instrumentation ? "instrumentation_disabled\n" : "scheduling_disabled\n") ==
+            CHECK(count(acquisition ? "channel_enabled\n" : track ? "track_enabled\n" : instrumentation ? "instrumentation_enabled\n" : "scheduling_enabled\n") == 1);
+            CHECK(count(acquisition ? "channel_disabled\n" : track ? "track_disabled\n" : instrumentation ? "instrumentation_disabled\n" : "scheduling_disabled\n") ==
                   (unsigned)!strcmp(which, "disable-failed"));
             CHECK(count("channel_detached\n") == detach_before_operation);
             CHECK(count("application_unregister_entered\n") == 0);
@@ -408,7 +575,7 @@ int main(int argc, char **argv)
     CHECK(ams_mel_ir_channel_unregister_buffer(view, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
     unsigned registers = 1;
-    if ((scheduling || instrumentation || track) && !strcmp(which, "multiple")) {
+    if ((scheduling || instrumentation || track || acquisition) && !strcmp(which, "multiple")) {
         ams_mel_ir_buffer_info_v1 info;
         CHECK(close_typed() == AMS_MEL_PROVIDER_FAILED); // spare still registered
         CALL(ams_mel_ir_channel_register_buffer, view, buffer, &result);
@@ -438,6 +605,11 @@ int main(int argc, char **argv)
     CHECK(count("frame_produced\n") == 0);
     CHECK(position("foundation_buffer_destroyed_with_storage\n") != 0);
     unsigned buffers = 2;
+    if (acquisition) {
+        const unsigned internal = strncmp(which, "register-", 9) != 0;
+        CHECK(count("internal_registered\n") == internal);
+        buffers += 1U + internal;
+    }
     if (is_track || !strcmp(argv[1], "scheduling") || !strcmp(argv[1], "instrumentation")) {
         const char *destroyed = is_track ? "track_channel_destroyed\n" : !strcmp(argv[1], "instrumentation") ?
             "instrumentation_channel_destroyed\n" : "scheduling_channel_destroyed\n";

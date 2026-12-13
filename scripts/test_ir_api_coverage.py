@@ -62,7 +62,7 @@ class CoverageTests(unittest.TestCase):
                                           "symbol": "ams_mel_ir_capability_list_create"}])
         self.assertEqual(entry["ada"], [{"path": "ada/src/ams-mel-ir-discovery.ads",
                                        "symbol": "Capabilities"}])
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
         for payload in ("attachChannel(", "detachChannel("):
             self.assertEqual(self.operation("Control", payload)["status"], "partial")
@@ -94,7 +94,7 @@ class CoverageTests(unittest.TestCase):
                      "SchedulingChannel", "InstrumentationChannel", "TrackChannel"}
         for method in ("registerBuffer(", "unregisterBuffer("):
             operation = self.operation("Channel", method)
-            self.assertEqual(operation["status"], "partial")
+            self.assertEqual(operation["status"], "safe_ada")
             self.assertIn({"path": "native/tests/test_channel_buffer_registration.c", "symbol": "main"},
                           operation["tests"])
             self.assertIn({"path": "ada/tests/src/ams_mel_ir_registration_tests.adb", "symbol": "Run"},
@@ -102,18 +102,25 @@ class CoverageTests(unittest.TestCase):
             exposures = [e for e in self.coverage["inherited"] if e["coverage_id"] == operation["id"]]
             self.assertEqual({e["id"].split("|")[0] for e in exposures}, supported)
             self.assertTrue(all(e["status"] == "safe_ada" for e in exposures))
-            self.assertIn("acquisition Image", " ".join(operation["limitations"]))
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+            image = next(e for e in exposures if e["id"].startswith("ImageChannel|"))
+            self.assertIn("Mono8 acquisition Image", image["notes"])
+            self.assertIn({"path": "native/tests/test_channel_buffer_registration.c", "symbol": "pixels"},
+                          operation["tests"])
+            self.assertIn({"path": "ada/tests/src/ams_mel_ir_registration_tests.adb", "symbol": "Acquisition"},
+                          operation["tests"])
+            self.assertIn("16 additional host buffers", " ".join(operation["limitations"]))
+        for status, expected in (("partial", 7), ("missing", 7), ("provider_only", 64), ("native_only", 0)):
+            self.assertEqual(sum(e["status"] == status for e in self.coverage["operations"]), expected)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_application_registration_requires_native_export(self):
         path = self.root / "native/src/exports.map"
         path.write_text(path.read_text().replace("        ams_mel_ir_channel_register_buffer;\n", ""))
         self.reject("missing native export")
 
-    def test_application_registration_does_not_cover_acquisition_image(self):
+    def test_application_registration_requires_acquisition_evidence(self):
         operation = self.operation("Channel", "registerBuffer(")
-        operation["status"] = "safe_ada"
-        operation["limitations"] = []
+        operation["tests"] = [t for t in operation["tests"] if t["symbol"] != "pixels"]
         self.reject("unreviewed binding/classification claim: operations")
 
     def test_application_unregister_requires_safe_ada_implementation(self):
@@ -155,7 +162,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(profiles["Control-only Image attachment"], "safe_ada")
         self.assertEqual(profiles["Mono8 single-band"], "safe_ada")
         self.assertEqual(profiles["Generic application-managed buffers"], "partial")
-        for name in ("Higher-bit-depth monochrome", "RGB", "Bayer", "Multiband"):
+        for name in ("Higher-bit-depth monochrome", "RGB", "Bayer", "Multiband", "GPU/RDMA buffers"):
             self.assertEqual(profiles[name], "missing")
         for payload in ("attachChannel(", "detachChannel("):
             self.assertEqual(self.operation("Control", payload)["status"], "partial")
@@ -169,7 +176,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(next(e for e in coverage["types"] if e["id"].endswith("::StackedImageChannel"))["status"], "partial")
         self.assertEqual(next(e for e in coverage["image_capabilities"] if e["name"] == "StackedImage")["status"], "partial")
         self.assertEqual(self.operation("StackedImageChannel", "registerMetadataCallback(")["status"], "missing")
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in coverage["operations"]), 70)
 
     def test_common_disable_all_families_including_acquisition_image(self):
         operation = self.operation("Channel", "disable()")
@@ -197,8 +204,8 @@ class CoverageTests(unittest.TestCase):
                 if family == "ImageChannel":
                     self.assertIn("acquisition Image now supports standalone Disable", entry["notes"])
         for name in ("registerBuffer(", "unregisterBuffer("):
-            self.assertEqual(self.operation("Channel", name)["status"], "partial")
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+            self.assertEqual(self.operation("Channel", name)["status"], "safe_ada")
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_track_consumer_coverage(self):
         channel = next(t for t in self.coverage["types"] if t["id"].endswith("::TrackChannel"))
@@ -254,7 +261,7 @@ class CoverageTests(unittest.TestCase):
                        "symbol": "combined_streams"}, operation["tests"])
         self.assertIn({"path": "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb",
                        "symbol": "Instrumentation_Lifecycle"}, operation["tests"])
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_control_discovery_needs_c_and_ada_tests(self):
         entry = self.operation("Control", "getCapabilities()")
@@ -311,7 +318,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual([f["upstream"] for f in command["representation"]],
                          ["getCommandID", "getEraseCommandType"])
         self.assertTrue(all(f["status"] == "represented" for f in command["representation"]))
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_c2_system_response_slice_is_independent_and_scoped(self):
         # IRMEL-ADA-008: exactly the C2 overload moves to safe_ada with its own
@@ -334,7 +341,7 @@ class CoverageTests(unittest.TestCase):
         for name in ("SystemTrackDataResponse", "CommandStatus"):
             entry = next(t for t in self.coverage["types"] if t["id"] == "ir:type:ams::iface::irmel::" + name)
             self.assertEqual(entry["status"], "safe_ada")
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_c2_system_response_evidence_removal_fails_closed(self):
         self.operation("C2Channel", "send(SystemTrackDataResponse)")["tests"] = []
@@ -370,7 +377,7 @@ class CoverageTests(unittest.TestCase):
             self.assertTrue(all(f["status"] == "represented" for f in types[name]["representation"]))
         self.assertEqual(types["RowCol"]["status"], "safe_ada")
         self.assertEqual(types["RowCol"]["native"][0]["symbol"], "ams_mel_ir_track_metadata_open")
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_line_of_sight_quaternion_slice_is_exact(self):
         # IRMEL-ADA-010: exactly the ImageChannel LineOfSightQuaternion registration
@@ -405,7 +412,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(types["ForwardRightDown"]["status"], "safe_ada")
         self.assertEqual(types["ForwardRightDown"]["native"][0]["symbol"], "ams_mel_ir_image_odm_open")
         self.assertEqual(self.operation("ImageChannel", "LOS3D_KinematicsType")["status"], "missing")
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_scheduling_consumer_api_is_complete(self):
         # The opaque typed owner and common view expose all applicable operations.
@@ -444,7 +451,7 @@ class CoverageTests(unittest.TestCase):
                    or ("/irmel-types/" in h["path"] and h["path"].rsplit("/", 1)[1] in types_closure)]
         self.assertEqual(len(closure), 20)
         self.assertTrue(all(headers[h["id"]]["vendored"] for h in closure))
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_scan_task_complete_outgoing_slice(self):
         operation = self.operation("SchedulingChannel", "exec(IRSTScanTask)")
@@ -563,7 +570,7 @@ class CoverageTests(unittest.TestCase):
         operations = [e for e in self.coverage["operations"] if "SchedulingChannel::" in e["id"]]
         self.assertEqual(sum(e["status"] == "safe_ada" for e in operations), 11)
         self.assertEqual(sum(e["status"] == "missing" for e in operations), 0)
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_execute_task_ack_needs_c_and_ada_evidence(self):
         self.operation("SchedulingChannel", "ExecuteTaskAck")["tests"] = []
@@ -601,7 +608,7 @@ class CoverageTests(unittest.TestCase):
                         for a in m["declaration"].split(",") if a.split("///")[0].strip()]
         self.assertEqual(alternatives[11:], ["Reserved%d" % n for n in range(1, 7)] + ["NumTaskTypes"])
         self.assertEqual(types["SchedulingChannel"]["status"], "safe_ada")
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_schedule_created_complete_nested_payload_only(self):
         operation = self.operation("SchedulingChannel", "SchedCreatedRep")
@@ -777,7 +784,7 @@ class CoverageTests(unittest.TestCase):
         enum = next(t for t in self.upstream["types"] if t["id"] == "ir:type:ams::iface::irmel::CmdResp")
         alternatives = [a.strip() for m in enum["members"] for a in m["declaration"].split(",")]
         self.assertEqual(alternatives, ["OK", "Unavailable", "Unsupported"])
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_calibration_configuration_slice_is_complete_and_independent(self):
         send = self.operation("C2Channel", "send(CalibrationConfigurationCmd)")
@@ -798,7 +805,7 @@ class CoverageTests(unittest.TestCase):
         enum = next(t for t in self.upstream["types"] if t["id"].endswith("::SubsystemCalibrationControlInterfaces"))
         self.assertEqual([a.strip() for m in enum["members"] for a in m["declaration"].split(",")],
                          ["NotSet", "SubsystemCalibrationCommand", "SubsystemStateCommand", "MaxExclusive"])
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_calibration_status_slice_is_complete_and_independent(self):
         send = self.operation("C2Channel", "send(CalibrationStatusCmd)")
@@ -829,7 +836,7 @@ class CoverageTests(unittest.TestCase):
         enum = next(t for t in self.upstream["types"] if t["id"].endswith("::SubsystemCalibrationResult"))
         self.assertEqual([a.strip() for m in enum["members"] for a in m["declaration"].split(",")],
                          ["NotSet", "Completed", "Failed", "Interrupted", "NotCalibrated", "MaxExclusive"])
-        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 68)
+        self.assertEqual(sum(e["status"] == "safe_ada" for e in self.coverage["operations"]), 70)
 
     def test_calibration_status_nested_item_omission_is_detected(self):
         entry = next(t for t in self.coverage["types"] if t["id"].endswith("::SubsystemCompletedCalibration"))

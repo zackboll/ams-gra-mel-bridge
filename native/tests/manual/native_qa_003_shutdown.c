@@ -346,6 +346,49 @@ static void image(const char *path, bool reenter)
     CALL(ams_mel_shutdown, 10000U);
 }
 
+static void image_buffer(const char *path, bool uncertain)
+{
+    ams_mel_session *session = NULL;
+    ams_mel_ir_stream *stream = NULL;
+    ams_mel_ir_channel *view = NULL;
+    ams_mel_ir_buffer *buffer = NULL;
+    ams_mel_ir_frame_snapshot *frame = NULL;
+    ams_mel_ir_stream_config_v1 config = {0};
+    config.channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE;
+    config.buffer_count = 1;
+    config.buffer_size = 16;
+    config.queue_capacity = 2;
+    uint32_t result;
+    const char *scenario = uncertain ? "registration020-acquisition-pixel-release-fail" :
+                                       "registration020-acquisition-pixel-cycles";
+    CALL(ams_mel_session_open, path, scenario, "", &session);
+    CALL(ams_mel_ir_stream_open, session, &config, &stream);
+    CALL(ams_mel_ir_channel_from_stream, stream, &view);
+    CALL(ams_mel_ir_buffer_open, session, 16, -20, &buffer, &result);
+    CALL(ams_mel_ir_channel_register_buffer, view, buffer, &result);
+    CALL(ams_mel_session_close, &session);
+    CALL(ams_mel_ir_stream_start, stream);
+    CALL(ams_mel_ir_channel_disable, view, &result);
+    CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+    CALL(ams_mel_ir_stream_receive_snapshot, stream, 0U, &frame);
+    if (uncertain) {
+        CHECK(ams_mel_ir_frame_snapshot_close(&frame, ARGS) == AMS_MEL_PROVIDER_FAILED && !frame);
+        CHECK(ams_mel_ir_stream_close(&stream, ARGS) == AMS_MEL_PROVIDER_FAILED && stream);
+        CHECK(ams_mel_ir_buffer_close(&buffer, ARGS) == AMS_MEL_PROVIDER_FAILED && buffer);
+        CHECK(ams_mel_shutdown(1U, ARGS) == AMS_MEL_TIMEOUT);
+        _Exit(0); // no safe recovery from failed checkout release
+    }
+    CALL(ams_mel_ir_frame_snapshot_close, &frame);
+    CALL(ams_mel_ir_stream_receive_snapshot, stream, 0U, &frame);
+    CALL(ams_mel_ir_frame_snapshot_close, &frame);
+    CALL(ams_mel_ir_channel_unregister_buffer, view, buffer, &result);
+    CALL(ams_mel_ir_channel_close, &view);
+    CALL(ams_mel_ir_stream_close, &stream);
+    CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+    CALL(ams_mel_ir_buffer_close, &buffer);
+    CALL(ams_mel_shutdown, 10000U);
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 4);
@@ -358,6 +401,8 @@ int main(int argc, char **argv)
     CHECK(ams_mel_shutdown(0U, NULL, 1U, NULL) == AMS_MEL_INVALID_ARGUMENT);
     if (!strcmp(mode, "pending") || !strcmp(mode, "multi")) pending(ir, rf, !strcmp(mode, "multi"));
     else if (!strcmp(mode, "image") || !strcmp(mode, "reentry")) image(ir, !strcmp(mode, "reentry"));
+    else if (!strcmp(mode, "image-buffer") || !strcmp(mode, "image-buffer-retained"))
+        image_buffer(ir, !strcmp(mode, "image-buffer-retained"));
     else if (!strcmp(mode, "retained")) {
         ams_mel_rf_data *data = NULL;
         CALL(ams_mel_rf_data_open, rf, "shutdown-throw", &data);

@@ -436,10 +436,12 @@ package AMS.MEL.IR.Channel is
 
    procedure Register_Buffer (Channel : View; Object : in out AMS.MEL.IR.Buffer.Host_Buffer);
    --  Register the exact independently owned Buffer on an attached, disabled
-   --  C2, Health, Instrumentation, Track, Scheduling, Stacked or control-only Image channel
+   --  C2, Health, Instrumentation, Track, Scheduling, Stacked or Image channel
    --  in the same native Session. Register before Enable or after successful Disable.
    --  Initialize bytes and flags first. Registration retains the native graph,
-   --  not public ownership; the View remains weak. No acquisition is introduced.
+   --  not public ownership; the View remains weak. Mono8 acquisition accepts
+   --  up to 16 additional owners of at least Buffer_Size bytes. Drain queued
+   --  frames and close leases before changing the pool. Disable preserves it.
    --  @param Channel Weak view of the concrete typed channel; serialize closure.
    --  @param Object Open unregistered owner, retained unchanged on refusal.
    --  @exception Provider_Error Ineligible lifecycle, incompatible Session,
@@ -449,6 +451,7 @@ package AMS.MEL.IR.Channel is
 
    procedure Unregister_Buffer (Channel : View; Object : in out AMS.MEL.IR.Buffer.Host_Buffer);
    --  Unregister the original provider Buffer while attached and disabled.
+   --  Drain Image frames and close leases first. Unregister before Stop or Close.
    --  Success is logical unregister, not callback quiescence. Extra provider
    --  ownership or unresolved Image checkouts continue to block storage access
    --  and Close until safety reconciliation; uncertain graphs may be retained

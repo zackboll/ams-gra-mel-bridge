@@ -1684,8 +1684,8 @@
       ],
       "notes": "IRMEL-ADA-019/031/035/038/041: non-terminal Disable through a common weak view of all seven families, including both Image profiles. Acquisition Image keeps its attachment, pool, listener, metadata registrations, queued frames and held leases; explicit Start re-enables the same owner.",
       "limitations": [
-        "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. No application buffer registration.",
-        "Acquisition Image rejects Disable before Start and duplicate Disable after success. No application Buffer registration/unregistration on acquisition Image."
+        "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry.",
+        "Acquisition Image rejects Disable before Start and duplicate Disable after success. Disable preserves application registrations."
       ],
       "representation": []
     },
@@ -1781,7 +1781,7 @@
     },
     {
       "id": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "status": "partial",
+      "status": "safe_ada",
       "native": [
         {
           "path": "native/src/common_channel_requests.cpp",
@@ -1814,11 +1814,23 @@
         {
           "path": "native/tests/test_channel_disable_track.c",
           "symbol": "buffer_obligations"
+        },
+        {
+          "path": "native/tests/test_channel_buffer_registration.c",
+          "symbol": "pixels"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_registration_tests.adb",
+          "symbol": "Acquisition"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_image_buffer_example.adb",
+          "symbol": "AMS_MEL_IR_Image_Buffer_Example"
         }
       ],
-      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path. IRMEL-ADA-040 adds Track, completing the seven eligible family profiles.",
+      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path. IRMEL-ADA-040 adds Track, completing the seven eligible family profiles. IRMEL-ADA-042 completes acquisition Image: bounded host pool coexistence with checked Mono8 delivery and retained leases.",
       "limitations": [
-        "Application Buffer registration and unregistration are not exposed for acquisition Image. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
+        "Acquisition Image: at most 16 additional host buffers, each at least Buffer_Size bytes. Drain checkouts before changing membership. Success is not callback quiescence; extra provider ownership or uncertain release retains the graph."
       ],
       "representation": []
     },
@@ -1973,7 +1985,7 @@
     },
     {
       "id": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "status": "partial",
+      "status": "safe_ada",
       "native": [
         {
           "path": "native/src/common_channel_requests.cpp",
@@ -2006,11 +2018,23 @@
         {
           "path": "native/tests/test_channel_disable_track.c",
           "symbol": "buffer_obligations"
+        },
+        {
+          "path": "native/tests/test_channel_buffer_registration.c",
+          "symbol": "pixels"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_registration_tests.adb",
+          "symbol": "Acquisition"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_image_buffer_example.adb",
+          "symbol": "AMS_MEL_IR_Image_Buffer_Example"
         }
       ],
-      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path. IRMEL-ADA-040 adds Track, completing the seven eligible family profiles.",
+      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path. IRMEL-ADA-040 adds Track, completing the seven eligible family profiles. IRMEL-ADA-042 completes acquisition Image: bounded host pool coexistence with checked Mono8 delivery and retained leases.",
       "limitations": [
-        "Application Buffer registration and unregistration are not exposed for acquisition Image. Success is not callback quiescence; extra provider ownership and unresolved Image checkouts retain the graph."
+        "Acquisition Image: at most 16 additional host buffers, each at least Buffer_Size bytes. Drain checkouts before changing membership. Success is not callback quiescence; extra provider ownership or uncertain release retains the graph."
       ],
       "representation": []
     },
@@ -8355,7 +8379,7 @@
       ],
       "notes": "Standalone host Buffer owner is safe Ada; complete upstream Buffer contract remains partial. No C++ layout or native address is public. General release requires a future checkout/lease contract.",
       "limitations": [
-        "Application registration/unregistration is supported on C2, HealthStatus, Scheduling, StackedImage and control-only Image; other families/full acquisition registration, generic delivered-buffer checkout/release, generic image acquisition and GPU/RDMA storage remain unbound."
+        "All seven families and both Image profiles support explicit host registration. Generic delivered-buffer checkout/release, generic acquisition and GPU/RDMA storage remain unbound."
       ],
       "representation": [
         {
@@ -16290,7 +16314,7 @@
       "id": "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. Image exposure is control-only, not full Mono8 acquisition."
+      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session."
     },
     {
       "id": "C2Channel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
@@ -16314,7 +16338,7 @@
       "id": "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. Image exposure is control-only, not full Mono8 acquisition."
+      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session."
     },
     {
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -16338,7 +16362,7 @@
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. Image exposure is control-only, not full Mono8 acquisition."
+      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. IRMEL-ADA-042: control-only and Mono8 acquisition Image, with stable owned ranges and explicit checkout reconciliation."
     },
     {
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
@@ -16362,7 +16386,7 @@
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. Image exposure is control-only, not full Mono8 acquisition."
+      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. IRMEL-ADA-042: control-only and Mono8 acquisition Image, with stable owned ranges and explicit checkout reconciliation."
     },
     {
       "id": "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -16386,7 +16410,7 @@
       "id": "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. Image exposure is control-only, not full Mono8 acquisition."
+      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session."
     },
     {
       "id": "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
@@ -16410,7 +16434,7 @@
       "id": "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. Image exposure is control-only, not full Mono8 acquisition."
+      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session."
     },
     {
       "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -16578,7 +16602,7 @@
       "id": "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. Image exposure is control-only, not full Mono8 acquisition."
+      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session."
     },
     {
       "id": "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
@@ -16602,7 +16626,7 @@
       "id": "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. Image exposure is control-only, not full Mono8 acquisition."
+      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session."
     }
   ],
   "image_capabilities": [
@@ -16614,7 +16638,7 @@
     {
       "name": "Mono8 single-band",
       "status": "safe_ada",
-      "notes": "Implemented host pool and retained leases; supported() checks capability Mono/8/1, callback separately checks Mono/8/1, nonzero dimensions, known enums and buffer containment."
+      "notes": "Implemented host pool and retained leases; supported() checks capability Mono/8/1, callback separately checks Mono/8/1, nonzero dimensions, known enums and buffer containment. IRMEL-ADA-042 adds up to 16 application host allocations alongside the configured internal pool."
     },
     {
       "name": "Higher-bit-depth monochrome",
@@ -16644,7 +16668,7 @@
     {
       "name": "Generic application-managed buffers",
       "status": "partial",
-      "notes": "IRMEL-ADA-020: independently owned host Buffer registration/unregistration on C2, HealthStatus, StackedImage and control-only Image. Exact identity, disabled-only lifecycle and conservative ownership reconciliation; generic delivered-buffer checkout/release and full Mono8 application registration remain unavailable. Not generic acquisition parity."
+      "notes": "Explicit host registration across all seven families, including control-only and Mono8 acquisition Image. Generic delivered-buffer checkout/release and arbitrary image layouts remain unsupported."
     },
     {
       "name": "GPU/RDMA buffers",
@@ -16701,6 +16725,7 @@
     "IRMEL-ADA-038: Track standalone Disable gains inherited safe Ada credit; Track inherited 4/8 -> 5/8, total 10/14 -> 11/14, Track-specific remains 6/6. Instrumentation and Scheduling remain 10/10 and 19/19. Acquisition Image keeps unique Channel Disable partial; unique safe Ada operations and production exports remain 66 and 362. See docs/irmel-ada-038-track-disable.md.",
     "IRMEL-ADA-039: Track inherited ChannelCommsTestRep registration gains safe Ada credit; inherited 5/8 -> 6/8, total 11/14 -> 12/14, Track-specific remains 6/6. All seven families and both Image profiles now expose the operation, so the existing unique declaration becomes safe_ada (66 -> 67). Production exports remain 362. Track remains partial because application Buffer registration and unregistration are missing. See docs/irmel-ada-039-track-comms-metadata.md.",
     "IRMEL-ADA-040: Track inherited registerBuffer and unregisterBuffer gain safe Ada credit; inherited 6/8 -> 8/8, total 12/14 -> 14/14, Track-specific remains 6/6. TrackChannel is safe_ada. Both unique Buffer operations remain partial because acquisition Image is excluded. Unique safe Ada operations remain 67 and production exports remain 362. See docs/irmel-ada-040-track-buffer-registration.md.",
-    "IRMEL-ADA-041: acquisition Image completes the existing inherited Disable edge; unique Channel Disable becomes safe_ada (67 -> 68 safe Ada operations). No additional inherited declaration is counted; Scheduling 19/19, Instrumentation 10/10, Track 14/14 and Image application Buffer exclusions are unchanged. Zero ABI delta (362 exports). See docs/irmel-ada-041-image-disable.md."
+    "IRMEL-ADA-041: acquisition Image completes the existing inherited Disable edge; unique Channel Disable becomes safe_ada (67 -> 68 safe Ada operations). No additional inherited declaration is counted; Scheduling 19/19, Instrumentation 10/10, Track 14/14 and Image application Buffer exclusions are unchanged. Zero ABI delta (362 exports). See docs/irmel-ada-041-image-disable.md.",
+    "IRMEL-ADA-042: acquisition Image completes both inherited Channel Buffer operations; 68 -> 70 unique safe Ada and 9 -> 7 partial. No additional inherited rows or generic Buffer, format, GPU/RDMA or StackedImage promotion. See docs/irmel-ada-042-image-buffer-registration.md."
   ]
 }
