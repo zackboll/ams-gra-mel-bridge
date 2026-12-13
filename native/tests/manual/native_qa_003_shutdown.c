@@ -365,6 +365,8 @@ static void image_buffer(const char *path, bool uncertain)
     CALL(ams_mel_ir_stream_open, session, &config, &stream);
     CALL(ams_mel_ir_channel_from_stream, stream, &view);
     CALL(ams_mel_ir_buffer_open, session, 16, -20, &buffer, &result);
+    ams_mel_ir_track_metadata *candidates = NULL;
+    if (!uncertain) CALL(ams_mel_ir_image_candidate_open, stream, 2, &candidates, &result);
     CALL(ams_mel_ir_channel_register_buffer, view, buffer, &result);
     CALL(ams_mel_session_close, &session);
     CALL(ams_mel_ir_stream_start, stream);
@@ -382,10 +384,17 @@ static void image_buffer(const char *path, bool uncertain)
     CALL(ams_mel_ir_stream_receive_snapshot, stream, 0U, &frame);
     CALL(ams_mel_ir_frame_snapshot_close, &frame);
     CALL(ams_mel_ir_channel_unregister_buffer, view, buffer, &result);
+    ams_mel_ir_track_metadata_event *event = NULL;
+    CALL(ams_mel_ir_track_metadata_receive, candidates, 0, &event);
+    CALL(ams_mel_ir_track_metadata_close, &candidates);
     CALL(ams_mel_ir_channel_close, &view);
     CALL(ams_mel_ir_stream_close, &stream);
     CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
     CALL(ams_mel_ir_buffer_close, &buffer);
+    const ams_mel_ir_track_metadata_event_v2 *snapshot = NULL;
+    CALL(ams_mel_ir_track_metadata_event_view_v2, event, &snapshot);
+    CHECK(snapshot->candidate_object_message.candidate_objects.size == 3);
+    CALL(ams_mel_ir_track_metadata_event_close, &event);
     CALL(ams_mel_shutdown, 10000U);
 }
 

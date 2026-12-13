@@ -106,6 +106,10 @@ struct ImageStreamState {
      * callback->mutex. */
     std::shared_ptr<LosQuaternionState> image_los_quaternion;
     bool image_los_quaternion_attempted{false};
+    // Immutable attachment advertisement. The retained queue token doubles
+    // as the one-shot, even on provider refusal and public receiver Close.
+    bool candidates_advertised{};
+    std::shared_ptr<ams_mel_ir_track_metadata> image_candidates;
     BufferFactory buffer_factory{};
     std::string instance;
     std::size_t buffer_count{};
@@ -166,6 +170,14 @@ struct ImageStreamState {
 struct ams_mel_ir_stream {
     std::shared_ptr<ImageStreamState> state;
 };
+
+// A successful claim holds a counted Image operation through registration.
+bool claim_image_candidates(ImageStreamState& stream,
+    const std::shared_ptr<ams_mel_ir_track_metadata>& queue,
+    std::shared_ptr<ams::iface::irmel::ImageChannel>& channel);
+void stop_image_candidates(const ams_mel_ir_track_metadata& queue);
+void await_image_candidate_copies(const ams_mel_ir_track_metadata& queue);
+void drain_image_candidates(const ams_mel_ir_track_metadata& queue, bool failed);
 
 void image_metadata_stream_stopped(const std::shared_ptr<ImageMetadataState>& state) noexcept;
 void image_nuc_stream_stopped(const std::shared_ptr<NucState>& state) noexcept;

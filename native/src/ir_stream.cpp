@@ -1413,6 +1413,20 @@ bool claim_image_odm(
     return true;
 }
 
+bool claim_image_candidates(ImageStreamState& stream,
+    const std::shared_ptr<ams_mel_ir_track_metadata>& queue,
+    std::shared_ptr<irmel::ImageChannel>& channel)
+{
+    std::lock_guard lock{stream.callback->mutex};
+    const auto lifecycle = stream.callback->lifecycle;
+    if (!stream.image_channel || stream.image_candidates ||
+        (lifecycle != Lifecycle::Attached && lifecycle != Lifecycle::Running)) return false;
+    stream.image_candidates = queue;
+    channel = stream.image_channel;
+    ++stream.requests;
+    return true;
+}
+
 bool claim_image_los_quaternion(
     ImageStreamState& stream,
     const std::shared_ptr<LosQuaternionState>& state,
@@ -2089,6 +2103,8 @@ void logical_stop(ImageStreamState& stream, bool failed) noexcept
             }
             stream.callback->accepting = false;
             stream.stop_requested = true;
+            // Like comms, the queue never calls back into the lifecycle lock.
+            if (stream.image_candidates) stop_image_candidates(*stream.image_candidates);
             if (stream.comms_metadata) stream.comms_metadata->deactivate(failed);
             if (stream.callback->lifecycle != Lifecycle::Failed)
                 stream.callback->lifecycle = failed ? Lifecycle::Failed : Lifecycle::Stopping;
@@ -2276,6 +2292,9 @@ ImageCleanupOutcome image_stream_cleanup(
             los_quaternion = stream.image_los_quaternion;
         }
 
+        // Completion/lease cleanup can win the race with logical_stop. Close
+        // admission again and wait unlocked before ANY destructive call.
+        if (stream.image_candidates) await_image_candidate_copies(*stream.image_candidates);
         image_cleanup_barrier("before-detach");
 
         if (disable_needed) {
@@ -2322,6 +2341,7 @@ ImageCleanupOutcome image_stream_cleanup(
             /* IRMEL-ADA-010: same fail-safe retention for the independent
              * LineOfSightQuaternion owner and its registered callback. */
             image_los_quaternion_stream_failed(los_quaternion);
+            if (stream.image_candidates) drain_image_candidates(*stream.image_candidates, true);
             if (stream.comms_metadata) stream.comms_metadata->deactivate(true);
             return ImageCleanupOutcome::Failed;
         }
@@ -2350,6 +2370,7 @@ ImageCleanupOutcome image_stream_cleanup(
          * callbacks already in flight; late callbacks stay memory-safe through
          * their own shared LosQuaternionState. */
         image_los_quaternion_stream_drained(los_quaternion);
+        if (stream.image_candidates) drain_image_candidates(*stream.image_candidates, failed);
 
         std::size_t in_flight = stream.callback->callbacks_in_flight.load(
             std::memory_order_acquire);
@@ -2627,6 +2648,8 @@ static ams_mel_status_t open_image(
         try {
             if (state->image_channel) {
                 const auto capability = state->channel->getCapabilities();
+                state->candidates_advertised = capability.getChannelMetadataCapabilities().contains(
+                    irmel::ChannelMetadataCapabilityType::CandidateObjectMessage);
                 compatible = control_only || supported(capability);
             }
         } catch (...) {
@@ -3169,6 +3192,8 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_stop(
                 return failed ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK;
             // Linearize terminal admission with the registration count check;
             // do not leave an Attached window before logical_stop().
+            if (stream->state->image_candidates)
+                stop_image_candidates(*stream->state->image_candidates);
             stream->state->callback->accepting = false;
             stream->state->callback->lifecycle = failed ? Lifecycle::Failed : Lifecycle::Stopping;
         }
