@@ -10,6 +10,7 @@ from ._common import ChannelView, _open_channel_view
 from ._errors import ErrorKind, MelError, _call_with_diagnostic, _local_error
 from ._ffi import _channel_capabilities
 from ._scheduling_execute_task_ack import ExecuteTaskAckStream, _open_execute_task_ack
+from ._scheduling_scan_performance import ScanPerformanceStream, _open_scan_performance
 from ._scheduling_schedule_created import ScheduleCreatedStream, _open_schedule_created
 from ._scheduling_task_events import TaskEventsStream, _open_task_events
 from ._scheduling_task_executing import TaskExecutingRepStream, _open_task_executing
@@ -139,6 +140,18 @@ class SchedulingChannel:
         registration against other operations on this owner.
         """
         return _open_task_events(self, queue_capacity)
+
+    def open_scan_performance(self, queue_capacity: int = 16) -> ScanPerformanceStream:
+        """Explicitly register one-shot, optional ScanPerformanceReport reception.
+
+        Available while Attached or Enabled, without enabling or submitting a
+        command. The positive capacity bounds the number of queued reports.
+        Local validation and preparation failures leave this independent attempt
+        available; native invocation consumes it. MEL failures raise
+        :class:`ScanPerformanceOpenError`. Serialize registration against other
+        operations on this owner.
+        """
+        return _open_scan_performance(self, queue_capacity)
 
     def close(self) -> None:
         """Close, or explicitly retry only a proven retained detach failure.
