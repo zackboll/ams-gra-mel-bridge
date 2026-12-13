@@ -367,6 +367,28 @@ package body AMS.MEL.IR.Track.Metadata is
       end return;
    end Open;
 
+   function Open_Image_Candidates
+     (Stream : Image_Stream; Queue_Capacity : Positive) return Metadata_Channel
+   is
+      D        : aliased Fixed_Diagnostic := [others => Interfaces.C.nul];
+      Required : aliased C.Size_T := 0;
+   begin
+      return Result : Metadata_Channel do
+         if C.IR_Image_Candidate_Open
+              (Stream.Handle,
+               C.Size_T (Queue_Capacity),
+               Result.Handle'Access,
+               null,
+               D'Address,
+               D'Length,
+               Required'Access)
+           /= C.Success
+         then
+            raise Provider_Error with Message (D);
+         end if;
+      end return;
+   end Open_Image_Candidates;
+
    function Is_Open (Stream : Metadata_Channel) return Boolean
    is (Stream.Handle /= C.Null_Track_Metadata);
 

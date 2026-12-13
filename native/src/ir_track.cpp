@@ -2,6 +2,7 @@
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
+#include "internal/ir_stream.hpp"
 #include "internal/completion_probe.hpp"
 #include "internal/channel_buffer_registration.hpp"
 #include "internal/channel_comms_metadata.hpp"
@@ -26,6 +27,7 @@
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <deque>
@@ -365,6 +367,7 @@ void copy_candidate_header(const irmel::CandidateObjectHeader& source,
 bool copy_hot_regions(const std::vector<irmel::HotRegion>& regions,
                       std::vector<ams_mel_ir_hot_region_v1>& destination)
 {
+    if (regions.size() > INT32_MAX || regions.size() > destination.max_size()) return false;
     destination.resize(regions.size());
     for (std::size_t index = 0; index < regions.size(); ++index)
         if (!copy_hot_region(regions[index], destination[index])) return false;
@@ -400,6 +403,7 @@ bool copy_candidate_object_message(const irmel::CandidateObjectMessage& source,
     // provider reads, so the race fixture can verify detach does not retire it.
     if (const char *base = std::getenv("AMS_MEL_TEST_TRACK_COPY_BARRIER"))
         metadata_test_barrier(base);
+    if (std::getenv("AMS_MEL_TEST_CANDIDATE_ALLOCATION")) throw std::bad_alloc{};
 #endif
     const auto& objects = source.getCandidateObjects();
     event.candidate_objects.resize(count);
@@ -533,7 +537,28 @@ struct MetadataState {
     void await_payload_copies()
     {
         std::unique_lock lock{mutex};
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (const char *path = std::getenv("AMS_MEL_TEST_IMAGE_CANDIDATE_WAIT"); path && payload_copies)
+            std::ofstream{path};
+#endif
         copies_done.wait(lock, [&] { return payload_copies == 0U; });
+    }
+
+    void drain_callbacks(bool failed)
+    {
+        auto outstanding = callbacks_in_flight.load(std::memory_order_acquire);
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (const char *path = std::getenv("AMS_MEL_TEST_IMAGE_CANDIDATE_DRAIN"); path && outstanding)
+            std::ofstream{path};
+#endif
+        while (outstanding != 0U) {
+            callbacks_in_flight.wait(outstanding, std::memory_order_acquire);
+            outstanding = callbacks_in_flight.load(std::memory_order_acquire);
+        }
+        std::lock_guard lock{mutex};
+        if (failed) lifecycle = MetadataLifecycle::Failed;
+        else if (lifecycle != MetadataLifecycle::Failed) lifecycle = MetadataLifecycle::Stopped;
+        ready.notify_all();
     }
 
     // Called with mutex held after the last access to the borrowed payload.
@@ -858,18 +883,7 @@ bool cleanup(const std::shared_ptr<TrackState>& state, bool retain_orphan)
         comms->drain();
         if (!ok) comms->deactivate(true);
     }
-    if (metadata) {
-        auto outstanding = metadata->callbacks_in_flight.load(std::memory_order_acquire);
-        while (outstanding != 0U) {
-            metadata->callbacks_in_flight.wait(outstanding, std::memory_order_acquire);
-            outstanding = metadata->callbacks_in_flight.load(std::memory_order_acquire);
-        }
-        std::lock_guard lock{metadata->mutex};
-        if (!ok) metadata->lifecycle = MetadataLifecycle::Failed;
-        else if (metadata->lifecycle != MetadataLifecycle::Failed)
-            metadata->lifecycle = MetadataLifecycle::Stopped;
-        metadata->ready.notify_all();
-    }
+    if (metadata) metadata->drain_callbacks(!ok);
     return ok;
 }
 
@@ -1260,6 +1274,93 @@ struct ams_mel_ir_track_metadata {
     std::shared_ptr<MetadataState> state;
 };
 struct ams_mel_ir_track_metadata_event { std::unique_ptr<EventData> data; };
+
+// The queue and event are channel-independent. Keep the existing opaque C
+// names; neither the callback nor either queue token owns a Track or Image.
+void stop_image_candidates(const ams_mel_ir_track_metadata& queue)
+{
+    queue.state->stop_admission();
+}
+
+void await_image_candidate_copies(const ams_mel_ir_track_metadata& queue)
+{
+    queue.state->stop_admission();
+    queue.state->await_payload_copies();
+}
+
+void fail_image_candidates(const ams_mel_ir_track_metadata& queue) noexcept
+{
+    queue.state->fail();
+}
+
+void drain_image_candidates(const ams_mel_ir_track_metadata& queue, bool failed)
+{
+    queue.state->drain_callbacks(failed);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_image_candidate_open(
+    ams_mel_ir_stream *stream, std::size_t queue_capacity,
+    ams_mel_ir_track_metadata **output, ams_mel_ir_return_t *registration,
+    char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    diagnostic("", out, capacity, required);
+    if (!stream || !stream->state || !queue_capacity || !output || *output || (!out && capacity))
+        return AMS_MEL_INVALID_ARGUMENT;
+    const auto image = stream->state;
+    if (!image->candidates_advertised) {
+        diagnostic("Image CandidateObjectMessage not advertised", out, capacity, required);
+        return AMS_MEL_INITIALIZATION_FAILED;
+    }
+    try {
+        auto queue = std::make_shared<MetadataState>();
+        queue->capacity = queue_capacity;
+        auto owner = std::make_unique<ams_mel_ir_track_metadata>();
+        owner->state = queue;
+        std::function<void(irmel::Channel&, const irmel::CandidateObjectMessage*)> callback =
+            [queue](irmel::Channel&, const irmel::CandidateObjectMessage *value) noexcept {
+                metadata_callback(queue, value);
+            };
+        std::shared_ptr<irmel::ImageChannel> channel;
+        auto retained = std::make_shared<ams_mel_ir_track_metadata>(*owner);
+        if (!claim_image_candidates(*image, retained, channel)) {
+            diagnostic("Image ineligible or CandidateObjectMessage already attempted",
+                       out, capacity, required);
+            return AMS_MEL_INVALID_ARGUMENT;
+        }
+        // No lifecycle lock across provider code. Never touch the public stream
+        // again: synchronous provider reentry can already have closed it.
+        ams_mel_status_t status = AMS_MEL_OK;
+        try {
+            const auto result = channel->registerMetadataCallback(std::move(callback));
+            const auto code = static_cast<std::uint32_t>(result);
+            if (registration) *registration = code;
+            if (result != irmel::Return::Success) {
+                char text[128];
+                std::snprintf(text, sizeof text,
+                              "Image CandidateObjectMessage registration refused: Return=%lu",
+                              static_cast<unsigned long>(code));
+                diagnostic(text, out, capacity, required);
+                status = AMS_MEL_PROVIDER_FAILED;
+            }
+        } catch (...) {
+            diagnostic("Image CandidateObjectMessage registration threw", out, capacity, required);
+            status = AMS_MEL_PROVIDER_EXCEPTION;
+        }
+        if (status != AMS_MEL_OK) queue->fail();
+        channel.reset();
+        if (!finish_image_request(image) && status == AMS_MEL_OK) {
+            queue->fail();
+            diagnostic("Image cleanup after registration failed", out, capacity, required);
+            return AMS_MEL_PROVIDER_FAILED;
+        }
+        if (status == AMS_MEL_OK) *output = owner.release();
+        return status;
+    } catch (...) {
+        diagnostic("Image CandidateObjectMessage preparation failed", out, capacity, required);
+        return AMS_MEL_INTERNAL_ERROR;
+    }
+}
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
 extern "C" __attribute__((visibility("default"))) int ams_mel_test_track_callbacks(
     const ams_mel_ir_track_metadata *metadata, std::size_t *callbacks) noexcept

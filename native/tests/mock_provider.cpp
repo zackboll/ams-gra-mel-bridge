@@ -2429,7 +2429,21 @@ public:
     }
 };
 
+irmel::CandidateObjectMessage rich_candidate_object_message();
+using ImageCandidateCallback =
+    std::function<void(irmel::Channel&, const irmel::CandidateObjectMessage*)>;
+
+// Only the single-channel race fixtures use this hook. They keep the graph
+// or Session alive until the caller has returned into the test executable.
+std::function<void()> emit_image_candidate;
+extern "C" __attribute__((visibility("default"))) void mock_emit_image_candidate()
+{
+    auto emit = emit_image_candidate;
+    emit();
+}
+
 class MockImageChannel final : public irmel::ImageChannel {
+    ImageCandidateCallback candidate_;
 ApplicationRegistration application_registration_;
     std::shared_ptr<CheckoutDelivery> checkout_delivery_;
     bool acquisition_test() const { return scenario_.starts_with("registration020-acquisition-"); }
@@ -2498,6 +2512,11 @@ public:
         camera_.finish(*this, scenario_);
         odm_.finish(*this, scenario_);
         los_quaternion_.finish(*this, scenario_);
+        if (candidate_) {
+            candidate_(*this, nullptr); // retained even after refusal/exception
+            if (scenario_ == "candidate43-race" || scenario_ == "candidate43-detach-fail")
+                emit_image_candidate = {};
+        }
         if (scenario_ == "image-metadata-navigation-register-fail" ||
             scenario_ == "image-metadata-navigation-register-throw") {
             if (!bad_pixel_callback_) std::abort();
@@ -2740,6 +2759,10 @@ public:
         record("channel_enabled");
         standalone_enable_hook();
         if (acquisition_test()) {
+            if (candidate_) {
+                auto message = rich_candidate_object_message();
+                candidate_(*this, &message);
+            }
             if (mode() == "enable-failed") return Return::Fail;
             if (acquisition_enabled_ || buffers_.size() != 1U) std::abort();
             acquisition_enabled_ = true;
@@ -2865,6 +2888,11 @@ public:
     }
     irmel::ChannelCapability getCapabilities() const override
     {
+        if (scenario_ == "candidate43-control") {
+            auto value = control_image_capability();
+            value.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::CandidateObjectMessage});
+            return value;
+        }
         if ((application_registration(scenario_) && !acquisition_test()) || standalone_disable_scenario(scenario_) || scenario_ == "common-meta-zero" || scenario_.rfind("image-control-", 0U) == 0U) {
             return control_image_capability();
         }
@@ -2893,6 +2921,9 @@ public:
                              irmel::PixelFormat::RGB : irmel::PixelFormat::Mono);
         capability.setBitDepth(scenario_ == "capability-depth" ? 16U : 8U);
         capability.setNumberOfBands(scenario_ == "capability-bands" ? 2U : 1U);
+        if ((scenario_.starts_with("candidate43-") && scenario_ != "candidate43-absent") ||
+            scenario_ == "registration020-acquisition-pixel-cycles")
+            capability.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::CandidateObjectMessage});
         return capability;
     }
     Return registerMetadataCallback(CommonCommsCallback callback) override
@@ -2945,7 +2976,8 @@ public:
     }
     /* IRMEL-ADA-009: the @Optional OpticalDistortionMap overload. */
     Return registerMetadataCallback(OdmCallback callback) override
-    { return odm_.register_callback(scenario_, *this, std::move(callback)); }
+    { return odm_.register_callback(scenario_ == "candidate43-all" ? "odm-sync" : scenario_,
+                                    *this, std::move(callback)); }
     Return registerMetadataCallback(
         std::function<void(irmel::Channel&, const irmel::LineOfSightReport *const)> callback) override
     {
@@ -2971,7 +3003,8 @@ public:
     }
     /* IRMEL-ADA-010: the @RequiredIfLOSQuaternion LineOfSightQuaternion overload. */
     Return registerMetadataCallback(LosQuaternionCallback callback) override
-    { return los_quaternion_.register_callback(scenario_, *this, std::move(callback)); }
+    { return los_quaternion_.register_callback(scenario_ == "candidate43-all" ? "losq-sync" : scenario_,
+                                               *this, std::move(callback)); }
     Return registerMetadataCallback(
         std::function<void(irmel::Channel&, const irmel::LineOfSightEuler *const)> callback) override
     {
@@ -2999,7 +3032,8 @@ public:
     }
     Return registerMetadataCallback(
         std::function<void(irmel::Channel&, const irmel::CameraCommandResp *const)> callback) override
-    { return camera_.register_callback(scenario_, *this, std::move(callback)); }
+    { return camera_.register_callback(scenario_ == "candidate43-all" ? "camera-callback-rich" : scenario_,
+                                       *this, std::move(callback)); }
     Return registerMetadataCallback(
         std::function<void(irmel::Channel&, const irmel::NavigationReportResp *const)> callback) override
     {
@@ -3046,10 +3080,54 @@ public:
     }
     Return registerMetadataCallback(std::function<void(irmel::Channel&, const irmel::LOS3D_KinematicsType *const)> const&) override
     { return Return::NotSupported; }
-    UNSUPPORTED_CALLBACK(irmel::CandidateObjectMessage)
+    Return registerMetadataCallback(ImageCandidateCallback callback) override
+    {
+        if (scenario_ == "candidate43-absent" || candidate_) std::abort();
+        candidate_ = std::move(callback);
+        if (scenario_ == "candidate43-race" || scenario_ == "candidate43-detach-fail") {
+            emit_image_candidate = [this, deliver = candidate_] {
+                auto message = rich_candidate_object_message();
+                deliver(*this, &message);
+            };
+            return Return::Success;
+        }
+        auto message = rich_candidate_object_message();
+        candidate_(*this, &message);
+        message = {};
+        if (scenario_ == "candidate43-reentry") {
+            auto hook = std::exchange(registration_reentry, nullptr);
+            if (!hook) std::abort();
+            hook();
+            candidate_(*this, &message); // terminal admission must already be closed
+        }
+        if (scenario_ == "candidate43-bad-pointer") return Return::BadPointer;
+        if (scenario_ == "candidate43-unimplemented") return Return::NotImplemented;
+        if (scenario_ == "candidate43-fail") return Return::Fail;
+        if (scenario_ == "candidate43-unsupported") return Return::NotSupported;
+        if (scenario_ == "candidate43-unknown") return static_cast<Return>(77U);
+        if (scenario_ == "candidate43-throw") throw std::runtime_error("registration");
+        if (scenario_ == "candidate43-boundaries") {
+            candidate_(*this, nullptr);
+            candidate_(*this, &message);
+            auto header = message.getHeader();
+            header.setNumberOfCOs(901U);
+            message.setHeader(header);
+            candidate_(*this, &message);
+            header.setNumberOfCOs(900U);
+            message.setHeader(header);
+            auto objects = message.getCandidateObjects();
+            objects.back().setSensorIndex(UINT32_MAX);
+            message.setCandidateObjects(objects);
+            candidate_(*this, &message);
+            message = {};
+            candidate_(*this, &message); // distinct incoming value, dropped on overflow
+        }
+        return Return::Success;
+    }
     UNSUPPORTED_CALLBACK(irmel::CandidateObjectPreProcMessage)
     Return registerMetadataCallback(NucCallback callback) override
-    { return nuc_.register_callback(scenario_, *this, std::move(callback)); }
+    { return nuc_.register_callback(scenario_ == "candidate43-all" ? "nuc-rich" : scenario_,
+                                    *this, std::move(callback)); }
 private:
     unsigned checkout_identity_{};
     MockCommonComms common_comms_{1U};
@@ -8012,6 +8090,16 @@ public:
             !std::dynamic_pointer_cast<MockTrackChannel>(channel) &&
             !std::dynamic_pointer_cast<MockSchedulingChannel>(channel) &&
             !std::dynamic_pointer_cast<MockStackedImageChannel>(channel)) std::abort();
+        if (instance_ == "candidate43-detach-fail") {
+            if (!detach_failed_) {
+                retained_image_ = channel;
+                detach_failed_ = true;
+                record("channel_detach_failed");
+                return Return::Fail;
+            }
+            if (retained_image_ != channel) std::abort();
+            retained_image_.reset();
+        }
         if (instance_ == "stacked-detach-throw" && !detach_failed_) {
             detach_failed_ = true;
             record("channel_detach_failed");
@@ -8094,6 +8182,7 @@ private:
     std::string instance_;
     bool initialized_{};
     bool detach_failed_{};
+    std::shared_ptr<irmel::Channel> retained_image_;
     std::vector<irmel::ChannelCapability> capabilities_;
 };
 struct UnloadRecorder {

@@ -2,7 +2,6 @@ with Ada.Text_IO;
 with AMS.MEL;
 with AMS.MEL.IR;
 with AMS.MEL.IR.Track;
-with AMS.MEL.IR.Track.Metadata;
 with Interfaces;
 
 --  Task 029B2 covers the @RequiredIfTrack IRSTTrackReport callback, Task 029E

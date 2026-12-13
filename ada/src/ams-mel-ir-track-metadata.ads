@@ -67,6 +67,15 @@ package AMS.MEL.IR.Track.Metadata is
    --  @param Channel Open Attached/Enabled Track owner; serialize owner operations.
    --  @param Queue_Capacity Positive shared queue bound, default sixteen events.
    --  @return Owned queue consumer; registration failure raises a provider error.
+   function Open_Image_Candidates
+     (Stream : Image_Stream; Queue_Capacity : Positive) return Metadata_Channel;
+   --  Construct the candidate-only queue used by Image.Metadata. This alternative
+   --  factory uses the existing event and conversion path without opening Track.
+   --  Only Candidate_Object_Message_Event can arrive; use Receive_Event, not Receive.
+   --  @param Stream Attached or running Image, acquisition or control-only.
+   --  @param Queue_Capacity Maximum queued messages; excess arrivals are dropped.
+   --  @return Independent queue owner; Close does not undo the one-shot registration.
+   --  @exception Provider_Error Capability absent, duplicate, ineligible, refusal or native error.
    function Is_Open (Stream : Metadata_Channel) return Boolean;
    --  Test local handle presence, not channel existence or callback/queue health.
    --  @param Stream Metadata consumer to inspect.

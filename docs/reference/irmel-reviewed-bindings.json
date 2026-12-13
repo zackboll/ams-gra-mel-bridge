@@ -2069,12 +2069,41 @@
     },
     {
       "id": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native consumer path or safe Ada binding exists for this declaration.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_track.cpp",
+          "symbol": "ams_mel_ir_image_candidate_open"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-image-metadata.ads",
+          "symbol": "Open_Candidate_Objects"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-image-metadata.ads",
+          "symbol": "Receive_Candidate_Objects"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-image-metadata.ads",
+          "symbol": "Candidate_Object_Counters"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_image_candidate.c",
+          "symbol": "main"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_image_candidate_tests.adb",
+          "symbol": "Run"
+        }
+      ],
+      "notes": "IRMEL-ADA-043: opt-in Image CandidateObjectMessage reception for acquisition and control-only attachments. Advertised-only one-shot; synchronous delivery, owned ordered snapshots, bounded drop-incoming FIFO and admitted-copy drain. Independent of Track registration and four-kind Image metadata.",
+      "limitations": [
+        "Mock-qualified only. No upstream unregister, candidate processing, Image PreProc or LOS3D."
+      ],
       "representation": []
     },
     {
@@ -8424,7 +8453,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Does not implement Image registrations.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -8536,7 +8565,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Does not implement Image registrations.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -8610,12 +8639,20 @@
         {
           "path": "native/src/ir_track.cpp",
           "symbol": "ams_mel_ir_track_metadata_open"
+        },
+        {
+          "path": "native/src/ir_track.cpp",
+          "symbol": "ams_mel_ir_image_candidate_open"
         }
       ],
       "ada": [
         {
           "path": "ada/src/ams-mel-ir-track-metadata.ads",
-          "symbol": "Receive"
+          "symbol": "Receive_Event"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-image-metadata.ads",
+          "symbol": "Receive_Candidate_Objects"
         }
       ],
       "tests": [
@@ -8626,9 +8663,17 @@
         {
           "path": "ada/tests/src/ams_mel_ir_track_metadata_tests.adb",
           "symbol": "Run"
+        },
+        {
+          "path": "native/tests/test_ir_image_candidate.c",
+          "symbol": "main"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_image_candidate_tests.adb",
+          "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Does not implement Image registrations.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -8639,7 +8684,11 @@
           "evidence": [
             {
               "path": "ada/src/ams-mel-ir-track-metadata.ads",
-              "symbol": "Receive"
+              "symbol": "Receive_Event"
+            },
+            {
+              "path": "ada/src/ams-mel-ir-image-metadata.ads",
+              "symbol": "Receive_Candidate_Objects"
             }
           ]
         },
@@ -8649,7 +8698,11 @@
           "evidence": [
             {
               "path": "ada/src/ams-mel-ir-track-metadata.ads",
-              "symbol": "Receive"
+              "symbol": "Receive_Event"
+            },
+            {
+              "path": "ada/src/ams-mel-ir-image-metadata.ads",
+              "symbol": "Receive_Candidate_Objects"
             }
           ]
         },
@@ -8659,7 +8712,11 @@
           "evidence": [
             {
               "path": "ada/src/ams-mel-ir-track-metadata.ads",
-              "symbol": "Receive"
+              "symbol": "Receive_Event"
+            },
+            {
+              "path": "ada/src/ams-mel-ir-image-metadata.ads",
+              "symbol": "Receive_Candidate_Objects"
             }
           ]
         }
@@ -8690,7 +8747,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Does not implement Image registrations.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -8892,7 +8949,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Does not implement Image registrations.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -10376,7 +10433,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Does not implement Image registrations.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -10468,7 +10525,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Does not implement Image registrations.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -12523,7 +12580,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Does not implement Image registrations.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -16065,8 +16122,8 @@
     "ada/src/ams-mel-ir-health_status-metadata.ads": "b10d2858ca35009e9131839023eec9b644006d37fdda14e558324123a179b4bb",
     "ada/src/ams-mel-ir-health_status.adb": "d114a876d51b9912c0e129ba1141ac8dfd8585e6b0cc43c50613b7083a74682b",
     "ada/src/ams-mel-ir-health_status.ads": "5fb3a8d7d08c2330b5b770241c1f724d551958ec8484c57f4736702e23f75b61",
-    "ada/src/ams-mel-ir-image-metadata.adb": "5ef6cd78cc92d042cea7dbc71aaa456878eac2c96d88cdb78f4e2d4943b3dc23",
-    "ada/src/ams-mel-ir-image-metadata.ads": "aa29f6545b0607f48222eddc08047ae4834a0da9a1276e27dcf14358eb172537",
+    "ada/src/ams-mel-ir-image-metadata.adb": "30ac32a7315eba39891dc1aeac7044e6b09550362c924077f482588455ed2e5b",
+    "ada/src/ams-mel-ir-image-metadata.ads": "3dd13b4b50d97c4371f626cd35ed5d2b78e1cae4b69511c5aeb25c707baee421",
     "ada/src/ams-mel-ir-image.adb": "de01a0f297803d9269bcc338bb568244dba952dc9c86a31dc0715535506ce784",
     "ada/src/ams-mel-ir-image.ads": "54646122500bc4ba94db73945052e30c2403c36300c5d84243c24afe21d9af5c",
     "ada/src/ams-mel-ir-instrumentation-metadata.adb": "f15f64a5bc9cf852d48b401482e2fdafbcad8b74db3ff9b33f5a197765de087d",
@@ -16076,8 +16133,8 @@
     "ada/src/ams-mel-ir-nuc.ads": "2085b42bacea22eb26bd18b3635c95d7ea4d581aee812000866f6dcc399ce148",
     "ada/src/ams-mel-ir-nuc_conversion.adb": "1d79490802ffc1b8c43f995c642f01e65745ca132dbe95e6103705780ccb5044",
     "ada/src/ams-mel-ir-nuc_conversion.ads": "5ec9f9cb273418069d80fae0b04e15ef043d5ae3309f02fffe3420578ab4f945",
-    "ada/src/ams-mel-ir-track-metadata.adb": "cfb6aa1e4561f75861bc372f765fd7f4dd757372fccbbf51a9499d77c5b8ef87",
-    "ada/src/ams-mel-ir-track-metadata.ads": "e923d474c3f0bbcb25c524c52dc116ce30bee4823e08ca6bd5bdee338c15560f",
+    "ada/src/ams-mel-ir-track-metadata.adb": "122f2f4af3e80338df95068d57f5b0e3b3e412eff432475e268abf1534d8bbf9",
+    "ada/src/ams-mel-ir-track-metadata.ads": "f5bfe713066c44578d09c32cde400614ba364fa7c76aaa9e8722e854c8574add",
     "ada/src/ams-mel-ir-track-system_data.adb": "dd2ac9d13aef1f8ebafde894f1092f5a322d485e3ec6cfd6be1e33ff0c1c3e03",
     "ada/src/ams-mel-ir-track-system_data.ads": "6094144b4a8ff5c6758365ac33f4025e4a77c6cc3a037c659f8216adde37c0dd",
     "ada/src/ams-mel-ir-track-updates.adb": "4ea2003664d1c607f8d608df92711b944633c4f3c08adaf64273396e8b762d55",
@@ -16090,12 +16147,12 @@
     "ada/src/ams-mel-status.ads": "309b6e11b9979a86661ea65807c534b156da3f42e84e451dfbb3226540127f06",
     "ada/src/ams-mel.adb": "5f3abf3e9ee264da4da5898ad7500ea1e550d5a7ce76563243463f1f287fe7db",
     "ada/src/ams-mel.ads": "8356a8d10aa905993f849affe0e01d23b4343a4f81b1f8d0704ba0366a9fc426",
-    "ada/src/ams-mel_c_api.ads": "41cfc59c4b8f54610df41dc66e2a4ef9e65503835da070454e4e94e4f364503a",
-    "native/include/ams_mel/abi.h": "7c5ea6094afdd95cb4e25f1c83270beabc946b7fadaeab180878e3c70130c29c",
+    "ada/src/ams-mel_c_api.ads": "3dc009c12e578c8354e57a0eedabf61ba3fcb7296a249118131d7eadc7d63bf1",
+    "native/include/ams_mel/abi.h": "bb0008222acb605a52361581bb5eb7bb1cc79bc63cfe7d301d47dd7b6133bc29",
     "native/src/abi.cpp": "a8a2c41770297b7bb5a3b0d8f8e50fce89ea275a596cc56d207fe41f345501b1",
     "native/src/common_channel_requests.cpp": "5ad22ee843c42d585506908d4f4d68869218c7439e0962d60c9a57b89a8fd99f",
     "native/src/completion_probe.cpp": "b8470e409b4013f001039d800060eaeda4c045935c13e9c7e67c03dd5abfcb10",
-    "native/src/exports.map": "94766f4495ed63891434e4ef9053aa0bc44793cbcb098a80f894fefbe542e543",
+    "native/src/exports.map": "b20f4ac1d532b84f19724ece6a64c42975be9a756e66a5e588e91c882d9e5f89",
     "native/src/internal.hpp": "d3ccd4d633f6563fb26f56834f7ddae5802a64335402e04ee13c6318257f5b6b",
     "native/src/internal/common_channel_requests.hpp": "3b22c4b0b3d4fa3292e7ea201ce48c582b9ce2932d93df5ad27edcd948937a82",
     "native/src/internal/completion_probe.hpp": "00001e661c4aaf132920d9bdd06860454024db2a82371b59c699f61ce5b93a80",
@@ -16103,7 +16160,7 @@
     "native/src/internal/ir_camera_protect.hpp": "c8486fc23e4d666ef402ee6c28bc8a87827350bde351b804609f64cf41dc09dc",
     "native/src/internal/ir_channel.hpp": "0b276634a2637c34fc997c02ccf0e845eaf0184af991e75b9f2add88d639b1a0",
     "native/src/internal/ir_nuc.hpp": "034369c2cfad4e2c1e2d914fc3e867c23caf05ab5073c53e653fc27d2d10568b",
-    "native/src/internal/ir_stream.hpp": "66340d4aa69093b4d67c33e5969f21574bd0fbd0d891aa1e941ff6386e1a768c",
+    "native/src/internal/ir_stream.hpp": "da28ef9b3c8545af2becd1ca728380db28dbe248abf20a04bd9c7d55cdfe351b",
     "native/src/internal/provider_common.hpp": "c0c16122b30afce07dced9b59b57b1a8bf3d2c4b3b2ffd18d28ecad79fe6c46e",
     "native/src/internal/shared_library.hpp": "d1aaf08fa318e128efdcb9515b4171d953a6e8bb0d320c4506a6aeec96e97dbd",
     "native/src/ir_c2.cpp": "c9815260934ef61489ff5fcd6eccf365219dcdfc29765244d2700cabc9a41f4e",
@@ -16115,8 +16172,8 @@
     "native/src/ir_instrumentation.cpp": "9544a19b847ae423999282e566cf512357068d2754e73ef250c0069c1370f537",
     "native/src/ir_navigation.cpp": "b86b2c1ec5545e2009b479ccd852303d7aa25cc54bc4abd4c10ff8ac5fbfcc00",
     "native/src/ir_nuc.cpp": "0c03402deaf1c1ea6779bd5f051e461e4c3b0428ce4657822ded23a3ed089fb4",
-    "native/src/ir_stream.cpp": "1dc51de777e8a4d56615d20eeba678d6ea30f0d327951995f65f8f0c70cb4905",
-    "native/src/ir_track.cpp": "23f5ff47f1d8fa9900d3a174f98a763203103c32ff4880f1339d2fd8ca597df2",
+    "native/src/ir_stream.cpp": "40685f4502242f22c1aef1f1465b48f58d5f85029ffbb2bf79c00fa9a39d96c3",
+    "native/src/ir_track.cpp": "b381edfc54eefb3b2af568c9c4462c835dc4f3e2564f5ca6188df98fd7a3c42c",
     "native/src/provider.cpp": "ec3fdbcc724fa61029947c744e99003418ac9cfe921f011d29e1b288d4acf792",
     "native/src/ir_stacked.cpp": "73033a7e866b4632d75a6f85b8af6270ad50585eb341326507a75bb3b5b0ac84",
     "ada/src/ams-mel-ir-stacked_image.ads": "d1b3ccfbf60259b9702ebd6a8fa5cc844eb32fff95e29a4bc493b2a4252ec00f",
@@ -16156,7 +16213,7 @@
     "ada/src/ams-mel-ir-scheduling-metadata.adb": "e4af012a30dd60615a2fc3de2833b20e3242d80a623cf96a724825766635267b",
     "native/tests/test_channel_disable_track.c": "724ab151c0126ec51c2738418fd39bfea0bffb08ca0fe5b26c43de91b54c0084",
     "native/tests/test_channel_comms_metadata.c": "6ffde9f27ce57e0fae74a3e1ebd239bae60ec9902a27973b975d2ae206332ecc",
-    "native/tests/mock_provider.cpp": "ef195e4df8250735e8c4974f8328b97067383529ad4bd7379da0d3039a61ce45",
+    "native/tests/mock_provider.cpp": "3f18327aeaca71246134199fb0f335f441e1e7e82f98305fed4378fefd7f8ab7",
     "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb": "ebc19a48324168676dadae8ba38e473a308995825da511fe906a4c9c357c43e1",
     "ada/tests/src/ams_mel_ir_registration_example.adb": "f496b186985bb7b122f2bef0a198cf0df60a97fbc45778bb5d37ea0666672151"
   }

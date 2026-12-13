@@ -4731,6 +4731,15 @@ extern "C" {
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
+    pub fn ams_mel_ir_image_candidate_open(
+        stream: *mut AmsMelIrStream,
+        queue_capacity: usize,
+        out_metadata: *mut *mut AmsMelIrTrackMetadata,
+        registration: *mut AmsMelIrReturn,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
     pub fn ams_mel_ir_track_metadata_open(
         track: *mut AmsMelIrTrack,
         queue_capacity: usize,

@@ -35,11 +35,13 @@
 //!
 //! Safe Rust has no typed Track owner or common Channel view of Track.
 //!
-//! IR Instrumentation (RUST-IR-038): [`Session::open_instrumentation_channel`]
+//! IR Instrumentation: [`Session::open_instrumentation_channel`]
 //! attaches using an owned [`InstrumentationConfig`]. [`InstrumentationChannel`]
 //! provides explicit Enable, complete capability snapshots and terminal Close.
 //! The weak [`ChannelView`] uses the existing KeepAlive and CommsTest request
-//! APIs. Typed Instrumentation level commands and report metadata are not exposed.
+//! APIs. [`InstrumentationChannel::submit_level`] returns a typed observer of
+//! an owned report or explicit MEL rejection. InstrumentationReport metadata
+//! registration is not exposed.
 //!
 //! IR HealthAndStatus (RUST-IR-001): [`HealthStatusChannel`] covers Open,
 //! explicit Enable, capability snapshots, retryable Close, and its weak
@@ -214,7 +216,10 @@ pub use ir_image_metadata::{
     ImageMetadataEvent, ImageMetadataStream, LineOfSightEuler, LineOfSightReport,
     NavigationResponse,
 };
-pub use ir_instrumentation::{InstrumentationChannel, InstrumentationConfig};
+pub use ir_instrumentation::{
+    InstrumentationChannel, InstrumentationConfig, InstrumentationLevelCommand,
+    InstrumentationPriority, InstrumentationReport, InstrumentationRequest, InstrumentationResult,
+};
 pub use ir_mode::{
     CoordinateFrameReference, DegradationMethod, MfaState, ModeCommand, ScanParameters, ScanType,
 };
@@ -3175,6 +3180,11 @@ fn validate_required(required: usize, field: &str) -> Result<(), Error> {
 }
 
 fn decode_c_buffer(buffer: &[u8], field: &str) -> Result<String, Error> {
+    let bytes = c_buffer_payload(buffer, field)?;
+    String::from_utf8(bytes.to_vec()).map_err(|_| invalid_c_buffer_utf8(field))
+}
+
+fn c_buffer_payload<'a>(buffer: &'a [u8], field: &str) -> Result<&'a [u8], Error> {
     let Some((&0, bytes)) = buffer.split_last() else {
         return Err(Error::new(
             ErrorKind::ProtocolInconsistency,
@@ -3187,12 +3197,14 @@ fn decode_c_buffer(buffer: &[u8], field: &str) -> Result<String, Error> {
             format!("native provider returned embedded NUL in {field}"),
         ));
     }
-    String::from_utf8(bytes.to_vec()).map_err(|_| {
-        Error::new(
-            ErrorKind::InvalidUtf8,
-            format!("native provider returned invalid UTF-8 in {field}"),
-        )
-    })
+    Ok(bytes)
+}
+
+fn invalid_c_buffer_utf8(field: &str) -> Error {
+    Error::new(
+        ErrorKind::InvalidUtf8,
+        format!("native provider returned invalid UTF-8 in {field}"),
+    )
 }
 
 fn call_with_diagnostic(

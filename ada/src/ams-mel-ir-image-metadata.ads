@@ -6,6 +6,7 @@ with AMS.MEL.IR.NUC;
 with AMS.MEL.IR.Camera;
 with AMS.MEL.IR.Optical_Distortion_Map;
 with AMS.MEL.IR.Line_Of_Sight_Quaternion;
+with AMS.MEL.IR.Track.Metadata;
 private with AMS.MEL_C_API;
 
 package AMS.MEL.IR.Image.Metadata is
@@ -372,7 +373,45 @@ package AMS.MEL.IR.Image.Metadata is
    --  callback quiescence or close the image stream. Values already received stay owned.
    --  @param Stream Owner to close.
    --  @exception Provider_Error Native close failed.
+   subtype Candidate_Object_Message is Track.Metadata.Candidate_Object_Message;
+   --  Owned value shared with Track.Metadata. Use its Header, Inertial_State,
+   --  Hot_Region_Count/At and Candidate_Object_Count/At accessors (one-based).
+   type Candidate_Object_Stream is limited private;
+   --  Independent Image CandidateObjectMessage receiver. Serialize operations
+   --  on one owner. Explicit Close is preferred; finalization is non-raising.
+   function Open_Candidate_Objects
+     (Stream : Image_Stream; Queue_Capacity : Positive := 16) return Candidate_Object_Stream;
+   --  Register only the advertised inbound callback, once per attachment even
+   --  after refusal. No Start, frame acquisition or Buffer registration needed.
+   --  @param Stream Attached or running acquisition or control-only Image.
+   --  @param Queue_Capacity Maximum queued messages; drop incoming when full.
+   --  @return Limited consumption owner, independent of all other metadata.
+   --  @exception Provider_Error Not advertised, ineligible, duplicate, refusal or native failure.
+   function Receive_Candidate_Objects
+     (Stream : Candidate_Object_Stream; Timeout_Milliseconds : Natural := 0)
+      return Candidate_Object_Message;
+   --  Copy one complete message. Both collections retain order and duplicates;
+   --  only the declared prefix of the 900 candidate slots is meaningful.
+   --  @param Stream Open candidate receiver, preserved across Disable and restart.
+   --  @param Timeout_Milliseconds Maximum wait in milliseconds; zero polls.
+   --  @return Ada-owned snapshot independent of receiver, Image, Session and provider.
+   --  @exception Timeout_Error Empty active queue at expiry.
+   --  @exception Stream_Stopped Terminal Image Stop or Close and queue drained.
+   --  @exception Provider_Error Closed receiver, failed queue or native failure.
+   function Candidate_Object_Counters (Stream : Candidate_Object_Stream) return Metadata_Counters;
+   --  Read counters without consuming messages. Callback copy exceptions fail
+   --  this queue rather than publishing an incomplete message.
+   --  @param Stream Open candidate receiver.
+   --  @return Saturating callback, drop and malformed counts.
+   --  @exception Provider_Error Closed receiver or native failure.
+   procedure Close (Stream : in out Candidate_Object_Stream);
+   --  Idempotently deactivate consumption; no provider unregister or Image close.
+   --  @param Stream Candidate owner to close.
+   --  @exception Provider_Error Native close failed.
 private
+   type Candidate_Object_Stream is limited record
+      Queue : Track.Metadata.Metadata_Channel;
+   end record;
    type Line_Of_Sight_Quaternion_Stream is new Ada.Finalization.Limited_Controlled with record
       Handle : aliased AMS.MEL_C_API.Image_LOS_Quaternion_Metadata_Handle :=
         AMS.MEL_C_API.Null_Image_LOS_Quaternion_Metadata;

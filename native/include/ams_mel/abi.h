@@ -4029,6 +4029,25 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_scheduling_scan_performance_event_close(
     ams_mel_ir_scheduling_scan_performance_event **event, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
+/* Opt in to Image CandidateObjectMessage only, once per Attached/Running
+ * acquisition or control attachment. No Start, frames or buffers required.
+ * Absent capability: INITIALIZATION_FAILED, no provider registration. Duplicate
+ * attempt: INVALID_ARGUMENT. On a normal provider return, registration (if
+ * non-NULL) gets its exact uint32 value, even if unknown; otherwise untouched.
+ * Any advertised refusal: PROVIDER_FAILED; throw: PROVIDER_EXCEPTION. Only
+ * success publishes into an initially NULL slot. Serialize stream operations.
+ *
+ * This independent DROP-INCOMING queue uses the existing track_metadata_*
+ * receive/get_counters/close and event_view_v2 (or v3)/event_close operations
+ * below. Only CANDIDATE_OBJECT_MESSAGE is produced. Invalid input is counted;
+ * copy exceptions fail the queue. Disable preserves it; Stop/Close allow drain.
+ * Receiver Close does not unregister. Event views survive all parent closes
+ * and borrow only from the event until event_close. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_image_candidate_open(
+    ams_mel_ir_stream *stream, size_t queue_capacity,
+    ams_mel_ir_track_metadata **out_metadata, ams_mel_ir_return_t *registration,
+    char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
 /* Registers the @RequiredIfTrack IRSTTrackReport callback and opens bounded
  * owned polling of it. Valid while the Track channel is attached or enabled;
  * registration may occur before Enable or after successful standalone Disable.

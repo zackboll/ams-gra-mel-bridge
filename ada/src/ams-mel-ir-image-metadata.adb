@@ -658,4 +658,33 @@ package body AMS.MEL.IR.Image.Metadata is
       when others =>
          Stream.Handle := C.Null_Image_LOS_Quaternion_Metadata;
    end Finalize;
+   function Open_Candidate_Objects
+     (Stream : Image_Stream; Queue_Capacity : Positive := 16) return Candidate_Object_Stream
+   is (Queue => Track.Metadata.Open_Image_Candidates (Stream, Queue_Capacity));
+
+   function Receive_Candidate_Objects
+     (Stream : Candidate_Object_Stream; Timeout_Milliseconds : Natural := 0)
+      return Candidate_Object_Message
+   is
+      use type Track.Metadata.Metadata_Kind;
+      Event : constant Track.Metadata.Metadata_Event :=
+        Track.Metadata.Receive_Event (Stream.Queue, Timeout_Milliseconds);
+   begin
+      if Event.Kind /= Track.Metadata.Candidate_Object_Message_Event then
+         raise Provider_Error with "unexpected Image candidate event kind";
+      end if;
+      return Event.Candidates;
+   end Receive_Candidate_Objects;
+
+   function Candidate_Object_Counters (Stream : Candidate_Object_Stream) return Metadata_Counters is
+      Counts : constant Track.Metadata.Metadata_Counters := Track.Metadata.Counters (Stream.Queue);
+   begin
+      return
+        (Counts.Events_Received, Counts.Events_Dropped_Queue_Full, Counts.Malformed_Or_Unsupported);
+   end Candidate_Object_Counters;
+
+   procedure Close (Stream : in out Candidate_Object_Stream) is
+   begin
+      Track.Metadata.Close (Stream.Queue);
+   end Close;
 end AMS.MEL.IR.Image.Metadata;
