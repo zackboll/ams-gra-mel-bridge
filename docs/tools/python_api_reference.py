@@ -481,10 +481,19 @@ class Sources:
         exports = []
         for name in names:
             kind, module, node = self.resolve("ams_mel", name)
-            require(kind == "definition", "unsupported public export: " + name)
-            if isinstance(node, ast.ClassDef):
+            if kind == "assignment":
+                statement, target, defined_name = node
+                literal = statement.value
+                require(isinstance(target, ast.Name) and re.fullmatch(r"[A-Z][A-Z0-9_]*", defined_name)
+                        and isinstance(literal, ast.Constant) and type(literal.value) is int,
+                        "unsupported public export: " + name)
+                record = dict(name=name, kind="constant", definition_module=module, definition_name=defined_name,
+                              value=literal.value, doc="", members=[], fields=[], attributes=[], enum_members=[],
+                              **self.location(module, statement))
+            elif kind == "definition" and isinstance(node, ast.ClassDef):
                 record = self.class_record(module, node, name)
             else:
+                require(kind == "definition", "unsupported public export: " + name)
                 require(not node.decorator_list, "decorated public function requires qualification")
                 record = self.callable(module, node, "function")
                 record.update(name=name, kind="function", definition_module=module,
@@ -642,6 +651,8 @@ def signature(item, name=None, strip_owner=False):
 def class_signature(item):
     if item["kind"] == "function":
         return signature(item)
+    if item["kind"] == "constant":
+        return f'{item["name"]}: int = {item["value"]}'
     if item["constructor"]:
         return signature({**item["constructor"], "returns": None}, name=item["name"], strip_owner=True)
     if item["kind"] == "dataclass":

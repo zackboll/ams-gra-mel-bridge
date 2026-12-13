@@ -392,11 +392,13 @@ class AbiTests(unittest.TestCase):
                               if not name.startswith("_") and "schedul" in name.lower()},
                              {"SchedulingConfig", "SchedulingChannel", "SchedulingTaskInfo",
                               "SchedulingScanTask", "SchedulingStareParameters", "SchedulingStareTask",
+                              "SchedulingTrackTarget", "SchedulingTrackParameters", "SchedulingTrackTask",
+                              "SCHEDULING_TRACK_TARGET_CAPACITY",
                               "ScheduleCreatedCounters",
                               "ScheduleCreatedOpenError", "ScheduleCreatedStream"})
 
     def test_private_scheduling_track_layout(self) -> None:
-        """Raw TrackTask ABI only, checked against a strict compiled C11 probe."""
+        """Existing TrackTask ABI checked against a strict compiled C11 probe."""
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as temp:
             executable = Path(temp) / "layout"
@@ -411,7 +413,22 @@ class AbiTests(unittest.TestCase):
         expected.extend(self._layout(_native.IrTrackTaskParamV1, "duration_ns", "count", "targets"))
         expected.extend(self._layout(_native.IrTrackTaskV1, "track_parameters", "task_info", "command_id"))
         self.assertEqual(actual, expected)
-        self.assertEqual(len(_native.IrTrackTaskParamV1().targets), 255)
+        from ams_mel import SCHEDULING_TRACK_TARGET_CAPACITY
+        self.assertEqual(SCHEDULING_TRACK_TARGET_CAPACITY, 255)
+        target = _native.IrTrackTaskDataV1
+        parameters = _native.IrTrackTaskParamV1
+        self.assertEqual(target._fields_, [
+            ("target_id", ctypes.c_int32), ("location_azimuth_rad", ctypes.c_double),
+            ("location_elevation_rad", ctypes.c_double), ("rate_azimuth_rad_per_second", ctypes.c_double),
+            ("rate_elevation_rad_per_second", ctypes.c_double),
+        ])
+        self.assertEqual(parameters._fields_, [
+            ("duration_ns", ctypes.c_int64), ("count", ctypes.c_uint32),
+            ("targets", target * SCHEDULING_TRACK_TARGET_CAPACITY),
+        ])
+        self.assertEqual(_native.IrTrackTaskV1._fields_, [
+            ("track_parameters", parameters), ("task_info", _native.IrTaskInfoV1), ("command_id", ctypes.c_uint32),
+        ])
 
     def test_private_scheduling_prioritized_layout(self) -> None:
         root = Path(__file__).resolve().parents[2]

@@ -18,6 +18,7 @@ from ._scheduling_stare import SchedulingStareTask, _marshal_stare_task
 from ._scheduling_task_events import TaskEventsStream, _open_task_events
 from ._scheduling_task_executing import TaskExecutingRepStream, _open_task_executing
 from ._scheduling_task_info import SchedulingTaskInfo, _marshal_task_info
+from ._scheduling_track import SchedulingTrackTask, _marshal_track_task
 from ._scheduling_update_track_list import UpdateTrackListStream, _open_update_track_list
 from ._types import ChannelCapability
 
@@ -120,7 +121,19 @@ class SchedulingChannel:
         self._require_open()
         return self._submit_return(_marshal_scan_task(task), "ams_mel_ir_scheduling_exec_scan", "ScanTask")
 
-    def _submit_return(self, raw: _native.IrTaskInfoV1 | _native.IrStareTaskV1 | _native.IrScanTaskV1,
+    def exec_track(self, task: SchedulingTrackTask) -> ReturnRequest:
+        """Submit the TrackTask overload once; native admission requires Enabled.
+
+        Validates and copies all stored entries, not just the active ones.
+        Observe completion separately; timeout and observer closure do not
+        cancel admitted work. No metadata is registered or consumed. Serialize
+        with other operations on this owner, including close.
+        """
+        self._require_open()
+        return self._submit_return(_marshal_track_task(task), "ams_mel_ir_scheduling_exec_track", "TrackTask")
+
+    def _submit_return(self, raw: _native.IrTaskInfoV1 | _native.IrStareTaskV1 | _native.IrScanTaskV1
+                       | _native.IrTrackTaskV1,
                        symbol: str, operation: str) -> ReturnRequest:
         request = ReturnRequest._from_owner(_native.IrReturnRequestHandle())
 

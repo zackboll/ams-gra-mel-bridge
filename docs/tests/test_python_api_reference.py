@@ -434,5 +434,30 @@ class SchedulingScanReferenceTests(unittest.TestCase):
         self.assertIn(b'SchedulingTaskInfo.html', files["api/SchedulingScanTask.html"])
 
 
+class SchedulingTrackReferenceTests(unittest.TestCase):
+    def test_scheduling_track_task_uses_canonical_values_and_return_request(self):
+        model = reference.inventory(ROOT)
+        modules = {module["name"]: module["exports"] for module in model["public_modules"]}
+        exports = {export["name"]: export for export in model["exports"]}
+        for name in ("SchedulingTrackTarget", "SchedulingTrackParameters", "SchedulingTrackTask",
+                     "SCHEDULING_TRACK_TARGET_CAPACITY"):
+            self.assertEqual([module for module, values in modules.items() if name in values],
+                             ["ams_mel.ir"])
+        params = exports["SchedulingTrackParameters"]
+        self.assertEqual(exports["SCHEDULING_TRACK_TARGET_CAPACITY"]["kind"], "constant")
+        self.assertEqual(exports["SCHEDULING_TRACK_TARGET_CAPACITY"]["value"], 255)
+        self.assertEqual([(field["name"], field["annotation"]) for field in params["fields"]],
+                         [("duration_ns", "int"), ("count", "int"),
+                          ("targets", "tuple[SchedulingTrackTarget, ...]")])
+        submit, = (method for method in exports["SchedulingChannel"]["members"] if method["name"] == "exec_track")
+        self.assertEqual(submit["signature"], "exec_track(self, task: SchedulingTrackTask) -> ReturnRequest")
+        files, _ = reference.generate(ROOT)
+        self.assertIn(b'api/SchedulingChannel.html#exec_track', files["api/ReturnRequest.html"])
+        self.assertIn(b'SchedulingTrackParameters.html', files["api/SchedulingTrackTask.html"])
+        self.assertIn(b'SchedulingTaskInfo.html', files["api/SchedulingTrackTask.html"])
+        self.assertIn(b'SCHEDULING_TRACK_TARGET_CAPACITY: int = 255',
+                      files["api/SCHEDULING_TRACK_TARGET_CAPACITY.html"])
+
+
 if __name__ == "__main__":
     unittest.main()
