@@ -14,10 +14,11 @@
 #define ARGS NULL, 0, NULL
 #define CALL(fn, ...) CHECK(fn(__VA_ARGS__, ARGS) == AMS_MEL_OK)
 #include "check_rich_candidate.h"
+#include "check_rich_preproc.h"
 
 static ams_mel_session *session;
 static ams_mel_ir_stream *image;
-static ams_mel_ir_track_metadata *queue;
+static ams_mel_ir_track_metadata *queue, *preprocs;
 
 static void attach(const char *scenario)
 {
@@ -146,6 +147,125 @@ static void success(const char *scenario)
     CALL(ams_mel_ir_track_metadata_event_close, &saved);
 }
 
+static void duplicate_preproc(void)
+{
+    ams_mel_ir_track_metadata *other = NULL;
+    CHECK(ams_mel_ir_image_candidate_preproc_open(image, 1, &other, NULL, ARGS) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(!other);
+}
+
+static void preproc_empty(ams_mel_status_t status)
+{
+    ams_mel_ir_track_metadata_event *event = NULL;
+    CHECK(ams_mel_ir_track_metadata_receive(preprocs, 1, &event, ARGS) == status && !event);
+}
+
+static const ams_mel_ir_candidate_object_preproc_message_v1 *preproc_view(
+    ams_mel_ir_track_metadata_event *event)
+{
+    const ams_mel_ir_track_metadata_event_v3 *view = NULL;
+    CALL(ams_mel_ir_track_metadata_event_view_v3, event, &view);
+    CHECK(view->base.base.kind == AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_PREPROC_MESSAGE);
+    return &view->candidate_object_preproc_message;
+}
+
+static void rich_preproc(void)
+{
+    ams_mel_ir_track_metadata_event *event = NULL;
+    CALL(ams_mel_ir_track_metadata_receive, preprocs, 0, &event);
+    CHECK(check_rich_preproc(preproc_view(event)) == EXIT_SUCCESS);
+    CALL(ams_mel_ir_track_metadata_event_close, &event);
+}
+
+static void preproc_refusal(const char *scenario, ams_mel_status_t expected, uint32_t code)
+{
+    uint32_t result = UINT32_MAX;
+    char diagnostic[160];
+    size_t size = 0;
+    attach(scenario);
+    CALL(ams_mel_ir_image_candidate_open, image, 1, &queue, NULL);
+    CHECK(ams_mel_ir_image_candidate_preproc_open(image, 1, &preprocs, &result, diagnostic,
+                                                  sizeof diagnostic, &size) == expected);
+    CHECK(size > 1 && size == strlen(diagnostic) + 1 && !preprocs && result == code);
+    if (expected == AMS_MEL_PROVIDER_FAILED) {
+        char text[40];
+        snprintf(text, sizeof text, "Return=%lu", (unsigned long)code);
+        CHECK(strstr(diagnostic, text));
+    }
+    if (expected != AMS_MEL_INITIALIZATION_FAILED) duplicate_preproc();
+    ams_mel_ir_track_metadata_event *event = receive(3);
+    CALL(ams_mel_ir_track_metadata_event_close, &event);
+    empty(AMS_MEL_TIMEOUT);
+    CALL(ams_mel_ir_track_metadata_close, &queue);
+    detach();
+}
+
+static void preproc_contract(void)
+{
+    preproc_refusal("preproc44-absent", AMS_MEL_INITIALIZATION_FAILED, UINT32_MAX);
+    preproc_refusal("preproc44-unsupported", AMS_MEL_PROVIDER_FAILED, AMS_MEL_IR_RETURN_NOT_SUPPORTED);
+    preproc_refusal("preproc44-fail", AMS_MEL_PROVIDER_FAILED, AMS_MEL_IR_RETURN_FAIL);
+    preproc_refusal("preproc44-unknown", AMS_MEL_PROVIDER_FAILED, 77);
+    preproc_refusal("preproc44-throw", AMS_MEL_PROVIDER_EXCEPTION, UINT32_MAX);
+    attach("preproc44-boundaries");
+    uint32_t result = UINT32_MAX;
+    CHECK(ams_mel_ir_image_candidate_preproc_open(image, 0, &preprocs, &result, ARGS) == AMS_MEL_INVALID_ARGUMENT);
+    CALL(ams_mel_ir_image_candidate_preproc_open, image, 3, &preprocs, &result);
+    CHECK(result == AMS_MEL_IR_RETURN_SUCCESS);
+    duplicate_preproc();
+    ams_mel_ir_metadata_counters_v1 counts;
+    CALL(ams_mel_ir_track_metadata_get_counters, preprocs, &counts);
+    CHECK(counts.events_received == 5 && counts.events_dropped_queue_full == 1 && counts.malformed_or_unsupported == 1);
+    CALL(ams_mel_ir_stream_stop, image);
+    ams_mel_ir_track_metadata_event *saved = NULL, *event = NULL;
+    CALL(ams_mel_ir_track_metadata_receive, preprocs, 0, &saved);
+    CALL(ams_mel_ir_track_metadata_receive, preprocs, 0, &event);
+    const ams_mel_ir_candidate_object_preproc_message_v1 *m = preproc_view(event);
+    CHECK(m->header.number_of_cos == 3 && !m->candidate_object_preprocs.size && !m->candidate_object_preprocs.data);
+    CALL(ams_mel_ir_track_metadata_event_close, &event);
+    CALL(ams_mel_ir_track_metadata_receive, preprocs, 0, &event);
+    m = preproc_view(event);
+    CHECK(m->header.number_of_cos == 3 && m->candidate_object_preprocs.size == 901);
+    CHECK(m->candidate_object_preprocs.data[900].sensor_index == 0x44440000U);
+    CALL(ams_mel_ir_track_metadata_event_close, &event);
+    preproc_empty(AMS_MEL_STREAM_STOPPED);
+    CALL(ams_mel_ir_track_metadata_close, &preprocs);
+    detach();
+    CHECK(check_rich_preproc(preproc_view(saved)) == EXIT_SUCCESS);
+    CALL(ams_mel_ir_track_metadata_event_close, &saved);
+
+    attach("candidate43-absent"); // PreProc only
+    CHECK(!setenv("AMS_MEL_TEST_PREPROC_ALLOCATION", "1", 1));
+    CALL(ams_mel_ir_image_candidate_preproc_open, image, 1, &preprocs, NULL);
+    CHECK(!unsetenv("AMS_MEL_TEST_PREPROC_ALLOCATION"));
+    preproc_empty(AMS_MEL_PROVIDER_FAILED);
+    CALL(ams_mel_ir_track_metadata_close, &preprocs);
+    detach();
+
+    for (int first = 0; first < 2; ++first) {
+        attach("candidate43-control");
+        ams_mel_ir_image_metadata *base = NULL;
+        CALL(ams_mel_ir_image_metadata_open, image, 1, &base);
+        CALL(ams_mel_ir_image_candidate_preproc_open, image, 1, &preprocs, NULL);
+        CALL(ams_mel_ir_image_candidate_open, image, 1, &queue, NULL);
+        CALL(ams_mel_ir_image_metadata_close, &base);
+        if (first) {
+            CALL(ams_mel_ir_track_metadata_close, &preprocs);
+            event = receive(3);
+            CALL(ams_mel_ir_track_metadata_event_close, &event);
+            empty(AMS_MEL_TIMEOUT);
+        } else {
+            CALL(ams_mel_ir_track_metadata_close, &queue);
+            rich_preproc();
+            preproc_empty(AMS_MEL_TIMEOUT);
+        }
+        CALL(ams_mel_ir_track_metadata_close, &preprocs);
+        CALL(ams_mel_ir_track_metadata_close, &queue);
+        duplicate_preproc();
+        detach();
+    }
+}
+
 static void acquisition(void)
 {
     attach("registration020-acquisition-pixel-cycles");
@@ -156,6 +276,7 @@ static void acquisition(void)
     CALL(ams_mel_ir_buffer_open, session, 16, -20, &buffer, &result);
     CALL(ams_mel_ir_channel_register_buffer, view, buffer, &result);
     CALL(ams_mel_ir_image_candidate_open, image, 4, &queue, NULL);
+    CALL(ams_mel_ir_image_candidate_preproc_open, image, 4, &preprocs, NULL);
     for (unsigned cycle = 0; cycle < 2; ++cycle) {
         CALL(ams_mel_ir_stream_start, image);
         ams_mel_ir_frame_snapshot *lease = NULL;
@@ -163,6 +284,7 @@ static void acquisition(void)
         CHECK(ams_mel_ir_stream_close(&image, ARGS) == AMS_MEL_PROVIDER_FAILED && image);
         CHECK(ams_mel_ir_stream_stop(image, ARGS) == AMS_MEL_PROVIDER_FAILED);
         CALL(ams_mel_ir_channel_disable, view, &result);
+        rich_preproc();
         ams_mel_ir_track_metadata_event *event = receive(3);
         CALL(ams_mel_ir_track_metadata_event_close, &event);
         CALL(ams_mel_ir_frame_snapshot_close, &lease);
@@ -173,22 +295,27 @@ static void acquisition(void)
     CALL(ams_mel_ir_buffer_close, &buffer);
     CALL(ams_mel_ir_channel_close, &view);
     detach();
+    rich_preproc();
+    preproc_empty(AMS_MEL_STREAM_STOPPED);
+    CALL(ams_mel_ir_track_metadata_close, &preprocs);
     ams_mel_ir_track_metadata_event *event = receive(3);
     CALL(ams_mel_ir_track_metadata_event_close, &event);
     empty(AMS_MEL_STREAM_STOPPED);
     CALL(ams_mel_ir_track_metadata_close, &queue);
 }
 
+static int registering_preproc;
 static void close_during_registration(void)
 {
-    duplicate();
+    if (registering_preproc) duplicate_preproc();
+    else duplicate();
     CALL(ams_mel_ir_stream_close, &image);
-    CHECK(!image && !queue);
+    CHECK(!image && !queue && !preprocs);
 }
 
 static void reentry(void)
 {
-    attach("candidate43-reentry");
+    attach(registering_preproc ? "preproc44-reentry" : "candidate43-reentry");
     void *lib = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_NOLOAD);
     CHECK(lib);
     void (*install)(void (*)(void));
@@ -197,6 +324,15 @@ static void reentry(void)
     memcpy(&install, &symbol, sizeof install);
     install(close_during_registration);
     CHECK(!dlclose(lib));
+    if (registering_preproc) {
+        CALL(ams_mel_ir_image_candidate_preproc_open, image, 2, &preprocs, NULL);
+        CHECK(!image && preprocs);
+        detach();
+        rich_preproc();
+        preproc_empty(AMS_MEL_STREAM_STOPPED);
+        CALL(ams_mel_ir_track_metadata_close, &preprocs);
+        return;
+    }
     CALL(ams_mel_ir_image_candidate_open, image, 2, &queue, NULL);
     CHECK(!image && queue);
     detach();
@@ -210,13 +346,18 @@ static void (*emit)(void);
 static void *deliver(void *arg) { emit(); return arg; }
 static void *stop(void *arg) { CALL(ams_mel_ir_stream_stop, image); return arg; }
 
-static void open_emitter(const char *scenario)
+static void (*peer_emit)(void);
+static void open_emitter(const char *scenario, int preproc)
 {
     attach(scenario);
     CALL(ams_mel_ir_image_candidate_open, image, 1, &queue, NULL);
     void *lib = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_NOLOAD);
     CHECK(lib);
-    void *symbol = dlsym(lib, "mock_emit_image_candidate");
+    CALL(ams_mel_ir_image_candidate_preproc_open, image, 1, &preprocs, NULL);
+    void *symbol = dlsym(lib, preproc ? "mock_emit_image_preproc" : "mock_emit_image_candidate");
+    void *peer = dlsym(lib, preproc ? "mock_emit_image_candidate" : "mock_emit_image_preproc");
+    CHECK(peer);
+    memcpy(&peer_emit, &peer, sizeof peer_emit);
     CHECK(symbol && sizeof emit == sizeof symbol);
     memcpy(&emit, &symbol, sizeof emit);
     CHECK(!dlclose(lib));
@@ -244,7 +385,7 @@ static void release_callback(const char *path)
     CHECK(file && !fclose(file));
 }
 
-static void race(int close_receiver)
+static void race(int close_receiver, int preproc)
 {
     char dir[] = "/tmp/ams-candidate-XXXXXX";
     char base[128], entered[144], waiting[144], release[144];
@@ -253,22 +394,25 @@ static void race(int close_receiver)
     snprintf(entered, sizeof entered, "%s.entered", base);
     snprintf(waiting, sizeof waiting, "%s.waiting", base);
     snprintf(release, sizeof release, "%s.release", base);
-    open_emitter("candidate43-race");
+    open_emitter("candidate43-race", preproc);
     CHECK(!setenv("AMS_MEL_TEST_TRACK_COPY_BARRIER", base, 1));
     CHECK(!setenv("AMS_MEL_TEST_IMAGE_CANDIDATE_WAIT", waiting, 1));
     pthread_t producer, closer;
     CHECK(!pthread_create(&producer, NULL, deliver, NULL));
     wait_marker(entered);
-    if (close_receiver) CALL(ams_mel_ir_track_metadata_close, &queue);
+    if (close_receiver) CALL(ams_mel_ir_track_metadata_close, preproc ? &preprocs : &queue);
     CHECK(!pthread_create(&closer, NULL, stop, NULL));
     wait_marker(waiting);
     if (queue) empty(AMS_MEL_STREAM_STOPPED);
+    if (preprocs) preproc_empty(AMS_MEL_STREAM_STOPPED);
     release_callback(release);
     CHECK(!pthread_join(producer, NULL) && !pthread_join(closer, NULL));
     CHECK(!unsetenv("AMS_MEL_TEST_TRACK_COPY_BARRIER"));
     CHECK(!unsetenv("AMS_MEL_TEST_IMAGE_CANDIDATE_WAIT"));
     if (queue) empty(AMS_MEL_STREAM_STOPPED);
+    if (preprocs) preproc_empty(AMS_MEL_STREAM_STOPPED);
     CALL(ams_mel_ir_track_metadata_close, &queue);
+    CALL(ams_mel_ir_track_metadata_close, &preprocs);
     detach();
     CHECK(!unlink(entered) && !unlink(waiting) && !unlink(release) && !rmdir(dir));
 }
@@ -302,7 +446,7 @@ static int recorded(const char *path, const char *event)
 
 /* Unlike race(), this barrier is after entry accounting but BEFORE admission.
  * Run each case in its own process because shutdown closes loader admission. */
-static void parked_entry(const char *mode)
+static void parked_entry(const char *mode, int preproc)
 {
     const int drain = !strcmp(mode, "drain");
     struct terminal_job job = {.close_owner = !strcmp(mode, "close")};
@@ -316,7 +460,8 @@ static void parked_entry(const char *mode)
     snprintf(waiting, sizeof waiting, "%s/draining", dir);
     snprintf(log, sizeof log, "%s/log", dir);
     CHECK(!setenv("AMS_MEL_TEST_LIFETIME_LOG", log, 1));
-    open_emitter(drain ? "candidate43-race" : "candidate43-detach-fail");
+    open_emitter(drain ? "candidate43-race" : "candidate43-detach-fail", preproc);
+    peer_emit();
     emit(); /* Leave one accepted event queued across terminal cleanup. */
     if (!drain) CALL(ams_mel_session_close, &session);
     CHECK(!setenv("AMS_MEL_TEST_TRACK_CALLBACK_BARRIER", base, 1));
@@ -325,7 +470,7 @@ static void parked_entry(const char *mode)
     CHECK(!pthread_create(&producer, NULL, deliver, NULL));
     wait_marker(entered);
     ams_mel_ir_metadata_counters_v1 counts;
-    CALL(ams_mel_ir_track_metadata_get_counters, queue, &counts);
+    CALL(ams_mel_ir_track_metadata_get_counters, preproc ? preprocs : queue, &counts);
     CHECK(counts.events_received == 2 && !counts.events_dropped_queue_full);
     CHECK(!pthread_create(&closer, NULL, terminate_image, &job));
     if (drain) {
@@ -349,12 +494,15 @@ static void parked_entry(const char *mode)
     }
     ams_mel_ir_track_metadata_event *event = receive(3);
     CALL(ams_mel_ir_track_metadata_event_close, &event);
+    rich_preproc();
     const ams_mel_status_t terminal = drain ? AMS_MEL_STREAM_STOPPED : AMS_MEL_PROVIDER_FAILED;
     empty(terminal);
+    preproc_empty(terminal);
     release_callback(release);
     CHECK(!pthread_join(producer, NULL) && !pthread_join(closer, NULL));
     CHECK(!unsetenv("AMS_MEL_TEST_TRACK_CALLBACK_BARRIER"));
     empty(terminal);
+    preproc_empty(terminal);
     if (drain) {
         CHECK(job.status == AMS_MEL_OK);
         CHECK(!unsetenv("AMS_MEL_TEST_IMAGE_CANDIDATE_DRAIN") && !unlink(waiting));
@@ -368,7 +516,9 @@ static void parked_entry(const char *mode)
     CHECK(recorded(log, "channel_detached\n") && recorded(log, "channel_destroyed\n"));
     CHECK(recorded(log, "control_destroyed\n") && recorded(log, "library_unloaded\n"));
     empty(terminal);
+    preproc_empty(terminal);
     CALL(ams_mel_ir_track_metadata_close, &queue);
+    CALL(ams_mel_ir_track_metadata_close, &preprocs);
     CHECK(!unsetenv("AMS_MEL_TEST_LIFETIME_LOG"));
     CHECK(!unlink(entered) && !unlink(release) && !unlink(log) && !rmdir(dir));
 }
@@ -376,7 +526,19 @@ static void parked_entry(const char *mode)
 int main(int argc, char **argv)
 {
     if (argc == 2) {
-        parked_entry(argv[1]);
+        if (!strcmp(argv[1], "preproc-malformed")) {
+            attach("preproc44-bad-region");
+            CALL(ams_mel_ir_image_candidate_preproc_open, image, 2, &preprocs, NULL);
+            ams_mel_ir_metadata_counters_v1 counts;
+            CALL(ams_mel_ir_track_metadata_get_counters, preprocs, &counts);
+            CHECK(counts.events_received == 2 && counts.malformed_or_unsupported == 1);
+            rich_preproc();
+            preproc_empty(AMS_MEL_TIMEOUT);
+            CALL(ams_mel_ir_track_metadata_close, &preprocs);
+            detach();
+            CALL(ams_mel_shutdown, 10000);
+        } else if (!strncmp(argv[1], "preproc-", 8)) parked_entry(argv[1] + 8, 1);
+        else parked_entry(argv[1], 0);
         return EXIT_SUCCESS;
     }
     CHECK(argc == 1);
@@ -390,6 +552,9 @@ int main(int argc, char **argv)
     success("candidate43-control");
     success("candidate43-boundaries");
     success("candidate43-all");
+    preproc_contract();
+    reentry();
+    registering_preproc = 1;
     reentry();
     acquisition();
     attach("candidate43-control");
@@ -399,8 +564,10 @@ int main(int argc, char **argv)
     empty(AMS_MEL_PROVIDER_FAILED);
     CALL(ams_mel_ir_track_metadata_close, &queue);
     detach();
-    race(0);
-    race(1);
+    race(0, 0);
+    race(1, 0);
+    race(0, 1);
+    race(1, 1);
     CALL(ams_mel_shutdown, 10000);
     return EXIT_SUCCESS;
 }

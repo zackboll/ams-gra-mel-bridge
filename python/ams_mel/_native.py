@@ -1618,6 +1618,13 @@ if ams_mel_ir_image_candidate_open is not None:
         ctypes.POINTER(ctypes.c_uint32), CharPointer, ctypes.c_size_t, SizePointer,
     ]
     ams_mel_ir_image_candidate_open.restype = ctypes.c_int32
+ams_mel_ir_image_candidate_preproc_open = getattr(_LIBRARY, "ams_mel_ir_image_candidate_preproc_open", None)
+if ams_mel_ir_image_candidate_preproc_open is not None:
+    ams_mel_ir_image_candidate_preproc_open.argtypes = [
+        IrStreamHandle, ctypes.c_size_t, ctypes.POINTER(IrTrackMetadataHandle),
+        ctypes.POINTER(ctypes.c_uint32), CharPointer, ctypes.c_size_t, SizePointer,
+    ]
+    ams_mel_ir_image_candidate_preproc_open.restype = ctypes.c_int32
 ams_mel_ir_track_metadata_open = _LIBRARY.ams_mel_ir_track_metadata_open
 ams_mel_ir_track_metadata_open.argtypes = [IrTrackHandle, ctypes.c_size_t, ctypes.POINTER(IrTrackMetadataHandle), CharPointer, ctypes.c_size_t, SizePointer]
 ams_mel_ir_track_metadata_open.restype = ctypes.c_int32
@@ -2899,6 +2906,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_track_list_request_close",
     "ams_mel_ir_scheduling_close",
     "ams_mel_ir_image_candidate_open",
+    "ams_mel_ir_image_candidate_preproc_open",
     "ams_mel_ir_track_metadata_open",
     "ams_mel_ir_track_metadata_receive",
     "ams_mel_ir_track_metadata_get_counters",

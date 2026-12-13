@@ -1929,6 +1929,7 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_ir_track_list_request_close",
                 "ams_mel_ir_scheduling_close",
                 "ams_mel_ir_image_candidate_open",
+                "ams_mel_ir_image_candidate_preproc_open",
                 "ams_mel_ir_track_metadata_open",
                 "ams_mel_ir_track_metadata_receive",
                 "ams_mel_ir_track_metadata_get_counters",
@@ -2058,8 +2059,8 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_rf_product_rx_event_close",
             ),
         )
-        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 364)
-        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 364)
+        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 365)
+        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 365)
         repository = Path(__file__).resolve().parents[2]
         exports = (repository / "native/src/exports.map").read_text(encoding="utf-8")
         exported = sorted(
@@ -2067,7 +2068,7 @@ class AbiTests(unittest.TestCase):
             for line in exports.splitlines()
             if line.strip().startswith("ams_mel_")
         )
-        self.assertEqual(len(exported), 364)
+        self.assertEqual(len(exported), 365)
         self.assertEqual(sorted(_native.BOUND_FUNCTION_NAMES), exported)
         for name in _native.BOUND_FUNCTION_NAMES:
             function = getattr(_native, name)

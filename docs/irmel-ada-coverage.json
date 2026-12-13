@@ -2741,18 +2741,47 @@
       ],
       "notes": "IRMEL-ADA-043: opt-in Image CandidateObjectMessage reception for acquisition and control-only attachments. Advertised-only one-shot; synchronous delivery, owned ordered snapshots, bounded drop-incoming FIFO and admitted-copy drain. Independent of Track registration and four-kind Image metadata.",
       "limitations": [
-        "Mock-qualified only. No upstream unregister, candidate processing, Image PreProc or LOS3D."
+        "Mock-qualified only. No upstream unregister, candidate processing or LOS3D."
       ],
       "representation": []
     },
     {
       "id": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native consumer path or safe Ada binding exists for this declaration.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_track.cpp",
+          "symbol": "ams_mel_ir_image_candidate_preproc_open"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-image-metadata.ads",
+          "symbol": "Open_Candidate_Object_PreProcs"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-image-metadata.ads",
+          "symbol": "Receive_Candidate_Object_PreProcs"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-image-metadata.ads",
+          "symbol": "Candidate_Object_PreProc_Counters"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_image_candidate.c",
+          "symbol": "preproc_contract"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_image_candidate_tests.adb",
+          "symbol": "Check_Image_PreProc"
+        }
+      ],
+      "notes": "IRMEL-ADA-044: optional advertised-only Image PreProc reception on acquisition and control-only attachments. Independent one-shot and bounded FIFO; shared Track v3 owned conversion preserves vector length independently of reported count.",
+      "limitations": [
+        "Mock-qualified only. No unregister or processing. NotSupported publishes no receiver."
+      ],
       "representation": []
     },
     {
@@ -9092,7 +9121,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares both candidate message representations.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -9204,7 +9233,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares both candidate message representations.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -9312,7 +9341,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares both candidate message representations.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -9386,7 +9415,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares both candidate message representations.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -9588,7 +9617,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares both candidate message representations.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -11072,7 +11101,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares both candidate message representations.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -11164,7 +11193,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares both candidate message representations.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -13219,7 +13248,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares CandidateObjectMessage only, not PreProc.",
+      "notes": "Complete Track representations: ordered candidates/hot regions, reported counts, header validity/CFAR/time, per-candidate fields and preproc signed 3-by-3 background array, clutter/quality/SIR delta/edge/sigmas/normalizer plus inertial state. Image shares both candidate message representations.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support."
       ],
@@ -16739,7 +16768,7 @@
     }
   ],
   "priorities": [
-    "Evaluate Health LFStatus, Image CandidateObjectPreProcMessage and the shared LOS3D dependency closure; qualify StackedImage acquisition and image-format/buffer extensions as separate slices."
+    "Evaluate Health LFStatus and the shared LOS3D dependency closure; qualify StackedImage acquisition and image-format/buffer extensions as separate slices."
   ],
   "qualifications": [
     "Verified upstream Git commit/tree objects fetched from the two authoritative repositories; main has not advanced from the supplied reference base. Frozen objects and licenses are audit evidence, not extra native vendor inputs.",
@@ -16784,6 +16813,7 @@
     "IRMEL-ADA-040: Track inherited registerBuffer and unregisterBuffer gain safe Ada credit; inherited 6/8 -> 8/8, total 12/14 -> 14/14, Track-specific remains 6/6. TrackChannel is safe_ada. Both unique Buffer operations remain partial because acquisition Image is excluded. Unique safe Ada operations remain 67 and production exports remain 362. See docs/irmel-ada-040-track-buffer-registration.md.",
     "IRMEL-ADA-041: acquisition Image completes the existing inherited Disable edge; unique Channel Disable becomes safe_ada (67 -> 68 safe Ada operations). No additional inherited declaration is counted; Scheduling 19/19, Instrumentation 10/10, Track 14/14 and Image application Buffer exclusions are unchanged. Zero ABI delta (362 exports). See docs/irmel-ada-041-image-disable.md.",
     "IRMEL-ADA-042: acquisition Image completes both inherited Channel Buffer operations; 68 -> 70 unique safe Ada and 9 -> 7 partial. No additional inherited rows or generic Buffer, format, GPU/RDMA or StackedImage promotion. See docs/irmel-ada-042-image-buffer-registration.md.",
-    "IRMEL-ADA-043: only the Image CandidateObjectMessage registration moves missing to safe Ada (70 to 71); Track and payload coverage unchanged. See docs/irmel-ada-043-image-candidate-object-metadata.md."
+    "IRMEL-ADA-043: only the Image CandidateObjectMessage registration moves missing to safe Ada (70 to 71); Track and payload coverage unchanged. See docs/irmel-ada-043-image-candidate-object-metadata.md.",
+    "IRMEL-ADA-044: only Image CandidateObjectPreProcMessage registration moves missing to safe Ada (71 to 72); no Track or payload promotion. See docs/irmel-ada-044-image-candidate-preproc-metadata.md."
   ]
 }

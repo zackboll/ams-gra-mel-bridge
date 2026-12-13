@@ -76,6 +76,14 @@ package AMS.MEL.IR.Track.Metadata is
    --  @param Queue_Capacity Maximum queued messages; excess arrivals are dropped.
    --  @return Independent queue owner; Close does not undo the one-shot registration.
    --  @exception Provider_Error Capability absent, duplicate, ineligible, refusal or native error.
+   function Open_Image_Candidate_PreProcs
+     (Stream : Image_Stream; Queue_Capacity : Positive) return Metadata_Channel;
+   --  Construct the independent Image PreProc queue without opening Track.
+   --  Use Receive_Event; only Candidate_Object_PreProc_Message_Event can arrive.
+   --  @param Stream Attached or running acquisition or control-only Image.
+   --  @param Queue_Capacity Maximum queued messages; drop incoming when full.
+   --  @return Limited consumer; Close cannot undo registration.
+   --  @exception Provider_Error Capability absent, duplicate, ineligible, refusal or native error.
    function Is_Open (Stream : Metadata_Channel) return Boolean;
    --  Test local handle presence, not channel existence or callback/queue health.
    --  @param Stream Metadata consumer to inspect.

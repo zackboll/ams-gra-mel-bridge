@@ -1413,15 +1413,15 @@ bool claim_image_odm(
     return true;
 }
 
-bool claim_image_candidates(ImageStreamState& stream,
+bool claim_image_candidates(ImageStreamState& stream, ImageCandidateSlot& slot,
     const std::shared_ptr<ams_mel_ir_track_metadata>& queue,
     std::shared_ptr<irmel::ImageChannel>& channel)
 {
     std::lock_guard lock{stream.callback->mutex};
     const auto lifecycle = stream.callback->lifecycle;
-    if (!stream.image_channel || stream.image_candidates ||
+    if (!stream.image_channel || slot.queue ||
         (lifecycle != Lifecycle::Attached && lifecycle != Lifecycle::Running)) return false;
-    stream.image_candidates = queue;
+    slot.queue = queue;
     channel = stream.image_channel;
     ++stream.requests;
     return true;
@@ -2104,7 +2104,8 @@ void logical_stop(ImageStreamState& stream, bool failed) noexcept
             stream.callback->accepting = false;
             stream.stop_requested = true;
             // Like comms, the queue never calls back into the lifecycle lock.
-            if (stream.image_candidates) stop_image_candidates(*stream.image_candidates);
+            for (const auto& slot : stream.image_candidates)
+                if (slot.queue) stop_image_candidates(*slot.queue);
             if (stream.comms_metadata) stream.comms_metadata->deactivate(failed);
             if (stream.callback->lifecycle != Lifecycle::Failed)
                 stream.callback->lifecycle = failed ? Lifecycle::Failed : Lifecycle::Stopping;
@@ -2293,8 +2294,11 @@ ImageCleanupOutcome image_stream_cleanup(
         }
 
         // Completion/lease cleanup can win the race with logical_stop. Close
-        // admission again and wait unlocked before ANY destructive call.
-        if (stream.image_candidates) await_image_candidate_copies(*stream.image_candidates);
+        // both gates before waiting on either copy or making destructive calls.
+        for (const auto& slot : stream.image_candidates)
+            if (slot.queue) stop_image_candidates(*slot.queue);
+        for (const auto& slot : stream.image_candidates)
+            if (slot.queue) await_image_candidate_copies(*slot.queue);
         image_cleanup_barrier("before-detach");
 
         if (disable_needed) {
@@ -2314,9 +2318,10 @@ ImageCleanupOutcome image_stream_cleanup(
         }
         image_cleanup_barrier(detached ? "detach-ok" : "detach-failed");
         if (!detached) {
-            // The provider can still enter callbacks. Fail the queue without
+            // The provider can still enter callbacks. Fail both queues without
             // draining entries, before releasing cleanup ownership to a retry.
-            if (stream.image_candidates) fail_image_candidates(*stream.image_candidates);
+            for (const auto& slot : stream.image_candidates)
+                if (slot.queue) fail_image_candidates(*slot.queue);
             /* Detach ownership is uncertain: the provider may still own the
              * channel. Restore the graph into the shared state under the lock
              * so a retry (public Close) can attempt detach again, and make the
@@ -2372,7 +2377,8 @@ ImageCleanupOutcome image_stream_cleanup(
          * callbacks already in flight; late callbacks stay memory-safe through
          * their own shared LosQuaternionState. */
         image_los_quaternion_stream_drained(los_quaternion);
-        if (stream.image_candidates) drain_image_candidates(*stream.image_candidates, failed);
+        for (const auto& slot : stream.image_candidates)
+            if (slot.queue) drain_image_candidates(*slot.queue, failed);
 
         std::size_t in_flight = stream.callback->callbacks_in_flight.load(
             std::memory_order_acquire);
@@ -2650,8 +2656,11 @@ static ams_mel_status_t open_image(
         try {
             if (state->image_channel) {
                 const auto capability = state->channel->getCapabilities();
-                state->candidates_advertised = capability.getChannelMetadataCapabilities().contains(
-                    irmel::ChannelMetadataCapabilityType::CandidateObjectMessage);
+                const auto& types = capability.getChannelMetadataCapabilities();
+                state->image_candidates[ImageStreamState::candidate].advertised =
+                    types.contains(irmel::ChannelMetadataCapabilityType::CandidateObjectMessage);
+                state->image_candidates[ImageStreamState::preproc].advertised =
+                    types.contains(irmel::ChannelMetadataCapabilityType::CandidateObjectPreProcMessage);
                 compatible = control_only || supported(capability);
             }
         } catch (...) {
@@ -3194,8 +3203,8 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_stop(
                 return failed ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK;
             // Linearize terminal admission with the registration count check;
             // do not leave an Attached window before logical_stop().
-            if (stream->state->image_candidates)
-                stop_image_candidates(*stream->state->image_candidates);
+            for (const auto& slot : stream->state->image_candidates)
+                if (slot.queue) stop_image_candidates(*slot.queue);
             stream->state->callback->accepting = false;
             stream->state->callback->lifecycle = failed ? Lifecycle::Failed : Lifecycle::Stopping;
         }
