@@ -40,8 +40,8 @@
 //! provides explicit Enable, complete capability snapshots and terminal Close.
 //! The weak [`ChannelView`] uses the existing KeepAlive and CommsTest request
 //! APIs. [`InstrumentationChannel::submit_level`] returns a typed observer of
-//! an owned report or explicit MEL rejection. InstrumentationReport metadata
-//! registration is not exposed.
+//! an owned report or explicit MEL rejection. [`InstrumentationChannel::open_metadata`]
+//! explicitly registers independent callback reception of owned [`InstrumentationReport`]s.
 //!
 //! IR HealthAndStatus (RUST-IR-001): [`HealthStatusChannel`] covers Open,
 //! explicit Enable, capability snapshots, retryable Close, and its weak
@@ -165,6 +165,7 @@ mod ir_health;
 mod ir_health_metadata;
 mod ir_image_checkout;
 mod ir_instrumentation;
+mod metadata_owner;
 pub use ir_image_checkout::{
     CheckoutReleaseError, ImageCheckoutCounters, ImageCheckoutLease, ImageCheckoutReceiver,
 };
@@ -218,7 +219,8 @@ pub use ir_image_metadata::{
 };
 pub use ir_instrumentation::{
     InstrumentationChannel, InstrumentationConfig, InstrumentationLevelCommand,
-    InstrumentationPriority, InstrumentationReport, InstrumentationRequest, InstrumentationResult,
+    InstrumentationMetadataCounters, InstrumentationMetadataStream, InstrumentationPriority,
+    InstrumentationReport, InstrumentationRequest, InstrumentationResult,
 };
 pub use ir_mode::{
     CoordinateFrameReference, DegradationMethod, MfaState, ModeCommand, ScanParameters, ScanType,
