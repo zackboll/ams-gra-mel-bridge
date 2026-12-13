@@ -146,7 +146,8 @@ void retain_registration_forever(PermanentRxRegistration *registration) noexcept
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
 /* Test-only seams; none is reachable from a production build. */
 enum : unsigned { FailEvent = 1U, FailStreamIds = 2U, FailWorkerLaunch = 3U,
-                  FailLaterPacket = 4U, FailLaterAssociation = 5U, FailLaterPoint = 6U };
+                  FailLaterPacket = 4U, FailLaterAssociation = 5U, FailLaterPoint = 6U,
+                  ExpectNeverReady = 7U };
 enum : unsigned {
     ControlNone = 0U, ControlNoLibraryPin = 1U, ControlNoExactLvalue = 2U,
     ControlOldCloseOrder = 3U
@@ -699,6 +700,9 @@ struct CreateCompletion {
 /* Owned by the detached worker. Allocated before the provider call so that a
  * valid returned future always has an owner. */
 struct CreateWorkerInput {
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+    bool expect_never_ready{};
+#endif
     std::shared_ptr<CreateCompletion> completion;
     CreateFuture future;
     /* Allocation-free permanent retention if the worker cannot launch. */
@@ -846,6 +850,9 @@ void run_create_worker(std::shared_ptr<CreateWorkerInput> input) noexcept
 {
     WorkerOutcome outcome;
     settle(*input, outcome);
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+    if (input->expect_never_ready) std::abort();
+#endif
     /* The consumed future (and its provider shared state) is released on the
      * worker, while the RF child claim still keeps the DSO loaded. */
     input->future = CreateFuture{};
@@ -1013,8 +1020,16 @@ static ams_mel_status_t submit_product_rx(
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
         if (take_failpoint(FailWorkerLaunch))
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
+        /* Only the mock's rx:never promise has neither a release path nor a
+         * destructor. Do not wait for it at exit. Fail if it ever settles,
+         * including by broken_promise, before it can trigger teardown. */
+        input->expect_never_ready = take_failpoint(ExpectNeverReady);
+        if (input->expect_never_ready)
+            *worker = std::thread{[input]() mutable noexcept { run_create_worker(std::move(input)); }};
+        else
 #endif
-        *worker = std::thread{[input]() mutable noexcept { run_create_worker(std::move(input)); }};
+            *worker = std::thread{AMS_MEL_COMPLETION_TASK(
+                [input]() mutable noexcept { run_create_worker(std::move(input)); })};
         worker->detach();
     } catch (...) {
         /* A valid future with no consumer: retain it, its completion, and

@@ -9,6 +9,8 @@
 #include <cstring>
 #include <stdexcept>
 
+#include "unload_probe.hpp"
+
 class SharedLibrary {
 public:
     explicit SharedLibrary(const char *path) : handle_{dlopen(path, RTLD_NOW | RTLD_LOCAL)}
@@ -22,7 +24,13 @@ public:
     ~SharedLibrary()
     {
         if (handle_ != nullptr) {
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+            ams_mel_test_unload::begin();
+#endif
             (void)dlclose(handle_);
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+            ams_mel_test_unload::end();
+#endif
         }
     }
 

@@ -1,6 +1,7 @@
 /* One C2 child claim follows a VA future into its single claimed VA. */
 #include <ams_mel/abi.h>
 #include "internal/provider_common.hpp"
+#include "internal/unload_probe.hpp"
 #include "internal/rf_c2.hpp"
 #include "internal/rf_va_job_parent.hpp"
 #include "internal/rf_va_status.hpp"
@@ -705,7 +706,7 @@ extern "C" ams_mel_status_t ams_mel_rf_c2_submit_virtual_aperture(
         if (failpoint("post-provider-allocation")) throw std::bad_alloc{};
         if (failpoint("worker-launch"))
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
-        *worker = std::thread{[input]() noexcept { run_worker(input); }};
+        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input]() noexcept { run_worker(input); })};
         worker->detach();
         if (failpoint("publication")) throw std::bad_alloc{};
         *out_request = owner.release();
