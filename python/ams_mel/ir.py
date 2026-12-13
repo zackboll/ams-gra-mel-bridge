@@ -228,6 +228,12 @@ from ._scheduling import SchedulingChannel
 from ._scheduling_scan import SchedulingScanTask
 from ._scheduling_stare import SchedulingStareParameters, SchedulingStareTask
 from ._scheduling_task_info import SchedulingTaskInfo, TaskListAction
+from ._scheduling_track import (
+    SCHEDULING_TRACK_TARGET_CAPACITY,
+    SchedulingTrackParameters,
+    SchedulingTrackTarget,
+    SchedulingTrackTask,
+)
 from ._scheduling_execute_task_ack import (
     ExecuteTaskAck,
     ExecuteTaskAckCounters,
@@ -530,6 +536,10 @@ __all__ = [
     "SchedulingStareParameters",
     "SchedulingStareTask",
     "SchedulingTaskInfo",
+    "SCHEDULING_TRACK_TARGET_CAPACITY",
+    "SchedulingTrackParameters",
+    "SchedulingTrackTarget",
+    "SchedulingTrackTask",
     "TaskListAction",
     "ExecuteTaskAck",
     "ExecuteTaskAckCounters",

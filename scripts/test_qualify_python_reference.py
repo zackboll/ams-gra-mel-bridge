@@ -152,6 +152,21 @@ class QualificationTests(unittest.TestCase):
         self.assertIs(self.public.common.ValueAlias, self.public.Value)
         self.assertEqual(self.public.common.Value.__module__, "ams_mel")
 
+    def test_integer_constant_matches_exact_runtime_type_and_value(self):
+        name = "CAPACITY"
+        module = self.modules["ams_mel._fixture"]
+        self.public.__all__.append(name)
+        setattr(self.public, name, 255)
+        setattr(module, name, 255)
+        self.inventory["exports"].append(dict(name=name, kind="constant", definition_name=name,
+                                              definition_module=module.__name__, value=255))
+        self.assertEqual(self.qualify()["exports"], 6)
+        for value in (254, True, "255"):
+            with self.subTest(value=value), patch.dict(vars(self.public), {name: value}), \
+                    patch.dict(vars(module), {name: value}):
+                with self.assertRaisesRegex(QualificationError, "integer constant differs"):
+                    self.qualify()
+
     def test_public_module_export_omission_order_identity_and_unknown_names_fail(self):
         self.add_public_modules()
         common = self.public.common
