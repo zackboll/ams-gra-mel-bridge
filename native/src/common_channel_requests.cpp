@@ -211,7 +211,7 @@ ams_mel_status_t submit_common(const CommonChannelAccess& access, Owner **output
     try {
         if (failure == CommonFailure::WorkerLaunch)
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
-        worker = std::thread{[input, run] { run(input); }};
+        worker = std::thread{AMS_MEL_COMPLETION_TASK([input, run] { run(input); })};
         if (failure == CommonFailure::Detach)
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
         worker.detach();

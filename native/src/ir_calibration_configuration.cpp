@@ -361,7 +361,7 @@ ams_mel_status_t submit(const Family& family, const void *context,
         if (failpoint == SubmitFailpoint::WorkerLaunch)
             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
 #endif
-        *worker = std::thread{[input] { run_worker(input); }};
+        *worker = std::thread{AMS_MEL_COMPLETION_TASK([input] { run_worker(input); })};
         worker->detach();
         input->emergency_self.reset();
         input->launch_state.store(1U, std::memory_order_release);

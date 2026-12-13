@@ -1,5 +1,7 @@
 #pragma once
 
+#include "unload_probe.hpp"
+
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
 #include "../../tests/lifecycle_timeline.hpp"
 #include <array>
