@@ -84,10 +84,13 @@ retained rather than attempting speculative cleanup.
 Starting `origin/main` was
 `5241c6577dfd7148d39a17628e3d0a4dc22d1ae0` (PR #302), repository tree
 `3119ba6ea0f28b802eaca4a1d089fbdef67aa01e`. Preflight used an isolated feature
-worktree and found no overlapping Scheduling Buffer work. The incorporated
-base is `c2c92f20b3af620d79513e56ce1916807a6dd6d3` (PR #301, NATIVE-QA-002),
-repository tree `a716debd35cbd2fd32a7ba54aa6967a862224e0e`, native tree
-`1e2acda7db3df500a657c9aed458b11efa69cd22`. That native change belongs to
+worktree and found no overlapping Scheduling Buffer work. Main advanced twice:
+first to `c2c92f20b3af620d79513e56ce1916807a6dd6d3` (PR #301,
+NATIVE-QA-002; native tree `1e2acda7db3df500a657c9aed458b11efa69cd22`), then to
+the incorporated base `d2261daed6d8266626802016531a38b646a63269` (PR #295,
+Ada acquisition Image Disable; repository tree
+`375eb05818b59257d6010467260eae8e421aec72`, native tree
+`73eeb6e340871e5f822d4cfca068d558ddcca3c5`). Those native changes belong to
 main, not to RUST-IR-036. The PR records the delivered commit/tree and hosted
 synthetic-merge identity, which are not self-embedded in the commit.
 
@@ -105,7 +108,7 @@ artifacts or relink either production library. GCC 14.2.0, Clang 19.1.7, CMake
 3.31.6 and Rust 1.98.1 were used. Prior byte-identical production binaries have
 SHA-256 `19592e113c8cd02a612c403d35e2860597d9b0d5f3df8dbe658808c9486d3090`,
 362 versioned `AMS_MEL_0.1` exports (no test hooks), and SONAME
-`libams_mel_c.so.0`. Production ABI delta: **zero**.
+`libams_mel_c.so.0`. Production ABI delta for the initial comparison: **zero**.
 
 ## Initial qualification results
 
