@@ -408,7 +408,46 @@ package AMS.MEL.IR.Image.Metadata is
    --  Idempotently deactivate consumption; no provider unregister or Image close.
    --  @param Stream Candidate owner to close.
    --  @exception Provider_Error Native close failed.
+   subtype Candidate_Object_PreProc_Message is Track.Metadata.Candidate_Object_PreProc_Message;
+   --  Owned Track.Metadata value. Use Header, Inertial_State, Hot_Region_Count/At
+   --  and Candidate_Object_PreProc_Count/At in that package (one-based indices).
+   type Candidate_Object_PreProc_Stream is limited private;
+   --  Independent optional Image PreProc receiver. Serialize operations on this
+   --  owner. Prefer explicit Close; finalization is non-raising.
+   function Open_Candidate_Object_PreProcs
+     (Stream : Image_Stream; Queue_Capacity : Positive := 16)
+      return Candidate_Object_PreProc_Stream;
+   --  Register only the advertised PreProc callback, once even after refusal.
+   --  No Start, frame acquisition or application Buffer is required.
+   --  @param Stream Attached or running acquisition or control-only Image.
+   --  @param Queue_Capacity Maximum queued messages; drop incoming when full.
+   --  @return Independent receiver preserved across Disable and restart.
+   --  @exception Provider_Error Absent capability, duplicate, ineligible, refusal or native failure.
+   function Receive_Candidate_Object_PreProcs
+     (Stream : Candidate_Object_PreProc_Stream; Timeout_Milliseconds : Natural := 0)
+      return Candidate_Object_PreProc_Message;
+   --  Copy both ordered collections. The actual PreProc length is independent
+   --  of the reported header count and is not limited to 900 entries.
+   --  @param Stream Open PreProc receiver.
+   --  @param Timeout_Milliseconds Maximum wait in milliseconds; zero polls.
+   --  @return Complete Ada snapshot independent of the receiver and provider.
+   --  @exception Timeout_Error Empty active queue at expiry.
+   --  @exception Stream_Stopped Terminal Image Stop or Close and queue drained.
+   --  @exception Provider_Error Closed receiver, failed queue or native failure.
+   function Candidate_Object_PreProc_Counters
+     (Stream : Candidate_Object_PreProc_Stream) return Metadata_Counters;
+   --  Inspect arrivals without consuming messages.
+   --  @param Stream Open PreProc receiver.
+   --  @return Saturating counters for this receiver alone.
+   --  @exception Provider_Error Closed receiver or native failure.
+   procedure Close (Stream : in out Candidate_Object_PreProc_Stream);
+   --  Release consumption without unregistering or closing other receivers.
+   --  @param Stream PreProc owner; repeated Close is harmless.
+   --  @exception Provider_Error Native close failed.
 private
+   type Candidate_Object_PreProc_Stream is limited record
+      Queue : Track.Metadata.Metadata_Channel;
+   end record;
    type Candidate_Object_Stream is limited record
       Queue : Track.Metadata.Metadata_Channel;
    end record;

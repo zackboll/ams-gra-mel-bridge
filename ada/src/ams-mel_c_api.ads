@@ -3027,6 +3027,16 @@ private package AMS.MEL_C_API is
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_image_candidate_open";
 
+   function IR_Image_Candidate_PreProc_Open
+     (Stream              : Stream_Handle;
+      Queue_Capacity      : Size_T;
+      Output              : access Track_Metadata_Handle;
+      Registration        : access Interfaces.Unsigned_32;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_image_candidate_preproc_open";
+
    function IR_Track_Metadata_Open
      (Handle              : Track_Handle;
       Queue_Capacity      : Size_T;

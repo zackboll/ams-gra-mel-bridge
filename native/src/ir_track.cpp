@@ -41,6 +41,7 @@
 #include <string_view>
 #include <system_error>
 #include <thread>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -494,10 +495,15 @@ bool copy_candidate_preproc_message(
     /* Retained locals: these getters return values, not references. */
     const irmel::CandidateObjectHeader header = source.getCandidateObjectHeader();
     const irmel::SensorInertialState inertial = source.getSensorInertialState();
-    const std::vector<irmel::CandidateObjectPreProc> preprocs =
-        source.getCandidateObjectPreProcs();
-
     if (!copy_hot_regions(header.getHotRegions(), event.hot_regions)) return false;
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+    if (const char *base = std::getenv("AMS_MEL_TEST_TRACK_COPY_BARRIER"))
+        metadata_test_barrier(base);
+    if (std::getenv("AMS_MEL_TEST_PREPROC_ALLOCATION")) throw std::bad_alloc{};
+#endif
+    const auto preprocs = source.getCandidateObjectPreProcs();
+    if (preprocs.size() > INT32_MAX || preprocs.size() > event.candidate_preprocs.max_size())
+        return false;
 
     event.candidate_preprocs.resize(preprocs.size());
     for (std::size_t index = 0; index < preprocs.size(); ++index)
@@ -1284,7 +1290,6 @@ void stop_image_candidates(const ams_mel_ir_track_metadata& queue)
 
 void await_image_candidate_copies(const ams_mel_ir_track_metadata& queue)
 {
-    queue.state->stop_admission();
     queue.state->await_payload_copies();
 }
 
@@ -1298,7 +1303,8 @@ void drain_image_candidates(const ams_mel_ir_track_metadata& queue, bool failed)
     queue.state->drain_callbacks(failed);
 }
 
-extern "C" ams_mel_status_t ams_mel_ir_image_candidate_open(
+template <typename Message>
+static ams_mel_status_t open_image_candidates(
     ams_mel_ir_stream *stream, std::size_t queue_capacity,
     ams_mel_ir_track_metadata **output, ams_mel_ir_return_t *registration,
     char *out, std::size_t capacity, std::size_t *required) noexcept
@@ -1308,8 +1314,17 @@ extern "C" ams_mel_status_t ams_mel_ir_image_candidate_open(
     if (!stream || !stream->state || !queue_capacity || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
     const auto image = stream->state;
-    if (!image->candidates_advertised) {
-        diagnostic("Image CandidateObjectMessage not advertised", out, capacity, required);
+    constexpr bool preproc = std::is_same_v<Message, irmel::CandidateObjectPreProcMessage>;
+    constexpr auto index = preproc ? ImageStreamState::preproc : ImageStreamState::candidate;
+    constexpr auto name = preproc ? "CandidateObjectPreProcMessage" : "CandidateObjectMessage";
+    auto& slot = image->image_candidates[index];
+    auto report = [&](const char *reason) noexcept {
+        char text[128];
+        std::snprintf(text, sizeof text, "Image %s %s", name, reason);
+        diagnostic(text, out, capacity, required);
+    };
+    if (!slot.advertised) {
+        report("not advertised");
         return AMS_MEL_INITIALIZATION_FAILED;
     }
     try {
@@ -1317,15 +1332,14 @@ extern "C" ams_mel_status_t ams_mel_ir_image_candidate_open(
         queue->capacity = queue_capacity;
         auto owner = std::make_unique<ams_mel_ir_track_metadata>();
         owner->state = queue;
-        std::function<void(irmel::Channel&, const irmel::CandidateObjectMessage*)> callback =
-            [queue](irmel::Channel&, const irmel::CandidateObjectMessage *value) noexcept {
+        std::function<void(irmel::Channel&, const Message*)> callback =
+            [queue](irmel::Channel&, const Message *value) noexcept {
                 metadata_callback(queue, value);
             };
         std::shared_ptr<irmel::ImageChannel> channel;
         auto retained = std::make_shared<ams_mel_ir_track_metadata>(*owner);
-        if (!claim_image_candidates(*image, retained, channel)) {
-            diagnostic("Image ineligible or CandidateObjectMessage already attempted",
-                       out, capacity, required);
+        if (!claim_image_candidates(*image, slot, retained, channel)) {
+            report("ineligible or already attempted");
             return AMS_MEL_INVALID_ARGUMENT;
         }
         // No lifecycle lock across provider code. Never touch the public stream
@@ -1338,13 +1352,13 @@ extern "C" ams_mel_status_t ams_mel_ir_image_candidate_open(
             if (result != irmel::Return::Success) {
                 char text[128];
                 std::snprintf(text, sizeof text,
-                              "Image CandidateObjectMessage registration refused: Return=%lu",
+                              "Image %s registration refused: Return=%lu", name,
                               static_cast<unsigned long>(code));
                 diagnostic(text, out, capacity, required);
                 status = AMS_MEL_PROVIDER_FAILED;
             }
         } catch (...) {
-            diagnostic("Image CandidateObjectMessage registration threw", out, capacity, required);
+            report("registration threw");
             status = AMS_MEL_PROVIDER_EXCEPTION;
         }
         if (status != AMS_MEL_OK) queue->fail();
@@ -1357,9 +1371,27 @@ extern "C" ams_mel_status_t ams_mel_ir_image_candidate_open(
         if (status == AMS_MEL_OK) *output = owner.release();
         return status;
     } catch (...) {
-        diagnostic("Image CandidateObjectMessage preparation failed", out, capacity, required);
+        report("preparation failed");
         return AMS_MEL_INTERNAL_ERROR;
     }
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_image_candidate_open(
+    ams_mel_ir_stream *stream, std::size_t queue_capacity,
+    ams_mel_ir_track_metadata **output, ams_mel_ir_return_t *registration,
+    char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    return open_image_candidates<irmel::CandidateObjectMessage>(
+        stream, queue_capacity, output, registration, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_image_candidate_preproc_open(
+    ams_mel_ir_stream *stream, std::size_t queue_capacity,
+    ams_mel_ir_track_metadata **output, ams_mel_ir_return_t *registration,
+    char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    return open_image_candidates<irmel::CandidateObjectPreProcMessage>(
+        stream, queue_capacity, output, registration, out, capacity, required);
 }
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
 extern "C" __attribute__((visibility("default"))) int ams_mel_test_track_callbacks(

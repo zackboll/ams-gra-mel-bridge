@@ -5,6 +5,7 @@
 
 #include <irmel/library/image/ImageChannel.h>
 
+#include <array>
 #include <atomic>
 #include <condition_variable>
 #include <cstddef>
@@ -25,6 +26,11 @@ struct CommsMetadataState;
 
 using BufferFactory = std::shared_ptr<ams::iface::irmel::Buffer> (*)
     (std::string_view, std::shared_ptr<API_Manager>);
+
+struct ImageCandidateSlot {
+    bool advertised{};
+    std::shared_ptr<ams_mel_ir_track_metadata> queue;
+};
 
 /* Shared private Image resource graph. The public stream is only an opaque
  * handle to this state so private asynchronous work can retain it.
@@ -108,8 +114,8 @@ struct ImageStreamState {
     bool image_los_quaternion_attempted{false};
     // Immutable attachment advertisement. The retained queue token doubles
     // as the one-shot, even on provider refusal and public receiver Close.
-    bool candidates_advertised{};
-    std::shared_ptr<ams_mel_ir_track_metadata> image_candidates;
+    static constexpr std::size_t candidate = 0, preproc = 1;
+    std::array<ImageCandidateSlot, 2> image_candidates;
     BufferFactory buffer_factory{};
     std::string instance;
     std::size_t buffer_count{};
@@ -172,7 +178,7 @@ struct ams_mel_ir_stream {
 };
 
 // A successful claim holds a counted Image operation through registration.
-bool claim_image_candidates(ImageStreamState& stream,
+bool claim_image_candidates(ImageStreamState& stream, ImageCandidateSlot& slot,
     const std::shared_ptr<ams_mel_ir_track_metadata>& queue,
     std::shared_ptr<ams::iface::irmel::ImageChannel>& channel);
 void stop_image_candidates(const ams_mel_ir_track_metadata& queue);

@@ -2430,12 +2430,21 @@ public:
 };
 
 irmel::CandidateObjectMessage rich_candidate_object_message();
+irmel::CandidateObjectPreProcMessage rich_candidate_preproc_message();
+using ImagePreProcCallback =
+    std::function<void(irmel::Channel&, const irmel::CandidateObjectPreProcMessage*)>;
 using ImageCandidateCallback =
     std::function<void(irmel::Channel&, const irmel::CandidateObjectMessage*)>;
 
 // Only the single-channel race fixtures use this hook. They keep the graph
 // or Session alive until the caller has returned into the test executable.
 std::function<void()> emit_image_candidate;
+std::function<void()> emit_image_preproc;
+extern "C" __attribute__((visibility("default"))) void mock_emit_image_preproc()
+{
+    auto emit = emit_image_preproc;
+    emit();
+}
 extern "C" __attribute__((visibility("default"))) void mock_emit_image_candidate()
 {
     auto emit = emit_image_candidate;
@@ -2444,6 +2453,7 @@ extern "C" __attribute__((visibility("default"))) void mock_emit_image_candidate
 
 class MockImageChannel final : public irmel::ImageChannel {
     ImageCandidateCallback candidate_;
+    ImagePreProcCallback preproc_;
 ApplicationRegistration application_registration_;
     std::shared_ptr<CheckoutDelivery> checkout_delivery_;
     bool acquisition_test() const { return scenario_.starts_with("registration020-acquisition-"); }
@@ -2512,6 +2522,11 @@ public:
         camera_.finish(*this, scenario_);
         odm_.finish(*this, scenario_);
         los_quaternion_.finish(*this, scenario_);
+        if (preproc_) {
+            preproc_(*this, nullptr);
+            if (scenario_ == "candidate43-race" || scenario_ == "candidate43-detach-fail")
+                emit_image_preproc = {};
+        }
         if (candidate_) {
             candidate_(*this, nullptr); // retained even after refusal/exception
             if (scenario_ == "candidate43-race" || scenario_ == "candidate43-detach-fail")
@@ -2759,6 +2774,10 @@ public:
         record("channel_enabled");
         standalone_enable_hook();
         if (acquisition_test()) {
+            if (preproc_) {
+                auto message = rich_candidate_preproc_message();
+                preproc_(*this, &message);
+            }
             if (candidate_) {
                 auto message = rich_candidate_object_message();
                 candidate_(*this, &message);
@@ -2890,7 +2909,8 @@ public:
     {
         if (scenario_ == "candidate43-control") {
             auto value = control_image_capability();
-            value.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::CandidateObjectMessage});
+            value.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::CandidateObjectMessage,
+                                                  irmel::ChannelMetadataCapabilityType::CandidateObjectPreProcMessage});
             return value;
         }
         if ((application_registration(scenario_) && !acquisition_test()) || standalone_disable_scenario(scenario_) || scenario_ == "common-meta-zero" || scenario_.rfind("image-control-", 0U) == 0U) {
@@ -2921,8 +2941,14 @@ public:
                              irmel::PixelFormat::RGB : irmel::PixelFormat::Mono);
         capability.setBitDepth(scenario_ == "capability-depth" ? 16U : 8U);
         capability.setNumberOfBands(scenario_ == "capability-bands" ? 2U : 1U);
-        if ((scenario_.starts_with("candidate43-") && scenario_ != "candidate43-absent") ||
-            scenario_ == "registration020-acquisition-pixel-cycles")
+        if (scenario_ == "candidate43-race" || scenario_ == "candidate43-detach-fail" ||
+            scenario_ == "registration020-acquisition-pixel-cycles" ||
+            (scenario_.starts_with("preproc44-") && scenario_ != "preproc44-absent"))
+            capability.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::CandidateObjectMessage,
+                                                       irmel::ChannelMetadataCapabilityType::CandidateObjectPreProcMessage});
+        else if (scenario_ == "candidate43-absent")
+            capability.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::CandidateObjectPreProcMessage});
+        else if (scenario_.starts_with("candidate43-") || scenario_ == "preproc44-absent")
             capability.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::CandidateObjectMessage});
         return capability;
     }
@@ -3124,7 +3150,51 @@ public:
         }
         return Return::Success;
     }
-    UNSUPPORTED_CALLBACK(irmel::CandidateObjectPreProcMessage)
+    Return registerMetadataCallback(ImagePreProcCallback callback) override
+    {
+        if (scenario_ == "preproc44-absent" || preproc_) std::abort();
+        preproc_ = std::move(callback);
+        if (scenario_ == "candidate43-race" || scenario_ == "candidate43-detach-fail") {
+            emit_image_preproc = [this, deliver = preproc_] {
+                auto message = rich_candidate_preproc_message();
+                deliver(*this, &message);
+            };
+            return Return::Success;
+        }
+        auto message = rich_candidate_preproc_message();
+        preproc_(*this, &message);
+        if (scenario_ == "preproc44-reentry") {
+            auto hook = std::exchange(registration_reentry, nullptr);
+            if (!hook) std::abort();
+            hook();
+            preproc_(*this, &message);
+        }
+        if (scenario_ == "preproc44-fail") return Return::Fail;
+        if (scenario_ == "preproc44-unsupported") return Return::NotSupported;
+        if (scenario_ == "preproc44-unknown") return static_cast<Return>(77U);
+        if (scenario_ == "preproc44-throw") throw std::runtime_error("registration");
+        if (scenario_ == "preproc44-boundaries") {
+            preproc_(*this, nullptr);
+            auto entries = message.getCandidateObjectPreProcs();
+            message.setCandidateObjectPreProcs({});
+            preproc_(*this, &message);
+            const auto repeated = entries.front();
+            entries.resize(901, repeated);
+            message.setCandidateObjectPreProcs(std::move(entries));
+            preproc_(*this, &message);
+            message.setCandidateObjectPreProcs({});
+            preproc_(*this, &message); // overflow: must not replace the first message
+        }
+        if (scenario_ == "preproc44-bad-region") {
+            auto header = message.getCandidateObjectHeader();
+            auto regions = header.getHotRegions();
+            regions.at(1).setType(static_cast<irmel::HotRegionTypeEnum>(4U));
+            header.setHotRegions(regions);
+            message.setCandidateObjectHeader(header);
+            preproc_(*this, &message);
+        }
+        return Return::Success;
+    }
     Return registerMetadataCallback(NucCallback callback) override
     { return nuc_.register_callback(scenario_ == "candidate43-all" ? "nuc-rich" : scenario_,
                                     *this, std::move(callback)); }
@@ -8090,7 +8160,7 @@ public:
             !std::dynamic_pointer_cast<MockTrackChannel>(channel) &&
             !std::dynamic_pointer_cast<MockSchedulingChannel>(channel) &&
             !std::dynamic_pointer_cast<MockStackedImageChannel>(channel)) std::abort();
-        if (instance_ == "candidate43-detach-fail") {
+        if (instance_ == "candidate43-detach-fail" || instance_ == "preproc44-detach-fail") {
             if (!detach_failed_) {
                 retained_image_ = channel;
                 detach_failed_ = true;

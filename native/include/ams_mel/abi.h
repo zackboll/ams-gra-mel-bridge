@@ -4048,6 +4048,17 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_image_candidate_open(
     ams_mel_ir_track_metadata **out_metadata, ams_mel_ir_return_t *registration,
     char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
+/* Independent optional Image PreProc registration. Same arguments, one-shot,
+ * diagnostics and lifetime as image_candidate_open. Missing advertisement:
+ * INITIALIZATION_FAILED without provider entry. Even NotSupported after entry
+ * is PROVIDER_FAILED: no receiver is published. Only the v3 view carries the
+ * CANDIDATE_OBJECT_PREPROC_MESSAGE payload. Its ordered vector length is
+ * independent of header.number_of_cos and has no 900-entry limit. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_image_candidate_preproc_open(
+    ams_mel_ir_stream *stream, size_t queue_capacity,
+    ams_mel_ir_track_metadata **out_metadata, ams_mel_ir_return_t *registration,
+    char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
 /* Registers the @RequiredIfTrack IRSTTrackReport callback and opens bounded
  * owned polling of it. Valid while the Track channel is attached or enabled;
  * registration may occur before Enable or after successful standalone Disable.
