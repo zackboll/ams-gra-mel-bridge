@@ -29,7 +29,11 @@ class PublicModuleTests(unittest.TestCase):
                 with self.subTest(module=module.__name__, export=name):
                     value = getattr(module, name)
                     self.assertIs(value, getattr(ams_mel, name))
-                    self.assertEqual(value.__module__, 'ams_mel')
+                    if name == 'SCHEDULING_TRACK_TARGET_CAPACITY':
+                        self.assertIs(type(value), int)
+                        self.assertEqual(value, 255)
+                    else:
+                        self.assertEqual(value.__module__, 'ams_mel')
         self.assertEqual(classified, set(ams_mel.__all__))
         self.assertTrue({'common', 'ir', 'rf'}.isdisjoint(ams_mel.__all__))
 
@@ -72,9 +76,11 @@ class PublicModuleTests(unittest.TestCase):
         self.assertIs(type(config.sensor_location), ams_mel.ComponentLocation)
 
     def test_scheduling_identity_and_canonical_shared_values(self):
-        from ams_mel import _scheduling, _scheduling_scan, _types
+        from ams_mel import _scheduling, _scheduling_scan, _scheduling_track, _types
 
-        for value in (_types.SchedulingConfig, _scheduling.SchedulingChannel, _scheduling_scan.SchedulingScanTask):
+        for value in (_types.SchedulingConfig, _scheduling.SchedulingChannel, _scheduling_scan.SchedulingScanTask,
+                      _scheduling_track.SchedulingTrackTarget, _scheduling_track.SchedulingTrackParameters,
+                      _scheduling_track.SchedulingTrackTask):
             name = value.__name__
             for module in (ams_mel, ir):
                 self.assertIn(name, module.__all__)
@@ -381,8 +387,11 @@ assert ams_mel.CalibrationStatusRejected is ir.CalibrationStatusRejected
 assert ams_mel.CalibrationStatusRequest is ir.CalibrationStatusRequest
 assert ams_mel.LineOfSightQuaternion is ir.LineOfSightQuaternion
 assert ir.ForwardRightDown is ams_mel.ForwardRightDown
+assert ir.SCHEDULING_TRACK_TARGET_CAPACITY is ams_mel.SCHEDULING_TRACK_TARGET_CAPACITY
+assert type(ams_mel.SCHEDULING_TRACK_TARGET_CAPACITY) is int
+assert ams_mel.SCHEDULING_TRACK_TARGET_CAPACITY == 255
 assert all(getattr(ams_mel, name).__module__ == 'ams_mel'
-           for name in ams_mel.__all__)
+           for name in ams_mel.__all__ if name != 'SCHEDULING_TRACK_TARGET_CAPACITY')
 '''
             with self.subTest(order=order):
                 result = subprocess.run(

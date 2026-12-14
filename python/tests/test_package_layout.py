@@ -23,6 +23,9 @@ def public_snapshot():
     symbols = {}
     for name in mel.__all__:
         value = getattr(mel, name)
+        if type(value) is int:
+            symbols[name] = {"kind": "integer constant", "value": value}
+            continue
         entry = {"name": value.__name__, "qualname": value.__qualname__,
                  "module": value.__module__}
         if inspect.isclass(value):
@@ -81,13 +84,22 @@ class PackageCompatibilityTests(unittest.TestCase):
                     definitions.setdefault(node.name, []).append(
                         getattr(implementation, node.name)
                     )
+                elif (isinstance(node, ast.Assign) and len(node.targets) == 1
+                      and isinstance(node.targets[0], ast.Name) and node.targets[0].id.isupper()
+                      and isinstance(node.value, ast.Constant) and type(node.value.value) is int):
+                    name = node.targets[0].id
+                    definitions.setdefault(name, []).append(getattr(implementation, name))
         for name in mel.__all__:
             with self.subTest(export=name):
                 value = getattr(mel, name)
-                self.assertEqual(value.__module__, "ams_mel")
+                if type(value) is int:
+                    definition_name = name
+                else:
+                    self.assertEqual(value.__module__, "ams_mel")
+                    definition_name = value.__name__
                 self.assertTrue(
                     any(value is definition
-                        for definition in definitions.get(value.__name__, ())),
+                        for definition in definitions.get(definition_name, ())),
                     f"{name} is not its defining-module object",
                 )
 

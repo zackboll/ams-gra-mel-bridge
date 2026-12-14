@@ -292,6 +292,10 @@ def qualify_inventory(inventory, public, modules=None):
         namespace = vars(modules[defining_name])
         require(record["definition_name"] in namespace and
                 value is namespace[record["definition_name"]], name + ": export identity differs")
+        if record["kind"] == "constant":
+            require(type(value) is int and type(record["value"]) is int and value == record["value"],
+                    name + ": integer constant differs")
+            continue
         require(value.__module__ == module_name, name + ": public __module__ differs")
         require(value.__name__ == record["definition_name"] and
                 value.__qualname__ == record["definition_name"], name + ": definition name differs")
