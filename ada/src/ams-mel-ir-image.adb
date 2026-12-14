@@ -512,7 +512,7 @@ package body AMS.MEL.IR.Image is
    function Payload_Byte_Count (Value : Full_Frame) return Natural
    is (Pixel_Count (Value));
 
-   --  The v1 acquisition contract fixes capability depth at Open. Do not
+   --  Both acquisition contracts fix capability depth at Open. Do not
    --  infer it from frame bpp or query a possibly closed or changed channel.
    function Representation (Value : Full_Frame) return Image_Representation is
    begin

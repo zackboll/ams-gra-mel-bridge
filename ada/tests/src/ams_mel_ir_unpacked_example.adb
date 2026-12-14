@@ -16,6 +16,31 @@ procedure AMS_MEL_IR_Unpacked_Example is
      IR.Create_Image_Config
        (ID, ID, IR.Create_Component_Location (0.0, 0.0, 0.0, "", ""), 1, 16, 2);
 
+   procedure Expect_Refusal (Agreement : Image.Acquisition_Agreement; Invalid : Boolean) is
+      Parent : AMS.MEL.Session :=
+        AMS.MEL.Open
+          (Ada.Command_Line.Argument (1), "registration020-acquisition-u12-pixel-cycles");
+   begin
+      begin
+         declare
+            Stream : IR.Image_Stream := Image.Open (Parent, Config, Agreement);
+         begin
+            IR.Close (Stream);
+            raise Program_Error with "incompatible agreement accepted";
+         end;
+      exception
+         when Constraint_Error =>
+            if not Invalid then
+               raise;
+            end if;
+         when AMS.MEL.Provider_Error =>
+            if Invalid then
+               raise;
+            end if;
+      end;
+      AMS.MEL.Close (Parent);
+   end Expect_Refusal;
+
    procedure Check_Profile (Agreement : Image.Acquisition_Agreement; Subframe : Boolean := False) is
       Depth       : constant Positive := 10 + Image.Monochrome_Depth'Pos (Agreement.Depth) * 2;
       Digits_Text : constant String := Depth'Image;
@@ -129,6 +154,9 @@ procedure AMS_MEL_IR_Unpacked_Example is
       end if;
    end Check_Profile;
 begin
+   Expect_Refusal ((Image.Mono12, Image.Little_Endian, Image.Full_Width), Invalid => True);
+   Expect_Refusal ((Image.Mono16, Image.Big_Endian, Image.Most_Significant), Invalid => True);
+   Expect_Refusal ((Image.Mono16, Image.Big_Endian, Image.Full_Width), Invalid => False);
    Check_Profile ((Image.Mono12, Image.Little_Endian, Image.Least_Significant), Subframe => True);
    for Depth in Image.Monochrome_Depth loop
       for Order in Image.Explicit_Order loop

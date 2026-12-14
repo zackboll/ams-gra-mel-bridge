@@ -112,7 +112,7 @@ package AMS.MEL.IR is
    --  @return Ada-owned configuration preserving all supplied values.
 
    type Image_Stream is limited private;
-   --  Limited controlled owner of a legacy native image stream. Default state
+   --  Limited controlled owner shared by all image profiles. Default state
    --  is closed. Explicit Close reports errors; finalization provides non-raising
    --  cleanup fallback. Native ownership retains provider/session state as needed
    --  independently of the parent Ada Session object's lifetime.
@@ -344,6 +344,12 @@ private
      (Parent    : Session;
       Config    : Image_Config;
       Agreement : access constant AMS.MEL_C_API.IR_Acquisition_V1) return Image_Stream;
+   --  Marshal the shared stream configuration once for either acquisition ABI.
+   --  @param Parent Open provider session.
+   --  @param Config Stream identity and bounded storage sizes.
+   --  @param Agreement Null for legacy Mono8, otherwise borrowed for this call.
+   --  @return Attached stream retaining the selected profile.
+   --  @exception Provider_Error Session closed or native Open failed.
    package US renames Ada.Strings.Unbounded;
    type UCI_ID is record
       Value : UUID;

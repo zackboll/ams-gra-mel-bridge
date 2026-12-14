@@ -4,7 +4,7 @@ private with AMS.MEL_C_API;
 package AMS.MEL.IR.Buffer is
    --  Standalone provider Buffer with stable, zero-initialized bridge-owned
    --  host bytes. Channel.Register_Buffer retains its native graph without
-   --  transferring ownership. For Mono8 acquisition use Image.Receive or
+   --  transferring ownership. For Image acquisition use Image.Receive or
    --  Image.Acquire_Frame, not direct storage access or checkout release here.
    --  While registration is active or uncertain, property/byte/flag operations
    --  and Close raise Provider_Error. Successful unregister must also reconcile
