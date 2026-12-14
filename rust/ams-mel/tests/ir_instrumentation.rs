@@ -11,6 +11,10 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[path = "ir_instrumentation/comms_metadata.rs"]
+mod comms_metadata;
+#[path = "../../ams-mel-ir/examples/instrumentation_comms_metadata.rs"]
+mod comms_metadata_example;
 #[path = "ir_instrumentation/disable.rs"]
 mod disable;
 #[path = "../../ams-mel-ir/examples/instrumentation_disable.rs"]
@@ -836,6 +840,11 @@ fn level_retained_detach() {
 #[ignore = "subprocess entry; exercised by the public qualification tests"]
 fn child() {
     let case = env::var(CASE).unwrap();
+    if let Some(scenario) = case.strip_prefix("comms-metadata-") {
+        comms_metadata::run(scenario);
+        println!("INSTRUMENTATION_CHILD_COMPLETE {case}");
+        return;
+    }
     if let Some(disable_case) = case.strip_prefix("disable-") {
         disable::run(disable_case);
         assert_eq!(count("common_comms_registration"), 0);
