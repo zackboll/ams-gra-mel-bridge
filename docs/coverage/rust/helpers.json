@@ -1,10 +1,7 @@
 [
   "rust/ams-mel-common/src/lib.rs",
   "rust/ams-mel-common/src/rf_mfa_state.rs",
-  "rust/ams-mel-ir/examples/instrumentation_complete.rs",
-  "rust/ams-mel-ir/examples/instrumentation_complete_negative.rs",
   "rust/ams-mel-ir/src/ir_image_metadata.rs",
-  "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
   "rust/ams-mel-ir/src/ir_nuc.rs",
   "rust/ams-mel-ir/src/ir_scan_conversion.rs",
   "rust/ams-mel-ir/src/ir_scheduling/metadata.rs",

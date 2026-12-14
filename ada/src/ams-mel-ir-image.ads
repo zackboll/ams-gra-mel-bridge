@@ -153,6 +153,50 @@ package AMS.MEL.IR.Image is
    --  @field Coordinate_System Identifies the reference frame of this state; no conversion is
    --  performed.
 
+   type Storage_Layout is (Unspecified_Storage, Byte_Aligned, Packed);
+   --  Storage vocabulary, not an acquisition selector.
+   --  @enum Unspecified_Storage No agreed layout.
+   --  @enum Byte_Aligned Each sample occupies whole octets.
+   --  @enum Packed Requires a separate bit packing contract.
+   type Sample_Interpretation is (Unspecified_Sample, Unsigned_Integer, Signed_Integer, IEEE_Float);
+   --  Interpretation agreed independently of the MEL pixel format and depth.
+   --  @enum Unspecified_Sample No numerical interpretation established.
+   --  @enum Unsigned_Integer Unsigned integer sample.
+   --  @enum Signed_Integer Signed integer sample.
+   --  @enum IEEE_Float IEEE floating-point sample, never inferred from width.
+   type Byte_Order is (Unspecified_Order, Little_Endian, Big_Endian);
+   --  Byte order within a sample.
+   --  @enum Unspecified_Order Not established or irrelevant for a single octet.
+   --  @enum Little_Endian Least significant octet first.
+   --  @enum Big_Endian Most significant octet first.
+
+   type Image_Representation is record
+      Format                                                             :
+        AMS.MEL.IR.Channel.Pixel_Format;
+      Reported_Bit_Depth, Bits_Per_Pixel, Width, Height, Number_Of_Bands : Interfaces.Unsigned_32;
+      Band_Index                                                         : AMS.MEL.IR.Byte;
+      Storage                                                            : Storage_Layout;
+      Sample                                                             : Sample_Interpretation;
+      Order                                                              : Byte_Order;
+      Storage_Bits                                                       : Interfaces.Unsigned_32;
+      Row_Pitch_Bytes, Payload_Bytes                                     : Natural;
+   end record;
+   --  Independent value, without a reference to the frame, provider or payload.
+   --  Only the tightly packed single-band Mono8 agreement is delivered today.
+   --  @field Format FrameHeader pixel format, not a storage encoding.
+   --  @field Reported_Bit_Depth Dynamic range from the capability required at Open.
+   --  @field Bits_Per_Pixel FrameHeader bits per pixel, not a numeric type.
+   --  @field Width Frame columns in pixels.
+   --  @field Height Frame rows in pixels.
+   --  @field Number_Of_Bands Frame band report, not a byte multiplier.
+   --  @field Band_Index Provider key into the capability image-band map.
+   --  @field Storage Agreed sample layout.
+   --  @field Sample Agreed sample interpretation; no decoding is performed.
+   --  @field Order Agreed byte order, unspecified for Mono8.
+   --  @field Storage_Bits Agreed field width in bits per sample.
+   --  @field Row_Pitch_Bytes Distance between frame row starts, not the advertised buffer pitch.
+   --  @field Payload_Bytes Checked byte span, excluding any prefix or trailing capacity.
+
    type Full_Frame is private;
    --  Ada-owned complete frame snapshot: copied header, ordered flags, inertial/navigation
    --  sequences and pixel bytes. Unlike the smaller legacy IR Frame, this retains
@@ -319,6 +363,15 @@ package AMS.MEL.IR.Image is
    --  @param Value Ada-owned frame snapshot to inspect.
    --  @return Number of stored payload bytes, not a generic decoded pixel count. Current accepted
    --  Mono8 frames contain width times height bytes.
+   function Payload_Byte_Count (Value : Full_Frame) return Natural;
+   --  Counts owned bytes without copying them.
+   --  @param Value Received Ada-owned frame.
+   --  @return Same byte count as Pixel_Count, not a decoded sample count.
+   function Representation (Value : Full_Frame) return Image_Representation;
+   --  Describes the owned payload without reading it.
+   --  @param Value Received Ada-owned frame.
+   --  @return Independent metadata and agreed layout.
+   --  @exception Provider_Error No valid Mono8 payload is present.
    function Pixels (Value : Full_Frame) return AMS.MEL.IR.Pixel_Array;
    --  Independent Ada-owned copy of the stored row-major payload bytes.
    --  @param Value Ada-owned frame snapshot to copy.
@@ -383,6 +436,15 @@ package AMS.MEL.IR.Image is
    --  @param Frame Lease whose stored byte count is inspected.
    --  @return Validated byte count captured at acquisition, or zero after explicit Close.
 
+   function Payload_Byte_Count (Frame : Frame_Lease) return Natural;
+   --  Counts borrowable bytes without accessing provider storage.
+   --  @param Frame Lease to inspect.
+   --  @return Same byte count as Pixel_Count, zero after Close.
+   function Representation (Frame : Frame_Lease) return Image_Representation;
+   --  Describes borrowed bytes without extending their lifetime.
+   --  @param Frame Open lease to inspect.
+   --  @return Independent value that remains valid after lease Close.
+   --  @exception Provider_Error Lease is closed or has no valid Mono8 payload.
    procedure With_Pixels
      (Frame : Frame_Lease; Process : not null access procedure (Pixels : AMS.MEL.IR.Pixel_Array))
    with Pre => Is_Open (Frame);

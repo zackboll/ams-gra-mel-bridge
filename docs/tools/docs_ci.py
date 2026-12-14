@@ -182,6 +182,8 @@ def _verify(root, directory, manifest_sha, deployment=False, *, prefix=None, sou
                                                    Path(temp) / 'native.log', native_only=True)
         else:
             epoch.export(root, context['commit'], exported)
+            if (exported / 'docs/coverage/scopes.json').exists():
+                epoch.coverage_guide(exported)
         require(mode == source_modes.selected(exported), 'source configuration changed')
         from check_doc_coverage import measure
         from validate_docs import validate

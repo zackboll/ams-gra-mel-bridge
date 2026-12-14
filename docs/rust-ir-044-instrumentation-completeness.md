@@ -69,13 +69,13 @@ The [negative example](../rust/ams-mel-ir/examples/instrumentation_complete_nega
 
 Follow [NATIVE-QA-003](native-qa-003-production-shutdown-quiescence.md) and [RUST-IR-041-R1](rust-ir-041-instrumentation-disable.md). Close all provider-backed owners, drain and close the observers and release test-owned pins before calling public `shutdown`. Admission closes irreversibly even on timeout; run only after the last scenario. The facade's [shutdown implementation](../native/src/shutdown.cpp#L142-L197) waits for loader releases and worker joins, including thread exit, not merely notifications or completion flags. Neither Wait, observer Close, final-owner notifications, lifecycle logs nor fixed-duration sleeps prove retirement. Retained-graph cases run in isolated processes and assert Timeout where applicable; they never count as successful retirement. Fixtures and environment stay valid until the fence or until the isolated child exits.
 
-## ABI, inventory and roadmap
+## ABI, original inventory integration and roadmap
 
 Production reports **376 `AMS_MEL_0.1` exports**, SONAME `libams_mel_c.so.0`, no test exports, and no change to version definitions. The six additions since #323's 370-export baseline are Health LFStatus (#324); RUST-IR-044 changes zero ABI symbols, headers, sys declarations or production source behavior. The sorted versioned export list (names, one per line) SHA-256 is `f12c626dcde2494e095deadfc69390cede1c5aff52b0dd683ade9fa1de8e72fa`.
 
-Merged #320's [Rust IR map](coverage/rust/ir.json) had eight complete Instrumentation rows and two `unverified / not_established` Buffer rows. Both Buffer rows are promoted using #323 and the integrated evidence; all ten now reference this record. Counting, the eight existing classifications and other language/family classifications remain unchanged. The generated [coverage report](coverage/summary.md) distinguishes 2/2 declared and 8/8 inherited; the interface roll-up is not an eleventh operation.
+Merged #320's [Rust IR map](coverage/rust/ir.json) had eight complete Instrumentation rows and two `unverified / not_established` Buffer rows. Both Buffer rows are promoted using #323 and the integrated evidence; all ten now reference this record. Counting, the eight existing classifications and other language/family classifications remain unchanged. The original generated coverage report distinguished 2/2 declared and 8/8 inherited; the interface roll-up is not an eleventh operation. See the R1 reconciliation below for the current report workflow.
 
-**Integration blocker observed on main `a9e598a`:** #320 merged stale non-Rust locks and native classifications relative to #322 and #324. The unmodified main checker first reports `source requires review: native/include/ams_mel/abi.h`. Refreshing unchanged non-Rust maps' locks in a diagnostic run exposes the substantive `no native support` error for `HealthStatusChannel::registerMetadataCallback(LFStatus)` (the Ada upstream evidence is already complete). Neither weakening the validator nor amending unrelated classifications is part of RUST-IR-044. The reports were reproducibly regenerated on the exact #320 reviewed parent (`008d4df337ecf137f2ca3c4f4ecba044f4800765`), overlaying the current Instrumentation evidence files and existing #323 Buffer regression. The candidate report diff is confined to the two inherited Rust Buffer rows and their interface roll-up. Rerun full generation and delta validation against corrected main before merge. Hosted main's policy job also failed; this is not an Instrumentation runtime failure.
+**Historical integration blocker observed on main `a9e598a` (superseded by R1):** #320 merged stale non-Rust locks and native classifications relative to #322 and #324. The unmodified main checker first reports `source requires review: native/include/ams_mel/abi.h`. Refreshing unchanged non-Rust maps' locks in a diagnostic run exposes the substantive `no native support` error for `HealthStatusChannel::registerMetadataCallback(LFStatus)` (the Ada upstream evidence is already complete). Neither weakening the validator nor amending unrelated classifications is part of RUST-IR-044. The reports were reproducibly regenerated on the exact #320 reviewed parent (`008d4df337ecf137f2ca3c4f4ecba044f4800765`), overlaying the current Instrumentation evidence files and existing #323 Buffer regression. The candidate report diff is confined to the two inherited Rust Buffer rows and their interface roll-up. Rerun full generation and delta validation against corrected main before merge. Hosted main's policy job also failed; this is not an Instrumentation runtime failure.
 
 Recommended next: **TrackChannel**. The merged inventory shows six Track-specific plus eight inherited operations all `raw_binding_only` for Rust (0/14 safe-complete). Start with a typed Track attachment owner, configuration, explicit Enable, owned capabilities, a weak view for independent KeepAlive/CommsTest, and terminal Close. Qualify identity, gating, refusal, deferred Close, abandonment and the shutdown fence before adding a Track-specific report or command. No Track work is part of this change.
 
@@ -98,3 +98,45 @@ Artifacts and original failed runs are retained locally under `/tmp/rust-ir-044.
 | Legacy IR API coverage, docs/policy controls before #320, source integrity, vendor hashes | Passed before the inventory adoption; 825 vendor digests verified. See above for the unrelated merged-main comprehensive coverage blocker. |
 
 Retained failed runs: initial Cargo compile found the example's `usize`/`u64` mismatch and attempted use of a consuming request after Close; both fixed before runtime qualification. First GCC Debug focused CTest and Python runs raced build-tree isolation in the same feature checkout and failed on missing artifacts, not on recorded provider behavior; the stable GCC Debug rerun and separate GCC Release Python run passed. The first `make check` run passed the build-isolation, native and Ada tests but failed on this record's missing final newline during authoring; that was corrected. The first isolated report projection lacked the already-merged #323 regression file; the corrected projection included it. Raw logs were not overwritten.
+
+## R1 — task-owned evidence migration after #331
+
+The original candidate was `6dcb4d2e24262a7b863abe03c9aea2d7e55f85b1`, tree
+`015ea66e291efe19792981bbe390dd0ca0dde336`. Its runtime and documentation results above are
+historical results on that exact source. Main `4633f93694f3b8df8a863c979842c58c3c9b963f`
+(tree `8fe490c200cd3e8461f54d47668983719fcd961a`) contains #325's reconciliation and #331's
+append-only scoped-evidence architecture. #325 already recorded the two
+Buffer promotions and the interface rollup. The frozen Rust inventory has
+all ten Instrumentation operations `complete / mock_profile`. This migration
+does not replay those decisions, increase any numerator or change a denominator.
+
+The merge preserves all five Rust file blobs from the original candidate:
+
+| Path | Git blob |
+| --- | --- |
+| `rust/ams-mel-ir/src/ir_instrumentation.rs` | `40029a7f5bdc6aaa9ca4cb9958e212d35dce5e5a` |
+| `rust/ams-mel/tests/ir_instrumentation.rs` | `973d09788b9b070cc0c1d4745193e229fc7613e7` |
+| `rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs` | `7b40d6883a92f3c365cb322d9148a8babf87efb3` |
+| `rust/ams-mel-ir/examples/instrumentation_complete.rs` | `67e538581d3e63ba206e9c869f3f1c50a248e740` |
+| `rust/ams-mel-ir/examples/instrumentation_complete_negative.rs` | `63c2937f8c97e850872b57999f6e6ace5599fef6` |
+
+The only new structured evidence is [rust-ir-044.json](coverage/changes/rust/ir/rust-ir-044.json),
+a source-only task record with an empty `changes` array. It attests the
+public documentation context, the changed subprocess dispatcher and context,
+the two new workflow tests, the metadata test module and both complete
+examples. Checkpoints use the #331 declaration-scope identities, with the
+baseline as predecessor. The scoped hashes for both previously sealed Rust
+files were checked against every existing frozen unit on main before
+computing the candidate checkpoints. No old mapping, lock, scope snapshot,
+history record, generated dashboard, or coverage validator is modified.
+
+The correction was assembled from exact repository blobs using the Git data
+API; a local checkout and complete build/test campaign were not available in
+that environment. The previously reported runtime, ABI and sanitizer results
+are not new R1 executions. The new integration must pass the existing
+comprehensive coverage and trusted delta gates, the hosted test matrix and
+pinned documentation on its exact delivered HEAD. Reviewers should expect
+zero classification changes and no new native, Ada, Python, sys or workflow
+source changes. See [current coverage methodology](coverage/methodology.md)
+for artifact generation and independent review. No auto-merge or approval is
+requested.

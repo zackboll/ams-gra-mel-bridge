@@ -2592,6 +2592,14 @@
         {
           "path": "ada/src/ams-mel-ir-image-checkouts.ads",
           "symbol": "Receive"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-image.ads",
+          "symbol": "Representation"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-image.ads",
+          "symbol": "Payload_Byte_Count"
         }
       ],
       "tests": [
@@ -2610,10 +2618,20 @@
         {
           "path": "ada/tests/src/ams_mel_ir_checkout_tests.adb",
           "symbol": "Run"
+        },
+        {
+          "path": "native/tests/test_ir_image_layout.cpp",
+          "symbol": "main"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_image_buffer_example.adb",
+          "symbol": "AMS_MEL_IR_Image_Buffer_Example"
         }
       ],
       "notes": "Full FrameHeader copied or leased, but image acceptance is strictly Mono8 single-band host memory. IRMEL-ADA-021 additionally receives actual opaque callback wrappers on control-only Image with active application registration; no getter, header or payload access. Exactly-once release uses the existing engine; uncertain release consumes the public lease and permanently retains ownership. No generic image acquisition parity.",
-      "limitations": [],
+      "limitations": [
+        "IRMEL-ADA-047 describes owned and leased Mono8 byte spans; no decoder, new acquisition agreement or stacked delivery."
+      ],
       "representation": []
     },
     {
@@ -10504,6 +10522,10 @@
             {
               "path": "ada/src/ams-mel-ir-image.ads",
               "symbol": "Receive"
+            },
+            {
+              "path": "ada/src/ams-mel-ir-image.ads",
+              "symbol": "Representation"
             }
           ]
         },
@@ -10514,6 +10536,10 @@
             {
               "path": "ada/src/ams-mel-ir-image.ads",
               "symbol": "Receive"
+            },
+            {
+              "path": "ada/src/ams-mel-ir-image.ads",
+              "symbol": "Representation"
             }
           ]
         },
@@ -10524,6 +10550,10 @@
             {
               "path": "ada/src/ams-mel-ir-image.ads",
               "symbol": "Receive"
+            },
+            {
+              "path": "ada/src/ams-mel-ir-image.ads",
+              "symbol": "Representation"
             }
           ]
         },
@@ -10534,6 +10564,10 @@
             {
               "path": "ada/src/ams-mel-ir-image.ads",
               "symbol": "Receive"
+            },
+            {
+              "path": "ada/src/ams-mel-ir-image.ads",
+              "symbol": "Representation"
             }
           ]
         },
@@ -10574,6 +10608,10 @@
             {
               "path": "ada/src/ams-mel-ir-image.ads",
               "symbol": "Receive"
+            },
+            {
+              "path": "ada/src/ams-mel-ir-image.ads",
+              "symbol": "Representation"
             }
           ]
         },
@@ -10704,6 +10742,10 @@
             {
               "path": "ada/src/ams-mel-ir-image.ads",
               "symbol": "Receive"
+            },
+            {
+              "path": "ada/src/ams-mel-ir-image.ads",
+              "symbol": "Representation"
             }
           ]
         }
@@ -16630,17 +16672,17 @@
     {
       "name": "Mono8 single-band",
       "status": "safe_ada",
-      "notes": "Implemented host pool and retained leases; supported() checks capability Mono/8/1, callback separately checks Mono/8/1, nonzero dimensions, known enums and buffer containment. IRMEL-ADA-042 adds up to 16 application host allocations alongside the configured internal pool."
+      "notes": "Acquisition requires Mono/8/1 at Open and on each frame, positive dimensions, known enums and a checked tight byte span inside a registered host range. Internal pool plus up to 16 application buffers. Image.Representation and Payload_Byte_Count describe owned and leased payloads without decoding."
     },
     {
       "name": "Higher-bit-depth monochrome",
       "status": "missing",
-      "notes": "Rejected by capability bitDepth == 8 and frame bitsPerPixel == 8 checks in native/src/ir_stream.cpp. This is an acquisition restriction only; Open_Image_Control does not validate or use an image layout."
+      "notes": "Missing in acquisition: native/src/internal/ir_image_layout.hpp restricts legacy admission to depth 8 and frame bpp 8. Synthetic scalar agreements only; Mono/32 does not imply Float32. Control-only attachments require no layout."
     },
     {
       "name": "Packed pixel formats",
       "status": "missing",
-      "notes": "No packed decoder or accepted packed path; buffer arithmetic is width * height bytes."
+      "notes": "Representable but rejected: neither depth nor row alignment establishes packing, bit order or padding. No rounded byte counts or decoder."
     },
     {
       "name": "RGB",

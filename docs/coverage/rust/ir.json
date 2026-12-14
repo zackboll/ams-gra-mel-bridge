@@ -436,7 +436,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "disable",
-    "task": "docs/rust-ir-044-instrumentation-completeness.md",
+    "task": "docs/rust-ir-041-instrumentation-disable.md",
     "test": "rust/ams-mel/tests/ir_instrumentation/disable.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
@@ -454,7 +454,6 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "enable",
-    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/ir_instrumentation.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
@@ -472,7 +471,6 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "capabilities",
-    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/common_channel.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
@@ -490,7 +488,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "register_buffer",
-    "task": "docs/rust-ir-044-instrumentation-completeness.md",
+    "task": "docs/rust-ir-043-instrumentation-buffer-registration.md",
     "test": "rust/ams-mel/tests/ir_instrumentation/buffer_registration.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
@@ -508,7 +506,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "open_comms_metadata",
-    "task": "docs/rust-ir-044-instrumentation-completeness.md",
+    "task": "docs/rust-ir-042-instrumentation-comms-metadata.md",
     "test": "rust/ams-mel/tests/ir_instrumentation/comms_metadata.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
@@ -526,7 +524,6 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "submit_comms_test",
-    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/common_channel.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
@@ -544,7 +541,6 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "send_keepalive",
-    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/common_channel.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
@@ -562,7 +558,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "unregister_buffer",
-    "task": "docs/rust-ir-044-instrumentation-completeness.md",
+    "task": "docs/rust-ir-043-instrumentation-buffer-registration.md",
     "test": "rust/ams-mel/tests/ir_instrumentation/buffer_registration.rs"
   },
   "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
@@ -1240,8 +1236,10 @@
     "test": "rust/ams-mel/tests/session.rs"
   },
   "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)": {
+    "abi": "ams_mel_ir_health_lf_status_open",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
   },
   "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)": {
     "abi": "ams_mel_ir_health_nuc_open",
@@ -1434,7 +1432,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "open_metadata",
-    "task": "docs/rust-ir-044-instrumentation-completeness.md",
+    "task": "docs/rust-ir-040-instrumentation-metadata.md",
     "test": "rust/ams-mel/tests/ir_instrumentation/metadata.rs"
   },
   "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)": {
@@ -1444,7 +1442,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "submit_level",
-    "task": "docs/rust-ir-044-instrumentation-completeness.md",
+    "task": "docs/rust-ir-039-instrumentation-level-command.md",
     "test": "rust/ams-mel/tests/ir_instrumentation.rs"
   },
   "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)": {
@@ -1921,8 +1919,10 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::FaultEnum": {
+    "abi": "ams_mel_ir_lf_status_event_view",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::ForwardRightDown": {
     "qualification": "mock_profile",
@@ -2006,12 +2006,16 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::LFStatus": {
+    "abi": "ams_mel_ir_lf_status_event_view",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::LFStatusEnum": {
+    "abi": "ams_mel_ir_lf_status_event_view",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::LOS3D_KinematicsType": {
     "abi": "ams_mel_ir_los3d_receive",
