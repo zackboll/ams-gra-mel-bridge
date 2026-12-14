@@ -31,14 +31,14 @@
       "percent": 34.29
     },
     "python": {
-      "complete": 36,
-      "partial": 0,
+      "complete": 37,
+      "partial": 6,
       "native_only": 0,
-      "raw_binding_only": 32,
+      "raw_binding_only": 25,
       "missing": 72,
       "unverified": 0,
       "total": 140,
-      "percent": 25.71
+      "percent": 26.43
     }
   },
   "all/operation": {
@@ -74,9 +74,9 @@
     },
     "python": {
       "complete": 59,
-      "partial": 8,
+      "partial": 9,
       "native_only": 0,
-      "raw_binding_only": 108,
+      "raw_binding_only": 107,
       "missing": 136,
       "unverified": 0,
       "total": 311,
@@ -494,9 +494,9 @@
     },
     "python": {
       "complete": 4,
-      "partial": 3,
+      "partial": 4,
       "native_only": 0,
-      "raw_binding_only": 1,
+      "raw_binding_only": 0,
       "missing": 0,
       "unverified": 0,
       "total": 8,
@@ -661,14 +661,14 @@
       "percent": 80.36
     },
     "python": {
-      "complete": 35,
-      "partial": 0,
+      "complete": 36,
+      "partial": 6,
       "native_only": 0,
-      "raw_binding_only": 21,
+      "raw_binding_only": 14,
       "missing": 0,
       "unverified": 0,
       "total": 56,
-      "percent": 62.5
+      "percent": 64.29
     }
   },
   "ir/inherited/C2Channel": {
@@ -704,9 +704,9 @@
     },
     "python": {
       "complete": 5,
-      "partial": 0,
+      "partial": 1,
       "native_only": 0,
-      "raw_binding_only": 3,
+      "raw_binding_only": 2,
       "missing": 0,
       "unverified": 0,
       "total": 8,
@@ -746,9 +746,9 @@
     },
     "python": {
       "complete": 5,
-      "partial": 0,
+      "partial": 1,
       "native_only": 0,
-      "raw_binding_only": 3,
+      "raw_binding_only": 2,
       "missing": 0,
       "unverified": 0,
       "total": 8,
@@ -788,9 +788,9 @@
     },
     "python": {
       "complete": 5,
-      "partial": 0,
+      "partial": 1,
       "native_only": 0,
-      "raw_binding_only": 3,
+      "raw_binding_only": 2,
       "missing": 0,
       "unverified": 0,
       "total": 8,
@@ -830,9 +830,9 @@
     },
     "python": {
       "complete": 5,
-      "partial": 0,
+      "partial": 1,
       "native_only": 0,
-      "raw_binding_only": 3,
+      "raw_binding_only": 2,
       "missing": 0,
       "unverified": 0,
       "total": 8,
@@ -871,14 +871,14 @@
       "percent": 100.0
     },
     "python": {
-      "complete": 5,
+      "complete": 6,
       "partial": 0,
       "native_only": 0,
-      "raw_binding_only": 3,
+      "raw_binding_only": 2,
       "missing": 0,
       "unverified": 0,
       "total": 8,
-      "percent": 62.5
+      "percent": 75.0
     }
   },
   "ir/inherited/StackedImageChannel": {
@@ -914,9 +914,9 @@
     },
     "python": {
       "complete": 5,
-      "partial": 0,
+      "partial": 1,
       "native_only": 0,
-      "raw_binding_only": 3,
+      "raw_binding_only": 2,
       "missing": 0,
       "unverified": 0,
       "total": 8,
@@ -956,9 +956,9 @@
     },
     "python": {
       "complete": 5,
-      "partial": 0,
+      "partial": 1,
       "native_only": 0,
-      "raw_binding_only": 3,
+      "raw_binding_only": 2,
       "missing": 0,
       "unverified": 0,
       "total": 8,
@@ -1040,9 +1040,9 @@
     },
     "python": {
       "complete": 57,
-      "partial": 5,
+      "partial": 6,
       "native_only": 0,
-      "raw_binding_only": 20,
+      "raw_binding_only": 19,
       "missing": 2,
       "unverified": 0,
       "total": 84,
@@ -1166,9 +1166,9 @@
     },
     "python": {
       "complete": 4,
-      "partial": 1,
+      "partial": 2,
       "native_only": 0,
-      "raw_binding_only": 3,
+      "raw_binding_only": 2,
       "missing": 0,
       "unverified": 0,
       "total": 8,
@@ -1754,9 +1754,9 @@
     },
     "python": {
       "complete": 24,
-      "partial": 5,
+      "partial": 6,
       "native_only": 0,
-      "raw_binding_only": 12,
+      "raw_binding_only": 11,
       "missing": 0,
       "unverified": 0,
       "total": 41,

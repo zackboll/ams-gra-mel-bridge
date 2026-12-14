@@ -1,9 +1,9 @@
 {
   "combined_operations": {
     "complete": 269,
-    "partial": 62,
+    "partial": 63,
     "native_only": 0,
-    "raw_binding_only": 194,
+    "raw_binding_only": 193,
     "missing": 408,
     "unverified": 0,
     "total": 933,

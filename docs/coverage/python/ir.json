@@ -1,9 +1,22 @@
 {
   "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "python/ams_mel/_common.py",
+    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_c2",
+      "dispatch": "python/ams_mel/_c2.py",
+      "public": "python/ams_mel/_c2.py",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "python/tests/test_common_channel.py"
+    },
+    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "raw": "python/ams_mel/_native.py",
-    "status": "raw_binding_only"
+    "status": "partial",
+    "symbol": "disable",
+    "task": "docs/py-mel-043-scheduling-disable.md",
+    "test": "python/tests/test_ir_scheduling_disable.py"
   },
   "C2Channel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_c2_enable",
@@ -104,9 +117,22 @@
   },
   "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "python/ams_mel/_common.py",
+    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_health",
+      "dispatch": "python/ams_mel/_health.py",
+      "public": "python/ams_mel/_health.py",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "python/tests/test_ir_health.py"
+    },
+    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "raw": "python/ams_mel/_native.py",
-    "status": "raw_binding_only"
+    "status": "partial",
+    "symbol": "disable",
+    "task": "docs/py-mel-043-scheduling-disable.md",
+    "test": "python/tests/test_ir_scheduling_disable.py"
   },
   "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_health_enable",
@@ -208,9 +234,22 @@
   },
   "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "python/ams_mel/_common.py",
+    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification. Acquisition requires Start and rejects duplicate Disable; control-only accepts the Attached no-op.",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stream",
+      "dispatch": "python/ams_mel/_image.py",
+      "public": "python/ams_mel/_image.py",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "python/tests/test_common_channel.py"
+    },
+    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "raw": "python/ams_mel/_native.py",
-    "status": "raw_binding_only"
+    "status": "partial",
+    "symbol": "disable",
+    "task": "docs/py-mel-043-scheduling-disable.md",
+    "test": "python/tests/test_ir_scheduling_disable.py"
   },
   "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_stream_start",
@@ -312,9 +351,22 @@
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "python/ams_mel/_common.py",
+    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_instrumentation",
+      "dispatch": "python/ams_mel/_instrumentation.py",
+      "public": "python/ams_mel/_instrumentation.py",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "python/tests/test_instrumentation.py"
+    },
+    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "raw": "python/ams_mel/_native.py",
-    "status": "raw_binding_only"
+    "status": "partial",
+    "symbol": "disable",
+    "task": "docs/py-mel-043-scheduling-disable.md",
+    "test": "python/tests/test_ir_scheduling_disable.py"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_instrumentation_enable",
@@ -416,9 +468,21 @@
   },
   "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
-    "qualification": "not_established",
-    "raw": "python/ams_mel/_native.py",
-    "status": "raw_binding_only"
+    "dispatch": "python/ams_mel/_common.py",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_scheduling",
+      "dispatch": "python/ams_mel/_scheduling.py",
+      "public": "python/ams_mel/_scheduling.py",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "python/tests/test_ir_scheduling_foundation.py"
+    },
+    "public": "python/ams_mel/_common.py",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "disable",
+    "task": "docs/py-mel-043-scheduling-disable.md",
+    "test": "python/tests/test_ir_scheduling_disable.py"
   },
   "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_scheduling_enable",
@@ -520,9 +584,22 @@
   },
   "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "python/ams_mel/_common.py",
+    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_stacked",
+      "dispatch": "python/ams_mel/_stacked.py",
+      "public": "python/ams_mel/_stacked.py",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "python/tests/test_ir_stacked_foundation.py"
+    },
+    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "raw": "python/ams_mel/_native.py",
-    "status": "raw_binding_only"
+    "status": "partial",
+    "symbol": "disable",
+    "task": "docs/py-mel-043-scheduling-disable.md",
+    "test": "python/tests/test_ir_scheduling_disable.py"
   },
   "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_stacked_enable",
@@ -624,9 +701,22 @@
   },
   "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "python/ams_mel/_common.py",
+    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_track",
+      "dispatch": "python/ams_mel/_track.py",
+      "public": "python/ams_mel/_track.py",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "python/tests/test_ir_track_foundation.py"
+    },
+    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "raw": "python/ams_mel/_native.py",
-    "status": "raw_binding_only"
+    "status": "partial",
+    "symbol": "disable",
+    "task": "docs/py-mel-043-scheduling-disable.md",
+    "test": "python/tests/test_ir_scheduling_disable.py"
   },
   "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_track_enable",
@@ -928,9 +1018,14 @@
   },
   "ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
-    "qualification": "not_established",
-    "raw": "python/ams_mel/_native.py",
-    "status": "raw_binding_only"
+    "dispatch": "python/ams_mel/_common.py",
+    "limit": "Standalone Disable qualified for Scheduling only; see inherited family/profile entries. No request cancellation, callback quiescence, or Buffer release.",
+    "public": "python/ams_mel/_common.py",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "disable",
+    "task": "docs/py-mel-043-scheduling-disable.md",
+    "test": "python/tests/test_ir_scheduling_disable.py"
   },
   "ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_c2_enable",

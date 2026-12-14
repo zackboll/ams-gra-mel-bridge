@@ -2022,9 +2022,8 @@ Native: complete; up to +1 representation.
 
 ### SchedulingChannel — python (inherited)
 
-Native: complete; up to +3 inherited.
+Native: complete; up to +2 inherited.
 
-- `SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()`
 - `SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)`
 - `SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)`
 

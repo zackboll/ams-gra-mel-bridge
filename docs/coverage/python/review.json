@@ -3,7 +3,7 @@
     "helpers.json": "27ef7078aaf68806d0e092c39c2a1dea29e37b3798f66cb96a0bd133358adc0b",
     "common.json": "49a00a57bed84e004dbed03572de2db064c7b07e358b320cddd7c723b8d73522",
     "facets.json": "f57c1eb44abf284a75c6967c02aeacee9d280c39e9fd54000cc56bf591c33eb4",
-    "ir.json": "3a7b50436027a5a7d2f5b35e0860956a5c83757f2edb801924ea71b51d01dc98",
+    "ir.json": "5058ec4196cf5775620bc4282f0fdd6a1d7e8a3f499fdc4779b0419dab67e146",
     "rf.json": "b4ce8e7e32482d9affac8cb365b6cacf4e2133490ec94e7c373fef06c0780040"
   },
   "sources": {
@@ -98,6 +98,7 @@
     "python/tests/test_ir_navigation.py": "291e0cbcc70ac88544c37849b17bf3e81ce16885935895b0b5f754b28029dd76",
     "python/tests/test_ir_nuc.py": "9bd746afd7ae591e058a0946b5ef2030408b70d70cab67dce597d93fdba46bb1",
     "python/tests/test_ir_scheduling_abort.py": "b059e002a69bb7b66923d949e43fb95b64bf610bc1bb8711b6c0cc5f03a1a123",
+    "python/tests/test_ir_scheduling_disable.py": "79cb8e93cbc55e1e92c19b078f1c8c707d1d55395f4ec1744935ae7481f5b7e7",
     "python/tests/test_ir_scheduling_execute_task_ack.py": "8584e98d883121bf0f5d264df6fc3c1f04e342b3245bbc75a5b53bde292de3f5",
     "python/tests/test_ir_scheduling_foundation.py": "44f7a355de0a958381e334b2aa243c6d68fa4e0198f81fc6b8d565888f0c924d",
     "python/tests/test_ir_scheduling_prioritized.py": "435f574f00d9319e133ca46a6484942b6919c8656b5d92093e8b53126f235b58",

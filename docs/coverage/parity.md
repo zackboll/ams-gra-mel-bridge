@@ -4,28 +4,27 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 
 | Stable identity | Native | Ada | Rust | Python |
 |---|---|---|---|---|
-| `C2Channel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | raw_binding_only |
+| `C2Channel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | partial |
 | `C2Channel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
 | `C2Channel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
 | `C2MEL\|rf:operation:ams::iface::rfmel::RFMEL::shutdown()` | complete | complete | raw_binding_only | raw_binding_only |
 | `DataMEL\|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const` | complete | complete | complete | raw_binding_only |
 | `DataMEL\|rf:operation:ams::iface::rfmel::RFMEL::shutdown()` | complete | complete | complete | raw_binding_only |
-| `HealthStatusChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | raw_binding_only |
+| `HealthStatusChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | partial |
 | `HealthStatusChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
 | `HealthStatusChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
-| `ImageChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | partial | raw_binding_only |
+| `ImageChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | partial | partial |
 | `ImageChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | partial | raw_binding_only |
 | `ImageChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | partial | raw_binding_only |
-| `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | raw_binding_only |
+| `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | partial |
 | `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
 | `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
-| `SchedulingChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | raw_binding_only |
 | `SchedulingChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
 | `SchedulingChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
-| `StackedImageChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | raw_binding_only |
+| `StackedImageChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | partial |
 | `StackedImageChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
 | `StackedImageChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
-| `TrackChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | raw_binding_only | raw_binding_only |
+| `TrackChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | raw_binding_only | partial |
 | `TrackChannel\|ir:operation:ams::iface::irmel::Channel::enable()` | complete | complete | raw_binding_only | complete |
 | `TrackChannel\|ir:operation:ams::iface::irmel::Channel::getCapabilities() const` | complete | complete | raw_binding_only | complete |
 | `TrackChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | raw_binding_only | raw_binding_only |
@@ -120,7 +119,7 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)` | complete | complete | raw_binding_only | complete |
 | `ir:operation:ams::iface::irmel::C2Channel::send(EraseCommand)` | complete | complete | raw_binding_only | complete |
 | `ir:operation:ams::iface::irmel::C2Channel::send(SystemTrackDataResponse)` | complete | complete | raw_binding_only | complete |
-| `ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | partial | raw_binding_only |
+| `ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | partial | partial |
 | `ir:operation:ams::iface::irmel::Channel::getCapabilities() const` | complete | complete | partial | complete |
 | `ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | partial | raw_binding_only |
 | `ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)` | complete | complete | partial | complete |

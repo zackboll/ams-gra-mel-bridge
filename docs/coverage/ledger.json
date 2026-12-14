@@ -240,7 +240,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "complete",
-      "python": "raw_binding_only"
+      "python": "partial"
     },
     "requirement": "required",
     "required_types": [
@@ -252,6 +252,9 @@
       "ada": "mock_profile",
       "rust": "mock_profile",
       "python": "not_established"
+    },
+    "limits": {
+      "python": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification."
     }
   },
   "C2Channel|ir:operation:ams::iface::irmel::Channel::enable()": {
@@ -1099,7 +1102,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "complete",
-      "python": "raw_binding_only"
+      "python": "partial"
     },
     "requirement": "required",
     "required_types": [
@@ -1111,6 +1114,9 @@
       "ada": "mock_profile",
       "rust": "mock_profile",
       "python": "not_established"
+    },
+    "limits": {
+      "python": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification."
     }
   },
   "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
@@ -1291,7 +1297,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "partial",
-      "python": "raw_binding_only"
+      "python": "partial"
     },
     "requirement": "required",
     "required_types": [
@@ -1305,7 +1311,8 @@
       "python": "not_established"
     },
     "limits": {
-      "rust": "Control-only qualified, acquisition profile not established."
+      "rust": "Control-only qualified, acquisition profile not established.",
+      "python": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification. Acquisition requires Start and rejects duplicate Disable; control-only accepts the Attached no-op."
     }
   },
   "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
@@ -1678,7 +1685,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "complete",
-      "python": "raw_binding_only"
+      "python": "partial"
     },
     "requirement": "required",
     "required_types": [
@@ -1690,6 +1697,9 @@
       "ada": "mock_profile",
       "rust": "mock_profile",
       "python": "not_established"
+    },
+    "limits": {
+      "python": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification."
     }
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
@@ -1960,7 +1970,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "complete",
-      "python": "raw_binding_only"
+      "python": "complete"
     },
     "requirement": "required",
     "required_types": [
@@ -1971,7 +1981,7 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "mock_profile",
-      "python": "not_established"
+      "python": "mock_profile"
     }
   },
   "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
@@ -2152,7 +2162,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "complete",
-      "python": "raw_binding_only"
+      "python": "partial"
     },
     "requirement": "required",
     "required_types": [
@@ -2164,6 +2174,9 @@
       "ada": "mock_profile",
       "rust": "mock_profile",
       "python": "not_established"
+    },
+    "limits": {
+      "python": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification."
     }
   },
   "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
@@ -2908,7 +2921,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "raw_binding_only",
-      "python": "raw_binding_only"
+      "python": "partial"
     },
     "requirement": "required",
     "required_types": [
@@ -2920,6 +2933,9 @@
       "ada": "mock_profile",
       "rust": "not_established",
       "python": "not_established"
+    },
+    "limits": {
+      "python": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification."
     }
   },
   "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
@@ -6911,7 +6927,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "partial",
-      "python": "raw_binding_only"
+      "python": "partial"
     },
     "requirement": "required",
     "required_types": [
@@ -6921,12 +6937,13 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "mock_profile",
-      "python": "not_established"
+      "python": "mock_profile"
     },
     "limits": {
       "native": "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. Acquisition Image rejects Disable before Start and duplicate Disable after success. Disable preserves application registrations.",
       "ada": "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. Acquisition Image rejects Disable before Start and duplicate Disable after success. Disable preserves application registrations.",
-      "rust": "See inherited family and profile restrictions."
+      "rust": "See inherited family and profile restrictions.",
+      "python": "Standalone Disable qualified for Scheduling only; see inherited family/profile entries. No request cancellation, callback quiescence, or Buffer release."
     }
   },
   "ir:operation:ams::iface::irmel::Channel::enable()": {
