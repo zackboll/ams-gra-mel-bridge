@@ -1823,6 +1823,12 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_ir_track_update mock_ir_provider)
     ams_mel_warnings(test_ir_track_update)
     add_test(NAME ir_track_update_contract COMMAND test_ir_track_update)
+    foreach(case IN ITEMS timeout-then-success synchronous-metadata parent-first-close
+            request-close-is-not-cancel deferred-detach-failure post-send-allocation post-send-worker-launch)
+        add_test(NAME ir_track_update_${case} COMMAND test_ir_track_update ${case})
+        set_tests_properties(ir_track_update_${case} PROPERTIES TIMEOUT 30)
+    endforeach()
+    set_tests_properties(ir_track_update_contract PROPERTIES TIMEOUT 30)
 
     add_executable(test_ir_track_system_response
         tests/test_ir_track_system_response.c)

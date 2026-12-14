@@ -7,7 +7,11 @@ const REPORT: InstrumentationReport = InstrumentationReport {
     priority: InstrumentationPriority::Debug,
 };
 
-fn counters(received: u64, dropped: u64, malformed: u64) -> InstrumentationMetadataCounters {
+pub(super) fn counters(
+    received: u64,
+    dropped: u64,
+    malformed: u64,
+) -> InstrumentationMetadataCounters {
     let value: ams_mel_ir::InstrumentationMetadataCounters = InstrumentationMetadataCounters {
         events_received: received,
         events_dropped_queue_full: dropped,
@@ -16,7 +20,7 @@ fn counters(received: u64, dropped: u64, malformed: u64) -> InstrumentationMetad
     value
 }
 
-fn setup(scenario: &str) -> (Session, InstrumentationChannel) {
+pub(super) fn setup(scenario: &str) -> (Session, InstrumentationChannel) {
     let session = Session::open(provider(), scenario, "").unwrap();
     let channel = open(&session, &config());
     (session, channel)
@@ -188,14 +192,22 @@ fn held() {
     assert_eq!(count("instrumentation_level_sent"), 1);
 }
 
-fn callback_close() {
+pub(super) fn callback_close(standalone_disable: bool) {
     let base = PathBuf::from(env::var_os("AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_BARRIER").unwrap());
-    let (session, mut channel) = setup("instr-common-metadata");
+    let (session, mut channel) = setup(if standalone_disable {
+        "instr-disable035-handoff"
+    } else {
+        "instr-common-metadata"
+    });
     let mut stream = channel.open_metadata(2).unwrap();
     channel.enable().unwrap();
     // KeepAlive holds teardown without using inherited communications metadata.
     let mut keepalive = channel.channel_view().unwrap().send_keepalive().unwrap();
     let pin = Pin::loaded();
+    if standalone_disable {
+        channel.channel_view().unwrap().disable().unwrap();
+        assert_eq!(count("instrumentation_disabled"), 1);
+    }
     mark(&base.with_extension("start"));
     wait_until(|| base.with_extension("entered").exists());
     assert_eq!(stream.counters().unwrap(), counters(1, 0, 0));
@@ -225,6 +237,13 @@ fn callback_close() {
     assert!(stream.is_open());
     stream.close().unwrap();
     assert_eq!(count("instrumentation_level_sent"), 0);
+    if standalone_disable {
+        assert_eq!(count("channel_attached"), 1);
+        assert_eq!(count("instrumentation_enabled"), 1);
+        assert_eq!(count("instrumentation_disabled"), 1);
+        assert_eq!(count("channel_detached"), 1);
+        assert_eq!(count("instrumentation_callback_registered"), 1);
+    }
 }
 
 fn retained_detach() {
@@ -281,7 +300,7 @@ pub(super) fn run(case: &str) {
         "registration-refused" => registration_refused(),
         "rich-unload" => rich_survives_unload(),
         "held" => held(),
-        "callback-close" => callback_close(),
+        "callback-close" => callback_close(false),
         "retained" => retained_detach(),
         scenario => fixture(scenario),
     }

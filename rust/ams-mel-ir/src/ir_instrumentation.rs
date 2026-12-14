@@ -57,8 +57,19 @@ impl Session {
 /// Unique owner of one attached Instrumentation channel.
 ///
 /// Use [`Self::channel_view`] for inherited operations, including
-/// [`ChannelView::send_keepalive`] and [`ChannelView::submit_comms_test`]. The
-/// view is weak; admitted requests retain independent native completion claims.
+/// [`ChannelView::disable`], [`ChannelView::send_keepalive`] and
+/// [`ChannelView::submit_comms_test`]. The view is weak; admitted requests retain
+/// independent native completion claims.
+///
+/// Successful standalone Disable leaves the same owner attached. Capabilities,
+/// common requests and an existing report stream remain available. Call
+/// [`Self::enable`] explicitly before submitting more level commands. Disable
+/// does not cancel admitted requests, release application Buffers, or guarantee
+/// callback quiescence. Refusal or exception leaves the lifecycle failed and
+/// consumes that cycle's Disable attempt. [`Self::close`] can report the sticky
+/// failure even if it successfully detaches and consumes the owner; it does not
+/// replay the standalone attempt.
+///
 /// Use [`Self::submit_level`] for a result from a typed request future and
 /// [`Self::open_metadata`] for independent callback reports. Neither requires
 /// the other, and callback reports do not establish request correlation.
