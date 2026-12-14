@@ -224,3 +224,109 @@ No real-provider or hardware qualification, 32-bit layout qualification,
 hostile pointer validation or numerical interpretation is claimed. The parked
 entry, admitted-copy and synchronous reentry barriers are native-only test
 instrumentation; public Ada tests use no native imports or callback hooks.
+
+## IRMEL-ADA-045-R1 — documentation qualification
+
+### Reproduction and diagnosis
+
+[Documentation run 49180112231, job 151290717404](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/49180112231/job/151290717404)
+checked out PR #319 head `f5be8b8a426d0bf0984dd9378dfa68b1ed4e9ca4`
+(tree `1e3e56ab143737d36d5e5b8fb1937357f25e815f`). The build step reported
+only `Documentation pipeline failed (ValueError); reproduce locally.` Local
+reproduction without Actions exposed the exception:
+
+```text
+ValueError: independent type audit: private ordinary subtype target
+```
+
+Use a clean checkout of the revision being tested, with fresh output, outside
+Actions. The workflow's installer pins Alire 2.1.1, GNAT Native 16.1.0,
+GPRbuild package 26.0.1, GNATdoc 26.0.0 (20260415), the hash-verified
+`ada-gnatdoc-enhancer` 0.1.8 wheel and Rust/Cargo/rustdoc 1.98.1. Local
+Python was 3.13.5. For comparisons the same isolated installation was copied
+to separate worktrees with their own settings and output directories.
+
+```sh
+sh docs/tools/install_docs_toolchain.sh
+export PATH="$PWD/.doc-tools/bin:$PATH"
+export ALIRE_SETTINGS_DIR="$PWD/.doc-tools/settings"
+export GNATDOC_PREFIX="$PWD/.doc-tools/gnatdoc-26.0.0"
+python3 scripts/check_doc_source_integrity.py
+make test-docs-ci
+alr -n -s "$ALIRE_SETTINGS_DIR" -C docs/toolchain exec -- sh -c \
+  'cd ../..; .doc-tools/enhancer/bin/python docs/tools/docs_ci.py build --gnatdoc-prefix "$GNATDOC_PREFIX"'
+```
+
+GNATdoc, native coverage reconciliation and enhancement completed. The failure
+was in `docs_ci.build` → `_verify` → `source_epoch.verify_presentation` →
+`local_type_audit.restore_page` → `Authority.occurrence` (old line 268),
+before writing `current-summary.json`. The source at
+`ada/src/ams-mel-ir-los3d.ads:75`, `subtype Receiver is LOS3D_Receiver;`,
+links to `type LOS3D_Receiver is limited private;` at `ams-mel-ir.ads:330`.
+The enhancer selected the **public partial view**, native anchor
+`3b8f880c96f6170c4078c73ca7e22f5d1c929b41f00abca5d5aa61da642edae7`,
+not its private completion. The independent consumer audit rejected any
+subtype base declaration containing the token `private`. Both `Open`
+overloads had distinct native sections and all 54 LOS3D elements were
+documented. No authored annotation, navigation or dependency fix was needed.
+
+### Correction and controls
+
+The auditor now proves an unqualified, unconstrained subtype's direct parent
+target when the exact declaration is `type T is limited private;`. Both
+declarations must occur in their flat public scopes and agree with their
+native tokens. The usual visibility, whole-mark, identity, page, anchor and
+byte restoration checks still apply. The source-derived required set grew
+from 30 to 31 occurrences on this PR: removing this link also fails. There
+is no package allowlist, generated output change, pin change or deployment
+permission change.
+
+Before the fix, `python3 -W error -m unittest discover -s docs/tests -p
+test_static_subtype_audit.py -k test_receiver_links -v` reproduced the same
+exception. All 13 tests in that module now pass, including missing links,
+wrong destinations, changed native text, private-part declarations and
+other private views. Additional legacy link suites (`test_*request_links.py`
+and `test_calibration_status_links.py`) passed 10 + 5 with the pinned
+interpreter. Direct checkout setup lacked ephemeral native/authored manifests;
+the successful runs used a disposable Git export with `prepare_source` and
+`authored_html.bind` and the effective configuration, not a modified checkout.
+
+### Qualification and identities
+
+* The original base `d8878734286b45265e714c5b98f4399f3feb1256`, subsequent
+  `06d44bcbbd3e12433dc84d55fb592bef8220725c` and refreshed main
+  `eade866aaf90fadd47d5c6ee6db118eda83b7fe8` all passed the full pinned build
+  unmodified (5,479/5,491). IRMEL-ADA-045 introduced the triggering declaration,
+  not the verifier limitation.
+* Clean corrected source `7d644bf899b56471704f78afd6071967f5ef9c72`, tree
+  `fd8433d7ddbdb2eb6c119c8158dd961171ec9c8b`, passed end to end. Manifest
+  SHA-256 `4d7208a3f8c421f5c4b6e12ecba2f0bba41e5cf7604b7602da3bbee10e1db523`
+  covered 3,369 files. All 58 pristine and 157 enhanced Ada files, coverage
+  and native anchor evidence were byte-identical to the failed build.
+* `git merge-tree --write-tree origin/main HEAD` against `eade866` produced
+  `87bebae49d75864acfcf7b0e48d6540b4a14d5ca`. A detached local test commit
+  of that tree passed the same build (3,374 files, manifest SHA-256
+  `9d9f8dad47214662c6520f0ecdca627b7b6e178d259b6bb2256e951d85e28a41`).
+  These are the code identities before the report-only commit. Neither
+  integration nor local publication authorizes deployment.
+* Both builds passed source identity, native restoration, coverage, navigation,
+  destination, source-view and assembly verification. Ada: 5,538/5,550
+  documented (99.7838%), 125 informational warnings, 47 packages, 1,655 native
+  sections and 1,958 type links. Rust: 1,949 HTML + 705 assets. Python: 330
+  HTML + 3 assets on the branch, 335 + 3 with main. Independently recomputed
+  all manifest payload hashes and checked summary digest and Git identities.
+* `make check-ada-format`, `make check-ada-docs-changed` (16 inspected,
+  zero invalid), `make test-docs-ci` (139), `make test-policy` (344 including
+  those controls), `make check-ir-api-coverage` (102), final newline and Git
+  whitespace checks passed. Coverage remains 74 safe + 7 partial + 3 missing
+  = 84 consumer, 64 provider-only, 37/38 metadata. Vendor SHA-256: 825/825.
+* R1 changes only the independent auditor, regression tests and this report.
+  `source_epoch.production_fingerprint` (including native, Ada, Rust, Python,
+  integration and test inputs) matches the reviewed head before and after R1:
+  `fe4c4360430303c2025d74ba8c61574648514591723c5de6924c4dc3ada89bb4`.
+  The same comparison on the two integrations with `eade866` also matched.
+  `nm -D --defined-only` and `readelf -d` on the retained production library
+  confirmed 370 `AMS_MEL_0.1` exports and SONAME `libams_mel_c.so.0`. No
+  changes to layouts, signatures, enumerations, ownership or test behavior.
+  The preceding native, language, sanitizer and shutdown evidence is reused,
+  not rerun. No calibration changes or real-provider qualification.
