@@ -265,8 +265,6 @@ class Authority:
         require(type_context(source_tokens, source_index, source_stop) == context, 'source context disagrees')
         target_identity, target = self.destination(spelling, entry['package'], entry)
         if context == 'subtype-base':
-            require('private' not in [t[0] for t in lex(target['declaration'])],
-                    'private ordinary subtype target')
             self.ordinary_subtype(entry, target, tokens, source_tokens)
         require(identity == target_identity, 'forged type identity')
         require(href == target['page'] + '#' + target['anchor'], 'wrong existing/native destination')
@@ -276,24 +274,33 @@ class Authority:
                 'target_identity': target_identity, 'target': target, 'href': href}
 
     def ordinary_subtype(self, entry, target, native_tokens, source_tokens):
-        """Prove public ownership and the bounded static enumeration range.
+        """Prove public ownership for limited views and static enumeration ranges.
 
         This is intentionally not an expression evaluator: integer ranges,
         attributes, selected bounds, subtype chains and imported enumeration
-        literals remain unsupported. An unconstrained ordinary subtype retains
-        its existing target-resolution rules.
+        literals remain unsupported. A limited partial view needs a public
+        source declaration and a matching native signature in the parent.
         """
         words = [t[0] for t in source_tokens]
         require(words == [t[0] for t in native_tokens], 'source/native subtype disagrees')
-        if 'range' not in words:
+        base = [t[0] for t in lex(target['declaration'])]
+        if 'private' in base:
+            # A parent's visible limited partial view is not its private completion.
+            # Accept only a direct, unqualified alias of that exact public view.
+            require(len(words) == 5 and base == ['type', words[3], 'is', 'limited', 'private', ';']
+                    and target.get('package') == entry['package'].rpartition('.')[0]
+                    and base == [t[0] for t in lex(target.get('native', ''))],
+                    'private ordinary subtype target')
+        elif 'range' not in words:
             return
-        for declaration in (entry, target):
+        for declaration, declared in ((entry, words), (target, base)):
             public = flat_public_tokens(self.packages[declaration['package']])
-            declared = [t[0] for t in lex(declaration['declaration'])]
             require(any(public[i:i + len(declared)] == declared for i in range(len(public))),
                     'unproved public ordinary subtype declaration')
+        if 'range' not in words:
+            return
         require(target['package'] == entry['package'], 'unsupported enumeration bound visibility')
-        enum = [t[0] for t in lex(target['declaration'])]
+        enum = base
         native_enum = [t[0] for t in lex(target['native'])]
         # GNATdoc abbreviates long enumerations with one ellipsis. The source,
         # not the shortened presentation, owns the complete literal inventory.

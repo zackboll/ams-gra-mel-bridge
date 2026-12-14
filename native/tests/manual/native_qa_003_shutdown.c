@@ -365,6 +365,8 @@ static void image_buffer(const char *path, bool uncertain)
     CALL(ams_mel_ir_stream_open, session, &config, &stream);
     CALL(ams_mel_ir_channel_from_stream, stream, &view);
     CALL(ams_mel_ir_buffer_open, session, 16, -20, &buffer, &result);
+    ams_mel_ir_los3d *los = NULL;
+    if (!uncertain) CALL(ams_mel_ir_image_los3d_open, stream, 3, &los, &result);
     ams_mel_ir_track_metadata *candidates = NULL;
     ams_mel_ir_track_metadata *preprocs = NULL;
     if (!uncertain) CALL(ams_mel_ir_image_candidate_preproc_open, stream, 2, &preprocs, &result);
@@ -405,6 +407,76 @@ static void image_buffer(const char *path, bool uncertain)
     CALL(ams_mel_ir_track_metadata_event_close, &preproc);
     CALL(ams_mel_ir_track_metadata_event_close, &event);
     CALL(ams_mel_shutdown, 10000U);
+    ams_mel_ir_los3d_v1 value;
+    CALL(ams_mel_ir_los3d_receive, los, 0, &value);
+    CALL(ams_mel_ir_los3d_close, &los);
+    CHECK(value.altitude == 17.125 && value.reference_frame == AMS_MEL_IR_LOS3D_BODY);
+}
+
+/* No test facade hooks. Close consumes the typed owner during registration;
+ * an independent thread sees the graph retained solely by the claim. */
+static ams_mel_session *los_parent;
+static ams_mel_ir_stacked *los_stack;
+static ams_mel_ir_stream *los_image;
+
+static void *los_poll(void *arg)
+{
+    (void)arg;
+    CHECK(ams_mel_shutdown(0, ARGS) == AMS_MEL_TIMEOUT);
+    return NULL;
+}
+
+static void los_reentry(void)
+{
+    if (los_stack) CALL(ams_mel_ir_stacked_close, &los_stack);
+    else CALL(ams_mel_ir_stream_close, &los_image);
+    CALL(ams_mel_session_close, &los_parent);
+    pthread_t observer;
+    CHECK(!pthread_create(&observer, NULL, los_poll, NULL));
+    CHECK(!pthread_join(observer, NULL));
+}
+
+static void los_shutdown(const char *path, bool stacked, bool refusal)
+{
+    const char *scenario = stacked ? (refusal ? "stacked-los45-refusal" : "stacked-los45-reentry")
+                                   : (refusal ? "los45-refusal" : "los45-reentry");
+    CALL(ams_mel_session_open, path, scenario, "", &los_parent);
+    if (!refusal) {
+        void *pin = dlopen(path, RTLD_NOW | RTLD_NOLOAD);
+        CHECK(pin);
+        void (*install)(void (*)(void));
+        resolve(pin, "mock_registration_reentry", &install, sizeof install);
+        install(los_reentry);
+        CHECK(!dlclose(pin));
+    }
+    ams_mel_ir_los3d *receiver = NULL;
+    if (stacked) {
+        ams_mel_ir_stacked_config_v1 config = {0};
+        config.channel_type = AMS_MEL_IR_CHANNEL_STACKED_IMAGE;
+        CALL(ams_mel_ir_stacked_open, los_parent, &config, &los_stack);
+        CALL(ams_mel_ir_stacked_los3d_open, los_stack, 2, &receiver, NULL);
+    } else {
+        ams_mel_ir_image_control_config_v1 config = {0};
+        config.channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE;
+        CALL(ams_mel_ir_image_control_open, los_parent, &config, &los_image);
+        CALL(ams_mel_ir_image_los3d_open, los_image, 2, &receiver, NULL);
+    }
+    if (refusal) {
+        CALL(ams_mel_session_close, &los_parent);
+        CHECK((stacked ? ams_mel_ir_stacked_close(&los_stack, ARGS) :
+                         ams_mel_ir_stream_close(&los_image, ARGS)) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(ams_mel_shutdown(0, ARGS) == AMS_MEL_TIMEOUT);
+        if (stacked) CALL(ams_mel_ir_stacked_close, &los_stack);
+        else CHECK(ams_mel_ir_stream_close(&los_image, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    }
+    CHECK(!los_parent && !los_image && !los_stack);
+    CALL(ams_mel_shutdown, 10000);
+    ams_mel_ir_los3d_v1 value;
+    CALL(ams_mel_ir_los3d_receive, receiver, 0, &value);
+    CHECK(ams_mel_ir_los3d_receive(receiver, 0, &value, ARGS) ==
+          (refusal ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_STREAM_STOPPED));
+    CALL(ams_mel_ir_los3d_close, &receiver);
+    CHECK(value.altitude == 17.125);
 }
 
 int main(int argc, char **argv)
@@ -417,7 +489,9 @@ int main(int argc, char **argv)
     memcpy(&real_clockwait, &symbol, sizeof real_clockwait);
     CHECK(dlsym(RTLD_DEFAULT, "ams_mel_test_unload_quiescence") == NULL);
     CHECK(ams_mel_shutdown(0U, NULL, 1U, NULL) == AMS_MEL_INVALID_ARGUMENT);
-    if (!strcmp(mode, "pending") || !strcmp(mode, "multi")) pending(ir, rf, !strcmp(mode, "multi"));
+    if (!strncmp(mode, "los3d-", 6))
+        los_shutdown(ir, strstr(mode, "stacked") != NULL, strstr(mode, "refusal") != NULL);
+    else if (!strcmp(mode, "pending") || !strcmp(mode, "multi")) pending(ir, rf, !strcmp(mode, "multi"));
     else if (!strcmp(mode, "image") || !strcmp(mode, "reentry")) image(ir, !strcmp(mode, "reentry"));
     else if (!strcmp(mode, "image-buffer") || !strcmp(mode, "image-buffer-retained"))
         image_buffer(ir, !strcmp(mode, "image-buffer-retained"));
