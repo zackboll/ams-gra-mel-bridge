@@ -54,7 +54,7 @@ Pinned upstream and selected vendored inputs:
    `Return unregisterBuffer(std::shared_ptr<Buffer>)`.
    [`InstrumentationChannel`](../native/vendor/ir-mel/include/irmel/library/instrumentation/InstrumentationChannel.h#L17-L23)
    virtually inherits `Channel`; it does not redeclare either operation.
-2. [`InstrumentationChannel::channel_view`](../rust/ams-mel-ir/src/lib.rs)
+2. [`InstrumentationChannel::channel_view`](../rust/ams-mel-ir/src/ir_instrumentation.rs#L143-L150)
    uses `ams_mel_ir_channel_from_instrumentation`. The weak common-channel
    adapter in [`ir_instrumentation.cpp`](../native/src/ir_instrumentation.cpp)
    locks the original family state only for the call. Its Buffer adapter
@@ -122,9 +122,9 @@ and [RUST-IR-037](rust-ir-037-scheduling-completeness.md), the native C11
 [Disable](rust-ir-041-instrumentation-disable.md) and
 [comms metadata](rust-ir-042-instrumentation-comms-metadata.md) fixtures.
 
-- The mock checks provider size 16, signed context −20, the original Buffer
-  object and shared ownership, and the original storage address. The safe
-  tests preserve full `BufferInfo`, ordered `Host, Rdma, Host`, and independent
+- The mock checks provider size 16, signed context −20, the object reached
+  through its original weak Buffer reference, and the original storage address.
+  The safe tests preserve full `BufferInfo`, ordered `Host, Rdma, Host` and independent
   byte patterns for two simultaneous associations. They assert storage and
   property refusal, non-consuming Close for both owner types, and exact dispatch
   counts during local refusal, failure, re-enable and explicit recovery.
