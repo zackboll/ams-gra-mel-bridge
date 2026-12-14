@@ -8,8 +8,11 @@
   "python/ams_mel/_health_metadata.py",
   "python/ams_mel/_image_convert.py",
   "python/ams_mel/_image_types.py",
+  "python/ams_mel/_native.py",
   "python/ams_mel/_navigation_types.py",
   "python/ams_mel/_nuc.py",
+  "python/ams_mel/_requests.py",
+  "python/ams_mel/_scheduling_execute_task_ack.py",
   "python/ams_mel/_scheduling_prioritized.py",
   "python/ams_mel/_scheduling_scan.py",
   "python/ams_mel/_scheduling_stare.py",
@@ -21,5 +24,6 @@
   "python/ams_mel/_validation.py",
   "python/ams_mel/common.py",
   "python/ams_mel/ir.py",
-  "python/ams_mel/rf.py"
+  "python/ams_mel/rf.py",
+  "python/tests/test_abi.py"
 ]

@@ -75,7 +75,28 @@ def check_facets(record, audit, complete):
             require(state == 'represented' and not text.startswith('inaccessible:'), 'incomplete facet: '+text)
 
 
-def binding_fields(lang, spec, sources):
+def outbound_projection(code, symbol, marshal, capture, dispatch):
+    """An outgoing value need not be constructed by its serializer."""
+    def calls(nodes, name):
+        return any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == name for n in nodes)
+
+    functions = {node.name: node for node in ast.parse(code).body if isinstance(node, ast.FunctionDef)}
+    if marshal not in functions or capture not in functions or not calls(ast.walk(ast.parse(dispatch)), marshal):
+        return False
+    pending, visited = [marshal], set()
+    while pending:
+        name = pending.pop()
+        if name in visited:
+            continue
+        visited.add(name)
+        pending.extend(n.func.id for n in ast.walk(functions[name]) if isinstance(n, ast.Call) and
+                       isinstance(n.func, ast.Name) and n.func.id in functions)
+    return capture in visited and any(
+        isinstance(n, ast.Call) and any(isinstance(a, ast.Name) and a.id == symbol for a in n.args)
+        for n in ast.walk(functions[capture]))
+
+
+def binding_fields(lang, spec, sources, *, enum=False, dispatch=''):
     path, symbol = spec['public'], spec['symbol']
     body = sources.read(path)
     code = sources.read(spec['conversion'])
@@ -84,8 +105,15 @@ def binding_fields(lang, spec, sources):
         require(all(re.fullmatch(r'python/ams_mel/(?!_native|_ffi)\w+\.py', p)
                     for p in (path, spec['conversion'])) and spec['test'].startswith('python/tests/test_') and
                 '"'+symbol+'"' in sources.read('python/ams_mel/__init__.py'), 'unsafe Python type')
-        fields = {node.target.id for cls in ast.parse(body).body if isinstance(cls, ast.ClassDef) and cls.name == symbol
-                  for node in cls.body if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)}
+        classes = [cls for cls in ast.parse(body).body if isinstance(cls, ast.ClassDef) and cls.name == symbol]
+        if enum:
+            require(len(classes) == 1 and any(isinstance(base, ast.Name) and base.id == 'IntEnum'
+                                               for base in classes[0].bases), 'missing Python IntEnum: '+symbol)
+            fields = {target.id for node in classes[0].body if isinstance(node, ast.Assign)
+                      for target in node.targets if isinstance(target, ast.Name)}
+        else:
+            fields = {node.target.id for cls in classes for node in cls.body
+                      if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)}
     else:
         require(lang == 'rust' and all(re.fullmatch(r'rust/ams-mel-(ir|rf|common)/src/[\w/]+\.rs', p)
                                        for p in (path, spec['conversion'])) and
@@ -93,7 +121,11 @@ def binding_fields(lang, spec, sources):
         match = re.search(r'\bpub struct '+re.escape(symbol)+r'\s*\{([^}]*)\}', ir.uncomment(body))
         require(match, 'missing public value: '+symbol)
         fields = set(re.findall(r'\bpub\s+(\w+)\s*:', match[1]))
-    require(fields and re.search(r'\b'+re.escape(symbol)+r'\s*[{(]', code) and
+    conversion = re.search(r'\b'+re.escape(symbol)+r'\s*[{(]', code)
+    if 'marshal' in spec:
+        require(lang == 'python' and not enum and dispatch, 'invalid outbound value audit: '+symbol)
+        conversion = outbound_projection(code, symbol, spec['marshal'], spec['capture'], dispatch)
+    require(fields and conversion and
             re.search(r'\b'+re.escape(spec['probe'])+r'\b', test), 'conversion or test: '+symbol)
     return fields
 
@@ -164,7 +196,14 @@ def validate(lang, rows, records, legacy, audits, sources):
                     target = spec['facets'][f]['target']
                     require(target in public and target.replace('_','').lower() == text.lower(), 'RF enum: '+text)
         elif lang in ('python', 'rust'):
-            fields = binding_fields(lang, spec, sources)
+            if lang == 'python' and t['kind'].startswith('enum'):
+                fields = binding_fields(lang, spec, sources, enum=True)
+                targets = [f['target'] for f in spec['facets'].values() if f['state'] == 'represented']
+                require(set(targets) <= fields and len(set(targets)) == len(targets) and
+                        (not complete or set(targets) == fields), 'incomplete public enum: '+key)
+                continue
+            dispatch = sources.read(rows[op]['dispatch']) if 'marshal' in spec and not spec.get('pure') else ''
+            fields = binding_fields(lang, spec, sources, dispatch=dispatch)
             getters = [f for f, v in facets(t).items() if re.search(r'\bget\w*\(', v)]
             targets = [spec['facets'][f]['target'] for f in getters]
             require(set(targets) == fields and len(targets) == len(fields), 'incomplete public fields: '+key)

@@ -13315,7 +13315,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "unverified",
-      "python": "unverified"
+      "python": "complete"
     },
     "members": {
       "d9a271f9819ff8284582": "PrioritizedTrackListCmd(std::chrono::nanoseconds sch, std::chrono::nanoseconds live, std::uint32_t cmdId, std::uint32_t cnt, std::vector<TrackData> trk)",
@@ -13338,13 +13338,13 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "not_established",
-      "python": "not_established"
+      "python": "mock_profile"
     },
     "limits": {
       "native": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "ada": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "rust": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
-      "python": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding."
+      "python": "Outbound value snapshot; supply the final tuple (or list), not a mutable C++ command. Does not imply scheduling or physical tracking."
     },
     "family": "PrioritizedTrackListCmd.h"
   },
@@ -14384,7 +14384,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "unverified",
-      "python": "unverified"
+      "python": "complete"
     },
     "members": {
       "c3641ab0e0f6b7d6be90": "NoTask",
@@ -14413,13 +14413,13 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "not_established",
-      "python": "not_established"
+      "python": "mock_profile"
     },
     "limits": {
       "native": "Known pinned alternatives only; values outside the defined domain reject the whole TaskExecutingRep (malformed counter) and are never remapped. Representation does not implement Scheduling task execution. NumTaskTypes (17) is a count sentinel, not a task: it and every larger value are malformed. Reserved values are preserved, not supported, executable or given operational meaning.",
       "ada": "Known pinned alternatives only; values outside the defined domain reject the whole TaskExecutingRep (malformed counter) and are never remapped. Representation does not implement Scheduling task execution. NumTaskTypes (17) is a count sentinel, not a task: it and every larger value are malformed. Reserved values are preserved, not supported, executable or given operational meaning.",
       "rust": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
-      "python": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding."
+      "python": "Reserved codes have no assigned operational meaning; no claim on execution."
     },
     "family": "CommonIR_MEL.h"
   },
@@ -14772,7 +14772,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "unverified",
-      "python": "unverified"
+      "python": "complete"
     },
     "members": {
       "e551b9a5d75746cfc1dc": "[[nodiscard]] std::chrono::nanoseconds getTimestamp() const",
@@ -14809,13 +14809,13 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "not_established",
-      "python": "not_established"
+      "python": "mock_profile"
     },
     "limits": {
       "native": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "ada": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "rust": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
-      "python": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding."
+      "python": "Outbound owned snapshot; no unit/frame reinterpretation or C++ setter API. AMS Math RangeAzEl is external to the MEL denominator."
     },
     "family": "TrackData.h"
   },
@@ -14926,7 +14926,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "unverified",
-      "python": "unverified"
+      "python": "complete"
     },
     "members": {
       "ceb574bbbb80436358e8": "None",
@@ -14939,13 +14939,13 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "not_established",
-      "python": "not_established"
+      "python": "mock_profile"
     },
     "limits": {
       "native": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "ada": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "rust": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
-      "python": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding."
+      "python": "Prioritized request receipt only; no credit for metadata correlation, generic ErrorOr/RequestFor, or physical execution."
     },
     "family": "TrackListResponse.h"
   },

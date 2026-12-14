@@ -115,14 +115,14 @@
       "percent": 5.0
     },
     "python": {
-      "complete": 14,
+      "complete": 18,
       "partial": 4,
       "native_only": 0,
       "raw_binding_only": 10,
       "missing": 28,
-      "unverified": 264,
+      "unverified": 260,
       "total": 320,
-      "percent": 4.38
+      "percent": 5.62
     }
   },
   "common/constants": {
@@ -1627,14 +1627,14 @@
       "percent": 5.98
     },
     "python": {
-      "complete": 9,
+      "complete": 13,
       "partial": 4,
       "native_only": 0,
       "raw_binding_only": 10,
       "missing": 1,
-      "unverified": 93,
+      "unverified": 89,
       "total": 117,
-      "percent": 7.69
+      "percent": 11.11
     }
   },
   "ir/requirement/conditional": {

@@ -1,6 +1,6 @@
 {
   "mappings": {
-    "helpers.json": "b2c4e93134d286f74e154b80076f5322fde97bc8686c8f91e1f42fe40a25963e",
+    "helpers.json": "d8c56303eda1e20f298eb82990d1349ed85276ecd52973352b1a91baeeed2b10",
     "corrections.json": "4346e575f8a01b4d7b5a752aebf08200323be3678f08f84884b04b6ee818a84a",
     "facets.json": "ee7a4f60f563542ca8a7f3e177af3374caec4b6d306b91dbd107f4637c28b362",
     "rf.json": "f3f9c82f349cd9c3d0719598c92f38bca0ff0ee73bdf8bfd9ecb47071fc8b1d5"
@@ -142,6 +142,7 @@
     "ada/tests/src/ams_mel_ir_image_odm_tests.adb": "cefa218e9bd360936cf934246b172d34dfab4eccbfcc6b826e44b8d0072319fd",
     "ada/tests/src/ams_mel_ir_image_tests.adb": "b3757efb0628cc4adcecf9c351709223d41d2c7d2d3bfe5bed640c20d955b3f6",
     "ada/tests/src/ams_mel_ir_instrumentation_tests.adb": "8351bcd12b54fff91a5779e8935410c2a5daa67da23b3adef51c7af4c35a0f47",
+    "ada/tests/src/ams_mel_ir_lf_status_example.adb": "f249d950b3a1b44252ec28e9e5109cf4228239f6b6c7dae430bdd688614e37af",
     "ada/tests/src/ams_mel_ir_lf_status_tests.adb": "961ea9d685564f2702c5feb7cbfbf3641cf707fcb794b4d778050cfe0b4bada4",
     "ada/tests/src/ams_mel_ir_los3d_tests.adb": "d4a09e20c8206a6073acfaf6706be52b1b827ba4243d7d80867a6a565f0f9a7d",
     "ada/tests/src/ams_mel_ir_prioritized_tests.adb": "788b1b975831595aafd018ceb38b8dc5e783f5df1905b0af8ef3484ebd0ee3cc",

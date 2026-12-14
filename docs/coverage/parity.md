@@ -212,7 +212,7 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:type:ams::iface::irmel::NavError` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::NavigationReportResp` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::PixelFormat` | complete | complete | unverified | unverified |
-| `ir:type:ams::iface::irmel::PrioritizedTrackListCmd` | complete | complete | unverified | unverified |
+| `ir:type:ams::iface::irmel::PrioritizedTrackListCmd` | complete | complete | unverified | complete |
 | `ir:type:ams::iface::irmel::Priority` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::ReferenceFrame` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D` | complete | complete | raw_binding_only | raw_binding_only |
@@ -232,7 +232,7 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:type:ams::iface::irmel::SubsystemDepInfo` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::SubsystemStatusResp` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::SystemTrackDataResponse` | complete | complete | unverified | unverified |
-| `ir:type:ams::iface::irmel::Task` | complete | complete | unverified | unverified |
+| `ir:type:ams::iface::irmel::Task` | complete | complete | unverified | complete |
 | `ir:type:ams::iface::irmel::TaskCompStatus` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::TaskEvents` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::TaskExecutingRep` | complete | complete | unverified | unverified |
@@ -240,9 +240,9 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:type:ams::iface::irmel::TaskListAction` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::TempPoint::PixelValue` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::TempPointType` | complete | complete | unverified | unverified |
-| `ir:type:ams::iface::irmel::TrackData` | complete | complete | unverified | unverified |
+| `ir:type:ams::iface::irmel::TrackData` | complete | complete | unverified | complete |
 | `ir:type:ams::iface::irmel::TrackDataUpdate` | complete | complete | unverified | unverified |
-| `ir:type:ams::iface::irmel::TrackListResponse` | complete | complete | unverified | unverified |
+| `ir:type:ams::iface::irmel::TrackListResponse` | complete | complete | unverified | complete |
 | `ir:type:ams::iface::irmel::TrackStatus` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::TrackTaskData` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::TrackTaskParam` | complete | complete | unverified | unverified |

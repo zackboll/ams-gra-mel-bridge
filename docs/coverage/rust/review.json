@@ -1,6 +1,6 @@
 {
   "mappings": {
-    "helpers.json": "c7df56b1fd0196502f05715a8afddc8e861d84d13937d5de7630b39f037381d9",
+    "helpers.json": "176fada57811d7665d7519600c24d9b53d2ed815816815f14d61577cd4e6d285",
     "common.json": "ab802f7e837d6ab0c66e63dd8ff2f61e2d02f31304f85adaa211dcba0f58d90f",
     "facets.json": "aa6462e90d9c83681076fd3a334bb7a5611829f716b6bd401266fefa63090890",
     "ir.json": "cecf87d78d7cab1ea720203d72924f79c77446127585e462a493be58066dc31b",
@@ -48,6 +48,8 @@
     "rust/ams-mel-rf/src/rf_admin.rs": "677f0795fe7d7b1bb78118b2dd11d9ae880d194f84d083df6ac9fe1b5893c092",
     "rust/ams-mel-rf/src/rf_data.rs": "40ce08755b42f53d4b22236ea28b6a0b51144fc4d3aae57ef99c8161f66fb59d",
     "rust/ams-mel-rf/src/transport.rs": "de16747e9cd24aec90d6b709a159257a0fe3fa8fae053873e9623d04b179eaf3",
+    "rust/ams-mel-sys/src/lib.rs": "6c197b42bcc91def662a1c574ff0514091cdffe8d0ef493e46817e9f406a62f3",
+    "rust/ams-mel-sys/tests/abi.rs": "f7f2a6f328004653a51d658dcfde1e596bfe393c862c9264e688ef0dffe12971",
     "rust/ams-mel/tests/c2.rs": "2f8b852de1e2a9ccfa5b548dc6723cd2f62d9422b2597e2b6fb4e569bf437725",
     "rust/ams-mel/tests/common_channel.rs": "f42e43b3b184ad03274ba8d2c8b634d6d7a16bb5e9dbdfacedae9f71187630a6",
     "rust/ams-mel/tests/image_stream.rs": "cce6c55ac825402467d9de4cee6f02e511278c2dafe5c838e814a9f7aa947f67",

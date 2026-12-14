@@ -90,6 +90,26 @@ class History(unittest.TestCase):
         with self.assertRaisesRegex(ir.Invalid, 'immutable'):
             list(transition.reviews(previous, self.root))
 
+    def test_exact_transition_requires_both_states_and_evidence(self):
+        before = {'id': self.row}
+        after = copy.deepcopy(before)
+        after['id']['status']['rust'] = 'partial'
+        result = transition.delta(before, after)
+        path = self.root / 'feature.md'
+        path.write_text('Evidence for the single fixture operation.\n')
+        review = dict(rationale(result['changes']), evidence=path.name)
+        transition.verify(result, [review], self.root)
+        for state in ('previous', 'proposed'):
+            wrong = copy.deepcopy(review)
+            wrong['changes'][0][state]['qualification'] = 'not_established'
+            with self.assertRaisesRegex(ir.Invalid, 'stale or contradictory transition'):
+                transition.verify(result, [wrong], self.root)
+        with self.assertRaisesRegex(ir.Invalid, 'stale or contradictory transition'):
+            transition.verify(result, [review, review], self.root)
+        path.unlink()
+        with self.assertRaisesRegex(ir.Invalid, 'missing transition evidence'):
+            transition.verify(result, [review], self.root)
+
 
 def write(path, data):
     path.write_text(json.dumps(data, indent=2, sort_keys=True)+'\n')
@@ -123,6 +143,15 @@ class Integration(unittest.TestCase):
             for path in load(ROOT / DOC / lang / 'review.json')['sources']:
                 (self.root / path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / path, self.root / path)
+            for domain in inv.DOMAINS:
+                mapping = ROOT / DOC / lang / (domain+'.json')
+                if mapping.is_file():
+                    for row in load(mapping).values():
+                        for entry in (row, row.get('owner', {})):
+                            if 'task' in entry:
+                                path = entry['task']
+                                (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+                                shutil.copyfile(ROOT / path, self.root / path)
         path = 'docs/reference/irmel-reviewed-bindings.json'
         (self.root / path).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / path, self.root / path)
@@ -146,6 +175,75 @@ class Integration(unittest.TestCase):
         mutate(data)
         write(path, data)
         relock(self.root, lang)
+
+    def classify(self):
+        return evidence.classifications(self.root, self.records, self.legacy)
+
+    def test_lf_status_native_and_raw_layers_are_independent(self):
+        op = 'ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)'
+        baseline = self.classify()
+        self.assertEqual([baseline[layer][op]['status'] for layer in LANGS],
+                         ['complete', 'complete', 'raw_binding_only', 'raw_binding_only'])
+        for lang in ('rust', 'python'):
+            with self.subTest(lang=lang):
+                path = self.root / DOC / lang / 'ir.json'
+                original = path.read_bytes()
+                # A real native ABI and a real safe Health receiver for another
+                # overload are not evidence of a safe LFStatus receiver.
+                neighbor = op.replace('const LFStatus', 'const NUC_TempData')
+                self.change(lang, 'ir', lambda rows: rows.update({op: dict(
+                    rows[neighbor], abi=rows[op]['abi'])}))
+                with self.assertRaisesRegex(ir.Invalid, 'ABI link: ams_mel_ir_health_lf_status_open'):
+                    self.classify()
+                path.write_bytes(original)
+                relock(self.root, lang)
+        self.change('native', 'ir', lambda rows: rows.update({op: dict(
+            status='missing', qualification='not_established')}))
+        # The enum cannot retain field credit once its native carrier is missing.
+        with self.assertRaisesRegex(ir.Invalid, 'unrelated IR operation: .*FaultEnum'):
+            self.classify()
+
+    def test_prioritized_carrier_requires_its_own_test(self):
+        testcase = self.root / 'python/tests/test_ir_scheduling_prioritized.py'
+        original = testcase.read_text()
+        testcase.write_text(original.replace('send_prioritized_tracks', 'decoy_submit'))
+        with self.assertRaisesRegex(ir.Invalid, 'source requires review: .*test_ir_scheduling_prioritized'):
+            self.classify()
+        relock(self.root, 'python')
+        with self.assertRaisesRegex(ir.Invalid, 'test evidence: .*send_prioritized_tracks'):
+            self.classify()
+
+    def test_prioritized_operation_cannot_substitute_for_facets(self):
+        key = 'ir:type:ams::iface::irmel::PrioritizedTrackListCmd'
+        path = self.root / DOC / 'python/facets.json'
+        audits = load(path)
+        del audits[key]
+        write(path, audits)
+        relock(self.root, 'python')
+        with self.assertRaisesRegex(ir.Invalid, 'no type-specific evidence: .*PrioritizedTrackListCmd'):
+            self.classify()
+
+    def test_prioritized_nested_task_cannot_reuse_one_alternative(self):
+        key = 'ir:type:ams::iface::irmel::Task'
+        names = {text: fid for fid, text in facets.facets(self.records[key]).items()}
+
+        def duplicate(audits):
+            rows = audits[key]['facets']
+            rows[names['Reserved6']]['target'] = rows[names['Reserved5']]['target']
+
+        self.change('python', 'facets', duplicate)
+        with self.assertRaisesRegex(ir.Invalid, 'incomplete public enum: .*::Task'):
+            self.classify()
+
+    def test_outbound_facets_require_a_reachable_capture(self):
+        path = self.root / 'python/ams_mel/_scheduling_prioritized.py'
+        old = path.read_text()
+        new = old.replace('snapshots = tuple(_capture_track(track) for track in tracks)', 'snapshots = ()')
+        self.assertNotEqual(old, new)
+        path.write_text(new)
+        relock(self.root, 'python')
+        with self.assertRaisesRegex(ir.Invalid, 'conversion or test: SchedulingTrackData'):
+            self.classify()
 
     def test_parallel_orders_and_refreshed_regressions(self):
         # All fixtures start at the same fully checked layer. Withdraw one

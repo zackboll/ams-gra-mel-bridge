@@ -27,5 +27,6 @@
   "ada/src/ams-mel-status.ads",
   "ada/src/ams-mel.adb",
   "ada/src/ams-mel.ads",
-  "ada/src/ams-mel_c_api.ads"
+  "ada/src/ams-mel_c_api.ads",
+  "ada/tests/src/ams_mel_ir_lf_status_example.adb"
 ]

@@ -340,6 +340,12 @@ Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::CommandStatus`
 
+### CommonIR_MEL.h — rust (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::Task`
+
 ### CommonIR_MEL.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
@@ -365,7 +371,6 @@ Native: complete; audit; no assumed gain.
 - `ir:type:ams::iface::irmel::ScanDir`
 - `ir:type:ams::iface::irmel::SensorIDType`
 - `ir:type:ams::iface::irmel::SensorType`
-- `ir:type:ams::iface::irmel::Task`
 - `ir:type:ams::iface::irmel::TaskCompStatus`
 - `ir:type:ams::iface::irmel::TaskListAction`
 
@@ -478,7 +483,7 @@ Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::NavigationReportResp`
 
-### PrioritizedTrackListCmd.h — rust, python (representation)
+### PrioritizedTrackListCmd.h — rust (representation)
 
 Native: complete; audit; no assumed gain.
 
@@ -582,7 +587,7 @@ Native: complete; audit; no assumed gain.
 - `ir:type:ams::iface::irmel::TempPoint::PixelValue`
 - `ir:type:ams::iface::irmel::TempPointType`
 
-### TrackData.h — rust, python (representation)
+### TrackData.h — rust (representation)
 
 Native: complete; audit; no assumed gain.
 
@@ -594,7 +599,7 @@ Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::TrackDataUpdate`
 
-### TrackListResponse.h — rust, python (representation)
+### TrackListResponse.h — rust (representation)
 
 Native: complete; audit; no assumed gain.
 
