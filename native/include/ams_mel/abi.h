@@ -3396,8 +3396,10 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_track_close(
  * Enable is explicit/idempotent; refusal/exception fails the lifecycle, without
  * retry. Capabilities are independent owned snapshots. Common views are weak.
  * Close stops admission, defers physical teardown for admitted operations, and
- * disables iff Enable was attempted, then detaches. No standalone Disable or
- * buffer/metadata registration exists. Failed detach keeps the handle for retry;
+ * disables an outstanding enable cycle, then detaches. Application Buffer
+ * obligations refuse Close before admission changes. Common Disable preserves
+ * metadata registrations. LOS3D requires explicit opt-in; no stack delivery.
+ * Failed detach keeps the handle for retry;
  * deferred failure permanently retains the graph. A cleared handle is logical
  * closure, not proof of physical cleanup or callback quiescence. Disable failure
  * is reported even if detach succeeds. Serialize typed owner operations/Close.
@@ -4058,6 +4060,49 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_image_candidate_preproc_open(
     ams_mel_ir_stream *stream, size_t queue_capacity,
     ams_mel_ir_track_metadata **out_metadata, ams_mel_ir_return_t *registration,
     char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
+/* LOS3D is optional on both families. No frame delivery required. Values are
+ * copied unchanged; the pin describes altitude as radians (ambiguous). */
+typedef struct ams_mel_ir_los3d ams_mel_ir_los3d;
+typedef uint32_t ams_mel_ir_los3d_reference_frame_t;
+enum {
+    AMS_MEL_IR_LOS3D_BODY = 0,
+    AMS_MEL_IR_LOS3D_MFA = 1,
+    AMS_MEL_IR_LOS3D_NED = 2
+};
+typedef struct ams_mel_ir_los3d_v1 {
+    int64_t timestamp_ns;
+    double slant_range, slant_range_error, slant_range_rate, slant_range_rate_error;
+    double rv_rv, rv_rh, rh_rh, ps_rv, ps_rh, ps_ps;
+    double azimuth, elevation, azimuth_uncertainty, elevation_uncertainty;
+    double latitude, longitude, altitude;
+    ams_mel_ir_los3d_reference_frame_t reference_frame;
+} ams_mel_ir_los3d_v1;
+
+/* Positive capacity, initially NULL output. Missing advertisement returns
+ * INITIALIZATION_FAILED. One provider attempt per attachment (also on refusal
+ * or throw); optional registration receives the exact Return only if returned.
+ * Only OK publishes an owner. Serialize public handle use including Close. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_image_los3d_open(
+    ams_mel_ir_stream *stream, size_t queue_capacity, ams_mel_ir_los3d **output,
+    ams_mel_ir_return_t *registration, char *diagnostic, size_t diagnostic_capacity,
+    size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_los3d_open(
+    ams_mel_ir_stacked *stacked, size_t queue_capacity, ams_mel_ir_los3d **output,
+    ams_mel_ir_return_t *registration, char *diagnostic, size_t diagnostic_capacity,
+    size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Drop incoming on full. Zero polls; TIMEOUT never cancels. Drain FIFO before
+ * STREAM_STOPPED or PROVIDER_FAILED. Only OK writes the independent value. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_los3d_receive(
+    const ams_mel_ir_los3d *owner, uint32_t timeout_ms, ams_mel_ir_los3d_v1 *output,
+    char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_los3d_get_counters(
+    const ams_mel_ir_los3d *owner, ams_mel_ir_metadata_counters_v1 *output,
+    char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Idempotent. Stops admission; no provider unregister or channel closure. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_los3d_close(
+    ams_mel_ir_los3d **owner, char *diagnostic, size_t diagnostic_capacity,
+    size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
 /* Registers the @RequiredIfTrack IRSTTrackReport callback and opens bounded
  * owned polling of it. Valid while the Track channel is attached or enabled;

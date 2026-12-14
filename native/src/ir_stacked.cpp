@@ -1,8 +1,9 @@
 /* IRMEL-ADA-016: required channel details and common communications, even on
  * sensors without stack acquisition. No image buffers or listeners are created.
  * Application-owned buffers are supported separately from acquisition;
- * optional LOS3D is not registered. */
+ * optional LOS3D requires explicit registration. */
 #include "internal/shutdown.hpp"
+#include "internal/ir_los3d.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
@@ -94,6 +95,7 @@ enum class Lifecycle { Attached, Enabling, Enabled, Disabling, Failed, Closed };
  * Channel requests and temporary registration/query operations; it is never shared with
  * C2, Track, Health, Instrumentation or Image accounting. */
 struct StackedState {
+    Los3dSlot los3d;
     ams_mel_common::BufferRegistrations application_buffers;
     std::shared_ptr<CommsMetadataState> comms_metadata;
     bool comms_metadata_attempted{};
@@ -161,6 +163,7 @@ bool cleanup(const std::shared_ptr<StackedState>& state, bool retain_orphan)
         state->enable_attempted = false;
     }
     bool ok = !state->disable_failed;
+    if (state->los3d.queue) state->los3d.queue->await_copy();
     /* Only an outstanding enable cycle needs a cleanup Disable. */
     if (disable && channel) {
         try { if (channel->disable() != irmel::Return::Success) ok = false; }
@@ -170,6 +173,7 @@ bool cleanup(const std::shared_ptr<StackedState>& state, bool retain_orphan)
     /* A failed disable never proves ownership safety: detach regardless. */
     const bool detached = !channel || detach(state, channel);
     if (!detached) {
+        if (state->los3d.queue) state->los3d.queue->stop(true);
         if (state->comms_metadata) state->comms_metadata->deactivate(true);
         {
             std::lock_guard lock{state->mutex};
@@ -191,6 +195,7 @@ bool cleanup(const std::shared_ptr<StackedState>& state, bool retain_orphan)
     /* The provider channel is destroyed here while this state still holds the
      * Session graph, so provider code stays loaded until the graph is gone. */
     channel.reset();
+    if (state->los3d.queue) state->los3d.queue->drain(!ok);
     if (state->comms_metadata) {
         if (!ok) state->comms_metadata->deactivate(true);
         state->comms_metadata->drain();
@@ -416,7 +421,10 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_open(
         bool compatible = static_cast<bool>(state->stacked);
         const char *reason = "attached channel is not a StackedImageChannel";
         if (compatible) {
-            compatible = has_stacked(state->channel->getCapabilities());
+            const auto capability = state->channel->getCapabilities();
+            compatible = has_stacked(capability);
+            state->los3d.advertised = capability.getChannelMetadataCapabilities().contains(
+                irmel::ChannelMetadataCapabilityType::LOS3DKinematicsType);
             if (!compatible) reason = "Stacked channel capability omits Stacked";
         }
         if (!compatible) {
@@ -515,6 +523,27 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_get_capabilities(
     return stacked_capability(state, output, out, capacity, required);
 }
 
+extern "C" ams_mel_status_t ams_mel_ir_stacked_los3d_open(
+    ams_mel_ir_stacked *stacked, std::size_t depth, ams_mel_ir_los3d **output,
+    ams_mel_ir_return_t *registration, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    if (!stacked || !stacked->state) return AMS_MEL_INVALID_ARGUMENT;
+    const auto state = stacked->state;
+    return open_los3d(state->los3d.advertised,
+        [state](const auto& queue) -> std::shared_ptr<irmel::StackedImageChannel> {
+            std::lock_guard lock{state->mutex};
+            if (!state->stacked || state->los3d.queue ||
+                (state->lifecycle != Lifecycle::Attached &&
+                 state->lifecycle != Lifecycle::Enabled)) return {};
+            state->los3d.queue = queue;
+            ++state->requests;
+            return state->stacked;
+        }, [state] { return finish_request(state); },
+        depth, output, registration, out, capacity, required);
+}
+
 extern "C" ams_mel_status_t ams_mel_ir_stacked_close(
     ams_mel_ir_stacked **stacked, char *out, std::size_t capacity,
     std::size_t *required) noexcept
@@ -533,6 +562,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_close(
             /* New common requests are refused from here on; admitted ones
              * keep their claim and own the graph until completion. */
             state->lifecycle = Lifecycle::Closed;
+            if (state->los3d.queue) state->los3d.queue->stop();
             if (state->comms_metadata) state->comms_metadata->deactivate();
             now = state->requests == 0U;
         }

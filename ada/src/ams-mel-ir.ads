@@ -327,6 +327,11 @@ package AMS.MEL.IR is
    --  AMS.MEL.IR.Calibration_Status.Status_Request. Finalization is non-raising
    --  and never cancels native work or its retained provider graph.
 
+   type LOS3D_Receiver is limited private;
+   --  Shared limited polling owner for both typed LOS3D.Open overloads. Use
+   --  LOS3D.Receive, Counters and Close; finalization never raises. The receiver
+   --  owns its queue independently of the channel, Session and provider.
+
    type Channel_View is limited private;
    --  Limited controlled owner of a weak common-channel view, used through the
    --  channel child package's View subtype. It owns only the view handle and
@@ -404,4 +409,9 @@ private
    end record;
    overriding
    procedure Finalize (Object : in out Calibration_Status_Request_Owner);
+   type LOS3D_Receiver is new Ada.Finalization.Limited_Controlled with record
+      Handle : aliased AMS.MEL_C_API.LOS3D_Handle := AMS.MEL_C_API.Null_LOS3D;
+   end record;
+   overriding
+   procedure Finalize (Object : in out LOS3D_Receiver);
 end AMS.MEL.IR;

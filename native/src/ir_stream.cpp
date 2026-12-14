@@ -1413,6 +1413,27 @@ bool claim_image_odm(
     return true;
 }
 
+extern "C" ams_mel_status_t ams_mel_ir_image_los3d_open(
+    ams_mel_ir_stream *stream, std::size_t depth, ams_mel_ir_los3d **output,
+    ams_mel_ir_return_t *registration, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    if (!stream || !stream->state) return AMS_MEL_INVALID_ARGUMENT;
+    const auto state = stream->state;
+    return open_los3d(state->los3d.advertised,
+        [state](const auto& queue) -> std::shared_ptr<irmel::ImageChannel> {
+            std::lock_guard lock{state->callback->mutex};
+            const auto life = state->callback->lifecycle;
+            if (!state->image_channel || state->los3d.queue ||
+                (life != Lifecycle::Attached && life != Lifecycle::Running)) return {};
+            state->los3d.queue = queue;
+            ++state->requests;
+            return state->image_channel;
+        }, [state] { return finish_image_request(state); },
+        depth, output, registration, out, capacity, required);
+}
+
 bool claim_image_candidates(ImageStreamState& stream, ImageCandidateSlot& slot,
     const std::shared_ptr<ams_mel_ir_track_metadata>& queue,
     std::shared_ptr<irmel::ImageChannel>& channel)
@@ -2103,6 +2124,7 @@ void logical_stop(ImageStreamState& stream, bool failed) noexcept
             }
             stream.callback->accepting = false;
             stream.stop_requested = true;
+            if (stream.los3d.queue) stream.los3d.queue->stop();
             // Like comms, the queue never calls back into the lifecycle lock.
             for (const auto& slot : stream.image_candidates)
                 if (slot.queue) stop_image_candidates(*slot.queue);
@@ -2294,11 +2316,13 @@ ImageCleanupOutcome image_stream_cleanup(
         }
 
         // Completion/lease cleanup can win the race with logical_stop. Close
-        // both gates before waiting on either copy or making destructive calls.
+        // all gates before waiting on any copy or making destructive calls.
+        if (stream.los3d.queue) stream.los3d.queue->stop();
         for (const auto& slot : stream.image_candidates)
             if (slot.queue) stop_image_candidates(*slot.queue);
         for (const auto& slot : stream.image_candidates)
             if (slot.queue) await_image_candidate_copies(*slot.queue);
+        if (stream.los3d.queue) stream.los3d.queue->await_copy();
         image_cleanup_barrier("before-detach");
 
         if (disable_needed) {
@@ -2318,8 +2342,9 @@ ImageCleanupOutcome image_stream_cleanup(
         }
         image_cleanup_barrier(detached ? "detach-ok" : "detach-failed");
         if (!detached) {
-            // The provider can still enter callbacks. Fail both queues without
+            // The provider can still enter callbacks. Fail all queues without
             // draining entries, before releasing cleanup ownership to a retry.
+            if (stream.los3d.queue) stream.los3d.queue->stop(true);
             for (const auto& slot : stream.image_candidates)
                 if (slot.queue) fail_image_candidates(*slot.queue);
             /* Detach ownership is uncertain: the provider may still own the
@@ -2379,6 +2404,7 @@ ImageCleanupOutcome image_stream_cleanup(
         image_los_quaternion_stream_drained(los_quaternion);
         for (const auto& slot : stream.image_candidates)
             if (slot.queue) drain_image_candidates(*slot.queue, failed);
+        if (stream.los3d.queue) stream.los3d.queue->drain(failed);
 
         std::size_t in_flight = stream.callback->callbacks_in_flight.load(
             std::memory_order_acquire);
@@ -2657,6 +2683,8 @@ static ams_mel_status_t open_image(
             if (state->image_channel) {
                 const auto capability = state->channel->getCapabilities();
                 const auto& types = capability.getChannelMetadataCapabilities();
+                state->los3d.advertised =
+                    types.contains(irmel::ChannelMetadataCapabilityType::LOS3DKinematicsType);
                 state->image_candidates[ImageStreamState::candidate].advertised =
                     types.contains(irmel::ChannelMetadataCapabilityType::CandidateObjectMessage);
                 state->image_candidates[ImageStreamState::preproc].advertised =
@@ -3203,6 +3231,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_stop(
                 return failed ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK;
             // Linearize terminal admission with the registration count check;
             // do not leave an Attached window before logical_stop().
+            if (stream->state->los3d.queue) stream->state->los3d.queue->stop();
             for (const auto& slot : stream->state->image_candidates)
                 if (slot.queue) stop_image_candidates(*slot.queue);
             stream->state->callback->accepting = false;

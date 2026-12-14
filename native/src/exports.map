@@ -1,6 +1,11 @@
 AMS_MEL_0.1 {
     global:
         ams_mel_shutdown;
+        ams_mel_ir_image_los3d_open;
+        ams_mel_ir_stacked_los3d_open;
+        ams_mel_ir_los3d_receive;
+        ams_mel_ir_los3d_get_counters;
+        ams_mel_ir_los3d_close;
         ams_mel_ir_image_candidate_open;
         ams_mel_ir_image_candidate_preproc_open;
         ams_mel_ir_scheduling_exec_stare;
