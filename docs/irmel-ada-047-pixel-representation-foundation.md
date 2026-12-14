@@ -118,6 +118,87 @@ without inferring full nested value coverage, and [Rust Instrumentation Buffer
 qualification](rust-ir-043-instrumentation-buffer-registration.md) including
 derived interface roll-ups. No denominator or exclusion changes.
 
+## Qualification (Linux x86-64, separate mock only)
+
+Implementation candidate `032f3c98f42ce702e280df75d38d505da0768141`, tree
+`55449d79605e94d4f30ce03291b1fea437a12688`. Evidence below also uses
+`e256054e5b78ac97c646db5b059abfd64c969501` for the isolated Alire run;
+same Ada sources, native differences only terminal newlines in the layout
+header and its test. Final review and integration identities belong in the PR
+so that recording a commit does not change the tree being identified.
+
+* `cmake -S native -B <tree> -DAMS_MEL_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=<mode>`,
+  `cmake --build <tree>` and `ctest --test-dir <tree> --output-on-failure`:
+  GCC 14.2 and Clang 19.1.7, Debug and Release, **1,374/1,374 each**. Includes
+  compiled C legacy and snapshot refusal for ambiguous 12/32 bpp, Bayer, RGB,
+  multiple bands and malformed spans, plus FIFO, copy fidelity, leases across
+  Close, release failures, reentry, Disable and restart. Separate production
+  `AMS_MEL_BUILD_TESTS=OFF`, `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON` with
+  explicit test-provider paths: Debug and Release **19/19 each**.
+* `-std=c11` for `test_ir_stream.c`, `-std=c++20` for the layout test,
+  `ir_stream.cpp` and mock, both toolchains `-Wall -Wextra -Werror
+  -pedantic-errors -fsyntax-only`: passed. Separate GCC/Clang C11 probes
+  compared baseline and candidate `sizeof`, `_Alignof`, `offsetof`: frame
+  136/8/pixels 112/required 128, snapshot 232/8/pixels 216, stream config
+  152/8/buffer size 136, capability 248/8/row pitch 44. No 32-bit run.
+* Clang `-O1 -g1 -fno-omit-frame-pointer -fno-sanitize-recover=all` with
+  `-fsanitize=address` then `-fsanitize=address,undefined`, executable linker
+  flag `--driver-mode=g++`. `ASAN_OPTIONS=detect_leaks=0:halt_on_error=1`
+  and `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`, CTest filter
+  `^(ir_image_layout$|ir_stream_contract$|channel_buffer_registration_acquisition_|channel_disable_acquisition_)`:
+  **51/51 each**, no findings. Includes registered bounds, offset, checkout
+  failures/exceptions and arithmetic extremes. No leak claim for intentionally
+  retained graphs. A comma in the first combined build directory split the
+  linker script path; reran in a fresh directory without punctuation.
+* `make format-ada`, `make check-ada-format check-ada-docs-changed` (8 public
+  declarations, zero invalid), `alr -n -C ada build`, `alr -n -C ada/tests run`
+  and `make check` passed, including build isolation, native, coverage, Ada
+  smoke and public examples. The imported GPR still warns about no C sources.
+  The extended Buffer example also passed directly with the production facade.
+* `make check-ir-api-coverage` (103 controls), `make check-mel-api-coverage`
+  (also 36 multilingual controls), `make test-policy` (486 tests including
+  documentation controls), `make generate-mel-api-coverage` and
+  `MEL_BASE=origin/main make check-mel-api-coverage-delta` passed. Repeated
+  generation produced no diff. The delta initially refused all 25 transitions
+  until exact evidence was supplied. `sha256sum -c` passed all 825 vendor
+  rows; unchanged vendor tree `47a16b10c1382f84814d63549f1d082c852d1c79`.
+* `cargo fmt --manifest-path rust/Cargo.toml --all -- --check` and
+  `cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings`
+  passed. `make test-rust test-python` passed: 1,142 Rust passed, 18 ignored;
+  1,283 Python passed plus warnings-as-errors byte compilation.
+
+Earlier overlapping local builds caused `file too short` loading the facade
+or mock in standalone `make test-ada` and Python runs. Serialized `make check`
+and language gates above passed. An additional GCC Release Python run had one
+`stacked-keepalive-throw` child abort (-6); the same isolated Release test and
+the full ordinary Debug run passed. No cause or fix claimed. No changes to
+calibration admission, unrelated tests or release logic.
+
+### Source-derived publication
+
+Fresh detached candidate, pinned Alire 2.1.1, GNAT 16.1.0, GPRbuild 26.0.1,
+GNATdoc 26.0.0 and enhancer environment. An earlier moving-HEAD attempt
+correctly failed the source identity guard. On the fixed candidate, build
+and separate verification passed locally, with no deployment:
+
+```sh
+export PATH="$PWD/.doc-tools/bin:$PATH" ALIRE_SETTINGS_DIR="$PWD/.doc-tools/settings"
+export GNATDOC_PREFIX="$PWD/.doc-tools/gnatdoc-26.0.0" OUT="$PWD/.doc-tools/current"
+python3 scripts/check_doc_source_integrity.py
+alr -n -s "$ALIRE_SETTINGS_DIR" -C docs/toolchain exec -- sh -ec '
+  cd ../..
+  .doc-tools/enhancer/bin/python docs/tools/docs_ci.py build --gnatdoc-prefix "$GNATDOC_PREFIX" --directory "$OUT"
+  .doc-tools/enhancer/bin/python docs/tools/docs_ci.py verify --gnatdoc-prefix "$GNATDOC_PREFIX" --directory "$OUT" --manifest-sha "$(sha256sum "$OUT/manifest.json" | cut -d" " -f1)"'
+```
+
+Independent type-link enumeration, coverage, pristine restoration, navigation,
+source views, API Map and language assembly verified. Rechecked 3,397 payload
+hashes, commit/tree and summary; manifest SHA-256
+`1aae97ed23a2023188e602d807fe03c32d76f25ee7276210c604c030c166f66e`.
+Ada 5,605/5,617 documented (99.7864%), 125 informational warnings. Rustdoc
+1,965 HTML plus 705 assets; Python 342 HTML plus 3 assets. Only this task's
+evidence prose changed after the documented candidate.
+
 ## Next agreements, not admissions
 
 1. Opt-in higher-depth integers: field size, significant-bit alignment, sign,
