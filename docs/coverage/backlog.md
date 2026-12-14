@@ -166,7 +166,6 @@ Native: complete; audit; no assumed gain.
 
 Native: complete; audit; no assumed gain.
 
-- `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()`
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)`
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)`
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)`

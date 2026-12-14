@@ -21,14 +21,14 @@
       "percent": 48.57
     },
     "rust": {
-      "complete": 44,
+      "complete": 45,
       "partial": 3,
       "native_only": 0,
       "raw_binding_only": 17,
       "missing": 72,
-      "unverified": 4,
+      "unverified": 3,
       "total": 140,
-      "percent": 31.43
+      "percent": 32.14
     },
     "python": {
       "complete": 36,
@@ -651,14 +651,14 @@
       "percent": 100.0
     },
     "rust": {
-      "complete": 41,
+      "complete": 42,
       "partial": 3,
       "native_only": 0,
       "raw_binding_only": 8,
       "missing": 0,
-      "unverified": 4,
+      "unverified": 3,
       "total": 56,
-      "percent": 73.21
+      "percent": 75.0
     },
     "python": {
       "complete": 35,
@@ -819,14 +819,14 @@
       "percent": 100.0
     },
     "rust": {
-      "complete": 4,
+      "complete": 5,
       "partial": 0,
       "native_only": 0,
       "raw_binding_only": 0,
       "missing": 0,
-      "unverified": 4,
+      "unverified": 3,
       "total": 8,
-      "percent": 50.0
+      "percent": 62.5
     },
     "python": {
       "complete": 5,

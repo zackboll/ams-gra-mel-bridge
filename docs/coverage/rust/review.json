@@ -1,7 +1,7 @@
 {
   "mappings": {
     "common.json": "711e2efb5f5b003332649579e75e6b00289c06563832cc0c64b93b019532c839",
-    "ir.json": "055ce3894507a9634fa6836044dfeb73c01a85991412e21efc3eb4b5a12caba5",
+    "ir.json": "bfda319759d73ef74df356f406a39008ac0f2689b06b49c9f8fa8c08c340f8a6",
     "rf.json": "bd4cf37a33cb8117dabc77d4658aed7548feb42c77856a1b7233e41b503225a1"
   },
   "sources": {
@@ -10,7 +10,7 @@
     "rust/ams-mel-ir/src/ir_bit.rs": "d033295e124552a70d0efe6210dd1029a71222f9fe2746fa7bc33f2714e3add3",
     "rust/ams-mel-ir/src/ir_bit/tests.rs": "d6a6290884741c71b9c1fe2ff4b387009733d6fd4db8c2d1809f2fc5acbc601b",
     "rust/ams-mel-ir/src/ir_buffer.rs": "8ab30c588f16b3ec5dc17e746cd85681fd7ee25de6341d898dde93192eabdee4",
-    "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs": "3f4649e88eb272adddcdbae93abaa088a4af9118b5c00809396fa7149be35c15",
+    "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs": "df02286d3dd897e5761a4fbb15c1e775b02f3a495c1d190f871f9819637e8f2a",
     "rust/ams-mel-ir/src/ir_buffer/tests.rs": "bb100e51e1db5c8f90a9f7563edc77a33d6284aa2fe5674b0c2a8cc90931c2e3",
     "rust/ams-mel-ir/src/ir_c2_metadata.rs": "1ab4ed85eadcf024f731710d363c594a099b509f619bda912ae2ad99614140c1",
     "rust/ams-mel-ir/src/ir_comms_metadata.rs": "a948d54460ad899ee1fa9b069c768b532c37935da8c01f65a87e9ea6a5866dc1",
@@ -24,7 +24,7 @@
     "rust/ams-mel-ir/src/ir_image_checkout.rs": "a439e7cb93384ec623ab4f6d60f807b17142a09ba4ce58058346c79e34a10b32",
     "rust/ams-mel-ir/src/ir_image_control_tests.rs": "a4402968e6e6a1e1b401d4e7c6ccd36c10210872e853cb517e68bdb12fc5dd49",
     "rust/ams-mel-ir/src/ir_image_metadata.rs": "ed84203358bb2c1c161babbdb7bb5a408041e68127c5697b41357380be397ead",
-    "rust/ams-mel-ir/src/ir_instrumentation.rs": "9b086de565cbedafe5866d53342b052bd3a550be071d28ed728de11fd0e4587d",
+    "rust/ams-mel-ir/src/ir_instrumentation.rs": "3fba2b4f96545a0bbf3a5e3972675f47815adba11dca0828781e27c1c9e2c50a",
     "rust/ams-mel-ir/src/ir_instrumentation/level.rs": "1fc2e25b0248e98f166997dc702455e8189991d2b8cf4edecfa9739816a864b2",
     "rust/ams-mel-ir/src/ir_instrumentation/level/tests.rs": "bf04c93f89432b65530d36acab4a3003fcf21583b654c18cd432851d33cf1dbb",
     "rust/ams-mel-ir/src/ir_instrumentation/metadata.rs": "ec353cf54598068edecaaba69535d67bb850b90b38c0ce8cc58c3330db4310f4",
@@ -80,8 +80,9 @@
     "rust/ams-mel/tests/ir_health_metadata.rs": "e7c6425760136b9019f70d9a3c1fa2d63c0ae9e6878537d2154d2a11c85dad08",
     "rust/ams-mel/tests/ir_image_control.rs": "f9e6fa288ce8db5aa7caeb482fc6715d1b2071876b7dc8683330d8aeb12b529c",
     "rust/ams-mel/tests/ir_image_metadata.rs": "9b314e1e53805a8fb0e669812ba2c2d38cc03de9188ec3bc4cc4255c6ed9fdee",
-    "rust/ams-mel/tests/ir_instrumentation.rs": "0b04481b6bb322729b95a09422aac9cfec366ecdb664f82de070c94b582d73a4",
-    "rust/ams-mel/tests/ir_instrumentation/metadata.rs": "7a1f488cb6f129c7094dc664b082e2756ba2ae93625e0c4e874a774c1bf12a23",
+    "rust/ams-mel/tests/ir_instrumentation.rs": "fde218c0fffce8758b6fd25aff7b3899edaf9e2f347ee565f36f3a51d05b1d2d",
+    "rust/ams-mel/tests/ir_instrumentation/disable.rs": "3cdf2f76c213754c141a6815a6bd831d1aa4ac67dbe1053a2175524517a6e2e0",
+    "rust/ams-mel/tests/ir_instrumentation/metadata.rs": "8232d1bd16d100363c376fd03137eda4ca88afa7526da28e58ae370b992b9656",
     "rust/ams-mel/tests/ir_los_quaternion.rs": "c4547a2870300cf7059383a8aa7803ad5b5381a6e4e4fe6dfa166661fec3f75e",
     "rust/ams-mel/tests/ir_mode.rs": "f28c3061b88c51ea0f12c7dd28e8100df3b2d5a83c3edb340e015059333536ca",
     "rust/ams-mel/tests/ir_navigation.rs": "6c2a4175f551b14155c040955d99b08c8a34912ebb0503f64d05de2579ee9400",

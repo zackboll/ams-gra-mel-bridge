@@ -11,7 +11,7 @@ IMPLEMENTED = ('complete', 'partial')
 ANCHORS = {
     'native': '001bfe458604e12f5b1ca762d38a5de3ea96bc8e8043d660eaea3cb000416de4',
     'ada': 'f7281b9840147a851bc47910e4fcc340e8dd963dfe990fe29f4bb4f4d41a0ad9',
-    'rust': '7b88708abc694a5f01d458c31419a3d7ef5de1f32ec61fc7c2cb8076bd3366d0',
+    'rust': 'd7e2bea93937433935b59e88a196a5473324173e6240ee44b736fa9ae78ac5bf',
     'python': 'f9e6e853d7d28541443b3f6605b65da20237b6c9cc33b0321f34ecd9101df648',
 }
 

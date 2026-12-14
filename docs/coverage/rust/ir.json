@@ -422,9 +422,22 @@
     "test": "rust/ams-mel-ir/tests/buffer_registration.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
-    "limit": "Generic path exists but no family-specific qualification in RUST-IR-040.",
-    "qualification": "not_established",
-    "status": "unverified"
+    "abi": "ams_mel_ir_channel_disable",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_instrumentation",
+      "dispatch": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "public": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "disable",
+    "task": "docs/rust-ir-041-instrumentation-disable.md",
+    "test": "rust/ams-mel/tests/ir_instrumentation/disable.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_instrumentation_enable",
