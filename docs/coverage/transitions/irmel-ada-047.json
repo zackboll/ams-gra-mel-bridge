@@ -1,0 +1,405 @@
+[
+  {
+    "changes": [
+      {
+        "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "layer": "native",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "layer": "ada",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Separate mock only. No unregister or fault processing.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "layer": "rust",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "layer": "python",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::FaultEnum",
+        "layer": "native",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only. Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::FaultEnum",
+        "layer": "ada",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::FaultEnum",
+        "layer": "rust",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::FaultEnum",
+        "layer": "python",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::HealthStatusChannel",
+        "layer": "native",
+        "metric": "interface",
+        "previous": {
+          "limitation": "Interface owner roll-up; consult individual operations.",
+          "qualification": "not_established",
+          "status": "partial"
+        },
+        "proposed": {
+          "limitation": "Interface owner roll-up; consult individual operations.",
+          "qualification": "not_established",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatus",
+        "layer": "native",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only. Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatus",
+        "layer": "ada",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatus",
+        "layer": "rust",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatus",
+        "layer": "python",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatusEnum",
+        "layer": "native",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only. Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatusEnum",
+        "layer": "ada",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatusEnum",
+        "layer": "rust",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatusEnum",
+        "layer": "python",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      }
+    ],
+    "evidence": "docs/irmel-ada-046-health-lf-status-metadata.md",
+    "qualification": "C and Ada mock LFStatus cases, shutdown and raw ABI regression suites.",
+    "reason": "Reconcile #324 reception and known LFStatus facets after the #320 inventory fork; raw Rust and Python are not safe receivers. Include the native Health roll-up."
+  },
+  {
+    "changes": [
+      {
+        "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "layer": "rust",
+        "metric": "inherited",
+        "previous": {
+          "limitation": "Generic path exists but no family-specific qualification in RUST-IR-040.",
+          "qualification": "not_established",
+          "status": "unverified"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "layer": "rust",
+        "metric": "inherited",
+        "previous": {
+          "limitation": "Generic path exists but no family-specific qualification in RUST-IR-040.",
+          "qualification": "not_established",
+          "status": "unverified"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::InstrumentationChannel",
+        "layer": "rust",
+        "metric": "interface",
+        "previous": {
+          "limitation": "Interface owner roll-up; consult individual operations.",
+          "qualification": "not_established",
+          "status": "partial"
+        },
+        "proposed": {
+          "limitation": "Interface owner roll-up; consult individual operations.",
+          "qualification": "not_established",
+          "status": "complete"
+        }
+      }
+    ],
+    "evidence": "docs/rust-ir-043-instrumentation-buffer-registration.md",
+    "qualification": "Rust Instrumentation Buffer mock registration, failures and lifetime tests.",
+    "reason": "Reconcile #323 Instrumentation register and unregister coverage on the typed owner, including the interface roll-up, not new unique operations."
+  },
+  {
+    "changes": [
+      {
+        "id": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+        "layer": "python",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "layer": "python",
+        "metric": "representation",
+        "previous": {
+          "limitation": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+          "qualification": "not_established",
+          "status": "unverified"
+        },
+        "proposed": {
+          "limitation": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding.",
+          "qualification": "not_established",
+          "status": "unverified"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::TrackData",
+        "layer": "python",
+        "metric": "representation",
+        "previous": {
+          "limitation": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+          "qualification": "not_established",
+          "status": "unverified"
+        },
+        "proposed": {
+          "limitation": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding.",
+          "qualification": "not_established",
+          "status": "unverified"
+        }
+      }
+    ],
+    "evidence": "docs/py-mel-042-prioritized-track-list.md",
+    "qualification": "Python prioritized command and request suite against compiled separate mock.",
+    "reason": "Reconcile #322 Python prioritized track submission; independent value audits remain unverified, not inferred from the command."
+  },
+  {
+    "changes": [
+      {
+        "id": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "layer": "native",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "partial"
+        },
+        "proposed": {
+          "limitation": "Checked tight single-band host Mono8 only; no inferred packed, floating-point or multiband storage.",
+          "qualification": "mock_profile",
+          "status": "partial"
+        }
+      },
+      {
+        "id": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "layer": "ada",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "partial"
+        },
+        "proposed": {
+          "limitation": "IRMEL-ADA-047 describes owned and leased Mono8 byte spans; no decoder, new acquisition agreement or stacked delivery.",
+          "qualification": "mock_profile",
+          "status": "partial"
+        }
+      }
+    ],
+    "evidence": "docs/irmel-ada-047-pixel-representation-foundation.md",
+    "qualification": "Synthetic layout cases, compiled C stream and safe Ada copied and leased application Buffer example.",
+    "reason": "Separate agreed Mono8 layout and checked span from reported metadata. Clarify existing partial operation limitations only."
+  }
+]

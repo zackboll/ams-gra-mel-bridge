@@ -484,8 +484,10 @@
     "status": "complete"
   },
   "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)": {
-    "qualification": "not_established",
-    "status": "missing"
+    "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+    "limit": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only.",
+    "qualification": "mock_profile",
+    "status": "complete"
   },
   "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)": {
     "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
@@ -598,6 +600,7 @@
   },
   "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)": {
     "legacy": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+    "limit": "Checked tight single-band host Mono8 only; no inferred packed, floating-point or multiband storage.",
     "qualification": "mock_profile",
     "status": "partial"
   },
@@ -1073,8 +1076,10 @@
     "status": "complete"
   },
   "ir:type:ams::iface::irmel::FaultEnum": {
-    "qualification": "not_established",
-    "status": "missing"
+    "legacy": "ir:type:ams::iface::irmel::FaultEnum",
+    "limit": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only.",
+    "qualification": "mock_profile",
+    "status": "complete"
   },
   "ir:type:ams::iface::irmel::ForwardRightDown": {
     "legacy": "ir:type:ams::iface::irmel::ForwardRightDown",
@@ -1173,12 +1178,16 @@
     "status": "complete"
   },
   "ir:type:ams::iface::irmel::LFStatus": {
-    "qualification": "not_established",
-    "status": "missing"
+    "legacy": "ir:type:ams::iface::irmel::LFStatus",
+    "limit": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only.",
+    "qualification": "mock_profile",
+    "status": "complete"
   },
   "ir:type:ams::iface::irmel::LFStatusEnum": {
-    "qualification": "not_established",
-    "status": "missing"
+    "legacy": "ir:type:ams::iface::irmel::LFStatusEnum",
+    "limit": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only.",
+    "qualification": "mock_profile",
+    "status": "complete"
   },
   "ir:type:ams::iface::irmel::LOS3D_KinematicsType": {
     "legacy": "ir:type:ams::iface::irmel::LOS3D_KinematicsType",

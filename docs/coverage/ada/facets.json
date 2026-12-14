@@ -5265,6 +5265,34 @@
     "review": "irmel",
     "symbol": "Failure_Level"
   },
+  "ir:type:ams::iface::irmel::FaultEnum": {
+    "contract": "Inbound LFStatus preserves counted aperture ID bytes, uint32 LF ID, three status and four independent fault alternatives.",
+    "entry": "Receive_LF_Status",
+    "facets": {
+      "6eb44d5f7ff50c835584": {
+        "state": "represented",
+        "target": "LF_Fault_Kind / None"
+      },
+      "bc8be1d897f7d9310863": {
+        "state": "represented",
+        "target": "LF_Fault_Kind / Warning"
+      },
+      "c996b593211ae5a97c9a": {
+        "state": "represented",
+        "target": "LF_Fault_Kind / Failed"
+      },
+      "fccf5a550cc42bbedf1b": {
+        "state": "represented",
+        "target": "LF_Fault_Kind / Caution"
+      }
+    },
+    "limitations": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+    "public": "ada/src/ams-mel-ir-health_status-metadata.ads",
+    "review": "irmel",
+    "symbol": "LF_Fault_Kind"
+  },
   "ir:type:ams::iface::irmel::ForwardRightDown": {
     "contract": "Complete ForwardRightDown: getForward, getRight and getDown in that order, copied without normalization into ams_mel_ir_forward_right_down_v1 and the public Ada Forward_Right_Down record; a distinct record, never an XYZ Directional.",
     "entry": "Receive_Optical_Distortion_Map",
@@ -6147,6 +6175,77 @@
     "public": "ada/src/ams-mel-ir-track.ads",
     "review": "irmel",
     "symbol": "IRST_Track_State"
+  },
+  "ir:type:ams::iface::irmel::LFStatus": {
+    "contract": "Inbound LFStatus preserves counted aperture ID bytes, uint32 LF ID, three status and four independent fault alternatives.",
+    "entry": "Receive_LF_Status",
+    "facets": {
+      "1a306e66464540c77afb": {
+        "state": "represented",
+        "target": "LF_Status / LF_ID"
+      },
+      "1b161fff01e8fa54b6a2": {
+        "state": "represented",
+        "target": "LF_Status / Aperture_Config_ID"
+      },
+      "6ba28623a9418e1727ea": {
+        "state": "represented",
+        "target": "LF_Status / Fault"
+      },
+      "974ae3c4d042a3d394bf": {
+        "state": "represented",
+        "target": "LF_Status / State"
+      },
+      "9c72779da21ace973bba": {
+        "state": "represented",
+        "target": "LF_Status / Fault"
+      },
+      "dc1acc887a59eae99634": {
+        "state": "represented",
+        "target": "LF_Status / Aperture_Config_ID"
+      },
+      "dce3f39ee90f398dd6d7": {
+        "state": "represented",
+        "target": "LF_Status / LF_ID"
+      },
+      "ddb15a86a32fda61f579": {
+        "state": "represented",
+        "target": "LF_Status / State"
+      }
+    },
+    "limitations": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+    "nested": [
+      "ir:type:ams::iface::irmel::FaultEnum",
+      "ir:type:ams::iface::irmel::LFStatusEnum"
+    ],
+    "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+    "public": "ada/src/ams-mel-ir-health_status-metadata.ads",
+    "review": "irmel",
+    "symbol": "LF_Status"
+  },
+  "ir:type:ams::iface::irmel::LFStatusEnum": {
+    "contract": "Inbound LFStatus preserves counted aperture ID bytes, uint32 LF ID, three status and four independent fault alternatives.",
+    "entry": "Receive_LF_Status",
+    "facets": {
+      "1aca86f2b6ec8904d9be": {
+        "state": "represented",
+        "target": "LF_Status_Kind / Normal"
+      },
+      "82c2659e44a4cfc5442c": {
+        "state": "represented",
+        "target": "LF_Status_Kind / Degraded"
+      },
+      "e4b6c7bef95881c5f164": {
+        "state": "represented",
+        "target": "LF_Status_Kind / Initializing"
+      }
+    },
+    "limitations": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+    "public": "ada/src/ams-mel-ir-health_status-metadata.ads",
+    "review": "irmel",
+    "symbol": "LF_Status_Kind"
   },
   "ir:type:ams::iface::irmel::LOS3D_KinematicsType": {
     "contract": "IRMEL-ADA-045: Message owns signed int64 Timestamp_NS, Slant, Covariance, Frame, Angles, Uncertainty and Point. No epoch assumed.",

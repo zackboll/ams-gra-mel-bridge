@@ -21,14 +21,14 @@
       "percent": 48.57
     },
     "rust": {
-      "complete": 46,
+      "complete": 48,
       "partial": 3,
       "native_only": 0,
       "raw_binding_only": 17,
       "missing": 72,
-      "unverified": 2,
+      "unverified": 0,
       "total": 140,
-      "percent": 32.86
+      "percent": 34.29
     },
     "python": {
       "complete": 36,
@@ -43,73 +43,73 @@
   },
   "all/operation": {
     "native": {
-      "complete": 139,
+      "complete": 140,
       "partial": 35,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 137,
+      "missing": 136,
       "unverified": 0,
       "total": 311,
-      "percent": 44.69
+      "percent": 45.02
     },
     "ada": {
-      "complete": 139,
+      "complete": 140,
       "partial": 35,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 137,
+      "missing": 136,
       "unverified": 0,
       "total": 311,
-      "percent": 44.69
+      "percent": 45.02
     },
     "rust": {
       "complete": 70,
       "partial": 19,
       "native_only": 0,
-      "raw_binding_only": 85,
-      "missing": 137,
+      "raw_binding_only": 86,
+      "missing": 136,
       "unverified": 0,
       "total": 311,
       "percent": 22.51
     },
     "python": {
-      "complete": 58,
+      "complete": 59,
       "partial": 8,
       "native_only": 0,
       "raw_binding_only": 108,
-      "missing": 137,
+      "missing": 136,
       "unverified": 0,
       "total": 311,
-      "percent": 18.65
+      "percent": 18.97
     }
   },
   "all/representation": {
     "native": {
-      "complete": 189,
+      "complete": 192,
       "partial": 18,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 31,
+      "missing": 28,
       "unverified": 82,
       "total": 320,
-      "percent": 59.06
+      "percent": 60.0
     },
     "ada": {
-      "complete": 189,
+      "complete": 192,
       "partial": 18,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 31,
+      "missing": 28,
       "unverified": 82,
       "total": 320,
-      "percent": 59.06
+      "percent": 60.0
     },
     "rust": {
       "complete": 16,
       "partial": 3,
       "native_only": 0,
-      "raw_binding_only": 7,
-      "missing": 31,
+      "raw_binding_only": 10,
+      "missing": 28,
       "unverified": 263,
       "total": 320,
       "percent": 5.0
@@ -118,8 +118,8 @@
       "complete": 14,
       "partial": 4,
       "native_only": 0,
-      "raw_binding_only": 7,
-      "missing": 31,
+      "raw_binding_only": 10,
+      "missing": 28,
       "unverified": 264,
       "total": 320,
       "percent": 4.38
@@ -505,31 +505,31 @@
   },
   "ir/category/metadata": {
     "native": {
-      "complete": 37,
+      "complete": 38,
       "partial": 0,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 1,
+      "missing": 0,
       "unverified": 0,
       "total": 38,
-      "percent": 97.37
+      "percent": 100.0
     },
     "ada": {
-      "complete": 37,
+      "complete": 38,
       "partial": 0,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 1,
+      "missing": 0,
       "unverified": 0,
       "total": 38,
-      "percent": 97.37
+      "percent": 100.0
     },
     "rust": {
       "complete": 24,
       "partial": 1,
       "native_only": 0,
-      "raw_binding_only": 12,
-      "missing": 1,
+      "raw_binding_only": 13,
+      "missing": 0,
       "unverified": 0,
       "total": 38,
       "percent": 63.16
@@ -538,8 +538,8 @@
       "complete": 33,
       "partial": 0,
       "native_only": 0,
-      "raw_binding_only": 4,
-      "missing": 1,
+      "raw_binding_only": 5,
+      "missing": 0,
       "unverified": 0,
       "total": 38,
       "percent": 86.84
@@ -577,14 +577,14 @@
       "percent": 47.62
     },
     "python": {
-      "complete": 17,
+      "complete": 18,
       "partial": 1,
       "native_only": 0,
-      "raw_binding_only": 3,
+      "raw_binding_only": 2,
       "missing": 0,
       "unverified": 0,
       "total": 21,
-      "percent": 80.95
+      "percent": 85.71
     }
   },
   "ir/constants": {
@@ -651,14 +651,14 @@
       "percent": 100.0
     },
     "rust": {
-      "complete": 43,
+      "complete": 45,
       "partial": 3,
       "native_only": 0,
       "raw_binding_only": 8,
       "missing": 0,
-      "unverified": 2,
+      "unverified": 0,
       "total": 56,
-      "percent": 76.79
+      "percent": 80.36
     },
     "python": {
       "complete": 35,
@@ -819,14 +819,14 @@
       "percent": 100.0
     },
     "rust": {
-      "complete": 6,
+      "complete": 8,
       "partial": 0,
       "native_only": 0,
       "raw_binding_only": 0,
       "missing": 0,
-      "unverified": 2,
+      "unverified": 0,
       "total": 8,
-      "percent": 75.0
+      "percent": 100.0
     },
     "python": {
       "complete": 5,
@@ -967,14 +967,14 @@
   },
   "ir/interface": {
     "native": {
-      "complete": 6,
-      "partial": 5,
+      "complete": 7,
+      "partial": 4,
       "native_only": 0,
       "raw_binding_only": 0,
       "missing": 1,
       "unverified": 0,
       "total": 12,
-      "percent": 50.0
+      "percent": 58.33
     },
     "ada": {
       "complete": 3,
@@ -987,14 +987,14 @@
       "percent": 25.0
     },
     "rust": {
-      "complete": 1,
-      "partial": 9,
+      "complete": 2,
+      "partial": 8,
       "native_only": 0,
       "raw_binding_only": 1,
       "missing": 1,
       "unverified": 0,
       "total": 12,
-      "percent": 8.33
+      "percent": 16.67
     },
     "python": {
       "complete": 0,
@@ -1009,44 +1009,44 @@
   },
   "ir/operation": {
     "native": {
-      "complete": 74,
+      "complete": 75,
       "partial": 7,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 3,
+      "missing": 2,
       "unverified": 0,
       "total": 84,
-      "percent": 88.1
+      "percent": 89.29
     },
     "ada": {
-      "complete": 74,
+      "complete": 75,
       "partial": 7,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 3,
+      "missing": 2,
       "unverified": 0,
       "total": 84,
-      "percent": 88.1
+      "percent": 89.29
     },
     "rust": {
       "complete": 46,
       "partial": 14,
       "native_only": 0,
-      "raw_binding_only": 21,
-      "missing": 3,
+      "raw_binding_only": 22,
+      "missing": 2,
       "unverified": 0,
       "total": 84,
       "percent": 54.76
     },
     "python": {
-      "complete": 56,
+      "complete": 57,
       "partial": 5,
       "native_only": 0,
       "raw_binding_only": 20,
-      "missing": 3,
+      "missing": 2,
       "unverified": 0,
       "total": 84,
-      "percent": 66.67
+      "percent": 67.86
     }
   },
   "ir/operation/Buffer": {
@@ -1261,31 +1261,31 @@
   },
   "ir/operation/HealthStatusChannel": {
     "native": {
-      "complete": 7,
+      "complete": 8,
       "partial": 0,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 1,
+      "missing": 0,
       "unverified": 0,
       "total": 8,
-      "percent": 87.5
+      "percent": 100.0
     },
     "ada": {
-      "complete": 7,
+      "complete": 8,
       "partial": 0,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 1,
+      "missing": 0,
       "unverified": 0,
       "total": 8,
-      "percent": 87.5
+      "percent": 100.0
     },
     "rust": {
       "complete": 7,
       "partial": 0,
       "native_only": 0,
-      "raw_binding_only": 0,
-      "missing": 1,
+      "raw_binding_only": 1,
+      "missing": 0,
       "unverified": 0,
       "total": 8,
       "percent": 87.5
@@ -1294,8 +1294,8 @@
       "complete": 7,
       "partial": 0,
       "native_only": 0,
-      "raw_binding_only": 0,
-      "missing": 1,
+      "raw_binding_only": 1,
+      "missing": 0,
       "unverified": 0,
       "total": 8,
       "percent": 87.5
@@ -1459,14 +1459,14 @@
       "percent": 100.0
     },
     "python": {
-      "complete": 10,
+      "complete": 11,
       "partial": 0,
       "native_only": 0,
-      "raw_binding_only": 1,
+      "raw_binding_only": 0,
       "missing": 0,
       "unverified": 0,
       "total": 11,
-      "percent": 90.91
+      "percent": 100.0
     }
   },
   "ir/operation/StackedImageChannel": {
@@ -1597,31 +1597,31 @@
   },
   "ir/representation": {
     "native": {
-      "complete": 110,
+      "complete": 113,
       "partial": 3,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 4,
+      "missing": 1,
       "unverified": 0,
       "total": 117,
-      "percent": 94.02
+      "percent": 96.58
     },
     "ada": {
-      "complete": 110,
+      "complete": 113,
       "partial": 3,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 4,
+      "missing": 1,
       "unverified": 0,
       "total": 117,
-      "percent": 94.02
+      "percent": 96.58
     },
     "rust": {
       "complete": 7,
       "partial": 3,
       "native_only": 0,
-      "raw_binding_only": 7,
-      "missing": 4,
+      "raw_binding_only": 10,
+      "missing": 1,
       "unverified": 96,
       "total": 117,
       "percent": 5.98
@@ -1630,8 +1630,8 @@
       "complete": 9,
       "partial": 4,
       "native_only": 0,
-      "raw_binding_only": 7,
-      "missing": 4,
+      "raw_binding_only": 10,
+      "missing": 1,
       "unverified": 93,
       "total": 117,
       "percent": 7.69
@@ -1639,31 +1639,31 @@
   },
   "ir/requirement/conditional": {
     "native": {
-      "complete": 20,
+      "complete": 21,
       "partial": 0,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 2,
+      "missing": 1,
       "unverified": 0,
       "total": 22,
-      "percent": 90.91
+      "percent": 95.45
     },
     "ada": {
-      "complete": 20,
+      "complete": 21,
       "partial": 0,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 2,
+      "missing": 1,
       "unverified": 0,
       "total": 22,
-      "percent": 90.91
+      "percent": 95.45
     },
     "rust": {
       "complete": 11,
       "partial": 0,
       "native_only": 0,
-      "raw_binding_only": 9,
-      "missing": 2,
+      "raw_binding_only": 10,
+      "missing": 1,
       "unverified": 0,
       "total": 22,
       "percent": 50.0
@@ -1672,8 +1672,8 @@
       "complete": 17,
       "partial": 0,
       "native_only": 0,
-      "raw_binding_only": 3,
-      "missing": 2,
+      "raw_binding_only": 4,
+      "missing": 1,
       "unverified": 0,
       "total": 22,
       "percent": 77.27
@@ -1753,14 +1753,14 @@
       "percent": 65.85
     },
     "python": {
-      "complete": 23,
+      "complete": 24,
       "partial": 5,
       "native_only": 0,
-      "raw_binding_only": 13,
+      "raw_binding_only": 12,
       "missing": 0,
       "unverified": 0,
       "total": 41,
-      "percent": 56.1
+      "percent": 58.54
     }
   },
   "ir/requirement/unspecified": {
