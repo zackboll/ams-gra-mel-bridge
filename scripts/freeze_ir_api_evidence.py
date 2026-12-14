@@ -15,9 +15,9 @@ import zlib
 import check_ir_api_coverage as audit
 
 
-def freeze(checkouts):
+def freeze(checkouts, pins=audit.PINS):
     evidence = {"schema_version": 1, "repositories": {}}
-    for name, (url, commit, tree) in audit.PINS.items():
+    for name, (url, commit, tree) in pins.items():
         checkout = checkouts[name]
 
         def git(*args):

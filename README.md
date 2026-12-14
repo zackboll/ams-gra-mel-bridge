@@ -41,14 +41,15 @@ process boundaries and Ada/SPARK assurance boundaries.
 ## Implemented language surfaces
 
 This table describes application-facing APIs, not parity inferred from raw
-imports or enum vocabulary. Individual source specifications remain authoritative.
+imports or enum vocabulary. See the [generated MEL coverage dashboard](docs/coverage/summary.md)
+for pinned denominators, implementation evidence, qualification limits and gaps.
 
 | Surface | Implemented scope | Important boundary |
 |---|---|---|
 | C ABI | Provider lifecycle; IR image, channel, C2 and metadata families; Health/Status plus conditional Instrumentation/Track services; RF DataMEL, ProductRx, Admin, C2, VirtualAperture (VA) and Job families | Low-level opaque owners, versioned records, explicit close and borrowed-span rules; incomplete upstream coverage |
 | Ada | IR capability discovery, acquisition/control-only Image attachment, Mono8 image copies and leases, common channels, C2 commands/navigation and metadata; Health/Status, conditional Instrumentation/Track, all Scheduling consumer operations, and StackedImage lifecycle/common services; RF DataMEL/ProductRx/Admin/C2/VA/Job and query/observer families | Safe owned values and limited resource owners; conditional operations still require provider support; stack acquisition remains unbound |
-| Rust | Session/version, owned-copy IR Mono8, C2 Operate/TaskSched and BIT no-op; weak C2/Image channel views with KeepAlive, CommsTest and complete owned capability snapshots | No safe RF, general Mode/ConfigSet, payload-bearing BIT, metadata queues or Health/Instrumentation/Track owners |
-| Python | Session/version and discovery; owned-bytes Mono8 and control-only Image, navigation requests, C2 Mode/ConfigSet and BIT no-op; Health/Instrumentation and StackedImage owners; copied metadata and weak common channel services; RF Admin | Dependency-free development API with owned values; RF Data/C2, Track/Scheduling owners, payload-bearing BIT, generic buffers and stack acquisition are not exposed |
+| Rust | Session/discovery, copied Mono8 and control-only Image, host Buffer and opaque checkout, navigation, C2 Mode/ConfigSet/BIT, Health, Scheduling, Instrumentation and StackedImage owners, metadata and common views; RF Admin and Data snapshots/quantization | No safe Track owner, stack acquisition, RF C2 or ProductRx; family-specific common coverage varies |
+| Python | Session/discovery, copied Mono8 and control-only Image, navigation, C2 commands including calibration and protection, Health, Instrumentation, Track, Scheduling and StackedImage owners, metadata and common views; RF Admin | BIT no-op only; no public host Buffer, stack acquisition, RF Data or RF C2 |
 | Native C++ (direct upstream path) | Uses the provider's published C++ MEL interfaces directly | Not a wrapper implemented by this project; supported behavior belongs to that provider |
 
 Ada IR metadata includes C2 command/BIT status and configuration, opt-in CommsTest,

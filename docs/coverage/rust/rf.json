@@ -1,0 +1,2258 @@
+{
+  "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
+    "abi": "ams_mel_rf_admin_close",
+    "dispatch": "rust/ams-mel-rf/src/rf_admin.rs",
+    "public": "rust/ams-mel-rf/src/rf_admin.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "close",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_admin.rs"
+  },
+  "BIT_Control|rf:operation:ams::iface::rfmel::BIT_Base::getBIT_Status() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "BIT_Control|rf:operation:ams::iface::rfmel::BIT_Base::getConfiguration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "BIT_Control|rf:operation:ams::iface::rfmel::BIT_Base::setCallback(std::function<void(const ams::iface::mel::BIT_Configuration&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "BIT_Control|rf:operation:ams::iface::rfmel::BIT_Base::setCallback(std::function<void(const ams::iface::mel::BIT_Status&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "BIT_Monitor|rf:operation:ams::iface::rfmel::BIT_Base::getBIT_Status() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "BIT_Monitor|rf:operation:ams::iface::rfmel::BIT_Base::getConfiguration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "BIT_Monitor|rf:operation:ams::iface::rfmel::BIT_Base::setCallback(std::function<void(const ams::iface::mel::BIT_Configuration&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "BIT_Monitor|rf:operation:ams::iface::rfmel::BIT_Base::setCallback(std::function<void(const ams::iface::mel::BIT_Status&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
+    "abi": "ams_mel_rf_c2_close",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "COSITEMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "COSITEMEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "CalibrationControl|rf:operation:ams::iface::rfmel::CalibrationBase::getCalibrationConfiguration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "CalibrationControl|rf:operation:ams::iface::rfmel::CalibrationBase::getCalibrationStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "CalibrationControl|rf:operation:ams::iface::rfmel::CalibrationBase::setCallback(std::function<void(const CalibrationConfiguration&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "CalibrationControl|rf:operation:ams::iface::rfmel::CalibrationBase::setCallback(std::function<void(const CalibrationStatus&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "CalibrationMonitor|rf:operation:ams::iface::rfmel::CalibrationBase::getCalibrationConfiguration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "CalibrationMonitor|rf:operation:ams::iface::rfmel::CalibrationBase::getCalibrationStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "CalibrationMonitor|rf:operation:ams::iface::rfmel::CalibrationBase::setCallback(std::function<void(const CalibrationConfiguration&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "CalibrationMonitor|rf:operation:ams::iface::rfmel::CalibrationBase::setCallback(std::function<void(const CalibrationStatus&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DEAMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DEAMEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DataMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
+    "abi": "ams_mel_rf_data_get_provider_version",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "provider_version",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "DataMEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
+    "abi": "ams_mel_rf_data_close",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "close",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "DirectAccessEndpoint|rf:operation:ams::iface::rfmel::BaseEndpoint::getEndpointID() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DirectAccessVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::addStatusCallback(const std::function<void(BaseVirtualAperture&)>&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DirectAccessVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getAllInstances() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DirectAccessVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getID() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DirectAccessVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstanceStatus(VirtualApertureInstanceID) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DirectAccessVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstanceStatusReport(VirtualApertureInstanceID) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DirectAccessVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstances(FaceID) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DirectAccessVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "DirectAccessVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::removeStatusCallback(size_t)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "EMCON_Control|rf:operation:ams::iface::rfmel::EMCON_Base::getRF_Report() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "EMCON_Control|rf:operation:ams::iface::rfmel::EMCON_Base::setCallback(std::function<void(const ams::iface::rfmel::RF_Report&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "EMCON_Monitor|rf:operation:ams::iface::rfmel::EMCON_Base::getRF_Report() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "EMCON_Monitor|rf:operation:ams::iface::rfmel::EMCON_Base::setCallback(std::function<void(const ams::iface::rfmel::RF_Report&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "InhibitVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::addStatusCallback(const std::function<void(BaseVirtualAperture&)>&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "InhibitVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getAllInstances() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "InhibitVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getID() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "InhibitVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstanceStatus(VirtualApertureInstanceID) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "InhibitVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstanceStatusReport(VirtualApertureInstanceID) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "InhibitVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstances(FaceID) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "InhibitVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "InhibitVirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::removeStatusCallback(size_t)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "MonitorMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "MonitorMEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "PNT_Control|rf:operation:ams::iface::rfmel::PNT_Base::reportDetailedPosition(const ams::iface::mel::NavigationReport&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "PNT_Monitor|rf:operation:ams::iface::rfmel::PNT_Base::reportDetailedPosition(const ams::iface::mel::NavigationReport&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::getAntennaStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::getDiscreteStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::getSecurityAuditRecord() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::getStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::getStatusDetailed() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::getSubsystemConfiguration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const AntennaStatus&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const SubsystemConfiguration&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::DiscreteStatus&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::MFA_SecurityAuditRecord&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::MFA_Status&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusControl|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::MFA_StatusDetailed&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::getAntennaStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::getDiscreteStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::getSecurityAuditRecord() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::getStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::getStatusDetailed() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::getSubsystemConfiguration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const AntennaStatus&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const SubsystemConfiguration&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::DiscreteStatus&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::MFA_SecurityAuditRecord&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::MFA_Status&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "StatusMonitor|rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::MFA_StatusDetailed&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "VirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::addStatusCallback(const std::function<void(BaseVirtualAperture&)>&)": {
+    "abi": "ams_mel_rf_va_status_subscription_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "VirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getAllInstances() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_all_instances",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "VirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getID() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_id",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "VirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstanceStatus(VirtualApertureInstanceID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_instance_status",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "VirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstanceStatusReport(VirtualApertureInstanceID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_instance_status_report",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "VirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstances(FaceID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_instances",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "VirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getStatus() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_status",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "VirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::removeStatusCallback(size_t)": {
+    "abi": "ams_mel_rf_va_status_subscription_unsubscribe",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "WaveformTxEndpoint|rf:operation:ams::iface::rfmel::BaseEndpoint::getEndpointID() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::AdminMEL::create(const std::string&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::AdminMEL::getUCIControl()": {
+    "abi": "ams_mel_rf_admin_command_state",
+    "dispatch": "rust/ams-mel-rf/src/rf_admin.rs",
+    "limit": "Internal chain only; no independent handle.",
+    "public": "rust/ams-mel-rf/src/rf_admin.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "command_state",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_admin.rs"
+  },
+  "rf:operation:ams::iface::rfmel::AdminMEL::requestSubsystemConfiguration()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::BIT_Base::getBIT_Status() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::BIT_Base::getConfiguration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::BIT_Base::setCallback(std::function<void(const ams::iface::mel::BIT_Configuration&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::BIT_Base::setCallback(std::function<void(const ams::iface::mel::BIT_Status&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::BIT_Control::commandBIT(const ams::iface::rfmel::BIT_Command&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::BaseEndpoint::getEndpointID() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::BaseVirtualAperture::addStatusCallback(const std::function<void(BaseVirtualAperture&)>&)": {
+    "abi": "ams_mel_rf_va_status_subscription_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::BaseVirtualAperture::getAllInstances() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_all_instances",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::BaseVirtualAperture::getID() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_id",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstanceStatus(VirtualApertureInstanceID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_instance_status",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstanceStatusReport(VirtualApertureInstanceID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_instance_status_report",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstances(FaceID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_instances",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::BaseVirtualAperture::getStatus() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_status",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::BaseVirtualAperture::removeStatusCallback(size_t)": {
+    "abi": "ams_mel_rf_va_status_subscription_unsubscribe",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::C2MEL::create(const std::string&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::C2MEL::createWaveformTxEndpoint(JobDataFormat,size_t,char*)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::C2MEL::getRFMFAInfo() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::C2MEL::registerExternalTxEndpoint(JobDataFormat,const RDMAExternalEndpointParams&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::C2MEL::requestCachedWaveform(Priority,const std::vector<std::complex<double>>&,Frequency)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::C2MEL::requestVirtualAperture(VirtualApertureDefinitionID,Priority,const std::vector<std::string>&,const std::string&,const std::vector<ams::iface::mel::UCI_ID>&)": {
+    "abi": "ams_mel_rf_c2_submit_virtual_aperture",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::COSITEMEL::create(const std::string&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::COSITEMEL::requestInhibitVirtualAperture(VirtualApertureDefinitionID,Priority,const std::string&,const std::vector<ams::iface::mel::UCI_ID>&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::CachedWaveform::getNumSamples() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::CachedWaveform::getSampleRate() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::CalibrationBase::getCalibrationConfiguration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::CalibrationBase::getCalibrationStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::CalibrationBase::setCallback(std::function<void(const CalibrationConfiguration&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::CalibrationBase::setCallback(std::function<void(const CalibrationStatus&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::CalibrationControl::commandCalibration()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DEAMEL::create(const std::string&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DEAMEL::registerExternalDAEndpoint(const RDMAExternalEndpointParams&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DEAMEL::requestDirectAccessVirtualAperture(VirtualApertureDefinitionID,Priority,const std::vector<std::string>&,const std::string&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DataMEL::create(const std::string&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)": {
+    "abi": "ams_mel_rf_data_submit_product_rx_v9",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::DataMEL::getRFMFAInfo() const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Snapshot; additional physical and power queries depend on layer.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::DataMEL::registerExternalRxEndpoint(JobDataFormat,const RDMAExternalEndpointParams&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DataPipe::associateEndpoint(const EndpointID)": {
+    "abi": "ams_mel_rf_virtual_aperture_associate_data_pipe_endpoint",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::DataPipe::associateEndpoints(const std::set<EndpointID>&)": {
+    "abi": "ams_mel_rf_virtual_aperture_associate_data_pipe_endpoints",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::DataPipe::getAssociatedEndpoints() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_data_pipes",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::DataPipe::getLabel() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_data_pipes",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::DataPipe::operator==(const DataPipe&&) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DataPipe::operator==(const DataPipe&) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DirectAccessEndpoint::getType() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DirectAccessEndpoint::isDataReadyCallbackEnabled() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DirectAccessEndpoint::send(unsigned char*,size_t)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DirectAccessEndpoint::setDataReadyCallback(std::function<void(EndpointID,unsigned char*,size_t)>&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DirectAccessVirtualAperture::getControlEndpoints() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DirectAccessVirtualAperture::getDataEndpoints() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DirectAccessVirtualAperture::getExpiration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DirectAccessVirtualAperture::getStreamID() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DirectAccessVirtualAperture::getTimeRemaining() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::DirectAccessVirtualAperture::setExpirationCallback(std::function<void(VirtualApertureDefinitionID&)>&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::EMCON_Base::getRF_Report() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::EMCON_Base::setCallback(std::function<void(const ams::iface::rfmel::RF_Report&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::EMCON_Control::addRF_Profile(const RF_Profile&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::EMCON_Control::removeRF_Profile(const ams::iface::mel::UCI_ID&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::addEndpointIDs(const std::set<EndpointID>&,DataPipeLabel)": {
+    "abi": "ams_mel_rf_virtual_aperture_submit_job_v4",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::addExpectedCenterFrequencies(FrequencyRange)": {
+    "abi": "ams_mel_rf_virtual_aperture_submit_job_v4",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::addExpectedPointingAngle(PointingType const&)": {
+    "abi": "ams_mel_rf_virtual_aperture_submit_job_v4",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::getDesiredDutyFactor() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::getElementGroupLabel() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::getEndpointIDs() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::getExpectedCenterFrequencies() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::getExpectedPointingAngles()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::getMode() const": {
+    "abi": "ams_mel_rf_virtual_aperture_submit_job_v4",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::getRefEndpointIDs()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::getRefExpectedCenterFrequencies()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::getRefExpectedPointingAngles()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::getTxPower() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::setDesiredDutyFactor(DutyFactor)": {
+    "abi": "ams_mel_rf_virtual_aperture_submit_job_v4",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupCommand::setTxPower(TxPowerLevel)": {
+    "abi": "ams_mel_rf_virtual_aperture_submit_job_v4",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupDescriptor::getDataPipes() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_element_groups",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupDescriptor::getElementGroupLabel() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_element_groups",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupDescriptor::getMaxDataRate() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_element_groups",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupDescriptor::getMaxDutyFactor() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_element_groups",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupDescriptor::getMaxRfBandwidth() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_element_groups",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupDescriptor::getMaxSampleRate() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_element_groups",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ElementGroupDescriptor::getMode() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_element_groups",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ExternalEndpoint::getAssignedDataFormat() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ExternalEndpoint::getEndpointID() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::InhibitVirtualAperture::activate(InhibitRequestID)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::InhibitVirtualAperture::deactivate(InhibitRequestID)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::InhibitVirtualAperture::request(ams::iface::rfmel::FrequencyRange,ams::iface::rfmel::Priority)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::actualStartTime() const": {
+    "abi": "ams_mel_rf_job_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::addJobIntervals(const std::vector<JobInterval>&)": {
+    "abi": "ams_mel_rf_job_add_intervals_v16",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::cancelJob()": {
+    "abi": "ams_mel_rf_job_cancel",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::cancelRemainingJobIntervals()": {
+    "abi": "ams_mel_rf_job_cancel_remaining_intervals",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::extendJobEvent(uint32_t,JobEventID,ams::util::math::Femtoseconds)": {
+    "abi": "ams_mel_rf_job_extend_event",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::finalize()": {
+    "abi": "ams_mel_rf_job_finalize",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::flush()": {
+    "abi": "ams_mel_rf_job_flush",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::getJobDetailsID() const": {
+    "abi": "ams_mel_rf_job_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::getJobIntervalStatusCallback() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::getJobRequestId() const": {
+    "abi": "ams_mel_rf_job_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::getLookAheadTime() const": {
+    "abi": "ams_mel_rf_job_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::getRxStreamIDs(size_t) const": {
+    "abi": "ams_mel_rf_job_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::getVADefinitionID() const": {
+    "abi": "ams_mel_rf_job_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::getVAInstanceID() const": {
+    "abi": "ams_mel_rf_job_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)": {
+    "abi": "ams_mel_rf_job_interval_status_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::JobDetail::totalJobDuration() const": {
+    "abi": "ams_mel_rf_job_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::MonitorMEL::addRfActivityCallback(RfActivityCallback,std::optional<RfActivityFilter>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::MonitorMEL::create(const std::string&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::MonitorMEL::getUCI() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::MonitorMEL::removeRfActivityCallback(std::optional<std::set<RfActivityCallbackId>>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::MonitorMEL::requestSubsystemConfiguration()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::PNT_Base::reportDetailedPosition(const ams::iface::mel::NavigationReport&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ProductRxEndpoint::getAssignedDataFormat() const": {
+    "abi": "ams_mel_rf_product_rx_request_claim",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ProductRxEndpoint::getEndpointID() const": {
+    "abi": "ams_mel_rf_product_rx_request_claim",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::ProductRxEndpoint::getRDMAMemoryRegionParams() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)": {
+    "abi": "ams_mel_rf_product_rx_request_claim",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::RFFactory::createAdminMEL(int)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::RFFactory::createC2MEL(int)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::RFFactory::createCOSITEMEL(int)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::RFFactory::createDEAMEL(int)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::RFFactory::createDataMEL(int)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::RFFactory::createMonitorMEL(int)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::RFFactory::loadRegistry(std::string_view)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
+    "limit": "Only a subset of derived families; see exposures.",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "via": "DataMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+  },
+  "rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
+    "limit": "Only a subset of derived families; see exposures.",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "via": "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::containsOpenAdditions() const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getAGCProcessingTime(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getFaceIDs() const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getMaxNumUserDefinedContextBytes() const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getNumFaces() const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getPhysicalData(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_physical_data",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getRxFrequencyRanges(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getSampleFrequencyRange(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getSupportedDataFormats() const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getTxFrequencyRanges(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getTxPowerModeCharacteristics(TxPowerModeID,ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_tx_power_mode",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::getTxPowerModeCharacteristics(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_tx_power_modes",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::maxJobRequestLeadTime(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::minJobDetailLeadTime(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::minJobRequestLeadTime(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::quantizeDuration(ams::util::math::Femtoseconds) const": {
+    "abi": "ams_mel_rf_data_quantize_duration",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "quantize_duration",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::requiresEndpointAssociation(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::rxRxSwitchingTime(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::rxTxSwitchingTime(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::schedulerResolution() const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::supportsReceive(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::supportsTransmit(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::txRxSwitchingTime(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::RFMFAInfo::txTxSwitchingTime(ams::iface::rfmel::FaceID) const": {
+    "abi": "ams_mel_rf_data_get_mfa_info",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "limit": "Owned DataMEL snapshot. Separate C2 retrieval is not exposed.",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "mfa_info",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::SettingsControl::commandComponentSettings(const ComponentSettings&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::SettingsControl::commandSettings(const SubsystemSettings&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::getAntennaStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::getDiscreteStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::getSecurityAuditRecord() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::getStatus() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::getStatusDetailed() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::getSubsystemConfiguration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const AntennaStatus&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const SubsystemConfiguration&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::DiscreteStatus&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::MFA_SecurityAuditRecord&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::MFA_Status&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusBase::setCallback(std::function<void(const ams::iface::mel::MFA_StatusDetailed&)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusControl::commandErase()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::StatusControl::commandState(ams::iface::mel::MFA_State)": {
+    "abi": "ams_mel_rf_admin_command_state",
+    "dispatch": "rust/ams-mel-rf/src/rf_admin.rs",
+    "public": "rust/ams-mel-rf/src/rf_admin.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "command_state",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_admin.rs"
+  },
+  "rf:operation:ams::iface::rfmel::SubsystemConfiguration::getConfiguration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::SubsystemConfiguration::getSubsystemID() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::UCI_Control::getBITControl()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::UCI_Control::getCalibrationControl()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::UCI_Control::getEMCONControl()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::UCI_Control::getPNTControl()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::UCI_Control::getSettingsControl()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::UCI_Control::getStatusControl()": {
+    "abi": "ams_mel_rf_admin_command_state",
+    "dispatch": "rust/ams-mel-rf/src/rf_admin.rs",
+    "limit": "Internal chain only; no independent handle.",
+    "public": "rust/ams-mel-rf/src/rf_admin.rs",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "command_state",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_admin.rs"
+  },
+  "rf:operation:ams::iface::rfmel::UCI_Monitor::getBITMonitor() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::UCI_Monitor::getCalibrationMonitor() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::UCI_Monitor::getEMCONMonitor() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::UCI_Monitor::getStatusMonitor() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::createElementGroupCommand(ElementGroupLabel)": {
+    "abi": "ams_mel_rf_virtual_aperture_submit_job_v4",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::createElementGroupCommand(std::shared_ptr<ElementGroupDescriptor>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::createWeights(const std::string&,WeightType)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::dynamicWeightsSupported() const": {
+    "abi": "ams_mel_rf_virtual_aperture_dynamic_weights_supported",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getDataPipes()": {
+    "abi": "ams_mel_rf_virtual_aperture_get_data_pipes",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getElementGroupLabels() const": {
+    "abi": "ams_mel_rf_virtual_aperture_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getElementGroups() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_element_groups",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getLocalFunctionStatus(VirtualApertureInstanceID,LocalFunctionTypeID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_local_function_status",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getLocalFunctions() const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_local_functions",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getMaxTxAttenuation(size_t,TxPowerModeID,VirtualApertureInstanceID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_max_tx_attenuation",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getStaticWeights(const std::string&) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getTxApertureGain(size_t,TxPowerModeID,WeightType,double,ams::iface::rfmel::AnglePair,VirtualApertureInstanceID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_tx_aperture_gain",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getTxPeakRadiatedPower(size_t,TxPowerModeID,double,double,VirtualApertureInstanceID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_tx_peak_radiated_power",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getTxRadiatedPower(size_t,TxPowerModeID,double,WeightType,double,ams::iface::rfmel::AnglePair,VirtualApertureInstanceID) const": {
+    "abi": "ams_mel_rf_virtual_aperture_get_tx_radiated_power",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::getVAInstanceIDs() const": {
+    "abi": "ams_mel_rf_virtual_aperture_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::isCachedWaveformSupported() const": {
+    "abi": "ams_mel_rf_virtual_aperture_is_cached_waveform_supported",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::isSingleGroup() const": {
+    "abi": "ams_mel_rf_virtual_aperture_view",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::VirtualAperture::requestJob(JobRequest&)": {
+    "abi": "ams_mel_rf_virtual_aperture_submit_job_v4",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::WaveformTxEndpoint::getAssignedDataFormat() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::WaveformTxEndpoint::getRDMAMemoryRegionParams() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::fnAdminMEL::fnAdminMEL(std::string_view)": {
+    "abi": "ams_mel_rf_admin_open",
+    "dispatch": "rust/ams-mel-rf/src/rf_admin.rs",
+    "public": "rust/ams-mel-rf/src/rf_admin.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_admin.rs"
+  },
+  "rf:operation:ams::iface::rfmel::fnC2MEL::fnC2MEL(std::string_view)": {
+    "abi": "ams_mel_rf_c2_open",
+    "qualification": "not_established",
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
+  },
+  "rf:operation:ams::iface::rfmel::fnCOSITEMEL::fnCOSITEMEL(std::string_view)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::fnDEAMEL::fnDEAMEL(std::string_view)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::fnDataMEL::fnDataMEL(std::string_view)": {
+    "abi": "ams_mel_rf_data_open",
+    "dispatch": "rust/ams-mel-rf/src/rf_data.rs",
+    "public": "rust/ams-mel-rf/src/rf_data.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "open",
+    "task": "docs/rust-crate-002-rf.md",
+    "test": "rust/ams-mel/tests/rf_data.rs"
+  },
+  "rf:operation:ams::iface::rfmel::fnMonitorMEL::fnMonitorMEL(std::string_view)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::Load::Load(const std::filesystem::path&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDatabase::get(ams::iface::rfmel::VirtualApertureDefinitionID)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDatabase::getAvailableVADefinitionIDs()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDatabase::getRFMFAInfo() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDatabase::loadVirtualApertureDefinitions(std::filesystem::path&)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getImuMountingPoint(size_t) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getImuToFaceDcm(size_t,size_t) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getInstanceDescriptor(size_t) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getJobIntervalSetupTime() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getLocalFunctions() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMaxBeamBandwidthProduct() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMaxInstantaneousChannelBandwidth(size_t) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMaxInstantaneousRFBandwidth(size_t) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMaxNumBeams() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMaxNumBeams(double) const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMaxNumJobInterval() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMaxNumJobIntervalVectors() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMaxRxEventDuration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMaxSampleFrequency() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMinJobIntervalVectorTime() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMinRxEventDuration() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getMinSampleFrequency() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getNumInstances() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getSupportedPacketTypes() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::getVAInstanceIDs()": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::isRxSupported() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::isSimultaneousTxRxSupported() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:operation:ams::iface::rfmel::vadb::VirtualApertureDefinition::isTxSupported() const": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::Angle": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::AnglePair": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::AntennaPerformanceProfile": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::AntennaResourceInstanceStatus": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::AntennaStatus": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::BIT_Command": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::BaselineRelativePointing": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::BufferRepeatMode": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::CancelError": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::cancelJob()",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::CancelStatus": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::cancelJob()",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::CapabilityAvailability": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::CapabilityStateCommand": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::CommonModulations": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::addJobIntervals(const std::vector<JobInterval>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ComplexI16VecPtr": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ComplexI8VecPtr": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ComponentSetting": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::ComponentSettings": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::ComponentSettingsParameter": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::Configuration": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::Conic": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::CpfskPulse": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::CustomWaveform": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DataItemFormat": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DataPacketExtraLarge": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DataPacketLarge": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DataPacketMedium": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DataPacketSmall": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DataPacketType": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DataPipeConnections": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DataPipeLabel": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::VirtualAperture::getDataPipes()",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DataSampleFormat": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DirectAccessEndpoint::Type": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::DutyFactor": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ECEFPointing": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ElementGroupCommandList": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ElementGroupConnections": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ElementGroupDescriptorLookupMap": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ElementGroupLabel": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::VirtualAperture::getElementGroups() const",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ElementGroupToEndpointConnections": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::EndpointID": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::VirtualAperture::getDataPipes()",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::EndpointParameters": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::EventWaveformProfilePattern": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ExecutionType": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::FaceID": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getFaceIDs() const"
+  },
+  "rf:type:ams::iface::rfmel::FaceRelativePointing": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::Frequency": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getRxFrequencyRanges(ams::iface::rfmel::FaceID) const"
+  },
+  "rf:type:ams::iface::rfmel::FrequencyRange": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getRxFrequencyRanges(ams::iface::rfmel::FaceID) const"
+  },
+  "rf:type:ams::iface::rfmel::InhibitRequestID": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::JobDataFormat": {
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getSupportedDataFormats() const"
+  },
+  "rf:type:ams::iface::rfmel::JobDataPointer": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobEvent": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::addJobIntervals(const std::vector<JobInterval>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobEvent::Direction": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobEvent::EventTerminationType": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobEventID": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobEventLogInfo": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobEventLogTriggerType": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobInterval": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::addJobIntervals(const std::vector<JobInterval>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobIntervalCompletionStatus": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobIntervalStatus": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobIntervalStatusEnable": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobRequest": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::VirtualAperture::requestJob(JobRequest&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobStatus": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::JobTransmitVector": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::LFAddressValue": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::LLAPointing": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::LineProjection": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::LinearFrequencyModulation": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::LocalFunctionAddress": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::LocalFunctionCommand": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::LocalFunctionTypeID": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::VirtualAperture::getLocalFunctions() const",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::LocalFunctionValue": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::MELComplex": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::MessageState": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::Mode": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::VirtualAperture::getElementGroups() const",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::Modulation": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::addJobIntervals(const std::vector<JobInterval>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ModulationExtensionBase": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ModulationType": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::NextJIBFunction": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::OnOffKeying": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::PhaseCode": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::PhysicalData": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::RFMFAInfo::getPhysicalData(ams::iface::rfmel::FaceID) const",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::PlatformRelativePointing": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::Point3D": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::PointingType": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::Polygon": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::PrecedenceWithinPriority": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::Priority": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::C2MEL::requestVirtualAperture(VirtualApertureDefinitionID,Priority,const std::vector<std::string>&,const std::string&,const std::vector<ams::iface::mel::UCI_ID>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ProductRxMetadata": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::ProductStreamParams": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::PulseDetectionMofN": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::PulseDetectionSettings": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::PulseDetectionThreshold": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::PulseDetectionThresholdReference": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::PulseDetectionTimeTagAmplitudeThreshold": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::RDMAExternalEndpointParams": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::RDMAMemoryRegionParams": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::RF_Operation": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::RF_Profile": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::RF_ProfileBand": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::RF_ProfileZone": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::RF_Report": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::ReceiveEvent": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::addJobIntervals(const std::vector<JobInterval>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::RejectedReason": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::RemoteAccessType": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::RfActivity": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::RfActivity::State": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::RfActivityCallback": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::RfActivityCallbackId": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::RfActivityFilter": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::Sequence": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::StokesVector": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::StreamID": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::getRxStreamIDs(size_t) const",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::SubsystemConfiguration": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::SubsystemSetting": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::SubsystemSettings": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::SupportCapabilityStatusBase": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::TimeSpan": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::TimedZone": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::Tone": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::TransmitEvent": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::addJobIntervals(const std::vector<JobInterval>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::TwoDimWeights": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::TxPowerLevel": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::RFMFAInfo::getTxPowerModeCharacteristics(ams::iface::rfmel::FaceID) const",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::TxPowerModeData": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::RFMFAInfo::getTxPowerModeCharacteristics(ams::iface::rfmel::FaceID) const",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::TxPowerModeID": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::RFMFAInfo::getTxPowerModeCharacteristics(ams::iface::rfmel::FaceID) const",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::VirtualAddress": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::VirtualApertureDefinitionID": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::C2MEL::requestVirtualAperture(VirtualApertureDefinitionID,Priority,const std::vector<std::string>&,const std::string&,const std::vector<ams::iface::mel::UCI_ID>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::VirtualApertureInstanceID": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::VirtualAperture::getVAInstanceIDs() const",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::VirtualApertureInstanceStatusReport": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::VirtualApertureStatus": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::VirtualApertureStatusReport": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::WaveformBuffer": {
+    "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::JobDetail::addJobIntervals(const std::vector<JobInterval>&)",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::WaveformProfileIterations": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::WaveformProfileParams": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::WaveformStream": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::WeightType": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  },
+  "rf:type:ams::iface::rfmel::Weights": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "rf:type:ams::iface::rfmel::vadb::VirtualApertureInstanceDescriptor": {
+    "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
+    "qualification": "not_established",
+    "status": "unverified"
+  }
+}
