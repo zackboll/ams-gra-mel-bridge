@@ -66,6 +66,16 @@ def export(root, commit, destination):
         path.chmod(0o755 if mode == "100755" else 0o644)
 
 
+def coverage_guide(directory):
+    """Derive the authored guide only inside a disposable Git export."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
+    import check_mel_api_coverage as coverage
+    records, _, layers, tasks = coverage.validate(directory)
+    guide = coverage.outputs(directory, records, layers, tasks)['api-map.html']
+    (directory / 'docs/guides/api-map.html').write_text(guide)
+
+
 def run(command, cwd, log):
     result = subprocess.run(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     with log.open("ab") as stream:
@@ -103,6 +113,8 @@ def generate(root, commit, directory, prefix, log, *, native_only=False):
     from ada_examples import References
 
     export(root, commit, directory)
+    if (directory / 'docs/coverage/scopes.json').exists():
+        coverage_guide(directory)
     public, _ = specifications(directory)
     obj = directory / "obj/docs"
     obj.mkdir(parents=True)

@@ -24,8 +24,8 @@ changes were reconciled rather than crediting open PRs:
   change the production implementation. Instrumentation communications metadata
   and both buffer operations remain unverified in Rust.
 
-[Generated counts](coverage/summary.md) · [method](coverage/methodology.md) ·
-[parity](coverage/parity.md) · [backlog](coverage/backlog.md).
+[Generated counts](https://github.com/zackboll/ams-gra-mel-bridge/blob/02e4107fba0fd8c401c13865c2b2612c432aac86/docs/coverage/summary.md) · [method](coverage/methodology.md) ·
+[parity](https://github.com/zackboll/ams-gra-mel-bridge/blob/02e4107fba0fd8c401c13865c2b2612c432aac86/docs/coverage/parity.md) · [backlog](https://github.com/zackboll/ams-gra-mel-bridge/blob/02e4107fba0fd8c401c13865c2b2612c432aac86/docs/coverage/backlog.md).
 The IR/Ada archive and structured authority remain byte-identical. The original
 IR schema's operation taxonomy is extended to RF. No implicit fetching or
 additional native build inputs. Verified repository commit/tree pairs:

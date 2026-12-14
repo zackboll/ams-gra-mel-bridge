@@ -5266,8 +5266,8 @@
     "symbol": "Failure_Level"
   },
   "ir:type:ams::iface::irmel::FaultEnum": {
-    "contract": "Exact counted aperture ID, uint32 LF ID and independent state/fault alternatives; snapshots do not mutate provider values.",
-    "entry": "LF_Fault_Kind",
+    "contract": "Inbound LFStatus preserves counted aperture ID bytes, uint32 LF ID, three status and four independent fault alternatives.",
+    "entry": "Receive_LF_Status",
     "facets": {
       "6eb44d5f7ff50c835584": {
         "state": "represented",
@@ -5286,7 +5286,7 @@
         "target": "LF_Fault_Kind / Caution"
       }
     },
-    "limitations": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+    "limitations": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
     "nested": [],
     "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
     "public": "ada/src/ams-mel-ir-health_status-metadata.ads",
@@ -6177,8 +6177,8 @@
     "symbol": "IRST_Track_State"
   },
   "ir:type:ams::iface::irmel::LFStatus": {
-    "contract": "Exact counted aperture ID, uint32 LF ID and independent state/fault alternatives; snapshots do not mutate provider values.",
-    "entry": "LF_Status",
+    "contract": "Inbound LFStatus preserves counted aperture ID bytes, uint32 LF ID, three status and four independent fault alternatives.",
+    "entry": "Receive_LF_Status",
     "facets": {
       "1a306e66464540c77afb": {
         "state": "represented",
@@ -6213,7 +6213,7 @@
         "target": "LF_Status / State"
       }
     },
-    "limitations": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+    "limitations": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
     "nested": [
       "ir:type:ams::iface::irmel::FaultEnum",
       "ir:type:ams::iface::irmel::LFStatusEnum"
@@ -6224,8 +6224,8 @@
     "symbol": "LF_Status"
   },
   "ir:type:ams::iface::irmel::LFStatusEnum": {
-    "contract": "Exact counted aperture ID, uint32 LF ID and independent state/fault alternatives; snapshots do not mutate provider values.",
-    "entry": "LF_Status_Kind",
+    "contract": "Inbound LFStatus preserves counted aperture ID bytes, uint32 LF ID, three status and four independent fault alternatives.",
+    "entry": "Receive_LF_Status",
     "facets": {
       "1aca86f2b6ec8904d9be": {
         "state": "represented",
@@ -6240,7 +6240,7 @@
         "target": "LF_Status_Kind / Initializing"
       }
     },
-    "limitations": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+    "limitations": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
     "nested": [],
     "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
     "public": "ada/src/ams-mel-ir-health_status-metadata.ads",

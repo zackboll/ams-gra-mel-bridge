@@ -485,7 +485,7 @@
   },
   "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)": {
     "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
-    "limit": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+    "limit": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only.",
     "qualification": "mock_profile",
     "status": "complete"
   },
@@ -600,6 +600,7 @@
   },
   "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)": {
     "legacy": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+    "limit": "Checked tight single-band host Mono8 only; no inferred packed, floating-point or multiband storage.",
     "qualification": "mock_profile",
     "status": "partial"
   },
@@ -1076,7 +1077,7 @@
   },
   "ir:type:ams::iface::irmel::FaultEnum": {
     "legacy": "ir:type:ams::iface::irmel::FaultEnum",
-    "limit": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+    "limit": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only.",
     "qualification": "mock_profile",
     "status": "complete"
   },
@@ -1178,13 +1179,13 @@
   },
   "ir:type:ams::iface::irmel::LFStatus": {
     "legacy": "ir:type:ams::iface::irmel::LFStatus",
-    "limit": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+    "limit": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only.",
     "qualification": "mock_profile",
     "status": "complete"
   },
   "ir:type:ams::iface::irmel::LFStatusEnum": {
     "legacy": "ir:type:ams::iface::irmel::LFStatusEnum",
-    "limit": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+    "limit": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only.",
     "qualification": "mock_profile",
     "status": "complete"
   },

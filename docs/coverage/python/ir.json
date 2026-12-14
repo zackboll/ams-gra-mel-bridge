@@ -1,22 +1,9 @@
 {
   "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
-    "dispatch": "python/ams_mel/_common.py",
-    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
-    "owner": {
-      "abi": "ams_mel_ir_channel_from_c2",
-      "dispatch": "python/ams_mel/_c2.py",
-      "public": "python/ams_mel/_c2.py",
-      "status": "complete",
-      "symbol": "channel_view",
-      "test": "python/tests/test_common_channel.py"
-    },
-    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "status": "partial",
-    "symbol": "disable",
-    "task": "docs/py-mel-043-scheduling-disable.md",
-    "test": "python/tests/test_ir_scheduling_disable.py"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "C2Channel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_c2_enable",
@@ -117,22 +104,9 @@
   },
   "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
-    "dispatch": "python/ams_mel/_common.py",
-    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
-    "owner": {
-      "abi": "ams_mel_ir_channel_from_health",
-      "dispatch": "python/ams_mel/_health.py",
-      "public": "python/ams_mel/_health.py",
-      "status": "complete",
-      "symbol": "channel_view",
-      "test": "python/tests/test_ir_health.py"
-    },
-    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "status": "partial",
-    "symbol": "disable",
-    "task": "docs/py-mel-043-scheduling-disable.md",
-    "test": "python/tests/test_ir_scheduling_disable.py"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_health_enable",
@@ -234,22 +208,9 @@
   },
   "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
-    "dispatch": "python/ams_mel/_common.py",
-    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification. Acquisition requires Start and rejects duplicate Disable; control-only accepts the Attached no-op.",
-    "owner": {
-      "abi": "ams_mel_ir_channel_from_stream",
-      "dispatch": "python/ams_mel/_image.py",
-      "public": "python/ams_mel/_image.py",
-      "status": "complete",
-      "symbol": "channel_view",
-      "test": "python/tests/test_common_channel.py"
-    },
-    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "status": "partial",
-    "symbol": "disable",
-    "task": "docs/py-mel-043-scheduling-disable.md",
-    "test": "python/tests/test_ir_scheduling_disable.py"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_stream_start",
@@ -351,22 +312,9 @@
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
-    "dispatch": "python/ams_mel/_common.py",
-    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
-    "owner": {
-      "abi": "ams_mel_ir_channel_from_instrumentation",
-      "dispatch": "python/ams_mel/_instrumentation.py",
-      "public": "python/ams_mel/_instrumentation.py",
-      "status": "complete",
-      "symbol": "channel_view",
-      "test": "python/tests/test_instrumentation.py"
-    },
-    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "status": "partial",
-    "symbol": "disable",
-    "task": "docs/py-mel-043-scheduling-disable.md",
-    "test": "python/tests/test_ir_scheduling_disable.py"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_instrumentation_enable",
@@ -468,21 +416,9 @@
   },
   "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
-    "dispatch": "python/ams_mel/_common.py",
-    "owner": {
-      "abi": "ams_mel_ir_channel_from_scheduling",
-      "dispatch": "python/ams_mel/_scheduling.py",
-      "public": "python/ams_mel/_scheduling.py",
-      "status": "complete",
-      "symbol": "channel_view",
-      "test": "python/tests/test_ir_scheduling_foundation.py"
-    },
-    "public": "python/ams_mel/_common.py",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "disable",
-    "task": "docs/py-mel-043-scheduling-disable.md",
-    "test": "python/tests/test_ir_scheduling_disable.py"
+    "qualification": "not_established",
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_scheduling_enable",
@@ -584,22 +520,9 @@
   },
   "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
-    "dispatch": "python/ams_mel/_common.py",
-    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
-    "owner": {
-      "abi": "ams_mel_ir_channel_from_stacked",
-      "dispatch": "python/ams_mel/_stacked.py",
-      "public": "python/ams_mel/_stacked.py",
-      "status": "complete",
-      "symbol": "channel_view",
-      "test": "python/tests/test_ir_stacked_foundation.py"
-    },
-    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "status": "partial",
-    "symbol": "disable",
-    "task": "docs/py-mel-043-scheduling-disable.md",
-    "test": "python/tests/test_ir_scheduling_disable.py"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_stacked_enable",
@@ -701,22 +624,9 @@
   },
   "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
-    "dispatch": "python/ams_mel/_common.py",
-    "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
-    "owner": {
-      "abi": "ams_mel_ir_channel_from_track",
-      "dispatch": "python/ams_mel/_track.py",
-      "public": "python/ams_mel/_track.py",
-      "status": "complete",
-      "symbol": "channel_view",
-      "test": "python/tests/test_ir_track_foundation.py"
-    },
-    "public": "python/ams_mel/_common.py",
     "qualification": "not_established",
-    "status": "partial",
-    "symbol": "disable",
-    "task": "docs/py-mel-043-scheduling-disable.md",
-    "test": "python/tests/test_ir_scheduling_disable.py"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_track_enable",
@@ -1018,14 +928,9 @@
   },
   "ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
-    "dispatch": "python/ams_mel/_common.py",
-    "limit": "Standalone Disable qualified for Scheduling only; see inherited family/profile entries. No request cancellation, callback quiescence, or Buffer release.",
-    "public": "python/ams_mel/_common.py",
-    "qualification": "mock_profile",
-    "status": "partial",
-    "symbol": "disable",
-    "task": "docs/py-mel-043-scheduling-disable.md",
-    "test": "python/tests/test_ir_scheduling_disable.py"
+    "qualification": "not_established",
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:operation:ams::iface::irmel::Channel::enable()": {
     "abi": "ams_mel_ir_c2_enable",
@@ -1995,10 +1900,9 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::PrioritizedTrackListCmd": {
-    "limit": "Owned values and exact receipts are demonstrated by PY-MEL-042; no complete per-type and nested facet audit is asserted here.",
-    "qualification": "mock_profile",
-    "status": "partial",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+    "limit": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::Priority": {
     "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
@@ -2158,10 +2062,9 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackData": {
-    "limit": "Owned values and exact receipts are demonstrated by PY-MEL-042; no complete per-type and nested facet audit is asserted here.",
-    "qualification": "mock_profile",
-    "status": "partial",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+    "limit": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackDataUpdate": {
     "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
@@ -2169,10 +2072,9 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackListResponse": {
-    "limit": "Owned values and exact receipts are demonstrated by PY-MEL-042; no complete per-type and nested facet audit is asserted here.",
-    "qualification": "mock_profile",
-    "status": "partial",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackStatus": {
     "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",

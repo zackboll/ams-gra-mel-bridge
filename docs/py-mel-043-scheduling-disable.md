@@ -183,3 +183,7 @@ unchanged; see [PY-MEL-042](py-mel-042-prioritized-track-list.md#unresolved-tear
 The focused sanitizer campaign does not replay those cases or qualify every
 facade export. No provider hardware, callback quiescence, or 32-bit behavior
 was established. No tests were weakened to clear these findings.
+
+## PY-MEL-043 — reconcile task-owned coverage
+
+Incorporated main `4633f93694f3b8df8a863c979842c58c3c9b963f` after the transition to task-owned coverage evidence. The original PR head was `59558dfd68ee5642bf1f67e0332918bc58f28d42`. The feature's implementation, tests, and mutation scripts are retained byte-for-byte. The eight existing Disable decisions are moved into `docs/coverage/changes/python/ir/py-mel-043-scheduling-disable.json`, with scoped source checkpoints and baseline predecessors. The obsolete shared generated reports, layer-lock edits, and already-incorporated reconciliation transitions are not carried forward. Main's frozen coverage inputs and generated-report workflow remain unchanged. The original qualification above refers to its original source and native artifacts; the combined revision requires fresh hosted validation. This integration was assembled from verified Git objects and source scopes; full local builds and the coverage resolver were not available in this environment. No new runtime qualification is claimed.

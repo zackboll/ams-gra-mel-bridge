@@ -945,6 +945,14 @@ if(AMS_MEL_BUILD_TESTS)
     ams_mel_warnings(test_provider)
     add_test(NAME provider_contract COMMAND test_provider)
 
+    add_executable(test_ir_image_layout tests/test_ir_image_layout.cpp)
+    target_compile_features(test_ir_image_layout PRIVATE cxx_std_20)
+    set_target_properties(test_ir_image_layout PROPERTIES CXX_EXTENSIONS OFF)
+    target_include_directories(test_ir_image_layout PRIVATE src vendor/ir-mel/include
+        vendor/common-mel/include vendor/ams-math/include)
+    ams_mel_warnings(test_ir_image_layout)
+    add_test(NAME ir_image_layout COMMAND test_ir_image_layout)
+
     add_executable(test_ir_stream tests/test_ir_stream.c)
     target_compile_features(test_ir_stream PRIVATE c_std_11)
     set_target_properties(test_ir_stream PROPERTIES C_EXTENSIONS OFF)

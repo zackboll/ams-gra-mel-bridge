@@ -42,7 +42,7 @@ paths. JSON duplicate keys and stable-ID duplicates are errors.
   `repo:operation:qualified-interface::method(parameter-types)[ const]`.
   Channel identity is mandatory: C2/Track SystemTrackDataResponse and C2/Image
   CameraCommand must never be collapsed.
-- `../irmel-ada-coverage.json`: mutable coverage classifications with
+- `../irmel-ada-coverage.json`: historical, read-only coverage classifications with
   `schema_version`, exact base SHA, header presence/rationale, operation/type
   arrays, inherited exposure array, image capabilities, qualifications and
   ordered priorities. Every catalog ID has exactly one classification.
@@ -58,8 +58,8 @@ paths. JSON duplicate keys and stable-ID duplicates are errors.
   and first-party implementation byte identities. Its digest and the catalog's
   digest are anchored in the checker. A mutable manifest cannot turn an absent
   Optional callback into implemented by borrowing unrelated Receive evidence.
-  A future implementation PR must explicitly update/review this baseline and
-  hash, with native/Ada tests; it must not merely edit the coverage manifest.
+  New implementation evidence belongs in [task records](../coverage/methodology.md),
+  with native/Ada tests; do not edit this historical baseline or its hash.
   Test source bytes are intentionally not frozen: observer-only changes in
   concurrent PRs #127/#128 do not change implementation qualification. Evidence
   test paths/symbols are still checked. No documentation qualification policy,
@@ -160,12 +160,14 @@ python3 scripts/freeze_ir_api_evidence.py \
 Compare candidate JSON to the committed evidence/catalog. The generator does
 not change coverage, native headers, or approved digests. Review source/member
 and overload differences independently before accepting any pin/extractor
-change. For binding work, update field/collection evidence, tests, limitations
-and the reviewed coverage ceiling; regenerate the report explicitly:
+change. Only a separately reviewed baseline replacement regenerates this report.
+For binding work, preserve the frozen review; add native and Ada decisions,
+getter/collection facets, conversion and regression evidence, tests and limits
+in one `../coverage/changes/ada/ir/<task>.json`. The comprehensive resolver
+is the only current authority above this snapshot. Run:
 
 ```sh
-python3 scripts/check_ir_api_coverage.py --write-report
-make check-ir-api-coverage
+make check-mel-api-coverage
 ```
 
 Normal checks are read-only and offline. The fast target runs only Python

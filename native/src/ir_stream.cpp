@@ -3,6 +3,7 @@
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
 #include "internal/ir_stream.hpp"
+#include "internal/ir_image_layout.hpp"
 #include "internal/common_channel_requests.hpp"
 #include "internal/channel_disable.hpp"
 #include "internal/channel_comms_metadata.hpp"
@@ -53,6 +54,7 @@ void common_image_post_decrement_barrier() noexcept
 
 namespace {
 using namespace ams::iface;
+namespace layout = ams_mel::internal::image;
 
 void diagnostic(std::string_view text, char *out, std::size_t capacity,
                 std::size_t *required) noexcept
@@ -506,7 +508,7 @@ ams_mel_ir_orientation_v1 orientation(EulerGetter get_euler,
  * payload-sized is allocated or copied. Task 030A's frame.pixels.assign() was
  * removed here. */
 QueuedFrame snapshot_frame(const irmel::FrameHeader& header, const std::uint8_t *pixels,
-                           std::size_t pixel_count)
+                           const layout::Representation& representation)
 {
 #ifdef AMS_MEL_ENABLE_TEST_FAILPOINTS
     if (const char *failure = std::getenv("AMS_MEL_TEST_FRAME_COPY_FAILURE");
@@ -521,8 +523,9 @@ QueuedFrame snapshot_frame(const irmel::FrameHeader& header, const std::uint8_t 
     if (image_type > 2U || image_flip > 3U) throw std::runtime_error("invalid image enum");
     frame.view.system_time_ns = header.getSystemTime().count();
     frame.view.integration_time_ns = header.getIntegrationTime().count();
-    frame.view.width = header.getWidth(); frame.view.height = header.getHeight();
-    frame.view.bits_per_pixel = header.getBitsPerPixel(); frame.view.number_of_bands = header.getNumBands();
+    const auto& reported = representation.reported;
+    frame.view.width = reported.width; frame.view.height = reported.height;
+    frame.view.bits_per_pixel = reported.bits_per_pixel; frame.view.number_of_bands = reported.bands;
     frame.view.horizontal_fov_rad = header.getHorizontalFieldOfView();
     frame.view.vertical_fov_rad = header.getVerticalFieldOfView();
     const auto& sensor = header.getFace(); const auto& location = sensor.first;
@@ -534,7 +537,7 @@ QueuedFrame snapshot_frame(const irmel::FrameHeader& header, const std::uint8_t 
     if (!valid_utf8(frame.location_key) || !valid_utf8(frame.location_system_name))
         throw std::runtime_error("invalid contributing sensor string");
     frame.view.contributing_sensor.sensor_id = sensor.second;
-    frame.view.pixel_format = static_cast<std::uint32_t>(header.getFormat());
+    frame.view.pixel_format = static_cast<std::uint32_t>(reported.format);
     frame.view.frame_id = header.getFrameID(); frame.view.subframe_id = header.getSubframeID();
     frame.view.subframe_total = header.getSubframeTotal(); frame.view.image_type = image_type;
     frame.view.image_flip = image_flip;
@@ -567,11 +570,11 @@ QueuedFrame snapshot_frame(const irmel::FrameHeader& header, const std::uint8_t 
                         [&state]() -> const irmel::Quaternion& { return state.getQuaternionOrientationAccel(); }),
             nav_error(state.getOrientationAccelError()), coordinate});
     }
-    frame.view.band_index = header.getBandIndex();
+    frame.view.band_index = reported.band_index;
     /* Zero-copy: retain the validated provider image address and length. The
      * caller attaches the provider Buffer owner before enqueueing. */
     frame.payload = pixels;
-    frame.payload_size = pixel_count;
+    frame.payload_size = representation.payload_bytes;
     frame.bind();
     return frame;
 }
@@ -604,10 +607,6 @@ struct CallbackState {
         bool already_counted{};
     };
     static constexpr std::size_t application_limit = 16U;
-    struct HostRange {
-        std::uintptr_t base;
-        std::size_t size;
-    };
     std::mutex mutex;
     std::condition_variable ready;
     std::deque<QueuedFrame> queue;
@@ -617,7 +616,7 @@ struct CallbackState {
     bool control_only{false};
     Lifecycle lifecycle{Lifecycle::Attached};
     ams_mel_ir_stream_counters_v1 counters{};
-    std::vector<HostRange> registered_ranges;
+    std::vector<layout::HostRange> registered_ranges;
     std::atomic<std::size_t> callbacks_in_flight{0U};
     /* Task 030B outstanding provider-buffer accounting. Counts provider
      * Buffer objects currently withheld from provider reuse by bridge logic:
@@ -1046,23 +1045,17 @@ struct CallbackState {
             // No layout is required for disabled or registration-time reentry.
             // The armed releaser still returns the exact checkout once.
             if (!acquisition_admitted) return;
-            if (header.getWidth() == 0U || header.getHeight() == 0U ||
-                header.getBitsPerPixel() != 8U || header.getNumBands() != 1U ||
-                header.getFormat() != irmel::PixelFormat::Mono ||
+            // Acquisition Open requires capability depth 8, independently of bpp.
+            const auto representation = layout::legacy_layout({header.getFormat(), 8U,
+                header.getBitsPerPixel(), header.getWidth(), header.getHeight(),
+                header.getNumBands(), header.getBandIndex()});
+            if (!representation ||
                 static_cast<std::uint32_t>(header.getImageType()) > 2U ||
                 static_cast<std::uint32_t>(header.getImageFlip()) > 3U) {
                 std::lock_guard lock{mutex};
                 increment(counters.malformed_or_unsupported_frames);
                 return;
             }
-            const std::size_t width = header.getWidth();
-            const std::size_t height = header.getHeight();
-            if (height > std::numeric_limits<std::size_t>::max() / width) {
-                std::lock_guard lock{mutex};
-                increment(counters.malformed_or_unsupported_frames);
-                return;
-            }
-            const std::size_t bytes = width * height;
             void *const base_pointer = buffer->getBufferAddress();
             void *const image_pointer = buffer->getImageAddress();
             const std::int64_t signed_size = buffer->getSize();
@@ -1073,8 +1066,6 @@ struct CallbackState {
             }
             const auto base = reinterpret_cast<std::uintptr_t>(base_pointer);
             const auto image = reinterpret_cast<std::uintptr_t>(image_pointer);
-            const auto size = static_cast<std::uint64_t>(signed_size);
-            bool registered = false;
             {
                 std::lock_guard lock{mutex};
                 const auto graph = owner.lock();
@@ -1082,23 +1073,18 @@ struct CallbackState {
                     increment(counters.malformed_or_unsupported_frames);
                     return;
                 }
-                for (const auto& range : registered_ranges) {
-                    if (range.base == base && size <= range.size) {
-                        registered = true;
-                        break;
-                    }
+                if (std::none_of(registered_ranges.begin(), registered_ranges.end(),
+                        [&](const auto& range) {
+                            return layout::contains(range, base, signed_size, image,
+                                                    representation->payload_bytes);
+                        })) {
+                    increment(counters.malformed_or_unsupported_frames);
+                    return;
                 }
-            }
-            if (size > std::numeric_limits<std::uintptr_t>::max() - base ||
-                !registered || image < base || image > base + size ||
-                bytes > base + size - image) {
-                std::lock_guard lock{mutex};
-                increment(counters.malformed_or_unsupported_frames);
-                return;
             }
 
             QueuedFrame frame = snapshot_frame(header,
-                static_cast<const std::uint8_t *>(image_pointer), bytes);
+                static_cast<const std::uint8_t *>(image_pointer), *representation);
 
             std::lock_guard lock{mutex};
             /* Both rejection arms leave release.value armed, so the buffer is
@@ -2087,8 +2073,8 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_close(
 namespace {
 bool supported(const irmel::ChannelCapability& capability) noexcept
 {
-    return capability.getFormat() == irmel::PixelFormat::Mono &&
-           capability.getBitDepth() == 8U && capability.getNumberOfBands() == 1U;
+    return layout::mono8(capability.getFormat(), capability.getBitDepth(),
+                         capability.getNumberOfBands());
 }
 
 /* Stops acceptance and transitions frame lifecycle to Stopping/Failed, and

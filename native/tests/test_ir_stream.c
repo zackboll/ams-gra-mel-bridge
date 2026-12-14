@@ -837,6 +837,9 @@ static int test_malformed(const char *scenario)
     CHECK(ams_mel_ir_stream_start(stream, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(ams_mel_ir_stream_receive(stream, 20, &frame, NULL, 0, NULL) == AMS_MEL_TIMEOUT);
     const int observed = wait_for_malformed_counters(stream, scenario, &counters);
+    ams_mel_ir_frame_snapshot *snapshot = NULL;
+    CHECK(ams_mel_ir_stream_receive_snapshot(stream, 0, &snapshot, NULL, 0, NULL) == AMS_MEL_TIMEOUT);
+    CHECK(snapshot == NULL && frame.pixel_required == 0);
     /* Cleanup still runs on an observation failure. It cannot change either
      * the observation result or the last pre-close counter snapshot. */
     const int closed = close_all(&session, &stream);
@@ -3705,7 +3708,8 @@ int main(void)
         return test_late_callback_close(2);
     static const char *malformed[] = {"null-buffer", "null-image", "image-before",
         "image-after", "invalid-dimensions", "overflow-dimensions",
-        "unsupported-bpp", "unsupported-bands", "unsupported-format"};
+        "unsupported-bpp", "unsupported-bands", "unsupported-format",
+        "ambiguous-mono12", "ambiguous-mono32", "unsupported-bayer"};
     CHECK(test_arguments() == EXIT_SUCCESS);
     CHECK(test_success() == EXIT_SUCCESS);
     CHECK(test_capability_snapshot_lifetime() == EXIT_SUCCESS);
