@@ -79,6 +79,8 @@ class SourceCheckpoints(unittest.TestCase):
                 ('rs', 'impl<T> Read for A<T> where T: %s { fn query(&self) {} }', 'Copy', 'Clone'),
                 ('rs', 'impl %s for A { fn query(&self) {} }', 'Read', 'Write'),
                 ('rs', 'impl A { %s fn query(&self) {} }', 'pub', 'pub(crate)'),
+                ('rs', 'impl A {\n    /// %s\n    pub fn query(&self) {}\n}', 'one', 'two'),
+                ('cpp', '[[%s]] int query() { return 1; }', 'nodiscard', 'maybe_unused'),
                 ('c', '#ifdef %s\nint query(void) { return 1; }\n#endif\n', 'ONE', 'TWO'),
                 ('c', '#define FEATURE %s\n#if FEATURE\nint query(void) {}\n#endif\n', '1', '0'),
                 ('cpp', 'namespace A { int query() { return 1; } } namespace B { int query() '
@@ -114,6 +116,7 @@ class SourceCheckpoints(unittest.TestCase):
         for suffix, template, extra in [
                 ('rs', 'impl A {\n    pub fn query(&self) {}\n%s}\n', '    pub fn other(&self) {}\n'),
                 ('rs', 'impl A { fn query() {} %s}', 'fn other() {} '),
+                ('rs', 'impl A {\n    fn query() {}\n%s}', '    /// Another method\n    pub fn other() {}\n'),
                 ('c', 'int query(void) { return 1; }\n%s', 'void other(void) {}\n'),
                 ('cpp', 'namespace A {\nint query() { return 1; }\n%s}\n', 'void other() {}\n'),
                 ('adb', 'package body A is\n   procedure Query is\n   begin\n      null;\n'

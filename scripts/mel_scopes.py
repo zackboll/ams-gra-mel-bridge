@@ -92,6 +92,7 @@ LEXEME = re.compile(r'''//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\
 DIRECTIVE = re.compile(r'^[ \t]*#[ \t]*(\w+)[^\n]*', re.M)
 BOUNDARY = re.compile(r'[{};()\[\]]|\b(?:public|protected|private)\s*:(?!:)')
 RUST_PREFIX = r'(?:#\s*\[[^\[\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?'
+OUTER_DOC = re.compile(r'^[ \t]*(///(?!/)[^\n]*|/\*\*(?!\*)[\s\S]*?\*/)', re.M)
 
 
 def mask(match):
@@ -192,11 +193,15 @@ def brace_units(text, rust):
                 raise Unsupported('unexpected delimiter')
             pos = pairs[left]+1
             begin = left - len(code[start:left].lstrip())
+            # Rust outer documentation is an attribute, not shared setup.
+            # Keep it in the hashed span, but out of the signature matcher.
+            doc = OUTER_DOC.search(text, start, begin) if rust else None
+            span = doc.start(1) if doc else begin
             start = pos
             if any(begin <= d < left for d in directives):
                 raise Unsupported('directive splits item header')
             header = code[begin:left].rstrip()
-            raw = text[begin:left].rstrip()
+            raw = text[span:left].rstrip()
             context = (access, guards[left])
             if rust:
                 item = re.sub('^'+RUST_PREFIX, '', header)
@@ -211,7 +216,8 @@ def brace_units(text, rust):
                     continue
                 owner = re.match(r'(?:(?:inline\s+)?namespace\b|(?:class|struct|union)\s+\w+)', header)
                 owner = owner or re.fullmatch(r'extern\s+"C(?:\+\+)?"', raw)
-                signature = re.sub(r'\b__attribute__\s*\(\(visibility\(\s*\)\)\)', '', header)
+                signature = re.sub(r'^(?:\[\[[^\[\]]*\]\]\s*)+', '', header)
+                signature = re.sub(r'\b__attribute__\s*\(\(visibility\(\s*\)\)\)', '', signature)
                 fn = re.match(r'[\w:*&<> ,\s]+[\s*&]((?:\w+::)*\w+)\s*\(', signature)
                 if fn and fn[1] == '__attribute__':
                     raise Unsupported('complex declaration attribute')
@@ -227,7 +233,7 @@ def brace_units(text, rust):
             elif fn:
                 name = fn[1].replace('::', '.')
                 prefix = ''.join(' '.join(h.split())+'.' for h, _ in owners)
-                yield prefix+name, begin, pos, (owners, context)
+                yield prefix+name, span, pos, (owners, context)
             elif re.search(r'\b(?:impl|namespace|class|fn|mod|trait)\b|!', header):
                 raise Unsupported('unsupported declaration owner')
 
