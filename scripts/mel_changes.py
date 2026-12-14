@@ -9,7 +9,7 @@ from mel_inventory import DOC, LANGS, DOMAINS, STATES, ir, load, require, sha
 CHANGES = DOC / 'changes'
 BASE = '0583557467a1afd7211df0199f0edc3169d8133a'
 LEDGER_SHA = 'c864b58b2a32f45fd363aef29415e1b7fa3685aed008e4d30111344cd95ad96d'
-INPUT_SHA = '6e7a663ae66039443736dd5e0ead1f99177c736e8beeea6d5dcb29af722587b1'
+INPUT_SHA = '9b242501bea422dfc96ab0d955863c01fac142093fd44524d15130de8422bb48'
 
 
 def frozen(root):

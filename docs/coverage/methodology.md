@@ -205,14 +205,53 @@ See `scripts/test_mel_changes.py` for executable #322/#323 examples.
 Run `python3 scripts/mel_scopes.py path/to/file ...` to inspect current units.
 Each `sources` entry names `path`, `unit`, `sha256`, `affected` (stable ID
 array), `predecessors`. Include each relevant public body, dispatch, conversion
-helper, regression body and owner, plus changed shared units. Python uses AST
-spans, Rust/C/C++ balanced lexical bodies, Ada named ends; overloads share a
-scope. `@context` guards remaining declarations and module setup. `file` is
-conservative for headers, Ada specs and export maps. A new unrelated body
-or module does not need a checkpoint. Changed shared code requires explicit
+helper, regression body and owner, plus changed shared units. Copy the **entire**
+unit label and digest, not just the final symbol. For example, a method in
+`impl ChannelView` uses `impl ChannelView.register_buffer`. Check every source
+tip in `build/coverage/evidence.json`; name all live predecessors for that unit.
+Use `changes: []` for a source-only requalification. Do not run `--freeze` to
+fix a stale checkpoint. An unrelated body or module does not need an existing
+task's checkpoint. Changed shared code requires explicit
 revalidation with affected IDs and test results, even if no status changes.
 This is not compiler call-graph inference. Review dependency completeness,
 semantic fidelity and tests; refreshed hashes alone confer no credit.
+
+### Declaration identity (MEL-COVERAGE-002 R1)
+
+The proposed migration uses the [corrected scope snapshot](../mel-coverage-002-parallel-evidence.md)
+over the same #325 source and ledger. The key includes the path and lexical
+owner. Hashes bind the declaration, including its signature and body, to its
+enclosing context without hashing siblings. Same-owner overloads are an
+ordered group of individually framed definitions: a change to any requires
+review of the group. A move is **not** a new sibling: an absent old unit fails
+validation. Do not use a new unit as a substitute for an absent predecessor;
+identity retirements require separate migration review.
+
+- Rust: inline modules, trait and inherent `impl` headers, simple type
+  parameters and `where` constraints, visibility, attributes (including
+  `cfg` and `cfg_attr`) and the function itself. Nested functions remain
+  inside the outer body. No crate expansion or cross-file module inference.
+- C/C++: balanced namespace, linkage and class/struct blocks, access labels,
+  qualified definitions, parameters and trailing qualifiers. Conditional
+  arms include enclosing `#if`/`#ifdef`/`#ifndef` and intervening `#elif` or
+  `#else`. Checks cover source, not a particular compiler configuration.
+- Ada: named ends for direct siblings in the repository's formatted dialect,
+  package body name and simple generic formals. Local subprograms remain
+  inside the enclosing body. Forward declarations and expressions stay in
+  shared context. Specifications are whole-file evidence.
+- Python: AST spans include decorators and nested function bodies. Direct
+  methods include class identity, decorators, bases and class keywords.
+  Conditional definitions, nested classes and duplicate names are conservative.
+
+`@context` covers residual source (including shared setup and unextracted
+data), ignoring blank lines. Include relevant shared context explicitly for
+new files. `file` means revalidate the entire file, **not** a wildcard for a
+missing method. The extractor falls back for unsupported macro declarations,
+raw literals or spliced directives, unbalanced or crossing conditionals,
+complex owners, ambiguous Ada boundaries and unsupported formats. It does not
+expand includes, macros or generics, resolve aliases, or prove dependencies.
+If a previously split file becomes ambiguous, the old checks fail closed;
+separate the unsupported addition or seek explicit migration review.
 
 ## Reporting
 

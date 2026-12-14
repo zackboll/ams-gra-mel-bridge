@@ -26,6 +26,112 @@ def fixture_git(root, *args):
                      '-c', 'commit.gpgsign=false', *args, root=root)
 
 
+class SourceCheckpoints(unittest.TestCase):
+    def validate_edit(self, suffix, before, after, *, valid=False, fallback=False, symbol='query'):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            path = 'fixture.'+suffix
+            target = root / path
+            target.write_text(before)
+            baseline = scopes.units(path, before)
+            if fallback:
+                self.assertEqual(baseline, {'file': sha(before.encode())})
+            else:
+                self.assertIn('@context', baseline)
+                self.assertIn(symbol, [name.split('.')[-1] for name in baseline])
+            # Exercise both a frozen source and an independently attested
+            # declaration with no reliance on the residual @context guard.
+            for frozen in (True, False):
+                expected = {path: baseline} if frozen else {}
+                checks = {} if frozen else {(path, n): h for n, h in baseline.items() if n != '@context'}
+                target.write_text(before)
+                scopes.validate(evidence.Sources(root), expected, checks)
+                target.write_text(after)
+                if valid:
+                    (root / 'other.rs').write_text('fn another() {}\n')
+                    scopes.validate(evidence.Sources(root), expected, checks)
+                else:
+                    with self.assertRaisesRegex(ir.Invalid, 'source requires review'):
+                        scopes.validate(evidence.Sources(root), expected, checks)
+
+    def test_owner_relocation(self):
+        for suffix, template, body in [
+                ('rs', 'impl FirstOwner {\n%s}\n\nimpl SecondOwner {\n%s}\n',
+                 '    pub fn query(&self) -> u32 {\n        42\n    }\n'),
+                ('rs', 'impl A {\n%s}\nimpl Read for A {\n%s}\n', '    fn query(&self) {}\n'),
+                ('rs', 'mod a {\n%s}\nmod b {\n%s}\n', '    pub fn query() {}\n'),
+                ('cpp', 'namespace A {\n%s}\nnamespace B {\n%s}\n', 'int query() { return 42; }\n'),
+                ('cpp', 'struct A {\n%s};\nstruct B {\n%s};\n', 'int query() const { return 1; }\n'),
+                ('cpp', 'extern "C" {\n%s}\n%s', 'int query() { return 42; }\n'),
+                ('cpp', '#if FEATURE\n%s#else\n%s#endif\n', 'int query() { return 42; }\n'),
+                ('adb', 'procedure First is\n%sbegin\n   null;\nend First;\n'
+                 'procedure Second is\n%sbegin\n   null;\nend Second;\n',
+                 '   procedure Query is\n   begin\n      null;\n   end Query;\n'),
+                ('py', 'class A:\n    pass\n%sclass B:\n    pass\n%s', '    def query(self): pass\n')]:
+            with self.subTest(template=template):
+                self.validate_edit(suffix, template % (body, ''), template % ('', body),
+                                   symbol='first' if suffix == 'adb' else 'query')
+
+    def test_context_and_signatures(self):
+        for suffix, template, old, new in [
+                ('rs', '#[cfg(%s)]\nimpl A { fn query(&self) {} }', 'test', 'unix'),
+                ('rs', 'impl A { #[cfg(\n%s\n)]\n// gap\nfn query(&self) {} }', 'test', 'unix'),
+                ('rs', 'impl<T> Read for A<T> where T: %s { fn query(&self) {} }', 'Copy', 'Clone'),
+                ('rs', 'impl %s for A { fn query(&self) {} }', 'Read', 'Write'),
+                ('rs', 'impl A { %s fn query(&self) {} }', 'pub', 'pub(crate)'),
+                ('c', '#ifdef %s\nint query(void) { return 1; }\n#endif\n', 'ONE', 'TWO'),
+                ('c', '#define FEATURE %s\n#if FEATURE\nint query(void) {}\n#endif\n', '1', '0'),
+                ('cpp', 'namespace A { int query() { return 1; } } namespace B { int query() '
+                 '{ return %s; } }', '2', '3'),
+                ('cpp', 'class A { %s: int query() const { return 1; } };', 'public', 'private'),
+                ('cpp', 'int %s::query() const { return 1; }', 'A', 'B'),
+                ('cpp', 'int query(int x) {return x;} int query(%s x) {return x;}', 'long', 'short'),
+                ('adb', 'package body %s is\n   procedure Query is\n   begin\n      null;\n'
+                 '   end Query;\nend %s;\n', 'First', 'Second'),
+                ('adb', 'generic\n   type T is %s;\nprocedure Query;\nprocedure Query is\n'
+                 'begin\n   null;\nend Query;\n', 'private', 'limited private'),
+                ('py', 'class A:\n    @%s\n    def query(self): pass\n', 'staticmethod', 'classmethod'),
+                ('py', '@%s\nclass A:\n    def query(self): pass\n', 'public', 'hidden'),
+                ('py', 'def query():\n    def nested(): return %s\n', '1', '2')]:
+            with self.subTest(template=template):
+                self.validate_edit(suffix, template.replace('%s', old), template.replace('%s', new))
+
+    def test_ambiguous_files(self):
+        for suffix, text in [
+                ('cpp', '#if A\nnamespace B {\n#endif\nint query() {}\n}'),
+                ('cpp', '#define METHOD(name) int name() { return 1; }\nMETHOD(query)\n'),
+                ('cpp', 'int (*query(int x))(double) { return nullptr; }'),
+                ('rs', 'impl First { fn query() {}'),
+                ('rs', 'impl<T> First<Vec<T>> { fn query() {} }'),
+                ('rs', 'methods! { fn query() {} }'),
+                ('rs', 'methods!(query);'),
+                ('adb', 'package body A is\n   package body B is\n   end B;\nend A;\n'),
+                ('py', 'if enabled:\n    def query(): pass\n')]:
+            with self.subTest(text=text):
+                self.validate_edit(suffix, text, text+'\n', fallback=True)
+
+    def test_independent_additions(self):
+        for suffix, template, extra in [
+                ('rs', 'impl A {\n    pub fn query(&self) {}\n%s}\n', '    pub fn other(&self) {}\n'),
+                ('rs', 'impl A { fn query() {} %s}', 'fn other() {} '),
+                ('c', 'int query(void) { return 1; }\n%s', 'void other(void) {}\n'),
+                ('cpp', 'namespace A {\nint query() { return 1; }\n%s}\n', 'void other() {}\n'),
+                ('adb', 'package body A is\n   procedure Query is\n   begin\n      null;\n'
+                 '   end Query;\n%send A;\n', '   procedure Other is\n   begin\n      null;\n   end Other;\n'),
+                ('py', 'class A:\n    def query(self): pass\n%s', '    def other(self): pass\n')]:
+            with self.subTest(suffix=suffix):
+                self.validate_edit(suffix, template % '', template % extra, valid=True)
+
+    def test_same_name_different_owners(self):
+        for suffix, source in [
+                ('rs', 'impl A { fn query() {} } impl B { fn query() {} }'),
+                ('cpp', 'namespace A { int query() {} } namespace B { int query() {} }')]:
+            path = 'fixture.'+suffix
+            first = scopes.units(path, source)
+            self.assertEqual(first, scopes.units(path, source))
+            self.assertEqual(len({v for n, v in first.items() if n.endswith('.query')}), 2)
+
+
 class Records(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -103,7 +209,12 @@ class Records(unittest.TestCase):
         for entry, test in zip(entries, tests, strict=True):
             for path, unit in [(entry['dispatch'], entry['symbol']), (entry['test'], test)]:
                 source = scopes.units(path, (ROOT / path).read_text())
-                name = next(k for k in source if k.split('.')[-1] == unit.split('.')[-1])
+                if path == 'rust/ams-mel/tests/ir_instrumentation/buffer_registration.rs':
+                    # scenarios! generates regression bodies alongside admission.
+                    self.assertEqual(set(source), {'file'})
+                    name = 'file'
+                else:
+                    name, = [k for k in source if k.split('.')[-1] == unit.split('.')[-1]]
                 result['sources'].append(dict(path=path, unit=name, sha256=source[name],
                                               predecessors=['baseline'], affected=[key]))
         return result
@@ -121,6 +232,45 @@ class Records(unittest.TestCase):
         b['sha256'] = 'b'*64
         with self.assertRaisesRegex(ir.Invalid, 'contradictory'):
             changes.tip('unit', {'a':a, 'b':b}, shared_source=True)
+
+    def test_shared_file_independent_tasks_and_revalidation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            path = 'rust/shared.rs'
+            target = root / path
+            target.parent.mkdir()
+            template = 'impl Shared {\n    fn query(&self) {}\n%s}\n'
+            original = template % ''
+            baseline = {path: scopes.units(path, original)}
+            target.write_text(original)
+            scopes.validate(evidence.Sources(root), baseline, {})
+            tasks, additions = {}, ''
+            for name, key in [('first', self.first), ('second', self.rust)]:
+                extra = f'    fn {name}(&self) {{}}\n'
+                additions += extra
+                target.write_text(template % extra)
+                record = task(name, key, 'rust')
+                unit = 'impl Shared.'+name
+                record['sources'].append(dict(path=path, unit=unit, affected=[key], predecessors=['baseline'],
+                                              sha256=scopes.units(path, target.read_text())[unit]))
+                _, checks = changes.resolve({name:record}, self.records, ROOT)
+                scopes.validate(evidence.Sources(root), baseline, checks)
+                tasks[name] = record
+            target.write_text(template % additions)
+            for order in itertools.permutations(tasks):
+                decisions, checks = changes.resolve({n:tasks[n] for n in order}, self.records, ROOT)
+                self.assertEqual(len(decisions), 2)
+                scopes.validate(evidence.Sources(root), baseline, checks)
+            target.write_text(target.read_text().replace('fn first', 'pub fn first'))
+            with self.assertRaisesRegex(ir.Invalid, 'impl Shared.first'):
+                scopes.validate(evidence.Sources(root), baseline, checks)
+            refresh = task('refresh', self.first, 'rust')
+            refresh['changes'] = []
+            refresh['sources'] = [dict(tasks['first']['sources'][0], predecessors=['first'],
+                                       sha256=scopes.units(path, target.read_text())['impl Shared.first'])]
+            _, renewed = changes.resolve(tasks | {'refresh':refresh}, self.records, ROOT)
+            scopes.validate(evidence.Sources(root), baseline, renewed)
+            self.assertEqual(baseline, {path: scopes.units(path, original)})
 
     def test_batched_regressions(self):
         initial = reports.ledger(self.records, self.project({}, historical=True))

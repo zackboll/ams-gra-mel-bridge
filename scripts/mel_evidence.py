@@ -2,6 +2,7 @@
 import ast
 import re
 from functools import lru_cache
+from pathlib import Path
 
 import check_ir_api_coverage as ir
 import mel_facets
@@ -27,9 +28,14 @@ class Sources:
                 self.native.setdefault(name, []).append(path)
 
     def _read(self, path):
+        require(isinstance(path, str) and not Path(path).is_absolute() and '..' not in Path(path).parts,
+                'unsafe evidence path')
         target = self.root / path
         require(target.resolve() == target and target.is_relative_to(self.root), 'unsafe evidence: '+path)
-        return ir.file_text(self.root, path)
+        # Cache only within this validation snapshot. The legacy IR reader's
+        # process-wide cache can outlive an edit or branch switch.
+        require(target.is_file(), 'missing evidence path: '+path)
+        return target.read_text()
 
     def _abi(self, name):
         require(re.fullmatch(r'ams_mel_\w+', name) and len(self.native.get(name, [])) == 1,
