@@ -76,11 +76,15 @@ class PublicModuleTests(unittest.TestCase):
         self.assertIs(type(config.sensor_location), ams_mel.ComponentLocation)
 
     def test_scheduling_identity_and_canonical_shared_values(self):
-        from ams_mel import _scheduling, _scheduling_scan, _scheduling_track, _types
+        from ams_mel import _scheduling, _scheduling_prioritized, _scheduling_scan, _scheduling_track
+        from ams_mel import _track_list_request, _types
 
         for value in (_types.SchedulingConfig, _scheduling.SchedulingChannel, _scheduling_scan.SchedulingScanTask,
                       _scheduling_track.SchedulingTrackTarget, _scheduling_track.SchedulingTrackParameters,
-                      _scheduling_track.SchedulingTrackTask):
+                      _scheduling_track.SchedulingTrackTask, _scheduling_prioritized.SchedulingTrackData,
+                      _scheduling_prioritized.SchedulingPrioritizedTrackListCommand,
+                      _track_list_request.TrackListRequest, _track_list_request.TrackListCompleted,
+                      _track_list_request.TrackListRejected):
             name = value.__name__
             for module in (ams_mel, ir):
                 self.assertIn(name, module.__all__)
@@ -163,7 +167,9 @@ class PublicModuleTests(unittest.TestCase):
             self.assertEqual({name for name in dir(module) if not name.startswith("_")
                               and ("TrackList" in name or "PrioritizedTrack" in name)},
                              {"TrackListResponse", "UpdateTrackListResponse", "UpdateTrackListCounters",
-                              "UpdateTrackListOpenError", "UpdateTrackListStream"})
+                              "UpdateTrackListOpenError", "UpdateTrackListStream",
+                              "SchedulingPrioritizedTrackListCommand", "TrackListRequest",
+                              "TrackListCompleted", "TrackListRejected"})
 
     def test_scheduling_task_events_identity_and_private_boundary(self):
         from ams_mel import _scheduling_task_events as impl

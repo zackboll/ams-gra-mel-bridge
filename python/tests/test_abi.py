@@ -393,6 +393,7 @@ class AbiTests(unittest.TestCase):
                              {"SchedulingConfig", "SchedulingChannel", "SchedulingTaskInfo",
                               "SchedulingScanTask", "SchedulingStareParameters", "SchedulingStareTask",
                               "SchedulingTrackTarget", "SchedulingTrackParameters", "SchedulingTrackTask",
+                              "SchedulingTrackData", "SchedulingPrioritizedTrackListCommand",
                               "SCHEDULING_TRACK_TARGET_CAPACITY",
                               "ScheduleCreatedCounters",
                               "ScheduleCreatedOpenError", "ScheduleCreatedStream"})
@@ -450,6 +451,29 @@ class AbiTests(unittest.TestCase):
         ):
             expected.extend(self._layout(record, *fields.split()))
         self.assertEqual(actual, expected)
+
+        rae = _native.IrRangeAzElV1
+        track = _native.IrTrackDataV1
+        span = _native.IrTrackDataSpanV1
+        u32, i32, i64 = ctypes.c_uint32, ctypes.c_int32, ctypes.c_int64
+        self.assertEqual(rae._fields_, [(name, ctypes.c_double) for name in (
+            "range_m", "azimuth_rad", "elevation_rad", "range_rate_mps")])
+        self.assertEqual(track._fields_, [
+            ("timestamp_ns", i64), ("track_id", i32), ("irst_priority", u32), ("reserved_priority", u32),
+            ("irst_precedence", u32), ("reserved_precedence", u32), ("is_skippable", u32),
+            ("maintain_outside_fos", u32), ("irst_track_id", i32), ("position", rae), ("velocity", rae),
+            ("task", u32), ("command_id", u32),
+        ])
+        self.assertEqual(span._fields_, [("data", ctypes.POINTER(track)), ("size", ctypes.c_size_t)])
+        self.assertEqual(_native.IrPrioritizedTrackListCmdV1._fields_, [
+            ("schedule_time_ns", i64), ("time_to_live_ns", i64), ("command_id", u32),
+            ("track_count", u32), ("tracks", span),
+        ])
+        self.assertEqual(_native.IrTrackListResultV1._fields_, [("value", u32), ("error_code", u32)])
+        handle = _native.IrTrackListRequestHandle
+        self.assertIs(handle, ctypes.POINTER(handle._type_))
+        self.assertFalse(handle())
+        self.assertIsNot(handle, _native.IrReturnRequestHandle)
 
     def test_private_scheduling_scan_layout(self) -> None:
         """ScanTask ABI checked against a strict compiled C11 probe."""
