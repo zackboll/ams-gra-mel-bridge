@@ -2,7 +2,7 @@
   "mappings": {
     "helpers.json": "b2c4e93134d286f74e154b80076f5322fde97bc8686c8f91e1f42fe40a25963e",
     "corrections.json": "4346e575f8a01b4d7b5a752aebf08200323be3678f08f84884b04b6ee818a84a",
-    "facets.json": "8a841d5d51c4680897682efe0e580e62b9b12c29bdc8ad34d06946ca65e16373",
+    "facets.json": "d159d3c4f989e7460f9f60966c8006094c7d1a0eeb6fdcd1e2ce2f14f5e32bea",
     "rf.json": "f3f9c82f349cd9c3d0719598c92f38bca0ff0ee73bdf8bfd9ecb47071fc8b1d5"
   },
   "sources": {
@@ -42,8 +42,8 @@
     "ada/src/ams-mel-ir-discovery.ads": "1f13b34e252491e4b932a76059a7d1d11ce312c344f11a662de34d35f35a59ab",
     "ada/src/ams-mel-ir-erase.adb": "67d1498389501e25bd978c66c6cd4704fd7f520bb3b067590ddc8ef8e13d8540",
     "ada/src/ams-mel-ir-erase.ads": "f526965f8f2166087f646f0c0b0a027a02d421b599b8e4a7b17a710e889d6eba",
-    "ada/src/ams-mel-ir-health_status-metadata.adb": "dfbc5defd764489d92e5cb999f1a676100ed961233a87d7950086964a5a8f996",
-    "ada/src/ams-mel-ir-health_status-metadata.ads": "a629089e24b6350b9763cbacd6cf851e9e87b76d118fe774b8b6ee65614c913d",
+    "ada/src/ams-mel-ir-health_status-metadata.adb": "824d2218e7fad12871e0ef745e9c9980f9bfdaf2c456d6cafda77acd7f939e8f",
+    "ada/src/ams-mel-ir-health_status-metadata.ads": "cef9f977c06cab7de1b4d08b9cbcd1e1e4a9efe1f59419512cb27038e3340e2c",
     "ada/src/ams-mel-ir-health_status.adb": "d114a876d51b9912c0e129ba1141ac8dfd8585e6b0cc43c50613b7083a74682b",
     "ada/src/ams-mel-ir-health_status.ads": "5fb3a8d7d08c2330b5b770241c1f724d551958ec8484c57f4736702e23f75b61",
     "ada/src/ams-mel-ir-image-checkouts.adb": "297102e6e99de76ac5430da8da6eb86ab62945105abc08d2a781c14bf53d69c2",
@@ -116,7 +116,7 @@
     "ada/src/ams-mel-status.ads": "309b6e11b9979a86661ea65807c534b156da3f42e84e451dfbb3226540127f06",
     "ada/src/ams-mel.adb": "8b2ad2e777b78409e165f22bf1d1468c645f841b4cba54c458f02a20ba90739e",
     "ada/src/ams-mel.ads": "9961df38877a050a5677d5f42f684794a2043d3db07853979038389d15697674",
-    "ada/src/ams-mel_c_api.ads": "f6576f8a36002a760532e48d727d4f954439cb6dedaaaa37b4a943085f2a4b13",
+    "ada/src/ams-mel_c_api.ads": "31c1558a950e7ace84f8e07d84d5538cd6fc9892dedc5280058f7ec080aaea77",
     "ada/tests/src/ams_mel_ir_buffer_tests.adb": "b7f008255a38220ef336adfc084ee233013b3fc865e5092428231b2190fc8ef5",
     "ada/tests/src/ams_mel_ir_c2_metadata_tests.adb": "7a5cc3cc39890de5ceea712f088a1803bb26098b4e0edfa654100127f072fe15",
     "ada/tests/src/ams_mel_ir_c2_system_data_tests.adb": "f384fcc104768e5f77ac217eb336960a893b6874662b8a05973ba3e8f305254d",
@@ -142,6 +142,7 @@
     "ada/tests/src/ams_mel_ir_image_odm_tests.adb": "cefa218e9bd360936cf934246b172d34dfab4eccbfcc6b826e44b8d0072319fd",
     "ada/tests/src/ams_mel_ir_image_tests.adb": "b3757efb0628cc4adcecf9c351709223d41d2c7d2d3bfe5bed640c20d955b3f6",
     "ada/tests/src/ams_mel_ir_instrumentation_tests.adb": "8351bcd12b54fff91a5779e8935410c2a5daa67da23b3adef51c7af4c35a0f47",
+    "ada/tests/src/ams_mel_ir_lf_status_tests.adb": "961ea9d685564f2702c5feb7cbfbf3641cf707fcb794b4d778050cfe0b4bada4",
     "ada/tests/src/ams_mel_ir_los3d_tests.adb": "d4a09e20c8206a6073acfaf6706be52b1b827ba4243d7d80867a6a565f0f9a7d",
     "ada/tests/src/ams_mel_ir_prioritized_tests.adb": "788b1b975831595aafd018ceb38b8dc5e783f5df1905b0af8ef3484ebd0ee3cc",
     "ada/tests/src/ams_mel_ir_registration_tests.adb": "d573df5041073920057e7ba34a0300e6132a4b3871e153cf7dee3c1892677566",

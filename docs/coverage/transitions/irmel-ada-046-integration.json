@@ -1,0 +1,264 @@
+[
+  {
+    "changes": [
+      {
+        "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "layer": "native",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "layer": "ada",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Separate mock only. No unregister or fault processing.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "layer": "rust",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "layer": "python",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::FaultEnum",
+        "layer": "native",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::FaultEnum",
+        "layer": "ada",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected. IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::FaultEnum",
+        "layer": "rust",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::FaultEnum",
+        "layer": "python",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::HealthStatusChannel",
+        "layer": "native",
+        "metric": "interface",
+        "previous": {
+          "limitation": "Interface owner roll-up; consult individual operations.",
+          "qualification": "not_established",
+          "status": "partial"
+        },
+        "proposed": {
+          "limitation": "Interface owner roll-up; consult individual operations.",
+          "qualification": "not_established",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatus",
+        "layer": "native",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatus",
+        "layer": "ada",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected. IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatus",
+        "layer": "rust",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatus",
+        "layer": "python",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatusEnum",
+        "layer": "native",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatusEnum",
+        "layer": "ada",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected. IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatusEnum",
+        "layer": "rust",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::LFStatusEnum",
+        "layer": "python",
+        "metric": "representation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "missing"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        }
+      }
+    ],
+    "evidence": "docs/irmel-ada-046-health-lf-status-metadata.md",
+    "qualification": "Existing LFStatus compiled mock and merged C/Ada tests; no safe Python or Rust receiver.",
+    "reason": "Reconcile the adopted inventory with already reviewed LFStatus native/Ada evidence and private Python/Rust bindings; authoritative Ada decisions are unchanged."
+  }
+]

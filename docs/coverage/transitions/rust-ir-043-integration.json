@@ -1,0 +1,54 @@
+[
+  {
+    "changes": [
+      {
+        "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "layer": "rust",
+        "metric": "inherited",
+        "previous": {
+          "limitation": "Generic path exists but no family-specific qualification in RUST-IR-040.",
+          "qualification": "not_established",
+          "status": "unverified"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "layer": "rust",
+        "metric": "inherited",
+        "previous": {
+          "limitation": "Generic path exists but no family-specific qualification in RUST-IR-040.",
+          "qualification": "not_established",
+          "status": "unverified"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::InstrumentationChannel",
+        "layer": "rust",
+        "metric": "interface",
+        "previous": {
+          "limitation": "Interface owner roll-up; consult individual operations.",
+          "qualification": "not_established",
+          "status": "partial"
+        },
+        "proposed": {
+          "limitation": "Interface owner roll-up; consult individual operations.",
+          "qualification": "not_established",
+          "status": "complete"
+        }
+      }
+    ],
+    "evidence": "docs/rust-ir-043-instrumentation-buffer-registration.md",
+    "qualification": "Existing compiled-mock Instrumentation contract and rerun Rust workspace; no new Rust implementation.",
+    "reason": "Reconcile the already merged Instrumentation Buffer campaign with the later-adopted structured inventory."
+  }
+]

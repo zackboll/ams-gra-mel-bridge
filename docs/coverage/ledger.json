@@ -1746,7 +1746,7 @@
     "status": {
       "native": "complete",
       "ada": "complete",
-      "rust": "unverified",
+      "rust": "complete",
       "python": "raw_binding_only"
     },
     "requirement": "required",
@@ -1758,11 +1758,8 @@
     "qualification": {
       "native": "mock_profile",
       "ada": "mock_profile",
-      "rust": "not_established",
+      "rust": "mock_profile",
       "python": "not_established"
-    },
-    "limits": {
-      "rust": "Generic path exists but no family-specific qualification in RUST-IR-040."
     }
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
@@ -1848,7 +1845,7 @@
     "status": {
       "native": "complete",
       "ada": "complete",
-      "rust": "unverified",
+      "rust": "complete",
       "python": "raw_binding_only"
     },
     "requirement": "required",
@@ -1860,11 +1857,8 @@
     "qualification": {
       "native": "mock_profile",
       "ada": "mock_profile",
-      "rust": "not_established",
+      "rust": "mock_profile",
       "python": "not_established"
-    },
-    "limits": {
-      "rust": "Generic path exists but no family-specific qualification in RUST-IR-040."
     }
   },
   "MonitorMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
@@ -7303,10 +7297,10 @@
     "interface": "HealthStatusChannel",
     "category": "metadata",
     "status": {
-      "native": "missing",
-      "ada": "missing",
-      "rust": "missing",
-      "python": "missing"
+      "native": "complete",
+      "ada": "complete",
+      "rust": "raw_binding_only",
+      "python": "raw_binding_only"
     },
     "requirement": "conditional",
     "delivery": "void(Channel&,const LFStatus*const)",
@@ -7316,10 +7310,14 @@
       "ir:type:ams::iface::irmel::Return"
     ],
     "qualification": {
-      "native": "not_established",
-      "ada": "not_established",
+      "native": "mock_profile",
+      "ada": "mock_profile",
       "rust": "not_established",
       "python": "not_established"
+    },
+    "limits": {
+      "native": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+      "ada": "Separate mock only. No unregister or fault processing."
     }
   },
   "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)": {
@@ -8664,7 +8662,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "complete",
-      "python": "raw_binding_only"
+      "python": "complete"
     },
     "requirement": "required",
     "required_types": [
@@ -8676,7 +8674,7 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "mock_profile",
-      "python": "not_established"
+      "python": "mock_profile"
     },
     "limits": {
       "native": "Mock-provider qualification only; no physical tracking or execution guarantee.",
@@ -11843,10 +11841,10 @@
     "interface": "FaultEnum",
     "category": "enum class",
     "status": {
-      "native": "missing",
-      "ada": "missing",
-      "rust": "missing",
-      "python": "missing"
+      "native": "complete",
+      "ada": "complete",
+      "rust": "raw_binding_only",
+      "python": "raw_binding_only"
     },
     "members": {
       "6eb44d5f7ff50c835584": "None",
@@ -11856,10 +11854,14 @@
     },
     "dependencies": [],
     "qualification": {
-      "native": "not_established",
-      "ada": "not_established",
+      "native": "mock_profile",
+      "ada": "mock_profile",
       "rust": "not_established",
       "python": "not_established"
+    },
+    "limits": {
+      "native": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+      "ada": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected. IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence."
     },
     "family": "LFStatus.h"
   },
@@ -11993,7 +11995,7 @@
     "interface": "HealthStatusChannel",
     "category": "class",
     "status": {
-      "native": "partial",
+      "native": "complete",
       "ada": "partial",
       "rust": "partial",
       "python": "partial"
@@ -12582,7 +12584,7 @@
     "status": {
       "native": "complete",
       "ada": "complete",
-      "rust": "partial",
+      "rust": "complete",
       "python": "partial"
     },
     "dependencies": [
@@ -12746,10 +12748,10 @@
     "interface": "LFStatus",
     "category": "class",
     "status": {
-      "native": "missing",
-      "ada": "missing",
-      "rust": "missing",
-      "python": "missing"
+      "native": "complete",
+      "ada": "complete",
+      "rust": "raw_binding_only",
+      "python": "raw_binding_only"
     },
     "members": {
       "dc1acc887a59eae99634": "[[nodiscard]] const std::string& getApertureConfigID() const",
@@ -12766,10 +12768,14 @@
       "ir:type:ams::iface::irmel::LFStatusEnum"
     ],
     "qualification": {
-      "native": "not_established",
-      "ada": "not_established",
+      "native": "mock_profile",
+      "ada": "mock_profile",
       "rust": "not_established",
       "python": "not_established"
+    },
+    "limits": {
+      "native": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+      "ada": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected. IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence."
     },
     "family": "LFStatus.h"
   },
@@ -12779,10 +12785,10 @@
     "interface": "LFStatusEnum",
     "category": "enum class",
     "status": {
-      "native": "missing",
-      "ada": "missing",
-      "rust": "missing",
-      "python": "missing"
+      "native": "complete",
+      "ada": "complete",
+      "rust": "raw_binding_only",
+      "python": "raw_binding_only"
     },
     "members": {
       "e4b6c7bef95881c5f164": "Initializing",
@@ -12791,10 +12797,14 @@
     },
     "dependencies": [],
     "qualification": {
-      "native": "not_established",
-      "ada": "not_established",
+      "native": "mock_profile",
+      "ada": "mock_profile",
       "rust": "not_established",
       "python": "not_established"
+    },
+    "limits": {
+      "native": "IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence.",
+      "ada": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected. IRMEL-ADA-046 qualified owned receive-only snapshots with the compiled mock; no physical interpretation or callback quiescence."
     },
     "family": "LFStatus.h"
   },
@@ -13303,7 +13313,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "unverified",
-      "python": "unverified"
+      "python": "partial"
     },
     "members": {
       "d9a271f9819ff8284582": "PrioritizedTrackListCmd(std::chrono::nanoseconds sch, std::chrono::nanoseconds live, std::uint32_t cmdId, std::uint32_t cnt, std::vector<TrackData> trk)",
@@ -13326,13 +13336,13 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "not_established",
-      "python": "not_established"
+      "python": "mock_profile"
     },
     "limits": {
       "native": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "ada": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "rust": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
-      "python": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+      "python": "Owned values and exact receipts are demonstrated by PY-MEL-042; no complete per-type and nested facet audit is asserted here."
     },
     "family": "PrioritizedTrackListCmd.h"
   },
@@ -14760,7 +14770,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "unverified",
-      "python": "unverified"
+      "python": "partial"
     },
     "members": {
       "e551b9a5d75746cfc1dc": "[[nodiscard]] std::chrono::nanoseconds getTimestamp() const",
@@ -14797,13 +14807,13 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "not_established",
-      "python": "not_established"
+      "python": "mock_profile"
     },
     "limits": {
       "native": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "ada": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "rust": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
-      "python": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+      "python": "Owned values and exact receipts are demonstrated by PY-MEL-042; no complete per-type and nested facet audit is asserted here."
     },
     "family": "TrackData.h"
   },
@@ -14914,7 +14924,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "unverified",
-      "python": "unverified"
+      "python": "partial"
     },
     "members": {
       "ceb574bbbb80436358e8": "None",
@@ -14927,13 +14937,13 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "not_established",
-      "python": "not_established"
+      "python": "mock_profile"
     },
     "limits": {
       "native": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "ada": "Mock-provider qualification only; no physical tracking or execution guarantee.",
       "rust": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
-      "python": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding."
+      "python": "Owned values and exact receipts are demonstrated by PY-MEL-042; no complete per-type and nested facet audit is asserted here."
     },
     "family": "TrackListResponse.h"
   },

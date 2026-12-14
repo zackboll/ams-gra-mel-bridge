@@ -17,8 +17,8 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ImageChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | partial | raw_binding_only |
 | `ImageChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | partial | raw_binding_only |
 | `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | raw_binding_only |
-| `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | unverified | raw_binding_only |
-| `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | unverified | raw_binding_only |
+| `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
+| `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
 | `SchedulingChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | raw_binding_only |
 | `SchedulingChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
 | `SchedulingChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
@@ -127,12 +127,12 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)` | complete | complete | partial | complete |
 | `ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()` | complete | complete | partial | complete |
 | `ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | partial | raw_binding_only |
+| `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CameraCommandResp*const)>)` | complete | complete | raw_binding_only | complete |
 | `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:operation:ams::iface::irmel::ImageChannel::send(CameraCommand)` | complete | complete | raw_binding_only | raw_binding_only |
-| `ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)` | complete | complete | complete | raw_binding_only |
 | `ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)` | complete | complete | raw_binding_only | complete |
 | `ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)` | complete | complete | raw_binding_only | complete |
@@ -184,6 +184,7 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:type:ams::iface::irmel::EraseCommandType` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::EventType` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::Failure` | complete | complete | unverified | unverified |
+| `ir:type:ams::iface::irmel::FaultEnum` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:type:ams::iface::irmel::FrameHeader` | complete | complete | partial | partial |
 | `ir:type:ams::iface::irmel::HotRegion` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::HotRegionTypeEnum` | complete | complete | unverified | unverified |
@@ -199,6 +200,8 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:type:ams::iface::irmel::InstrumentationReport` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::IrstTrackMode` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::IrstTrackState` | complete | complete | unverified | unverified |
+| `ir:type:ams::iface::irmel::LFStatus` | complete | complete | raw_binding_only | raw_binding_only |
+| `ir:type:ams::iface::irmel::LFStatusEnum` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:type:ams::iface::irmel::LOS3D_KinematicsType` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:type:ams::iface::irmel::LOS3D_OrientationCovariance` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:type:ams::iface::irmel::LineOfSightEuler` | complete | complete | unverified | unverified |
@@ -209,7 +212,7 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:type:ams::iface::irmel::NavError` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::NavigationReportResp` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::PixelFormat` | complete | complete | unverified | unverified |
-| `ir:type:ams::iface::irmel::PrioritizedTrackListCmd` | complete | complete | unverified | unverified |
+| `ir:type:ams::iface::irmel::PrioritizedTrackListCmd` | complete | complete | unverified | partial |
 | `ir:type:ams::iface::irmel::Priority` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::ReferenceFrame` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D` | complete | complete | raw_binding_only | raw_binding_only |
@@ -237,9 +240,9 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:type:ams::iface::irmel::TaskListAction` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::TempPoint::PixelValue` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::TempPointType` | complete | complete | unverified | unverified |
-| `ir:type:ams::iface::irmel::TrackData` | complete | complete | unverified | unverified |
+| `ir:type:ams::iface::irmel::TrackData` | complete | complete | unverified | partial |
 | `ir:type:ams::iface::irmel::TrackDataUpdate` | complete | complete | unverified | unverified |
-| `ir:type:ams::iface::irmel::TrackListResponse` | complete | complete | unverified | unverified |
+| `ir:type:ams::iface::irmel::TrackListResponse` | complete | complete | unverified | partial |
 | `ir:type:ams::iface::irmel::TrackStatus` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::TrackTaskData` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::TrackTaskParam` | complete | complete | unverified | unverified |
