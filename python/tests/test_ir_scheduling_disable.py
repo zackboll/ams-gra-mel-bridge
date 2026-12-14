@@ -104,6 +104,8 @@ class BoundaryTests(unittest.TestCase):
                 self.assertIs(error.kind, PROTOCOL)
                 self.assertEqual((error.native_status, error.provider_return, error.diagnostic_required),
                                  (0, returned, size))
+                if data == b"nonempty\0":
+                    self.assertEqual(error.diagnostic, "nonempty")
 
     def test_success_and_no_op(self):
         for returned in (0, ABSENT):
@@ -355,13 +357,19 @@ class MockScenario(foundation.MockScenario):
         for request in second:
             self.error(m.ErrorKind.TIMEOUT, lambda: request.wait(0), n.AMS_MEL_TIMEOUT)
         streams[5].close()
-        # Closing ScanPerformance must not stop the other five queues, whose
-        # next reports are still available after terminal owner Close.
+        with self.pin() as library:
+            emit_ack = foundation.bind(library, "mock_scheduling_ack_deliver", c.c_uint32, c.c_uint32, c.c_uint)
+            self.assertEqual(emit_ack(99, 100, 0), 1)
+        self.assertEqual(streams[0].counters().events_received, 8)
+        # Closing ScanPerformance did not stop delivery to Ack. Terminal
+        # owner Close stops all five remaining queues but lets them drain.
         channel.close()
         session.close()
         self.assertEqual(self.count("channel_detached"), 0)
-        for stream in streams[:5]:
-            stream.receive(0)
+        for stream, queued in zip(streams[:5], (2, 1, 1, 1, 1), strict=True):
+            reports = [stream.receive(0) for _ in range(queued)]
+            if stream is streams[0]:
+                self.assertEqual([report.command_id for report in reports], [71, 99])
             self.error(m.ErrorKind.STREAM_STOPPED, lambda: stream.receive(0), n.AMS_MEL_STREAM_STOPPED)
         for request in second:
             self.error(m.ErrorKind.TIMEOUT, lambda: request.wait(0), n.AMS_MEL_TIMEOUT)
@@ -369,6 +377,9 @@ class MockScenario(foundation.MockScenario):
         self.check_unloaded()
         self.assertEqual(self.count("scheduling_disabled"), 2)
         self.assertEqual(self.count("channel_detached"), 1)
+        self.assertEqual(tuple(self.count("scheduling_" + event) for event in (
+            "abort_task_exec", "stare_task_exec", "scan_task_exec", "track_task_exec",
+            "prioritized_track_list_sent")), (2,) * 5)
         check_report(self, initial_scan, 0)
         check_report(self, original_scan, 1)
         # Keep the observers and stream wrappers alive through provider unload.

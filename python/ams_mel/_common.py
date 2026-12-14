@@ -216,7 +216,7 @@ class ChannelView:
         if status == _native.AMS_MEL_OK:
             if size != 1 or provider_return not in (None, _native.AMS_MEL_IR_RETURN_SUCCESS):
                 raise ChannelOperationError(
-                    ErrorKind.PROTOCOL_INCONSISTENCY, "contradictory native Disable success",
+                    ErrorKind.PROTOCOL_INCONSISTENCY, message or "contradictory native Disable success",
                     size, status, provider_return,
                 )
             return
