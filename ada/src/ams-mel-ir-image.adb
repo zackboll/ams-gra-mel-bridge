@@ -146,13 +146,38 @@ package body AMS.MEL.IR.Image is
    begin
       Ignored := C.IR_Frame_Snapshot_Close (Handle'Access, D'Address, D'Length, R'Access);
    end Close;
+   function Open
+     (Parent : Session; Config : Image_Config; Agreement : Acquisition_Agreement)
+      return Image_Stream
+   is
+      Raw : aliased constant C.IR_Acquisition_V1 :=
+        (Profile    => 2,
+         Bit_Depth  =>
+           (case Agreement.Depth is
+              when Mono10 => 10,
+              when Mono12 => 12,
+              when Mono14 => 14,
+              when Mono16 => 16),
+         Byte_Order => Byte_Order'Pos (Agreement.Order),
+         Alignment  => Bit_Alignment'Pos (Agreement.Alignment));
+   begin
+      if (Agreement.Depth = Mono16) /= (Agreement.Alignment = Full_Width) then
+         raise Constraint_Error with "invalid significant-bit alignment";
+      end if;
+      return Attach_Image (Parent, Config, Raw'Access);
+   end Open;
+
    --  Converts every small metadata field of a native frame snapshot view
    --  into Ada-owned storage and records the bulk pixel payload as a borrowed
    --  address/length pair. The payload itself is deliberately NOT copied here:
    --  this one conversion serves both the owned-copy Receive path, which adds
    --  its own explicit copy afterwards, and the borrowed Acquire_Frame path,
    --  which never copies the payload at all.
-   function To_Lease_Metadata (Raw : C.IR_Frame_Snapshot_V1) return Lease_Metadata is
+   function To_Lease_Metadata
+     (Raw : C.IR_Frame_Snapshot_V1; Description : C.IR_Representation_V1) return Lease_Metadata
+   is
+      A      : C.IR_Acquisition_V1 renames Description.Admitted;
+      Pitch  : constant C.Size_T := Description.Row_Pitch_Bytes;
       Result : Lease_Metadata;
    begin
       if Raw.Pixel_Format > 2 or else Raw.Image_Type > 2 or else Raw.Image_Flip > 3 then
@@ -262,12 +287,60 @@ package body AMS.MEL.IR.Image is
       if Result.Payload_Size > 0 and then Result.Payload = System.Null_Address then
          raise Provider_Error with "native pixel span has a null pointer with a nonzero size";
       end if;
+      --  Check the returned contract and byte bounds before creating an Ada view.
+      --  Division avoids forming width * height * 2 in a narrower type.
+      if Raw.Pixel_Format /= 0
+        or else Raw.Number_Of_Bands /= 1
+        or else Raw.Width = 0
+        or else Raw.Height = 0
+        or else Pitch = 0
+        or else Pitch > C.Size_T (Natural'Last)
+        or else (if A.Profile = 1
+                 then
+                   A.Bit_Depth /= 8
+                   or else Raw.Bits_Per_Pixel /= 8
+                   or else A.Byte_Order /= 0
+                   or else A.Alignment /= 0
+                   or else Pitch /= C.Size_T (Raw.Width)
+                 else
+                   A.Profile /= 2
+                   or else A.Bit_Depth not in 10 | 12 | 14 | 16
+                   or else Raw.Bits_Per_Pixel /= 16
+                   or else A.Byte_Order not in 1 .. 2
+                   or else (if A.Bit_Depth = 16
+                            then A.Alignment /= 0
+                            else A.Alignment not in 1 .. 2)
+                   or else Pitch mod 2 /= 0
+                   or else Pitch / 2 /= C.Size_T (Raw.Width))
+        or else ((Raw.Pixels.Size /= 0 or else A.Profile /= 1)
+                 and then (Raw.Pixels.Size mod Pitch /= 0
+                           or else Raw.Pixels.Size / Pitch /= C.Size_T (Raw.Height)))
+      then
+         raise Provider_Error with "invalid native image representation";
+      end if;
+      Result.Layout :=
+        (Format             => Result.Format,
+         Reported_Bit_Depth => A.Bit_Depth,
+         Bits_Per_Pixel     => Result.BPP,
+         Width              => Result.W,
+         Height             => Result.H,
+         Number_Of_Bands    => Result.Bands,
+         Band_Index         => Result.Band,
+         Storage            => Byte_Aligned,
+         Sample             => Unsigned_Integer,
+         Order              => Byte_Order'Val (A.Byte_Order),
+         Storage_Bits       => Result.BPP,
+         Row_Pitch_Bytes    => Natural (Pitch),
+         Payload_Bytes      => Result.Payload_Size);
+      Result.Placement := Bit_Alignment'Val (A.Alignment);
       return Result;
    end To_Lease_Metadata;
 
    --  Reads the snapshot view and converts the metadata. Never closes the
    --  snapshot; the caller owns that decision.
-   function View_Metadata (Handle : C.Frame_Snapshot_Handle) return Lease_Metadata is
+   function View_Metadata
+     (Handle : C.Frame_Snapshot_Handle; Description : C.IR_Representation_V1) return Lease_Metadata
+   is
       Address : aliased System.Address := System.Null_Address;
       D       : aliased Diagnostic := [others => Interfaces.C.nul];
       R       : aliased C.Size_T := 0;
@@ -276,7 +349,7 @@ package body AMS.MEL.IR.Image is
       if Address = System.Null_Address then
          raise Provider_Error with "native frame snapshot returned a null view";
       end if;
-      return To_Lease_Metadata (To_View (Address).all);
+      return To_Lease_Metadata (To_View (Address).all, Description);
    end View_Metadata;
 
    --  Dequeues one native snapshot. On any failure the output handle stays
@@ -284,16 +357,18 @@ package body AMS.MEL.IR.Image is
    procedure Acquire_Snapshot
      (Object               : AMS.MEL.IR.Image_Stream;
       Timeout_Milliseconds : Natural;
-      Handle               : aliased in out C.Frame_Snapshot_Handle)
+      Handle               : aliased in out C.Frame_Snapshot_Handle;
+      Description          : aliased out C.IR_Representation_V1)
    is
       D : aliased Diagnostic := [others => Interfaces.C.nul];
       R : aliased C.Size_T := 0;
    begin
       Check
-        (C.IR_Stream_Receive_Snapshot
+        (C.IR_Stream_Receive_Snapshot_V2
            (Object.Handle,
             Interfaces.Unsigned_32 (Timeout_Milliseconds),
             Handle'Access,
+            Description'Access,
             D'Address,
             D'Length,
             R'Access),
@@ -325,12 +400,13 @@ package body AMS.MEL.IR.Image is
    function Receive
      (Object : AMS.MEL.IR.Image_Stream; Timeout_Milliseconds : Natural := 0) return Full_Frame
    is
-      Handle : aliased C.Frame_Snapshot_Handle := C.Null_Frame_Snapshot;
+      Description : aliased C.IR_Representation_V1;
+      Handle      : aliased C.Frame_Snapshot_Handle := C.Null_Frame_Snapshot;
    begin
-      Acquire_Snapshot (Object, Timeout_Milliseconds, Handle);
+      Acquire_Snapshot (Object, Timeout_Milliseconds, Handle, Description);
       begin
          declare
-            Meta   : constant Lease_Metadata := View_Metadata (Handle);
+            Meta   : constant Lease_Metadata := View_Metadata (Handle, Description);
             Result : Full_Frame;
             --  Compatibility path: this API is documented as owned/copying, so
             --  the payload is explicitly copied into Ada storage here and the
@@ -343,6 +419,8 @@ package body AMS.MEL.IR.Image is
                end loop;
             end Copy_Into;
          begin
+            Result.Layout := Meta.Layout;
+            Result.Placement := Meta.Placement;
             Result.Time := Meta.Time;
             Result.Integration := Meta.Integration;
             Result.W := Meta.W;
@@ -436,55 +514,21 @@ package body AMS.MEL.IR.Image is
 
    --  The v1 acquisition contract fixes capability depth at Open. Do not
    --  infer it from frame bpp or query a possibly closed or changed channel.
-   function Mono8_Representation
-     (Format           : Channel.Pixel_Format;
-      BPP, W, H, Bands : Interfaces.Unsigned_32;
-      Band             : Byte;
-      Bytes            : Natural) return Image_Representation
-   is
-      use type Channel.Pixel_Format;
-      use type Interfaces.Unsigned_64;
-   begin
-      if Bytes = 0
-        or else Format /= Channel.Mono
-        or else BPP /= 8
-        or else Bands /= 1
-        or else Interfaces.Unsigned_64 (W) * Interfaces.Unsigned_64 (H)
-                /= Interfaces.Unsigned_64 (Bytes)
-      then
-         raise Provider_Error with "invalid Mono8 payload representation";
-      end if;
-      return
-        (Format             => Format,
-         Reported_Bit_Depth => 8,
-         Bits_Per_Pixel     => BPP,
-         Width              => W,
-         Height             => H,
-         Number_Of_Bands    => Bands,
-         Band_Index         => Band,
-         Storage            => Byte_Aligned,
-         Sample             => Unsigned_Integer,
-         Order              => Unspecified_Order,
-         Storage_Bits       => 8,
-         Row_Pitch_Bytes    => Natural (W),
-         Payload_Bytes      => Bytes);
-   end Mono8_Representation;
-
    function Representation (Value : Full_Frame) return Image_Representation is
    begin
       if Payload_Byte_Count (Value) = 0 then
-         raise Provider_Error with "empty image frame";
+         raise Provider_Error with "empty or closed image frame";
       end if;
-      return
-        Mono8_Representation
-          (Value.Format,
-           Value.BPP,
-           Value.W,
-           Value.H,
-           Value.Bands,
-           Value.Band,
-           Payload_Byte_Count (Value));
+      return Value.Layout;
    end Representation;
+
+   function Alignment (Value : Full_Frame) return Bit_Alignment is
+   begin
+      if Payload_Byte_Count (Value) = 0 then
+         raise Provider_Error with "empty or closed image frame";
+      end if;
+      return Value.Placement;
+   end Alignment;
 
    function Pixels (Value : Full_Frame) return AMS.MEL.IR.Pixel_Array is
       Result : AMS.MEL.IR.Pixel_Array (1 .. Natural (Value.Data.Length));
@@ -729,15 +773,17 @@ package body AMS.MEL.IR.Image is
    --  library are unloaded only after the last lease releases its buffer.
 
    function Acquire_Frame
-     (Object : AMS.MEL.IR.Image_Stream; Timeout_Milliseconds : Natural := 0) return Frame_Lease is
+     (Object : AMS.MEL.IR.Image_Stream; Timeout_Milliseconds : Natural := 0) return Frame_Lease
+   is
+      Description : aliased C.IR_Representation_V1;
    begin
       return Result : Frame_Lease do
-         Acquire_Snapshot (Object, Timeout_Milliseconds, Result.Owner.Handle);
+         Acquire_Snapshot (Object, Timeout_Milliseconds, Result.Owner.Handle, Description);
          begin
             --  Only small metadata is converted here. The payload is retained
             --  as the snapshot's own address and length; nothing payload-sized
             --  is allocated or copied.
-            Result.Owner.Data := View_Metadata (Result.Owner.Handle);
+            Result.Owner.Data := View_Metadata (Result.Owner.Handle, Description);
          exception
             when others =>
                --  A metadata conversion failure must not leak the snapshot.
@@ -800,21 +846,20 @@ package body AMS.MEL.IR.Image is
    is (Pixel_Count (Frame));
 
    function Representation (Frame : Frame_Lease) return Image_Representation is
-      Data : Lease_Metadata renames Frame.Owner.Data;
    begin
-      if not Is_Open (Frame) then
-         raise Provider_Error with "IR frame lease is closed";
+      if Payload_Byte_Count (Frame) = 0 then
+         raise Provider_Error with "empty or closed image frame";
       end if;
-      return
-        Mono8_Representation
-          (Data.Format,
-           Data.BPP,
-           Data.W,
-           Data.H,
-           Data.Bands,
-           Data.Band,
-           Payload_Byte_Count (Frame));
+      return Frame.Owner.Data.Layout;
    end Representation;
+
+   function Alignment (Frame : Frame_Lease) return Bit_Alignment is
+   begin
+      if Payload_Byte_Count (Frame) = 0 then
+         raise Provider_Error with "empty or closed image frame";
+      end if;
+      return Frame.Owner.Data.Placement;
+   end Alignment;
 
    procedure With_Pixels
      (Frame : Frame_Lease; Process : not null access procedure (Pixels : AMS.MEL.IR.Pixel_Array)) is

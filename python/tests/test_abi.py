@@ -1900,6 +1900,7 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_session_close",
                 "ams_mel_shutdown",
                 "ams_mel_ir_stream_open",
+                "ams_mel_ir_stream_open_v2",
                 "ams_mel_ir_image_control_open",
                 "ams_mel_ir_stream_start",
                 "ams_mel_ir_stream_receive",
@@ -1914,6 +1915,7 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_ir_navigation_request_wait",
                 "ams_mel_ir_navigation_request_close",
                 "ams_mel_ir_stream_receive_snapshot",
+                "ams_mel_ir_stream_receive_snapshot_v2",
                 "ams_mel_ir_frame_snapshot_view",
                 "ams_mel_ir_frame_snapshot_close",
                 "ams_mel_ir_stream_get_counters",
@@ -2159,8 +2161,8 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_rf_product_rx_event_close",
             ),
         )
-        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 376)
-        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 376)
+        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 378)
+        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 378)
         repository = Path(__file__).resolve().parents[2]
         exports = (repository / "native/src/exports.map").read_text(encoding="utf-8")
         exported = sorted(
@@ -2168,7 +2170,7 @@ class AbiTests(unittest.TestCase):
             for line in exports.splitlines()
             if line.strip().startswith("ams_mel_")
         )
-        self.assertEqual(len(exported), 376)
+        self.assertEqual(len(exported), 378)
         self.assertEqual(sorted(_native.BOUND_FUNCTION_NAMES), exported)
         for name in _native.BOUND_FUNCTION_NAMES:
             function = getattr(_native, name)
@@ -2632,6 +2634,8 @@ class AbiTests(unittest.TestCase):
         expected.extend(self._layout(_native.IrSensorInertialStateSpanV1, 'data', 'size'))
         expected.extend(self._layout(_native.IrSensorNavStateV1, 'position', 'position_error', 'velocity', 'velocity_error', 'acceleration', 'acceleration_error', 'orientation', 'orientation_error', 'orientation_velocity', 'orientation_velocity_error', 'orientation_acceleration', 'orientation_acceleration_error', 'coordinate_system'))
         expected.extend(self._layout(_native.IrSensorNavStateSpanV1, 'data', 'size'))
+        expected.extend(self._layout(_native.IrAcquisitionV1, 'profile', 'bit_depth', 'byte_order', 'alignment'))
+        expected.extend(self._layout(_native.IrRepresentationV1, 'admitted', 'row_pitch_bytes'))
         expected.extend(self._layout(_native.IrFrameSnapshotV1, 'system_time_ns', 'integration_time_ns', 'width', 'height', 'bits_per_pixel', 'number_of_bands', 'horizontal_fov_rad', 'vertical_fov_rad', 'contributing_sensor', 'pixel_format', 'frame_id', 'subframe_id', 'subframe_total', 'image_type', 'image_flip', 'image_flags', 'dither_row', 'dither_column', 'row_offset', 'column_offset', 'sensor_inertial_states', 'sensor_nav_states', 'band_index', 'pixels'))
         expected.extend([ctypes.sizeof(_native.IrFrameSnapshotHandle), ctypes.alignment(_native.IrFrameSnapshotHandle)])
         expected.extend([

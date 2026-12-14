@@ -340,6 +340,10 @@ package AMS.MEL.IR is
    --  conversions and common operations enforce that resource's lifetime/state.
 
 private
+   function Attach_Image
+     (Parent    : Session;
+      Config    : Image_Config;
+      Agreement : access constant AMS.MEL_C_API.IR_Acquisition_V1) return Image_Stream;
    package US renames Ada.Strings.Unbounded;
    type UCI_ID is record
       Value : UUID;

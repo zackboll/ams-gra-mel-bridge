@@ -670,6 +670,23 @@ if ams_mel_shutdown is not None:
     ]
     ams_mel_shutdown.restype = ctypes.c_int32
 
+AMS_MEL_IR_TIGHT_U8 = 1
+AMS_MEL_IR_TIGHT_U16 = 2
+AMS_MEL_IR_ORDER_LITTLE = 1
+AMS_MEL_IR_ORDER_BIG = 2
+AMS_MEL_IR_ALIGN_FULL = 0
+AMS_MEL_IR_ALIGN_LSB = 1
+AMS_MEL_IR_ALIGN_MSB = 2
+
+
+class IrAcquisitionV1(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_uint32) for name in ("profile", "bit_depth", "byte_order", "alignment")]
+
+
+class IrRepresentationV1(ctypes.Structure):
+    _fields_ = [("admitted", IrAcquisitionV1), ("row_pitch_bytes", ctypes.c_size_t)]
+
+
 ams_mel_ir_stream_open = _LIBRARY.ams_mel_ir_stream_open
 ams_mel_ir_stream_open.argtypes = [
     SessionHandle,
@@ -680,6 +697,17 @@ ams_mel_ir_stream_open.argtypes = [
     SizePointer,
 ]
 ams_mel_ir_stream_open.restype = ctypes.c_int32
+ams_mel_ir_stream_open_v2 = _LIBRARY.ams_mel_ir_stream_open_v2
+ams_mel_ir_stream_open_v2.argtypes = [
+    SessionHandle,
+    ctypes.POINTER(IrStreamConfigV1),
+    ctypes.POINTER(IrAcquisitionV1),
+    ctypes.POINTER(IrStreamHandle),
+    CharPointer,
+    ctypes.c_size_t,
+    SizePointer,
+]
+ams_mel_ir_stream_open_v2.restype = ctypes.c_int32
 
 # ctypes has no const-qualified pointer type; both inputs are borrowed/read-only.
 ams_mel_ir_image_control_open = _LIBRARY.ams_mel_ir_image_control_open
@@ -748,6 +776,9 @@ ams_mel_ir_navigation_request_close.restype = ctypes.c_int32
 ams_mel_ir_stream_receive_snapshot = _LIBRARY.ams_mel_ir_stream_receive_snapshot
 ams_mel_ir_stream_receive_snapshot.argtypes = [IrStreamHandle,ctypes.c_uint32,ctypes.POINTER(IrFrameSnapshotHandle),CharPointer,ctypes.c_size_t,SizePointer]
 ams_mel_ir_stream_receive_snapshot.restype = ctypes.c_int32
+ams_mel_ir_stream_receive_snapshot_v2 = _LIBRARY.ams_mel_ir_stream_receive_snapshot_v2
+ams_mel_ir_stream_receive_snapshot_v2.argtypes = [IrStreamHandle,ctypes.c_uint32,ctypes.POINTER(IrFrameSnapshotHandle),ctypes.POINTER(IrRepresentationV1),CharPointer,ctypes.c_size_t,SizePointer]
+ams_mel_ir_stream_receive_snapshot_v2.restype = ctypes.c_int32
 ams_mel_ir_frame_snapshot_view = _LIBRARY.ams_mel_ir_frame_snapshot_view
 ams_mel_ir_frame_snapshot_view.argtypes = [IrFrameSnapshotHandle,ctypes.POINTER(ctypes.POINTER(IrFrameSnapshotV1)),CharPointer,ctypes.c_size_t,SizePointer]
 ams_mel_ir_frame_snapshot_view.restype = ctypes.c_int32
@@ -2881,6 +2912,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_session_close",
     "ams_mel_shutdown",
     "ams_mel_ir_stream_open",
+    "ams_mel_ir_stream_open_v2",
     "ams_mel_ir_image_control_open",
     "ams_mel_ir_stream_start",
     "ams_mel_ir_stream_receive",
@@ -2895,6 +2927,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_navigation_request_wait",
     "ams_mel_ir_navigation_request_close",
     "ams_mel_ir_stream_receive_snapshot",
+    "ams_mel_ir_stream_receive_snapshot_v2",
     "ams_mel_ir_frame_snapshot_view",
     "ams_mel_ir_frame_snapshot_close",
     "ams_mel_ir_stream_get_counters",

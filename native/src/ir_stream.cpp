@@ -453,6 +453,7 @@ bool park_pre_release_buffer(const std::shared_ptr<irmel::Buffer>& buffer) noexc
  * the underlying registered host bytes. */
 struct QueuedFrame {
     ams_mel_ir_frame_snapshot_v1 view{};
+    ams_mel_ir_representation_v1 representation{};
     std::string location_key;
     std::string location_system_name;
     std::vector<std::uint32_t> flags;
@@ -524,6 +525,10 @@ QueuedFrame snapshot_frame(const irmel::FrameHeader& header, const std::uint8_t 
     frame.view.system_time_ns = header.getSystemTime().count();
     frame.view.integration_time_ns = header.getIntegrationTime().count();
     const auto& reported = representation.reported;
+    const auto& agreed = representation.agreed;
+    frame.representation = {{agreed.storage_bits == 8 ? AMS_MEL_IR_TIGHT_U8 : AMS_MEL_IR_TIGHT_U16,
+        reported.bit_depth, static_cast<std::uint32_t>(agreed.order),
+        static_cast<std::uint32_t>(agreed.alignment)}, agreed.row_pitch_bytes};
     frame.view.width = reported.width; frame.view.height = reported.height;
     frame.view.bits_per_pixel = reported.bits_per_pixel; frame.view.number_of_bands = reported.bands;
     frame.view.horizontal_fov_rad = header.getHorizontalFieldOfView();
@@ -594,6 +599,8 @@ enum class Lifecycle {
 };
 
 struct CallbackState {
+    explicit CallbackState(layout::Acquisition profile = {}) : acquisition{profile} {}
+    const layout::Acquisition acquisition;
     struct Checkout {
         std::shared_ptr<irmel::Buffer> buffer;
         std::size_t retention{no_retention_slot};
@@ -1045,8 +1052,8 @@ struct CallbackState {
             // No layout is required for disabled or registration-time reentry.
             // The armed releaser still returns the exact checkout once.
             if (!acquisition_admitted) return;
-            // Acquisition Open requires capability depth 8, independently of bpp.
-            const auto representation = layout::legacy_layout({header.getFormat(), 8U,
+            // Open matched the capability depth; bpp comes only from this frame.
+            const auto representation = acquisition.admit({header.getFormat(), acquisition.depth,
                 header.getBitsPerPixel(), header.getWidth(), header.getHeight(),
                 header.getNumBands(), header.getBandIndex()});
             if (!representation ||
@@ -2071,10 +2078,18 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_close(
 }
 
 namespace {
-bool supported(const irmel::ChannelCapability& capability) noexcept
+bool supported(const irmel::ChannelCapability& capability, layout::Acquisition profile,
+               std::size_t capacity) noexcept
 {
-    return layout::mono8(capability.getFormat(), capability.getBitDepth(),
-                         capability.getNumberOfBands());
+    if (profile.depth == 8)
+        return layout::mono8(capability.getFormat(), capability.getBitDepth(),
+                             capability.getNumberOfBands());
+    const auto nominal = profile.admit({capability.getFormat(), capability.getBitDepth(), 16,
+        capability.getWidth(), capability.getHeight(), capability.getNumberOfBands(), 0});
+    return nominal && capability.getRowPitch() == nominal->agreed.row_pitch_bytes &&
+        nominal->payload_bytes <= capacity && capability.getBufferSize() <= capacity &&
+        (!capability.getBufferSize() || capability.getBufferSize() >= nominal->payload_bytes) &&
+        (!capability.getImageSize() || capability.getImageSize() == nominal->payload_bytes);
 }
 
 /* Stops acceptance and transitions frame lifecycle to Stopping/Failed, and
@@ -2590,7 +2605,7 @@ ams_mel_status_t teardown(const std::shared_ptr<ImageStreamState>& state_ptr, bo
 static ams_mel_status_t open_image(
     const ams_mel_session *session, const ams_mel_ir_stream_config_v1 *config,
     ams_mel_ir_stream **out_stream, char *out, std::size_t capacity,
-    std::size_t *required, bool control_only) noexcept
+    std::size_t *required, bool control_only, layout::Acquisition profile = {}) noexcept
 {
     diagnostic("", out, capacity, required);
     if (!session || !session->state || !config || !out_stream || *out_stream ||
@@ -2616,7 +2631,7 @@ static ams_mel_status_t open_image(
         auto state = std::make_shared<ImageStreamState>();
         stream->state = state;
         state->session = session->state;
-        state->callback = std::make_shared<CallbackState>();
+        state->callback = std::make_shared<CallbackState>(profile);
         state->control_only = control_only;
         state->callback->control_only = control_only;
         state->callback->capacity = config->queue_capacity;
@@ -2675,7 +2690,7 @@ static ams_mel_status_t open_image(
                     types.contains(irmel::ChannelMetadataCapabilityType::CandidateObjectMessage);
                 state->image_candidates[ImageStreamState::preproc].advertised =
                     types.contains(irmel::ChannelMetadataCapabilityType::CandidateObjectPreProcMessage);
-                compatible = control_only || supported(capability);
+                compatible = control_only || supported(capability, profile, config->buffer_size);
             }
         } catch (...) {
             bool detached = false;
@@ -2705,7 +2720,9 @@ static ams_mel_status_t open_image(
                 /* No owner may be destroyed while provider access can remain. */
                 (void)stream.release();
             }
-            diagnostic(detached ? "provider does not advertise Mono8 single-band capability" :
+            diagnostic(detached ? (profile.depth == 8 ?
+                       "provider does not advertise Mono8 single-band capability" :
+                       "incompatible monochrome capability, pitch or buffer size") :
                        "incompatible channel and detach failed", out, capacity, required);
             return detached ? AMS_MEL_INITIALIZATION_FAILED : AMS_MEL_PROVIDER_FAILED;
         }
@@ -2728,6 +2745,22 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_open(
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
     return open_image(session, config, output, out, capacity, required, false);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stream_open_v2(
+    const ams_mel_session *session, const ams_mel_ir_stream_config_v1 *config,
+    const ams_mel_ir_acquisition_v1 *agreement, ams_mel_ir_stream **output,
+    char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    if (!agreement || agreement->profile != AMS_MEL_IR_TIGHT_U16 ||
+        agreement->byte_order > AMS_MEL_IR_ORDER_BIG || agreement->alignment > AMS_MEL_IR_ALIGN_MSB)
+        return AMS_MEL_INVALID_ARGUMENT;
+    const layout::Acquisition profile{agreement->bit_depth,
+        static_cast<layout::Order>(agreement->byte_order),
+        static_cast<layout::Alignment>(agreement->alignment)};
+    if (!profile.valid_u16()) return AMS_MEL_INVALID_ARGUMENT;
+    return open_image(session, config, output, out, capacity, required, false, profile);
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_image_control_open(
@@ -2926,6 +2959,10 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_receive(
         diagnostic("image receive unavailable on control-only attachment", out, capacity, required);
         return AMS_MEL_INITIALIZATION_FAILED;
     }
+    if (stream->state->callback->acquisition.depth != 8) {
+        diagnostic("use stream_receive_snapshot_v2 for this profile", out, capacity, required);
+        return AMS_MEL_INITIALIZATION_FAILED;
+    }
     /* Owned-copy compatibility path, unchanged externally: the caller's bytes
      * are filled from the retained provider buffer and the provider buffer is
      * then released, so the returned frame keeps no provider dependency. The
@@ -3011,15 +3048,20 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_receive(
     return status;
 }
 
-extern "C" ams_mel_status_t ams_mel_ir_stream_receive_snapshot(
+static ams_mel_status_t receive_snapshot(
     ams_mel_ir_stream *stream, std::uint32_t timeout_ms,
-    ams_mel_ir_frame_snapshot **snapshot, char *out, std::size_t capacity,
+    ams_mel_ir_frame_snapshot **snapshot, ams_mel_ir_representation_v1 *representation,
+    char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stream || !snapshot || *snapshot || (!out && capacity != 0U))
         return AMS_MEL_INVALID_ARGUMENT;
+    if (!representation && stream->state->callback->acquisition.depth != 8) {
+        diagnostic("use stream_receive_snapshot_v2 for this profile", out, capacity, required);
+        return AMS_MEL_INITIALIZATION_FAILED;
+    }
     if (stream->state->control_only) {
         diagnostic("image receive unavailable on control-only attachment", out, capacity, required);
         return AMS_MEL_INITIALIZATION_FAILED;
@@ -3093,12 +3135,29 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_receive_snapshot(
                    << provider_address << '\n';
         }
 #endif
+        if (representation) *representation = owner->frame.representation;
         *snapshot = owner.release();
         return AMS_MEL_OK;
     } catch (...) {
         diagnostic("snapshot receive failed", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
     }
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stream_receive_snapshot(
+    ams_mel_ir_stream *stream, std::uint32_t timeout_ms, ams_mel_ir_frame_snapshot **snapshot,
+    char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    return receive_snapshot(stream, timeout_ms, snapshot, nullptr, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stream_receive_snapshot_v2(
+    ams_mel_ir_stream *stream, std::uint32_t timeout_ms, ams_mel_ir_frame_snapshot **snapshot,
+    ams_mel_ir_representation_v1 *representation, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    if (!representation) return AMS_MEL_INVALID_ARGUMENT;
+    return receive_snapshot(stream, timeout_ms, snapshot, representation, out, capacity, required);
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_view(

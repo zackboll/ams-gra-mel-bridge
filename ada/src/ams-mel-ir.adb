@@ -102,7 +102,13 @@ package body AMS.MEL.IR is
    is ((Data => (if Value'Length = 0 then System.Null_Address else Value'Address),
         Size => Interfaces.C.size_t (Value'Length)));
 
-   function Open_Image_Stream (Parent : Session; Config : Image_Config) return Image_Stream is
+   function Open_Image_Stream (Parent : Session; Config : Image_Config) return Image_Stream
+   is (Attach_Image (Parent, Config, null));
+
+   function Attach_Image
+     (Parent : Session; Config : Image_Config; Agreement : access constant C.IR_Acquisition_V1)
+      return Image_Stream
+   is
       Channel_Label  : aliased constant String := US.To_String (Config.Channel.Label);
       Platform_Label : aliased constant String := US.To_String (Config.Platform.Label);
       Key            : aliased constant String := US.To_String (Config.Location.Key_Value);
@@ -133,20 +139,31 @@ package body AMS.MEL.IR is
       return Result : Image_Stream do
          declare
             Status : constant Interfaces.Integer_32 :=
-              C.IR_Stream_Open
-                (Parent.Handle,
-                 Raw'Access,
-                 Result.Handle'Access,
-                 Diagnostic'Address,
-                 Diagnostic'Length,
-                 Required'Access);
+              (if Agreement /= null
+               then
+                 C.IR_Stream_Open_V2
+                   (Parent.Handle,
+                    Raw'Access,
+                    Agreement,
+                    Result.Handle'Access,
+                    Diagnostic'Address,
+                    Diagnostic'Length,
+                    Required'Access)
+               else
+                 C.IR_Stream_Open
+                   (Parent.Handle,
+                    Raw'Access,
+                    Result.Handle'Access,
+                    Diagnostic'Address,
+                    Diagnostic'Length,
+                    Required'Access));
          begin
             if Status /= C.Success then
                raise Provider_Error with Message (Diagnostic);
             end if;
          end;
       end return;
-   end Open_Image_Stream;
+   end Attach_Image;
 
    function Create_Image_Control_Config
      (Channel_ID : UCI_ID; Platform_ID : UCI_ID; Sensor_Location : Component_Location)
