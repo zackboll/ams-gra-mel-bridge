@@ -1746,7 +1746,7 @@
     "status": {
       "native": "complete",
       "ada": "complete",
-      "rust": "unverified",
+      "rust": "complete",
       "python": "raw_binding_only"
     },
     "requirement": "required",
@@ -1758,11 +1758,8 @@
     "qualification": {
       "native": "mock_profile",
       "ada": "mock_profile",
-      "rust": "not_established",
+      "rust": "mock_profile",
       "python": "not_established"
-    },
-    "limits": {
-      "rust": "Generic path exists but no family-specific qualification in RUST-IR-040."
     }
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
@@ -1848,7 +1845,7 @@
     "status": {
       "native": "complete",
       "ada": "complete",
-      "rust": "unverified",
+      "rust": "complete",
       "python": "raw_binding_only"
     },
     "requirement": "required",
@@ -1860,11 +1857,8 @@
     "qualification": {
       "native": "mock_profile",
       "ada": "mock_profile",
-      "rust": "not_established",
+      "rust": "mock_profile",
       "python": "not_established"
-    },
-    "limits": {
-      "rust": "Generic path exists but no family-specific qualification in RUST-IR-040."
     }
   },
   "MonitorMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
@@ -12582,7 +12576,7 @@
     "status": {
       "native": "complete",
       "ada": "complete",
-      "rust": "partial",
+      "rust": "complete",
       "python": "partial"
     },
     "dependencies": [

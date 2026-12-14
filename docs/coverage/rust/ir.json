@@ -436,7 +436,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "disable",
-    "task": "docs/rust-ir-041-instrumentation-disable.md",
+    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/ir_instrumentation/disable.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
@@ -454,6 +454,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "enable",
+    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/ir_instrumentation.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
@@ -471,12 +472,26 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "capabilities",
+    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/common_channel.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
-    "limit": "Generic path exists but no family-specific qualification in RUST-IR-040.",
-    "qualification": "not_established",
-    "status": "unverified"
+    "abi": "ams_mel_ir_channel_register_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_instrumentation",
+      "dispatch": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "public": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "register_buffer",
+    "task": "docs/rust-ir-044-instrumentation-completeness.md",
+    "test": "rust/ams-mel/tests/ir_instrumentation/buffer_registration.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
     "abi": "ams_mel_ir_channel_comms_metadata_open",
@@ -493,7 +508,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "open_comms_metadata",
-    "task": "docs/rust-ir-042-instrumentation-comms-metadata.md",
+    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/ir_instrumentation/comms_metadata.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
@@ -511,6 +526,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "submit_comms_test",
+    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/common_channel.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
@@ -528,12 +544,26 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "send_keepalive",
+    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/common_channel.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
-    "limit": "Generic path exists but no family-specific qualification in RUST-IR-040.",
-    "qualification": "not_established",
-    "status": "unverified"
+    "abi": "ams_mel_ir_channel_unregister_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_instrumentation",
+      "dispatch": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "public": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "unregister_buffer",
+    "task": "docs/rust-ir-044-instrumentation-completeness.md",
+    "test": "rust/ams-mel/tests/ir_instrumentation/buffer_registration.rs"
   },
   "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
@@ -1404,7 +1434,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "open_metadata",
-    "task": "docs/rust-ir-040-instrumentation-metadata.md",
+    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/ir_instrumentation/metadata.rs"
   },
   "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)": {
@@ -1414,7 +1444,7 @@
     "qualification": "mock_profile",
     "status": "complete",
     "symbol": "submit_level",
-    "task": "docs/rust-ir-039-instrumentation-level-command.md",
+    "task": "docs/rust-ir-044-instrumentation-completeness.md",
     "test": "rust/ams-mel/tests/ir_instrumentation.rs"
   },
   "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)": {

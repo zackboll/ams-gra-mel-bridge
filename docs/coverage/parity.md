@@ -17,8 +17,8 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ImageChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | partial | raw_binding_only |
 | `ImageChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | partial | raw_binding_only |
 | `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | raw_binding_only |
-| `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | unverified | raw_binding_only |
-| `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | unverified | raw_binding_only |
+| `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
+| `InstrumentationChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
 | `SchedulingChannel\|ir:operation:ams::iface::irmel::Channel::disable()` | complete | complete | complete | raw_binding_only |
 | `SchedulingChannel\|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |
 | `SchedulingChannel\|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)` | complete | complete | complete | raw_binding_only |

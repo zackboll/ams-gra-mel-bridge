@@ -430,13 +430,6 @@ Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::IR_Directional`
 
-### InstrumentationChannel — rust (inherited)
-
-Native: complete; audit; no assumed gain.
-
-- `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)`
-- `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)`
-
 ### InstrumentationLevelCmd.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.

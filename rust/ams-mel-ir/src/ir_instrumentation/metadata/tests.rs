@@ -297,6 +297,54 @@ fn receive_errors_do_not_view_or_publish_unexpected_events() {
 }
 
 #[test]
+fn receive_failure_preserves_the_next_queued_report() {
+    let mut corrupt = Script::default();
+    corrupt.record.report.priority = u32::MAX;
+    let good = Script::default();
+    let mut queued = [&corrupt, &good].into_iter();
+    let mut receive = |fail_allocation| {
+        receive_with(
+            release,
+            |out, d, c, r| {
+                if fail_allocation {
+                    // Native allocates the event owner before removing the FIFO head.
+                    diagnostic(d, c, r, b"Instrumentation metadata receive failed");
+                    return sys::AMS_MEL_INTERNAL_ERROR;
+                }
+                if let Some(next) = queued.next() {
+                    // SAFETY: Receive supplies a writable, initially null slot.
+                    unsafe { *out = token(next) };
+                    diagnostic(d, c, r, b"");
+                    sys::AMS_MEL_OK
+                } else {
+                    diagnostic(d, c, r, b"");
+                    sys::AMS_MEL_STREAM_STOPPED
+                }
+            },
+            view,
+        )
+    };
+    assert_eq!(receive(true).unwrap_err().kind(), &ErrorKind::InternalError);
+    assert_eq!(corrupt.views.get(), 0);
+    assert_eq!(corrupt.releases.get(), 0);
+    assert_eq!(
+        receive(false).unwrap_err().kind(),
+        &ErrorKind::ProtocolInconsistency
+    );
+    assert_eq!(corrupt.releases.get(), 1);
+    assert_eq!(good.releases.get(), 0);
+    assert_eq!(
+        receive(false).unwrap().command_id,
+        good.record.report.command_id
+    );
+    assert_eq!(good.releases.get(), 1);
+    assert_eq!(
+        receive(false).unwrap_err().kind(),
+        &ErrorKind::StreamStopped
+    );
+}
+
+#[test]
 fn explicit_release_errors_do_not_replay_or_publish_a_report() {
     for (close, kind) in [
         (CloseMode::Failed, ErrorKind::InternalError),
