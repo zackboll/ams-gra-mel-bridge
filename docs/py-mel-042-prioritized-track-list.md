@@ -30,7 +30,9 @@ records and calls native at most once. All backing storage lives through
 that synchronous call. `TrackListRequest` holds neither the Python input nor
 the public channel or Session. Serialize operations on each owner. The
 request cannot be copied, pickled or directly constructed; close releases
-only observation and an uncertain cleanup is not repeated. Waits are finite
+only observation. If local Close preparation raises, the observer remains
+open for explicit closure or finalization. Once the native Close call is
+attempted, uncertain consumption is never retried. Waits are finite
 uint32 milliseconds, with zero polling. Timeout is not cancellation.
 
 `TrackListCompleted(response)` represents **all four** `TrackListResponse`
@@ -176,3 +178,69 @@ see [PY-MEL-040](py-mel-040-scheduling-scan.md#limits-and-unresolved-baseline-fi
 and [PY-MEL-041](py-mel-041-scheduling-track.md#preflights-and-unresolved-findings).
 Qualification is Linux LP64/CPython with the compiled mock only. No
 real-provider, 32-bit, ThreadSanitizer, hardware or operational claim.
+
+## R1 qualification — Close failure atomicity
+
+Review baseline: `9157a9f9f2343871e183ec8ec49ce85711f56a49`. Reconciled
+with `origin/main` at `dae32c3c2c606d127b092c41a8605d037915d080` (tree
+`6f93c942a510b524612f963f59ed14dcccf6949d`) via
+`33f77e187c43a3478c2151a9f28638064acd5871`. R1 changes only the typed Python
+owner, its tests and mutation control, and this feature document. It has no
+coverage-count delta, no shared request-engine changes, and no native source
+or ABI delta against that main. Earlier qualification above remains evidence
+for its recorded revisions, not a rerun on R1.
+
+`close()` now resolves the callable and prepares the owner slot, diagnostic
+capacity and required-size pointer before marking the observer locally closed.
+The existing diagnostic helper and exception propagation are unchanged. With
+real compiled-mock handles, a `MemoryError` injected at `ctypes.byref` is
+propagated by identity, makes zero Close invocations, and leaves the request
+usable. A subsequent explicit Close or actual Python finalization consumes the
+handle once. After invocation, a failure diagnostic, an exception after real
+consumption, and contradictory success without consumption all leave the
+observer closed, with no second attempt through explicit Close or finalization.
+The tests release real handles left behind by injected nonconsuming responses
+via separate fixture cleanup.
+
+Ordinary Python commands used `PYTHONPATH="$PWD/python:$PWD/python/tests"`,
+`CC=clang-19`, and the reconciled CMake test facade and mock. The ABI/public
+module run used the production facade instead.
+
+| Command | Observed result |
+| --- | --- |
+| `python3 -W error -m unittest -v test_ir_scheduling_prioritized` | **23/23**, including exact representation, typed receipts, 1,029-byte binary diagnostic, cached reread, metadata independence, and the runnable example. |
+| `python3 -W error -m unittest -v test_ir_scheduling_abort test_ir_scheduling_stare test_ir_scheduling_scan test_ir_scheduling_track test_ir_scheduling_foundation test_ir_scheduling_update_track_list test_common_channel test_admission` | **160/160** affected request and admission regressions. |
+| `python3 -W error scripts/test_scheduling_prioritized_python_mutations.py` | **12/12** intact/mutated/restored `0/1/0` outcomes. Moving invalidation before `ctypes.byref` fails at `close preparation must preserve live ownership`, not during setup or cleanup. |
+| `python3 -W error -m unittest -v test_ir_scheduling_prioritized test_ir_scheduling_update_track_list test_ir_scheduling_track test_common_channel` with Clang 19.1.7 ASan/UBSan facade and mock, matching runtime preloaded, `ASAN_OPTIONS=detect_leaks=0:halt_on_error=1`, `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1` | **115/115**, no sanitizer findings. This is focused Python/FFI qualification, not a native sanitizer or leak-campaign rerun. |
+| `python3 -W error -m unittest -v test_abi test_public_modules` | **98/98** with the reconciled production facade. |
+| `make test-policy` | Exit 0, including Python source-reference and documentation regressions. |
+| `python3 -W error -m compileall -q python/ams_mel python/tests scripts/test_scheduling_prioritized_python_mutations.py`; `python3 scripts/check_doc_source_integrity.py`; `python3 scripts/check_final_newlines.py`; `git diff --check` | Passed. |
+
+Reused the previously qualified sanitizer artifacts from the table above:
+the facade and IR mock SHA-256 values matched before and after the run, the
+matching ASan runtime resolved for both DSOs, and the prior focused native
+executable hashes matched. The Scheduling and common-request implementation
+and vendor headers are unchanged from the reviewed baseline. The retained
+instrumented binaries predate main's LOS3D changes; this run does not qualify
+those changes. The reconciled ordinary run used rebuilt GCC 14.2 Debug Unix
+Makefiles targets: `cmake --build native/build-tests --target ams_mel_c
+mock_ir_provider --parallel 6` (exit 0). Facade SHA-256
+`818dc41bc0ae6e534ebcab701315e222515c4108b826b66bc1f2b4012c159f37`;
+IR mock SHA-256
+`8bac4424c52200d5c5f85d79f376cc37b12f7861fb702f462224cc3c780d8159`.
+
+Production was rebuilt with `cmake --build native/build --target ams_mel_c
+--parallel 6` (exit 0, `AMS_MEL_BUILD_TESTS=OFF`). Native tree
+`c92d7e3d9f960b2aed3a59aa51f573c8a7bdad48` is identical to current main.
+The **370** defined `AMS_MEL_0.1` exports match the sorted `readelf --dyn-syms
+-W` type/binding/visibility/name inventory qualified by
+[IRMEL-ADA-045](irmel-ada-045-los3d-metadata.md#additive-abi-and-reviewed-coverage)
+(SHA-256 `96d2a72a4c25c18f2d100eb69973ae3609de48bef54be666fd59ceb459986adb`).
+The only difference from the reviewed 365-export inventory is main's five
+LOS3D additions. No test symbols or RPATH/RUNPATH; SONAME remains
+`libams_mel_c.so.0` and `ldd` resolved all dependencies. Production facade
+SHA-256 `de28522c7166874e20470c033ed135da245070880d174a32e25c7a3fb59ade24`.
+
+The earlier unrelated teardown and sanitizer findings remain open. R1 does
+not rerun the full Python suite, full native sanitizer campaign, or sealed
+mixed-language publication build.

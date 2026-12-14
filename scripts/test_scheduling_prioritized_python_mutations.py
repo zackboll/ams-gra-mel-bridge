@@ -50,6 +50,14 @@ MUTATIONS = (
     ("repeat-uncertain-cleanup", REQUEST, "        request._abandon()\n        raise",
      "        request._abandon()\n        request._abandon()\n        raise",
      CLEANUP, ("2 != 1 : publication cleanup count",)),
+    ("invalidate-owner-before-close-preparation", REQUEST,
+     "            required_pointer = ctypes.byref(required)\n"
+     "            # Local preparation has succeeded. From the call onward, the\n"
+     "            # native observer may have been consumed even if Close fails.\n"
+     "            self._live = False",
+     "            self._live = False\n            required_pointer = ctypes.byref(required)",
+     BOUNDARY + "test_close_preparation_failure_keeps_owner_for_explicit_close",
+     ("False is not true : close preparation must preserve live ownership",)),
 )
 
 

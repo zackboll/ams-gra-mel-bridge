@@ -289,21 +289,87 @@ class Boundary(foundation.SchedulingCase):
         request.close()
         self.error(INVALID, lambda: request.wait(0))
 
-    def test_close_consumption_uncertainty_is_sticky(self):
+    def fail_close_preparation(self, request, close):
+        primary = MemoryError("close diagnostic pointer preparation")
+        with mock.patch.object(c, "byref", side_effect=primary) as prepare:
+            with self.assertRaises(MemoryError) as error:
+                request.close()
+            self.assertIs(error.exception, primary)
+        prepare.assert_called_once()
+        close.assert_not_called()
+
+    def test_close_preparation_failure_keeps_owner_for_explicit_close(self):
         real = getattr(n, CLOSE)
-        for status in (n.AMS_MEL_OK, n.AMS_MEL_PROVIDER_FAILED):
-            with mock.patch.object(n, CLOSE, side_effect=lambda *args: diagnostic(args, status)) as close:
-                request = self.parent.send_prioritized_tracks(command())
-                self.error(PROTOCOL if status == n.AMS_MEL_OK else FAILED, request.close,
-                           None if status == n.AMS_MEL_OK else status)
+        with mock.patch.object(n, CLOSE, wraps=real) as close:
+            request = self.parent.send_prioritized_tracks(command())
+            owner_pointer = request._owner_pointer
+            try:
+                self.fail_close_preparation(request, close)
+                self.assertTrue(request.is_open, "close preparation must preserve live ownership")
+                self.assertEqual(request.wait(5000), ACCEPTED)
+                request.close()
+                self.assertFalse(owner_pointer.contents)
                 self.assertFalse(request.is_open)
                 request.close()
                 close.assert_called_once()
-                # The injected close did not consume the real handle.
-                real(request._owner_pointer, None, 0, None)
+            finally:
+                # A regression must not leak the real handle in this test.
+                if owner_pointer.contents:
+                    real(owner_pointer, None, 0, None)
+
+    def test_close_preparation_failure_keeps_owner_for_finalization(self):
+        real = getattr(n, CLOSE)
+        with mock.patch.object(n, CLOSE, wraps=real) as close:
+            request = self.parent.send_prioritized_tracks(command())
+            owner_pointer = request._owner_pointer
+            try:
+                self.assertEqual(request.wait(5000), ACCEPTED)
+                self.fail_close_preparation(request, close)
                 del request
                 gc.collect()
-                close.assert_called_once()
+                close.assert_called_once_with(owner_pointer, None, 0, None)
+                self.assertFalse(owner_pointer.contents)
+            finally:
+                if owner_pointer.contents:
+                    real(owner_pointer, None, 0, None)
+
+    def test_close_consumption_uncertainty_is_sticky(self):
+        real = getattr(n, CLOSE)
+        primary = RuntimeError("interrupted after native close")
+
+        def consume_then_raise(*args):
+            self.assertEqual(real(*args), n.AMS_MEL_OK)
+            raise primary
+
+        for result, side_effect in (
+            ("success-without-consumption", lambda *args: diagnostic(args)),
+            ("failure-with-diagnostic", lambda *args: diagnostic(args, n.AMS_MEL_PROVIDER_FAILED, b"close failed")),
+            ("interrupted-after-consumption", consume_then_raise),
+        ):
+            with self.subTest(result=result), mock.patch.object(n, CLOSE, side_effect=side_effect) as close:
+                request = self.parent.send_prioritized_tracks(command())
+                owner_pointer = request._owner_pointer
+                try:
+                    self.assertEqual(request.wait(5000), ACCEPTED)
+                    if result == "success-without-consumption":
+                        self.error(PROTOCOL, request.close,
+                                   message="TrackList close succeeded without consuming the request owner")
+                    elif result == "failure-with-diagnostic":
+                        self.error(FAILED, request.close, n.AMS_MEL_PROVIDER_FAILED, "close failed")
+                    else:
+                        with self.assertRaises(RuntimeError) as error:
+                            request.close()
+                        self.assertIs(error.exception, primary)
+                        self.assertFalse(owner_pointer.contents)
+                    self.assertFalse(request.is_open)
+                    self.error(INVALID, lambda: request.wait(0))
+                    request.close()
+                    del request
+                    gc.collect()
+                    close.assert_called_once()
+                finally:
+                    if owner_pointer.contents:
+                        real(owner_pointer, None, 0, None)
 
 
 def wait_record(status, receipt=0, code=0, data=b"\0", required=None):

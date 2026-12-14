@@ -83,8 +83,14 @@ class TrackListRequest:
             return
 
         def consume(diagnostic, required):
+            close = self._close_function
+            owner_pointer = self._owner_pointer
+            capacity = len(diagnostic)
+            required_pointer = ctypes.byref(required)
+            # Local preparation has succeeded. From the call onward, the
+            # native observer may have been consumed even if Close fails.
             self._live = False
-            return self._close_function(self._owner_pointer, diagnostic, len(diagnostic), ctypes.byref(required))
+            return close(owner_pointer, diagnostic, capacity, required_pointer)
 
         _call_with_diagnostic(consume)
         if self._owner:
