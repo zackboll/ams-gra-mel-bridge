@@ -1138,8 +1138,10 @@
     "status": "raw_binding_only"
   },
   "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)": {
+    "abi": "ams_mel_ir_image_los3d_open",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)": {
     "abi": "ams_mel_ir_image_metadata_open",
@@ -1348,8 +1350,10 @@
     "status": "raw_binding_only"
   },
   "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)": {
+    "abi": "ams_mel_ir_stacked_los3d_open",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:operation:ams::iface::irmel::StackedImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)": {
     "qualification": "not_established",
@@ -1499,26 +1503,32 @@
     "via": "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()"
   },
   "ir:type:ams::iface::irmel::AbortTask": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::AbsoluteReferencePoint": {
+    "abi": "ams_mel_ir_los3d_receive",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::ActivityRecord": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const SchedCreatedRep*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::AzElAnglePair": {
+    "abi": "ams_mel_ir_los3d_receive",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::AzElUncertainty": {
+    "abi": "ams_mel_ir_los3d_receive",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::BIT_Command": {
     "limit": "Python no-op; no payload.",
@@ -1527,29 +1537,29 @@
     "via": "ir:operation:ams::iface::irmel::C2Channel::send(BIT_Command)"
   },
   "ir:type:ams::iface::irmel::BadPixel": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::BadPixelList": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::BadPixelReason": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::BandInfo": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::BandType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::BufferFlag": {
     "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
@@ -1557,19 +1567,19 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CSCIMode": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CalibrationConfigurationCmd": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(CalibrationConfigurationCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CalibrationStatusCmd": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(CalibrationStatusCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CameraCommand": {
     "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::C2Channel::send(CameraCommand)",
@@ -1577,59 +1587,59 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CameraCommandResp": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CameraCommandResp*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CameraProtectCmd": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CameraProtectCmdResp": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CameraProtectCmdResp*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CandidateObject": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CandidateObjectHeader": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CandidateObjectMessage": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CandidateObjectPreProc": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CannotComply": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ChannelCapability": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ChannelCapability::BandIndex": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ChannelCommsTestRep": {
     "qualification": "mock_profile",
@@ -1637,34 +1647,34 @@
     "via": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
   },
   "ir:type:ams::iface::irmel::ChannelCommsTestReq": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ChannelMetadataCapabilityType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ChannelType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CmdResp": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CameraProtectCmdResp*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CommandState": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CommandStatus": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::Config": {
     "limit": "Typed identity, location and listener; no generic Config or freely selectable support flags.",
@@ -1673,9 +1683,9 @@
     "via": "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)"
   },
   "ir:type:ams::iface::irmel::ConfigSetCommand": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ConfigSetCommand)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ContributingSensor": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -1683,34 +1693,34 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CoordFrameRef": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::CoordinateSystemType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::DegradationMethod": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::EraseCommand": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(EraseCommand)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::EraseCommandType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(EraseCommand)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::EventType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskEvents*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ExecuteTaskAck": {
     "qualification": "mock_profile",
@@ -1718,9 +1728,9 @@
     "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ExecuteTaskAck*const)>)"
   },
   "ir:type:ams::iface::irmel::Failure": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::FaultEnum": {
     "qualification": "not_established",
@@ -1738,74 +1748,74 @@
     "via": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
   },
   "ir:type:ams::iface::irmel::HotRegion": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::HotRegionTypeEnum": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::IRSTScanTask": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTScanTask)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::IRSTStareTask": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTStareTask)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::IRSTTrackReport": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::IRSTTrackTask": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::IR_Directional": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ImageFlag": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ImageFlip": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ImageType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::InstrumentationLevelCmd": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::InstrumentationReport": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::IrstTrackMode": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::IrstTrackState": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::LFStatus": {
     "qualification": "not_established",
@@ -1816,17 +1826,21 @@
     "status": "missing"
   },
   "ir:type:ams::iface::irmel::LOS3D_KinematicsType": {
+    "abi": "ams_mel_ir_los3d_receive",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::LOS3D_OrientationCovariance": {
+    "abi": "ams_mel_ir_los3d_receive",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::LineOfSightEuler": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::LineOfSightQuaternion": {
     "qualification": "mock_profile",
@@ -1834,24 +1848,24 @@
     "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightQuaternion*const)>)"
   },
   "ir:type:ams::iface::irmel::LineOfSightReport": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::MFA_Mode": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ModeCmd": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::NUC_TempData": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::NavError": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -1859,9 +1873,9 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::NavigationReportResp": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::OpticalDistortionMap": {
     "qualification": "mock_profile",
@@ -1869,9 +1883,9 @@
     "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const OpticalDistortionMap*const)>)"
   },
   "ir:type:ams::iface::irmel::PixelFormat": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::PrioritizedTrackListCmd": {
     "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
@@ -1879,9 +1893,9 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::Priority": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::Quaternion": {
     "qualification": "mock_profile",
@@ -1889,12 +1903,16 @@
     "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightQuaternion*const)>)"
   },
   "ir:type:ams::iface::irmel::ReferenceFrame": {
+    "abi": "ams_mel_ir_los3d_receive",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D": {
+    "abi": "ams_mel_ir_los3d_receive",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::RequestSystemTrackData": {
     "qualification": "mock_profile",
@@ -1902,9 +1920,9 @@
     "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)"
   },
   "ir:type:ams::iface::irmel::Return": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ConfigSetCommand)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::RowCol": {
     "qualification": "mock_profile",
@@ -1917,24 +1935,24 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ScanParam": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ScanPerformanceReport": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ScanPerformanceReport*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::ScanType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::SchedCreatedRep": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const SchedCreatedRep*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::SensorIDType": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -1942,9 +1960,9 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::SensorInertialState": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::SensorNavState": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -1952,68 +1970,68 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::SensorType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::StackFrameHeader": {
     "qualification": "not_established",
     "status": "missing"
   },
   "ir:type:ams::iface::irmel::StareTaskParam": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTStareTask)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::SubsystemCSCIInfo": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::SubsystemDepInfo": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::SubsystemStatusResp": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::SystemTrackDataResponse": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::send(SystemTrackDataResponse)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::Task": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskExecutingRep*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TaskCompStatus": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskExecutingRep*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TaskEvents": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskEvents*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TaskExecutingRep": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskExecutingRep*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TaskInfo": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TaskListAction": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TempPoint": {
     "limit": "Private optional tempError has no accessor.",
@@ -2022,14 +2040,14 @@
     "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)"
   },
   "ir:type:ams::iface::irmel::TempPoint::PixelValue": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TempPointType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackData": {
     "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
@@ -2037,29 +2055,29 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackDataUpdate": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackListResponse": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const UpdateTrackListResponse*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackStatus": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackTaskData": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackTaskParam": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::Uncertainty": {
     "qualification": "mock_profile",
@@ -2067,13 +2085,13 @@
     "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
   },
   "ir:type:ams::iface::irmel::UpdateTrackListResponse": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const UpdateTrackListResponse*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::Version": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   }
 }

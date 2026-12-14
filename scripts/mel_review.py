@@ -5,32 +5,34 @@ import json
 from mel_inventory import ROOT, DOC, LANGS, load, sha
 
 
-def candidate(language):
-    folder = ROOT / DOC / language
-    paths = set()
-    mappings = {}
+def candidate(language, root=ROOT):
+    folder = root / DOC / language
+    helpers = folder / 'helpers.json'
+    paths = set(load(helpers))
+    mappings = {'helpers.json': sha(helpers.read_bytes())}
     for file in sorted(folder.glob('*.json')):
-        if file.name == 'review.json':
+        if file.name in ('review.json', 'helpers.json'):
             continue
         mappings[file.name] = sha(file.read_bytes())
         for row in load(file).values():
             for entry in (row, row.get('owner', {})):
-                for field in ('public', 'dispatch', 'test'):
+                for field in ('public', 'dispatch', 'test', 'conversion'):
                     if field in entry:
                         paths.add(entry[field])
-    # Include conversion and owner helpers, not just entry points. Keep the
-    # existing IR review independent. Do not freeze unrelated tests or builds.
-    patterns = {
-        'native': ('native/src/rf*cpp', 'native/src/internal/rf*.hpp'),
-        'ada': ('ada/src/ams-mel-rf*.ad?',),
-        'rust': ('rust/ams-mel-ir/src/**/*.rs', 'rust/ams-mel-rf/src/**/*.rs',
-                 'rust/ams-mel-common/src/**/*.rs'),
-        'python': ('python/ams_mel/*.py',),
-    }
-    for pattern in patterns[language]:
-        paths.update(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern)
-                     if 'test' not in p.parts and p.name not in ('_native.py', '_ffi.py'))
-    return dict(mappings=mappings, sources={p: sha((ROOT / p).read_bytes()) for p in sorted(paths)})
+    # IR source_sha256 is historical. Seal the current referenced paths here.
+    if language in ('native', 'ada'):
+        review = load(root / 'docs/reference/irmel-reviewed-bindings.json')
+        for entry in review['types'] + review['operations']:
+            paths.update(t['path'] for t in entry['tests'] if t['path'].startswith(language+'/'))
+            for source in entry[language]:
+                paths.add(source['path'])
+                if language == 'ada':
+                    paths.add(source['path'][:-1]+'b')
+    for p in paths:
+        target = root / p
+        if target.resolve() != target or not target.is_relative_to(root / language):
+            raise ValueError('invalid review path: '+p)
+    return dict(mappings=mappings, sources={p: sha((root / p).read_bytes()) for p in sorted(paths)})
 
 
 if __name__ == '__main__':

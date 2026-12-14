@@ -7,6 +7,7 @@ import sys
 from mel_inventory import ROOT, DOC, LANGS, inventory, upstream, require
 from mel_evidence import classifications
 from mel_reports import render
+import mel_rf_audit
 
 
 def compare(folder, outputs, write=False):
@@ -40,6 +41,7 @@ def portal(root, table, write):
 
 def run(root=ROOT, write=False):
     records, legacy = inventory(*upstream(root))
+    mel_rf_audit.audit(records, mel_rf_audit.sources(root))
     layers = classifications(root, records, legacy)
     reports = render(records, layers)
     compare(root / DOC, reports, write)

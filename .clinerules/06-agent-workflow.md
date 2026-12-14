@@ -25,6 +25,11 @@ do not substitute task prose for implementation evidence or leave inventories
 stale. Keep ordinary Git merge behavior; no blanket `merge=union` attributes or
 custom conflict resolvers. Real shared-contract conflicts still require review.
 
+Follow `docs/coverage/methodology.md` for layer-specific checkpoints and exact
+transition records. Reconcile main, regenerate reports from evidence, run
+`make check-mel-api-coverage` and `MEL_BASE=origin/main make check-mel-api-coverage-delta`,
+then request independent technical review. A review hash is not an approval.
+
 Whenever a task changes first-party Ada sources under `ada/src` or
 `ada/tests/src`, run `make format-ada` before build/test and
 `make check-ada-format` before final validation/commit. Do not manually fight

@@ -6,19 +6,175 @@ For each task: review pinned fields and units, resource closure, malformed data 
 
 ## 0. Qualification or documentation / COMMON
 
-### CalibrationStatus.h — rust (representation)
+### ActiveBIT.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::ActiveBIT`
+
+### BIT_Configuration.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::BIT_Configuration`
+- `common:type:ams::iface::mel::BIT_ControlInterface`
+- `common:type:ams::iface::mel::BIT_Type`
+
+### BIT_Status.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::BIT_Status`
+
+### BaseSecurityEventType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::BaseSecurityEventType`
+
+### CalibrationStatus.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `common:type:ams::iface::mel::CalibrationStatus`
 
-### Directional.h — rust (representation)
+### CommonMEL.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
-- `common:type:ams::iface::mel::Directional`
+- `common:type:ams::iface::mel::RequestFor`
+- `common:type:ams::iface::mel::VersionInfo`
 
-### SubsystemCalibration.h — rust (representation)
+### CompletedBIT.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::BIT_Result`
+- `common:type:ams::iface::mel::CompletedBIT`
+- `common:type:ams::iface::mel::CompletedBIT_Item`
+
+### Directional.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::ComponentLocation`
+- `common:type:ams::iface::mel::Directional`
+- `common:type:ams::iface::mel::NorthEastDown`
+
+### DiscreteStatus.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::DiscreteStatus`
+
+### Error.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::Error`
+- `common:type:ams::iface::mel::ErrorCode`
+
+### ErrorOr.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::ErrorOr`
+
+### Fault.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::Fault`
+- `common:type:ams::iface::mel::FaultAmbiguityGroup`
+- `common:type:ams::iface::mel::FaultSeverity`
+- `common:type:ams::iface::mel::FaultState`
+
+### MFA_Component.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::ComponentState`
+- `common:type:ams::iface::mel::InstallationDetails`
+- `common:type:ams::iface::mel::MFA_Component`
+- `common:type:ams::iface::mel::MFA_State`
+- `common:type:ams::iface::mel::MFA_Status`
+- `common:type:ams::iface::mel::StateTransitionStatus`
+- `common:type:ams::iface::mel::TemperatureState`
+- `common:type:ams::iface::mel::TemperatureStatus`
+
+### MFA_SecurityAuditRecord.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::MFA_SecurityAuditRecord`
+- `common:type:ams::iface::mel::MFA_SecurityAuditRecord::OutcomeEnum`
+- `common:type:ams::iface::mel::MFA_SecurityAuditRecord::SecurityEventType`
+- `common:type:ams::iface::mel::MFA_SecurityAuditRecord::SeverityEnum`
+
+### MFA_StatusDetailed.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::MFA_StatusDetailed`
+
+### NavigationReport.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::AttitudeRate`
+- `common:type:ams::iface::mel::NavigationReport`
+- `common:type:ams::iface::mel::PositionSolutionState`
+- `common:type:ams::iface::mel::PositionVelocityCovariance`
+
+### SecurityArtifact.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::SecurityArtifact`
+
+### SecurityAuthenticationType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::SecurityAuthenticationType`
+- `common:type:ams::iface::mel::SecurityAuthenticationType::SecurityAuthenticationEnum`
+
+### SecurityFileManagementType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::SecurityFileManagementType`
+- `common:type:ams::iface::mel::SecurityFileManagementType::SecurityFileManagementEnum`
+
+### SecurityIntegrityType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::SecurityIntegrityType`
+- `common:type:ams::iface::mel::SecurityIntegrityType::SecurityIntegrityEnum`
+
+### SecurityKeyManagementType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::SecurityKeyManagementType`
+- `common:type:ams::iface::mel::SecurityKeyManagementType::SecurityKeyManagementEnum`
+
+### SecuritySanitizationType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::SecuritySanitizationType`
+- `common:type:ams::iface::mel::SecuritySanitizationType::SecuritySanitizationEnum`
+
+### SecuritySystemType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::SecuritySystemType`
+- `common:type:ams::iface::mel::SecuritySystemType::SecuritySystemEnum`
+
+### SubsystemCalibration.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
@@ -26,18 +182,24 @@ Native: complete; audit; no assumed gain.
 - `common:type:ams::iface::mel::SubsystemCalibration`
 - `common:type:ams::iface::mel::SubsystemCalibrationControlInterfaces`
 
-### SubsystemCompletedCalibration.h — rust (representation)
+### SubsystemCompletedCalibration.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `common:type:ams::iface::mel::SubsystemCompletedCalibration`
 
-### SubsystemCompletedCalibrationItemType.h — rust (representation)
+### SubsystemCompletedCalibrationItemType.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `common:type:ams::iface::mel::SubsystemCalibrationResult`
 - `common:type:ams::iface::mel::SubsystemCompletedCalibrationItemType`
+
+### UCI_ID.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `common:type:ams::iface::mel::UCI_ID`
 
 ### constants — native, ada, rust, python (constants)
 
@@ -48,13 +210,50 @@ Native: unverified; audit; no assumed gain.
 
 ## 0. Qualification or documentation / IR
 
-### CalibrationConfigurationCmd.h — rust (representation)
+### AbortTask.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::AbortTask`
+
+### ActivityRecord.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::ActivityRecord`
+
+### BIT_Command.h — rust (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::BIT_Command`
+
+### BadPixel.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::BadPixel`
+
+### BadPixelList.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::BadPixelList`
+
+### BandInfo.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::BandInfo`
+- `ir:type:ams::iface::irmel::BandType`
+
+### CalibrationConfigurationCmd.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::CalibrationConfigurationCmd`
 
-### CalibrationStatusCmd.h — rust (representation)
+### CalibrationStatusCmd.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
@@ -66,13 +265,13 @@ Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::CameraCommand`
 
-### CameraCommandResp.h — rust (representation)
+### CameraCommandResp.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::CameraCommandResp`
 
-### CameraProtectCmd.h — rust (representation)
+### CameraProtectCmd.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
@@ -80,83 +279,152 @@ Native: complete; audit; no assumed gain.
 - `ir:type:ams::iface::irmel::CameraProtectCmdResp`
 - `ir:type:ams::iface::irmel::CmdResp`
 
-### CandidateObject.h — rust (representation)
+### CandidateObject.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::CandidateObject`
 
-### CandidateObjectHeader.h — rust (representation)
+### CandidateObjectHeader.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::CandidateObjectHeader`
 
-### CandidateObjectMessage.h — rust (representation)
+### CandidateObjectMessage.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::CandidateObjectMessage`
 
-### CandidateObjectPreProc.h — rust (representation)
+### CandidateObjectPreProc.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::CandidateObjectPreProc`
 
-### CandidateObjectPreProcMessage.h — rust (representation)
+### CandidateObjectPreProcMessage.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::CandidateObjectPreProcMessage`
 
-### CommonIR_MEL.h — python (representation)
+### ChannelCapability.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
-- `ir:type:ams::iface::irmel::BufferFlag`
+- `ir:type:ams::iface::irmel::ChannelCapability`
+- `ir:type:ams::iface::irmel::ChannelCapability::BandIndex`
 
-### CommonIR_MEL.h — rust (representation)
+### ChannelCommsTestReq.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
-- `ir:type:ams::iface::irmel::IrstTrackMode`
-- `ir:type:ams::iface::irmel::IrstTrackState`
+- `ir:type:ams::iface::irmel::ChannelCommsTestReq`
+
+### ChannelMetadataCapabilityType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::ChannelMetadataCapabilityType`
+
+### ChannelType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::ChannelType`
+
+### CommandStatus.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::CommandStatus`
 
 ### CommonIR_MEL.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
+- `ir:type:ams::iface::irmel::BadPixelReason`
+- `ir:type:ams::iface::irmel::BufferFlag`
+- `ir:type:ams::iface::irmel::CSCIMode`
+- `ir:type:ams::iface::irmel::CannotComply`
+- `ir:type:ams::iface::irmel::CommandState`
 - `ir:type:ams::iface::irmel::ContributingSensor`
+- `ir:type:ams::iface::irmel::CoordFrameRef`
+- `ir:type:ams::iface::irmel::DegradationMethod`
+- `ir:type:ams::iface::irmel::Failure`
+- `ir:type:ams::iface::irmel::ImageFlag`
+- `ir:type:ams::iface::irmel::ImageFlip`
+- `ir:type:ams::iface::irmel::ImageType`
+- `ir:type:ams::iface::irmel::IrstTrackMode`
+- `ir:type:ams::iface::irmel::IrstTrackState`
+- `ir:type:ams::iface::irmel::MFA_Mode`
+- `ir:type:ams::iface::irmel::PixelFormat`
+- `ir:type:ams::iface::irmel::Priority`
+- `ir:type:ams::iface::irmel::Return`
 - `ir:type:ams::iface::irmel::ScanDir`
 - `ir:type:ams::iface::irmel::SensorIDType`
+- `ir:type:ams::iface::irmel::SensorType`
+- `ir:type:ams::iface::irmel::Task`
+- `ir:type:ams::iface::irmel::TaskCompStatus`
+- `ir:type:ams::iface::irmel::TaskListAction`
 
-### EraseCommand.h — rust (representation)
+### ConfigSetCommand.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::ConfigSetCommand`
+
+### EraseCommand.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::EraseCommand`
 
-### EraseCommandType.h — rust (representation)
+### EraseCommandType.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::EraseCommandType`
 
-### HotRegion.h — rust (representation)
+### EventType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::EventType`
+
+### HotRegion.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::HotRegion`
 - `ir:type:ams::iface::irmel::HotRegionTypeEnum`
 
-### IRSTTrackReport.h — rust (representation)
+### IRSTScanTask.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::IRSTScanTask`
+
+### IRSTStareTask.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::IRSTStareTask`
+
+### IRSTTrackReport.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::IRSTTrackReport`
 
-### IR_Directional.h — rust (representation)
+### IRSTTrackTask.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::IRSTTrackTask`
+
+### IR_Directional.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
@@ -167,8 +435,43 @@ Native: complete; audit; no assumed gain.
 Native: complete; audit; no assumed gain.
 
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)`
-- `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)`
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)`
+
+### InstrumentationLevelCmd.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::InstrumentationLevelCmd`
+
+### InstrumentationReport.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::InstrumentationReport`
+
+### LineOfSightEuler.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::LineOfSightEuler`
+
+### LineOfSightReport.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::LineOfSightReport`
+
+### ModeCmd.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::ModeCmd`
+
+### NUC_TempData.h — rust, python (representation)
+
+Native: partial; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::NUC_TempData`
 
 ### NavError.h — rust, python (representation)
 
@@ -176,7 +479,13 @@ Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::NavError`
 
-### PrioritizedTrackListCmd.h — python (representation)
+### NavigationReportResp.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::NavigationReportResp`
+
+### PrioritizedTrackListCmd.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
@@ -188,7 +497,31 @@ Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::RequestSystemTrackData`
 
-### SensorInertialState.h — rust (representation)
+### ScanParam.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::ScanParam`
+
+### ScanPerformanceReport.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::ScanPerformanceReport`
+
+### ScanType.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::ScanType`
+
+### SchedCreatedRep.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::SchedCreatedRep`
+
+### SensorInertialState.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
@@ -198,37 +531,117 @@ Native: complete; audit; no assumed gain.
 
 Native: complete; audit; no assumed gain.
 
+- `ir:type:ams::iface::irmel::CoordinateSystemType`
 - `ir:type:ams::iface::irmel::SensorNavState`
 
-### SystemTrackDataResponse.h — rust (representation)
+### StareTaskParam.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::StareTaskParam`
+
+### SubsystemCSCIInfo.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::SubsystemCSCIInfo`
+
+### SubsystemDepInfo.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::SubsystemDepInfo`
+
+### SubsystemStatusResp.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::SubsystemStatusResp`
+
+### SystemTrackDataResponse.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::SystemTrackDataResponse`
 
-### TrackData.h — python (representation)
+### TaskEvents.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::TaskEvents`
+
+### TaskExecutingRep.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::TaskExecutingRep`
+
+### TaskInfo.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::TaskInfo`
+
+### TempPoint.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::TempPoint::PixelValue`
+- `ir:type:ams::iface::irmel::TempPointType`
+
+### TrackData.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::TrackData`
 
-### TrackDataUpdate.h — rust (representation)
+### TrackDataUpdate.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::TrackDataUpdate`
 
-### TrackStatus.h — rust (representation)
+### TrackListResponse.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::TrackListResponse`
+
+### TrackStatus.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::TrackStatus`
+
+### TrackTaskData.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::TrackTaskData`
+
+### TrackTaskParam.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::TrackTaskParam`
 
 ### Uncertainty.h — rust (representation)
 
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::Uncertainty`
+
+### UpdateTrackListResponse.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::UpdateTrackListResponse`
+
+### Version.h — rust, python (representation)
+
+Native: complete; audit; no assumed gain.
+
+- `ir:type:ams::iface::irmel::Version`
 
 ### constants — native, ada, rust, python (constants)
 
@@ -241,9 +654,9 @@ Native: unverified; audit; no assumed gain.
 
 ## 0. Qualification or documentation / RF
 
-### CancelStatus.h — rust, python (representation)
+### CancelStatus.h — native, ada, rust, python (representation)
 
-Native: complete; audit; no assumed gain.
+Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::CancelError`
 - `rf:type:ams::iface::rfmel::CancelStatus`
@@ -357,9 +770,9 @@ Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::Sequence`
 
-### JobIntervalStatus.h — rust, python (representation)
+### JobIntervalStatus.h — native, ada, rust, python (representation)
 
-Native: complete; audit; no assumed gain.
+Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::JobEventLogInfo`
 - `rf:type:ams::iface::rfmel::JobIntervalStatus`
@@ -397,9 +810,9 @@ Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::ModulationExtensionBase`
 
-### PhysicalData.h — rust, python (representation)
+### PhysicalData.h — native, ada, rust, python (representation)
 
-Native: complete; audit; no assumed gain.
+Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::PhysicalData`
 
@@ -409,9 +822,9 @@ Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::Point3D`
 
-### Pointing.h — rust, python (representation)
+### Pointing.h — native, ada, rust, python (representation)
 
-Native: complete; audit; no assumed gain.
+Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::BaselineRelativePointing`
 - `rf:type:ams::iface::rfmel::ECEFPointing`
@@ -469,19 +882,8 @@ Native: complete; audit; no assumed gain.
 
 Native: complete; audit; no assumed gain.
 
-- `rf:type:ams::iface::rfmel::Angle`
 - `rf:type:ams::iface::rfmel::AnglePair`
-- `rf:type:ams::iface::rfmel::Conic`
-- `rf:type:ams::iface::rfmel::DataPipeLabel`
-- `rf:type:ams::iface::rfmel::DutyFactor`
-- `rf:type:ams::iface::rfmel::ElementGroupLabel`
-- `rf:type:ams::iface::rfmel::EndpointID`
-- `rf:type:ams::iface::rfmel::JobEventID`
-- `rf:type:ams::iface::rfmel::JobEventLogTriggerType`
-- `rf:type:ams::iface::rfmel::JobIntervalCompletionStatus`
 - `rf:type:ams::iface::rfmel::LocalFunctionTypeID`
-- `rf:type:ams::iface::rfmel::Mode`
-- `rf:type:ams::iface::rfmel::PointingType`
 - `rf:type:ams::iface::rfmel::PrecedenceWithinPriority`
 - `rf:type:ams::iface::rfmel::Priority`
 - `rf:type:ams::iface::rfmel::StreamID`
@@ -495,13 +897,24 @@ Native: complete; audit; no assumed gain.
 
 Native: unverified; audit; no assumed gain.
 
+- `rf:type:ams::iface::rfmel::Angle`
 - `rf:type:ams::iface::rfmel::BufferRepeatMode`
+- `rf:type:ams::iface::rfmel::Conic`
 - `rf:type:ams::iface::rfmel::DataItemFormat`
 - `rf:type:ams::iface::rfmel::DataPacketType`
+- `rf:type:ams::iface::rfmel::DataPipeLabel`
 - `rf:type:ams::iface::rfmel::DataSampleFormat`
+- `rf:type:ams::iface::rfmel::DutyFactor`
+- `rf:type:ams::iface::rfmel::ElementGroupLabel`
+- `rf:type:ams::iface::rfmel::EndpointID`
 - `rf:type:ams::iface::rfmel::ExecutionType`
+- `rf:type:ams::iface::rfmel::JobEventID`
+- `rf:type:ams::iface::rfmel::JobEventLogTriggerType`
+- `rf:type:ams::iface::rfmel::JobIntervalCompletionStatus`
 - `rf:type:ams::iface::rfmel::JobIntervalStatusEnable`
+- `rf:type:ams::iface::rfmel::Mode`
 - `rf:type:ams::iface::rfmel::ModulationType`
+- `rf:type:ams::iface::rfmel::PointingType`
 - `rf:type:ams::iface::rfmel::RemoteAccessType`
 - `rf:type:ams::iface::rfmel::StokesVector`
 - `rf:type:ams::iface::rfmel::VirtualAddress`
@@ -525,15 +938,15 @@ Native: unverified; audit; no assumed gain.
 - `rf:type:ams::iface::rfmel::TimeSpan`
 - `rf:type:ams::iface::rfmel::TimedZone`
 
-### TxPowerModeData.h — rust, python (representation)
+### TxPowerModeData.h — native, ada, rust, python (representation)
 
-Native: complete; audit; no assumed gain.
+Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::TxPowerModeData`
 
-### VirtualAperture.h — rust, python (representation)
+### VirtualAperture.h — native, ada, rust, python (representation)
 
-Native: complete; audit; no assumed gain.
+Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::JobStatus`
 
@@ -543,9 +956,9 @@ Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::vadb::VirtualApertureInstanceDescriptor`
 
-### VirtualApertureInstanceStatusReport.h — rust, python (representation)
+### VirtualApertureInstanceStatusReport.h — native, ada, rust, python (representation)
 
-Native: complete; audit; no assumed gain.
+Native: unverified; audit; no assumed gain.
 
 - `rf:type:ams::iface::rfmel::VirtualApertureInstanceStatusReport`
 - `rf:type:ams::iface::rfmel::VirtualApertureStatus`
@@ -601,12 +1014,6 @@ Native: missing; up to +1 representation.
 
 ## 1. Shared data representation / IR
 
-### AbsoluteReferencePoint.h — native, ada, rust, python (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::AbsoluteReferencePoint`
-
 ### Config.h — native, ada, rust, python (representation)
 
 Native: partial; up to +1 representation.
@@ -621,26 +1028,11 @@ Native: missing; up to +3 representation.
 - `ir:type:ams::iface::irmel::LFStatus`
 - `ir:type:ams::iface::irmel::LFStatusEnum`
 
-### LOS3D_KinematicsType.h — native, ada, rust, python (representation)
+### NUC_TempData.h — native, ada, rust, python (representation)
 
-Native: missing; up to +4 representation.
+Native: partial; up to +1 representation.
 
-- `ir:type:ams::iface::irmel::AzElAnglePair`
-- `ir:type:ams::iface::irmel::AzElUncertainty`
-- `ir:type:ams::iface::irmel::LOS3D_KinematicsType`
-- `ir:type:ams::iface::irmel::ReferenceFrame`
-
-### LOS3D_OrientationCovariance.h — native, ada, rust, python (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::LOS3D_OrientationCovariance`
-
-### RelativeSlantRangeLOS3D.h — native, ada, rust, python (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D`
+- `ir:type:ams::iface::irmel::NUC_TempData`
 
 ### StackFrameHeader.h — native, ada, rust, python (representation)
 
@@ -990,18 +1382,6 @@ Native: missing; up to +1 operation.
 Native: missing; up to +1 operation.
 
 - `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)`
-
-### ImageChannel — native, ada, rust, python (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
-
-### StackedImageChannel — native, ada, rust, python (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
 
 ## 2. Shared native infrastructure / RF
 
@@ -1353,6 +1733,12 @@ Native: partial; up to +1 operation.
 
 - `rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)`
 
+### RFFactory — native, ada, rust, python (operation)
+
+Native: missing; up to +1 operation.
+
+- `rf:operation:ams::iface::rfmel::RFFactory::loadRegistry(std::string_view)`
+
 ### RFMEL — native, ada, rust, python (operation)
 
 Native: partial; up to +1 operation.
@@ -1525,6 +1911,12 @@ Native: missing; up to +2 operation.
 
 ## 3. Reuse native — Python binding / IR
 
+### AbsoluteReferencePoint.h — python (representation)
+
+Native: complete; up to +1 representation.
+
+- `ir:type:ams::iface::irmel::AbsoluteReferencePoint`
+
 ### BIT_Command.h — python (representation)
 
 Native: complete; up to +1 representation.
@@ -1595,10 +1987,11 @@ Native: complete; up to +3 inherited.
 
 ### ImageChannel — python (operation)
 
-Native: complete; up to +3 operation.
+Native: complete; up to +4 operation.
 
 - `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)`
 - `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)`
+- `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
 - `ir:operation:ams::iface::irmel::ImageChannel::send(CameraCommand)`
 
 ### InstrumentationChannel — python (inherited)
@@ -1608,6 +2001,27 @@ Native: complete; up to +3 inherited.
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()`
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)`
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)`
+
+### LOS3D_KinematicsType.h — python (representation)
+
+Native: complete; up to +4 representation.
+
+- `ir:type:ams::iface::irmel::AzElAnglePair`
+- `ir:type:ams::iface::irmel::AzElUncertainty`
+- `ir:type:ams::iface::irmel::LOS3D_KinematicsType`
+- `ir:type:ams::iface::irmel::ReferenceFrame`
+
+### LOS3D_OrientationCovariance.h — python (representation)
+
+Native: complete; up to +1 representation.
+
+- `ir:type:ams::iface::irmel::LOS3D_OrientationCovariance`
+
+### RelativeSlantRangeLOS3D.h — python (representation)
+
+Native: complete; up to +1 representation.
+
+- `ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D`
 
 ### SchedulingChannel — python (inherited)
 
@@ -1630,6 +2044,12 @@ Native: complete; up to +3 inherited.
 - `StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()`
 - `StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)`
 - `StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)`
+
+### StackedImageChannel — python (operation)
+
+Native: complete; up to +1 operation.
+
+- `ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
 
 ### TrackChannel — python (inherited)
 
@@ -1772,6 +2192,12 @@ Native: complete; up to +10 operation.
 
 ## 3. Reuse native — Rust binding / IR
 
+### AbsoluteReferencePoint.h — rust (representation)
+
+Native: complete; up to +1 representation.
+
+- `ir:type:ams::iface::irmel::AbsoluteReferencePoint`
+
 ### C2Channel — rust (operation)
 
 Native: complete; up to +9 operation.
@@ -1814,12 +2240,40 @@ Native: complete; up to +3 inherited.
 
 ### ImageChannel — rust (operation)
 
-Native: complete; up to +4 operation.
+Native: complete; up to +5 operation.
 
 - `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CameraCommandResp*const)>)`
 - `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)`
 - `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)`
+- `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
 - `ir:operation:ams::iface::irmel::ImageChannel::send(CameraCommand)`
+
+### LOS3D_KinematicsType.h — rust (representation)
+
+Native: complete; up to +4 representation.
+
+- `ir:type:ams::iface::irmel::AzElAnglePair`
+- `ir:type:ams::iface::irmel::AzElUncertainty`
+- `ir:type:ams::iface::irmel::LOS3D_KinematicsType`
+- `ir:type:ams::iface::irmel::ReferenceFrame`
+
+### LOS3D_OrientationCovariance.h — rust (representation)
+
+Native: complete; up to +1 representation.
+
+- `ir:type:ams::iface::irmel::LOS3D_OrientationCovariance`
+
+### RelativeSlantRangeLOS3D.h — rust (representation)
+
+Native: complete; up to +1 representation.
+
+- `ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D`
+
+### StackedImageChannel — rust (operation)
+
+Native: complete; up to +1 operation.
+
+- `ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
 
 ### TrackChannel — rust (inherited)
 
@@ -1957,12 +2411,6 @@ Native: missing; up to +1 representation.
 
 ## 4. After native — Ada binding / IR
 
-### AbsoluteReferencePoint.h — ada (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::AbsoluteReferencePoint`
-
 ### Buffer — ada (operation)
 
 Native: partial; up to +3 operation.
@@ -1996,12 +2444,6 @@ Native: missing; up to +1 operation.
 
 - `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)`
 
-### ImageChannel — ada (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
-
 ### ImageListener — ada (operation)
 
 Native: partial; up to +1 operation.
@@ -2016,38 +2458,17 @@ Native: missing; up to +3 representation.
 - `ir:type:ams::iface::irmel::LFStatus`
 - `ir:type:ams::iface::irmel::LFStatusEnum`
 
-### LOS3D_KinematicsType.h — ada (representation)
+### NUC_TempData.h — ada (representation)
 
-Native: missing; up to +4 representation.
+Native: partial; up to +1 representation.
 
-- `ir:type:ams::iface::irmel::AzElAnglePair`
-- `ir:type:ams::iface::irmel::AzElUncertainty`
-- `ir:type:ams::iface::irmel::LOS3D_KinematicsType`
-- `ir:type:ams::iface::irmel::ReferenceFrame`
-
-### LOS3D_OrientationCovariance.h — ada (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::LOS3D_OrientationCovariance`
-
-### RelativeSlantRangeLOS3D.h — ada (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D`
+- `ir:type:ams::iface::irmel::NUC_TempData`
 
 ### StackFrameHeader.h — ada (representation)
 
 Native: missing; up to +1 representation.
 
 - `ir:type:ams::iface::irmel::StackFrameHeader`
-
-### StackedImageChannel — ada (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
 
 ### StackedImageListener — ada (operation)
 
@@ -2559,7 +2980,7 @@ Native: missing; up to +3 operation.
 
 ### RFFactory — ada (operation)
 
-Native: missing; up to +6 operation.
+Native: missing; up to +7 operation.
 
 - `rf:operation:ams::iface::rfmel::RFFactory::createAdminMEL(int)`
 - `rf:operation:ams::iface::rfmel::RFFactory::createC2MEL(int)`
@@ -2567,6 +2988,7 @@ Native: missing; up to +6 operation.
 - `rf:operation:ams::iface::rfmel::RFFactory::createDEAMEL(int)`
 - `rf:operation:ams::iface::rfmel::RFFactory::createDataMEL(int)`
 - `rf:operation:ams::iface::rfmel::RFFactory::createMonitorMEL(int)`
+- `rf:operation:ams::iface::rfmel::RFFactory::loadRegistry(std::string_view)`
 
 ### RFMEL — ada (operation)
 
@@ -2831,12 +3253,6 @@ Native: missing; up to +1 representation.
 
 ## 4. After native — Python binding / IR
 
-### AbsoluteReferencePoint.h — python (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::AbsoluteReferencePoint`
-
 ### Buffer — python (operation)
 
 Native: partial; up to +3 operation.
@@ -2870,12 +3286,6 @@ Native: missing; up to +1 operation.
 
 - `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)`
 
-### ImageChannel — python (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
-
 ### ImageListener — python (operation)
 
 Native: partial; up to +1 operation.
@@ -2890,38 +3300,11 @@ Native: missing; up to +3 representation.
 - `ir:type:ams::iface::irmel::LFStatus`
 - `ir:type:ams::iface::irmel::LFStatusEnum`
 
-### LOS3D_KinematicsType.h — python (representation)
-
-Native: missing; up to +4 representation.
-
-- `ir:type:ams::iface::irmel::AzElAnglePair`
-- `ir:type:ams::iface::irmel::AzElUncertainty`
-- `ir:type:ams::iface::irmel::LOS3D_KinematicsType`
-- `ir:type:ams::iface::irmel::ReferenceFrame`
-
-### LOS3D_OrientationCovariance.h — python (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::LOS3D_OrientationCovariance`
-
-### RelativeSlantRangeLOS3D.h — python (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D`
-
 ### StackFrameHeader.h — python (representation)
 
 Native: missing; up to +1 representation.
 
 - `ir:type:ams::iface::irmel::StackFrameHeader`
-
-### StackedImageChannel — python (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
 
 ### StackedImageListener — python (operation)
 
@@ -3383,7 +3766,7 @@ Native: missing; up to +3 operation.
 
 ### RFFactory — python (operation)
 
-Native: missing; up to +6 operation.
+Native: missing; up to +7 operation.
 
 - `rf:operation:ams::iface::rfmel::RFFactory::createAdminMEL(int)`
 - `rf:operation:ams::iface::rfmel::RFFactory::createC2MEL(int)`
@@ -3391,6 +3774,7 @@ Native: missing; up to +6 operation.
 - `rf:operation:ams::iface::rfmel::RFFactory::createDEAMEL(int)`
 - `rf:operation:ams::iface::rfmel::RFFactory::createDataMEL(int)`
 - `rf:operation:ams::iface::rfmel::RFFactory::createMonitorMEL(int)`
+- `rf:operation:ams::iface::rfmel::RFFactory::loadRegistry(std::string_view)`
 
 ### RFMEL — python (operation)
 
@@ -3655,12 +4039,6 @@ Native: missing; up to +1 representation.
 
 ## 4. After native — Rust binding / IR
 
-### AbsoluteReferencePoint.h — rust (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::AbsoluteReferencePoint`
-
 ### Buffer — rust (operation)
 
 Native: partial; up to +3 operation.
@@ -3694,12 +4072,6 @@ Native: missing; up to +1 operation.
 
 - `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)`
 
-### ImageChannel — rust (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
-
 ### ImageListener — rust (operation)
 
 Native: partial; up to +1 operation.
@@ -3714,38 +4086,11 @@ Native: missing; up to +3 representation.
 - `ir:type:ams::iface::irmel::LFStatus`
 - `ir:type:ams::iface::irmel::LFStatusEnum`
 
-### LOS3D_KinematicsType.h — rust (representation)
-
-Native: missing; up to +4 representation.
-
-- `ir:type:ams::iface::irmel::AzElAnglePair`
-- `ir:type:ams::iface::irmel::AzElUncertainty`
-- `ir:type:ams::iface::irmel::LOS3D_KinematicsType`
-- `ir:type:ams::iface::irmel::ReferenceFrame`
-
-### LOS3D_OrientationCovariance.h — rust (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::LOS3D_OrientationCovariance`
-
-### RelativeSlantRangeLOS3D.h — rust (representation)
-
-Native: missing; up to +1 representation.
-
-- `ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D`
-
 ### StackFrameHeader.h — rust (representation)
 
 Native: missing; up to +1 representation.
 
 - `ir:type:ams::iface::irmel::StackFrameHeader`
-
-### StackedImageChannel — rust (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
 
 ### StackedImageListener — rust (operation)
 
@@ -4207,7 +4552,7 @@ Native: missing; up to +3 operation.
 
 ### RFFactory — rust (operation)
 
-Native: missing; up to +6 operation.
+Native: missing; up to +7 operation.
 
 - `rf:operation:ams::iface::rfmel::RFFactory::createAdminMEL(int)`
 - `rf:operation:ams::iface::rfmel::RFFactory::createC2MEL(int)`
@@ -4215,6 +4560,7 @@ Native: missing; up to +6 operation.
 - `rf:operation:ams::iface::rfmel::RFFactory::createDEAMEL(int)`
 - `rf:operation:ams::iface::rfmel::RFFactory::createDataMEL(int)`
 - `rf:operation:ams::iface::rfmel::RFFactory::createMonitorMEL(int)`
+- `rf:operation:ams::iface::rfmel::RFFactory::loadRegistry(std::string_view)`
 
 ### RFMEL — rust (operation)
 

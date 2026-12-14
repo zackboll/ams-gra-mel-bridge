@@ -1,8 +1,10 @@
 {
   "mappings": {
-    "common.json": "0f38cfcbfdfbc23ef62e7c1a6ce57cf4bf01ee66abf9c848ac3fe4f8a1d95b40",
-    "ir.json": "9d06cf7d06a4ec81bfba601e440c83e8a92bf20dc6804bc09b3153ff62750025",
-    "rf.json": "bccf5be73dcd37dbb0a9bb84daec1f76fa4071515d7dbd9e507a6b31bfc89d5c"
+    "helpers.json": "bdb5f34a392f70112d7e20ca5a77e580534ab81e6892050098b16edf0c4f9cb3",
+    "common.json": "49a00a57bed84e004dbed03572de2db064c7b07e358b320cddd7c723b8d73522",
+    "facets.json": "f57c1eb44abf284a75c6967c02aeacee9d280c39e9fd54000cc56bf591c33eb4",
+    "ir.json": "a381992566bc162b5932a90d068cc1259cb2feca9293056b325a82670dd9aa3e",
+    "rf.json": "b4ce8e7e32482d9affac8cb365b6cacf4e2133490ec94e7c373fef06c0780040"
   },
   "sources": {
     "python/ams_mel/__init__.py": "2118e94003f508b19fc365f2d566a1d271213c24d4c1a0d41311b4e714093141",
@@ -23,6 +25,7 @@
     "python/ams_mel/_discovery.py": "5b50a77f7faeb7e206dba6f5e795d73df10ebbe2902a2c6f0a77c87302438fb1",
     "python/ams_mel/_erase_command.py": "8b784fd9e0f7f80bcc749cd531281c3437a95682ef2e36a80978707080a32a3a",
     "python/ams_mel/_errors.py": "71f014ebd1a96a2e51a7ef6c6312187042ccd2e03e7a4b51edc684e73bd59f54",
+    "python/ams_mel/_ffi.py": "7db0e32dbefdba3a5f7dafa1ff4905eadee7e1e3ad7dde4462e00ba4c908bd77",
     "python/ams_mel/_health.py": "32fd002e4a95c0a43630c93d2939856b75b04654e611337080c1594e6bb7da17",
     "python/ams_mel/_health_convert.py": "47a7ce9c5b83fcb479b813cf8799fc754968c971362bf07f67c14a167c2e10d1",
     "python/ams_mel/_health_metadata.py": "921f62ed93526eb6f05bf8b22a7e45e1ad52b4c02a6980f0d04c03a33fb4f312",

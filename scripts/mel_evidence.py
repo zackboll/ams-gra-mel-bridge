@@ -4,16 +4,12 @@ import re
 from functools import lru_cache
 
 import check_ir_api_coverage as ir
+import mel_facets
+import mel_review
 from mel_inventory import DOC, LANGS, DOMAINS, STATES, require, sha, load
 
 RAW = {'python': 'python/ams_mel/_native.py', 'rust': 'rust/ams-mel-sys/src/lib.rs'}
 IMPLEMENTED = ('complete', 'partial')
-ANCHORS = {
-    'native': '001bfe458604e12f5b1ca762d38a5de3ea96bc8e8043d660eaea3cb000416de4',
-    'ada': 'f7281b9840147a851bc47910e4fcc340e8dd963dfe990fe29f4bb4f4d41a0ad9',
-    'rust': 'd7e2bea93937433935b59e88a196a5473324173e6240ee44b736fa9ae78ac5bf',
-    'python': 'f9e6e853d7d28541443b3f6605b65da20237b6c9cc33b0321f34ecd9101df648',
-}
 
 
 class Sources:
@@ -86,7 +82,7 @@ class Sources:
             require(status == 'missing' or item.get('limit'), 'missing uncertainty explanation')
             return
         if 'via' in item:
-            require(status in IMPLEMENTED, 'invalid shared evidence')
+            require(status in IMPLEMENTED and (status != 'complete' or ':type:' in key), 'invalid shared evidence')
             return
         abi = item['abi']
         self.abi(abi)
@@ -126,8 +122,12 @@ def load_layer(root, language, domain, records, sources):
         require(item['qualification'] in ('mock_profile', 'not_established') and
                 (item['qualification'] == 'not_established' or item['status'] in IMPLEMENTED),
                 'unsupported qualification: '+key)
-        sources.check(language, item, key)
-        if language == 'native' and 'dispatch' in item and records[key]['metric'] in ('operation', 'inherited'):
+        if item.get('value_only'):
+            require(records[key]['metric'] == 'representation' and language != 'native' and
+                    item['status'] in IMPLEMENTED and 'via' not in item, 'invalid value-only evidence')
+        else:
+            sources.check(language, item, key)
+        if domain == 'rf' and language == 'native' and 'dispatch' in item and records[key]['metric'] in ('operation', 'inherited'):
             sources.provider_call(item, records[key])
         if records[key]['metric'] == 'inherited' and domain == 'ir' and item['status'] in IMPLEMENTED:
             require(item.get('owner', {}).get('status') == 'complete', 'missing typed owner: '+key)
@@ -136,25 +136,79 @@ def load_layer(root, language, domain, records, sources):
     return data
 
 
+def native_review(root, domain, records, legacy, sources):
+    """Independent decisions; reuse definitions, not the Ada status, by ID."""
+    data = load(root / DOC / 'native' / (domain+'.json'))
+    expected = {k for k, r in records.items() if r['repository'] == domain and not r['reason'] and
+                r['metric'] not in ('interface', 'constants', 'unresolved')}
+    require(data.keys() == expected, 'missing or orphaned native decision: '+domain)
+    for key, item in data.items():
+        state = item['status']
+        require(state in (*IMPLEMENTED, 'missing', 'unverified') and
+                item['qualification'] in ('not_established', 'mock_profile'), 'invalid native status')
+        if state not in IMPLEMENTED:
+            require(item['qualification'] == 'not_established' and (state == 'missing' or item.get('limit')),
+                    'unsubstantiated native qualification')
+        elif 'legacy' in item:
+            source = records[key].get('parent', key)
+            require(item['legacy'] == source, 'unrelated native evidence: '+key)
+            link = legacy[source]
+            symbols = [x['symbol'] for x in link['native']]
+            for symbol in symbols:
+                sources.abi(symbol)
+            tests = [ir.uncomment(sources.read(x['path'])) for x in link['tests'] if x['path'].endswith('.c')]
+            # Four Scheduling fixtures spell CALL(open) with a token-paste macro.
+            for test in tests:
+                prefix = re.search(r'#define CALL\(name\) (ams_mel_\w+)##name', test)
+                if prefix:
+                    test = re.sub(r'CALL\((\w+)\)', lambda m: prefix[1]+m[1], test)
+                if any(re.search(r'\b'+s+r'\b', test) for s in symbols):
+                    break
+            else:
+                raise ir.Invalid('no compiled-C evidence: '+key)
+        else:
+            require('via' not in item, 'native contract needs direct evidence')
+            sources.check('native', item, key)
+    return data
+
+
+def native_support(key, item, native, record, audit):
+    if item.get('value_only'):
+        require(record['metric'] == 'representation' and audit.get('pure'), 'not a pure language value')
+        return
+    if item['status'] in (*IMPLEMENTED, 'raw_binding_only', 'native_only'):
+        require(native['status'] in IMPLEMENTED, 'no native support: '+key)
+        if item['status'] == 'complete' and record['metric'] != 'interface':
+            require(native['status'] == 'complete', 'incomplete native contract: '+key)
+
+
 def classifications(root, records, legacy):
     sources = Sources(root)
     layers = {}
     for language in LANGS:
         review_path = root / DOC / language / 'review.json'
-        require(sha(review_path.read_bytes()) == ANCHORS[language], 'review anchor: '+language)
+        require(sha(review_path.read_bytes()) == review_path.with_suffix('.sha256').read_text().strip(),
+                'review anchor: '+language)
         review = load(review_path)
         for path, digest in review['sources'].items():
-            require(sha(sources.read(path).encode()) == digest, 'source requires review: '+path)
+            sources.read(path)
+            require(sha((root / path).read_bytes()) == digest, 'source requires review: '+path)
+        require(review == mel_review.candidate(language, root), 'unreviewed mappings or sources: '+language)
+        audits = load(review_path.with_name('facets.json'))
         rows = layers[language] = {}
         for domain in DOMAINS:
-            if language in ('native', 'ada') and domain != 'rf':
+            if language == 'native' and domain != 'rf':
+                rows.update(native_review(root, domain, records, legacy, sources))
+            elif language == 'ada' and domain != 'rf':
                 for key, record in records.items():
                     if record['repository'] == domain and key in legacy:
                         state = legacy[key]['status']
-                        if state == 'safe_ada' or state == 'native_only' and language == 'native':
+                        if state == 'safe_ada':
                             state = 'complete'
                         rows[key] = dict(status=state, legacy=key,
                                          qualification='mock_profile' if state in IMPLEMENTED else 'not_established')
+                        if legacy[key].get('limitations'):
+                            rows[key]['limit'] = ' '.join(legacy[key]['limitations'])
                 if domain == 'ir':
                     # Generic Config is missing in the IR-only review. Typed
                     # attach does marshal IDs and location. Preserve that review
@@ -165,6 +219,11 @@ def classifications(root, records, legacy):
                         qualification='mock_profile')
             else:
                 rows.update(load_layer(root, language, domain, records, sources))
+        if language == 'ada':
+            for key, correction in load(review_path.with_name('corrections.json')).items():
+                require(key in legacy and records[key]['metric'] == 'representation' and
+                        correction['status'] in ('partial','unverified') and correction['limit'], 'invalid Ada correction')
+                rows[key].update(correction)
         for key, record in records.items():
             if record['reason']:
                 status = 'not_applicable' if record.get('not_applicable') else 'provider_only'
@@ -187,12 +246,19 @@ def classifications(root, records, legacy):
                 link = item['via']
                 require(link in rows and rows[link]['status'] in IMPLEMENTED and 'via' not in rows[link],
                         'unsubstantiated conversion: '+key)
+                if records[key]['metric'] == 'representation':
+                    require(mel_facets.reachable(records, link, key), 'unrelated operation: '+key)
+                if records[key]['metric'] == 'operation':
+                    require(records[link].get('parent') == key, 'unrelated inherited path: '+key)
             record = records[key]
-            if language != 'native' and item['status'] in (*IMPLEMENTED, 'raw_binding_only', 'native_only'):
-                require(layers['native'][key]['status'] in IMPLEMENTED, 'no native support: '+key)
-                if item['status'] == 'complete' and record['metric'] in ('operation', 'representation','inherited'):
-                    require(layers['native'][key]['status'] == 'complete', 'incomplete native contract: '+key)
+            if language != 'native' and record['metric'] != 'interface':
+                native_support(key, item, layers['native'][key], record, audits.get(key, {}))
             if record['metric'] == 'operation' and item['status'] == 'complete':
                 require(all(rows[k]['status'] == 'complete' for k, o in records.items() if o.get('parent') == key),
                         'incomplete inherited path: '+key)
+        mel_facets.validate(language, rows, records, legacy, audits, sources)
+        for key, audit in audits.items():
+            row = rows[key]
+            if audit['limitations'] != row.get('limit'):
+                row['limit'] = ' '.join(filter(None, [row.get('limit'), audit['limitations']]))
     return layers

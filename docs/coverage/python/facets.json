@@ -1,0 +1,670 @@
+{
+  "common:type:ams::iface::mel::About": {
+    "contract": "Owned UTF-8 strings, including empty and repeated values, no unit reinterpretation. Invalid text fails conversion. Euler is three unmodified binary64 components in roll/pitch/yaw order; units depend on containing field.",
+    "conversion": "python/ams_mel/_health_convert.py",
+    "facets": {
+      "317e4f82fa0a4aad4c91": {
+        "state": "represented",
+        "target": "serial_number"
+      },
+      "475b31bf754b31a21f63": {
+        "state": "represented",
+        "target": "model"
+      },
+      "789b6b6630f432d3601f": {
+        "state": "represented",
+        "target": "model"
+      },
+      "7d36b29373da31479853": {
+        "state": "represented",
+        "target": "software_version"
+      },
+      "a3509f9aeb7a7b3c78b1": {
+        "state": "represented",
+        "target": "hardware_version"
+      },
+      "c1dcd55ee18856a4a354": {
+        "state": "represented",
+        "target": "About"
+      },
+      "c21186af1f9c9b861a31": {
+        "state": "represented",
+        "target": "serial_number"
+      },
+      "cc6310f463c4b93ed580": {
+        "state": "represented",
+        "target": "hardware_version"
+      },
+      "d36c8fe7b704cb4d4e84": {
+        "state": "represented",
+        "target": "bootloader_software_version"
+      },
+      "e7fffbbad824367c46b8": {
+        "state": "represented",
+        "target": "software_version"
+      },
+      "f03843fa740ea7fad56b": {
+        "state": "represented",
+        "target": "bootloader_software_version"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+    "probe": "About",
+    "public": "python/ams_mel/_health_types.py",
+    "symbol": "About",
+    "test": "python/tests/test_ir_health_metadata.py"
+  },
+  "common:type:ams::iface::mel::Euler": {
+    "contract": "Owned UTF-8 strings, including empty and repeated values, no unit reinterpretation. Invalid text fails conversion. Euler is three unmodified binary64 components in roll/pitch/yaw order; units depend on containing field.",
+    "conversion": "python/ams_mel/_health_convert.py",
+    "facets": {
+      "12ef21c9cde7cffe09ff": {
+        "state": "represented",
+        "target": "Euler"
+      },
+      "3571f4f695828aa81062": {
+        "state": "represented",
+        "target": "pitch"
+      },
+      "3b1efe8e5f546cece339": {
+        "state": "represented",
+        "target": "Euler"
+      },
+      "40f21f701395cc87710b": {
+        "state": "represented",
+        "target": "yaw"
+      },
+      "81a67fb0a1d5ba096d5e": {
+        "state": "represented",
+        "target": "yaw"
+      },
+      "8670f7376da41195a0d5": {
+        "state": "represented",
+        "target": "roll"
+      },
+      "cb80a18a3e7b56d4594b": {
+        "state": "represented",
+        "target": "pitch"
+      },
+      "e0eda397887967a1f94c": {
+        "state": "represented",
+        "target": "roll"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+    "probe": "Euler",
+    "public": "python/ams_mel/_health_types.py",
+    "symbol": "Euler",
+    "test": "python/tests/test_ir_health_metadata.py"
+  },
+  "common:type:ams::iface::mel::FaultData": {
+    "contract": "Owned UTF-8 strings, including empty and repeated values, no unit reinterpretation. Invalid text fails conversion. Euler is three unmodified binary64 components in roll/pitch/yaw order; units depend on containing field.",
+    "conversion": "python/ams_mel/_health_convert.py",
+    "facets": {
+      "00f45b7227893bf67884": {
+        "state": "represented",
+        "target": "format"
+      },
+      "0192360f8f1ddf043811": {
+        "state": "represented",
+        "target": "key"
+      },
+      "05e8e6729a5d86a7ce04": {
+        "state": "represented",
+        "target": "value"
+      },
+      "344cfb4ffc6b5ef0f5d7": {
+        "state": "represented",
+        "target": "key"
+      },
+      "5944c390c8a978d46474": {
+        "state": "represented",
+        "target": "value"
+      },
+      "61997ad053c2abae91e8": {
+        "state": "represented",
+        "target": "FaultData"
+      },
+      "67a36915dbd610db02b8": {
+        "state": "represented",
+        "target": "units"
+      },
+      "71b34fae29a24bb076ef": {
+        "state": "represented",
+        "target": "units"
+      },
+      "94bc353a4c9df42da1ac": {
+        "state": "represented",
+        "target": "format"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+    "probe": "FaultData",
+    "public": "python/ams_mel/_health_types.py",
+    "symbol": "FaultData",
+    "test": "python/tests/test_ir_health_metadata.py"
+  },
+  "common:type:ams::iface::mel::ForeignKey": {
+    "contract": "Owned UTF-8 strings, including empty and repeated values, no unit reinterpretation. Invalid text fails conversion. Euler is three unmodified binary64 components in roll/pitch/yaw order; units depend on containing field.",
+    "conversion": "python/ams_mel/_health_convert.py",
+    "facets": {
+      "090fd54e21c554c873ab": {
+        "state": "represented",
+        "target": "key"
+      },
+      "4bb4b5d874ee8d8a5540": {
+        "state": "represented",
+        "target": "system_name"
+      },
+      "7c5f07004cfad06dc8a8": {
+        "state": "represented",
+        "target": "system_name"
+      },
+      "bf3bedb53a311775f569": {
+        "state": "represented",
+        "target": "key"
+      },
+      "cfef2a001584aff19ab5": {
+        "state": "represented",
+        "target": "ForeignKey"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+    "probe": "ForeignKey",
+    "public": "python/ams_mel/_health_types.py",
+    "symbol": "ForeignKey",
+    "test": "python/tests/test_ir_health_metadata.py"
+  },
+  "common:type:ams::iface::mel::NameValuePair": {
+    "contract": "Owned UTF-8 strings, including empty and repeated values, no unit reinterpretation. Invalid text fails conversion. Euler is three unmodified binary64 components in roll/pitch/yaw order; units depend on containing field.",
+    "conversion": "python/ams_mel/_health_convert.py",
+    "facets": {
+      "1c06e2612d826c3cc644": {
+        "state": "represented",
+        "target": "value"
+      },
+      "40cef51fbecaa3ea78fa": {
+        "state": "represented",
+        "target": "value"
+      },
+      "6afbe9843283c2a3e7d2": {
+        "state": "represented",
+        "target": "name"
+      },
+      "bab5bcd020d7ef775516": {
+        "state": "represented",
+        "target": "name"
+      },
+      "d67a3126bbf22df96900": {
+        "state": "represented",
+        "target": "NameValuePair"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+    "probe": "NameValuePair",
+    "public": "python/ams_mel/_health_types.py",
+    "symbol": "NameValuePair",
+    "test": "python/tests/test_ir_health_metadata.py"
+  },
+  "ir:type:ams::iface::irmel::ChannelCommsTestRep": {
+    "contract": "Owned command and request u32 identifiers; no implied correlation. Rejection and timeout distinct from payload.",
+    "conversion": "python/ams_mel/_requests.py",
+    "facets": {
+      "22164c78c04dc9517a96": {
+        "state": "represented",
+        "target": "command_id"
+      },
+      "29ed5df38500a10dd77a": {
+        "state": "represented",
+        "target": "command_id"
+      },
+      "315520f7f51ef312d9bf": {
+        "state": "represented",
+        "target": "request_id"
+      },
+      "a620792e64894003a7ed": {
+        "state": "represented",
+        "target": "request_id"
+      },
+      "cdd912fd85386329b23c": {
+        "state": "represented",
+        "target": "CommsTestReport"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+    "probe": "CommsTestReport",
+    "public": "python/ams_mel/_types.py",
+    "symbol": "CommsTestReport",
+    "test": "python/tests/test_common_channel.py"
+  },
+  "ir:type:ams::iface::irmel::ExecuteTaskAck": {
+    "contract": "Two independent u32 IDs copied into owned report. Unavailable data is not a zero-valued acknowledgement.",
+    "conversion": "python/ams_mel/_scheduling_execute_task_ack.py",
+    "facets": {
+      "0e6eaca70b543c6ab3b6": {
+        "state": "represented",
+        "target": "ExecuteTaskAck"
+      },
+      "39c7fb731a54693e154c": {
+        "state": "represented",
+        "target": "command_id"
+      },
+      "692e378ae7a492cff24f": {
+        "state": "represented",
+        "target": "request_id"
+      },
+      "93b5909b0f0c292cbaa7": {
+        "state": "represented",
+        "target": "command_id"
+      },
+      "9be29bcfd5ecf0914773": {
+        "state": "represented",
+        "target": "request_id"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ExecuteTaskAck*const)>)",
+    "probe": "ExecuteTaskAck",
+    "public": "python/ams_mel/_scheduling_execute_task_ack.py",
+    "symbol": "ExecuteTaskAck",
+    "test": "python/tests/test_ir_scheduling_execute_task_ack.py"
+  },
+  "ir:type:ams::iface::irmel::ForwardRightDown": {
+    "contract": "Five u32 dimensions, binary64 bounds/components, independent ordered FRD and row/column collections copied before release. No inferred sizes, origin, scaling or transform; reject invalid spans.",
+    "conversion": "python/ams_mel/_optical_distortion_map.py",
+    "facets": {
+      "0db991d69ae05a3e40fe": {
+        "state": "represented",
+        "target": "forward"
+      },
+      "10fd2837d69ec3b246a2": {
+        "state": "represented",
+        "target": "ForwardRightDown"
+      },
+      "2be20dbabfa76fceedb5": {
+        "state": "represented",
+        "target": "down"
+      },
+      "3fb17f9c8fe854a6f8ce": {
+        "state": "represented",
+        "target": "ForwardRightDown"
+      },
+      "70719041e4190bec05b8": {
+        "state": "represented",
+        "target": "right"
+      },
+      "758ee8acb5f741a20c16": {
+        "state": "represented",
+        "target": "right"
+      },
+      "bb6f565f8f1043e057a2": {
+        "state": "represented",
+        "target": "forward"
+      },
+      "deef80451eeeb538aa66": {
+        "state": "represented",
+        "target": "down"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const OpticalDistortionMap*const)>)",
+    "probe": "ForwardRightDown",
+    "public": "python/ams_mel/_optical_distortion_map.py",
+    "symbol": "ForwardRightDown",
+    "test": "python/tests/test_ir_image_optical_distortion_map.py"
+  },
+  "ir:type:ams::iface::irmel::LineOfSightQuaternion": {
+    "contract": "Signed i64 ns with no inferred epoch. Navigation XYZW and image FRD rad/s as binary64. No normalization or frame change. Owned snapshot; malformed provider data not published.",
+    "conversion": "python/ams_mel/_los_quaternion.py",
+    "facets": {
+      "12f8492b4827f9e62501": {
+        "state": "represented",
+        "target": "pqr_rps"
+      },
+      "14d8623cbcf222e30705": {
+        "state": "represented",
+        "target": "q_xyzw"
+      },
+      "15cc70328d6bae36136e": {
+        "state": "represented",
+        "target": "pqr_rps"
+      },
+      "312560c376f989fbc5b4": {
+        "state": "represented",
+        "target": "LineOfSightQuaternion"
+      },
+      "38b415fb997151acd2a2": {
+        "state": "represented",
+        "target": "system_time_ns"
+      },
+      "7031dd96cc9393e7bc16": {
+        "state": "represented",
+        "target": "system_time_ns"
+      },
+      "8246e0c3b28cbfdff61a": {
+        "state": "represented",
+        "target": "q_xyzw"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [
+      "ir:type:ams::iface::irmel::ForwardRightDown",
+      "ir:type:ams::iface::irmel::Quaternion"
+    ],
+    "operation": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightQuaternion*const)>)",
+    "probe": "LineOfSightQuaternion",
+    "public": "python/ams_mel/_los_quaternion.py",
+    "symbol": "LineOfSightQuaternion",
+    "test": "python/tests/test_ir_image_los_quaternion.py"
+  },
+  "ir:type:ams::iface::irmel::OpticalDistortionMap": {
+    "contract": "Five u32 dimensions, binary64 bounds/components, independent ordered FRD and row/column collections copied before release. No inferred sizes, origin, scaling or transform; reject invalid spans.",
+    "conversion": "python/ams_mel/_optical_distortion_map.py",
+    "facets": {
+      "0d5fa5ac971d024d6f4a": {
+        "state": "represented",
+        "target": "OpticalDistortionMap"
+      },
+      "0d7533a175a1cb9d2d26": {
+        "state": "represented",
+        "target": "down_max"
+      },
+      "0fbbd76cdb5d1287f8c7": {
+        "state": "represented",
+        "target": "down_min"
+      },
+      "158e6f2dc35e39555054": {
+        "state": "represented",
+        "target": "down_min"
+      },
+      "15a9ad180e130ea3f1ea": {
+        "state": "represented",
+        "target": "row_col"
+      },
+      "1746d96bfffbad7b43ca": {
+        "state": "represented",
+        "target": "right_max"
+      },
+      "17b4ef3d65662ab416aa": {
+        "state": "represented",
+        "target": "pixels_per_odm"
+      },
+      "1a929d3ac1a21e7a993a": {
+        "state": "represented",
+        "target": "pixels_per_odm"
+      },
+      "2112ee3a5328a9e6ad0b": {
+        "state": "represented",
+        "target": "right_min"
+      },
+      "2273320e83e0c7c80358": {
+        "state": "represented",
+        "target": "right_max"
+      },
+      "30bbf311a83c6ce55e6f": {
+        "state": "represented",
+        "target": "frd"
+      },
+      "4945b091539f5021aa8e": {
+        "state": "represented",
+        "target": "right_size"
+      },
+      "557c930d7b43858df02f": {
+        "state": "represented",
+        "target": "row_col"
+      },
+      "65a707ee8b87adda111e": {
+        "state": "represented",
+        "target": "right_min"
+      },
+      "85f499a3defafce4430d": {
+        "state": "represented",
+        "target": "down_max"
+      },
+      "908a384d398ee1568144": {
+        "state": "represented",
+        "target": "right_size"
+      },
+      "971607469395fa5c6511": {
+        "state": "represented",
+        "target": "down_size"
+      },
+      "9b88247c49765418bdb6": {
+        "state": "represented",
+        "target": "height"
+      },
+      "ab3253392a4c4d3dd3ac": {
+        "state": "represented",
+        "target": "width"
+      },
+      "b06a48db82270508fac4": {
+        "state": "represented",
+        "target": "OpticalDistortionMap"
+      },
+      "c5c8777c69ddc32676a7": {
+        "state": "represented",
+        "target": "height"
+      },
+      "d0d5ad45e5768281fb9c": {
+        "state": "represented",
+        "target": "frd"
+      },
+      "ecba1e023adbcaf59c2e": {
+        "state": "represented",
+        "target": "width"
+      },
+      "ff8b39493d04aa82a446": {
+        "state": "represented",
+        "target": "down_size"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [
+      "ir:type:ams::iface::irmel::ForwardRightDown",
+      "ir:type:ams::iface::irmel::RowCol"
+    ],
+    "operation": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const OpticalDistortionMap*const)>)",
+    "probe": "OpticalDistortionMap",
+    "public": "python/ams_mel/_optical_distortion_map.py",
+    "symbol": "OpticalDistortionMap",
+    "test": "python/tests/test_ir_image_optical_distortion_map.py"
+  },
+  "ir:type:ams::iface::irmel::Quaternion": {
+    "contract": "Signed i64 ns with no inferred epoch. Navigation XYZW and image FRD rad/s as binary64. No normalization or frame change. Owned snapshot; malformed provider data not published.",
+    "conversion": "python/ams_mel/_los_quaternion.py",
+    "facets": {
+      "175744b08f98033e06cf": {
+        "state": "represented",
+        "target": "y"
+      },
+      "283435c9bf01c8e88d3f": {
+        "state": "represented",
+        "target": "x"
+      },
+      "3dafb4d186e28027fe04": {
+        "state": "represented",
+        "target": "w"
+      },
+      "60a1b75dff7d49c50cd6": {
+        "state": "represented",
+        "target": "y"
+      },
+      "617e1b1445bf90667cae": {
+        "state": "represented",
+        "target": "x"
+      },
+      "70b93ef89fd360074be3": {
+        "state": "represented",
+        "target": "z"
+      },
+      "7ad58d158219c967021f": {
+        "state": "represented",
+        "target": "Quaternion"
+      },
+      "7f5aadb8f0ccf1841ee0": {
+        "state": "represented",
+        "target": "z"
+      },
+      "dbd60964e4348d396fd5": {
+        "state": "represented",
+        "target": "Quaternion"
+      },
+      "dec3a4b40fee98a82c11": {
+        "state": "represented",
+        "target": "w"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightQuaternion*const)>)",
+    "probe": "Quaternion",
+    "public": "python/ams_mel/_los_quaternion.py",
+    "symbol": "Quaternion",
+    "test": "python/tests/test_ir_image_los_quaternion.py"
+  },
+  "ir:type:ams::iface::irmel::RequestSystemTrackData": {
+    "contract": "Owned provider u32 IDs and separate unsigned uncertainty masks; time signed i64 ns. No interpretation of identifiers, masks or epoch. Reject malformed reports.",
+    "conversion": "python/ams_mel/_track_convert.py",
+    "facets": {
+      "31b560e93eff44991315": {
+        "state": "represented",
+        "target": "request_id"
+      },
+      "3df078ce879d71615b40": {
+        "state": "represented",
+        "target": "track_id"
+      },
+      "6dc81c8973db2c5488ac": {
+        "state": "represented",
+        "target": "command_id"
+      },
+      "7422dbcfc2616ff8bc79": {
+        "state": "represented",
+        "target": "command_id"
+      },
+      "7b0067be5675d8a5b24d": {
+        "state": "represented",
+        "target": "system_time_ns"
+      },
+      "9f4b429603e89ad9abe2": {
+        "state": "represented",
+        "target": "system_time_ns"
+      },
+      "ba83ef0459f942cf95ad": {
+        "state": "represented",
+        "target": "request_id"
+      },
+      "c4a9db73d1a6d1d2e477": {
+        "state": "represented",
+        "target": "system_time_ns"
+      },
+      "cbedb4506bc2911fadf3": {
+        "state": "represented",
+        "target": "command_id"
+      },
+      "cf656f76104216302369": {
+        "state": "represented",
+        "target": "track_id"
+      },
+      "d4fef8ad24a3f4a33f02": {
+        "state": "represented",
+        "target": "request_id"
+      },
+      "df50fca29098923983cc": {
+        "state": "represented",
+        "target": "track_id"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+    "probe": "RequestSystemTrackData",
+    "public": "python/ams_mel/_track_types.py",
+    "symbol": "RequestSystemTrackData",
+    "test": "python/tests/test_ir_track_metadata.py"
+  },
+  "ir:type:ams::iface::irmel::RowCol": {
+    "contract": "Five u32 dimensions, binary64 bounds/components, independent ordered FRD and row/column collections copied before release. No inferred sizes, origin, scaling or transform; reject invalid spans.",
+    "conversion": "python/ams_mel/_optical_distortion_map.py",
+    "facets": {
+      "0e9b7834006b9db64bb5": {
+        "state": "represented",
+        "target": "row"
+      },
+      "187c5bc2522ec64a695d": {
+        "state": "represented",
+        "target": "RowCol"
+      },
+      "50d53b88b1f3fa723b78": {
+        "state": "represented",
+        "target": "column"
+      },
+      "b5c7c6283db802ee89fd": {
+        "state": "represented",
+        "target": "row"
+      },
+      "baa659d13e9cb33d9f77": {
+        "state": "represented",
+        "target": "RowCol"
+      },
+      "d7f44a2271abc9d381b2": {
+        "state": "represented",
+        "target": "column"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const OpticalDistortionMap*const)>)",
+    "probe": "RowCol",
+    "public": "python/ams_mel/_optical_distortion_map.py",
+    "symbol": "RowCol",
+    "test": "python/tests/test_ir_image_optical_distortion_map.py"
+  },
+  "ir:type:ams::iface::irmel::Uncertainty": {
+    "contract": "Owned provider u32 IDs and separate unsigned uncertainty masks; time signed i64 ns. No interpretation of identifiers, masks or epoch. Reject malformed reports.",
+    "conversion": "python/ams_mel/_track_convert.py",
+    "facets": {
+      "6720f96787d6a0d5ad05": {
+        "state": "represented",
+        "target": "sensor_uncertainties"
+      },
+      "80fcbb39a19cf3b261af": {
+        "state": "represented",
+        "target": "Uncertainty"
+      },
+      "b0e468ca949da89285d9": {
+        "state": "represented",
+        "target": "platform_uncertainties"
+      },
+      "cf8a0bb19ed96a0af95e": {
+        "state": "represented",
+        "target": "platform_uncertainties"
+      },
+      "de70f5b6468b6a477540": {
+        "state": "represented",
+        "target": "sensor_uncertainties"
+      }
+    },
+    "limitations": "Receive projection only, not arbitrary C++ setters; no provider memory borrowed.",
+    "nested": [],
+    "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+    "probe": "Uncertainty",
+    "public": "python/ams_mel/_track_types.py",
+    "symbol": "Uncertainty",
+    "test": "python/tests/test_ir_track_metadata.py"
+  }
+}

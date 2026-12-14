@@ -1160,6 +1160,10 @@
     "qualification": "not_established",
     "status": "missing"
   },
+  "rf:operation:ams::iface::rfmel::RFFactory::loadRegistry(std::string_view)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
   "rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
     "limit": "Only a subset of derived families; see exposures.",
     "qualification": "mock_profile",
@@ -1888,14 +1892,9 @@
     "status": "missing"
   },
   "rf:type:ams::iface::rfmel::Angle": {
-    "abi": "ams_mel_rf_product_rx_event_view_v9",
-    "dispatch": "native/src/rf_product_rx.cpp",
-    "public": "native/src/rf_product_rx.cpp",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "ams_mel_rf_product_rx_event_view_v9",
-    "task": "docs/task-034f25-rf-product-rx-stabilization-points.md",
-    "test": "native/tests/test_rf_product_rx.c"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::AnglePair": {
     "qualification": "mock_profile",
@@ -1919,14 +1918,9 @@
     "status": "missing"
   },
   "rf:type:ams::iface::rfmel::BaselineRelativePointing": {
-    "abi": "ams_mel_rf_product_rx_event_view_v9",
-    "dispatch": "native/src/rf_product_rx.cpp",
-    "public": "native/src/rf_product_rx.cpp",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "ams_mel_rf_product_rx_event_view_v9",
-    "task": "docs/task-034f25-rf-product-rx-stabilization-points.md",
-    "test": "native/tests/test_rf_product_rx.c"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::BufferRepeatMode": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -1934,14 +1928,14 @@
     "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::CancelError": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::JobDetail::cancelJob()"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::CancelStatus": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::JobDetail::cancelJob()"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::CapabilityAvailability": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -1986,14 +1980,9 @@
     "status": "missing"
   },
   "rf:type:ams::iface::rfmel::Conic": {
-    "abi": "ams_mel_rf_product_rx_event_view_v9",
-    "dispatch": "native/src/rf_product_rx.cpp",
-    "public": "native/src/rf_product_rx.cpp",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "ams_mel_rf_product_rx_event_view_v9",
-    "task": "docs/task-034f25-rf-product-rx-stabilization-points.md",
-    "test": "native/tests/test_rf_product_rx.c"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::CpfskPulse": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -2045,9 +2034,9 @@
     "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::DataPipeLabel": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::VirtualAperture::getDataPipes()"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::DataSampleFormat": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -2060,19 +2049,14 @@
     "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::DutyFactor": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::VirtualAperture::requestJob(JobRequest&)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::ECEFPointing": {
-    "abi": "ams_mel_rf_product_rx_event_view_v9",
-    "dispatch": "native/src/rf_product_rx.cpp",
-    "public": "native/src/rf_product_rx.cpp",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "ams_mel_rf_product_rx_event_view_v9",
-    "task": "docs/task-034f25-rf-product-rx-stabilization-points.md",
-    "test": "native/tests/test_rf_product_rx.c"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::ElementGroupCommandList": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -2090,9 +2074,9 @@
     "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::ElementGroupLabel": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::VirtualAperture::getElementGroups() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::ElementGroupToEndpointConnections": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -2100,9 +2084,9 @@
     "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::EndpointID": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::VirtualAperture::getDataPipes()"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::EndpointParameters": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -2122,27 +2106,22 @@
   "rf:type:ams::iface::rfmel::FaceID": {
     "qualification": "mock_profile",
     "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::DataMEL::getRFMFAInfo() const"
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getFaceIDs() const"
   },
   "rf:type:ams::iface::rfmel::FaceRelativePointing": {
-    "abi": "ams_mel_rf_product_rx_event_view_v9",
-    "dispatch": "native/src/rf_product_rx.cpp",
-    "public": "native/src/rf_product_rx.cpp",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "ams_mel_rf_product_rx_event_view_v9",
-    "task": "docs/task-034f25-rf-product-rx-stabilization-points.md",
-    "test": "native/tests/test_rf_product_rx.c"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::Frequency": {
     "qualification": "mock_profile",
     "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::DataMEL::getRFMFAInfo() const"
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getRxFrequencyRanges(ams::iface::rfmel::FaceID) const"
   },
   "rf:type:ams::iface::rfmel::FrequencyRange": {
     "qualification": "mock_profile",
     "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::DataMEL::getRFMFAInfo() const"
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getRxFrequencyRanges(ams::iface::rfmel::FaceID) const"
   },
   "rf:type:ams::iface::rfmel::InhibitRequestID": {
     "qualification": "not_established",
@@ -2151,7 +2130,7 @@
   "rf:type:ams::iface::rfmel::JobDataFormat": {
     "qualification": "mock_profile",
     "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::DataMEL::getRFMFAInfo() const"
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getSupportedDataFormats() const"
   },
   "rf:type:ams::iface::rfmel::JobDataPointer": {
     "limit": "Copied host formats 0..7 only. No device/RDMA, arbitrary any, full ReceiveEvents, PDW or LF.",
@@ -2176,19 +2155,19 @@
     "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::JobEventID": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::JobEventLogInfo": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::JobEventLogTriggerType": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::JobInterval": {
     "limit": "Selected modulation, context and interval profiles; no arbitrary any, weights or cached waveform.",
@@ -2197,14 +2176,14 @@
     "via": "rf:operation:ams::iface::rfmel::JobDetail::addJobIntervals(const std::vector<JobInterval>&)"
   },
   "rf:type:ams::iface::rfmel::JobIntervalCompletionStatus": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::JobIntervalStatus": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::JobDetail::registerJobIntervalStatusCallback(const std::function<void(JobIntervalStatus)>&)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::JobIntervalStatusEnable": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -2218,9 +2197,9 @@
     "via": "rf:operation:ams::iface::rfmel::VirtualAperture::requestJob(JobRequest&)"
   },
   "rf:type:ams::iface::rfmel::JobStatus": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::JobDetail::finalize()"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::JobTransmitVector": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -2233,14 +2212,9 @@
     "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::LLAPointing": {
-    "abi": "ams_mel_rf_product_rx_event_view_v9",
-    "dispatch": "native/src/rf_product_rx.cpp",
-    "public": "native/src/rf_product_rx.cpp",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "ams_mel_rf_product_rx_event_view_v9",
-    "task": "docs/task-034f25-rf-product-rx-stabilization-points.md",
-    "test": "native/tests/test_rf_product_rx.c"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::LineProjection": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -2284,9 +2258,9 @@
     "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::Mode": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::VirtualAperture::getElementGroups() const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::Modulation": {
     "limit": "Selected modulation, context and interval profiles; no arbitrary any, weights or cached waveform.",
@@ -2319,19 +2293,14 @@
     "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::PhysicalData": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getPhysicalData(ams::iface::rfmel::FaceID) const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::PlatformRelativePointing": {
-    "abi": "ams_mel_rf_product_rx_event_view_v9",
-    "dispatch": "native/src/rf_product_rx.cpp",
-    "public": "native/src/rf_product_rx.cpp",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "ams_mel_rf_product_rx_event_view_v9",
-    "task": "docs/task-034f25-rf-product-rx-stabilization-points.md",
-    "test": "native/tests/test_rf_product_rx.c"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::Point3D": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -2339,14 +2308,9 @@
     "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::PointingType": {
-    "abi": "ams_mel_rf_product_rx_event_view_v9",
-    "dispatch": "native/src/rf_product_rx.cpp",
-    "public": "native/src/rf_product_rx.cpp",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "ams_mel_rf_product_rx_event_view_v9",
-    "task": "docs/task-034f25-rf-product-rx-stabilization-points.md",
-    "test": "native/tests/test_rf_product_rx.c"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::Polygon": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -2527,9 +2491,9 @@
     "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getTxPowerModeCharacteristics(ams::iface::rfmel::FaceID) const"
   },
   "rf:type:ams::iface::rfmel::TxPowerModeData": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getTxPowerModeCharacteristics(ams::iface::rfmel::FaceID) const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::TxPowerModeID": {
     "qualification": "mock_profile",
@@ -2552,14 +2516,14 @@
     "via": "rf:operation:ams::iface::rfmel::VirtualAperture::getVAInstanceIDs() const"
   },
   "rf:type:ams::iface::rfmel::VirtualApertureInstanceStatusReport": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "VirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstanceStatusReport(VirtualApertureInstanceID) const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::VirtualApertureStatus": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "VirtualAperture|rf:operation:ams::iface::rfmel::BaseVirtualAperture::getInstanceStatusReport(VirtualApertureInstanceID) const"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "rf:type:ams::iface::rfmel::VirtualApertureStatusReport": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",

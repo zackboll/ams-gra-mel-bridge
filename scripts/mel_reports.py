@@ -1,9 +1,9 @@
 """Strict, operation-weighted counts and separate value/exposure ledgers."""
 from collections import Counter, defaultdict
 import json
-import re
 
-from mel_inventory import LANGS, DOMAINS, STATES, require, sha
+from mel_inventory import LANGS, DOMAINS, STATES, require
+from mel_facets import facets
 
 
 def requirement(record):
@@ -51,25 +51,21 @@ def summary(records, layers):
     return table
 
 
-def facets(t):
-    """Expose getter overloads, public fields and enum/variant vocabulary.
+def aggregates(rows):
+    def selected(metric):
+        return [v['status'] for v in rows.values() if v['metric'] == metric and not v.get('exclusion')]
 
-    Record member support under its value path, never as additional operations.
-    Keep constructors, private state and mutators in the full upstream catalog.
-    """
-    if t['kind'] == 'alias':
-        return [t['base_declaration']]
-    result = []
-    for member in t['members']:
-        if member['access'] != 'public':
-            continue
-        text = member['declaration']
-        if t['kind'].startswith('enum'):
-            result.extend(v.strip() for v in text.split(',') if v.strip())
-        elif re.search(r'\b(?:get|has|is)\w*\s*\(', text) or (
-                '(' not in text and ')' not in text and not text.startswith((',', 'enum ', 'using ', 'class '))):
-            result.append(text)
-    return list(dict.fromkeys(result))
+    def pooled(items):
+        return counts(s[lang] for s in items for lang in LANGS[1:])
+
+    ops = selected('operation')
+    parity = sum(all(s[l] == 'complete' for l in LANGS[1:]) for s in ops)
+    return {'combined_operations': pooled(ops),
+            'operation_parity': dict(complete=parity, total=len(ops),
+                                     percent=round(100*parity/len(ops), 2) if ops else None),
+            'combined_representations': pooled(selected('representation')),
+            'native_complete_operation_gaps': {l: sum(s['native'] == 'complete' and s[l] != 'complete'
+                                                     for s in ops) for l in LANGS[1:]}}
 
 
 def ledger(records, layers):
@@ -87,7 +83,7 @@ def ledger(records, layers):
             elif 'delivery' in record:
                 row['delivery'] = record['delivery']
         if record['metric'] == 'representation':
-            row['members'] = {sha((key+'|'+v).encode())[:20]: v for v in facets(record)}
+            row['members'] = facets(record)
         for field in ('required_types', 'dependencies', 'parent'):
             if field in record:
                 row[field] = record[field]
@@ -117,7 +113,15 @@ def dashboard(table, rows):
         lines.append('| '+domain.upper()+' | '+' | '.join(
             'O '+cell(table[domain+'/operation'][lang])+'<br>T '+cell(table[domain+'/representation'][lang])
             for lang in LANGS[1:])+' |')
-    lines += ['', '## Native and language detail', '',
+    lines += ['', '## Pooled consumer metrics', '']
+    for metric, values in aggregates(rows).items():
+        if 'total' in values:
+            lines.append(f"- {metric.replace('_', ' ')}: {values['complete']}/{values['total']} ({values['percent']}%)")
+        else:
+            lines.append('- Native complete, language incomplete operations: '+', '.join(
+                f'{lang} {n}' for lang, n in values.items()))
+    lines += ['', 'See the Bootstrap coverage delta for changes relative to the integration base.',
+              '', '## Native and language detail', '',
               'All = pooled counts, never averaged rates. Categories, requirements and interfaces partition '
               'operations independently. Inherited rows and profiles do not increase unique counts.', '',
               '| Scope | Native | Ada | Rust | Python |', '|---|---|---|---|---|']
@@ -204,5 +208,6 @@ def render(records, layers):
     table = summary(records, layers)
     parity, backlog = work(rows)
     return {'summary.json': json.dumps(table, indent=2)+'\n',
+            'aggregates.json': json.dumps(aggregates(rows), indent=2)+'\n',
             'ledger.json': json.dumps(rows, indent=2)+'\n',
             'summary.md': dashboard(table, rows), 'parity.md': parity, 'backlog.md': backlog}

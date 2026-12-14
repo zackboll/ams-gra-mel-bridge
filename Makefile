@@ -49,6 +49,7 @@ help:
 	  'make check-mel-api-coverage Validate all MEL inventories, reports and tests' \
 	  'make generate-mel-api-coverage Regenerate reports from verified evidence' \
 	  'make test-mel-api-coverage Exercise MEL coverage regression controls' \
+	  'make check-mel-api-coverage-delta MEL_BASE=<commit> Check integration against merged inventory' \
 	  'make format-ada       Format Ada crate sources with GNATformat' \
 	  'make check-ada-format Verify Ada crate sources are GNATformat-clean' \
 	  'make check-ada-docs-changed Check structured docs on changed public Ada APIs' \
@@ -92,7 +93,11 @@ generate-mel-api-coverage:
 	@python3 scripts/check_mel_api_coverage.py --write
 
 test-mel-api-coverage:
-	@python3 -W error -m unittest discover -s scripts -p 'test_mel_api_coverage.py' -v
+	@python3 -W error -m unittest discover -s scripts -p 'test_mel_*.py' -v
+
+.PHONY: check-mel-api-coverage-delta
+check-mel-api-coverage-delta:
+	@python3 scripts/mel_delta.py
 
 check-ir-api-coverage:
 	@python3 scripts/check_ir_api_coverage.py

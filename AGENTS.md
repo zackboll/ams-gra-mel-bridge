@@ -10,6 +10,13 @@ assertion that its proposed APIs have already been implemented.
 
 ## Parallel language development
 
+- Follow `docs/coverage/methodology.md`: update only affected layer decisions,
+  facet mappings and source checkpoints. Reconcile current main and regenerate
+  aggregate reports from evidence, never from a branch's preferred numbers.
+  Run `make check-mel-api-coverage` and `MEL_BASE=origin/main make check-mel-api-coverage-delta`.
+  Use task-owned exact transition records and request independent review. Never
+  treat refreshed hashes or a carrier operation as proof of complete fidelity.
+
 - Require one uniquely named, task-owned Markdown document per feature, such as
   `docs/py-mel-009-<feature>.md`, `docs/irmel-ada-012-<feature>.md`, or
   `docs/rust-ir-007-<feature>.md`. Record the coverage delta, implementation

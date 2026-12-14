@@ -932,6 +932,10 @@
     "qualification": "not_established",
     "status": "missing"
   },
+  "rf:operation:ams::iface::rfmel::RFFactory::loadRegistry(std::string_view)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
   "rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
     "abi": "ams_mel_rf_data_get_provider_version",
     "qualification": "not_established",

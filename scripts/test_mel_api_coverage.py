@@ -30,7 +30,7 @@ class Coverage(unittest.TestCase):
         groups = reports.groups(self.records)
         self.assertEqual([len(groups[k]) for k in ('common/representation','ir/operation','rf/operation',
                          'ir/inherited','rf/inherited','ir/category/outgoing','ir/category/metadata')],
-                         [66, 84, 226, 56, 84, 21, 38])
+                         [66, 84, 227, 56, 84, 21, 38])
         self.assertEqual(len([k for k in self.records if k.endswith('::BIT_Command')]), 3)
         self.assertEqual(len([k for k in groups['rf/operation'] if 'getTxPowerModeCharacteristics(' in k]), 2)
         self.assertIn('rf:operation:ams::iface::rfmel::JobDetail::getJobIntervalStatusCallback() const', self.records)

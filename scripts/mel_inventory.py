@@ -55,9 +55,23 @@ def exclusion(record, legacy):
         return 'Provider virtual destruction; consumer lifecycle measured through owners, not delete.'
     if 'Exception' in record['symbol']:
         return 'Provider C++ exception machinery; consumers receive translated errors.'
-    if '/factory/' in record['path'] and record.get('category') != 'factory':
+    if '/factory/' in record['path'] and record.get('category') != 'factory' and not record['symbol'].endswith('::RFFactory::loadRegistry'):
         return 'C++ registry/storage or function pointer type; callable factory contracts counted separately.'
     return ''
+
+
+def descendants(parents, domain, owner, overload, declared):
+    """Walk every public base edge, stopping at the nearest override."""
+    pending = [owner]
+    visited = set()
+    while pending:
+        current = pending.pop()
+        require(current not in visited, 'cyclic inheritance: '+current)
+        visited.add(current)
+        for (repo, child), parent in parents.items():
+            if repo == domain and parent == current and (domain, child, overload) not in declared:
+                yield child
+                pending.append(child)
 
 
 def inventory(base, ada):
@@ -72,9 +86,15 @@ def inventory(base, ada):
     for t in base['types']:
         name = t['symbol'].split('::')[-1]
         base_name = t['base_declaration'].split()
-        if 'public' in base_name and (t['repository'], base_name[-1]) in interfaces:
+        if 'public' in base_name:
+            require(',' not in t['base_declaration'], 'review multiple inheritance')
             parents[t['repository'], name] = base_name[-1]
-            interfaces.add((t['repository'], name))
+    while True:
+        more = {child for child, parent in parents.items() if (child[0], parent) in interfaces}
+        if more <= interfaces:
+            break
+        interfaces.update(more)
+    declared = {(o['repository'], o['interface'], o['overload']) for o in base['operations']}
     for key, record in list(records.items()):
         domain = record['repository']
         record['reason'] = exclusion(record, legacy)
@@ -95,14 +115,9 @@ def inventory(base, ada):
             record['category'] = 'factory'
         if record['reason'] or record['category'] == 'factory':
             continue
-        for (repo, child), parent in parents.items():
-            if repo != domain or parent != record['interface']:
-                continue
-            # Overrides remain distinct declared operations. Do not also
-            # invent an inherited copy of a replaced signature.
-            if any(o['repository'] == repo and o['interface'] == child and
-                   o['overload'] == record['overload'] for o in base['operations']):
-                continue
+        if record['symbol'].endswith('::RFFactory::loadRegistry'):
+            record['category'] = 'registry_setup'
+        for child in descendants(parents, domain, record['interface'], record['overload'], declared):
             identity = child + '|' + key
             require(identity not in records, 'duplicate inherited ID')
             records[identity] = dict(record, id=identity, metric='inherited', interface=child, parent=key)

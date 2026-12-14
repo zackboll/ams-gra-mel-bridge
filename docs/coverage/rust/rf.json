@@ -947,6 +947,10 @@
     "qualification": "not_established",
     "status": "missing"
   },
+  "rf:operation:ams::iface::rfmel::RFFactory::loadRegistry(std::string_view)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
   "rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
     "limit": "Only a subset of derived families; see exposures.",
     "qualification": "mock_profile",
@@ -1802,7 +1806,7 @@
   "rf:type:ams::iface::rfmel::FaceID": {
     "qualification": "mock_profile",
     "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::DataMEL::getRFMFAInfo() const"
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getFaceIDs() const"
   },
   "rf:type:ams::iface::rfmel::FaceRelativePointing": {
     "limit": "No reviewed full field/alternative and lifecycle mapping for this layer.",
@@ -1812,12 +1816,12 @@
   "rf:type:ams::iface::rfmel::Frequency": {
     "qualification": "mock_profile",
     "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::DataMEL::getRFMFAInfo() const"
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getRxFrequencyRanges(ams::iface::rfmel::FaceID) const"
   },
   "rf:type:ams::iface::rfmel::FrequencyRange": {
     "qualification": "mock_profile",
     "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::DataMEL::getRFMFAInfo() const"
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getRxFrequencyRanges(ams::iface::rfmel::FaceID) const"
   },
   "rf:type:ams::iface::rfmel::InhibitRequestID": {
     "qualification": "not_established",
@@ -1826,7 +1830,7 @@
   "rf:type:ams::iface::rfmel::JobDataFormat": {
     "qualification": "mock_profile",
     "status": "complete",
-    "via": "rf:operation:ams::iface::rfmel::DataMEL::getRFMFAInfo() const"
+    "via": "rf:operation:ams::iface::rfmel::RFMFAInfo::getSupportedDataFormats() const"
   },
   "rf:type:ams::iface::rfmel::JobDataPointer": {
     "limit": "No verified safe conversion on rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)",
