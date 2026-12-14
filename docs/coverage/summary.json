@@ -296,20 +296,20 @@
   "ir/acquisition": {
     "native": {
       "complete": 2,
-      "partial": 2,
+      "partial": 3,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 6,
+      "missing": 5,
       "unverified": 0,
       "total": 10,
       "percent": 20.0
     },
     "ada": {
       "complete": 2,
-      "partial": 2,
+      "partial": 3,
       "native_only": 0,
       "raw_binding_only": 0,
-      "missing": 6,
+      "missing": 5,
       "unverified": 0,
       "total": 10,
       "percent": 20.0
@@ -318,8 +318,8 @@
       "complete": 2,
       "partial": 2,
       "native_only": 0,
-      "raw_binding_only": 0,
-      "missing": 6,
+      "raw_binding_only": 1,
+      "missing": 5,
       "unverified": 0,
       "total": 10,
       "percent": 20.0
@@ -328,8 +328,8 @@
       "complete": 2,
       "partial": 1,
       "native_only": 0,
-      "raw_binding_only": 1,
-      "missing": 6,
+      "raw_binding_only": 2,
+      "missing": 5,
       "unverified": 0,
       "total": 10,
       "percent": 20.0

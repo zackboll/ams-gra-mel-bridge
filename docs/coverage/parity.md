@@ -142,6 +142,7 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)` | complete | complete | raw_binding_only | complete |
 | `ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)` | complete | complete | complete | raw_binding_only |
 | `ir:profile:Generic application-managed buffers` | partial | partial | partial | raw_binding_only |
+| `ir:profile:Higher-bit-depth monochrome` | partial | partial | raw_binding_only | raw_binding_only |
 | `ir:type:ams::iface::irmel::AbortTask` | complete | complete | unverified | unverified |
 | `ir:type:ams::iface::irmel::AbsoluteReferencePoint` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:type:ams::iface::irmel::ActivityRecord` | complete | complete | unverified | unverified |

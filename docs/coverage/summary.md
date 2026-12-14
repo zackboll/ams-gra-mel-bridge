@@ -32,7 +32,7 @@ All = pooled counts, never averaged rates. Categories, requirements and interfac
 | common/inherited | 0 / 0 / 0 / 0 / 0 / 0 · 0 · — | 0 / 0 / 0 / 0 / 0 / 0 · 0 · — | 0 / 0 / 0 / 0 / 0 / 0 · 0 · — | 0 / 0 / 0 / 0 / 0 / 0 · 0 · — |
 | common/operation | 0 / 0 / 0 / 0 / 0 / 0 · 0 · — | 0 / 0 / 0 / 0 / 0 / 0 · 0 · — | 0 / 0 / 0 / 0 / 0 / 0 · 0 · — | 0 / 0 / 0 / 0 / 0 / 0 · 0 · — |
 | common/representation | 65 / 0 / 0 / 0 / 1 / 0 · 66 · 98.48% | 65 / 0 / 0 / 0 / 1 / 0 · 66 · 98.48% | 5 / 0 / 0 / 0 / 1 / 60 · 66 · 7.58% | 5 / 0 / 0 / 0 / 1 / 60 · 66 · 7.58% |
-| ir/acquisition | 2 / 2 / 0 / 0 / 6 / 0 · 10 · 20.00% | 2 / 2 / 0 / 0 / 6 / 0 · 10 · 20.00% | 2 / 2 / 0 / 0 / 6 / 0 · 10 · 20.00% | 2 / 1 / 0 / 1 / 6 / 0 · 10 · 20.00% |
+| ir/acquisition | 2 / 3 / 0 / 0 / 5 / 0 · 10 · 20.00% | 2 / 3 / 0 / 0 / 5 / 0 · 10 · 20.00% | 2 / 2 / 0 / 1 / 5 / 0 · 10 · 20.00% | 2 / 1 / 0 / 2 / 5 / 0 · 10 · 20.00% |
 | ir/category/buffer_lifecycle | 8 / 3 / 0 / 0 / 0 / 0 · 11 · 72.73% | 8 / 3 / 0 / 0 / 0 / 0 · 11 · 72.73% | 6 / 5 / 0 / 0 / 0 / 0 · 11 · 54.55% | 0 / 0 / 0 / 11 / 0 / 0 · 11 · 0.00% |
 | ir/category/factory | 3 / 0 / 0 / 0 / 0 / 0 · 3 · 100.00% | 3 / 0 / 0 / 0 / 0 / 0 · 3 · 100.00% | 3 / 0 / 0 / 0 / 0 / 0 · 3 · 100.00% | 2 / 0 / 0 / 1 / 0 / 0 · 3 · 66.67% |
 | ir/category/image_delivery | 0 / 1 / 0 / 0 / 2 / 0 · 3 · 0.00% | 0 / 1 / 0 / 0 / 2 / 0 · 3 · 0.00% | 0 / 1 / 0 / 0 / 2 / 0 · 3 · 0.00% | 0 / 1 / 0 / 0 / 2 / 0 · 3 · 0.00% |
@@ -164,7 +164,7 @@ Mock-profile evidence counts complete **and limited** operation paths. No credit
 | Control-only Image attachment | complete | complete | complete | complete |
 | GPU/RDMA buffers | missing | missing | missing | missing |
 | Generic application-managed buffers | partial | partial | partial | raw_binding_only |
-| Higher-bit-depth monochrome | missing | missing | missing | missing |
+| Higher-bit-depth monochrome | partial | partial | raw_binding_only | raw_binding_only |
 | Mono8 single-band | complete | complete | complete | complete |
 | Multiband | missing | missing | missing | missing |
 | Packed pixel formats | missing | missing | missing | missing |

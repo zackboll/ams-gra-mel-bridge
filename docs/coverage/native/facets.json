@@ -5542,7 +5542,7 @@
         "target": "ams_mel_ir_frame_snapshot_v1 / getFlags"
       }
     },
-    "limitations": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+    "limitations": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
     "nested": [
       "ir:type:ams::iface::irmel::ContributingSensor",
       "ir:type:ams::iface::irmel::ImageFlag",
@@ -6041,7 +6041,7 @@
         "target": "ams_mel_ir_image_type_t / Staring"
       }
     },
-    "limitations": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+    "limitations": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
     "nested": [],
     "operation": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
     "public": "native/include/ams_mel/abi.h",
@@ -6875,7 +6875,7 @@
         "target": "ams_mel_ir_pixel_format_t / Mono"
       }
     },
-    "limitations": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+    "limitations": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
     "nested": [],
     "operation": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
     "public": "native/include/ams_mel/abi.h",
@@ -7765,7 +7765,7 @@
         "target": "ams_mel_ir_sensor_nav_state_v1"
       }
     },
-    "limitations": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+    "limitations": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
     "nested": [
       "common:type:ams::iface::mel::Euler",
       "ir:type:ams::iface::irmel::CoordinateSystemType",

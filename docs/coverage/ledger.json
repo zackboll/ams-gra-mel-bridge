@@ -8264,8 +8264,8 @@
       "python": "mock_profile"
     },
     "limits": {
-      "native": "Checked tight single-band host Mono8 only; no inferred packed, floating-point or multiband storage.",
-      "ada": "IRMEL-ADA-047 describes owned and leased Mono8 byte spans; no decoder, new acquisition agreement or stacked delivery.",
+      "native": "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+      "ada": "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
       "rust": "Typed attachments and legacy copied Mono8 Frame only; not generic Config or full FrameHeader.",
       "python": "Typed attachments and legacy copied Mono8 Frame only; not generic Config or full FrameHeader."
     }
@@ -9805,16 +9805,21 @@
     "interface": "Image",
     "category": "profile",
     "status": {
-      "native": "missing",
-      "ada": "missing",
-      "rust": "missing",
-      "python": "missing"
+      "native": "partial",
+      "ada": "partial",
+      "rust": "raw_binding_only",
+      "python": "raw_binding_only"
     },
     "qualification": {
-      "native": "not_established",
-      "ada": "not_established",
+      "native": "mock_profile",
+      "ada": "mock_profile",
       "rust": "not_established",
       "python": "not_established"
+    },
+    "limits": {
+      "native": "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+      "rust": "Raw v2 Open and snapshot receive only; safe acquisition remains Mono8.",
+      "python": "Raw v2 Open and snapshot receive only; safe acquisition remains Mono8."
     }
   },
   "ir:profile:Mono8 single-band": {
@@ -11984,8 +11989,8 @@
       "python": "mock_profile"
     },
     "limits": {
-      "native": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
-      "ada": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+      "native": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+      "ada": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
       "rust": "Legacy Frame omits sensor identity and navigation collections.",
       "python": "Legacy Frame omits sensor identity and navigation collections."
     },
@@ -12571,8 +12576,8 @@
       "python": "not_established"
     },
     "limits": {
-      "native": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
-      "ada": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+      "native": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+      "ada": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
       "rust": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
       "python": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding."
     },
@@ -13299,8 +13304,8 @@
       "python": "not_established"
     },
     "limits": {
-      "native": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
-      "ada": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+      "native": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+      "ada": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
       "rust": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
       "python": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding."
     },
@@ -14003,8 +14008,8 @@
       "python": "not_established"
     },
     "limits": {
-      "native": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
-      "ada": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+      "native": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+      "ada": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
       "rust": "No reviewed full field/alternative and lifecycle mapping for this layer.",
       "python": "No reviewed full field/alternative and lifecycle mapping for this layer."
     },

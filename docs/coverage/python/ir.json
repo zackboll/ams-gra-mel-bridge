@@ -1477,8 +1477,11 @@
     "status": "raw_binding_only"
   },
   "ir:profile:Higher-bit-depth monochrome": {
+    "abi": "ams_mel_ir_stream_open_v2",
+    "limit": "Raw v2 Open and snapshot receive only; safe acquisition remains Mono8.",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "ir:profile:Mono8 single-band": {
     "abi": "ams_mel_ir_stream_receive",

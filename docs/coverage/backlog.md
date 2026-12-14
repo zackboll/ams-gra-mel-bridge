@@ -1257,20 +1257,20 @@ Native: missing; up to +2 operation.
 
 ### acquisition — native, ada, rust, python (acquisition)
 
-Native: missing; up to +6 acquisition.
+Native: missing; up to +5 acquisition.
 
 - `ir:profile:Bayer`
 - `ir:profile:GPU/RDMA buffers`
-- `ir:profile:Higher-bit-depth monochrome`
 - `ir:profile:Multiband`
 - `ir:profile:Packed pixel formats`
 - `ir:profile:RGB`
 
 ### acquisition — native, ada, rust, python (acquisition)
 
-Native: partial; up to +2 acquisition.
+Native: partial; up to +3 acquisition.
 
 - `ir:profile:Generic application-managed buffers`
+- `ir:profile:Higher-bit-depth monochrome`
 - `ir:profile:StackedImage`
 
 ## 2. Lifecycle or ownership / RF
@@ -2470,20 +2470,20 @@ Native: partial; up to +1 representation.
 
 ### acquisition — ada (acquisition)
 
-Native: missing; up to +6 acquisition.
+Native: missing; up to +5 acquisition.
 
 - `ir:profile:Bayer`
 - `ir:profile:GPU/RDMA buffers`
-- `ir:profile:Higher-bit-depth monochrome`
 - `ir:profile:Multiband`
 - `ir:profile:Packed pixel formats`
 - `ir:profile:RGB`
 
 ### acquisition — ada (acquisition)
 
-Native: partial; up to +2 acquisition.
+Native: partial; up to +3 acquisition.
 
 - `ir:profile:Generic application-managed buffers`
+- `ir:profile:Higher-bit-depth monochrome`
 - `ir:profile:StackedImage`
 
 ## 4. After native — Ada binding / RF
@@ -3292,20 +3292,20 @@ Native: partial; up to +1 representation.
 
 ### acquisition — python (acquisition)
 
-Native: missing; up to +6 acquisition.
+Native: missing; up to +5 acquisition.
 
 - `ir:profile:Bayer`
 - `ir:profile:GPU/RDMA buffers`
-- `ir:profile:Higher-bit-depth monochrome`
 - `ir:profile:Multiband`
 - `ir:profile:Packed pixel formats`
 - `ir:profile:RGB`
 
 ### acquisition — python (acquisition)
 
-Native: partial; up to +2 acquisition.
+Native: partial; up to +3 acquisition.
 
 - `ir:profile:Generic application-managed buffers`
+- `ir:profile:Higher-bit-depth monochrome`
 - `ir:profile:StackedImage`
 
 ## 4. After native — Python binding / RF
@@ -4064,20 +4064,20 @@ Native: partial; up to +1 representation.
 
 ### acquisition — rust (acquisition)
 
-Native: missing; up to +6 acquisition.
+Native: missing; up to +5 acquisition.
 
 - `ir:profile:Bayer`
 - `ir:profile:GPU/RDMA buffers`
-- `ir:profile:Higher-bit-depth monochrome`
 - `ir:profile:Multiband`
 - `ir:profile:Packed pixel formats`
 - `ir:profile:RGB`
 
 ### acquisition — rust (acquisition)
 
-Native: partial; up to +2 acquisition.
+Native: partial; up to +3 acquisition.
 
 - `ir:profile:Generic application-managed buffers`
+- `ir:profile:Higher-bit-depth monochrome`
 - `ir:profile:StackedImage`
 
 ## 4. After native — Rust binding / RF
