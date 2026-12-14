@@ -1718,6 +1718,20 @@ fn rf_data_signatures_match_the_c_header() {
         *mut usize,
     ) -> AmsMelStatus = ams_mel_rf_data_open;
     let _: unsafe extern "C" fn(
+        *const AmsMelRfAdmin,
+        *mut AmsMelProviderVersionV1,
+        *mut std::ffi::c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_rf_admin_get_provider_version;
+    let _: unsafe extern "C" fn(
+        *const AmsMelRfC2,
+        *mut AmsMelProviderVersionV1,
+        *mut std::ffi::c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_rf_c2_get_provider_version;
+    let _: unsafe extern "C" fn(
         *const AmsMelRfData,
         *mut AmsMelProviderVersionV1,
         *mut std::ffi::c_char,
@@ -1842,14 +1856,16 @@ fn raw_inventory_matches_production_exports() {
         .collect();
     declared.sort_unstable();
     exported.sort_unstable();
-    assert_eq!(declared.len(), 376);
-    assert_eq!(exported.len(), 376);
+    assert_eq!(declared.len(), 378);
+    assert_eq!(exported.len(), 378);
     assert!(declared.windows(2).all(|pair| pair[0] != pair[1]));
     assert!(exported.windows(2).all(|pair| pair[0] != pair[1]));
     assert_eq!(declared, exported);
     for name in [
         "ams_mel_shutdown",
         "ams_mel_rf_data_open",
+        "ams_mel_rf_admin_get_provider_version",
+        "ams_mel_rf_c2_get_provider_version",
         "ams_mel_rf_data_get_provider_version",
         "ams_mel_rf_data_get_mfa_info",
         "ams_mel_rf_data_quantize_duration",

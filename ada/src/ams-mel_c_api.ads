@@ -4428,6 +4428,13 @@ private package AMS.MEL_C_API is
    with Convention => C;
 
    --  RF C2 lifecycle (no request or VA operations in this checkpoint).
+   function RF_C2_Get_Provider_Version
+     (Handle              : RF_C2_Handle;
+      Output              : access Provider_Version_V1;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_rf_c2_get_provider_version";
    function RF_C2_Open
      (Library_Path        : Interfaces.C.Strings.chars_ptr;
       Configuration       : Interfaces.C.Strings.chars_ptr;
@@ -4599,6 +4606,13 @@ private package AMS.MEL_C_API is
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_rf_job_close";
 
+   function RF_Admin_Get_Provider_Version
+     (Handle              : RF_Admin_Handle;
+      Output              : access Provider_Version_V1;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_rf_admin_get_provider_version";
    function RF_Admin_Open
      (Library_Path        : Interfaces.C.Strings.chars_ptr;
       Configuration       : Interfaces.C.Strings.chars_ptr;

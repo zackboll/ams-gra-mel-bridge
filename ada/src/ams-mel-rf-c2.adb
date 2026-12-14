@@ -1618,6 +1618,17 @@ package body AMS.MEL.RF.C2 is
       end return;
    end Open;
 
+   function Read_Version is new
+     Copy_Provider_Version (C.RF_C2_Handle, C.RF_C2_Get_Provider_Version);
+
+   function Query_Provider_Version (Object : C2_MEL) return AMS.MEL.Provider_Version is
+   begin
+      if not Is_Open (Object) then
+         raise Provider_Error with "RF C2MEL is closed";
+      end if;
+      return Read_Version (Object.Handle);
+   end Query_Provider_Version;
+
    function Is_Open (Object : C2_MEL) return Boolean
    is (Object.Handle /= C.Null_RF_C2);
 

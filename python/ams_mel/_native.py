@@ -1922,6 +1922,12 @@ ams_mel_rf_tx_power_mode_snapshot_close = _LIBRARY.ams_mel_rf_tx_power_mode_snap
 ams_mel_rf_tx_power_mode_snapshot_close.argtypes = [ctypes.POINTER(RfTxPowerModeSnapshotHandle), *_CHANNEL_DIAGNOSTIC]
 ams_mel_rf_tx_power_mode_snapshot_close.restype = ctypes.c_int32
 
+ams_mel_rf_admin_get_provider_version = getattr(_LIBRARY, "ams_mel_rf_admin_get_provider_version", None)
+if ams_mel_rf_admin_get_provider_version is not None:
+    ams_mel_rf_admin_get_provider_version.argtypes = [
+        RfAdminHandle, ctypes.POINTER(ProviderVersionV1), *_CHANNEL_DIAGNOSTIC
+    ]
+    ams_mel_rf_admin_get_provider_version.restype = ctypes.c_int32
 ams_mel_rf_admin_open = _LIBRARY.ams_mel_rf_admin_open
 ams_mel_rf_admin_open.argtypes = [
     ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(RfAdminHandle), *_CHANNEL_DIAGNOSTIC
@@ -1935,6 +1941,12 @@ ams_mel_rf_admin_command_state.restype = ctypes.c_int32
 ams_mel_rf_admin_close = _LIBRARY.ams_mel_rf_admin_close
 ams_mel_rf_admin_close.argtypes = [ctypes.POINTER(RfAdminHandle), *_CHANNEL_DIAGNOSTIC]
 ams_mel_rf_admin_close.restype = ctypes.c_int32
+ams_mel_rf_c2_get_provider_version = getattr(_LIBRARY, "ams_mel_rf_c2_get_provider_version", None)
+if ams_mel_rf_c2_get_provider_version is not None:
+    ams_mel_rf_c2_get_provider_version.argtypes = [
+        RfC2Handle, ctypes.POINTER(ProviderVersionV1), *_CHANNEL_DIAGNOSTIC
+    ]
+    ams_mel_rf_c2_get_provider_version.restype = ctypes.c_int32
 ams_mel_rf_c2_open = _LIBRARY.ams_mel_rf_c2_open
 ams_mel_rf_c2_open.argtypes = [
     ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(RfC2Handle), *_CHANNEL_DIAGNOSTIC
@@ -3043,9 +3055,11 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_channel_comms_metadata_get_counters",
     "ams_mel_ir_channel_comms_metadata_close",
     "ams_mel_ir_channel_close",
+    "ams_mel_rf_admin_get_provider_version",
     "ams_mel_rf_admin_open",
     "ams_mel_rf_admin_command_state",
     "ams_mel_rf_admin_close",
+    "ams_mel_rf_c2_get_provider_version",
     "ams_mel_rf_c2_open",
     "ams_mel_rf_c2_close",
     "ams_mel_rf_c2_submit_virtual_aperture",

@@ -17,6 +17,7 @@
   "native/src/internal/ir_erase.hpp",
   "native/src/internal/ir_image_los_quaternion.hpp",
   "native/src/internal/ir_image_odm.hpp",
+  "native/src/internal/ir_lf_status.hpp",
   "native/src/internal/ir_los3d.hpp",
   "native/src/internal/ir_nuc.hpp",
   "native/src/internal/ir_prioritized_track_list.hpp",
@@ -49,5 +50,6 @@
   "native/src/rf_job_interval_status.cpp",
   "native/src/rf_va_status.cpp",
   "native/src/shutdown.cpp",
-  "native/src/system_track_data.cpp"
+  "native/src/system_track_data.cpp",
+  "native/tests/mock_rf_provider.cpp"
 ]

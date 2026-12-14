@@ -484,8 +484,10 @@
     "status": "complete"
   },
   "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)": {
-    "qualification": "not_established",
-    "status": "missing"
+    "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+    "limit": "Separate mock only. No unregister or fault processing.",
+    "qualification": "mock_profile",
+    "status": "complete"
   },
   "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)": {
     "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
@@ -1073,8 +1075,10 @@
     "status": "complete"
   },
   "ir:type:ams::iface::irmel::FaultEnum": {
-    "qualification": "not_established",
-    "status": "missing"
+    "legacy": "ir:type:ams::iface::irmel::FaultEnum",
+    "limit": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+    "qualification": "mock_profile",
+    "status": "complete"
   },
   "ir:type:ams::iface::irmel::ForwardRightDown": {
     "legacy": "ir:type:ams::iface::irmel::ForwardRightDown",
@@ -1173,12 +1177,16 @@
     "status": "complete"
   },
   "ir:type:ams::iface::irmel::LFStatus": {
-    "qualification": "not_established",
-    "status": "missing"
+    "legacy": "ir:type:ams::iface::irmel::LFStatus",
+    "limit": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+    "qualification": "mock_profile",
+    "status": "complete"
   },
   "ir:type:ams::iface::irmel::LFStatusEnum": {
-    "qualification": "not_established",
-    "status": "missing"
+    "legacy": "ir:type:ams::iface::irmel::LFStatusEnum",
+    "limit": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+    "qualification": "mock_profile",
+    "status": "complete"
   },
   "ir:type:ams::iface::irmel::LOS3D_KinematicsType": {
     "legacy": "ir:type:ams::iface::irmel::LOS3D_KinematicsType",

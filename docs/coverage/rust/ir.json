@@ -474,9 +474,22 @@
     "test": "rust/ams-mel/tests/common_channel.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
-    "limit": "Generic path exists but no family-specific qualification in RUST-IR-040.",
-    "qualification": "not_established",
-    "status": "unverified"
+    "abi": "ams_mel_ir_channel_register_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_instrumentation",
+      "dispatch": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "public": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "register_buffer",
+    "task": "docs/rust-ir-043-instrumentation-buffer-registration.md",
+    "test": "rust/ams-mel/tests/ir_instrumentation/buffer_registration.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
     "abi": "ams_mel_ir_channel_comms_metadata_open",
@@ -531,9 +544,22 @@
     "test": "rust/ams-mel/tests/common_channel.rs"
   },
   "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
-    "limit": "Generic path exists but no family-specific qualification in RUST-IR-040.",
-    "qualification": "not_established",
-    "status": "unverified"
+    "abi": "ams_mel_ir_channel_unregister_buffer",
+    "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "owner": {
+      "abi": "ams_mel_ir_channel_from_instrumentation",
+      "dispatch": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "public": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "status": "complete",
+      "symbol": "channel_view",
+      "test": "rust/ams-mel/tests/ir_instrumentation.rs"
+    },
+    "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "unregister_buffer",
+    "task": "docs/rust-ir-043-instrumentation-buffer-registration.md",
+    "test": "rust/ams-mel/tests/ir_instrumentation/buffer_registration.rs"
   },
   "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
     "abi": "ams_mel_ir_channel_disable",
@@ -1210,8 +1236,10 @@
     "test": "rust/ams-mel/tests/session.rs"
   },
   "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)": {
+    "abi": "ams_mel_ir_health_lf_status_open",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
   },
   "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)": {
     "abi": "ams_mel_ir_health_nuc_open",
@@ -1891,8 +1919,10 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::FaultEnum": {
+    "abi": "ams_mel_ir_lf_status_receive",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::ForwardRightDown": {
     "qualification": "mock_profile",
@@ -1976,12 +2006,16 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::LFStatus": {
+    "abi": "ams_mel_ir_lf_status_receive",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::LFStatusEnum": {
+    "abi": "ams_mel_ir_lf_status_receive",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "rust/ams-mel-sys/src/lib.rs",
+    "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::LOS3D_KinematicsType": {
     "abi": "ams_mel_ir_los3d_receive",

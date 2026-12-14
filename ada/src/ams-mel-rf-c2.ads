@@ -28,6 +28,15 @@ package AMS.MEL.RF.C2 is
    --  @param Library_Path Provider shared-library path for the native loader.
    --  @param Configuration Provider-defined factory text, passed synchronously.
    --  @return Independent owner retaining the provider object and library.
+   function Query_Provider_Version (Object : C2_MEL) return AMS.MEL.Provider_Version;
+   --  Query this C2MEL directly using the native size/copy protocol. This
+   --  reports provider versions, not the bridge ABI, and opens no other owner.
+   --  @param Object Open C2MEL; serialize use against other calls and closure.
+   --  @return Independent Ada snapshot of both unsigned 32-bit numbers and
+   --  UTF-8 vendor and description bytes, usable after the owner closes.
+   --  @exception Provider_Error Closed owner, provider or native failure,
+   --  invalid UTF-8, embedded NUL, invalid lengths or insufficient copy space.
+
    function Is_Open (Object : C2_MEL) return Boolean;
    --  Inspect the local handle only, not provider health or physical RF state.
    --  @param Object Command-interface owner to inspect.

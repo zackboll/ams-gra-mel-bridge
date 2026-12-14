@@ -75,6 +75,17 @@ package body AMS.MEL.RF.Admin is
       end return;
    end Open;
 
+   function Read_Version is new
+     Copy_Provider_Version (C.RF_Admin_Handle, C.RF_Admin_Get_Provider_Version);
+
+   function Query_Provider_Version (Object : Admin_MEL) return AMS.MEL.Provider_Version is
+   begin
+      if not Is_Open (Object) then
+         raise Provider_Error with "RF AdminMEL is closed";
+      end if;
+      return Read_Version (Object.Handle);
+   end Query_Provider_Version;
+
    function Is_Open (Object : Admin_MEL) return Boolean
    is (Object.Handle /= C.Null_RF_Admin);
 

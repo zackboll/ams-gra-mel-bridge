@@ -2062,9 +2062,11 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_ir_channel_comms_metadata_get_counters",
                 "ams_mel_ir_channel_comms_metadata_close",
                 "ams_mel_ir_channel_close",
+                "ams_mel_rf_admin_get_provider_version",
                 "ams_mel_rf_admin_open",
                 "ams_mel_rf_admin_command_state",
                 "ams_mel_rf_admin_close",
+                "ams_mel_rf_c2_get_provider_version",
                 "ams_mel_rf_c2_open",
                 "ams_mel_rf_c2_close",
                 "ams_mel_rf_c2_submit_virtual_aperture",
@@ -2159,8 +2161,8 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_rf_product_rx_event_close",
             ),
         )
-        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 376)
-        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 376)
+        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 378)
+        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 378)
         repository = Path(__file__).resolve().parents[2]
         exports = (repository / "native/src/exports.map").read_text(encoding="utf-8")
         exported = sorted(
@@ -2168,7 +2170,7 @@ class AbiTests(unittest.TestCase):
             for line in exports.splitlines()
             if line.strip().startswith("ams_mel_")
         )
-        self.assertEqual(len(exported), 376)
+        self.assertEqual(len(exported), 378)
         self.assertEqual(sorted(_native.BOUND_FUNCTION_NAMES), exported)
         for name in _native.BOUND_FUNCTION_NAMES:
             function = getattr(_native, name)
@@ -2247,6 +2249,9 @@ class AbiTests(unittest.TestCase):
         diagnostic = [_native.CharPointer, ctypes.c_size_t, _native.SizePointer]
         handle = _native.RfAdminHandle
         expected = {
+            "ams_mel_rf_admin_get_provider_version": [
+                handle, ctypes.POINTER(_native.ProviderVersionV1)
+            ],
             "ams_mel_rf_admin_open": [ctypes.c_char_p, ctypes.c_char_p,
                                         ctypes.POINTER(handle)],
             "ams_mel_rf_admin_command_state": [handle, ctypes.c_uint32,
@@ -2262,6 +2267,9 @@ class AbiTests(unittest.TestCase):
         diagnostic = [_native.CharPointer, ctypes.c_size_t, _native.SizePointer]
         handle = _native.RfC2Handle
         expected = {
+            "ams_mel_rf_c2_get_provider_version": [
+                handle, ctypes.POINTER(_native.ProviderVersionV1)
+            ],
             "ams_mel_rf_c2_open": [ctypes.c_char_p, ctypes.c_char_p,
                                     ctypes.POINTER(handle)],
             "ams_mel_rf_c2_close": [ctypes.POINTER(handle)],

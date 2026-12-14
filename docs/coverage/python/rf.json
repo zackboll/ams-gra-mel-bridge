@@ -1,7 +1,9 @@
 {
   "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
+    "abi": "ams_mel_rf_admin_get_provider_version",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
     "abi": "ams_mel_rf_admin_close",
@@ -45,8 +47,10 @@
     "status": "missing"
   },
   "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
+    "abi": "ams_mel_rf_c2_get_provider_version",
     "qualification": "not_established",
-    "status": "missing"
+    "raw": "python/ams_mel/_native.py",
+    "status": "raw_binding_only"
   },
   "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
     "abi": "ams_mel_rf_c2_close",

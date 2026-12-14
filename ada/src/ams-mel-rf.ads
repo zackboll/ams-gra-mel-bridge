@@ -2,6 +2,7 @@ private with Ada.Containers.Vectors;
 private with Ada.Finalization;
 private with Ada.Strings.Unbounded;
 private with Interfaces.C;
+private with System;
 private with AMS.MEL_C_API;
 with Interfaces;
 
@@ -491,6 +492,17 @@ package AMS.MEL.RF is
    --  @exception Constraint_Error Index exceeds the stored collection length.
 
 private
+   generic
+      type Handle_Type is private;
+      with
+        function Get_Version
+          (Handle              : Handle_Type;
+           Output              : access AMS.MEL_C_API.Provider_Version_V1;
+           Diagnostic          : System.Address;
+           Diagnostic_Capacity : AMS.MEL_C_API.Size_T;
+           Diagnostic_Required : access AMS.MEL_C_API.Size_T) return Interfaces.Integer_32;
+   function Copy_Provider_Version (Handle : Handle_Type) return AMS.MEL.Provider_Version;
+
    type Physical_Data is record
       Antenna_Height_M_Value          : Long_Float := 0.0;
       Antenna_Width_M_Value           : Long_Float := 0.0;
