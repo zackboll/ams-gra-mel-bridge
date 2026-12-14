@@ -64,6 +64,7 @@ and an open Parent and sized Config:
 
 ```ada
 declare
+   use type Image.Bit_Alignment;
    Stream : IR.Image_Stream := Image.Open
      (Parent, Config, (Image.Mono12, Image.Little_Endian, Image.Least_Significant));
 begin
@@ -74,7 +75,9 @@ begin
       Position : constant Image.Bit_Alignment := Image.Alignment (Frame);
       Bytes : constant IR.Pixel_Array := Image.Pixels (Frame);
    begin
-      if Layout.Payload_Bytes /= Bytes'Length or else Position /= Image.Least_Significant then
+      if Layout.Payload_Bytes /= Bytes'Length
+        or else Position /= Image.Least_Significant
+      then
          raise Program_Error;
       end if;
    end;
@@ -118,8 +121,12 @@ the queued representation and lifetime engine; never infer float from bpp.
 Baseline #325 `0583557467a1afd7211df0199f0edc3169d8133a`, tree
 `e68c8a9b6d67d8294497d22aa5c2a9199fa836d6`. Implementation
 `e1664294dabd217cc12c72fadf2af3a902d3965f`, tree
-`f0eec3c7dc89811701592b4c8255c71c5e40dfd1`. Candidate and integration
-identities are recorded outside their own trees in the PR.
+`f0eec3c7dc89811701592b4c8255c71c5e40dfd1`. Qualification candidate
+`e5ee023dc14cdfca4ee7a1d6e5656df7d35b95df`, tree
+`5b4e3b28acb21b57443f0fe2e78772474130b5bf`. Final head and integration
+identities are recorded outside their own trees in the PR. Concurrent
+#326 (Rust Instrumentation), #327 (RF provider versions) and #328 (Python
+Scheduling Disable) were open, not baseline evidence.
 
 Ada IR remains 75 fully supported, 7 partial, 2 missing, 0 native-only of
 84 consumer operations, plus 64 provider-only and 38/38 metadata registrations.
@@ -139,3 +146,67 @@ GCC and Clang C11 baseline/candidate size/alignment/offset probes unchanged:
 frame 136/8/required 128, snapshot 232/8/pixels 216, config 152/8/buffer size
 136, capability 248/8/row pitch 44. New acquisition 16/4/alignment 12,
 representation 24/8/row pitch 16. No 32-bit, real-provider or hardware claim.
+
+* `cmake -S native -B <tree> -DAMS_MEL_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=<mode>`,
+  `cmake --build <tree>` and `ctest --test-dir <tree> --output-on-failure`:
+  GCC 14.2.0 and Clang 19.1.7, Debug and Release, **1,394/1,394 each**.
+  The first matrix caught a mock scenario prefix matching legacy unregister
+  tests. Narrowed that fixture selector and reran; no production workaround.
+  With tests OFF, `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON` and separate
+  `AMS_MEL_SHUTDOWN_IR_MOCK` and `AMS_MEL_SHUTDOWN_RF_MOCK` paths, GCC
+  Debug and Release **21/21 each**, including uncertain unpacked release,
+  metadata coexistence and shutdown while application registrations persist.
+* Both toolchains, `-std=c11` (stream, registration and shutdown tests) and
+  `-std=c++20` (stream, mock, layout test), `-Wall -Wextra -Werror
+  -pedantic-errors -fsyntax-only`: passed. `sha256sum -c` checked all 825
+  vendor entries; unchanged tree `47a16b10c1382f84814d63549f1d082c852d1c79`.
+* Clang `-O1 -g1 -fno-omit-frame-pointer -fno-sanitize-recover=all`,
+  `-fsanitize=address` and `-fsanitize=address,undefined`, executable linker
+  flag `--driver-mode=g++`, `ASAN_OPTIONS=detect_leaks=0:halt_on_error=1`,
+  `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`. CTest `--repeat
+  until-fail:3 -R '^(ir_unpacked_|ir_image_layout$|ir_stream_contract$|channel_buffer_registration_acquisition_)'`:
+  **58/58 in each configuration**, 348 executions, no sanitizer findings.
+  No leak claim for deliberately retained graphs. Includes exact fit, offset,
+  invalid base/capacity, overflow, malformed headers, queue saturation,
+  reentry, release failure/throw, disabled callback and restart.
+* `make format-ada`, `make check-ada-format check-ada-docs-changed` (17
+  declarations, zero invalid), `make check`, `alr -n -C ada build` and
+  `alr -n -C ada/tests run` passed. `make check` includes build isolation,
+  native and Ada suites and the compiled example. Also ran the example
+  against the production Release facade. The imported native GPR emits its
+  existing no-C-sources warning. After the first full run, only comments
+  changed in library sources; added public Ada refusal cases and reran
+  the example, `make test-ada` and both Alire commands successfully.
+  `cargo fmt --manifest-path rust/Cargo.toml --all -- --check`
+  and `cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets
+  -- -D warnings` passed.
+* `make test-rust test-python` passed: Rust 1,143 passed and 18 ignored,
+  Python 1,283 passed plus byte compilation with warnings as errors.
+* `make test-policy` passed 486 controls, including `check-ir-api-coverage`
+  (103), `test-mel-api-coverage` (36) and `check-mel-api-coverage`.
+  `make generate-mel-api-coverage` repeated without diff. The first
+  `MEL_BASE=origin/main make check-mel-api-coverage-delta` correctly refused
+  14 unreviewed events; exact records now pass. Baseline ledger SHA-256
+  `c864b58b2a32f45fd363aef29415e1b7fa3685aed008e4d30111344cd95ad96d`,
+  candidate `2f7e839d04ff3ff1ed7c0c9b393cc321eeb03fb98de88176ea4c4f59b34b2c34`.
+
+### Pinned source-derived publication
+
+Local-only clean detached candidate, pinned Alire 2.1.1, GNAT 16.1.0,
+GPRbuild 26.0.1, GNATdoc 26.0.0 and enhancer environment. No deployment.
+
+```sh
+export PATH="$PWD/.doc-tools/bin:$PATH" ALIRE_SETTINGS_DIR="$PWD/.doc-tools/settings"
+export GNATDOC_PREFIX="$PWD/.doc-tools/gnatdoc-26.0.0" OUT="$PWD/.doc-tools/current"
+python3 scripts/check_doc_source_integrity.py
+alr -n -s "$ALIRE_SETTINGS_DIR" -C docs/toolchain exec -- sh -ec '
+  cd ../..
+  .doc-tools/enhancer/bin/python docs/tools/docs_ci.py build --gnatdoc-prefix "$GNATDOC_PREFIX" --directory "$OUT"
+  .doc-tools/enhancer/bin/python docs/tools/docs_ci.py verify --gnatdoc-prefix "$GNATDOC_PREFIX" --directory "$OUT" --manifest-sha "$(sha256sum "$OUT/manifest.json" | cut -d" " -f1)"'
+```
+
+Build and separate verification passed. Candidate manifest SHA-256
+`f4b0a7c0aa488803f5b4ee3419ba7a884ffa32d9c88e7c1ce928bfc3b454f672`.
+Rechecked all 3,410 payload hashes against the candidate identity. Ada
+5,630/5,642 documented (99.7873%), 125 informational GNATdoc warnings;
+Rustdoc 1,976 HTML plus 707 assets, Python 342 HTML plus 3 assets.
