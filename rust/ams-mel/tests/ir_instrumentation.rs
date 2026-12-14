@@ -11,6 +11,10 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[path = "ir_instrumentation/buffer_registration.rs"]
+mod buffer_registration;
+#[path = "../../ams-mel-ir/examples/instrumentation_buffer_registration.rs"]
+mod buffer_registration_example;
 #[path = "ir_instrumentation/comms_metadata.rs"]
 mod comms_metadata;
 #[path = "../../ams-mel-ir/examples/instrumentation_comms_metadata.rs"]
@@ -840,6 +844,11 @@ fn level_retained_detach() {
 #[ignore = "subprocess entry; exercised by the public qualification tests"]
 fn child() {
     let case = env::var(CASE).unwrap();
+    if let Some(scenario) = case.strip_prefix("buffer-") {
+        buffer_registration::run(scenario);
+        println!("INSTRUMENTATION_CHILD_COMPLETE {case}");
+        return;
+    }
     if let Some(scenario) = case.strip_prefix("comms-metadata-") {
         comms_metadata::run(scenario);
         println!("INSTRUMENTATION_CHILD_COMPLETE {case}");
