@@ -30,6 +30,19 @@ jobs:
           MEL_BUILD: ${{ github.sha }}
           MEL_PR: ${{ github.event.pull_request.number }}
         run: make check-mel-api-coverage-delta
+      - name: Generate MEL reports from validated integration evidence
+        run: |
+          make generate-mel-api-coverage
+          cat build/coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
+          git diff --exit-code HEAD
+      - name: Publish MEL coverage and exact delta
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: mel-coverage-${{ github.sha }}
+          path: |
+            build/coverage/
+            build/mel-delta.*
+          if-no-files-found: error
 
   native:
     runs-on: ubuntu-24.04

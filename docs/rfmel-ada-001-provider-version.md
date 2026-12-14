@@ -137,3 +137,9 @@ stored. No public profile, ABI, coverage decision or documentation policy
 changed in this correction. A Python rerun that overlapped Alire replacing
 its native test tree lost the mock DSOs; that run failed and is not evidence.
 Use a separate copy of the test tree for independent Python reruns.
+
+## Integration after MEL-COVERAGE-002-R1
+
+Reconciled the previously reviewed HEAD `76cd178b2fc6816074c0ea9d993648f3dfef6efc` with merged main `4633f93694f3b8df8a863c979842c58c3c9b963f` (PR #331). The original RF implementation and test blobs are preserved. The CMake test registration was combined with the intervening #325 changes; no other implementation file overlapped. The earlier shared inventory edits and generated aggregates are superseded by the immutable merged baseline. The #322–#324 decisions are already represented in that baseline and are not replayed.
+
+Current coverage authority: [task-owned RF evidence record](coverage/changes/ada/rf/rfmel-ada-001-provider-version.json), containing eight decisions and 33 scoped source checkpoints over 22 paths. Native/Ada Admin and C2 inherited version queries become complete; Rust/Python remain raw-only. No unique RF operation is promoted, and no denominator change is intended. The original qualification above applies to the earlier feature tree; exact reconciled-tree coverage validation, regression suites and documentation are required in hosted CI. This connector-based integration did not execute a fresh local build.

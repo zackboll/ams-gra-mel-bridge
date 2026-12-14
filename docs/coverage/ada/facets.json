@@ -5266,8 +5266,8 @@
     "symbol": "Failure_Level"
   },
   "ir:type:ams::iface::irmel::FaultEnum": {
-    "contract": "IRMEL-ADA-046: None, Caution, Warning, Failed = 0..3.",
-    "entry": "LF_Fault_Kind",
+    "contract": "Inbound LFStatus preserves counted aperture ID bytes, uint32 LF ID, three status and four independent fault alternatives.",
+    "entry": "Receive_LF_Status",
     "facets": {
       "6eb44d5f7ff50c835584": {
         "state": "represented",
@@ -6177,8 +6177,8 @@
     "symbol": "IRST_Track_State"
   },
   "ir:type:ams::iface::irmel::LFStatus": {
-    "contract": "IRMEL-ADA-046: Owned counted aperture ID bytes, uint32 LF ID, independent state and fault.",
-    "entry": "LF_Status",
+    "contract": "Inbound LFStatus preserves counted aperture ID bytes, uint32 LF ID, three status and four independent fault alternatives.",
+    "entry": "Receive_LF_Status",
     "facets": {
       "1a306e66464540c77afb": {
         "state": "represented",
@@ -6224,8 +6224,8 @@
     "symbol": "LF_Status"
   },
   "ir:type:ams::iface::irmel::LFStatusEnum": {
-    "contract": "IRMEL-ADA-046: Initializing, Normal, Degraded = 0..2.",
-    "entry": "LF_Status_Kind",
+    "contract": "Inbound LFStatus preserves counted aperture ID bytes, uint32 LF ID, three status and four independent fault alternatives.",
+    "entry": "Receive_LF_Status",
     "facets": {
       "1aca86f2b6ec8904d9be": {
         "state": "represented",

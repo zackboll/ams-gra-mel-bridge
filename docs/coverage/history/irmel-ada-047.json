@@ -2,80 +2,6 @@
   {
     "changes": [
       {
-        "id": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
-        "layer": "python",
-        "metric": "operation",
-        "previous": {
-          "limitation": null,
-          "qualification": "not_established",
-          "status": "raw_binding_only"
-        },
-        "proposed": {
-          "limitation": null,
-          "qualification": "mock_profile",
-          "status": "complete"
-        }
-      }
-    ],
-    "evidence": "docs/py-mel-042-prioritized-track-list.md",
-    "qualification": "Run test_ir_scheduling_prioritized.py against the separate mock, including getter, validation and lifetime cases.",
-    "reason": "Reconcile merged #322: the safe Python Scheduling send and typed receipt were absent from the #320 ledger. No representation promotions."
-  },
-  {
-    "changes": [
-      {
-        "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-        "layer": "rust",
-        "metric": "inherited",
-        "previous": {
-          "limitation": "Generic path exists but no family-specific qualification in RUST-IR-040.",
-          "qualification": "not_established",
-          "status": "unverified"
-        },
-        "proposed": {
-          "limitation": null,
-          "qualification": "mock_profile",
-          "status": "complete"
-        }
-      },
-      {
-        "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-        "layer": "rust",
-        "metric": "inherited",
-        "previous": {
-          "limitation": "Generic path exists but no family-specific qualification in RUST-IR-040.",
-          "qualification": "not_established",
-          "status": "unverified"
-        },
-        "proposed": {
-          "limitation": null,
-          "qualification": "mock_profile",
-          "status": "complete"
-        }
-      },
-      {
-        "id": "ir:type:ams::iface::irmel::InstrumentationChannel",
-        "layer": "rust",
-        "metric": "interface",
-        "previous": {
-          "limitation": "Interface owner roll-up; consult individual operations.",
-          "qualification": "not_established",
-          "status": "partial"
-        },
-        "proposed": {
-          "limitation": "Interface owner roll-up; consult individual operations.",
-          "qualification": "not_established",
-          "status": "complete"
-        }
-      }
-    ],
-    "evidence": "docs/rust-ir-043-instrumentation-buffer-registration.md",
-    "qualification": "Run Rust Instrumentation buffer_registration tests including ownership, rejection and concurrency controls.",
-    "reason": "Reconcile merged #323: both inherited Rust Buffer operations have Instrumentation-specific evidence, completing the derived interface roll-up only."
-  },
-  {
-    "changes": [
-      {
         "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
         "layer": "native",
         "metric": "operation",
@@ -85,7 +11,7 @@
           "status": "missing"
         },
         "proposed": {
-          "limitation": "Separate mock only. No unregister or fault processing.",
+          "limitation": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only.",
           "qualification": "mock_profile",
           "status": "complete"
         }
@@ -145,7 +71,7 @@
           "status": "missing"
         },
         "proposed": {
-          "limitation": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+          "limitation": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only. Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
           "qualification": "mock_profile",
           "status": "complete"
         }
@@ -220,7 +146,7 @@
           "status": "missing"
         },
         "proposed": {
-          "limitation": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+          "limitation": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only. Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
           "qualification": "mock_profile",
           "status": "complete"
         }
@@ -280,7 +206,7 @@
           "status": "missing"
         },
         "proposed": {
-          "limitation": "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
+          "limitation": "Opt-in advertised HealthStatus metadata; bounded host copy and known codes only. Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected.",
           "qualification": "mock_profile",
           "status": "complete"
         }
@@ -332,7 +258,148 @@
       }
     ],
     "evidence": "docs/irmel-ada-046-health-lf-status-metadata.md",
-    "qualification": "Run compiled C and safe Ada LFStatus mock suites, reviewed IR facet audit and Python/Rust ABI checks.",
-    "reason": "Reconcile merged #324: consume authoritative IR/Ada evidence for Health LFStatus, nested enums and native roll-up; other languages have only raw mirrors."
+    "qualification": "C and Ada mock LFStatus cases, shutdown and raw ABI regression suites.",
+    "reason": "Reconcile #324 reception and known LFStatus facets after the #320 inventory fork; raw Rust and Python are not safe receivers. Include the native Health roll-up."
+  },
+  {
+    "changes": [
+      {
+        "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "layer": "rust",
+        "metric": "inherited",
+        "previous": {
+          "limitation": "Generic path exists but no family-specific qualification in RUST-IR-040.",
+          "qualification": "not_established",
+          "status": "unverified"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "layer": "rust",
+        "metric": "inherited",
+        "previous": {
+          "limitation": "Generic path exists but no family-specific qualification in RUST-IR-040.",
+          "qualification": "not_established",
+          "status": "unverified"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::InstrumentationChannel",
+        "layer": "rust",
+        "metric": "interface",
+        "previous": {
+          "limitation": "Interface owner roll-up; consult individual operations.",
+          "qualification": "not_established",
+          "status": "partial"
+        },
+        "proposed": {
+          "limitation": "Interface owner roll-up; consult individual operations.",
+          "qualification": "not_established",
+          "status": "complete"
+        }
+      }
+    ],
+    "evidence": "docs/rust-ir-043-instrumentation-buffer-registration.md",
+    "qualification": "Rust Instrumentation Buffer mock registration, failures and lifetime tests.",
+    "reason": "Reconcile #323 Instrumentation register and unregister coverage on the typed owner, including the interface roll-up, not new unique operations."
+  },
+  {
+    "changes": [
+      {
+        "id": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+        "layer": "python",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "not_established",
+          "status": "raw_binding_only"
+        },
+        "proposed": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "layer": "python",
+        "metric": "representation",
+        "previous": {
+          "limitation": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+          "qualification": "not_established",
+          "status": "unverified"
+        },
+        "proposed": {
+          "limitation": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding.",
+          "qualification": "not_established",
+          "status": "unverified"
+        }
+      },
+      {
+        "id": "ir:type:ams::iface::irmel::TrackData",
+        "layer": "python",
+        "metric": "representation",
+        "previous": {
+          "limitation": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+          "qualification": "not_established",
+          "status": "unverified"
+        },
+        "proposed": {
+          "limitation": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding.",
+          "qualification": "not_established",
+          "status": "unverified"
+        }
+      }
+    ],
+    "evidence": "docs/py-mel-042-prioritized-track-list.md",
+    "qualification": "Python prioritized command and request suite against compiled separate mock.",
+    "reason": "Reconcile #322 Python prioritized track submission; independent value audits remain unverified, not inferred from the command."
+  },
+  {
+    "changes": [
+      {
+        "id": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "layer": "native",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "partial"
+        },
+        "proposed": {
+          "limitation": "Checked tight single-band host Mono8 only; no inferred packed, floating-point or multiband storage.",
+          "qualification": "mock_profile",
+          "status": "partial"
+        }
+      },
+      {
+        "id": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "layer": "ada",
+        "metric": "operation",
+        "previous": {
+          "limitation": null,
+          "qualification": "mock_profile",
+          "status": "partial"
+        },
+        "proposed": {
+          "limitation": "IRMEL-ADA-047 describes owned and leased Mono8 byte spans; no decoder, new acquisition agreement or stacked delivery.",
+          "qualification": "mock_profile",
+          "status": "partial"
+        }
+      }
+    ],
+    "evidence": "docs/irmel-ada-047-pixel-representation-foundation.md",
+    "qualification": "Synthetic layout cases, compiled C stream and safe Ada copied and leased application Buffer example.",
+    "reason": "Separate agreed Mono8 layout and checked span from reported metadata. Clarify existing partial operation limitations only."
   }
 ]

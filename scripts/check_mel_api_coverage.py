@@ -4,9 +4,10 @@ import json
 import re
 import sys
 
-from mel_inventory import ROOT, DOC, LANGS, inventory, upstream, require
+from mel_inventory import ROOT, DOC, LANGS, inventory, upstream, require, sha, ir
 from mel_evidence import classifications
-from mel_reports import render
+from mel_reports import render, summary, ledger
+import mel_changes as changes
 import mel_rf_audit
 
 
@@ -18,35 +19,57 @@ def compare(folder, outputs, write=False):
         require(path.read_bytes() == text.encode(), 'stale generated report: '+filename)
 
 
-def portal(root, table, write):
+def portal(root, table):
     # The published guide contract permits only local links. Embed the actual
     # matrix in the existing guide, without relaxing the publication policy.
     path = root / 'docs/guides/api-map.html'
     text = path.read_text()
     items = []
     for domain in ('common', 'ir', 'rf'):
-        for metric in ('operation', 'representation'):
+        for metric in ('operation', 'representation', 'inherited'):
             values = table[domain+'/'+metric]
             if values['native']['total']:
                 cells = [f"{lang.title()} {values[lang]['complete']}/{values[lang]['total']}"
                          for lang in LANGS]
-                items.append(f'<li>{domain.upper()} {metric}s: '+', '.join(cells)+'.</li>')
-    expected, count = re.subn(r'(<ul id="mel-coverage-matrix">).*?(</ul>)',
+                label = 'inherited exposures' if metric == 'inherited' else metric+'s'
+                items.append(f'<li>{domain.upper()} {label}: '+', '.join(cells)+'.</li>')
+    expected, count = re.subn(r'(<ul id="mel-coverage-matrix">)(</ul>)',
                               lambda m: '\n'.join([m[1], *items, m[2]]), text, flags=re.S)
     require(count == 1, 'missing or repeated portal coverage section')
-    if write:
-        path.write_text(expected)
-    require(path.read_text() == expected, 'stale published coverage matrix')
+    return expected
+
+
+def digest(rows):
+    return sha((json.dumps(rows, indent=2)+'\n').encode())
+
+
+def validate(root=ROOT):
+    changes.frozen(root)
+    records, legacy = inventory(*upstream(root))
+    mel_rf_audit.audit(records, mel_rf_audit.sources(root))
+    initial = classifications(root, records, legacy, historical=True)
+    require(digest(ledger(records, initial)) == changes.LEDGER_SHA, 'baseline reconstruction mismatch')
+    tasks = changes.read(root / changes.CHANGES)
+    layers = classifications(root, records, legacy, *changes.resolve(tasks, records, root))
+    return records, legacy, layers, tasks
+
+
+def outputs(root, records, layers, tasks):
+    reports = render(records, layers)
+    reports['api-map.html'] = portal(root, json.loads(reports['summary.json']))
+    reports['methodology.md'] = (root / DOC / 'methodology.md').read_text()
+    reports['irmel-ada-coverage.md'] = (root / ir.REPORT).read_text()
+    reports['evidence.json'] = json.dumps(tasks, indent=2, sort_keys=True)+'\n'
+    return reports
 
 
 def run(root=ROOT, write=False):
-    records, legacy = inventory(*upstream(root))
-    mel_rf_audit.audit(records, mel_rf_audit.sources(root))
-    layers = classifications(root, records, legacy)
-    reports = render(records, layers)
-    compare(root / DOC, reports, write)
-    table = json.loads(reports['summary.json'])
-    portal(root, table, write)
+    records, _, layers, tasks = validate(root)
+    table = summary(records, layers)
+    if write:
+        folder = root / 'build/coverage'
+        folder.mkdir(parents=True, exist_ok=True)
+        compare(folder, outputs(root, records, layers, tasks), True)
     for name, values in table.items():
         if name.count('/') == 1:
             print(name, *(f"{lang}={values[lang]['complete']}/{values[lang]['total']}" for lang in LANGS))

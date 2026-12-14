@@ -1,13 +1,7 @@
 {
   "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
-    "abi": "ams_mel_rf_admin_get_provider_version",
-    "dispatch": "native/src/rf_admin.cpp",
-    "public": "native/src/rf_admin.cpp",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "ams_mel_rf_admin_get_provider_version",
-    "task": "docs/rfmel-ada-001-provider-version.md",
-    "test": "native/tests/test_rf_provider_version.c"
+    "qualification": "not_established",
+    "status": "missing"
   },
   "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
     "abi": "ams_mel_rf_admin_close",
@@ -52,14 +46,8 @@
     "status": "missing"
   },
   "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const": {
-    "abi": "ams_mel_rf_c2_get_provider_version",
-    "dispatch": "native/src/rf_c2.cpp",
-    "public": "native/src/rf_c2.cpp",
-    "qualification": "mock_profile",
-    "status": "complete",
-    "symbol": "ams_mel_rf_c2_get_provider_version",
-    "task": "docs/rfmel-ada-001-provider-version.md",
-    "test": "native/tests/test_rf_provider_version.c"
+    "qualification": "not_established",
+    "status": "missing"
   },
   "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()": {
     "abi": "ams_mel_rf_c2_close",

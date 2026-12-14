@@ -1739,7 +1739,7 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::FaultEnum": {
-    "abi": "ams_mel_ir_lf_status_receive",
+    "abi": "ams_mel_ir_lf_status_event_view",
     "qualification": "not_established",
     "raw": "python/ams_mel/_native.py",
     "status": "raw_binding_only"
@@ -1826,13 +1826,13 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::LFStatus": {
-    "abi": "ams_mel_ir_lf_status_receive",
+    "abi": "ams_mel_ir_lf_status_event_view",
     "qualification": "not_established",
     "raw": "python/ams_mel/_native.py",
     "status": "raw_binding_only"
   },
   "ir:type:ams::iface::irmel::LFStatusEnum": {
-    "abi": "ams_mel_ir_lf_status_receive",
+    "abi": "ams_mel_ir_lf_status_event_view",
     "qualification": "not_established",
     "raw": "python/ams_mel/_native.py",
     "status": "raw_binding_only"
@@ -1900,7 +1900,7 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::PrioritizedTrackListCmd": {
-    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+    "limit": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding.",
     "qualification": "not_established",
     "status": "unverified"
   },
@@ -2062,7 +2062,7 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackData": {
-    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+    "limit": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding.",
     "qualification": "not_established",
     "status": "unverified"
   },
