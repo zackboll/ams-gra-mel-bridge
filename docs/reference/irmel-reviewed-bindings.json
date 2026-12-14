@@ -1618,12 +1618,73 @@
     },
     {
       "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native consumer path or safe Ada binding exists for this declaration.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_health.cpp",
+          "symbol": "ams_mel_ir_health_lf_status_open"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_receive"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_get_counters"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_close"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_event_view"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_event_close"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Open_LF_Status"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Receive_LF_Status"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "LF_Status_Counters"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Close"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_lf_status.c",
+          "symbol": "lifecycle"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_lf_status_tests.adb",
+          "symbol": "Both"
+        },
+        {
+          "path": "native/tests/test_ir_lf_status.c",
+          "symbol": "contract"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_lf_status_tests.adb",
+          "symbol": "Retry"
+        }
+      ],
+      "notes": "IRMEL-ADA-046: independent one-shot HealthStatus registration only when LFStatus is advertised. Bounded owned polling and deferred cleanup.",
+      "limitations": [
+        "Separate mock only. No unregister or fault processing."
+      ],
       "representation": []
     },
     {
@@ -10276,12 +10337,41 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::FaultEnum",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native/Ada data representation for this upstream data declaration; all meaningful fields/alternatives remain unbound.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_receive"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_event_view"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "LF_Fault_Kind"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Receive_LF_Status"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_lf_status.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_lf_status_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-046: None, Caution, Warning, Failed = 0..3.",
+      "limitations": [
+        "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected."
+      ],
       "representation": []
     },
     {
@@ -11579,43 +11669,121 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::LFStatus",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "Missing aperture configuration ID, LF ID, LF status and fault alternatives; Health callback is conditional on LF support.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_receive"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_event_view"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "LF_Status"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Receive_LF_Status"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_lf_status.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_lf_status_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-046: Owned counted aperture ID bytes, uint32 LF ID, independent state and fault.",
+      "limitations": [
+        "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected."
+      ],
       "representation": [
         {
           "upstream": "getApertureConfigID",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+              "symbol": "Receive_LF_Status"
+            }
+          ]
         },
         {
           "upstream": "getLFID",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+              "symbol": "Receive_LF_Status"
+            }
+          ]
         },
         {
           "upstream": "getLFStatus",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+              "symbol": "Receive_LF_Status"
+            }
+          ]
         },
         {
           "upstream": "getFault",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+              "symbol": "Receive_LF_Status"
+            }
+          ]
         }
       ]
     },
     {
       "id": "ir:type:ams::iface::irmel::LFStatusEnum",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native/Ada data representation for this upstream data declaration; all meaningful fields/alternatives remain unbound.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_receive"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_event_view"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "LF_Status_Kind"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Receive_LF_Status"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_lf_status.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_lf_status_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-046: Initializing, Normal, Degraded = 0..2.",
+      "limitations": [
+        "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected."
+      ],
       "representation": []
     },
     {
@@ -16524,8 +16692,8 @@
     "ada/src/ams-mel-ir-capability_conversion.ads": "26a27f95e177af2ec1a8111f8461152e5e5665ed39e6ec7d1beffeeaaa6c86bc",
     "ada/src/ams-mel-ir-channel.adb": "6ea8f8e0456feccf5bd2e760cd016d418a56b0699918c4a57bf9ebbcac385517",
     "ada/src/ams-mel-ir-channel.ads": "7dcf5eb17a7f62d694ab8a85fa5cfd807036fb762edaaea2c09b2932a7328578",
-    "ada/src/ams-mel-ir-health_status-metadata.adb": "dfbc5defd764489d92e5cb999f1a676100ed961233a87d7950086964a5a8f996",
-    "ada/src/ams-mel-ir-health_status-metadata.ads": "b10d2858ca35009e9131839023eec9b644006d37fdda14e558324123a179b4bb",
+    "ada/src/ams-mel-ir-health_status-metadata.adb": "824d2218e7fad12871e0ef745e9c9980f9bfdaf2c456d6cafda77acd7f939e8f",
+    "ada/src/ams-mel-ir-health_status-metadata.ads": "cef9f977c06cab7de1b4d08b9cbcd1e1e4a9efe1f59419512cb27038e3340e2c",
     "ada/src/ams-mel-ir-health_status.adb": "d114a876d51b9912c0e129ba1141ac8dfd8585e6b0cc43c50613b7083a74682b",
     "ada/src/ams-mel-ir-health_status.ads": "5fb3a8d7d08c2330b5b770241c1f724d551958ec8484c57f4736702e23f75b61",
     "ada/src/ams-mel-ir-image-metadata.adb": "e1e3405818d547527e412efe10d9c10ef128b67ed6f3fdaf0598c2812a4097ab",
@@ -16553,12 +16721,12 @@
     "ada/src/ams-mel-status.ads": "309b6e11b9979a86661ea65807c534b156da3f42e84e451dfbb3226540127f06",
     "ada/src/ams-mel.adb": "5f3abf3e9ee264da4da5898ad7500ea1e550d5a7ce76563243463f1f287fe7db",
     "ada/src/ams-mel.ads": "8356a8d10aa905993f849affe0e01d23b4343a4f81b1f8d0704ba0366a9fc426",
-    "ada/src/ams-mel_c_api.ads": "f6576f8a36002a760532e48d727d4f954439cb6dedaaaa37b4a943085f2a4b13",
-    "native/include/ams_mel/abi.h": "ceb0823ae9b35a7fdb35ce8f20c71b3a087d0e3dceeb528eddb4816e63550fe8",
+    "ada/src/ams-mel_c_api.ads": "31c1558a950e7ace84f8e07d84d5538cd6fc9892dedc5280058f7ec080aaea77",
+    "native/include/ams_mel/abi.h": "8612b1d769917e237efbfa23c7039b5db73323ea00b7b9e73018734ca927a47e",
     "native/src/abi.cpp": "a8a2c41770297b7bb5a3b0d8f8e50fce89ea275a596cc56d207fe41f345501b1",
     "native/src/common_channel_requests.cpp": "5ad22ee843c42d585506908d4f4d68869218c7439e0962d60c9a57b89a8fd99f",
     "native/src/completion_probe.cpp": "b8470e409b4013f001039d800060eaeda4c045935c13e9c7e67c03dd5abfcb10",
-    "native/src/exports.map": "a1735a30fa97cf9803c3ba3a5eec8c186e357cf8822d0a0d17ef14545b12df6a",
+    "native/src/exports.map": "2a8fb17356c77d6ef8817c0f84999aef2ebd2a00ee9219a626f599acb26f54b4",
     "native/src/internal.hpp": "d3ccd4d633f6563fb26f56834f7ddae5802a64335402e04ee13c6318257f5b6b",
     "native/src/internal/common_channel_requests.hpp": "3b22c4b0b3d4fa3292e7ea201ce48c582b9ce2932d93df5ad27edcd948937a82",
     "native/src/internal/completion_probe.hpp": "00001e661c4aaf132920d9bdd06860454024db2a82371b59c699f61ce5b93a80",
@@ -16573,7 +16741,7 @@
     "native/src/ir_camera_command.cpp": "cf7b9d6f47f1311b06f21f2293c2e534c78475fdf3f0d56d28eb843cf1a0b11c",
     "native/src/ir_camera_protect.cpp": "a6792642d5a3e38af9ffd27641cad844909c70746be3398c7cb28cdb3141799b",
     "native/src/ir_channel.cpp": "d72e0666fa0e6966a6abc766be1ce21a577ec031908851bc09500e2fc970d149",
-    "native/src/ir_health.cpp": "75b201d22169e7f7b09b1fb6dbe572d1b3108995b691c8be3fb5da1bb38f9d9b",
+    "native/src/ir_health.cpp": "45787ce2bc7f89a26c214b4b041a1f7dd80908f57f346b43a09575bf945c03c1",
     "native/src/ir_image.cpp": "51a264c8fd3879b6b8b7b3e41cf8616539a326744d4361c11c3a98bcf2274132",
     "native/src/ir_instrumentation.cpp": "9544a19b847ae423999282e566cf512357068d2754e73ef250c0069c1370f537",
     "native/src/ir_navigation.cpp": "b86b2c1ec5545e2009b479ccd852303d7aa25cc54bc4abd4c10ff8ac5fbfcc00",
@@ -16619,12 +16787,14 @@
     "ada/src/ams-mel-ir-scheduling-metadata.adb": "e4af012a30dd60615a2fc3de2833b20e3242d80a623cf96a724825766635267b",
     "native/tests/test_channel_disable_track.c": "724ab151c0126ec51c2738418fd39bfea0bffb08ca0fe5b26c43de91b54c0084",
     "native/tests/test_channel_comms_metadata.c": "6ffde9f27ce57e0fae74a3e1ebd239bae60ec9902a27973b975d2ae206332ecc",
-    "native/tests/mock_provider.cpp": "3a3d7e02d0047e8887c993470cda4f92dffceacc5a2797225516b966748169b0",
+    "native/tests/mock_provider.cpp": "7438447378b1b1cb43b38c55cb972ef1eca70bed0acf6cb36854f443b63e4c21",
     "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb": "ebc19a48324168676dadae8ba38e473a308995825da511fe906a4c9c357c43e1",
     "ada/tests/src/ams_mel_ir_registration_example.adb": "f496b186985bb7b122f2bef0a198cf0df60a97fbc45778bb5d37ea0666672151",
     "ada/src/ams-mel-ir-los3d.adb": "dca340d6ae9a021de2e93f59ad301bcfc45c7e76a71f5dc3c7d0517f736d0eea",
     "ada/src/ams-mel-ir-los3d.ads": "3f53d2667af6975ae5afb59621436ad0649dbf1df7584f26fcdaef487cca81e0",
     "native/src/internal/ir_los3d.hpp": "92befc9e55e8ca4ae9dd8a39cf302c427bd8bad2725d19f95e096f7683a6af38",
-    "native/src/ir_los3d.cpp": "90c6f62dbb41d0b921687526e4d81eb6c8514ca90b51aaea1e530eeccb2aafb7"
+    "native/src/ir_los3d.cpp": "90c6f62dbb41d0b921687526e4d81eb6c8514ca90b51aaea1e530eeccb2aafb7",
+    "native/src/internal/ir_lf_status.hpp": "9b2248d46af0f88830b7075dac49f2e3ad1f2d08ba78d17535451b04be95c0e2",
+    "native/src/ir_lf_status.cpp": "bf8153ac3a9ccba46c27605c4b3940aaac1056e831c67b1388dd7dac54694128"
   }
 }

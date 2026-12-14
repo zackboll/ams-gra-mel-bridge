@@ -479,6 +479,53 @@ static void los_shutdown(const char *path, bool stacked, bool refusal)
     CHECK(value.altitude == 17.125);
 }
 
+static ams_mel_ir_health *lf_health;
+static ams_mel_session *lf_parent;
+
+static void lf_reentry(void)
+{
+    CALL(ams_mel_ir_health_close, &lf_health);
+    CALL(ams_mel_session_close, &lf_parent);
+    pthread_t observer;
+    CHECK(!pthread_create(&observer, NULL, los_poll, NULL));
+    CHECK(!pthread_join(observer, NULL));
+}
+
+static void lf_shutdown(const char *path, bool refusal)
+{
+    CALL(ams_mel_session_open, path, refusal ? "lf46-refusal" : "lf46-reentry", "", &lf_parent);
+    ams_mel_ir_health_config_v1 config = {0};
+    config.channel_type = AMS_MEL_IR_CHANNEL_HEALTH_AND_STATUS;
+    CALL(ams_mel_ir_health_open, lf_parent, &config, &lf_health);
+    if (!refusal) {
+        void *pin = dlopen(path, RTLD_NOW | RTLD_NOLOAD);
+        CHECK(pin);
+        void (*install)(void (*)(void));
+        resolve(pin, "mock_registration_reentry", &install, sizeof install);
+        install(lf_reentry);
+        CHECK(!dlclose(pin));
+    }
+    ams_mel_ir_lf_status_metadata *receiver = NULL;
+    CALL(ams_mel_ir_health_lf_status_open, lf_health, 2, &receiver, NULL);
+    if (refusal) {
+        CALL(ams_mel_session_close, &lf_parent);
+        CHECK(ams_mel_ir_health_close(&lf_health, ARGS) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(ams_mel_shutdown(0, ARGS) == AMS_MEL_TIMEOUT);
+        CALL(ams_mel_ir_health_close, &lf_health);
+    }
+    CHECK(!lf_parent && !lf_health);
+    CALL(ams_mel_shutdown, 10000);
+    ams_mel_ir_lf_status_event *event = NULL, *next = NULL;
+    CALL(ams_mel_ir_lf_status_receive, receiver, 0, &event);
+    CHECK(ams_mel_ir_lf_status_receive(receiver, 0, &next, ARGS) ==
+          (refusal ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_STREAM_STOPPED));
+    CALL(ams_mel_ir_lf_status_close, &receiver);
+    const ams_mel_ir_lf_status_v1 *view = NULL;
+    CALL(ams_mel_ir_lf_status_event_view, event, &view);
+    CHECK(view->aperture_config_id.size == 3 && !memcmp(view->aperture_config_id.data, "A\0B", 3));
+    CALL(ams_mel_ir_lf_status_event_close, &event);
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 4);
@@ -489,7 +536,8 @@ int main(int argc, char **argv)
     memcpy(&real_clockwait, &symbol, sizeof real_clockwait);
     CHECK(dlsym(RTLD_DEFAULT, "ams_mel_test_unload_quiescence") == NULL);
     CHECK(ams_mel_shutdown(0U, NULL, 1U, NULL) == AMS_MEL_INVALID_ARGUMENT);
-    if (!strncmp(mode, "los3d-", 6))
+    if (!strncmp(mode, "lf-", 3)) lf_shutdown(ir, !strcmp(mode, "lf-refusal"));
+    else if (!strncmp(mode, "los3d-", 6))
         los_shutdown(ir, strstr(mode, "stacked") != NULL, strstr(mode, "refusal") != NULL);
     else if (!strcmp(mode, "pending") || !strcmp(mode, "multi")) pending(ir, rf, !strcmp(mode, "multi"));
     else if (!strcmp(mode, "image") || !strcmp(mode, "reentry")) image(ir, !strcmp(mode, "reentry"));

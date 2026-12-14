@@ -1708,6 +1708,48 @@ ams_mel_ir_channel_close.argtypes = [ctypes.POINTER(IrChannelHandle), *_CHANNEL_
 ams_mel_ir_channel_close.restype = ctypes.c_int32
 
 IrChannelCommsMetadataHandle = ctypes.c_void_p
+
+AMS_MEL_IR_LF_INITIALIZING = 0
+AMS_MEL_IR_LF_NORMAL = 1
+AMS_MEL_IR_LF_DEGRADED = 2
+AMS_MEL_IR_LF_FAULT_NONE = 0
+AMS_MEL_IR_LF_FAULT_CAUTION = 1
+AMS_MEL_IR_LF_FAULT_WARNING = 2
+AMS_MEL_IR_LF_FAULT_FAILED = 3
+IrLfStatusMetadataHandle = ctypes.c_void_p
+IrLfStatusEventHandle = ctypes.c_void_p
+
+
+class IrLfStatusV1(ctypes.Structure):
+    _fields_ = [("aperture_config_id", StringViewV1), ("lf_id", ctypes.c_uint32),
+                ("status", ctypes.c_uint32), ("fault", ctypes.c_uint32)]
+
+
+ams_mel_ir_health_lf_status_open = getattr(_LIBRARY, "ams_mel_ir_health_lf_status_open", None)
+if ams_mel_ir_health_lf_status_open is not None:
+    ams_mel_ir_health_lf_status_open.argtypes = [IrHealthHandle, ctypes.c_size_t, ctypes.POINTER(IrLfStatusMetadataHandle), ctypes.POINTER(ctypes.c_uint32), CharPointer, ctypes.c_size_t, SizePointer]
+    ams_mel_ir_health_lf_status_open.restype = ctypes.c_int32
+ams_mel_ir_lf_status_receive = getattr(_LIBRARY, "ams_mel_ir_lf_status_receive", None)
+if ams_mel_ir_lf_status_receive is not None:
+    ams_mel_ir_lf_status_receive.argtypes = [IrLfStatusMetadataHandle, ctypes.c_uint32, ctypes.POINTER(IrLfStatusEventHandle), CharPointer, ctypes.c_size_t, SizePointer]
+    ams_mel_ir_lf_status_receive.restype = ctypes.c_int32
+ams_mel_ir_lf_status_get_counters = getattr(_LIBRARY, "ams_mel_ir_lf_status_get_counters", None)
+if ams_mel_ir_lf_status_get_counters is not None:
+    ams_mel_ir_lf_status_get_counters.argtypes = [IrLfStatusMetadataHandle, ctypes.POINTER(IrC2MetadataCountersV1), CharPointer, ctypes.c_size_t, SizePointer]
+    ams_mel_ir_lf_status_get_counters.restype = ctypes.c_int32
+ams_mel_ir_lf_status_close = getattr(_LIBRARY, "ams_mel_ir_lf_status_close", None)
+if ams_mel_ir_lf_status_close is not None:
+    ams_mel_ir_lf_status_close.argtypes = [ctypes.POINTER(IrLfStatusMetadataHandle), CharPointer, ctypes.c_size_t, SizePointer]
+    ams_mel_ir_lf_status_close.restype = ctypes.c_int32
+ams_mel_ir_lf_status_event_view = getattr(_LIBRARY, "ams_mel_ir_lf_status_event_view", None)
+if ams_mel_ir_lf_status_event_view is not None:
+    ams_mel_ir_lf_status_event_view.argtypes = [IrLfStatusEventHandle, ctypes.POINTER(ctypes.POINTER(IrLfStatusV1)), CharPointer, ctypes.c_size_t, SizePointer]
+    ams_mel_ir_lf_status_event_view.restype = ctypes.c_int32
+ams_mel_ir_lf_status_event_close = getattr(_LIBRARY, "ams_mel_ir_lf_status_event_close", None)
+if ams_mel_ir_lf_status_event_close is not None:
+    ams_mel_ir_lf_status_event_close.argtypes = [ctypes.POINTER(IrLfStatusEventHandle), CharPointer, ctypes.c_size_t, SizePointer]
+    ams_mel_ir_lf_status_event_close.restype = ctypes.c_int32
+
 IrLos3dHandle = ctypes.c_void_p
 AMS_MEL_IR_LOS3D_BODY = 0
 AMS_MEL_IR_LOS3D_MFA = 1
@@ -2905,6 +2947,12 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_nuc_close",
     "ams_mel_ir_nuc_event_view",
     "ams_mel_ir_nuc_event_close",
+    "ams_mel_ir_health_lf_status_open",
+    "ams_mel_ir_lf_status_receive",
+    "ams_mel_ir_lf_status_get_counters",
+    "ams_mel_ir_lf_status_close",
+    "ams_mel_ir_lf_status_event_view",
+    "ams_mel_ir_lf_status_event_close",
     "ams_mel_ir_c2_submit_camera_command",
     "ams_mel_ir_stream_submit_camera_command",
     "ams_mel_ir_camera_command_request_wait",

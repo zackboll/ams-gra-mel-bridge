@@ -662,4 +662,117 @@ package body AMS.MEL.IR.Health_Status.Metadata is
       when others =>
          Stream.Handle := C.Null_NUC_Metadata;
    end Finalize;
+   function Open_LF_Status
+     (Channel : Health_Channel; Queue_Capacity : Positive := 16) return LF_Status_Stream
+   is
+      D            : aliased Fixed_Diagnostic := [others => Interfaces.C.nul];
+      Required     : aliased C.Size_T := 0;
+      Registration : aliased Interfaces.Unsigned_32 := 16#FFFF_FFFF#;
+   begin
+      if Channel.Handle = C.Null_Health then
+         raise Provider_Error with "Health channel is closed";
+      end if;
+      return Result : LF_Status_Stream do
+         declare
+            Code : constant Interfaces.Integer_32 :=
+              C.IR_Health_LF_Status_Open
+                (Channel.Handle,
+                 C.Size_T (Queue_Capacity),
+                 Result.Handle'Access,
+                 Registration'Access,
+                 D'Address,
+                 D'Length,
+                 Required'Access);
+         begin
+            if Code /= C.Success then
+               raise Provider_Error with Message (D);
+            end if;
+         end;
+      end return;
+   end Open_LF_Status;
+
+   function Receive_LF_Status
+     (Stream : LF_Status_Stream; Timeout_Milliseconds : Natural := 0) return LF_Status
+   is
+      type View_Access is access constant C.IR_LF_Status_V1;
+      function To_View is new Ada.Unchecked_Conversion (System.Address, View_Access);
+      Owner   : aliased C.LF_Status_Event_Handle := C.Null_LF_Status_Event;
+      Address : aliased System.Address := System.Null_Address;
+      Code    : Interfaces.Integer_32;
+      procedure Release is
+         Ignored : Interfaces.Integer_32;
+      begin
+         Ignored := C.IR_LF_Status_Event_Close (Owner'Access, System.Null_Address, 0, null);
+      end Release;
+   begin
+      Code :=
+        C.IR_LF_Status_Receive
+          (Stream.Handle,
+           Interfaces.Unsigned_32 (Timeout_Milliseconds),
+           Owner'Access,
+           System.Null_Address,
+           0,
+           null);
+      if Code = C.Timeout then
+         raise Timeout_Error;
+      elsif Code = C.Stream_Stopped then
+         raise Stream_Stopped;
+      elsif Code /= C.Success
+        or else C.IR_LF_Status_Event_View (Owner, Address'Access, System.Null_Address, 0, null)
+                /= C.Success
+      then
+         raise Provider_Error with "LFStatus receive failed";
+      end if;
+      declare
+         Raw : C.IR_LF_Status_V1 renames To_View (Address).all;
+      begin
+         if Raw.Status > 2 or else Raw.Fault > 3 then
+            raise Provider_Error with "Unknown LFStatus enumeration";
+         end if;
+         return
+            Result : constant LF_Status :=
+              (US.To_Unbounded_String (Copy (Raw.Aperture_Config_ID)),
+               Raw.LF_ID,
+               LF_Status_Kind'Val (Raw.Status),
+               LF_Fault_Kind'Val (Raw.Fault))
+         do
+            Release;
+         end return;
+      end;
+   exception
+      when others =>
+         Release;
+         raise;
+   end Receive_LF_Status;
+
+   function LF_Status_Counters (Stream : LF_Status_Stream) return Metadata_Counters is
+      Raw      : aliased C.Metadata_Counters_V1 := (others => 0);
+      D        : aliased Fixed_Diagnostic := [others => Interfaces.C.nul];
+      Required : aliased C.Size_T := 0;
+   begin
+      if C.IR_LF_Status_Get_Counters
+           (Stream.Handle, Raw'Access, D'Address, D'Length, Required'Access)
+        /= C.Success
+      then
+         raise Provider_Error with Message (D);
+      end if;
+      return
+        (Counter (Raw.Events_Received),
+         Counter (Raw.Events_Dropped_Queue_Full),
+         Counter (Raw.Malformed_Or_Unsupported));
+   end LF_Status_Counters;
+   procedure Close (Stream : in out LF_Status_Stream) is
+   begin
+      if C.IR_LF_Status_Close (Stream.Handle'Access, System.Null_Address, 0, null) /= C.Success then
+         raise Provider_Error with "LFStatus receiver close failed";
+      end if;
+   end Close;
+   overriding
+   procedure Finalize (Stream : in out LF_Status_Stream) is
+   begin
+      Close (Stream);
+   exception
+      when others =>
+         null;
+   end Finalize;
 end AMS.MEL.IR.Health_Status.Metadata;
