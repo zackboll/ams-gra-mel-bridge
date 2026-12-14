@@ -3643,6 +3643,9 @@ private:
             if (scenario_ == "release-throw") width = 0U;
             if (scenario_ == "overflow-dimensions") { width = UINT32_MAX; height = UINT32_MAX; }
             if (scenario_ == "unsupported-bpp") bpp = 16U;
+            if (scenario_ == "ambiguous-mono12") bpp = 12U;
+            if (scenario_ == "ambiguous-mono32") bpp = 32U;
+            if (scenario_ == "unsupported-bayer") format = irmel::PixelFormat::Bayer;
             if (scenario_ == "unsupported-bands") bands = 2U;
             if (scenario_ == "unsupported-format") format = irmel::PixelFormat::RGB;
             irmel::FrameHeader header{std::chrono::nanoseconds{1'000'000 + id},
