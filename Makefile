@@ -46,7 +46,7 @@ help:
 	  'make test-ada     Build/run Ada smoke test using GPRbuild on PATH' \
 	  'make test-minimal-ir-ada Opt-in pinned real-provider Ada parity (MINIMAL_MEL_REFERENCE_DIR)' \
 	  'make check-ir-api-coverage Offline pinned IR API audit and regression tests' \
-	  'make check-mel-api-coverage Validate all MEL inventories, reports and tests' \
+	  'make check-mel-api-coverage Validate MEL evidence, catalogs and regression controls' \
 	  'make generate-mel-api-coverage Regenerate reports from verified evidence' \
 	  'make test-mel-api-coverage Exercise MEL coverage regression controls' \
 	  'make check-mel-api-coverage-delta MEL_BASE=<commit> Check integration against merged inventory' \

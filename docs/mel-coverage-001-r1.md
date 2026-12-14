@@ -46,8 +46,8 @@ Python 58/310 → 58/311. Combined 265/930 → **267/933**, all-language parity
 Native-complete operation gaps: Ada 0, Rust 67→69, Python 79→81. Native
 operation rollups now independently show C2, Image and StackedImage complete
 for counted calls; this does not promote historical Ada owner assessments.
-See the [dashboard](coverage/summary.md), [counts](coverage/aggregates.json)
-and [exact events](coverage/transitions/mel-coverage-001-r1.json). The latter
+See the [dashboard](https://github.com/zackboll/ams-gra-mel-bridge/blob/008d4df337ecf137f2ca3c4f4ecba044f4800765/docs/coverage/summary.md), [counts](https://github.com/zackboll/ams-gra-mel-bridge/blob/008d4df337ecf137f2ca3c4f4ecba044f4800765/docs/coverage/aggregates.json)
+and [exact events](coverage/history/mel-coverage-001-r1.json). The latter
 is a review submission, not a claim of independent approval.
 
 ## Findings and boundaries

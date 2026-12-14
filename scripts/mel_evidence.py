@@ -2,10 +2,11 @@
 import ast
 import re
 from functools import lru_cache
+from pathlib import Path
 
 import check_ir_api_coverage as ir
 import mel_facets
-import mel_review
+import mel_scopes
 from mel_inventory import DOC, LANGS, DOMAINS, STATES, require, sha, load
 
 RAW = {'python': 'python/ams_mel/_native.py', 'rust': 'rust/ams-mel-sys/src/lib.rs'}
@@ -17,6 +18,7 @@ class Sources:
         self.root = root
         self.native = {}
         self.read = lru_cache(None)(self._read)
+        self.fragments = lru_cache(None)(lambda path: mel_scopes.fragments(path, self.read(path)))
         self.binding = lru_cache(None)(self._binding)
         self.abi = lru_cache(None)(self._abi)
         for file in sorted((root / 'native/src').glob('*.cpp')):
@@ -26,9 +28,14 @@ class Sources:
                 self.native.setdefault(name, []).append(path)
 
     def _read(self, path):
+        require(isinstance(path, str) and not Path(path).is_absolute() and '..' not in Path(path).parts,
+                'unsafe evidence path')
         target = self.root / path
         require(target.resolve() == target and target.is_relative_to(self.root), 'unsafe evidence: '+path)
-        return ir.file_text(self.root, path)
+        # Cache only within this validation snapshot. The legacy IR reader's
+        # process-wide cache can outlive an edit or branch switch.
+        require(target.is_file(), 'missing evidence path: '+path)
+        return target.read_text()
 
     def _abi(self, name):
         require(re.fullmatch(r'ams_mel_\w+', name) and len(self.native.get(name, [])) == 1,
@@ -111,13 +118,16 @@ class Sources:
             require(re.search(r'\b'+re.escape(name)+r'\s*\(', body), 'RF dispatch: '+name)
 
 
-def load_layer(root, language, domain, records, sources):
+def load_layer(root, language, domain, records, sources, overrides=None):
     folder = root / DOC / language
     name = domain+'.json'
     data = load(folder / name)
     expected = {k for k, o in records.items() if o['repository'] == domain and not o['reason']
                 and o['metric'] not in ('constants', 'unresolved', 'interface')}
     require(data.keys() == expected, 'missing or orphaned classification: '+language+'/'+domain)
+    data.update({k: v for k, v in (overrides or {}).items() if k in data})
+    if sources is None:
+        return data
     for key, item in data.items():
         require(item['qualification'] in ('mock_profile', 'not_established') and
                 (item['qualification'] == 'not_established' or item['status'] in IMPLEMENTED),
@@ -136,12 +146,15 @@ def load_layer(root, language, domain, records, sources):
     return data
 
 
-def native_review(root, domain, records, legacy, sources):
+def native_review(root, domain, records, legacy, sources, overrides=None):
     """Independent decisions; reuse definitions, not the Ada status, by ID."""
     data = load(root / DOC / 'native' / (domain+'.json'))
     expected = {k for k, r in records.items() if r['repository'] == domain and not r['reason'] and
                 r['metric'] not in ('interface', 'constants', 'unresolved')}
     require(data.keys() == expected, 'missing or orphaned native decision: '+domain)
+    data.update({k: v for k, v in (overrides or {}).items() if k in data})
+    if sources is None:
+        return data
     for key, item in data.items():
         state = item['status']
         require(state in (*IMPLEMENTED, 'missing', 'unverified') and
@@ -167,7 +180,7 @@ def native_review(root, domain, records, legacy, sources):
             else:
                 raise ir.Invalid('no compiled-C evidence: '+key)
         else:
-            require('via' not in item, 'native contract needs direct evidence')
+            require('via' not in item or records[key]['metric'] == 'representation', 'native contract needs direct evidence')
             sources.check('native', item, key)
     return data
 
@@ -182,23 +195,38 @@ def native_support(key, item, native, record, audit):
             require(native['status'] == 'complete', 'incomplete native contract: '+key)
 
 
-def classifications(root, records, legacy):
-    sources = Sources(root)
+def classifications(root, records, legacy, decisions=None, checkpoints=None, *, historical=False):
+    # Historical projections use only sealed data. Never run a parent's code or
+    # validate its retired source references against the proposed checkout.
+    sources = None if historical else Sources(root)
+    decisions = decisions or {}
+    if sources:
+        if checkpoints is None:
+            # Baseline mutation controls still exercise today's implementation,
+            # including scoped requalifications already applied to its sources.
+            from mel_changes import CHANGES, read, resolve
+            _, checkpoints = resolve(read(root / CHANGES), records, root)
+        mel_scopes.validate(sources, load(root / DOC / 'scopes.json'), checkpoints or {})
     layers = {}
     for language in LANGS:
         review_path = root / DOC / language / 'review.json'
         require(sha(review_path.read_bytes()) == review_path.with_suffix('.sha256').read_text().strip(),
                 'review anchor: '+language)
-        review = load(review_path)
-        for path, digest in review['sources'].items():
-            sources.read(path)
-            require(sha((root / path).read_bytes()) == digest, 'source requires review: '+path)
-        require(review == mel_review.candidate(language, root), 'unreviewed mappings or sources: '+language)
+        overrides = {k: dict(item['proposed']) for (lang, k), (_, item, _) in decisions.items() if lang == language}
         audits = load(review_path.with_name('facets.json'))
+        for key, row in overrides.items():
+            name, change, owned = decisions[language, key]
+            if 'audit' in change:
+                if change['audit'] is None:
+                    audits.pop(key, None)
+                else:
+                    audits[key] = change['audit']
+            if sources:
+                check_change(language, key, row, records, sources, audits.get(key), name, owned)
         rows = layers[language] = {}
         for domain in DOMAINS:
             if language == 'native' and domain != 'rf':
-                rows.update(native_review(root, domain, records, legacy, sources))
+                rows.update(native_review(root, domain, records, legacy, sources, overrides))
             elif language == 'ada' and domain != 'rf':
                 for key, record in records.items():
                     if record['repository'] == domain and key in legacy:
@@ -218,12 +246,13 @@ def classifications(root, records, legacy):
                         limit='Typed attachments only. Listener and flags are bridge selected.',
                         qualification='mock_profile')
             else:
-                rows.update(load_layer(root, language, domain, records, sources))
+                rows.update(load_layer(root, language, domain, records, sources, overrides))
         if language == 'ada':
             for key, correction in load(review_path.with_name('corrections.json')).items():
                 require(key in legacy and records[key]['metric'] == 'representation' and
                         correction['status'] in ('partial','unverified') and correction['limit'], 'invalid Ada correction')
                 rows[key].update(correction)
+            rows.update(overrides)
         for key, record in records.items():
             if record['reason']:
                 status = 'not_applicable' if record.get('not_applicable') else 'provider_only'
@@ -241,6 +270,9 @@ def classifications(root, records, legacy):
                          'missing' if children and set(children) == {'missing'} else 'unverified')
                 rows[key] = dict(status=state, limit='Interface owner roll-up; consult individual operations.')
         require(rows.keys() == records.keys(), 'incomplete layer: '+language)
+        if historical:
+            merge_limits(rows, audits)
+            continue
         for key, item in rows.items():
             if 'via' in item:
                 link = item['via']
@@ -253,12 +285,64 @@ def classifications(root, records, legacy):
             record = records[key]
             if language != 'native' and record['metric'] != 'interface':
                 native_support(key, item, layers['native'][key], record, audits.get(key, {}))
+                if key in overrides and 'abi' in item:
+                    contract = layers['native'][key]
+                    if 'legacy' in contract:
+                        allowed = {v['symbol'] for v in legacy[contract['legacy']]['native']}
+                    elif 'via' in contract:
+                        allowed = {layers['native'][contract['via']]['abi']}
+                    else:
+                        allowed = {contract.get('abi')}
+                    require(item['abi'] in allowed, 'unrelated native evidence: '+key)
             if record['metric'] == 'operation' and item['status'] == 'complete':
                 require(all(rows[k]['status'] == 'complete' for k, o in records.items() if o.get('parent') == key),
                         'incomplete inherited path: '+key)
         mel_facets.validate(language, rows, records, legacy, audits, sources)
-        for key, audit in audits.items():
-            row = rows[key]
-            if audit['limitations'] != row.get('limit'):
-                row['limit'] = ' '.join(filter(None, [row.get('limit'), audit['limitations']]))
+        merge_limits(rows, audits)
     return layers
+
+
+def merge_limits(rows, audits):
+    for key, audit in audits.items():
+        row = rows[key]
+        if audit['limitations'] != row.get('limit'):
+            row['limit'] = ' '.join(filter(None, [row.get('limit'), audit['limitations']]))
+
+
+def check_change(lang, key, row, records, sources, audit, name, checkpoints):
+    record = records[key]
+    require('legacy' not in row, 'new evidence must identify current implementation: '+name)
+    if row['status'] in ('missing', 'unverified'):
+        require(row.keys() <= {'status','qualification','limit'}, 'unsupported evidence on unknown state')
+    if row['status'] == 'raw_binding_only':
+        require(any(p == row['raw'] for p, _ in checkpoints), 'missing raw source scope')
+    if row.get('value_only'):
+        require(lang != 'native' and record['metric'] == 'representation' and row['status'] in IMPLEMENTED
+                and audit and audit.get('pure') and 'via' not in row, 'invalid pure value')
+    else:
+        sources.check(lang, row, key)
+    if row['status'] not in IMPLEMENTED:
+        return
+    if 'via' in row:
+        require(record['metric'] in ('representation', 'operation'), 'unsupported evidence reuse')
+    if record['metric'] == 'inherited' and record['repository'] == 'ir' and lang != 'native':
+        require(row.get('owner', {}).get('status') == 'complete', 'missing typed owner: '+key)
+    if record['metric'] == 'representation':
+        require(audit and audit.get('review') != 'irmel', 'new value requires direct facet audit: '+key)
+    if lang == 'native' and 'dispatch' in row and record['metric'] in ('operation', 'inherited'):
+        sources.provider_call(row, record)
+    for entry in (row, row.get('owner', {}), audit or {}):
+        for field in ('public', 'dispatch', 'conversion', 'test'):
+            if field in entry:
+                path = entry[field]
+                units = {u for p, u in checkpoints if p == path}
+                require(units, 'missing task source scope: '+path)
+                if field == 'public' and entry is not audit:
+                    require('file' in units or any(u.split('.')[-1].lower() == entry['symbol'].lower()
+                                                   for u in units), 'unrelated declaration scope: '+path)
+                if field == 'test':
+                    require(units - {'@context'}, 'missing regression body: '+path)
+                    probe = entry.get('probe', entry.get('symbol'))
+                    require(probe and any(re.search(r'\b'+re.escape(probe)+r'\b',
+                                                    sources.fragments(path).get(u, ''), re.I)
+                                          for u in units), 'unrelated regression scope: '+path)

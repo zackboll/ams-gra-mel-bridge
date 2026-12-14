@@ -110,7 +110,7 @@ retains its historical source hashes; current source checkpoints are in the
 merged multilingual inventory. No competing definitions.
 
 The #320 ledger predated three merged changes. Its initial check rejected the
-stale native ABI hash. [Exact transitions](coverage/transitions/irmel-ada-047.json)
+stale native ABI hash. [Exact transitions](coverage/history/irmel-ada-047.json)
 separate two Image limitation updates from 23 reconciliation entries:
 [LFStatus](irmel-ada-046-health-lf-status-metadata.md) including inbound facets
 and raw-only Rust/Python, [Python prioritized submission](py-mel-042-prioritized-track-list.md)

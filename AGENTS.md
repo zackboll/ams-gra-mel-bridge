@@ -10,11 +10,11 @@ assertion that its proposed APIs have already been implemented.
 
 ## Parallel language development
 
-- Follow `docs/coverage/methodology.md`: update only affected layer decisions,
-  facet mappings and source checkpoints. Reconcile current main and regenerate
-  aggregate reports from evidence, never from a branch's preferred numbers.
+- Follow `docs/coverage/methodology.md`: add one task record under
+  `docs/coverage/changes/<language>/<domain>/`. Never rewrite prior tasks,
+  historical IR evidence, frozen mappings or layer locks. Do not commit reports.
   Run `make check-mel-api-coverage` and `MEL_BASE=origin/main make check-mel-api-coverage-delta`.
-  Use task-owned exact transition records and request independent review. Never
+  Name every predecessor and request independent review. Never
   treat refreshed hashes or a carrier operation as proof of complete fidelity.
 
 - Require one uniquely named, task-owned Markdown document per feature, such as
@@ -28,7 +28,7 @@ assertion that its proposed APIs have already been implemented.
   `docs/c-abi-policy.md` and `docs/coverage.md` edits merely for feature status prose.
 - This separation is not a correctness exemption: update the native ABI, actual
   shared interfaces, security contracts and authoritative structured coverage/API
-  inventories (and their generated reports) whenever the implementation requires
+  inventories via task-owned records whenever the implementation requires
   it. For IR Ada, follow `docs/reference/irmel-api-schema.md`; task prose must not
   replace or leave stale the reviewed coverage evidence.
 - Keep ordinary Git merge behavior. Do not use blanket `merge=union` attributes
