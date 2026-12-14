@@ -1708,6 +1708,14 @@ ams_mel_ir_channel_close.argtypes = [ctypes.POINTER(IrChannelHandle), *_CHANNEL_
 ams_mel_ir_channel_close.restype = ctypes.c_int32
 
 IrChannelCommsMetadataHandle = ctypes.c_void_p
+
+AMS_MEL_IR_LF_INITIALIZING = 0
+AMS_MEL_IR_LF_NORMAL = 1
+AMS_MEL_IR_LF_DEGRADED = 2
+AMS_MEL_IR_LF_FAULT_NONE = 0
+AMS_MEL_IR_LF_FAULT_CAUTION = 1
+AMS_MEL_IR_LF_FAULT_WARNING = 2
+AMS_MEL_IR_LF_FAULT_FAILED = 3
 IrLfStatusMetadataHandle = ctypes.c_void_p
 IrLfStatusEventHandle = ctypes.c_void_p
 

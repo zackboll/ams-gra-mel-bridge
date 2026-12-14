@@ -2198,6 +2198,34 @@ pub struct AmsMelIrHealthMetadata {
     _private: [u8; 0],
     _not_send_sync: std::marker::PhantomData<*mut c_void>,
 }
+
+pub const AMS_MEL_IR_LF_INITIALIZING: u32 = 0;
+pub const AMS_MEL_IR_LF_NORMAL: u32 = 1;
+pub const AMS_MEL_IR_LF_DEGRADED: u32 = 2;
+pub const AMS_MEL_IR_LF_FAULT_NONE: u32 = 0;
+pub const AMS_MEL_IR_LF_FAULT_CAUTION: u32 = 1;
+pub const AMS_MEL_IR_LF_FAULT_WARNING: u32 = 2;
+pub const AMS_MEL_IR_LF_FAULT_FAILED: u32 = 3;
+
+#[repr(C)]
+pub struct AmsMelIrLfStatusMetadata {
+    _private: [u8; 0],
+    _not_send_sync: std::marker::PhantomData<*mut c_void>,
+}
+#[repr(C)]
+pub struct AmsMelIrLfStatusEvent {
+    _private: [u8; 0],
+    _not_send_sync: std::marker::PhantomData<*mut c_void>,
+}
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct AmsMelIrLfStatusV1 {
+    pub aperture_config_id: AmsMelStringViewV1,
+    pub lf_id: u32,
+    pub status: u32,
+    pub fault: u32,
+}
+
 /// IRMEL-ADA-002: opaque opt-in NUC_TempData owner (Image or Health).
 #[repr(C)]
 pub struct AmsMelIrNucMetadata {
@@ -6780,20 +6808,4 @@ extern "C" {
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
-}
-
-#[repr(C)]
-pub struct AmsMelIrLfStatusMetadata {
-    _private: [u8; 0],
-}
-#[repr(C)]
-pub struct AmsMelIrLfStatusEvent {
-    _private: [u8; 0],
-}
-#[repr(C)]
-pub struct AmsMelIrLfStatusV1 {
-    pub aperture_config_id: AmsMelStringViewV1,
-    pub lf_id: u32,
-    pub status: u32,
-    pub fault: u32,
 }
