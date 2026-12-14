@@ -134,3 +134,143 @@ cell decisions need an explicit join. Actual shared source and contract edits
 can still conflict. This is not a compiler call graph, test execution proof or
 semantic equivalence check: reviewers must confirm affected ID lists, helpers,
 units, variants, lifetime and regression results. A hash cannot grant credit.
+
+## MEL-COVERAGE-002-R1 — declaration scope identity correction
+
+This section supersedes the **scope format only** in the original qualification
+above. Fetched main still pointed to #325 (`0583557467a1afd7211df0199f0edc3169d8133a`,
+tree `e68c8a9b6d67d8294497d22aa5c2a9199fa836d6`). Local and remote PR head
+were `f6855f1847dda4ff5e5b540cc052ecac04ca93f2`, tree
+`297d3c3ff38db5b3570b2268b10483953aeaf1be`. No intervening merged decisions.
+Implementation `762cadf42a50186a8befe898822798034ef3dd1c`, tree
+`6547af2c4cc27e6d1712859f2130cd339355d397`. The delivery commit adds this
+record; its own SHA, tree, integration parents, hosted results and review
+request are recorded externally on [PR #331](https://github.com/zackboll/ams-gra-mel-bridge/pull/331)
+to avoid a self-referential digest or a push that invalidates CI.
+
+### Reproduction and repair
+
+On the exact reviewed checkout I called `mel_scopes.validate` on a valid
+baseline then reused it against the moved body (separate source roots, verified
+reads). Use the `FirstOwner` case in `SourceCheckpoints.test_owner_relocation`:
+`impl FirstOwner {\n%s}\n\nimpl SecondOwner {\n%s}\n` with
+`    pub fn query(&self) -> u32 {\n        42\n    }\n` in one slot, then the other.
+Both **passed** instead of rejecting the stale checkpoint. Both reported
+`query` SHA-256 `301f71a9cc3470476d4392d0d50f24b10add054eb13db1a480c37b19fdd6c67b`
+and `@context` `de3143f7329e9a3ca2c63243d07ad88e00302e95bb2230df1fd5aeafb8078209`.
+R1 retains the equal residue but distinguishes `impl FirstOwner.query`
+(`0c0fbbfb057dfd6562b5dcff42b88c3dec3e6ce316a37e8073dfe2c644d7d79a`)
+from `impl SecondOwner.query`
+(`ca80cdd28de826911ca4524d896e11c1065fa01ed4317bce5fcfc50044f4869e`).
+The old unit is absent and validation rejects it. Fresh evidence snapshots
+also read fresh bytes instead of inheriting the process-wide IR reader cache.
+
+See [identity and feature workflow](coverage/methodology.md). For Rust and
+C/C++ we pair delimiters and walk items, not every function-like substring.
+Each digest frames the ordered definitions with raw owner headers and active
+conditional context. This distinguishes modules, traits, inherent and generic
+implementations, attributes, linkage, access and qualifiers. Ada retains
+named ends, qualified by package with locals inside their outer body. Python
+retains AST boundaries with class context and decorators. Only real source
+fragments may satisfy test probes. No compiler dependency or resolver change.
+
+### Proposed snapshot replacement, not an ordinary feature update
+
+`python3 scripts/mel_scopes.py --freeze` verifies every reviewed input byte
+before extraction. Two generations compared with `cmp`. Only `scopes.json`
+changed among 37 immutable inputs; all four source trees match #325.
+
+| Check | Reviewed | R1 |
+|---|---:|---:|
+| Files | 510 | 510 |
+| Units (including context and file guards) | 8,237 | 6,527 |
+| Whole-file guards | 59 | 140 |
+
+- Snapshot SHA-256: `008904103f62f32cf6ccc98c0a552930e4bb1e0243ce2bbf2ed9ffa2c2b93326`
+  → `02059ca83826114dafac3d500d1a87dd67e3162dc6491645b46a0ed5eb1af30c`.
+- Input-set SHA-256: `6e7a663ae66039443736dd5e0ead1f99177c736e8beeea6d5dcb29af722587b1`
+  → `03896768832902e27380d483acfb7a05a4207148430a0924288145efdfb6fc81`.
+- Added guards: 42 C tests and five C++ files (unsupported macros, lexical
+  forms or line splicing); 28 Rust files (17 macro definitions/inner
+  attributes, ten item macros, one unsupported literal/comment); six Ada
+  bodies (four complex owners and two ambiguous ends). A further 28 files
+  have only residual context. No per-declaration independence claimed there.
+  Recognized statement assertions, numeric defines and the repository's
+  data-only completion probe are not interpreted as method declarations.
+  No macro expansion, cross-file binding, general parsing or call-graph proof.
+
+### Reconciliation and measurements
+
+`make generate-mel-api-coverage` before and after plus `cmp` matched #325's
+ledger SHA-256 `c864b58b2a32f45fd363aef29415e1b7fa3685aed008e4d30111344cd95ad96d`.
+1,013 identities, 153 exclusions, 269/933 operations, 222/960 representations,
+40/311 all-language parity. No classification, qualification, limitation,
+exclusion, denominator or ABI change. `sha256sum -c` matched all ten repeat
+outputs; only methodology prose differs from the reviewed artifacts.
+`git diff --exit-code` against both #325 and the reviewed PR was clean for
+native, Ada, Rust and Python. `nm -D --defined-only` matched all 376 versioned
+production exports from #325's map (same sort order and digest as above).
+
+Local wall seconds, Python 3.13.5, concurrent builds, not hosted timings:
+
+| Check | Original | R1 |
+|---|---:|---:|
+| `python3 scripts/check_mel_api_coverage.py` | 6.53 | 7.59 |
+| `make check-mel-api-coverage-delta` with local PR event/parents | 12.18 | 8.72 |
+| `make generate-mel-api-coverage` | 12.65 | 7.89 |
+| `make test-mel-api-coverage` via `make test-policy` | 164.21 | 84.55 |
+
+Side-by-side fast-pass reruns on this host: reviewed 7.62 s vs R1 7.97 s.
+
+`MEL_BASE=0583557467a1afd7211df0199f0edc3169d8133a make check-mel-api-coverage-delta`
+also passed (7.88 s). Local two-parent merge `3b06e4419c26b6c5a3ab3a1f86781a8d8bd537a5`
+had the implementation tree and zero changed cells. Not a GitHub result.
+
+### Qualification
+
+- Focused `PYTHONPATH=scripts python3 -W error -m unittest test_mel_changes.SourceCheckpoints -v`
+  passed. Negative edits start valid and exercise both frozen and task-only
+  validation: owner moves, conditional arms and attributes, signatures,
+  overloads, generic formals, decorators, locals and ambiguous files.
+  Unrelated sibling additions work in each supported language, including
+  documented Rust methods. A separate fixture validates two independent
+  additions to one Rust implementation in both record orders, rejects a stale
+  visibility change and accepts explicit task-owned predecessor revalidation.
+- Disposable #327 replay: applied `a9e598a..76cd178` implementation, tests and
+  note, not old coverage. `MEL_BASE=HEAD^ make check-mel-api-coverage-delta`
+  passed: same eight inherited decisions, one JSON instead of 29 files,
+  33 checkpoints across 22 paths (12 file guards). No #327 or #329 decision
+  included in this PR.
+- `make check` passed (317.81 s; 19 shutdown, 1,374 native, 103 IR, Ada
+  formatting/smoke/examples). `make test-rust test-python` passed the Rust
+  workspace (1,142 passed, 18 ignored) before Python failures described below.
+  `python3 scripts/check_doc_source_integrity.py` (825 vendor files, eight
+  workflows), `python3 scripts/check_final_newlines.py` and `git diff --check`
+  passed.
+- The first local Python run failed `gc-parents` (signal 11) and
+  `stacked-keepalive-throw` (signal 6). The latter was the only failure on
+  `make test-python` rerun and on a **separate clean build of reviewed
+  f6855f1** (1,283 tests each). A targeted attempt during relinking could
+  not load the DSO; discarded. With the DSO stable, the camera lifetime
+  test also intermittently failed `finalize-observer` (signal 11). No
+  production or client-test change, no waiver, no root-cause claim.
+- The final #327 replay also passed `make test-mel-api-coverage` (49 tests,
+  102.30 s) including the full permutation test and legacy feature replays.
+- The R1 coverage suite passed all 49 tests. The five-branch test again
+  performed 600 normal Git merges, 120/120 orders without conflict, identical
+  final decisions and ten report hashes, successful feature update and
+  rejection of contradictory evidence. Shared-source and transition controls
+  passed. Neither the resolver nor the historical IR checks were relaxed.
+- `make test-policy` passed all 499 tests (247.39 s), including the 103 IR
+  and 49 MEL controls. `python3 -W error -m compileall -q python/ams_mel`
+  passed separately. The pinned `make docs` produced local non-deployable
+  manifest `85b7e5ff6e2d26c94cb3eb4c3ac635ad869d0d191d7f0a26948f373f4f4cc8dd`.
+  Independently rehashed all 3,397 payloads and matched every generated API
+  Map row in the published tree. GNATdoc: 5,605/5,617, 125 informational
+  warnings. No deployment claim.
+- The final clean checkout of `762cadf` passed `make test-python` (1,374
+  native, 1,283 Python including both earlier failures, and compileall;
+  353.99 s). This does not resolve the earlier intermittent failures.
+  The pinned `make docs` followed by independent `docs_ci.py verify` with
+  `--manifest-sha` and `--gnatdoc-prefix` passed (320.66 s combined).
+  Hosted qualification and independent re-review were pending at commit time.
