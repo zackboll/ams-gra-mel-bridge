@@ -35,8 +35,8 @@ implementation/test files and uniquely owned feature documentation. Do not edit
 shared `CHANGELOG.md`, generic README sections, `docs/architecture.md` or
 `docs/c-abi-policy.md` merely to announce a feature. Necessary changes to the
 native ABI, actual shared interfaces, security contracts and authoritative
-structured coverage/API inventories remain required for correctness. Regenerate
-their reports when applicable; the IR Ada inventory update procedure is in
+structured coverage/API evidence remain required for correctness. The
+historical IR Ada inventory procedure is in
 `docs/reference/irmel-api-schema.md`. Do not omit a required shared change to
 make a PR conflict-free, or substitute feature prose for reviewed evidence.
 
@@ -52,20 +52,21 @@ are unchanged.
 For open PRs using the old convention, authors should move only their new
 coverage/status prose into their uniquely owned task document, preserving all
 information and leaving historical archive entries intact. Remove status-only
-edits to other shared documents, but retain necessary contract, inventory and
-generated-report updates. Then update from `main`, resolve genuine overlaps and
+edits to other shared documents, but retain necessary contract and task evidence
+updates. Then update from `main`, resolve genuine overlaps and
 rerun applicable tests. This guidance is not authorization to modify another
 author's PR or to approve, merge or enable auto-merge.
 
 ## Validation and release
 
 For MEL changes follow the [inventory procedure](docs/coverage/methodology.md).
-Identify stable IDs, implement and qualify the feature, review type facets and
-operation evidence, and generate a delta. Reconcile current main and regenerate
-the aggregate reports **after** resolving evidence overlaps. Run the coverage,
-transition and feature checks again before requesting independent technical
-review. Unaffected mappings do not need edits. A changed reviewed source or
-test still needs an explicit checkpoint even when coverage is unchanged.
+Implement and test, then add one `docs/coverage/changes/<language>/<domain>/<task>.json`
+with the stable IDs, explicit predecessors, scoped evidence and task note.
+Run `make check-mel-api-coverage` and, after integrating current main,
+`MEL_BASE=origin/main make check-mel-api-coverage-delta`. Open a PR and request
+independent technical review. CI generates the delta and reports. Preview with
+`make generate-mel-api-coverage` in `build/coverage/`. Never commit these outputs,
+edit legacy maps/locks or rewrite an earlier task. Unaffected changes need no record.
 
 Ordinary Ada/C++/Rust/Python development is not subject to frozen GNATdoc warning
 or documentation-coverage baselines. Bootstrap still enforces compilation, tests,

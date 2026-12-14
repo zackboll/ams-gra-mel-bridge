@@ -7,7 +7,6 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
 
 import check_mel_api_coverage as checker
 import mel_delta as transition
@@ -66,9 +65,8 @@ class History(unittest.TestCase):
             transition.baseline(self.root, '')
         with self.assertRaises(subprocess.CalledProcessError):
             transition.baseline(self.root,'absent-ref')
-        with patch.object(transition, 'ADOPTION_BASE', self.original), patch.object(transition,'REVIEWED',self.base):
-            with self.assertRaisesRegex(ir.Invalid, 'initial adoption'):
-                transition.baseline(self.root, self.original, pr='321')
+        with self.assertRaisesRegex(ir.Invalid, 'frozen integration baseline'):
+            transition.baseline(self.root, self.original, pr='321')
         shallow = self.root.parent / (self.root.name+'-shallow')
         self.addCleanup(shutil.rmtree, shallow, True)
         self.git('clone', '-q', '--depth=1', '--branch=main', self.root.as_uri(), str(shallow))
@@ -85,7 +83,7 @@ class History(unittest.TestCase):
         path = folder / 'prior.json'
         write(path, [rationale([{'id':'old'}])])
         previous = self.commit('prior review')
-        self.assertEqual(list(transition.reviews(previous, self.root)), [])
+        self.assertEqual(list(transition.reviews(previous, self.root)), ['prior'])
         write(path, [])
         with self.assertRaisesRegex(ir.Invalid, 'immutable'):
             list(transition.reviews(previous, self.root))
@@ -111,7 +109,7 @@ class Integration(unittest.TestCase):
     def setUpClass(cls):
         cls.records, cls.legacy = inv.inventory(*inv.upstream(ROOT))
         cls.sources = evidence.Sources(ROOT)
-        cls.old = load(ROOT / transition.LEDGER)
+        cls.old = reports.ledger(cls.records, evidence.classifications(ROOT, cls.records, cls.legacy, historical=True))
         cls.rf_sources = rf.sources(ROOT)
 
     def setUp(self):
@@ -126,6 +124,9 @@ class Integration(unittest.TestCase):
         path = 'docs/reference/irmel-reviewed-bindings.json'
         (self.root / path).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / path, self.root / path)
+        shutil.copyfile(ROOT / DOC / 'scopes.json', self.root / DOC / 'scopes.json')
+        for lang in LANGS:
+            relock(self.root, lang)  # Isolated adversarial v1 fixture, not a live review lock.
 
     def layer(self, lang):
         folder = self.root / DOC / lang
@@ -161,8 +162,9 @@ class Integration(unittest.TestCase):
             rows = self.layer(lang)
             proposals[lang] = {**base[lang], **rows}
             out = reports.render(self.records, {**base, lang: proposals[lang]})
+            checker.compare(self.root, reports.render(self.records, base), write=True)
             with self.assertRaisesRegex(ir.Invalid, 'stale'):
-                checker.compare(ROOT / DOC, out)
+                checker.compare(self.root, out)
             result = transition.delta(self.old, json.loads(out['ledger.json']))
             with self.assertRaisesRegex(ir.Invalid, 'unreviewed'):
                 transition.verify(result, [])
@@ -239,7 +241,7 @@ class Integration(unittest.TestCase):
 
     def test_native_changes_require_revalidation(self):
         path = self.root / 'native/src/ir_health.cpp'
-        path.write_text(path.read_text()+'\n')
+        path.write_text(path.read_text().replace('bool valid_utf8(', 'bool invalid_utf8('))
         with self.assertRaisesRegex(ir.Invalid, 'source requires review'):
             evidence.classifications(self.root, self.records, self.legacy)
 
@@ -316,7 +318,7 @@ class Integration(unittest.TestCase):
         self.assertEqual(correction['stats']['denominator_changes'], 1)
 
     def test_pooled_recount(self):
-        result = load(ROOT / DOC / 'aggregates.json')
+        result = reports.aggregates(self.old)
         for group, metric in [('combined_operations','operation'),('combined_representations','representation')]:
             rows = [r['status'] for r in self.old.values() if r['metric']==metric and not r.get('exclusion')]
             self.assertEqual(result[group]['total'], 3*len(rows))
