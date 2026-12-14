@@ -1212,7 +1212,7 @@ class PublicSurfaceTests(unittest.TestCase):
         self.assertEqual(
             public_view_members,
             {"is_open", "send_keepalive", "submit_comms_test", "open_comms_metadata",
-             "capabilities", "close"},
+             "capabilities", "disable", "close"},
         )
         self.assertEqual(
             {name for name in dir(CommsRequest) if not name.startswith("_")},

@@ -9,8 +9,13 @@ from . import _native
 from ._comms_metadata import CommsMetadataStream
 from ._validation import _validate_size_t
 from ._errors import (
+    ChannelOperationError,
     ErrorKind,
+    MelError,
+    _DIAGNOSTIC_CAPACITY,
     _call_with_diagnostic,
+    _decode_complete_buffer,
+    _kind_from_status,
     _local_error,
 )
 from ._types import (
@@ -25,6 +30,9 @@ from ._requests import (
     CommsRequest,
     ReturnRequest,
 )
+
+
+_NO_PROVIDER_RETURN = 0xFFFFFFFF
 
 
 class _NativeOwner:
@@ -159,6 +167,63 @@ class ChannelView:
     def _require_open(self) -> None:
         if not self.is_open:
             raise _local_error(ErrorKind.PROVIDER_FAILED, "ChannelView is closed")
+
+    def disable(self) -> None:
+        """Apply the native nonterminal Disable to the attached channel.
+
+        Eligibility is family-specific; in particular, acquisition Image
+        refuses Disable before Start or when already disabled. This does not
+        close the view, detach the channel, cancel admitted requests or imply
+        callback quiescence. Re-enable explicitly through the typed owner.
+        Raises :class:`ChannelOperationError` on a local or native failure.
+        """
+
+        call = _native.ams_mel_ir_channel_disable
+        try:
+            result = _ctypes.c_uint32(_NO_PROVIDER_RETURN)
+            result_pointer = _ctypes.byref(result)
+            capacity = _DIAGNOSTIC_CAPACITY
+            diagnostic = _ctypes.create_string_buffer(capacity)
+            _ctypes.memset(diagnostic, 0xFF, capacity)
+            required = _ctypes.c_size_t()
+            required_pointer = _ctypes.byref(required)
+        except MemoryError as error:
+            raise ChannelOperationError(
+                ErrorKind.INTERNAL_ERROR, "unable to prepare channel Disable storage",
+            ) from error
+
+        # Preparation can run Python code. Check the live wrapper after all
+        # arguments are ready, not a handle captured before preparation.
+        if not self.is_open:
+            raise ChannelOperationError(ErrorKind.PROVIDER_FAILED, "disable on a closed channel view")
+        status = int(call(self._owner, result_pointer, diagnostic, capacity, required_pointer))
+
+        size = required.value
+        provider_return = None if result.value == _NO_PROVIDER_RETURN else result.value
+        message = None
+        if size == 0:
+            raise ChannelOperationError(
+                ErrorKind.PROTOCOL_INCONSISTENCY, "native diagnostic requires invalid capacity 0",
+                size, status, provider_return,
+            )
+        if size <= capacity:
+            try:
+                message = _decode_complete_buffer(diagnostic[:size], "diagnostic")
+            except MelError as error:
+                raise ChannelOperationError(
+                    error.kind, error.diagnostic, size, status, provider_return,
+                ) from error
+        if status == _native.AMS_MEL_OK:
+            if size != 1 or provider_return not in (None, _native.AMS_MEL_IR_RETURN_SUCCESS):
+                raise ChannelOperationError(
+                    ErrorKind.PROTOCOL_INCONSISTENCY, "contradictory native Disable success",
+                    size, status, provider_return,
+                )
+            return
+
+        # This is a lifecycle operation, not a cached read: never repeat the
+        # call to obtain an oversized diagnostic.
+        raise ChannelOperationError(_kind_from_status(status), message or None, size, status, provider_return)
 
     def send_keepalive(self) -> ReturnRequest:
         """Submit the inherited KeepAlive; returns the existing ReturnRequest.

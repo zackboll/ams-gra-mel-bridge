@@ -13,6 +13,7 @@ Exports are the existing ams_mel objects. Their canonical introspection and
 pickle module remains ams_mel for compatibility with existing applications."""
 
 from ._errors import (
+    ChannelOperationError,
     ErrorKind,
     MelError,
 )
@@ -36,6 +37,7 @@ __all__ = [
     "ProviderVersion",
     "UciId",
     "ComponentLocation",
+    "ChannelOperationError",
     "ErrorKind",
     "MelError",
     "MFAState",
