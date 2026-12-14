@@ -492,16 +492,18 @@ package AMS.MEL.RF is
    --  @exception Constraint_Error Index exceeds the stored collection length.
 
 private
-   generic
-      type Handle_Type is private;
-      with
-        function Get_Version
-          (Handle              : Handle_Type;
-           Output              : access AMS.MEL_C_API.Provider_Version_V1;
+   function Copy_Provider_Version
+     (Get_Version :
+        not null access function
+          (Output              : access AMS.MEL_C_API.Provider_Version_V1;
            Diagnostic          : System.Address;
            Diagnostic_Capacity : AMS.MEL_C_API.Size_T;
-           Diagnostic_Required : access AMS.MEL_C_API.Size_T) return Interfaces.Integer_32;
-   function Copy_Provider_Version (Handle : Handle_Type) return AMS.MEL.Provider_Version;
+           Diagnostic_Required : access AMS.MEL_C_API.Size_T) return Interfaces.Integer_32)
+      return AMS.MEL.Provider_Version;
+   --  Probe and copy through the caller's live, typed RF handle.
+   --  @param Get_Version Synchronous query bound to one owner; never retained.
+   --  @return Independently owned version numbers and validated UTF-8 strings.
+   --  @exception Provider_Error A native query or length check failed.
 
    type Physical_Data is record
       Antenna_Height_M_Value          : Long_Float := 0.0;

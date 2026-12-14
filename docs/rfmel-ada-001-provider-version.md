@@ -31,7 +31,7 @@ includes the terminator.
 `AMS.MEL.RF.C2.Query_Provider_Version` in the corresponding public specs and
 bodies (`ada/src/ams-mel-rf-admin.*`, `ada/src/ams-mel-rf-c2.*`) use private
 imports in `ada/src/ams-mel_c_api.ads`. All three RF owners share the private
-size/copy generic in `ada/src/ams-mel-rf.adb`. Each call queries twice; the
+size/copy helper in `ada/src/ams-mel-rf.adb`. Each call queries twice; the
 provider need not be stable between calls. If the second value grows beyond
 the supplied space, Ada raises `AMS.MEL.Provider_Error` rather than truncating
 or retrying. Closed owners, invalid lengths, malformed text and native failures
@@ -124,3 +124,16 @@ roll-ups. No denominator change or regression. The pooled operation change
 - `python3 scripts/check_doc_source_integrity.py` passed (825 vendor files,
   eight workflows); `python3 scripts/check_final_newlines.py` passed after
   correcting the new C test's final newline. `git diff --check` passed.
+
+### Documentation and requalification notes
+
+`make test-policy` passed (486 controls), as did `make check-mel-api-coverage`.
+On `2353afda257ad5d3942fca0bff83fdddf1465192` (tree
+`b23ec3299acadcd6d8687f9274e8ed8f7b663227`), pinned `make docs` exposed
+`GNATDOC.NOT_IMPLEMENTED` on a generic subprogram in the RF private spec.
+Use a synchronous access-to-function parameter instead. Each family binds its
+own typed handle in a local function. No callback goes to the provider or is
+stored. No public profile, ABI, coverage decision or documentation policy
+changed in this correction. A Python rerun that overlapped Alire replacing
+its native test tree lost the mock DSOs; that run failed and is not evidence.
+Use a separate copy of the test tree for independent Python reruns.
