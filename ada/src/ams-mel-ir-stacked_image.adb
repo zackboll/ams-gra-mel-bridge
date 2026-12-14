@@ -157,6 +157,28 @@ package body AMS.MEL.IR.Stacked_Image is
       end return;
    end As_Channel;
 
+   function Open_LOS3D
+     (Channel : Stacked_Channel; Queue_Capacity : Positive := 16) return LOS3D_Receiver
+   is
+      D : aliased Fixed_Diagnostic := [others => Interfaces.C.nul];
+      R : aliased C.Size_T := 0;
+   begin
+      return Result : LOS3D_Receiver do
+         if C.IR_Stacked_LOS3D_Open
+              (Channel.Handle,
+               C.Size_T (Queue_Capacity),
+               Result.Handle'Access,
+               null,
+               D'Address,
+               D'Length,
+               R'Access)
+           /= C.Success
+         then
+            raise Provider_Error with Message (D);
+         end if;
+      end return;
+   end Open_LOS3D;
+
    procedure Close (Channel : in out Stacked_Channel) is
       D        : aliased Fixed_Diagnostic := [others => Interfaces.C.nul];
       Required : aliased C.Size_T := 0;

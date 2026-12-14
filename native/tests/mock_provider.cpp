@@ -2113,7 +2113,7 @@ bool track_buffer_metadata(const std::string& scenario)
 }
 bool common_metadata_scenario(const std::string& scenario)
 {
-    return scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
+    return scenario == "registration020-los45-buffer" || scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
            scenario == "registration020-scheduling-complete" ||
            track_buffer_metadata(scenario);
 }
@@ -2160,7 +2160,7 @@ public:
             else publish(channel, 0xabcdef01U, 0xfedcba98U);
             record("common_comms_registration_callback_returned");
         }
-        if (scenario == "common-meta-sync" || scenario == "common-meta-partial" ||
+        if (scenario == "registration020-los45-buffer" || scenario == "common-meta-sync" || scenario == "common-meta-partial" ||
             scenario == "common-meta-throw") {
             irmel::ChannelCommsTestRep report{0xabcdef01U, 0xfedcba98U};
             callback_(channel, &report);
@@ -2451,7 +2451,81 @@ extern "C" __attribute__((visibility("default"))) void mock_emit_image_candidate
     emit();
 }
 
+using LosCallback = std::function<void(irmel::Channel&, const irmel::LOS3D_KinematicsType*)>;
+std::function<void()> emit_los3d;
+extern "C" __attribute__((visibility("default"))) void mock_emit_los3d()
+{
+    auto emit = emit_los3d;
+    emit();
+}
+
+struct MockLos3d {
+    LosCallback callback;
+    bool routed{};
+    unsigned restarts{};
+    ~MockLos3d() { if (routed) emit_los3d = {}; }
+
+    void publish(irmel::Channel& channel, unsigned frame) const
+    {
+        irmel::LOS3D_KinematicsType message{
+            {1.0000000000000002, -2.5, 3.25, -4.75}, {5, -6, 7, -8, 9, -10},
+            static_cast<irmel::ReferenceFrame>(frame), {15, -16, 17.125},
+            std::chrono::nanoseconds{-9007199254740993LL}};
+        message.setAzElAnglePair({11, -12});
+        message.setAzElUncertainty({13, -14});
+        callback(channel, &message);
+    }
+
+    void enabled(irmel::Channel& channel, const std::string& scenario)
+    {
+        if (callback && scenario == "registration020-los45-buffer") publish(channel, ++restarts);
+    }
+
+    Return install(irmel::Channel& channel, const std::string& scenario, const LosCallback& cb)
+    {
+        if (callback || scenario.ends_with("los45-absent")) std::abort();
+        callback = cb;
+        publish(channel, 0);
+        if (scenario.ends_with("los45-unsupported")) return Return::NotSupported;
+        if (scenario.ends_with("los45-fail")) return Return::Fail;
+        if (scenario.ends_with("los45-unknown")) return static_cast<Return>(77U);
+        if (scenario.ends_with("los45-throw")) throw std::runtime_error("LOS3D registration");
+        if (scenario.ends_with("los45-reentry")) {
+            auto hook = std::exchange(registration_reentry, nullptr);
+            if (!hook) std::abort();
+            hook();
+            publish(channel, 1);
+        } else if (scenario.ends_with("los45-drain") || scenario.ends_with("los45-refusal") ||
+                   scenario.ends_with("los45-copy")) {
+            routed = true;
+            emit_los3d = [&channel, deliver = cb] {
+                irmel::LOS3D_KinematicsType message;
+                message.setReferenceFrame(irmel::ReferenceFrame::NED);
+                deliver(channel, &message);
+            };
+        } else {
+            publish(channel, 1);
+            publish(channel, 2);
+            publish(channel, 0);
+            callback(channel, nullptr);
+            publish(channel, UINT32_MAX);
+        }
+        return Return::Success;
+    }
+};
+
+void advertise_los3d(irmel::ChannelCapability& capability, const std::string& scenario)
+{
+    if ((scenario.find("los45-") != std::string::npos && !scenario.ends_with("absent")) ||
+        scenario == "registration020-acquisition-pixel-cycles") {
+        auto types = capability.getChannelMetadataCapabilities();
+        types.insert(irmel::ChannelMetadataCapabilityType::LOS3DKinematicsType);
+        capability.setChannelMetadataCapabilities(types);
+    }
+}
+
 class MockImageChannel final : public irmel::ImageChannel {
+    MockLos3d los3d_;
     ImageCandidateCallback candidate_;
     ImagePreProcCallback preproc_;
 ApplicationRegistration application_registration_;
@@ -2507,6 +2581,7 @@ public:
     }
     ~MockImageChannel() override
     {
+        if (los3d_.callback) los3d_.publish(*this, 1); // also after partial registration
         if (scenario_ == "checkout021-destruction-reentry") (*checkout_delivery_)(1U, false);
         stopping_ = true;
         if (scenario_.rfind("image-control-", 0U) == 0U && navigation_response_callback_) {
@@ -2772,6 +2847,7 @@ public:
     Return enable() override
     {
         record("channel_enabled");
+        los3d_.enabled(*this, scenario_);
         standalone_enable_hook();
         if (acquisition_test()) {
             if (preproc_) {
@@ -2914,7 +2990,9 @@ public:
             return value;
         }
         if ((application_registration(scenario_) && !acquisition_test()) || standalone_disable_scenario(scenario_) || scenario_ == "common-meta-zero" || scenario_.rfind("image-control-", 0U) == 0U) {
-            return control_image_capability();
+            auto control = control_image_capability();
+            advertise_los3d(control, scenario_);
+            return control;
         }
         if (scenario_ == "capability-inflight" && capability_calls_++ != 0U) {
             std::unique_lock lock{barrier_->mutex};
@@ -2950,6 +3028,7 @@ public:
             capability.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::CandidateObjectPreProcMessage});
         else if (scenario_.starts_with("candidate43-") || scenario_ == "preproc44-absent")
             capability.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::CandidateObjectMessage});
+        advertise_los3d(capability, scenario_);
         return capability;
     }
     Return registerMetadataCallback(CommonCommsCallback callback) override
@@ -3104,8 +3183,8 @@ public:
         }
         return Return::Success;
     }
-    Return registerMetadataCallback(std::function<void(irmel::Channel&, const irmel::LOS3D_KinematicsType *const)> const&) override
-    { return Return::NotSupported; }
+    Return registerMetadataCallback(const LosCallback& callback) override
+    { return los3d_.install(*this, scenario_, callback); }
     Return registerMetadataCallback(ImageCandidateCallback callback) override
     {
         if (scenario_ == "candidate43-absent" || candidate_) std::abort();
@@ -7743,11 +7822,13 @@ void stacked_reenter(unsigned operation)
 }
 
 class MockStackedImageChannel final : public irmel::StackedImageChannel {
+    MockLos3d los3d_;
 ApplicationRegistration application_registration_;
 public:
     explicit MockStackedImageChannel(std::string scenario) : scenario_{std::move(scenario)} {}
     ~MockStackedImageChannel() override
     {
+        if (los3d_.callback) los3d_.publish(*this, 1); // also after partial registration
         record("stacked_channel_destroyed");
     }
     mel::RequestFor<Return> sendKeepAliveRep() override
@@ -7783,6 +7864,7 @@ public:
     Return enable() override
     {
         record("stacked_enabled");
+        los3d_.enabled(*this, scenario_);
         standalone_enable_hook();
         stacked_reenter(1U);
         if (scenario_ == "stacked-enable-throw")
@@ -7805,6 +7887,7 @@ public:
         if (scenario_.rfind("stacked-capability-throw", 0) == 0)
             throw std::runtime_error("mock Stacked capability exception");
         auto value = stacked_capability(scenario_);
+        advertise_los3d(value, scenario_);
         if (scenario_ == "stacked-capability-wrong")
             value.setChannelTypes({irmel::ChannelType::IRSTImage});
         return value;
@@ -7812,9 +7895,14 @@ public:
     Return registerMetadataCallback(
         CommonCommsCallback callback) override
     { return common_comms_.install(scenario_, *this, std::move(callback)); }
-    Return registerMetadataCallback(
-        const std::function<void(irmel::Channel&, const irmel::LOS3D_KinematicsType *const)>&) override
-    { record("stacked_forbidden_registration"); return Return::NotSupported; }
+    Return registerMetadataCallback(const LosCallback& callback) override
+    {
+        if (scenario_.find("los45-") == std::string::npos) {
+            record("stacked_forbidden_registration");
+            return Return::NotSupported;
+        }
+        return los3d_.install(*this, scenario_, callback);
+    }
 private:
     MockCommonComms common_comms_{6U};
     std::string scenario_;
@@ -8160,7 +8248,8 @@ public:
             !std::dynamic_pointer_cast<MockTrackChannel>(channel) &&
             !std::dynamic_pointer_cast<MockSchedulingChannel>(channel) &&
             !std::dynamic_pointer_cast<MockStackedImageChannel>(channel)) std::abort();
-        if (instance_ == "candidate43-detach-fail" || instance_ == "preproc44-detach-fail") {
+        if (instance_ == "candidate43-detach-fail" || instance_ == "preproc44-detach-fail" ||
+            instance_.ends_with("los45-refusal")) {
             if (!detach_failed_) {
                 retained_image_ = channel;
                 detach_failed_ = true;

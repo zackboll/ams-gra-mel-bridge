@@ -3,11 +3,10 @@ private with AMS.MEL_C_API;
 with AMS.MEL.IR.Channel;
 
 --  Required StackedImage channel ownership and common communications, including
---  sensors with no stack acquisition capability. No buffers, image listeners,
---  stack callbacks or optional LOS3D metadata registration are created. Required
---  buffer registration/unregistration remains unbound; Disable is available only
---  as Close cleanup. Communications metadata is available through
---  AMS.MEL.IR.Channel.Metadata using As_Channel. This is not a stack receiver.
+--  sensors with no stack acquisition capability. Open installs no listeners or
+--  metadata callbacks. Use Channel for standalone Disable and application Buffers,
+--  Channel.Metadata for communications, and LOS3D for optional owned metadata.
+--  No stack delivery or frame-header conversion is provided.
 --  Missing discovery is an expected Provider_Error and does not poison Session.
 
 package AMS.MEL.IR.Stacked_Image is
@@ -64,6 +63,13 @@ package AMS.MEL.IR.Stacked_Image is
    --  retain their own lifetime and use Stacked-only request accounting.
    --  @param Channel Open Stacked owner to reference weakly.
    --  @return Weak common view; its handle presence does not prove target existence.
+   function Open_LOS3D
+     (Channel : Stacked_Channel; Queue_Capacity : Positive := 16) return LOS3D_Receiver;
+   --  Typed implementation of LOS3D.Open. Does not start stack acquisition.
+   --  @param Channel Attached or enabled StackedImage owner.
+   --  @param Queue_Capacity Maximum queued snapshots, dropping incoming on full.
+   --  @return Independently owned polling receiver after one successful registration.
+   --  @exception Provider_Error Missing advertisement, duplicate, refusal or native failure.
    procedure Close (Channel : in out Stacked_Channel);
    --  Stop public admission and close the owner without cancelling futures.
    --  Use Channel.Disable for non-terminal disable. Close calls provider disable

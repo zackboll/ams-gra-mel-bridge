@@ -1,4 +1,4 @@
-"""Current-source static enumeration subtype proof, without renderer authority."""
+"""Current-source subtype proofs, without renderer authority."""
 
 import html
 from pathlib import Path
@@ -165,6 +165,66 @@ class StaticSubtypeTests(unittest.TestCase):
         wrapper = f'<a class="type-reference" href="{HREF}" data-type="{IDENTITY}">Task_Kind</a>'
         self.reject(snippet=self.snippet().replace(wrapper, wrapper * 2))
         self.reject(snippet=self.snippet() + wrapper)
+
+
+class LimitedViewTests(unittest.TestCase):
+    """Real child and parent declarations; only native coordinates are synthetic."""
+
+    def setUp(self):
+        a = self.audit = Authority.__new__(Authority)
+        a.packages, a.sections, a.types = {}, {}, {}
+        for unit, name, page, anchor in (
+                ('ams-mel-ir', 'LOS3D_Receiver', 'c' * 64 + '.html', TARGET),
+                ('ams-mel-ir-los3d', 'Receiver', PAGE, ANCHOR)):
+            package, lines, _, _, declarations, _ = specification(ROOT / f'ada/src/{unit}.ads')
+            key = package.lower()
+            a.packages[key] = dict(name=package, source='\n'.join(lines), declarations=declarations,
+                                   imports=set(), uses=set())
+            decl = next(d for d in declarations if d['name'] == name)
+            raw = '\n'.join(lines[decl['start'] - 1:decl['end']])
+            entry = dict(package=key, name=name, line=decl['start'], declaration=raw,
+                         native=raw.strip() + '\n', page=page, anchor=anchor)
+            a.sections[page, anchor] = a.types[key + '.' + name.lower()] = entry
+        self.target = a.types['ams.mel.ir.los3d_receiver']
+        self.link = (f'<a class="type-reference" href="{self.target["page"]}#{TARGET}" '
+                     'data-type="ams.mel.ir.los3d_receiver">LOS3D_Receiver</a>')
+        self.snippet = (f'<h4 id={ANCHOR}>Receiver</h4><pre class=ada-code-snippet><code>'
+                        f'subtype Receiver is {self.link};\n</code></pre>')
+
+    def test_receiver_links_to_public_limited_view_and_is_required(self):
+        restored, records = restore_page(PAGE, self.snippet, self.audit)
+        self.assertEqual(restored, self.snippet.replace(self.link, 'LOS3D_Receiver'))
+        self.assertEqual([r['target'] for r in records], [self.target])
+        self.assertEqual(self.audit.required_additions(), records)
+        with self.assertRaisesRegex(ValueError, 'required type-link occurrence'):
+            require_complete_additions([], records)
+
+    def test_reject_private_part_or_missing_public_source(self):
+        for package, text in (('ams.mel.ir', 'type LOS3D_Receiver is limited private;'),
+                              ('ams.mel.ir.los3d', 'subtype Receiver is LOS3D_Receiver;')):
+            pkg = self.audit.packages[package]
+            original = pkg['source']
+            pkg['source'] = original.replace(text, 'private\n   ' + text)
+            with self.subTest(package=package), self.assertRaisesRegex(ValueError, 'unproved public'):
+                restore_page(PAGE, self.snippet, self.audit)
+            pkg['source'] = original
+
+    def test_reject_changed_native_view_and_wrong_destination(self):
+        with self.assertRaisesRegex(ValueError, 'wrong existing/native destination'):
+            restore_page(PAGE, self.snippet.replace(TARGET, 'd' * 64), self.audit)
+        self.target['native'] = 'type LOS3D_Receiver is private;'
+        with self.assertRaisesRegex(ValueError, 'private ordinary subtype target'):
+            restore_page(PAGE, self.snippet, self.audit)
+
+    def test_reject_other_private_views_even_with_matching_source(self):
+        parent = self.audit.packages['ams.mel.ir']
+        original = parent['source']
+        for view in ('private', 'tagged limited private'):
+            parent['source'] = original.replace('LOS3D_Receiver is limited private;',
+                                                f'LOS3D_Receiver is {view};')
+            self.target['native'] = self.target['declaration'] = f'type LOS3D_Receiver is {view};'
+            with self.subTest(view=view), self.assertRaisesRegex(ValueError, 'private ordinary subtype target'):
+                restore_page(PAGE, self.snippet, self.audit)
 
 
 if __name__ == '__main__':

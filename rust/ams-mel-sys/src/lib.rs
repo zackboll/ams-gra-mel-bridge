@@ -6472,6 +6472,82 @@ pub struct AmsMelIrC2SystemResponseRequest {
     _not_send_sync: std::marker::PhantomData<*mut c_void>,
 }
 
+pub const AMS_MEL_IR_LOS3D_BODY: u32 = 0;
+pub const AMS_MEL_IR_LOS3D_MFA: u32 = 1;
+pub const AMS_MEL_IR_LOS3D_NED: u32 = 2;
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct AmsMelIrLos3dV1 {
+    pub timestamp_ns: i64,
+    pub slant_range: f64,
+    pub slant_range_error: f64,
+    pub slant_range_rate: f64,
+    pub slant_range_rate_error: f64,
+    pub rv_rv: f64,
+    pub rv_rh: f64,
+    pub rh_rh: f64,
+    pub ps_rv: f64,
+    pub ps_rh: f64,
+    pub ps_ps: f64,
+    pub azimuth: f64,
+    pub elevation: f64,
+    pub azimuth_uncertainty: f64,
+    pub elevation_uncertainty: f64,
+    pub latitude: f64,
+    pub longitude: f64,
+    pub altitude: f64,
+    pub reference_frame: u32,
+}
+
+#[repr(C)]
+pub struct AmsMelIrLos3d {
+    _private: [u8; 0],
+    _not_send_sync: std::marker::PhantomData<*mut c_void>,
+}
+
+extern "C" {
+    pub fn ams_mel_ir_image_los3d_open(
+        channel: *mut AmsMelIrStream,
+        queue_capacity: usize,
+        output: *mut *mut AmsMelIrLos3d,
+        registration: *mut AmsMelIrReturn,
+        diagnostic: *mut ::std::ffi::c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_stacked_los3d_open(
+        channel: *mut AmsMelIrStacked,
+        queue_capacity: usize,
+        output: *mut *mut AmsMelIrLos3d,
+        registration: *mut AmsMelIrReturn,
+        diagnostic: *mut ::std::ffi::c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_los3d_receive(
+        metadata: *const AmsMelIrLos3d,
+        timeout_ms: u32,
+        output: *mut AmsMelIrLos3dV1,
+        diagnostic: *mut ::std::ffi::c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_los3d_get_counters(
+        metadata: *const AmsMelIrLos3d,
+        output: *mut AmsMelIrC2MetadataCountersV1,
+        diagnostic: *mut ::std::ffi::c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_los3d_close(
+        metadata: *mut *mut AmsMelIrLos3d,
+        diagnostic: *mut ::std::ffi::c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+}
+
 #[repr(C)]
 pub struct AmsMelIrChannelCommsMetadata {
     _private: [u8; 0],

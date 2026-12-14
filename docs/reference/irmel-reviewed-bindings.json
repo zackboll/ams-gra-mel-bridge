@@ -2147,12 +2147,65 @@
     },
     {
       "id": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native consumer path or safe Ada binding exists for this declaration.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_stream.cpp",
+          "symbol": "ams_mel_ir_image_los3d_open"
+        },
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_receive"
+        },
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_get_counters"
+        },
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_close"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Open"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Receive"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Counters"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Close"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_los3d.c",
+          "symbol": "lifecycle"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_los3d_tests.adb",
+          "symbol": "Both"
+        },
+        {
+          "path": "native/tests/test_ir_image_candidate.c",
+          "symbol": "acquisition"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_los3d_tests.adb",
+          "symbol": "Acquisition"
+        }
+      ],
+      "notes": "IRMEL-ADA-045: optional Image (acquisition and control-only) LOS3D one-shot, gated by attachment advertisement. Independent bounded owned polling; no frame delivery required.",
+      "limitations": [
+        "Separate mock only. No unregister, stack acquisition or coordinate conversion."
+      ],
       "representation": []
     },
     {
@@ -3040,12 +3093,61 @@
     },
     {
       "id": "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native consumer path or safe Ada binding exists for this declaration.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_stacked.cpp",
+          "symbol": "ams_mel_ir_stacked_los3d_open"
+        },
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_receive"
+        },
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_get_counters"
+        },
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_close"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Open"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Receive"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Counters"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Close"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-stacked_image.ads",
+          "symbol": "Open_LOS3D"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_los3d.c",
+          "symbol": "lifecycle"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_los3d_tests.adb",
+          "symbol": "Both"
+        }
+      ],
+      "notes": "IRMEL-ADA-045: optional StackedImage LOS3D one-shot, gated by attachment advertisement. Independent bounded owned polling; no frame delivery required.",
+      "limitations": [
+        "Separate mock only. No unregister, stack acquisition or coordinate conversion."
+      ],
       "representation": []
     },
     {
@@ -7325,27 +7427,67 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::AbsoluteReferencePoint",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native/Ada data representation for this upstream data declaration; all meaningful fields/alternatives remain unbound.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_receive"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Message"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Receive"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_los3d.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_los3d_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-045: Absolute_Reference_Point keeps latitude, longitude and altitude verbatim. Altitude documented as radians is ambiguous.",
+      "limitations": [
+        "Inbound metadata only; separate mock provider."
+      ],
       "representation": [
         {
           "upstream": "getLatitude",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getLongitude",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getAltitude",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         }
       ]
     },
@@ -7433,22 +7575,72 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::AzElAnglePair",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native/Ada data representation for this upstream data declaration; all meaningful fields/alternatives remain unbound.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_receive"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Message"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Receive"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_los3d.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_los3d_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-045: Az_El_Angle_Pair: first azimuth, second elevation, both binary64.",
+      "limitations": [
+        "Inbound metadata only; separate mock provider."
+      ],
       "representation": []
     },
     {
       "id": "ir:type:ams::iface::irmel::AzElUncertainty",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native/Ada data representation for this upstream data declaration; all meaningful fields/alternatives remain unbound.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_receive"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Message"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Receive"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_los3d.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_los3d_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-045: Az_El_Uncertainty: first azimuth, second elevation, both binary64.",
+      "limitations": [
+        "Inbound metadata only; separate mock provider."
+      ],
       "representation": []
     },
     {
@@ -11428,88 +11620,203 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::LOS3D_KinematicsType",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "Missing complete range/LOS, orientation covariance, reference frame, angle/uncertainty pairs, absolute reference point and timestamp.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_receive"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Message"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Receive"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_los3d.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_los3d_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-045: Message owns signed int64 Timestamp_NS, Slant, Covariance, Frame, Angles, Uncertainty and Point. No epoch assumed.",
+      "limitations": [
+        "Inbound metadata only; separate mock provider."
+      ],
       "representation": [
         {
           "upstream": "getRelativeSlantRangeLOS3D",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getLOS3D_OrientationCovariance",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getReferenceFrame",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getAzElAnglePair",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getAzElUncertainty",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getAbsoluteReferencePoint",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getTimestamp",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         }
       ]
     },
     {
       "id": "ir:type:ams::iface::irmel::LOS3D_OrientationCovariance",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native/Ada data representation for this upstream data declaration; all meaningful fields/alternatives remain unbound.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_receive"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Message"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Receive"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_los3d.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_los3d_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-045: Orientation_Covariance keeps Rv_Rv, Rv_Rh, Rh_Rh, Ps_Rv, Ps_Rh and Ps_Ps as independent binary64 components.",
+      "limitations": [
+        "Inbound metadata only; separate mock provider."
+      ],
       "representation": [
         {
           "upstream": "getRvRv",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getRvRh",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getRhRh",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getPsRv",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getPsRh",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getPsPs",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         }
       ]
     },
@@ -12432,12 +12739,37 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::ReferenceFrame",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native/Ada data representation for this upstream data declaration; all meaningful fields/alternatives remain unbound.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_receive"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Message"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Receive"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_los3d.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_los3d_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-045: Reference_Frame: Body_Frame (Body), MFA, NED. Unknown discriminants rejected before enqueue.",
+      "limitations": [
+        "Inbound metadata only; separate mock provider."
+      ],
       "representation": []
     },
     {
@@ -12452,32 +12784,77 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native/Ada data representation for this upstream data declaration; all meaningful fields/alternatives remain unbound.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_los3d.cpp",
+          "symbol": "ams_mel_ir_los3d_receive"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Message"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-los3d.ads",
+          "symbol": "Receive"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_los3d.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_los3d_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-045: Relative_Slant_Range keeps range, error, rate and rate error as four binary64 components.",
+      "limitations": [
+        "Inbound metadata only; separate mock provider."
+      ],
       "representation": [
         {
           "upstream": "getSlantRange",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getSlantRangeError",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getSlantRangeRate",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         },
         {
           "upstream": "getSlantRangeRateError",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-los3d.ads",
+              "symbol": "Receive"
+            }
+          ]
         }
       ]
     },
@@ -13520,9 +13897,9 @@
       "native": [],
       "ada": [],
       "tests": [],
-      "notes": "Typed safe StackedImage owner with common communications, standalone Disable and application Buffer registration/unregistration; no stacked-image receiver.",
+      "notes": "Typed safe StackedImage owner with common communications, standalone Disable, application Buffer registration/unregistration and optional LOS3D metadata; no stacked-image receiver.",
       "limitations": [
-        "Optional LOS3D registration, image-stack callbacks and StackFrameHeader conversion remain missing.",
+        "Image-stack callbacks and StackFrameHeader conversion remain missing.",
         "Qualification is separate mock-provider only."
       ],
       "representation": []
@@ -16125,7 +16502,7 @@
     {
       "name": "StackedImage",
       "status": "partial",
-      "notes": "Required channel ownership/common communications, standalone Disable and explicit application Buffer registration/unregistration. No image-stack listener, StackFrameHeader conversion or optional LOS3D reception."
+      "notes": "Ownership, common communications, standalone Disable, application Buffers and optional LOS3D metadata. No image-stack listener or StackFrameHeader conversion."
     }
   ],
   "source_sha256": {
@@ -16170,18 +16547,18 @@
     "ada/src/ams-mel-ir-track-updates.ads": "db60fbb65ea04f026d33c353165e29214005378c61aae760d2569a6e33b60051",
     "ada/src/ams-mel-ir-track.adb": "be5ba8477967aeb6e2b8950b68120913427459da83c2220314884c75680bcb4c",
     "ada/src/ams-mel-ir-track.ads": "b397f23d281a5f22bf19b6bec0dd0d657408001d1d8aab2911f8da0b23758fe4",
-    "ada/src/ams-mel-ir.adb": "43a0e40e0acdec5b7dfe6b9a36a271be510c5b058cdbe58e5eb008de3e2091c4",
-    "ada/src/ams-mel-ir.ads": "529fff834b485c08bfefa2f9ed47f5fa8bcc80098203f416953b0c4907fa10a9",
+    "ada/src/ams-mel-ir.adb": "e352bedcebb26aa9390a9d2cc0e1d0154aef1868055df4e81689c5aab78ee960",
+    "ada/src/ams-mel-ir.ads": "9695d982ee69ae30c070cec6d569789133159ca12a274e76dd055cb63a1bba1a",
     "ada/src/ams-mel-status.adb": "9df708f84c149acb3b01f3decb6501564795108fd6a97d7d31fa1e5a213efbe1",
     "ada/src/ams-mel-status.ads": "309b6e11b9979a86661ea65807c534b156da3f42e84e451dfbb3226540127f06",
     "ada/src/ams-mel.adb": "5f3abf3e9ee264da4da5898ad7500ea1e550d5a7ce76563243463f1f287fe7db",
     "ada/src/ams-mel.ads": "8356a8d10aa905993f849affe0e01d23b4343a4f81b1f8d0704ba0366a9fc426",
-    "ada/src/ams-mel_c_api.ads": "35cb68b8863fee578af29ac93a334f252e3f794af8998dd062482e69b15bf790",
-    "native/include/ams_mel/abi.h": "f6085e47e29653161ce623c2298fa091339ed643767d2d7836022bd030f5b48d",
+    "ada/src/ams-mel_c_api.ads": "f6576f8a36002a760532e48d727d4f954439cb6dedaaaa37b4a943085f2a4b13",
+    "native/include/ams_mel/abi.h": "ceb0823ae9b35a7fdb35ce8f20c71b3a087d0e3dceeb528eddb4816e63550fe8",
     "native/src/abi.cpp": "a8a2c41770297b7bb5a3b0d8f8e50fce89ea275a596cc56d207fe41f345501b1",
     "native/src/common_channel_requests.cpp": "5ad22ee843c42d585506908d4f4d68869218c7439e0962d60c9a57b89a8fd99f",
     "native/src/completion_probe.cpp": "b8470e409b4013f001039d800060eaeda4c045935c13e9c7e67c03dd5abfcb10",
-    "native/src/exports.map": "1bc43da83aeac89c82d7607b4d7030ec56eb5718db6b73102008e780e117c434",
+    "native/src/exports.map": "a1735a30fa97cf9803c3ba3a5eec8c186e357cf8822d0a0d17ef14545b12df6a",
     "native/src/internal.hpp": "d3ccd4d633f6563fb26f56834f7ddae5802a64335402e04ee13c6318257f5b6b",
     "native/src/internal/common_channel_requests.hpp": "3b22c4b0b3d4fa3292e7ea201ce48c582b9ce2932d93df5ad27edcd948937a82",
     "native/src/internal/completion_probe.hpp": "00001e661c4aaf132920d9bdd06860454024db2a82371b59c699f61ce5b93a80",
@@ -16189,7 +16566,7 @@
     "native/src/internal/ir_camera_protect.hpp": "c8486fc23e4d666ef402ee6c28bc8a87827350bde351b804609f64cf41dc09dc",
     "native/src/internal/ir_channel.hpp": "0b276634a2637c34fc997c02ccf0e845eaf0184af991e75b9f2add88d639b1a0",
     "native/src/internal/ir_nuc.hpp": "034369c2cfad4e2c1e2d914fc3e867c23caf05ab5073c53e653fc27d2d10568b",
-    "native/src/internal/ir_stream.hpp": "d141d7967361e6c64e9bd29e5179eecb0bff0cba0e63c243a320c7ef226ee752",
+    "native/src/internal/ir_stream.hpp": "c81742aa9e7e0a182c526c46f9833530781cc67d717980215a61478ffc8e0c21",
     "native/src/internal/provider_common.hpp": "c0c16122b30afce07dced9b59b57b1a8bf3d2c4b3b2ffd18d28ecad79fe6c46e",
     "native/src/internal/shared_library.hpp": "d1aaf08fa318e128efdcb9515b4171d953a6e8bb0d320c4506a6aeec96e97dbd",
     "native/src/ir_c2.cpp": "c9815260934ef61489ff5fcd6eccf365219dcdfc29765244d2700cabc9a41f4e",
@@ -16201,12 +16578,12 @@
     "native/src/ir_instrumentation.cpp": "9544a19b847ae423999282e566cf512357068d2754e73ef250c0069c1370f537",
     "native/src/ir_navigation.cpp": "b86b2c1ec5545e2009b479ccd852303d7aa25cc54bc4abd4c10ff8ac5fbfcc00",
     "native/src/ir_nuc.cpp": "0c03402deaf1c1ea6779bd5f051e461e4c3b0428ce4657822ded23a3ed089fb4",
-    "native/src/ir_stream.cpp": "58989b8fff8d25892b89f1052c1ab3e263929048e24aaa6c4d6004b9fc0d11c4",
+    "native/src/ir_stream.cpp": "01331b3c1bd9b75b9c8ad365f57ccd570d9b83c0adf8e3c02b0a89afda6363a7",
     "native/src/ir_track.cpp": "28a1421e8bcc4bd9bf892c4a871cb7fb4daf3033c3c33ab52426fd1299821f91",
     "native/src/provider.cpp": "ec3fdbcc724fa61029947c744e99003418ac9cfe921f011d29e1b288d4acf792",
-    "native/src/ir_stacked.cpp": "73033a7e866b4632d75a6f85b8af6270ad50585eb341326507a75bb3b5b0ac84",
-    "ada/src/ams-mel-ir-stacked_image.ads": "d1b3ccfbf60259b9702ebd6a8fa5cc844eb32fff95e29a4bc493b2a4252ec00f",
-    "ada/src/ams-mel-ir-stacked_image.adb": "6c2f0805ccfe4fdbb457397e8478c80c051dd14c228fee73d2a791c1a98b6ef2",
+    "native/src/ir_stacked.cpp": "54cf09d281c9eff82cceaf48dd9a7c0357bd00542c9af67611aac1aa77b26c89",
+    "ada/src/ams-mel-ir-stacked_image.ads": "c36d1958d46b62a7ed7feb970ec3c069f03db4e44f6f0fb64500630099aa02a0",
+    "ada/src/ams-mel-ir-stacked_image.adb": "34d07c79ff706746caa0d0e1797ae1cda9279abf15bbbfe6bba15df0e4c7dcc8",
     "native/src/channel_comms_metadata.cpp": "5ab1dea3f6804d551e3b5227fe582e04f0f3849d3093443faa9770b9bf428b60",
     "native/src/internal/channel_comms_metadata.hpp": "bff5abcbe75d54985b916007ea62df5ac1de428cfc130a42d8bf5804eb1e9c44",
     "ada/src/ams-mel-ir-channel-metadata.ads": "22feff3f8766c1b4c0c93571c899d8f5ae0991e0771772a625d6ecf5d5b33a69",
@@ -16244,6 +16621,10 @@
     "native/tests/test_channel_comms_metadata.c": "6ffde9f27ce57e0fae74a3e1ebd239bae60ec9902a27973b975d2ae206332ecc",
     "native/tests/mock_provider.cpp": "3a3d7e02d0047e8887c993470cda4f92dffceacc5a2797225516b966748169b0",
     "ada/tests/src/ams_mel_ir_comms_metadata_tests.adb": "ebc19a48324168676dadae8ba38e473a308995825da511fe906a4c9c357c43e1",
-    "ada/tests/src/ams_mel_ir_registration_example.adb": "f496b186985bb7b122f2bef0a198cf0df60a97fbc45778bb5d37ea0666672151"
+    "ada/tests/src/ams_mel_ir_registration_example.adb": "f496b186985bb7b122f2bef0a198cf0df60a97fbc45778bb5d37ea0666672151",
+    "ada/src/ams-mel-ir-los3d.adb": "dca340d6ae9a021de2e93f59ad301bcfc45c7e76a71f5dc3c7d0517f736d0eea",
+    "ada/src/ams-mel-ir-los3d.ads": "3f53d2667af6975ae5afb59621436ad0649dbf1df7584f26fcdaef487cca81e0",
+    "native/src/internal/ir_los3d.hpp": "92befc9e55e8ca4ae9dd8a39cf302c427bd8bad2725d19f95e096f7683a6af38",
+    "native/src/ir_los3d.cpp": "90c6f62dbb41d0b921687526e4d81eb6c8514ca90b51aaea1e530eeccb2aafb7"
   }
 }

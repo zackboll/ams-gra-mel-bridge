@@ -6,6 +6,52 @@ use std::process::Command;
 use ams_mel_sys::*;
 
 #[test]
+fn los3d_signatures_and_layout() {
+    let _: unsafe extern "C" fn(
+        *mut AmsMelIrStream,
+        usize,
+        *mut *mut AmsMelIrLos3d,
+        *mut AmsMelIrReturn,
+        *mut std::ffi::c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_image_los3d_open;
+    let _: unsafe extern "C" fn(
+        *mut AmsMelIrStacked,
+        usize,
+        *mut *mut AmsMelIrLos3d,
+        *mut AmsMelIrReturn,
+        *mut std::ffi::c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_stacked_los3d_open;
+    let _: unsafe extern "C" fn(
+        *const AmsMelIrLos3d,
+        u32,
+        *mut AmsMelIrLos3dV1,
+        *mut std::ffi::c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_los3d_receive;
+    let _: unsafe extern "C" fn(
+        *const AmsMelIrLos3d,
+        *mut AmsMelIrC2MetadataCountersV1,
+        *mut std::ffi::c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_los3d_get_counters;
+    let _: unsafe extern "C" fn(
+        *mut *mut AmsMelIrLos3d,
+        *mut std::ffi::c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_los3d_close;
+    assert_eq!(size_of::<AmsMelIrLos3dV1>(), 152);
+    assert_eq!(offset_of!(AmsMelIrLos3dV1, reference_frame), 144);
+    assert_eq!(offset_of!(AmsMelIrLos3dV1, azimuth), 88);
+}
+
+#[test]
 fn common_comms_metadata_signatures() {
     let _: unsafe extern "C" fn(
         *const AmsMelIrChannel,
@@ -1743,8 +1789,8 @@ fn raw_inventory_matches_production_exports() {
         .collect();
     declared.sort_unstable();
     exported.sort_unstable();
-    assert_eq!(declared.len(), 365);
-    assert_eq!(exported.len(), 365);
+    assert_eq!(declared.len(), 370);
+    assert_eq!(exported.len(), 370);
     assert!(declared.windows(2).all(|pair| pair[0] != pair[1]));
     assert!(exported.windows(2).all(|pair| pair[0] != pair[1]));
     assert_eq!(declared, exported);

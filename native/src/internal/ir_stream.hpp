@@ -2,6 +2,7 @@
 
 #include "../internal.hpp"
 #include "channel_buffer_registration.hpp"
+#include "ir_los3d.hpp"
 
 #include <irmel/library/image/ImageChannel.h>
 
@@ -116,6 +117,7 @@ struct ImageStreamState {
     // as the one-shot, even on provider refusal and public receiver Close.
     static constexpr std::size_t candidate = 0, preproc = 1;
     std::array<ImageCandidateSlot, 2> image_candidates;
+    Los3dSlot los3d;
     BufferFactory buffer_factory{};
     std::string instance;
     std::size_t buffer_count{};
