@@ -430,13 +430,6 @@ Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::IR_Directional`
 
-### InstrumentationChannel — rust (inherited)
-
-Native: complete; audit; no assumed gain.
-
-- `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)`
-- `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)`
-
 ### InstrumentationLevelCmd.h — rust, python (representation)
 
 Native: complete; audit; no assumed gain.
@@ -1020,14 +1013,6 @@ Native: partial; up to +1 representation.
 
 - `ir:type:ams::iface::irmel::Config`
 
-### LFStatus.h — native, ada, rust, python (representation)
-
-Native: missing; up to +3 representation.
-
-- `ir:type:ams::iface::irmel::FaultEnum`
-- `ir:type:ams::iface::irmel::LFStatus`
-- `ir:type:ams::iface::irmel::LFStatusEnum`
-
 ### NUC_TempData.h — native, ada, rust, python (representation)
 
 Native: partial; up to +1 representation.
@@ -1374,14 +1359,6 @@ Native: partial; up to +1 operation.
 Native: missing; up to +1 operation.
 
 - `rf:operation:ams::iface::rfmel::vadb::Load::Load(const std::filesystem::path&)`
-
-## 2. Shared native infrastructure / IR
-
-### HealthStatusChannel — native, ada, rust, python (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)`
 
 ## 2. Shared native infrastructure / RF
 
@@ -1977,6 +1954,12 @@ Native: complete; up to +3 inherited.
 - `HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)`
 - `HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)`
 
+### HealthStatusChannel — python (operation)
+
+Native: complete; up to +1 operation.
+
+- `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)`
+
 ### ImageChannel — python (inherited)
 
 Native: complete; up to +3 inherited.
@@ -2001,6 +1984,14 @@ Native: complete; up to +3 inherited.
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()`
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)`
 - `InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)`
+
+### LFStatus.h — python (representation)
+
+Native: complete; up to +3 representation.
+
+- `ir:type:ams::iface::irmel::FaultEnum`
+- `ir:type:ams::iface::irmel::LFStatus`
+- `ir:type:ams::iface::irmel::LFStatusEnum`
 
 ### LOS3D_KinematicsType.h — python (representation)
 
@@ -2030,12 +2021,6 @@ Native: complete; up to +3 inherited.
 - `SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()`
 - `SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)`
 - `SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)`
-
-### SchedulingChannel — python (operation)
-
-Native: complete; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)`
 
 ### StackedImageChannel — python (inherited)
 
@@ -2230,6 +2215,12 @@ Native: complete; up to +1 representation.
 
 - `ir:type:ams::iface::irmel::FrameHeader`
 
+### HealthStatusChannel — rust (operation)
+
+Native: complete; up to +1 operation.
+
+- `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)`
+
 ### ImageChannel — rust (inherited)
 
 Native: complete; up to +3 inherited.
@@ -2247,6 +2238,14 @@ Native: complete; up to +5 operation.
 - `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)`
 - `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)`
 - `ir:operation:ams::iface::irmel::ImageChannel::send(CameraCommand)`
+
+### LFStatus.h — rust (representation)
+
+Native: complete; up to +3 representation.
+
+- `ir:type:ams::iface::irmel::FaultEnum`
+- `ir:type:ams::iface::irmel::LFStatus`
+- `ir:type:ams::iface::irmel::LFStatusEnum`
 
 ### LOS3D_KinematicsType.h — rust (representation)
 
@@ -2438,25 +2437,11 @@ Native: partial; up to +2 operation.
 - `ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)`
 - `ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)`
 
-### HealthStatusChannel — ada (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)`
-
 ### ImageListener — ada (operation)
 
 Native: partial; up to +1 operation.
 
 - `ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)`
-
-### LFStatus.h — ada (representation)
-
-Native: missing; up to +3 representation.
-
-- `ir:type:ams::iface::irmel::FaultEnum`
-- `ir:type:ams::iface::irmel::LFStatus`
-- `ir:type:ams::iface::irmel::LFStatusEnum`
 
 ### NUC_TempData.h — ada (representation)
 
@@ -3280,25 +3265,11 @@ Native: partial; up to +2 operation.
 - `ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)`
 - `ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)`
 
-### HealthStatusChannel — python (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)`
-
 ### ImageListener — python (operation)
 
 Native: partial; up to +1 operation.
 
 - `ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)`
-
-### LFStatus.h — python (representation)
-
-Native: missing; up to +3 representation.
-
-- `ir:type:ams::iface::irmel::FaultEnum`
-- `ir:type:ams::iface::irmel::LFStatus`
-- `ir:type:ams::iface::irmel::LFStatusEnum`
 
 ### StackFrameHeader.h — python (representation)
 
@@ -4066,25 +4037,11 @@ Native: partial; up to +2 operation.
 - `ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)`
 - `ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)`
 
-### HealthStatusChannel — rust (operation)
-
-Native: missing; up to +1 operation.
-
-- `ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)`
-
 ### ImageListener — rust (operation)
 
 Native: partial; up to +1 operation.
 
 - `ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)`
-
-### LFStatus.h — rust (representation)
-
-Native: missing; up to +3 representation.
-
-- `ir:type:ams::iface::irmel::FaultEnum`
-- `ir:type:ams::iface::irmel::LFStatus`
-- `ir:type:ams::iface::irmel::LFStatusEnum`
 
 ### StackFrameHeader.h — rust (representation)
 

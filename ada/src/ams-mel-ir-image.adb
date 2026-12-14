@@ -431,6 +431,61 @@ package body AMS.MEL.IR.Image is
    is (Value.Band);
    function Pixel_Count (Value : Full_Frame) return Natural
    is (Natural (Value.Data.Length));
+   function Payload_Byte_Count (Value : Full_Frame) return Natural
+   is (Pixel_Count (Value));
+
+   --  The v1 acquisition contract fixes capability depth at Open. Do not
+   --  infer it from frame bpp or query a possibly closed or changed channel.
+   function Mono8_Representation
+     (Format           : Channel.Pixel_Format;
+      BPP, W, H, Bands : Interfaces.Unsigned_32;
+      Band             : Byte;
+      Bytes            : Natural) return Image_Representation
+   is
+      use type Channel.Pixel_Format;
+      use type Interfaces.Unsigned_64;
+   begin
+      if Bytes = 0
+        or else Format /= Channel.Mono
+        or else BPP /= 8
+        or else Bands /= 1
+        or else Interfaces.Unsigned_64 (W) * Interfaces.Unsigned_64 (H)
+                /= Interfaces.Unsigned_64 (Bytes)
+      then
+         raise Provider_Error with "invalid Mono8 payload representation";
+      end if;
+      return
+        (Format             => Format,
+         Reported_Bit_Depth => 8,
+         Bits_Per_Pixel     => BPP,
+         Width              => W,
+         Height             => H,
+         Number_Of_Bands    => Bands,
+         Band_Index         => Band,
+         Storage            => Byte_Aligned,
+         Sample             => Unsigned_Integer,
+         Order              => Unspecified_Order,
+         Storage_Bits       => 8,
+         Row_Pitch_Bytes    => Natural (W),
+         Payload_Bytes      => Bytes);
+   end Mono8_Representation;
+
+   function Representation (Value : Full_Frame) return Image_Representation is
+   begin
+      if Payload_Byte_Count (Value) = 0 then
+         raise Provider_Error with "empty image frame";
+      end if;
+      return
+        Mono8_Representation
+          (Value.Format,
+           Value.BPP,
+           Value.W,
+           Value.H,
+           Value.Bands,
+           Value.Band,
+           Payload_Byte_Count (Value));
+   end Representation;
+
    function Pixels (Value : Full_Frame) return AMS.MEL.IR.Pixel_Array is
       Result : AMS.MEL.IR.Pixel_Array (1 .. Natural (Value.Data.Length));
    begin
@@ -740,6 +795,26 @@ package body AMS.MEL.IR.Image is
 
    function Pixel_Count (Frame : Frame_Lease) return Natural
    is (Frame.Owner.Data.Payload_Size);
+
+   function Payload_Byte_Count (Frame : Frame_Lease) return Natural
+   is (Pixel_Count (Frame));
+
+   function Representation (Frame : Frame_Lease) return Image_Representation is
+      Data : Lease_Metadata renames Frame.Owner.Data;
+   begin
+      if not Is_Open (Frame) then
+         raise Provider_Error with "IR frame lease is closed";
+      end if;
+      return
+        Mono8_Representation
+          (Data.Format,
+           Data.BPP,
+           Data.W,
+           Data.H,
+           Data.Bands,
+           Data.Band,
+           Payload_Byte_Count (Frame));
+   end Representation;
 
    procedure With_Pixels
      (Frame : Frame_Lease; Process : not null access procedure (Pixels : AMS.MEL.IR.Pixel_Array)) is
