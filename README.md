@@ -41,7 +41,8 @@ process boundaries and Ada/SPARK assurance boundaries.
 ## Implemented language surfaces
 
 This table describes application-facing APIs, not parity inferred from raw
-imports or enum vocabulary. See the [generated MEL coverage dashboard](docs/coverage/summary.md)
+imports or enum vocabulary. See the [published MEL coverage matrix](https://zackboll.github.io/ams-gra-mel-bridge/guides/api-map.html#mel-coverage)
+and [dashboard instructions](docs/coverage/methodology.md)
 for pinned denominators, implementation evidence, qualification limits and gaps.
 
 | Surface | Implemented scope | Important boundary |

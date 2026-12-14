@@ -131,7 +131,7 @@ Scheduling Disable) were open, not baseline evidence.
 Ada IR remains 75 fully supported, 7 partial, 2 missing, 0 native-only of
 84 consumer operations, plus 64 provider-only and 38/38 metadata registrations.
 ImageListener and generic application-managed buffers remain partial. The
-[14 exact transitions](coverage/transitions/irmel-ada-048.json) cover the
+The original pre-migration candidate's 14 exact transitions covered the
 higher-depth profile (missing to partial native/Ada, raw only Rust/Python),
 the listener and four carrier limitations on native and Ada. No change to
 denominators, exclusions or complete counts. Only merged work is included.
@@ -210,3 +210,9 @@ Build and separate verification passed. Candidate manifest SHA-256
 Rechecked all 3,410 payload hashes against the candidate identity. Ada
 5,630/5,642 documented (99.7873%), 125 informational GNATdoc warnings;
 Rustdoc 1,976 HTML plus 707 assets, Python 342 HTML plus 3 assets.
+
+## R1 — Reconciliation with MEL-COVERAGE-002
+
+Main `4633f93694f3b8df8a863c979842c58c3c9b963f` introduces immutable baseline inventories and append-only task-owned evidence. This integration preserves the frozen inputs and leaves generated reports under `build/coverage/`. The four acquisition-profile decisions and two ImageListener carrier decisions are recorded in [task-local evidence](coverage/changes/ada/ir/irmel-ada-048.json). The eight earlier limitation-only header/type entries remain the historical frozen facet audit; the new acquisition and operation limits describe the expanded carrier profile without claiming a new type-facet audit. No operation or representation completeness promotion, denominator or exclusion change is requested.
+
+The named `Open_Image_Stream` forwarding body and the original `Mono8_Representation` helper remain real implementation units, preserving the frozen source identities. The helper supplies the same checked Mono8 layout on the nonempty legacy path; the new profile continues using its admitted snapshot description. Changed declaration checkpoints were calculated using the current scope-extraction rules and cross-checked against the frozen baseline for the previously tracked split native and Ada bodies. The existing local qualification above applies to the original candidate. No new local compiler, sanitizer or publication run is claimed; fresh hosted qualification of the integrated candidate is required.

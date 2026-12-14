@@ -398,7 +398,7 @@
           "symbol": "Run"
         }
       ],
-      "notes": "Used by retained Mono8 and agreed unpacked 10/12/14/16 frame leases with checked host containment and exact-once release; not a general Buffer binding. IRMEL-ADA-021 additionally receives actual opaque callback wrappers on control-only Image with active application registration; no getter, header or payload access. Exactly-once release uses the existing engine; uncertain release consumes the public lease and permanently retains ownership. No generic image acquisition parity.",
+      "notes": "Used by retained Mono8 frame leases with checked host containment and exact-once release; not a general Buffer binding. IRMEL-ADA-021 additionally receives actual opaque callback wrappers on control-only Image with active application registration; no getter, header or payload access. Exactly-once release uses the existing engine; uncertain release consumes the public lease and permanently retains ownership. No generic image acquisition parity.",
       "limitations": [],
       "representation": []
     },
@@ -1189,7 +1189,7 @@
           "symbol": "AMS_MEL_IR_Image_Buffer_Example"
         }
       ],
-      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path. IRMEL-ADA-040 adds Track, completing the seven eligible family profiles. IRMEL-ADA-042 completes acquisition Image: bounded host pool coexistence with checked Mono8 delivery and retained leases. IRMEL-ADA-048 qualifies the same pool for agreed unpacked monochrome.",
+      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path. IRMEL-ADA-040 adds Track, completing the seven eligible family profiles. IRMEL-ADA-042 completes acquisition Image: bounded host pool coexistence with checked Mono8 delivery and retained leases.",
       "limitations": [
         "Acquisition Image: at most 16 additional host buffers, each at least Buffer_Size bytes. Drain checkouts before changing membership. Success is not callback quiescence; extra provider ownership or uncertain release retains the graph."
       ],
@@ -1393,7 +1393,7 @@
           "symbol": "AMS_MEL_IR_Image_Buffer_Example"
         }
       ],
-      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path. IRMEL-ADA-040 adds Track, completing the seven eligible family profiles. IRMEL-ADA-042 completes acquisition Image: bounded host pool coexistence with checked Mono8 delivery and retained leases. IRMEL-ADA-048 qualifies the same pool for agreed unpacked monochrome.",
+      "notes": "IRMEL-ADA-020: independently owned stable host Buffer registration on C2, HealthStatus, StackedImage and control-only Image. Exact Buffer/Session identity, disabled-only lifecycle, persistent registration accounting, conservative refusal retention and explicit same-channel cleanup. IRMEL-ADA-033 adds Scheduling through the same API and ownership state machine. IRMEL-ADA-037 adds Instrumentation by the same path. IRMEL-ADA-040 adds Track, completing the seven eligible family profiles. IRMEL-ADA-042 completes acquisition Image: bounded host pool coexistence with checked Mono8 delivery and retained leases.",
       "limitations": [
         "Acquisition Image: at most 16 additional host buffers, each at least Buffer_Size bytes. Drain checkouts before changing membership. Success is not callback quiescence; extra provider ownership or uncertain release retains the graph."
       ],
@@ -2582,14 +2582,6 @@
         {
           "path": "native/src/ir_stream.cpp",
           "symbol": "ams_mel_ir_image_checkout_receive"
-        },
-        {
-          "path": "native/src/ir_stream.cpp",
-          "symbol": "ams_mel_ir_stream_open_v2"
-        },
-        {
-          "path": "native/src/ir_stream.cpp",
-          "symbol": "ams_mel_ir_stream_receive_snapshot_v2"
         }
       ],
       "ada": [
@@ -2608,18 +2600,6 @@
         {
           "path": "ada/src/ams-mel-ir-image.ads",
           "symbol": "Payload_Byte_Count"
-        },
-        {
-          "path": "ada/src/ams-mel-ir-image.ads",
-          "symbol": "Open"
-        },
-        {
-          "path": "ada/src/ams-mel-ir-image.ads",
-          "symbol": "Alignment"
-        },
-        {
-          "path": "ada/src/ams-mel-ir-image.ads",
-          "symbol": "Acquire_Frame"
         }
       ],
       "tests": [
@@ -2646,27 +2626,11 @@
         {
           "path": "ada/tests/src/ams_mel_ir_image_buffer_example.adb",
           "symbol": "AMS_MEL_IR_Image_Buffer_Example"
-        },
-        {
-          "path": "native/tests/test_ir_stream.c",
-          "symbol": "test_unpacked"
-        },
-        {
-          "path": "native/tests/test_channel_buffer_registration.c",
-          "symbol": "pixels"
-        },
-        {
-          "path": "native/tests/manual/native_qa_003_shutdown.c",
-          "symbol": "image_buffer"
-        },
-        {
-          "path": "ada/tests/src/ams_mel_ir_unpacked_example.adb",
-          "symbol": "AMS_MEL_IR_Unpacked_Example"
         }
       ],
-      "notes": "Full FrameHeader copied or leased, but image acceptance is limited to tight single-band host Mono8 and opt-in unsigned 10/12/14/16 in 16-bit containers. IRMEL-ADA-021 additionally receives actual opaque callback wrappers on control-only Image with active application registration; no getter, header or payload access. Exactly-once release uses the existing engine; uncertain release consumes the public lease and permanently retains ownership. No generic image acquisition parity.",
+      "notes": "Full FrameHeader copied or leased, but image acceptance is strictly Mono8 single-band host memory. IRMEL-ADA-021 additionally receives actual opaque callback wrappers on control-only Image with active application registration; no getter, header or payload access. Exactly-once release uses the existing engine; uncertain release consumes the public lease and permanently retains ownership. No generic image acquisition parity.",
       "limitations": [
-        "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery."
+        "IRMEL-ADA-047 describes owned and leased Mono8 byte spans; no decoder, new acquisition agreement or stacked delivery."
       ],
       "representation": []
     },
@@ -10528,7 +10492,7 @@
       "notes": "Full FrameHeader representation includes all twenty-three fields, sensor identity, image flags and ordered inertial/navigation vectors; navigation orientation alternatives and uncertainties retained. Legacy Frame subset is not the full snapshot. Raster domain is limited separately.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
-        "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery."
+        "Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable."
       ],
       "representation": [
         {
@@ -11503,7 +11467,7 @@
       "notes": "Full FrameHeader representation includes all twenty-three fields, sensor identity, image flags and ordered inertial/navigation vectors; navigation orientation alternatives and uncertainties retained. Legacy Frame subset is not the full snapshot. Raster domain is limited separately.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
-        "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery."
+        "Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable."
       ],
       "representation": []
     },
@@ -12794,7 +12758,7 @@
       "notes": "Every capability scalar and ordered collection represented, including sensor types, channel types, metadata, image-band map and nav frames. Enum representation does not establish usable operations or raster formats; sentinels are not meaningful values.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
-        "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery."
+        "Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable."
       ],
       "representation": []
     },
@@ -13875,7 +13839,7 @@
       "notes": "Full FrameHeader representation includes all twenty-three fields, sensor identity, image flags and ordered inertial/navigation vectors; navigation orientation alternatives and uncertainties retained. Legacy Frame subset is not the full snapshot. Raster domain is limited separately.",
       "limitations": [
         "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
-        "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery."
+        "Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable."
       ],
       "representation": [
         {
@@ -16432,7 +16396,7 @@
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. IRMEL-ADA-042: control-only and Mono8 acquisition Image, with stable owned ranges and explicit checkout reconciliation. IRMEL-ADA-048 also qualifies unpacked Mono10/12/14/16."
+      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. IRMEL-ADA-042: control-only and Mono8 acquisition Image, with stable owned ranges and explicit checkout reconciliation."
     },
     {
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
@@ -16456,7 +16420,7 @@
       "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
       "status": "safe_ada",
       "coverage_id": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. IRMEL-ADA-042: control-only and Mono8 acquisition Image, with stable owned ranges and explicit checkout reconciliation. IRMEL-ADA-048 also qualifies unpacked Mono10/12/14/16."
+      "notes": "IRMEL-ADA-020 public Channel Register_Buffer/Unregister_Buffer with limited Host_Buffer ownership; disabled-only, same concrete channel and native Session. IRMEL-ADA-042: control-only and Mono8 acquisition Image, with stable owned ranges and explicit checkout reconciliation."
     },
     {
       "id": "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -16712,8 +16676,8 @@
     },
     {
       "name": "Higher-bit-depth monochrome",
-      "status": "partial",
-      "notes": "IRMEL-ADA-048: Image.Open and snapshot receive v2, unsigned Mono10/12/14/16 in 16-bit storage. Explicit endian order and significant-bit alignment, tight actual rows; owned and retained bytes only. No decoding or implied Float32."
+      "status": "missing",
+      "notes": "Missing in acquisition: native/src/internal/ir_image_layout.hpp restricts legacy admission to depth 8 and frame bpp 8. Synthetic scalar agreements only; Mono/32 does not imply Float32. Control-only attachments require no layout."
     },
     {
       "name": "Packed pixel formats",
@@ -16738,7 +16702,7 @@
     {
       "name": "Generic application-managed buffers",
       "status": "partial",
-      "notes": "Explicit host registration across all seven families, including control-only, Mono8 and agreed unpacked acquisition Image. Generic delivered-buffer checkout/release and arbitrary image layouts remain unsupported."
+      "notes": "Explicit host registration across all seven families, including control-only and Mono8 acquisition Image. Generic delivered-buffer checkout/release and arbitrary image layouts remain unsupported."
     },
     {
       "name": "GPU/RDMA buffers",

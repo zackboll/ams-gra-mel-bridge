@@ -1658,11 +1658,8 @@
     "via": "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)"
   },
   "ir:profile:Higher-bit-depth monochrome": {
-    "abi": "ams_mel_ir_stream_open_v2",
-    "limit": "Raw v2 Open and snapshot receive only; safe acquisition remains Mono8.",
     "qualification": "not_established",
-    "raw": "rust/ams-mel-sys/src/lib.rs",
-    "status": "raw_binding_only"
+    "status": "missing"
   },
   "ir:profile:Mono8 single-band": {
     "abi": "ams_mel_ir_stream_receive",

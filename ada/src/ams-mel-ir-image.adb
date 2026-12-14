@@ -167,6 +167,40 @@ package body AMS.MEL.IR.Image is
       return Attach_Image (Parent, Config, Raw'Access);
    end Open;
 
+   function Mono8_Representation
+     (Format           : Channel.Pixel_Format;
+      BPP, W, H, Bands : Interfaces.Unsigned_32;
+      Band             : Byte;
+      Bytes            : Natural) return Image_Representation
+   is
+      use type Channel.Pixel_Format;
+      use type Interfaces.Unsigned_64;
+   begin
+      if Bytes = 0
+        or else Format /= Channel.Mono
+        or else BPP /= 8
+        or else Bands /= 1
+        or else Interfaces.Unsigned_64 (W) * Interfaces.Unsigned_64 (H)
+                /= Interfaces.Unsigned_64 (Bytes)
+      then
+         raise Provider_Error with "invalid Mono8 payload representation";
+      end if;
+      return
+        (Format             => Format,
+         Reported_Bit_Depth => 8,
+         Bits_Per_Pixel     => BPP,
+         Width              => W,
+         Height             => H,
+         Number_Of_Bands    => Bands,
+         Band_Index         => Band,
+         Storage            => Byte_Aligned,
+         Sample             => Unsigned_Integer,
+         Order              => Unspecified_Order,
+         Storage_Bits       => 8,
+         Row_Pitch_Bytes    => Natural (W),
+         Payload_Bytes      => Bytes);
+   end Mono8_Representation;
+
    --  Converts every small metadata field of a native frame snapshot view
    --  into Ada-owned storage and records the bulk pixel payload as a borrowed
    --  address/length pair. The payload itself is deliberately NOT copied here:
@@ -318,20 +352,32 @@ package body AMS.MEL.IR.Image is
       then
          raise Provider_Error with "invalid native image representation";
       end if;
-      Result.Layout :=
-        (Format             => Result.Format,
-         Reported_Bit_Depth => A.Bit_Depth,
-         Bits_Per_Pixel     => Result.BPP,
-         Width              => Result.W,
-         Height             => Result.H,
-         Number_Of_Bands    => Result.Bands,
-         Band_Index         => Result.Band,
-         Storage            => Byte_Aligned,
-         Sample             => Unsigned_Integer,
-         Order              => Byte_Order'Val (A.Byte_Order),
-         Storage_Bits       => Result.BPP,
-         Row_Pitch_Bytes    => Natural (Pitch),
-         Payload_Bytes      => Result.Payload_Size);
+      if A.Profile = 1 and then Result.Payload_Size /= 0 then
+         Result.Layout :=
+           Mono8_Representation
+             (Result.Format,
+              Result.BPP,
+              Result.W,
+              Result.H,
+              Result.Bands,
+              Result.Band,
+              Result.Payload_Size);
+      else
+         Result.Layout :=
+           (Format             => Result.Format,
+            Reported_Bit_Depth => A.Bit_Depth,
+            Bits_Per_Pixel     => Result.BPP,
+            Width              => Result.W,
+            Height             => Result.H,
+            Number_Of_Bands    => Result.Bands,
+            Band_Index         => Result.Band,
+            Storage            => Byte_Aligned,
+            Sample             => Unsigned_Integer,
+            Order              => Byte_Order'Val (A.Byte_Order),
+            Storage_Bits       => Result.BPP,
+            Row_Pitch_Bytes    => Natural (Pitch),
+            Payload_Bytes      => Result.Payload_Size);
+      end if;
       Result.Placement := Bit_Alignment'Val (A.Alignment);
       return Result;
    end To_Lease_Metadata;

@@ -102,8 +102,10 @@ package body AMS.MEL.IR is
    is ((Data => (if Value'Length = 0 then System.Null_Address else Value'Address),
         Size => Interfaces.C.size_t (Value'Length)));
 
-   function Open_Image_Stream (Parent : Session; Config : Image_Config) return Image_Stream
-   is (Attach_Image (Parent, Config, null));
+   function Open_Image_Stream (Parent : Session; Config : Image_Config) return Image_Stream is
+   begin
+      return Attach_Image (Parent, Config, null);
+   end Open_Image_Stream;
 
    function Attach_Image
      (Parent : Session; Config : Image_Config; Agreement : access constant C.IR_Acquisition_V1)

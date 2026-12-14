@@ -600,7 +600,7 @@
   },
   "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)": {
     "legacy": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
-    "limit": "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+    "limit": "Checked tight single-band host Mono8 only; no inferred packed, floating-point or multiband storage.",
     "qualification": "mock_profile",
     "status": "partial"
   },
@@ -772,14 +772,8 @@
     "test": "native/tests/test_ir_buffer.c"
   },
   "ir:profile:Higher-bit-depth monochrome": {
-    "abi": "ams_mel_ir_stream_open_v2",
-    "dispatch": "native/src/ir_stream.cpp",
-    "limit": "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
-    "public": "native/src/ir_stream.cpp",
-    "qualification": "mock_profile",
-    "status": "partial",
-    "symbol": "ams_mel_ir_stream_open_v2",
-    "test": "native/tests/test_ir_stream.c"
+    "qualification": "not_established",
+    "status": "missing"
   },
   "ir:profile:Mono8 single-band": {
     "abi": "ams_mel_ir_stream_open",
@@ -1095,7 +1089,7 @@
   },
   "ir:type:ams::iface::irmel::FrameHeader": {
     "legacy": "ir:type:ams::iface::irmel::FrameHeader",
-    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
     "qualification": "mock_profile",
     "status": "complete"
   },
@@ -1155,7 +1149,7 @@
   },
   "ir:type:ams::iface::irmel::ImageType": {
     "legacy": "ir:type:ams::iface::irmel::ImageType",
-    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
     "qualification": "mock_profile",
     "status": "complete"
   },
@@ -1263,7 +1257,7 @@
   },
   "ir:type:ams::iface::irmel::PixelFormat": {
     "legacy": "ir:type:ams::iface::irmel::PixelFormat",
-    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
     "qualification": "mock_profile",
     "status": "complete"
   },
@@ -1358,7 +1352,7 @@
   },
   "ir:type:ams::iface::irmel::SensorNavState": {
     "legacy": "ir:type:ams::iface::irmel::SensorNavState",
-    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
     "qualification": "mock_profile",
     "status": "complete"
   },

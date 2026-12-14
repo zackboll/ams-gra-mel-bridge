@@ -1,6 +1,6 @@
 # Consumer coverage: method and maintenance
 
-[Dashboard](summary.md) · [All states](ledger.json) · [Parity](parity.md) · [Backlog](backlog.md)
+Run `make generate-mel-api-coverage` and open `build/coverage/summary.md`, or download the `mel-coverage-<SHA>` Bootstrap artifact. The published API Map shows the matrix from that documentation revision.
 
 ## Reconstruct a number
 
@@ -50,8 +50,8 @@ The independent recount test reconstructs every group without the report grouper
 
 All artifact paths are repository-relative. The existing [IR schema](../reference/irmel-api-schema.md),
 its frozen Git objects, declaration catalog, reviewed bindings and [Ada mapping](../irmel-ada-coverage.json)
-remain authoritative for IR/Common Ada. `native/{common,ir,rf}.json` owns native
-decisions. `legacy` is an exact evidence reference (declaring operation for
+are the historical IR/Common Ada baseline. `native/{common,ir,rf}.json` contains
+the original native decisions. `legacy` is an exact evidence reference (declaring operation for
 inherited paths), **not** a status import. It reuses native definitions, exports
 and C test calls, including the Scheduling `CALL` macro. Direct paths can use
 `abi`, `public`, `symbol`, `dispatch` and `test` without a safe Ada binding.
@@ -122,80 +122,138 @@ See the original header for sentinel values,
 units, private state or accessorless construction. Unresolved RF forwards have
 no definition to measure. Unverified constants are not invented commands.
 
-`native/rf.json`, `ada/rf.json`, `rust/{common,ir,rf}.json` and
-`python/{common,ir,rf}.json` are independently owned. Follow the same key
-through the layers, `parent` for inheritance, `owner` for family reachability,
-and `via` for nested conversions. `abi` resolves the production C header, export
-map and definition. `public`, `symbol`, `dispatch`, `test`, and `task` where
-available point to source, body, test and supporting contract. For Ada the body
-uses a private imported function. The layer's `review.json` seals mappings and
-source/test bytes, including separately listed conversion helpers. Each layer
-owns its `review.sha256`; no common mutable anchor. Checks verify those references,
-not semantic correctness by string matching. The locks are review checkpoints,
-not independent approval. Reviewers must examine behavior, actual tests, units,
-variants, failure atomicity, ownership, timeout versus cancellation and cleanup.
+## Frozen inputs and current authority
 
-## Feature and correction workflow
+Baseline: merged #325, `0583557467a1afd7211df0199f0edc3169d8133a`.
+Ledger SHA-256 `c864b58b2a32f45fd363aef29415e1b7fa3685aed008e4d30111344cd95ad96d`.
+The resolver checks both this reconstruction and a digest of all immutable
+inputs (see `scripts/mel_changes.py:frozen`). The four layer directories,
+`upstream/`, `history/` (original #320 R1 and #325 decisions, not live
+transitions), `scopes.json`, both legacy IR inventories, Git evidence, review
+and historical Markdown are read-only. `review.json`, `review.sha256` and
+helper lists document the migration source, not routine update targets.
+`python3 scripts/mel_scopes.py --freeze` reproduces the migration scopes only
+on those exact source bytes. No ordinary baseline rotation. Any replacement
+or compaction needs a separate independent review, archived old inputs and
+history, reproducible before/after ledgers, identity crosswalk, exact deltas
+and new pins. Upstream additions require separate provenance/catalog review.
 
-1. Start from merged main, identify affected IDs including Common reuse,
-   descendants, profiles and aliases. Add implementation and negative tests
-   together. Document supported fields and omitted alternatives, provider
-   prerequisites, resource lifetime and unresolved semantics in the task note.
-   Leave unknowns unverified. Preserve earlier qualification evidence.
-2. Edit just the owning maps. For Ada IR follow the existing review procedure
-   too. Update bindings, C and safe tests and referenced helper paths together.
-   Generate a **candidate**, e.g. `python3 scripts/mel_review.py rust > /tmp/rust-review.json`.
-    Diff against the layer lock and inspect each changed dependency, including
-    `helpers.json`. After review replace only that lock and its adjacent SHA-256
-    (lowercase hex plus newline). No wildcard directory seals. Changed contract,
-    conversion or regression files require a checkpoint and affected tests;
-    formatting or inline comments also change file bytes, but can retain the
-    classifications after diff review and requalification. Separate documentation,
-    unrelated files and new modules not used as evidence do not invalidate these
-    checkpoints. Register new helper dependencies with their owning layer.
-    A native checkpoint requires rerunning all consumers of the affected contract.
-3. A new upstream declaration requires separately reviewed provenance. Re-freeze
-   Common/IR per their schema; for RF run `python3 scripts/rf_catalog.py CHECKOUT OUTPUT`
-   with absolute checkout and fresh existing output directory. Verify identities,
-   all headers, aliases, callbacks, inheritance, overloads, helpers and exclusions
-   independently before updating pins, catalog anchors, maps and control totals.
-   Ordinary validation never fetches dependencies or approves a new denominator.
-4. Run `make generate-mel-api-coverage`, review the derived diff, then
-    `MEL_BASE=origin/main make check-mel-api-coverage-delta`. The first run writes
-    `build/mel-delta.json` and `build/mel-delta.md` **before** rejecting unmatched
-    changes. Add a uniquely named `transitions/<task>.json` array of records with
-    `reason`, repository-relative `evidence` file, `qualification` requirements
-    and a nonempty `changes` list. Copy only the exact reviewed entries (`id`,
-    `layer`, `metric`, `previous`, `proposed`), including qualification and limits;
-    `catalog` covers additions, deletions and changes of applicability or taxonomy.
-    Every change needs one record; no broad waivers, duplicate events, replays
-    or edits to prior records. No transition file for an unchanged ledger.
-5. Fetch and integrate current main. Reconcile overlapping decisions explicitly.
-    Regenerate summaries, parity, backlog, ledger, pooled counts and API Map from
-    combined inputs. For a conflicted embedded guide preserve independent prose,
-    restore a single matrix marker and regenerate. Never select one side's totals.
-6. Repeat the delta command, then
-   `make test-mel-api-coverage` and `make check-mel-api-coverage` (also required by
-   Bootstrap `make test-policy`). Generation never edits locks. Commit reports
-   and the embedded API Map matrix with the evidence, not hand-edited numbers.
-   Run `make check`, `make test-rust test-python`, documentation and applicable
-    feature qualification.
-7. Request independent technical review of the exact commit/tree, records and
-    evidence. A syntactically valid rationale or refreshed hash is not approval.
+## Ordinary feature or audit
 
-## Integration and reporting
+1. Implement and test. Record exact commands, profiles, negative tests and
+   omissions in the uniquely owned task note. Generate the dashboard to find
+   IDs and `members`. Check `build/coverage/evidence.json` for predecessors.
+2. Add **one** `docs/coverage/changes/<language>/<domain>/<task>.json` (lowercase
+   letters, numbers and hyphens). The directory is the primary campaign;
+   native, Ada, Rust and Python decisions, even across domains, may coexist.
+   Example non-credit audit (use your own note and a real affected identity):
 
-Bootstrap checks the clean synthetic merge and both event parents. Compare the
-integrated result with its merged first parent, **not** a stale branch fork.
-The head/base fork is checked separately for lost proposed decisions and transition
-records. Main pushes use the event's previous first-parent commit; manual runs
-use the immediate first parent. Locally specify an integrated ancestor with
-`MEL_BASE`; use `HEAD^1` for a local merge. No history search for a convenient
-inventory. A shallow clone must fetch full history. A source archive can run
-the offline inventory but cannot certify a merge delta. Only PR 320 at the
-exact pre-adoption base in `mel_delta.py` can reconcile against the independently
-reviewed PR ledger rather than a merged ledger. Its merge must retain ancestry.
-If main advances before adoption re-review the exact pin; never skip the gate.
+```json
+{
+  "task": "py-audit-activebit",
+  "evidence": "docs/py-audit-activebit.md",
+  "reason": "Construction and optional fields not yet independently verified.",
+  "qualification": "Offline facet review only; no runtime qualification claimed.",
+  "changes": [{
+    "layer": "python",
+    "id": "common:type:ams::iface::mel::ActiveBIT",
+    "predecessors": ["baseline"],
+    "proposed": {"status": "unverified", "qualification": "not_established",
+                 "limit": "Construction and optional fields pending review."}
+  }],
+  "sources": []
+}
+```
+
+3. Run `make check-mel-api-coverage` (offline, including controls); for the
+   fast data-only pass use `python3 scripts/check_mel_api_coverage.py`.
+   Integrate current main and run `MEL_BASE=origin/main make check-mel-api-coverage-delta`.
+   Review `build/mel-delta.json` and `.md`. Do not commit build outputs.
+4. Open the PR and request independent technical review. Bootstrap checks
+   the clean synthetic integration and both event parents, retains proposal
+   records and compares to the merged first parent, not the fork. Main pushes
+   compare with the event before SHA even across batches; manual builds use
+   the first parent. Full Git history required only for integration checks.
+   CI publishes exact changes and reports; the documentation build derives
+   the API Map in a disposable Git export. Unaffected work needs no record.
+
+### Decision and dependency rules
+
+Each `(layer,id)` and `(path,unit)` has its own predecessor graph. Use
+`["baseline"]` initially, then the previous task name. Forks fail until an
+explicit reconciliation names **all** competing tips and supplies a new
+reviewed decision. No edits to merged files. A record must have decisions,
+source revalidation or both. No timestamps, filenames or task number priority.
+
+`proposed` is a full decision, not a patch. Supply `status`, `qualification`
+(`mock_profile` only on supported complete/partial paths), and `limit` for
+partial/unverified. A direct implementation names `abi`, `public`, `symbol`,
+`dispatch`, `test` as in the frozen mappings; include `owner` for typed IR
+exposures. Native needs the production symbol, definition, header, map and
+compiled C regression. Safe layers need the same native contract, a public
+body, dispatch and language test. Raw mirrors name `abi` and `raw` only.
+For complete values use `via` to the carrying operation and a sibling `audit`
+shaped like `facets.json`: `contract`, `limitations`, `operation`, `nested`,
+`public`, `symbol`, `conversion`, `test`, `probe` and every stable `facets`
+entry with `state` and `target`. Direct Ada/C projections identify the field
+in public and conversion code. No new `legacy` or `review: irmel` shortcuts.
+Preserve the baseline facet audit when omitted, or use `audit: null` when
+withdrawing an audit; never award complete without it. Incomplete new audits
+may stay unverified with an explicit limit, without supplying partial facets.
+See `scripts/test_mel_changes.py` for executable #322/#323 examples.
+
+Run `python3 scripts/mel_scopes.py path/to/file ...` to inspect current units.
+Each `sources` entry names `path`, `unit`, `sha256`, `affected` (stable ID
+array), `predecessors`. Include each relevant public body, dispatch, conversion
+helper, regression body and owner, plus changed shared units. Copy the **entire**
+unit label and digest, not just the final symbol. For example, a method in
+`impl ChannelView` uses `impl ChannelView.register_buffer`. Check every source
+tip in `build/coverage/evidence.json`; name all live predecessors for that unit.
+Use `changes: []` for a source-only requalification. Do not run `--freeze` to
+fix a stale checkpoint. An unrelated body or module does not need an existing
+task's checkpoint. Changed shared code requires explicit
+revalidation with affected IDs and test results, even if no status changes.
+This is not compiler call-graph inference. Review dependency completeness,
+semantic fidelity and tests; refreshed hashes alone confer no credit.
+
+### Declaration identity (MEL-COVERAGE-002 R1)
+
+The proposed migration uses the [corrected scope snapshot](../mel-coverage-002-parallel-evidence.md)
+over the same #325 source and ledger. The key includes the path and lexical
+owner. Hashes bind the declaration, including its signature and body, to its
+enclosing context without hashing siblings. Same-owner overloads are an
+ordered group of individually framed definitions: a change to any requires
+review of the group. A move is **not** a new sibling: an absent old unit fails
+validation. Do not use a new unit as a substitute for an absent predecessor;
+identity retirements require separate migration review.
+
+- Rust: inline modules, trait and inherent `impl` headers, simple type
+  parameters and `where` constraints, visibility, attributes (including
+  `cfg` and `cfg_attr`) and the function itself. Nested functions remain
+  inside the outer body. No crate expansion or cross-file module inference.
+- C/C++: balanced namespace, linkage and class/struct blocks, access labels,
+  qualified definitions, parameters and trailing qualifiers. Conditional
+  arms include enclosing `#if`/`#ifdef`/`#ifndef` and intervening `#elif` or
+  `#else`. Checks cover source, not a particular compiler configuration.
+- Ada: named ends for direct siblings in the repository's formatted dialect,
+  package body name and simple generic formals. Local subprograms remain
+  inside the enclosing body. Forward declarations and expressions stay in
+  shared context. Specifications are whole-file evidence.
+- Python: AST spans include decorators and nested function bodies. Direct
+  methods include class identity, decorators, bases and class keywords.
+  Conditional definitions, nested classes and duplicate names are conservative.
+
+`@context` covers residual source (including shared setup and unextracted
+data), ignoring blank lines. Include relevant shared context explicitly for
+new files. `file` means revalidate the entire file, **not** a wildcard for a
+missing method. The extractor falls back for unsupported macro declarations,
+raw literals or spliced directives, unbalanced or crossing conditionals,
+complex owners, ambiguous Ada boundaries and unsupported formats. It does not
+expand includes, macros or generics, resolve aliases, or prove dependencies.
+If a previously split file becomes ambiguous, the old checks fail closed;
+separate the unsupported addition or seek explicit migration review.
+
+## Reporting
 
 `aggregates.json` pools complete operation cells over three times the applicable
 operation count, complete representation cells over three times the value count,

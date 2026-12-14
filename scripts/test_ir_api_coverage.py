@@ -198,8 +198,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(profiles["Control-only Image attachment"], "safe_ada")
         self.assertEqual(profiles["Mono8 single-band"], "safe_ada")
         self.assertEqual(profiles["Generic application-managed buffers"], "partial")
-        self.assertEqual(profiles["Higher-bit-depth monochrome"], "partial")
-        for name in ("Packed pixel formats", "RGB", "Bayer", "Multiband", "GPU/RDMA buffers"):
+        for name in ("Higher-bit-depth monochrome", "RGB", "Bayer", "Multiband", "GPU/RDMA buffers"):
             self.assertEqual(profiles[name], "missing")
         for payload in ("attachChannel(", "detachChannel("):
             self.assertEqual(self.operation("Control", payload)["status"], "partial")
