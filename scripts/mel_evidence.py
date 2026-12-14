@@ -17,6 +17,7 @@ class Sources:
         self.root = root
         self.native = {}
         self.read = lru_cache(None)(self._read)
+        self.fragments = lru_cache(None)(lambda path: mel_scopes.fragments(path, self.read(path)))
         self.binding = lru_cache(None)(self._binding)
         self.abi = lru_cache(None)(self._abi)
         for file in sorted((root / 'native/src').glob('*.cpp')):
@@ -335,3 +336,7 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints):
                                                    for u in units), 'unrelated declaration scope: '+path)
                 if field == 'test':
                     require(units - {'@context'}, 'missing regression body: '+path)
+                    probe = entry.get('probe', entry.get('symbol'))
+                    require(probe and any(re.search(r'\b'+re.escape(probe)+r'\b',
+                                                    sources.fragments(path).get(u, ''), re.I)
+                                          for u in units), 'unrelated regression scope: '+path)

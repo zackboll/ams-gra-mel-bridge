@@ -23,10 +23,14 @@ def python_units(text):
 
 def ada_units(text):
     end = 0
-    for match in re.finditer(r'^( *)(?:overriding )?(?:function|procedure) (\w+)\b', text, re.M | re.I):
+    starts = list(re.finditer(r'^( *)(?:overriding )?(?:function|procedure) (\w+)\b', text, re.M | re.I))
+    for i, match in enumerate(starts):
         if match.start() < end:
             continue
-        close = re.compile('^'+match[1]+r'end '+match[2]+r';[ \t]*$', re.M | re.I).search(text, match.end())
+        # A forward declaration has no named end. Never swallow its siblings
+        # while looking for the corresponding body (RF C2 Raw_Pointing).
+        stop = next((m.start() for m in starts[i+1:] if len(m[1]) <= len(match[1])), len(text))
+        close = re.compile('^'+match[1]+r'end '+match[2]+r';[ \t]*$', re.M | re.I).search(text, match.end(), stop)
         if close:
             end = close.end()
             yield match[2].lower(), 1+text.count('\n', 0, match.start()), 1+text.count('\n', 0, end)
@@ -59,7 +63,7 @@ def brace_units(text, rust):
                 break
 
 
-def units(path, text):
+def fragments(path, text):
     suffix = Path(path).suffix
     if suffix == '.py':
         spans = python_units(text)
@@ -68,14 +72,18 @@ def units(path, text):
     elif suffix in ('.cpp', '.c', '.rs', '.hpp'):
         spans = brace_units(text, suffix == '.rs')
     else:
-        return {'file': sha(text.encode())}
+        return {'file': text}
     lines = text.splitlines(keepends=True)
     blocks = defaultdict(list)
     for name, start, end in spans:
         blocks[name].extend(lines[start-1:end])
         lines[start-1:end] = [''] * (end-start+1)
     blocks['@context'] = [line for line in lines if line.strip()]
-    return {name: sha(''.join(body).encode()) for name, body in blocks.items()}
+    return {name: ''.join(body) for name, body in blocks.items()}
+
+
+def units(path, text):
+    return {name: sha(body.encode()) for name, body in fragments(path, text).items()}
 
 
 def freeze(root):

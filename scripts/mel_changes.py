@@ -9,7 +9,7 @@ from mel_inventory import DOC, LANGS, DOMAINS, STATES, ir, load, require, sha
 CHANGES = DOC / 'changes'
 BASE = '0583557467a1afd7211df0199f0edc3169d8133a'
 LEDGER_SHA = 'c864b58b2a32f45fd363aef29415e1b7fa3685aed008e4d30111344cd95ad96d'
-INPUT_SHA = 'f288ca23cce7856e3b02977f7f86f9a47687f7a97e7180fdc4796cb1db0d5c2c'
+INPUT_SHA = '6e7a663ae66039443736dd5e0ead1f99177c736e8beeea6d5dcb29af722587b1'
 
 
 def frozen(root):
@@ -23,6 +23,7 @@ def frozen(root):
 
 def read(folder):
     tasks = {}
+    require(not folder.is_symlink() and (not folder.exists() or folder.is_dir()), 'invalid evidence folder')
     for path in folder.rglob('*'):
         require(not path.is_symlink(), 'symlink in coverage evidence')
         if path.is_dir():
@@ -37,7 +38,7 @@ def read(folder):
     return tasks
 
 
-def tip(key, nodes):
+def tip(key, nodes, *, shared_source=False):
     """A fork has no winner until a node explicitly joins all competing tips."""
     parents = {}
     for name, node in nodes.items():
@@ -55,6 +56,10 @@ def tip(key, nodes):
             require(not earlier & refs, 'redundant reconciliation: '+name)
             ancestors[name] = earlier | refs
     leaves = nodes.keys() - set().union(*ancestors.values())
+    if shared_source and len({nodes[n]['sha256'] for n in leaves}) == 1:
+        # Independent consumers may attest the identical dependency. No task
+        # wins; the next change must supersede every distinct live reference.
+        return nodes[next(iter(leaves))]['sha256']
     require(len(leaves) == 1, f'contradictory evidence for {key}: {sorted(leaves)}')
     return next(iter(leaves))
 
@@ -95,7 +100,7 @@ def resolve(tasks, records, root):
                     'invalid source checkpoint: '+path)
             checkpoints[path, unit][name] = source
     decisions = {key: (tip(key, nodes), nodes) for key, nodes in cells.items()}
-    sources = {key: nodes[tip(key, nodes)]['sha256'] for key, nodes in checkpoints.items()}
+    sources = {key: tip(key, nodes, shared_source=True) for key, nodes in checkpoints.items()}
     selected = {}
     for key, (name, nodes) in decisions.items():
         owned = {(s['path'], s['unit']) for s in tasks[name]['sources'] if key[1] in s['affected']}

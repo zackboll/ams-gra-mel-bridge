@@ -76,6 +76,9 @@ class Records(unittest.TestCase):
             expected = {path: scopes.units(path, 'def convert():\n    return 1\n')}
             with self.assertRaisesRegex(ir.Invalid, 'shared.py#convert'):
                 scopes.validate(evidence.Sources(root), expected, {})
+        self.assertIn('other', scopes.units('f.adb', 'procedure Forward;\nprocedure Other is\n'
+                                           'begin\n   null;\nend Other;\nprocedure Forward is\n'
+                                           'begin\n   null;\nend Forward;\n'))
 
     def test_unsupported_and_unrelated_credit(self):
         proposal = task('credit', self.first, 'ada', 'complete')
@@ -110,6 +113,14 @@ class Records(unittest.TestCase):
                  'rust': self.replay('rust', self.rust, ['admission','foundation'])}
         layers = self.project(tasks)
         self.assertEqual(checker.digest(reports.ledger(self.records, layers)), changes.LEDGER_SHA)
+
+    def test_shared_checkpoint(self):
+        a = dict(sha256='a'*64, predecessors=['baseline'])
+        b = dict(a)
+        self.assertEqual(changes.tip('unit', {'a':a, 'b':b}, shared_source=True), a['sha256'])
+        b['sha256'] = 'b'*64
+        with self.assertRaisesRegex(ir.Invalid, 'contradictory'):
+            changes.tip('unit', {'a':a, 'b':b}, shared_source=True)
 
     def test_batched_regressions(self):
         initial = reports.ledger(self.records, self.project({}, historical=True))
