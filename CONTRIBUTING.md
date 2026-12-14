@@ -59,6 +59,14 @@ author's PR or to approve, merge or enable auto-merge.
 
 ## Validation and release
 
+For MEL changes follow the [inventory procedure](docs/coverage/methodology.md).
+Identify stable IDs, implement and qualify the feature, review type facets and
+operation evidence, and generate a delta. Reconcile current main and regenerate
+the aggregate reports **after** resolving evidence overlaps. Run the coverage,
+transition and feature checks again before requesting independent technical
+review. Unaffected mappings do not need edits. A changed reviewed source or
+test still needs an explicit checkpoint even when coverage is unchanged.
+
 Ordinary Ada/C++/Rust/Python development is not subject to frozen GNATdoc warning
 or documentation-coverage baselines. Bootstrap still enforces compilation, tests,
 ABI checks, dependency integrity and deployment security. The separate docs build

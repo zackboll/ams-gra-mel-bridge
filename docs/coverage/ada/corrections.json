@@ -1,0 +1,6 @@
+{
+  "ir:type:ams::iface::irmel::NUC_TempData": {
+    "limit": "Ordered TempPoint values are exposed, but optional tempError has no accessor. Parent held partial pending semantic review.",
+    "status": "partial"
+  }
+}

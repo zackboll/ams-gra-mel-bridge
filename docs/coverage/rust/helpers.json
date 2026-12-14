@@ -1,0 +1,11 @@
+[
+  "rust/ams-mel-common/src/lib.rs",
+  "rust/ams-mel-common/src/rf_mfa_state.rs",
+  "rust/ams-mel-ir/src/ir_image_metadata.rs",
+  "rust/ams-mel-ir/src/ir_nuc.rs",
+  "rust/ams-mel-ir/src/ir_scan_conversion.rs",
+  "rust/ams-mel-ir/src/ir_scheduling/metadata.rs",
+  "rust/ams-mel-ir/src/metadata_owner.rs",
+  "rust/ams-mel-rf/src/lib.rs",
+  "rust/ams-mel-rf/src/transport.rs"
+]

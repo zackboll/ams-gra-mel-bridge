@@ -23,6 +23,13 @@ jobs:
         run: python3 scripts/check_doc_source_integrity.py
       - name: Test ordinary development and retained security controls
         run: make test-policy
+      - name: Check coverage transitions on the integration tree
+        env:
+          MEL_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          MEL_HEAD: ${{ github.event.pull_request.head.sha }}
+          MEL_BUILD: ${{ github.sha }}
+          MEL_PR: ${{ github.event.pull_request.number }}
+        run: make check-mel-api-coverage-delta
 
   native:
     runs-on: ubuntu-24.04

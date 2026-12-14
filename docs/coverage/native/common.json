@@ -1,0 +1,389 @@
+{
+  "common:type:ams::iface::mel::About": {
+    "legacy": "common:type:ams::iface::mel::About",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::ActiveBIT": {
+    "legacy": "common:type:ams::iface::mel::ActiveBIT",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::AttitudeRate": {
+    "legacy": "common:type:ams::iface::mel::AttitudeRate",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::BIT_Command": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "common:type:ams::iface::mel::BIT_Configuration": {
+    "legacy": "common:type:ams::iface::mel::BIT_Configuration",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::BIT_ControlInterface": {
+    "legacy": "common:type:ams::iface::mel::BIT_ControlInterface",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::BIT_Result": {
+    "legacy": "common:type:ams::iface::mel::BIT_Result",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::BIT_Status": {
+    "legacy": "common:type:ams::iface::mel::BIT_Status",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::BIT_Type": {
+    "legacy": "common:type:ams::iface::mel::BIT_Type",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::BaseSecurityEventType": {
+    "legacy": "common:type:ams::iface::mel::BaseSecurityEventType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::CalibrationConfiguration": {
+    "legacy": "common:type:ams::iface::mel::CalibrationConfiguration",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::CalibrationStatus": {
+    "legacy": "common:type:ams::iface::mel::CalibrationStatus",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::CompletedBIT": {
+    "legacy": "common:type:ams::iface::mel::CompletedBIT",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::CompletedBIT_Item": {
+    "legacy": "common:type:ams::iface::mel::CompletedBIT_Item",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::ComponentLocation": {
+    "legacy": "common:type:ams::iface::mel::ComponentLocation",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::ComponentState": {
+    "legacy": "common:type:ams::iface::mel::ComponentState",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::Directional": {
+    "legacy": "common:type:ams::iface::mel::Directional",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::DiscreteStatus": {
+    "legacy": "common:type:ams::iface::mel::DiscreteStatus",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::Error": {
+    "legacy": "common:type:ams::iface::mel::Error",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::ErrorCode": {
+    "legacy": "common:type:ams::iface::mel::ErrorCode",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::ErrorOr": {
+    "legacy": "common:type:ams::iface::mel::ErrorOr",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::Euler": {
+    "legacy": "common:type:ams::iface::mel::Euler",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::Fault": {
+    "legacy": "common:type:ams::iface::mel::Fault",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::FaultAmbiguityGroup": {
+    "legacy": "common:type:ams::iface::mel::FaultAmbiguityGroup",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::FaultData": {
+    "legacy": "common:type:ams::iface::mel::FaultData",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::FaultSeverity": {
+    "legacy": "common:type:ams::iface::mel::FaultSeverity",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::FaultState": {
+    "legacy": "common:type:ams::iface::mel::FaultState",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::ForeignKey": {
+    "legacy": "common:type:ams::iface::mel::ForeignKey",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::InstallationDetails": {
+    "legacy": "common:type:ams::iface::mel::InstallationDetails",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::MFA_Component": {
+    "legacy": "common:type:ams::iface::mel::MFA_Component",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::MFA_SecurityAuditRecord": {
+    "legacy": "common:type:ams::iface::mel::MFA_SecurityAuditRecord",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::MFA_SecurityAuditRecord::OutcomeEnum": {
+    "legacy": "common:type:ams::iface::mel::MFA_SecurityAuditRecord::OutcomeEnum",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::MFA_SecurityAuditRecord::SecurityEventType": {
+    "legacy": "common:type:ams::iface::mel::MFA_SecurityAuditRecord::SecurityEventType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::MFA_SecurityAuditRecord::SeverityEnum": {
+    "legacy": "common:type:ams::iface::mel::MFA_SecurityAuditRecord::SeverityEnum",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::MFA_State": {
+    "legacy": "common:type:ams::iface::mel::MFA_State",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::MFA_Status": {
+    "legacy": "common:type:ams::iface::mel::MFA_Status",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::MFA_StatusDetailed": {
+    "legacy": "common:type:ams::iface::mel::MFA_StatusDetailed",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::NameValuePair": {
+    "legacy": "common:type:ams::iface::mel::NameValuePair",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::NavigationReport": {
+    "legacy": "common:type:ams::iface::mel::NavigationReport",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::NorthEastDown": {
+    "legacy": "common:type:ams::iface::mel::NorthEastDown",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::PositionSolutionState": {
+    "legacy": "common:type:ams::iface::mel::PositionSolutionState",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::PositionVelocityCovariance": {
+    "legacy": "common:type:ams::iface::mel::PositionVelocityCovariance",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::RequestFor": {
+    "legacy": "common:type:ams::iface::mel::RequestFor",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecurityArtifact": {
+    "legacy": "common:type:ams::iface::mel::SecurityArtifact",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecurityAuthenticationType": {
+    "legacy": "common:type:ams::iface::mel::SecurityAuthenticationType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecurityAuthenticationType::SecurityAuthenticationEnum": {
+    "legacy": "common:type:ams::iface::mel::SecurityAuthenticationType::SecurityAuthenticationEnum",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecurityFileManagementType": {
+    "legacy": "common:type:ams::iface::mel::SecurityFileManagementType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecurityFileManagementType::SecurityFileManagementEnum": {
+    "legacy": "common:type:ams::iface::mel::SecurityFileManagementType::SecurityFileManagementEnum",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecurityIntegrityType": {
+    "legacy": "common:type:ams::iface::mel::SecurityIntegrityType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecurityIntegrityType::SecurityIntegrityEnum": {
+    "legacy": "common:type:ams::iface::mel::SecurityIntegrityType::SecurityIntegrityEnum",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecurityKeyManagementType": {
+    "legacy": "common:type:ams::iface::mel::SecurityKeyManagementType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecurityKeyManagementType::SecurityKeyManagementEnum": {
+    "legacy": "common:type:ams::iface::mel::SecurityKeyManagementType::SecurityKeyManagementEnum",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecuritySanitizationType": {
+    "legacy": "common:type:ams::iface::mel::SecuritySanitizationType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecuritySanitizationType::SecuritySanitizationEnum": {
+    "legacy": "common:type:ams::iface::mel::SecuritySanitizationType::SecuritySanitizationEnum",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecuritySystemType": {
+    "legacy": "common:type:ams::iface::mel::SecuritySystemType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SecuritySystemType::SecuritySystemEnum": {
+    "legacy": "common:type:ams::iface::mel::SecuritySystemType::SecuritySystemEnum",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::StateTransitionStatus": {
+    "legacy": "common:type:ams::iface::mel::StateTransitionStatus",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SubsystemCalibration": {
+    "legacy": "common:type:ams::iface::mel::SubsystemCalibration",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SubsystemCalibrationControlInterfaces": {
+    "legacy": "common:type:ams::iface::mel::SubsystemCalibrationControlInterfaces",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SubsystemCalibrationResult": {
+    "legacy": "common:type:ams::iface::mel::SubsystemCalibrationResult",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SubsystemCompletedCalibration": {
+    "legacy": "common:type:ams::iface::mel::SubsystemCompletedCalibration",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::SubsystemCompletedCalibrationItemType": {
+    "legacy": "common:type:ams::iface::mel::SubsystemCompletedCalibrationItemType",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::TemperatureState": {
+    "legacy": "common:type:ams::iface::mel::TemperatureState",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::TemperatureStatus": {
+    "legacy": "common:type:ams::iface::mel::TemperatureStatus",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::UCI_ID": {
+    "legacy": "common:type:ams::iface::mel::UCI_ID",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "common:type:ams::iface::mel::VersionInfo": {
+    "legacy": "common:type:ams::iface::mel::VersionInfo",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  }
+}

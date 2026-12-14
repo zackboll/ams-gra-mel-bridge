@@ -1,0 +1,1498 @@
+{
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::disable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::enable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::disable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::enable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::disable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::enable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::disable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::enable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::disable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::enable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::disable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::enable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::disable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::enable()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)": {
+    "legacy": "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+    "limit": "No channel registration/unregistration or checkout release; no image layout or GPU/RDMA storage.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+    "limit": "No channel registration/unregistration or checkout release; no image layout or GPU/RDMA storage. Safe Ada exposes address equality/location only, never a dereferenceable native address or image span.",
+    "qualification": "mock_profile",
+    "status": "partial"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::getContext() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+    "limit": "No channel registration/unregistration or checkout release; no image layout or GPU/RDMA storage.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const": {
+    "legacy": "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+    "limit": "No channel registration/unregistration or checkout release; no image layout or GPU/RDMA storage.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+    "limit": "No channel registration/unregistration or checkout release; no image layout or GPU/RDMA storage. Safe Ada exposes address equality/location only, never a dereferenceable native address or image span.",
+    "qualification": "mock_profile",
+    "status": "partial"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::getSize() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+    "limit": "No channel registration/unregistration or checkout release; no image layout or GPU/RDMA storage.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)": {
+    "legacy": "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+    "limit": "No channel registration/unregistration or checkout release; no image layout or GPU/RDMA storage.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::release()": {
+    "legacy": "ir:operation:ams::iface::irmel::Buffer::release()",
+    "qualification": "mock_profile",
+    "status": "partial"
+  },
+  "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)": {
+    "legacy": "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+    "limit": "No channel registration/unregistration or checkout release; no image layout or GPU/RDMA storage.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CameraProtectCmdResp*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CameraProtectCmdResp*const)>)",
+    "limit": "CameraProtectCmd is @RequiredIfCameraProtect upstream: providers without camera self-protection reject the send with MEL Unsupported (an explicit Rejected result, distinct from the CmdResp::Unsupported response) and the C2 CameraProtectCmdResp owner raises AMS.MEL.IR.Camera_Protection.Not_Supported; existing C2 APIs are unaffected. No response deadline, retry or camera behaviour is added. Mock-qualified only; no physical IR camera or Squall evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Configuration*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Configuration*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::CalibrationConfiguration*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::CalibrationConfiguration*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::CalibrationStatus*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::CalibrationStatus*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(BIT_Command)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::send(BIT_Command)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(CalibrationConfigurationCmd)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::send(CalibrationConfigurationCmd)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(CalibrationStatusCmd)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::send(CalibrationStatusCmd)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(CameraCommand)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::send(CameraCommand)",
+    "limit": "CameraCommand is @RequiredIfCameraCtrl upstream: providers without programmable camera control reject with MEL Unsupported (an explicit Rejected result) and the Image CameraCommandResp owner raises AMS.MEL.IR.Camera.Not_Supported; existing Image/C2 APIs are unaffected. Mock-qualified only; no physical IR camera or Squall evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)",
+    "limit": "CameraProtectCmd is @RequiredIfCameraProtect upstream: providers without camera self-protection reject the send with MEL Unsupported (an explicit Rejected result, distinct from the CmdResp::Unsupported response) and the C2 CameraProtectCmdResp owner raises AMS.MEL.IR.Camera_Protection.Not_Supported; existing C2 APIs are unaffected. No response deadline, retry or camera behaviour is added. Mock-qualified only; no physical IR camera or Squall evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(ConfigSetCommand)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::send(ConfigSetCommand)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(EraseCommand)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::send(EraseCommand)",
+    "limit": "Mock provider qualification only; no physical erasure verification is defined by upstream.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::C2Channel::send(SystemTrackDataResponse)": {
+    "legacy": "ir:operation:ams::iface::irmel::C2Channel::send(SystemTrackDataResponse)",
+    "limit": "Mock provider qualification only; a successful future does not establish operational incorporation of the track data.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Channel::disable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::disable()",
+    "limit": "No callback quiescence or request cancellation is implied. Failed Disable consumes the attempt, fails the lifecycle and requires cleanup; no silent retry. Acquisition Image rejects Disable before Start and duplicate Disable after success. Disable preserves application registrations.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Channel::enable()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::enable()",
+    "qualification": "mock_profile",
+    "status": "partial"
+  },
+  "ir:operation:ams::iface::irmel::Channel::getCapabilities() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+    "limit": "Acquisition Image: at most 16 additional host buffers, each at least Buffer_Size bytes. Drain checkouts before changing membership. Success is not callback quiescence; extra provider ownership or uncertain release retains the graph.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+    "limit": "No unregister; one attempt per typed channel including failure. Close deactivates admission, not provider callback registration. Mock qualification is not real communications transport qualification.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+    "limit": "Acquisition Image: at most 16 additional host buffers, each at least Buffer_Size bytes. Drain checkouts before changing membership. Success is not callback quiescence; extra provider ownership or uncertain release retains the graph.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)": {
+    "legacy": "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+    "limit": "Control-only Receive and frame leases report Provider_Error (native INITIALIZATION_FAILED); Start only enables control. No StackedImage or additional acquisition formats.",
+    "qualification": "mock_profile",
+    "status": "partial"
+  },
+  "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)": {
+    "legacy": "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+    "qualification": "mock_profile",
+    "status": "partial"
+  },
+  "ir:operation:ams::iface::irmel::Control::getCapabilities() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Control::getCapabilities() const",
+    "limit": "Serialize discovery against Session closure and other provider operations. Advertisement is not proof of functional sensor operations.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Control::getVersionInfo() const": {
+    "legacy": "ir:operation:ams::iface::irmel::Control::getVersionInfo() const",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::Control::init(const std::string&)": {
+    "legacy": "ir:operation:ams::iface::irmel::Control::init(const std::string&)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
+    "limit": "Opt-in owner: NUC is @Optional upstream; providers answering NotSupported raise AMS.MEL.IR.NUC.Not_Supported and existing Image/Health metadata owners are unaffected. Mock-qualified only; no physical IR or Squall NUC evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CameraCommandResp*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CameraCommandResp*const)>)",
+    "limit": "CameraCommand is @RequiredIfCameraCtrl upstream: providers without programmable camera control reject with MEL Unsupported (an explicit Rejected result) and the Image CameraCommandResp owner raises AMS.MEL.IR.Camera.Not_Supported; existing Image/C2 APIs are unaffected. Mock-qualified only; no physical IR camera or Squall evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+    "limit": "Mock-qualified only. No upstream unregister, candidate processing or LOS3D.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+    "limit": "Mock-qualified only. No unregister or processing. NotSupported publishes no receiver.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+    "limit": "Separate mock only. No unregister, stack acquisition or coordinate conversion.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightQuaternion*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightQuaternion*const)>)",
+    "limit": "Opt-in owner: LineOfSightQuaternion is @RequiredIfLOSQuaternion upstream; providers answering NotSupported raise AMS.MEL.IR.Line_Of_Sight_Quaternion.Not_Supported and the four-kind Image metadata, NUC_TempData, CameraCommandResp and OpticalDistortionMap owners are unaffected. Mock-qualified only; no physical IR or Squall quaternion evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
+    "limit": "Opt-in owner: NUC is @Optional upstream; providers answering NotSupported raise AMS.MEL.IR.NUC.Not_Supported and existing Image/Health metadata owners are unaffected. Mock-qualified only; no physical IR or Squall NUC evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const OpticalDistortionMap*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const OpticalDistortionMap*const)>)",
+    "limit": "Opt-in owner: OpticalDistortionMap is @Optional upstream; providers answering NotSupported raise AMS.MEL.IR.Optical_Distortion_Map.Not_Supported and the four-kind Image metadata, NUC_TempData and CameraCommandResp owners are unaffected. Mock-qualified only; no physical IR or Squall ODM evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::send(CameraCommand)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::send(CameraCommand)",
+    "limit": "CameraCommand is @RequiredIfCameraCtrl upstream: providers without programmable camera control reject with MEL Unsupported (an explicit Rejected result) and the Image CameraCommandResp owner raises AMS.MEL.IR.Camera.Not_Supported; existing Image/C2 APIs are unaffected. Mock-qualified only; no physical IR camera or Squall evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageChannel::send(NavigationReport)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageChannel::send(NavigationReport)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)": {
+    "legacy": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+    "qualification": "mock_profile",
+    "status": "partial"
+  },
+  "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)",
+    "limit": "Positive qualification mock-only; pinned Squall reports Instrumentation unsupported.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)": {
+    "legacy": "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)",
+    "limit": "Mock-provider qualification only; no physical task abortion, acknowledgement or sensor execution is proved. AbortTask has private embedded TaskInfo and no published getter; fidelity is verified on TaskInfo before construction, never through private provider bytes. Only Enabled Scheduling admits submission; other Scheduling exec/send operations remain missing.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTScanTask)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTScanTask)",
+    "limit": "Mock-provider qualification only; Return completion does not prove physical scanning, acquisition or metadata delivery. Shared Return workers are established before dispatch; a failed public request publication still retires the real future and graph. A failed provider detach conservatively retains uncertain ownership rather than unloading code unsafely.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTStareTask)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTStareTask)",
+    "limit": "Mock-provider qualification only; Return completion does not prove physical staring, acquisition or metadata delivery. Existing post-send worker-establishment failures conservatively retain uncertain provider state permanently; eventual unload on that exceptional path remains unresolved.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)",
+    "limit": "Mock-provider qualification only. Success means scheduling acceptance, not physical tracking or metadata delivery. Count above 255 rejects before admission. No frame conversion, association, reordering, deduplication or interpretation of inactive entries. Uncertain detach conservatively retains provider ownership.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ExecuteTaskAck*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ExecuteTaskAck*const)>)",
+    "limit": "Mock-provider qualification only. Conditional @RequiredIfIRSTTrackTasking callback; NotSupported raises the distinct AMS.MEL.IR.Scheduling.Metadata.Not_Supported exception. Upstream has no unregister. An acknowledgement proves neither completion nor task success.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ScanPerformanceReport*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ScanPerformanceReport*const)>)",
+    "limit": "Mock-provider qualification only. No unregister, physical performance validation or command-future correlation.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const SchedCreatedRep*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const SchedCreatedRep*const)>)",
+    "limit": "Mock-provider qualification only; no unregister or task execution, completion, feasibility, imagery or request correlation inferred.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskEvents*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskEvents*const)>)",
+    "limit": "Mock-provider qualification only. No unregister, task-success inference, physical movement, timestamp accuracy, imagery, or command-future correlation.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskExecutingRep*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const TaskExecutingRep*const)>)",
+    "limit": "Mock-provider qualification only. Conditional @RequiredIfIRSTTrackTasking callback; NotSupported raises the distinct AMS.MEL.IR.Scheduling.Metadata.Not_Supported exception. Upstream has no unregister. A report is not a task request, execution, completion or success proof; previous-task status describes only the previous task.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const UpdateTrackListResponse*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const UpdateTrackListResponse*const)>)",
+    "limit": "Mock-provider qualification only; no unregister or automatic correlation with PrioritizedTrackListCmd futures. A receipt does not establish physical tracking, execution, feasibility or imagery.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)": {
+    "legacy": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+    "limit": "Mock-provider qualification only; no physical tracking or execution guarantee.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)": {
+    "legacy": "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+    "limit": "Separate mock only. No unregister, stack acquisition or coordinate conversion.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::StackedImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+    "limit": "Positive provider qualification is mock-only; pinned Squall cannot attach Track. CandidateObjectMessage requires capability advertisement; optional RequestSystemTrackData and CandidateObjectPreProcMessage registrations accept NotSupported without promising delivery.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+    "limit": "Positive provider qualification is mock-only; pinned Squall cannot attach Track. CandidateObjectMessage requires capability advertisement; optional RequestSystemTrackData and CandidateObjectPreProcMessage registrations accept NotSupported without promising delivery.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+    "limit": "Positive provider qualification is mock-only; pinned Squall cannot attach Track. CandidateObjectMessage requires capability advertisement; optional RequestSystemTrackData and CandidateObjectPreProcMessage registrations accept NotSupported without promising delivery.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)": {
+    "legacy": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+    "limit": "Positive provider qualification is mock-only; pinned Squall cannot attach Track. CandidateObjectMessage requires capability advertisement; optional RequestSystemTrackData and CandidateObjectPreProcMessage registrations accept NotSupported without promising delivery.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::send(SystemTrackDataResponse)": {
+    "legacy": "ir:operation:ams::iface::irmel::TrackChannel::send(SystemTrackDataResponse)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)": {
+    "legacy": "ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)": {
+    "legacy": "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+    "limit": "No channel registration/unregistration or checkout release; no image layout or GPU/RDMA storage.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:ams::iface::irmel::getControl::getControl(std::string_view,std::shared_ptr<::API_Manager>)": {
+    "legacy": "ir:operation:ams::iface::irmel::getControl::getControl(std::string_view,std::shared_ptr<::API_Manager>)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:operation:getAPI_Manager::getAPI_Manager(const std::string&)": {
+    "legacy": "ir:operation:getAPI_Manager::getAPI_Manager(const std::string&)",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:profile:Bayer": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:Control-only Image attachment": {
+    "abi": "ams_mel_ir_image_control_open",
+    "dispatch": "native/src/ir_stream.cpp",
+    "public": "native/src/ir_stream.cpp",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "ams_mel_ir_image_control_open",
+    "test": "native/tests/test_ir_image_control.c"
+  },
+  "ir:profile:GPU/RDMA buffers": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:Generic application-managed buffers": {
+    "abi": "ams_mel_ir_channel_register_buffer",
+    "dispatch": "native/src/common_channel_requests.cpp",
+    "public": "native/src/common_channel_requests.cpp",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "ams_mel_ir_channel_register_buffer",
+    "test": "native/tests/test_ir_buffer.c"
+  },
+  "ir:profile:Higher-bit-depth monochrome": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:Mono8 single-band": {
+    "abi": "ams_mel_ir_stream_open",
+    "dispatch": "native/src/ir_stream.cpp",
+    "public": "native/src/ir_stream.cpp",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "ams_mel_ir_stream_open",
+    "test": "native/tests/test_ir_stream.c"
+  },
+  "ir:profile:Multiband": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:Packed pixel formats": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:RGB": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:profile:StackedImage": {
+    "abi": "ams_mel_ir_stacked_open",
+    "dispatch": "native/src/ir_stacked.cpp",
+    "public": "native/src/ir_stacked.cpp",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "ams_mel_ir_stacked_open",
+    "test": "native/tests/test_ir_stacked_foundation.c"
+  },
+  "ir:type:ams::iface::irmel::AbortTask": {
+    "legacy": "ir:type:ams::iface::irmel::AbortTask",
+    "limit": "Mock-provider qualification only; no physical task abortion, acknowledgement or sensor execution is proved. AbortTask has private embedded TaskInfo and no published getter; fidelity is verified on TaskInfo before construction, never through private provider bytes. Only Enabled Scheduling admits submission; other Scheduling exec/send operations remain missing.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::AbsoluteReferencePoint": {
+    "legacy": "ir:type:ams::iface::irmel::AbsoluteReferencePoint",
+    "limit": "Inbound metadata only; separate mock provider.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ActivityRecord": {
+    "legacy": "ir:type:ams::iface::irmel::ActivityRecord",
+    "limit": "Invalid Task (sentinel or unknown) rejects the whole event; reserved values are non-operational. All four binary64 position fields are bit-preserved.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::AzElAnglePair": {
+    "legacy": "ir:type:ams::iface::irmel::AzElAnglePair",
+    "limit": "Inbound metadata only; separate mock provider.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::AzElUncertainty": {
+    "legacy": "ir:type:ams::iface::irmel::AzElUncertainty",
+    "limit": "Inbound metadata only; separate mock provider.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::BIT_Command": {
+    "legacy": "ir:type:ams::iface::irmel::BIT_Command",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::BadPixel": {
+    "legacy": "ir:type:ams::iface::irmel::BadPixel",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::BadPixelList": {
+    "legacy": "ir:type:ams::iface::irmel::BadPixelList",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::BadPixelReason": {
+    "legacy": "ir:type:ams::iface::irmel::BadPixelReason",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::BandInfo": {
+    "legacy": "ir:type:ams::iface::irmel::BandInfo",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::BandType": {
+    "legacy": "ir:type:ams::iface::irmel::BandType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::BufferFlag": {
+    "legacy": "ir:type:ams::iface::irmel::BufferFlag",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CSCIMode": {
+    "legacy": "ir:type:ams::iface::irmel::CSCIMode",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CalibrationConfigurationCmd": {
+    "legacy": "ir:type:ams::iface::irmel::CalibrationConfigurationCmd",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CalibrationStatusCmd": {
+    "legacy": "ir:type:ams::iface::irmel::CalibrationStatusCmd",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CameraCommand": {
+    "legacy": "ir:type:ams::iface::irmel::CameraCommand",
+    "limit": "CameraCommand is @RequiredIfCameraCtrl upstream: providers without programmable camera control reject with MEL Unsupported (an explicit Rejected result) and the Image CameraCommandResp owner raises AMS.MEL.IR.Camera.Not_Supported; existing Image/C2 APIs are unaffected. Mock-qualified only; no physical IR camera or Squall evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CameraCommandResp": {
+    "legacy": "ir:type:ams::iface::irmel::CameraCommandResp",
+    "limit": "CameraCommand is @RequiredIfCameraCtrl upstream: providers without programmable camera control reject with MEL Unsupported (an explicit Rejected result) and the Image CameraCommandResp owner raises AMS.MEL.IR.Camera.Not_Supported; existing Image/C2 APIs are unaffected. Mock-qualified only; no physical IR camera or Squall evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CameraProtectCmd": {
+    "legacy": "ir:type:ams::iface::irmel::CameraProtectCmd",
+    "limit": "CameraProtectCmd is @RequiredIfCameraProtect upstream: providers without camera self-protection reject the send with MEL Unsupported (an explicit Rejected result, distinct from the CmdResp::Unsupported response) and the C2 CameraProtectCmdResp owner raises AMS.MEL.IR.Camera_Protection.Not_Supported; existing C2 APIs are unaffected. No response deadline, retry or camera behaviour is added. Mock-qualified only; no physical IR camera or Squall evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CameraProtectCmdResp": {
+    "legacy": "ir:type:ams::iface::irmel::CameraProtectCmdResp",
+    "limit": "CameraProtectCmd is @RequiredIfCameraProtect upstream: providers without camera self-protection reject the send with MEL Unsupported (an explicit Rejected result, distinct from the CmdResp::Unsupported response) and the C2 CameraProtectCmdResp owner raises AMS.MEL.IR.Camera_Protection.Not_Supported; existing C2 APIs are unaffected. No response deadline, retry or camera behaviour is added. Mock-qualified only; no physical IR camera or Squall evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CandidateObject": {
+    "legacy": "ir:type:ams::iface::irmel::CandidateObject",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CandidateObjectHeader": {
+    "legacy": "ir:type:ams::iface::irmel::CandidateObjectHeader",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CandidateObjectMessage": {
+    "legacy": "ir:type:ams::iface::irmel::CandidateObjectMessage",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CandidateObjectPreProc": {
+    "legacy": "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage": {
+    "legacy": "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CannotComply": {
+    "legacy": "ir:type:ams::iface::irmel::CannotComply",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ChannelCapability": {
+    "legacy": "ir:type:ams::iface::irmel::ChannelCapability",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ChannelCapability::BandIndex": {
+    "legacy": "ir:type:ams::iface::irmel::ChannelCapability::BandIndex",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ChannelCommsTestRep": {
+    "legacy": "ir:type:ams::iface::irmel::ChannelCommsTestRep",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ChannelCommsTestReq": {
+    "legacy": "ir:type:ams::iface::irmel::ChannelCommsTestReq",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ChannelMetadataCapabilityType": {
+    "legacy": "ir:type:ams::iface::irmel::ChannelMetadataCapabilityType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ChannelType": {
+    "legacy": "ir:type:ams::iface::irmel::ChannelType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CmdResp": {
+    "legacy": "ir:type:ams::iface::irmel::CmdResp",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CommandState": {
+    "legacy": "ir:type:ams::iface::irmel::CommandState",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CommandStatus": {
+    "legacy": "ir:type:ams::iface::irmel::CommandStatus",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::Config": {
+    "abi": "ams_mel_ir_stream_open",
+    "dispatch": "native/src/ir_stream.cpp",
+    "limit": "Typed attachments only. Listener and flags are bridge selected.",
+    "public": "native/src/ir_stream.cpp",
+    "qualification": "mock_profile",
+    "status": "partial",
+    "symbol": "ams_mel_ir_stream_open",
+    "test": "native/tests/test_ir_stream.c"
+  },
+  "ir:type:ams::iface::irmel::ConfigSetCommand": {
+    "legacy": "ir:type:ams::iface::irmel::ConfigSetCommand",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ContributingSensor": {
+    "legacy": "ir:type:ams::iface::irmel::ContributingSensor",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CoordFrameRef": {
+    "legacy": "ir:type:ams::iface::irmel::CoordFrameRef",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::CoordinateSystemType": {
+    "legacy": "ir:type:ams::iface::irmel::CoordinateSystemType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::DegradationMethod": {
+    "legacy": "ir:type:ams::iface::irmel::DegradationMethod",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::EraseCommand": {
+    "legacy": "ir:type:ams::iface::irmel::EraseCommand",
+    "limit": "Mock provider qualification only; no physical erasure verification is defined by upstream.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::EraseCommandType": {
+    "legacy": "ir:type:ams::iface::irmel::EraseCommandType",
+    "limit": "Mock provider qualification only; no physical erasure verification is defined by upstream.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::EventType": {
+    "legacy": "ir:type:ams::iface::irmel::EventType",
+    "limit": "Reserved values are preserved without interpretation; 8 and above are rejected.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ExecuteTaskAck": {
+    "legacy": "ir:type:ams::iface::irmel::ExecuteTaskAck",
+    "limit": "Mock-provider qualification only. Conditional @RequiredIfIRSTTrackTasking callback; NotSupported raises the distinct AMS.MEL.IR.Scheduling.Metadata.Not_Supported exception. Upstream has no unregister. An acknowledgement proves neither completion nor task success.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::Failure": {
+    "legacy": "ir:type:ams::iface::irmel::Failure",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::FaultEnum": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::ForwardRightDown": {
+    "legacy": "ir:type:ams::iface::irmel::ForwardRightDown",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Opt-in owner: OpticalDistortionMap is @Optional upstream; providers answering NotSupported raise AMS.MEL.IR.Optical_Distortion_Map.Not_Supported and the four-kind Image metadata, NUC_TempData and CameraCommandResp owners are unaffected. Mock-qualified only; no physical IR or Squall ODM evidence. IEEE doubles are forwarded unchanged; infinity and NaN reach Ada as non-valid Long_Float values that callers must test before checked arithmetic. NaN payload bits are not promised.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::FrameHeader": {
+    "legacy": "ir:type:ams::iface::irmel::FrameHeader",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::HotRegion": {
+    "legacy": "ir:type:ams::iface::irmel::HotRegion",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::HotRegionTypeEnum": {
+    "legacy": "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::IRSTScanTask": {
+    "legacy": "ir:type:ams::iface::irmel::IRSTScanTask",
+    "limit": "Mock-provider qualification only; Return completion does not prove physical scanning, acquisition or metadata delivery. Shared Return workers are established before dispatch; a failed public request publication still retires the real future and graph. A failed provider detach conservatively retains uncertain ownership rather than unloading code unsafely.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::IRSTStareTask": {
+    "legacy": "ir:type:ams::iface::irmel::IRSTStareTask",
+    "limit": "Mock-provider qualification only; Return completion does not prove physical staring, acquisition or metadata delivery. Existing post-send worker-establishment failures conservatively retain uncertain provider state permanently; eventual unload on that exceptional path remains unresolved.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::IRSTTrackReport": {
+    "legacy": "ir:type:ams::iface::irmel::IRSTTrackReport",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::IRSTTrackTask": {
+    "legacy": "ir:type:ams::iface::irmel::IRSTTrackTask",
+    "limit": "Mock-provider qualification only. Success means scheduling acceptance, not physical tracking or metadata delivery. Count above 255 rejects before admission. No frame conversion, association, reordering, deduplication or interpretation of inactive entries. Uncertain detach conservatively retains provider ownership.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::IR_Directional": {
+    "legacy": "ir:type:ams::iface::irmel::IR_Directional",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ImageFlag": {
+    "legacy": "ir:type:ams::iface::irmel::ImageFlag",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ImageFlip": {
+    "legacy": "ir:type:ams::iface::irmel::ImageFlip",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ImageType": {
+    "legacy": "ir:type:ams::iface::irmel::ImageType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::InstrumentationLevelCmd": {
+    "legacy": "ir:type:ams::iface::irmel::InstrumentationLevelCmd",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::InstrumentationReport": {
+    "legacy": "ir:type:ams::iface::irmel::InstrumentationReport",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::IrstTrackMode": {
+    "legacy": "ir:type:ams::iface::irmel::IrstTrackMode",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::IrstTrackState": {
+    "legacy": "ir:type:ams::iface::irmel::IrstTrackState",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::LFStatus": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::LFStatusEnum": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::LOS3D_KinematicsType": {
+    "legacy": "ir:type:ams::iface::irmel::LOS3D_KinematicsType",
+    "limit": "Inbound metadata only; separate mock provider.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::LOS3D_OrientationCovariance": {
+    "legacy": "ir:type:ams::iface::irmel::LOS3D_OrientationCovariance",
+    "limit": "Inbound metadata only; separate mock provider.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::LineOfSightEuler": {
+    "legacy": "ir:type:ams::iface::irmel::LineOfSightEuler",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::LineOfSightQuaternion": {
+    "legacy": "ir:type:ams::iface::irmel::LineOfSightQuaternion",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Opt-in owner: LineOfSightQuaternion is @RequiredIfLOSQuaternion upstream; providers answering NotSupported raise AMS.MEL.IR.Line_Of_Sight_Quaternion.Not_Supported and the four-kind Image metadata, NUC_TempData, CameraCommandResp and OpticalDistortionMap owners are unaffected. Mock-qualified only; no physical IR or Squall quaternion evidence. IEEE doubles are forwarded unchanged; infinity and NaN reach Ada as non-valid Long_Float values that callers must test before checked arithmetic. NaN payload bits are not promised. Receipt does not establish that an attitude is normalized, accurate or suitable for an independent pointing calculation.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::LineOfSightReport": {
+    "legacy": "ir:type:ams::iface::irmel::LineOfSightReport",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::MFA_Mode": {
+    "legacy": "ir:type:ams::iface::irmel::MFA_Mode",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ModeCmd": {
+    "legacy": "ir:type:ams::iface::irmel::ModeCmd",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::NUC_TempData": {
+    "legacy": "ir:type:ams::iface::irmel::NUC_TempData",
+    "limit": "Ordered TempPoint values are exposed, but optional tempError has no accessor. Parent held partial pending semantic review.",
+    "qualification": "mock_profile",
+    "status": "partial"
+  },
+  "ir:type:ams::iface::irmel::NavError": {
+    "legacy": "ir:type:ams::iface::irmel::NavError",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::NavigationReportResp": {
+    "legacy": "ir:type:ams::iface::irmel::NavigationReportResp",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::OpticalDistortionMap": {
+    "legacy": "ir:type:ams::iface::irmel::OpticalDistortionMap",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Opt-in owner: OpticalDistortionMap is @Optional upstream; providers answering NotSupported raise AMS.MEL.IR.Optical_Distortion_Map.Not_Supported and the four-kind Image metadata, NUC_TempData and CameraCommandResp owners are unaffected. Mock-qualified only; no physical IR or Squall ODM evidence. IEEE doubles are forwarded unchanged; infinity and NaN reach Ada as non-valid Long_Float values that callers must test before checked arithmetic. NaN payload bits are not promised.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::PixelFormat": {
+    "legacy": "ir:type:ams::iface::irmel::PixelFormat",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::PrioritizedTrackListCmd": {
+    "legacy": "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+    "limit": "Mock-provider qualification only; no physical tracking or execution guarantee.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::Priority": {
+    "legacy": "ir:type:ams::iface::irmel::Priority",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::Quaternion": {
+    "legacy": "ir:type:ams::iface::irmel::Quaternion",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ReferenceFrame": {
+    "legacy": "ir:type:ams::iface::irmel::ReferenceFrame",
+    "limit": "Inbound metadata only; separate mock provider.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D": {
+    "legacy": "ir:type:ams::iface::irmel::RelativeSlantRangeLOS3D",
+    "limit": "Inbound metadata only; separate mock provider.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::RequestSystemTrackData": {
+    "legacy": "ir:type:ams::iface::irmel::RequestSystemTrackData",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::Return": {
+    "legacy": "ir:type:ams::iface::irmel::Return",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::RowCol": {
+    "legacy": "ir:type:ams::iface::irmel::RowCol",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ScanDir": {
+    "legacy": "ir:type:ams::iface::irmel::ScanDir",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ScanParam": {
+    "legacy": "ir:type:ams::iface::irmel::ScanParam",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ScanPerformanceReport": {
+    "legacy": "ir:type:ams::iface::irmel::ScanPerformanceReport",
+    "limit": "Malformed nested discriminators reject the whole report. No matching identifiers or other physical or semantic checks.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::ScanType": {
+    "legacy": "ir:type:ams::iface::irmel::ScanType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::SchedCreatedRep": {
+    "legacy": "ir:type:ams::iface::irmel::SchedCreatedRep",
+    "limit": "ActivityCount is preserved independently of the ordered, uncapped upstream vector length.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::SensorIDType": {
+    "legacy": "ir:type:ams::iface::irmel::SensorIDType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::SensorInertialState": {
+    "legacy": "ir:type:ams::iface::irmel::SensorInertialState",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::SensorNavState": {
+    "legacy": "ir:type:ams::iface::irmel::SensorNavState",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Full data schema does not relax Mono8 single-band stream acceptance; RGB/Bayer/higher-depth/multiband pixels unavailable.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::SensorType": {
+    "legacy": "ir:type:ams::iface::irmel::SensorType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::StackFrameHeader": {
+    "qualification": "not_established",
+    "status": "missing"
+  },
+  "ir:type:ams::iface::irmel::StareTaskParam": {
+    "legacy": "ir:type:ams::iface::irmel::StareTaskParam",
+    "limit": "Mock-provider qualification only; Return completion does not prove physical staring, acquisition or metadata delivery. Existing post-send worker-establishment failures conservatively retain uncertain provider state permanently; eventual unload on that exceptional path remains unresolved.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::SubsystemCSCIInfo": {
+    "legacy": "ir:type:ams::iface::irmel::SubsystemCSCIInfo",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::SubsystemDepInfo": {
+    "legacy": "ir:type:ams::iface::irmel::SubsystemDepInfo",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::SubsystemStatusResp": {
+    "legacy": "ir:type:ams::iface::irmel::SubsystemStatusResp",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::SystemTrackDataResponse": {
+    "legacy": "ir:type:ams::iface::irmel::SystemTrackDataResponse",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Upstream uses AMS Math RangeAzEl.h AzEl; all two-double angular fields are preserved. C++ ABI compatibility with the pinned Math dependency remains required.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::Task": {
+    "legacy": "ir:type:ams::iface::irmel::Task",
+    "limit": "Known pinned alternatives only; values outside the defined domain reject the whole TaskExecutingRep (malformed counter) and are never remapped. Representation does not implement Scheduling task execution. NumTaskTypes (17) is a count sentinel, not a task: it and every larger value are malformed. Reserved values are preserved, not supported, executable or given operational meaning.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TaskCompStatus": {
+    "legacy": "ir:type:ams::iface::irmel::TaskCompStatus",
+    "limit": "Known pinned alternatives only; values outside the defined domain reject the whole TaskExecutingRep (malformed counter) and are never remapped. Representation does not implement Scheduling task execution. Received only as getPrevTaskStatus: the status of the previous task, never of the current task. Upstream declares no sentinel.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TaskEvents": {
+    "legacy": "ir:type:ams::iface::irmel::TaskEvents",
+    "limit": "Unknown EventType and null payloads are malformed. Identifiers and times are not ordered, deduplicated, or correlated.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TaskExecutingRep": {
+    "legacy": "ir:type:ams::iface::irmel::TaskExecutingRep",
+    "limit": "Mock-provider qualification only. Conditional @RequiredIfIRSTTrackTasking callback; NotSupported raises the distinct AMS.MEL.IR.Scheduling.Metadata.Not_Supported exception. Upstream has no unregister. A report is not a task request, execution, completion or success proof; previous-task status describes only the previous task.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TaskInfo": {
+    "legacy": "ir:type:ams::iface::irmel::TaskInfo",
+    "limit": "Mock-provider qualification only; no physical task abortion, acknowledgement or sensor execution is proved. AbortTask has private embedded TaskInfo and no published getter; fidelity is verified on TaskInfo before construction, never through private provider bytes. Only Enabled Scheduling admits submission; other Scheduling exec/send operations remain missing.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TaskListAction": {
+    "legacy": "ir:type:ams::iface::irmel::TaskListAction",
+    "limit": "Mock-provider qualification only; no physical task abortion, acknowledgement or sensor execution is proved. AbortTask has private embedded TaskInfo and no published getter; fidelity is verified on TaskInfo before construction, never through private provider bytes. Only Enabled Scheduling admits submission; other Scheduling exec/send operations remain missing.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TempPoint": {
+    "legacy": "ir:type:ams::iface::irmel::TempPoint",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Opt-in owner: NUC is @Optional upstream; providers answering NotSupported raise AMS.MEL.IR.NUC.Not_Supported and existing Image/Health metadata owners are unaffected. Mock-qualified only; no physical IR or Squall NUC evidence. Pinned TempPoint private optional tempError has no public getter/setter; it is NOT represented, read from private storage, inferred, or reported as present/absent. Requires an upstream accessor decision.",
+    "qualification": "mock_profile",
+    "status": "partial"
+  },
+  "ir:type:ams::iface::irmel::TempPoint::PixelValue": {
+    "legacy": "ir:type:ams::iface::irmel::TempPoint::PixelValue",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Opt-in owner: NUC is @Optional upstream; providers answering NotSupported raise AMS.MEL.IR.NUC.Not_Supported and existing Image/Health metadata owners are unaffected. Mock-qualified only; no physical IR or Squall NUC evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TempPointType": {
+    "legacy": "ir:type:ams::iface::irmel::TempPointType",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support. Opt-in owner: NUC is @Optional upstream; providers answering NotSupported raise AMS.MEL.IR.NUC.Not_Supported and existing Image/Health metadata owners are unaffected. Mock-qualified only; no physical IR or Squall NUC evidence.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TrackData": {
+    "legacy": "ir:type:ams::iface::irmel::TrackData",
+    "limit": "Mock-provider qualification only; no physical tracking or execution guarantee.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TrackDataUpdate": {
+    "legacy": "ir:type:ams::iface::irmel::TrackDataUpdate",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TrackListResponse": {
+    "legacy": "ir:type:ams::iface::irmel::TrackListResponse",
+    "limit": "Mock-provider qualification only; no physical tracking or execution guarantee.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TrackStatus": {
+    "legacy": "ir:type:ams::iface::irmel::TrackStatus",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TrackTaskData": {
+    "legacy": "ir:type:ams::iface::irmel::TrackTaskData",
+    "limit": "Mock-provider qualification only. Success means scheduling acceptance, not physical tracking or metadata delivery. Count above 255 rejects before admission. No frame conversion, association, reordering, deduplication or interpretation of inactive entries. Uncertain detach conservatively retains provider ownership.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::TrackTaskParam": {
+    "legacy": "ir:type:ams::iface::irmel::TrackTaskParam",
+    "limit": "Mock-provider qualification only. Success means scheduling acceptance, not physical tracking or metadata delivery. Count above 255 rejects before admission. No frame conversion, association, reordering, deduplication or interpretation of inactive entries. Uncertain detach conservatively retains provider ownership.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::Uncertainty": {
+    "legacy": "ir:type:ams::iface::irmel::Uncertainty",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::UpdateTrackListResponse": {
+    "legacy": "ir:type:ams::iface::irmel::UpdateTrackListResponse",
+    "limit": "Unknown receipt values and null payloads reject the entire callback. Identifiers are not matched, filtered, sorted or deduplicated.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  },
+  "ir:type:ams::iface::irmel::Version": {
+    "legacy": "ir:type:ams::iface::irmel::Version",
+    "limit": "Known meaningful pinned alternatives only; malformed/unknown values fail closed. Source field fidelity is not universal provider support.",
+    "qualification": "mock_profile",
+    "status": "complete"
+  }
+}
