@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include <unistd.h>
 
 #ifndef AMS_MEL_TEST_MOCK_PROVIDER
@@ -159,6 +158,67 @@ static int touch(const char *path)
     FILE *file = fopen(path, "wb");
     CHECK(file != NULL);
     CHECK(fclose(file) == 0);
+    return EXIT_SUCCESS;
+}
+
+/* A successful shutdown joins completion workers and waits for dlclose to
+ * return. Wait only publishes a cached result and Close is not a join. Each
+ * caller of this helper is the last provider user in its CTest process. */
+static void fence_retirement(const char *path)
+{
+    char diagnostic[256] = {0};
+    const ams_mel_status_t status = ams_mel_shutdown(10000U, diagnostic,
+                                                     sizeof diagnostic, NULL);
+    if (status != AMS_MEL_OK) {
+        fprintf(stderr, "FAIL: Track update shutdown returned %d: %s (log: %s)\n",
+                (int)status, diagnostic, path);
+        _Exit(EXIT_FAILURE);
+    }
+}
+
+static int check_graph_alive(const char *log)
+{
+    CHECK(strstr(log, "track_channel_destroyed") == NULL);
+    CHECK(strstr(log, "manager_destroyed") == NULL);
+    CHECK(strstr(log, "library_unloaded") == NULL);
+    return EXIT_SUCCESS;
+}
+
+static int check_pending_update(const char *log)
+{
+    CHECK(strstr(log, "track_data_update_sent") != NULL);
+    CHECK(strstr(log, "track_update_completed") == NULL);
+    CHECK(check_graph_alive(log) == EXIT_SUCCESS);
+    return EXIT_SUCCESS;
+}
+
+static int check_deferred_cleanup(const char *log)
+{
+    const char *completed = strstr(log, "track_update_completed");
+    const char *disabled = strstr(log, "track_disabled");
+    const char *detached = strstr(log, "channel_detached");
+    const char *destroyed = strstr(log, "track_channel_destroyed");
+    const char *manager = strstr(log, "manager_destroyed");
+    const char *unloaded = strstr(log, "library_unloaded");
+    CHECK(completed != NULL && disabled != NULL && detached != NULL);
+    CHECK(destroyed != NULL && manager != NULL && unloaded != NULL);
+    CHECK(completed < disabled && disabled < detached && detached < destroyed);
+    CHECK(destroyed < manager && manager < unloaded);
+    return EXIT_SUCCESS;
+}
+
+/* The NATIVE-QA-002 test-only observer can drain completion tasks even with a
+ * permanently retained loader obligation. This protects the fixture's log and
+ * environment from further task writes, not a substitute for joining threads
+ * or for successful production shutdown. */
+extern int ams_mel_test_unload_quiescence(unsigned, unsigned, uint64_t *);
+
+static int check_retained_graph(void)
+{
+    char diagnostic[256] = {0};
+    CHECK(ams_mel_test_unload_quiescence(1U, 10000U, NULL));
+    CHECK(ams_mel_shutdown(0U, diagnostic, sizeof diagnostic, NULL) == AMS_MEL_TIMEOUT);
+    CHECK(strstr(diagnostic, "provider loader references are still outstanding") != NULL);
     return EXIT_SUCCESS;
 }
 
@@ -431,6 +491,7 @@ static int test_timeout_then_success(void)
     CHECK(ams_mel_ir_track_update_request_close(&request, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(close_all(&session, &channel) == EXIT_SUCCESS);
 
+    fence_retirement(path);
     CHECK(unsetenv("AMS_MEL_TEST_TRACK_UPDATE_BARRIER") == 0);
     CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
     CHECK(unlink(barrier) == 0);
@@ -485,6 +546,7 @@ static int test_synchronous_metadata_during_send(void)
     CHECK(ams_mel_ir_track_metadata_close(&metadata, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(close_all(&session, &channel) == EXIT_SUCCESS);
 
+    fence_retirement(path);
     CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
     CHECK(strstr(log, "track_update_send_callback_entered") != NULL);
     CHECK(strstr(log, "track_update_send_callback_returned") != NULL);
@@ -533,8 +595,7 @@ static int test_parent_first_close(void)
 
     /* Before completion, the provider channel and library are still alive. */
     CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
-    CHECK(strstr(log, "track_channel_destroyed") == NULL);
-    CHECK(strstr(log, "library_unloaded") == NULL);
+    CHECK(check_pending_update(log) == EXIT_SUCCESS);
 
     CHECK(touch(barrier) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_track_update_request_wait(request, 5000, &result,
@@ -546,26 +607,9 @@ static int test_parent_first_close(void)
           NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(rich_status_matches(&result.status) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_track_update_request_close(&request, NULL, 0, NULL) == AMS_MEL_OK);
-    {
-        const struct timespec delay = {0, 300000000L};
-        CHECK(nanosleep(&delay, NULL) == 0);
-    }
+    fence_retirement(path);
     CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
-    /* Deferred cleanup ran: disable, detach, channel destruction (which is the
-       callback-quiescence boundary), then provider library release, in order. */
-    CHECK(strstr(log, "track_disabled") != NULL);
-    CHECK(strstr(log, "channel_detached") != NULL);
-    {
-        const char *completed = strstr(log, "track_update_completed");
-        const char *destroyed = strstr(log, "track_channel_destroyed");
-        const char *manager = strstr(log, "manager_destroyed");
-        const char *unloaded = strstr(log, "library_unloaded");
-        CHECK(completed != NULL && destroyed != NULL);
-        CHECK(manager != NULL && unloaded != NULL);
-        CHECK(completed < destroyed);
-        CHECK(destroyed < manager);
-        CHECK(manager < unloaded);
-    }
+    CHECK(check_deferred_cleanup(log) == EXIT_SUCCESS);
     CHECK(unsetenv("AMS_MEL_TEST_TRACK_UPDATE_BARRIER") == 0);
     CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
     CHECK(unlink(barrier) == 0);
@@ -606,17 +650,12 @@ static int test_request_close_is_not_cancel(void)
     CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
 
     CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
-    CHECK(strstr(log, "track_channel_destroyed") == NULL);
+    CHECK(check_pending_update(log) == EXIT_SUCCESS);
     CHECK(touch(barrier) == EXIT_SUCCESS);
-    {
-        const struct timespec delay = {0, 500000000L};
-        CHECK(nanosleep(&delay, NULL) == 0);
-    }
+    fence_retirement(path);
     CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
     /* The provider work was NOT cancelled; deferred cleanup then completed. */
-    CHECK(strstr(log, "track_update_completed") != NULL);
-    CHECK(strstr(log, "track_channel_destroyed") != NULL);
-    CHECK(strstr(log, "library_unloaded") != NULL);
+    CHECK(check_deferred_cleanup(log) == EXIT_SUCCESS);
     CHECK(unsetenv("AMS_MEL_TEST_TRACK_UPDATE_BARRIER") == 0);
     CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
     CHECK(unlink(barrier) == 0);
@@ -684,6 +723,8 @@ static int test_deferred_detach_failure(void)
     CHECK(channel == NULL);
     CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
 
+    CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
+    CHECK(check_pending_update(log) == EXIT_SUCCESS);
     CHECK(touch(barrier) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_track_update_request_wait(request, 5000, &result,
           diagnostic, sizeof diagnostic, NULL) == AMS_MEL_PROVIDER_FAILED);
@@ -692,15 +733,12 @@ static int test_deferred_detach_failure(void)
     CHECK(ams_mel_ir_track_update_request_wait(request, 0, &result,
           NULL, 0, NULL) == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_track_update_request_close(&request, NULL, 0, NULL) == AMS_MEL_OK);
-    {
-        const struct timespec delay = {0, 300000000L};
-        CHECK(nanosleep(&delay, NULL) == 0);
-    }
+    CHECK(check_retained_graph() == EXIT_SUCCESS);
     CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
+    CHECK(strstr(log, "track_update_completed") != NULL);
     CHECK(strstr(log, "channel_detach_failed") != NULL);
     /* The graph is retained permanently: nothing was destroyed or unloaded. */
-    CHECK(strstr(log, "track_channel_destroyed") == NULL);
-    CHECK(strstr(log, "library_unloaded") == NULL);
+    CHECK(check_graph_alive(log) == EXIT_SUCCESS);
     CHECK(unsetenv("AMS_MEL_TEST_TRACK_UPDATE_BARRIER") == 0);
     CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
     CHECK(unlink(barrier) == 0);
@@ -739,21 +777,33 @@ static int test_post_send_failure(const char *failpoint)
     CHECK(request == NULL);
     CHECK(ams_mel_ir_track_close(&channel, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
-    {
-        const struct timespec delay = {0, 200000000L};
-        CHECK(nanosleep(&delay, NULL) == 0);
-    }
+    CHECK(check_retained_graph() == EXIT_SUCCESS);
     CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
     CHECK(strstr(log, "track_data_update_sent") != NULL);
     /* The provider future is retained safely: the library is NOT unloaded. */
-    CHECK(strstr(log, "library_unloaded") == NULL);
+    CHECK(check_graph_alive(log) == EXIT_SUCCESS);
     CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
     CHECK(unlink(path) == 0);
     return EXIT_SUCCESS;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    /* Each lifecycle mode gets a fresh facade because shutdown closes provider
+     * admission irreversibly. No mode with a retained graph can mask another. */
+    if (argc == 2) {
+        const char *mode = argv[1];
+        if (strcmp(mode, "timeout-then-success") == 0) return test_timeout_then_success();
+        if (strcmp(mode, "synchronous-metadata") == 0) return test_synchronous_metadata_during_send();
+        if (strcmp(mode, "parent-first-close") == 0) return test_parent_first_close();
+        if (strcmp(mode, "request-close-is-not-cancel") == 0) return test_request_close_is_not_cancel();
+
+        /* Expected permanent retention: do not enter normal exit handlers. */
+        if (strcmp(mode, "deferred-detach-failure") == 0) _Exit(test_deferred_detach_failure());
+        if (strcmp(mode, "post-send-allocation") == 0) _Exit(test_post_send_failure("allocation"));
+        if (strcmp(mode, "post-send-worker-launch") == 0) _Exit(test_post_send_failure("worker-launch"));
+    }
+    CHECK(argc == 1);
     CHECK(test_rich_submit_and_fidelity() == EXIT_SUCCESS);
     CHECK(test_invalid_arguments() == EXIT_SUCCESS);
     CHECK(test_submit_before_enable() == EXIT_SUCCESS);
@@ -773,17 +823,8 @@ int main(void)
     CHECK(test_terminal_outcome("track-update-future-throw",
                                 AMS_MEL_PROVIDER_EXCEPTION) == EXIT_SUCCESS);
     CHECK(test_send_throw() == EXIT_SUCCESS);
-    CHECK(test_timeout_then_success() == EXIT_SUCCESS);
-    CHECK(test_synchronous_metadata_during_send() == EXIT_SUCCESS);
-    CHECK(test_parent_first_close() == EXIT_SUCCESS);
-    CHECK(test_request_close_is_not_cancel() == EXIT_SUCCESS);
     CHECK(test_synchronous_detach_failure() == EXIT_SUCCESS);
-    /* These intentionally retain a provider graph permanently (fail-safe
-       retention). Run them last so earlier library_unloaded assertions and
-       ordering evidence are unaffected. */
-    CHECK(test_deferred_detach_failure() == EXIT_SUCCESS);
-    CHECK(test_post_send_failure("allocation") == EXIT_SUCCESS);
-    CHECK(test_post_send_failure("worker-launch") == EXIT_SUCCESS);
+    fence_retirement("no lifetime log");
     puts("PASS: C IR Track TrackDataUpdate contract");
     return EXIT_SUCCESS;
 }
