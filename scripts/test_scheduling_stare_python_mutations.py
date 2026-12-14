@@ -42,7 +42,12 @@ MUTATIONS = (
     ("abort-omit-cleanup-disarm", PUBLICATION, "            request._owner.value = None", "            pass",
      ABORT + ABORT_CLEANUP, "Calls:"),
     ("abort-omit-final-parent-validation", PUBLICATION,
-     "            self._require_open()\n            return dispatch", "            return dispatch",
+     "            args = (_ctypes.byref(raw), request._owner_pointer, diagnostic,\n"
+     "                    len(diagnostic), _ctypes.byref(required))\n"
+     "            self._require_open()\n            return dispatch",
+     "            args = (_ctypes.byref(raw), request._owner_pointer, diagnostic,\n"
+     "                    len(diagnostic), _ctypes.byref(required))\n"
+     "            return dispatch",
      ABORT + "test_parent_checked_after_final_argument_preparation", INVALID),
 )
 

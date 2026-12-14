@@ -11,6 +11,7 @@ from ._errors import ErrorKind, MelError, _call_with_diagnostic, _local_error
 from ._ffi import _channel_capabilities
 from ._requests import ReturnRequest
 from ._scheduling_execute_task_ack import ExecuteTaskAckStream, _open_execute_task_ack
+from ._scheduling_prioritized import SchedulingPrioritizedTrackListCommand, _marshal_prioritized
 from ._scheduling_scan import SchedulingScanTask, _marshal_scan_task
 from ._scheduling_scan_performance import ScanPerformanceStream, _open_scan_performance
 from ._scheduling_schedule_created import ScheduleCreatedStream, _open_schedule_created
@@ -20,6 +21,7 @@ from ._scheduling_task_executing import TaskExecutingRepStream, _open_task_execu
 from ._scheduling_task_info import SchedulingTaskInfo, _marshal_task_info
 from ._scheduling_track import SchedulingTrackTask, _marshal_track_task
 from ._scheduling_update_track_list import UpdateTrackListStream, _open_update_track_list
+from ._track_list_request import TrackListRequest, _submit_track_list
 from ._types import ChannelCapability
 
 
@@ -131,6 +133,27 @@ class SchedulingChannel:
         """
         self._require_open()
         return self._submit_return(_marshal_track_task(task), "ams_mel_ir_scheduling_exec_track", "TrackTask")
+
+    def send_prioritized_tracks(self, command: SchedulingPrioritizedTrackListCommand) -> TrackListRequest:
+        """Submit one owned PrioritizedTrackList command; native admission requires Enabled.
+
+        Copies all ordered entries and the independently supplied count. The
+        returned observer yields a typed receipt or a binary MEL rejection;
+        it neither registers nor consumes UpdateTrackListResponse metadata.
+        Timeout and observer closure do not cancel admitted work. Serialize
+        with other operations on this owner, including close.
+        """
+        self._require_open()
+        raw, storage = _marshal_prioritized(command)
+
+        def submit(out, diagnostic, required):
+            dispatch = _native.ams_mel_ir_scheduling_send_prioritized_tracks
+            args = (_ctypes.byref(raw), out, diagnostic, len(diagnostic), _ctypes.byref(required))
+            self._require_open()
+            return dispatch(self._owner, *args)
+
+        # Keep the ctypes array (if any) alive through the synchronous call.
+        return _submit_track_list(submit)
 
     def _submit_return(self, raw: _native.IrTaskInfoV1 | _native.IrStareTaskV1 | _native.IrScanTaskV1
                        | _native.IrTrackTaskV1,

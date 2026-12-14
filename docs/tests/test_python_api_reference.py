@@ -459,5 +459,32 @@ class SchedulingTrackReferenceTests(unittest.TestCase):
                       files["api/SCHEDULING_TRACK_TARGET_CAPACITY.html"])
 
 
+class SchedulingPrioritizedReferenceTests(unittest.TestCase):
+    def test_prioritized_command_and_typed_binary_result(self):
+        model = reference.inventory(ROOT)
+        files, _ = reference.generate(ROOT)
+        modules = {module["name"]: module["exports"] for module in model["public_modules"]}
+        exports = {export["name"]: export for export in model["exports"]}
+        for name in ("SchedulingPrioritizedTrackListCommand", "SchedulingTrackData", "TrackListRequest",
+                     "TrackListCompleted", "TrackListRejected", "TrackListResponse"):
+            self.assertEqual([module for module, values in modules.items() if name in values], ["ams_mel.ir"])
+        command = exports["SchedulingPrioritizedTrackListCommand"]
+        self.assertEqual([(field["name"], field["annotation"]) for field in command["fields"]], [
+            ("schedule_time_ns", "int"), ("time_to_live_ns", "int"), ("command_id", "int"),
+            ("track_count", "int"), ("tracks", "tuple[SchedulingTrackData, ...]"),
+        ])
+        self.assertEqual([(field["name"], field["annotation"]) for field in exports["TrackListRejected"]["fields"]],
+                         [("code", "MelErrorCode"), ("description", "bytes")])
+        submit, = (m for m in exports["SchedulingChannel"]["members"] if m["name"] == "send_prioritized_tracks")
+        self.assertEqual(submit["signature"],
+                         "send_prioritized_tracks(self, command: SchedulingPrioritizedTrackListCommand) -> TrackListRequest")
+        wait, = (m for m in exports["TrackListRequest"]["members"] if m["name"] == "wait")
+        self.assertEqual(wait["signature"], "wait(self, timeout_ms: int) -> TrackListCompleted | TrackListRejected")
+        self.assertIn(b'api/SchedulingChannel.html#send_prioritized_tracks', files["api/TrackListRequest.html"])
+        for name in ("RangeAzimuthElevation", "TaskKind"):
+            self.assertIn(f"{name}.html".encode(), files["api/SchedulingTrackData.html"])
+        self.assertIn(b"TrackListResponse.html", files["api/TrackListCompleted.html"])
+
+
 if __name__ == "__main__":
     unittest.main()

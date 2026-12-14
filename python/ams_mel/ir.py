@@ -234,6 +234,8 @@ from ._scheduling_track import (
     SchedulingTrackTarget,
     SchedulingTrackTask,
 )
+from ._scheduling_prioritized import SchedulingPrioritizedTrackListCommand, SchedulingTrackData
+from ._track_list_request import TrackListCompleted, TrackListRejected, TrackListRequest
 from ._scheduling_execute_task_ack import (
     ExecuteTaskAck,
     ExecuteTaskAckCounters,
@@ -540,6 +542,11 @@ __all__ = [
     "SchedulingTrackParameters",
     "SchedulingTrackTarget",
     "SchedulingTrackTask",
+    "SchedulingTrackData",
+    "SchedulingPrioritizedTrackListCommand",
+    "TrackListRequest",
+    "TrackListCompleted",
+    "TrackListRejected",
     "TaskListAction",
     "ExecuteTaskAck",
     "ExecuteTaskAckCounters",
