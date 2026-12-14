@@ -1273,9 +1273,13 @@
   },
   "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)": {
     "abi": "ams_mel_ir_scheduling_exec_track",
-    "qualification": "not_established",
-    "raw": "python/ams_mel/_native.py",
-    "status": "raw_binding_only"
+    "dispatch": "python/ams_mel/_scheduling.py",
+    "public": "python/ams_mel/_scheduling.py",
+    "qualification": "mock_profile",
+    "status": "complete",
+    "symbol": "exec_track",
+    "task": "docs/py-mel-041-scheduling-track.md",
+    "test": "python/tests/test_ir_scheduling_track.py"
   },
   "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ExecuteTaskAck*const)>)": {
     "abi": "ams_mel_ir_scheduling_execute_task_ack_open",
@@ -1759,9 +1763,9 @@
     "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)"
   },
   "ir:type:ams::iface::irmel::IRSTTrackTask": {
-    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)",
-    "qualification": "not_established",
-    "status": "unverified"
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
   },
   "ir:type:ams::iface::irmel::IR_Directional": {
     "qualification": "mock_profile",
@@ -2048,14 +2052,14 @@
     "via": "ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)"
   },
   "ir:type:ams::iface::irmel::TrackTaskData": {
-    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)",
-    "qualification": "not_established",
-    "status": "unverified"
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
   },
   "ir:type:ams::iface::irmel::TrackTaskParam": {
-    "limit": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)",
-    "qualification": "not_established",
-    "status": "unverified"
+    "qualification": "mock_profile",
+    "status": "complete",
+    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
   },
   "ir:type:ams::iface::irmel::Uncertainty": {
     "qualification": "mock_profile",

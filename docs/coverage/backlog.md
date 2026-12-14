@@ -156,12 +156,6 @@ Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::IRSTTrackReport`
 
-### IRSTTrackTask.h — python (representation)
-
-Native: complete; audit; no assumed gain.
-
-- `ir:type:ams::iface::irmel::IRSTTrackTask`
-
 ### IR_Directional.h — rust (representation)
 
 Native: complete; audit; no assumed gain.
@@ -230,18 +224,6 @@ Native: complete; audit; no assumed gain.
 Native: complete; audit; no assumed gain.
 
 - `ir:type:ams::iface::irmel::TrackStatus`
-
-### TrackTaskData.h — python (representation)
-
-Native: complete; audit; no assumed gain.
-
-- `ir:type:ams::iface::irmel::TrackTaskData`
-
-### TrackTaskParam.h — python (representation)
-
-Native: complete; audit; no assumed gain.
-
-- `ir:type:ams::iface::irmel::TrackTaskParam`
 
 ### Uncertainty.h — rust (representation)
 
@@ -1638,9 +1620,8 @@ Native: complete; up to +3 inherited.
 
 ### SchedulingChannel — python (operation)
 
-Native: complete; up to +2 operation.
+Native: complete; up to +1 operation.
 
-- `ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)`
 - `ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)`
 
 ### StackedImageChannel — python (inherited)

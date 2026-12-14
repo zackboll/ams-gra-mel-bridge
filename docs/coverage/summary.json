@@ -73,14 +73,14 @@
       "percent": 22.58
     },
     "python": {
-      "complete": 57,
+      "complete": 58,
       "partial": 8,
       "native_only": 0,
-      "raw_binding_only": 107,
+      "raw_binding_only": 106,
       "missing": 138,
       "unverified": 0,
       "total": 310,
-      "percent": 18.39
+      "percent": 18.71
     }
   },
   "all/representation": {
@@ -115,14 +115,14 @@
       "percent": 41.56
     },
     "python": {
-      "complete": 155,
+      "complete": 158,
       "partial": 4,
       "native_only": 0,
       "raw_binding_only": 0,
       "missing": 38,
-      "unverified": 123,
+      "unverified": 120,
       "total": 320,
-      "percent": 48.44
+      "percent": 49.38
     }
   },
   "common/constants": {
@@ -577,14 +577,14 @@
       "percent": 47.62
     },
     "python": {
-      "complete": 16,
+      "complete": 17,
       "partial": 1,
       "native_only": 0,
-      "raw_binding_only": 4,
+      "raw_binding_only": 3,
       "missing": 0,
       "unverified": 0,
       "total": 21,
-      "percent": 76.19
+      "percent": 80.95
     }
   },
   "ir/constants": {
@@ -1039,14 +1039,14 @@
       "percent": 54.76
     },
     "python": {
-      "complete": 55,
+      "complete": 56,
       "partial": 5,
       "native_only": 0,
-      "raw_binding_only": 19,
+      "raw_binding_only": 18,
       "missing": 5,
       "unverified": 0,
       "total": 84,
-      "percent": 65.48
+      "percent": 66.67
     }
   },
   "ir/operation/Buffer": {
@@ -1459,14 +1459,14 @@
       "percent": 100.0
     },
     "python": {
-      "complete": 9,
+      "complete": 10,
       "partial": 0,
       "native_only": 0,
-      "raw_binding_only": 2,
+      "raw_binding_only": 1,
       "missing": 0,
       "unverified": 0,
       "total": 11,
-      "percent": 81.82
+      "percent": 90.91
     }
   },
   "ir/operation/StackedImageChannel": {
@@ -1627,14 +1627,14 @@
       "percent": 61.54
     },
     "python": {
-      "complete": 90,
+      "complete": 93,
       "partial": 4,
       "native_only": 0,
       "raw_binding_only": 0,
       "missing": 11,
-      "unverified": 12,
+      "unverified": 9,
       "total": 117,
-      "percent": 76.92
+      "percent": 79.49
     }
   },
   "ir/requirement/conditional": {
@@ -1669,14 +1669,14 @@
       "percent": 50.0
     },
     "python": {
-      "complete": 16,
+      "complete": 17,
       "partial": 0,
       "native_only": 0,
-      "raw_binding_only": 4,
+      "raw_binding_only": 3,
       "missing": 2,
       "unverified": 0,
       "total": 22,
-      "percent": 72.73
+      "percent": 77.27
     }
   },
   "ir/requirement/optional": {

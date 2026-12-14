@@ -80,7 +80,6 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)` | complete | complete | raw_binding_only | raw_binding_only |
 | `ir:operation:ams::iface::irmel::ImageChannel::send(CameraCommand)` | complete | complete | raw_binding_only | raw_binding_only |
-| `ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)` | complete | complete | complete | raw_binding_only |
 | `ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)` | complete | complete | complete | raw_binding_only |
 | `ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)` | complete | complete | raw_binding_only | complete |
 | `ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)` | complete | complete | raw_binding_only | complete |
@@ -111,7 +110,6 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:type:ams::iface::irmel::HotRegion` | complete | complete | unverified | complete |
 | `ir:type:ams::iface::irmel::HotRegionTypeEnum` | complete | complete | unverified | complete |
 | `ir:type:ams::iface::irmel::IRSTTrackReport` | complete | complete | unverified | complete |
-| `ir:type:ams::iface::irmel::IRSTTrackTask` | complete | complete | complete | unverified |
 | `ir:type:ams::iface::irmel::IR_Directional` | complete | complete | unverified | complete |
 | `ir:type:ams::iface::irmel::IrstTrackMode` | complete | complete | unverified | complete |
 | `ir:type:ams::iface::irmel::IrstTrackState` | complete | complete | unverified | complete |
@@ -126,8 +124,6 @@ Only differing classifications. [All rows](ledger.json) · [Engineering backlog]
 | `ir:type:ams::iface::irmel::TrackData` | complete | complete | complete | unverified |
 | `ir:type:ams::iface::irmel::TrackDataUpdate` | complete | complete | unverified | complete |
 | `ir:type:ams::iface::irmel::TrackStatus` | complete | complete | unverified | complete |
-| `ir:type:ams::iface::irmel::TrackTaskData` | complete | complete | complete | unverified |
-| `ir:type:ams::iface::irmel::TrackTaskParam` | complete | complete | complete | unverified |
 | `ir:type:ams::iface::irmel::Uncertainty` | complete | complete | unverified | complete |
 | `rf:operation:ams::iface::rfmel::BaseVirtualAperture::addStatusCallback(const std::function<void(BaseVirtualAperture&)>&)` | partial | partial | raw_binding_only | raw_binding_only |
 | `rf:operation:ams::iface::rfmel::BaseVirtualAperture::getAllInstances() const` | partial | partial | raw_binding_only | raw_binding_only |

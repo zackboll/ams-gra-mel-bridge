@@ -7765,7 +7765,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "complete",
-      "python": "raw_binding_only"
+      "python": "complete"
     },
     "requirement": "conditional",
     "required_types": [
@@ -7777,7 +7777,7 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "mock_profile",
-      "python": "not_established"
+      "python": "mock_profile"
     }
   },
   "ir:operation:ams::iface::irmel::SchedulingChannel::registerMetadataCallback(std::function<void(Channel&,const ExecuteTaskAck*const)>)": {
@@ -11123,7 +11123,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "complete",
-      "python": "unverified"
+      "python": "complete"
     },
     "members": {
       "fc6686c07e437ca0fb7a": "[[nodiscard]] std::uint32_t getCommandID() const",
@@ -11138,10 +11138,7 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "mock_profile",
-      "python": "not_established"
-    },
-    "limits": {
-      "python": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
+      "python": "mock_profile"
     },
     "family": "IRSTTrackTask.h"
   },
@@ -13180,7 +13177,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "complete",
-      "python": "unverified"
+      "python": "complete"
     },
     "members": {
       "724dfe97c7ddbdec20c6": "[[nodiscard]] std::int32_t getTargetID() const",
@@ -13192,10 +13189,7 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "mock_profile",
-      "python": "not_established"
-    },
-    "limits": {
-      "python": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
+      "python": "mock_profile"
     },
     "family": "TrackTaskData.h"
   },
@@ -13208,7 +13202,7 @@
       "native": "complete",
       "ada": "complete",
       "rust": "complete",
-      "python": "unverified"
+      "python": "complete"
     },
     "members": {
       "cf00e65456a359ef4502": "[[nodiscard]] std::chrono::nanoseconds getDurationNanoseconds() const",
@@ -13222,10 +13216,7 @@
       "native": "mock_profile",
       "ada": "mock_profile",
       "rust": "mock_profile",
-      "python": "not_established"
-    },
-    "limits": {
-      "python": "No verified safe value conversion through ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)"
+      "python": "mock_profile"
     },
     "family": "TrackTaskParam.h"
   },
