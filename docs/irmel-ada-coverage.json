@@ -2257,12 +2257,73 @@
     },
     {
       "id": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native consumer path or safe Ada binding exists for this declaration.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_health.cpp",
+          "symbol": "ams_mel_ir_health_lf_status_open"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_receive"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_get_counters"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_close"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_event_view"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_event_close"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Open_LF_Status"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Receive_LF_Status"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "LF_Status_Counters"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Close"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_lf_status.c",
+          "symbol": "lifecycle"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_lf_status_tests.adb",
+          "symbol": "Both"
+        },
+        {
+          "path": "native/tests/test_ir_lf_status.c",
+          "symbol": "contract"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_lf_status_tests.adb",
+          "symbol": "Retry"
+        }
+      ],
+      "notes": "IRMEL-ADA-046: independent one-shot HealthStatus registration only when LFStatus is advertised. Bounded owned polling and deferred cleanup.",
+      "limitations": [
+        "Separate mock only. No unregister or fault processing."
+      ],
       "representation": []
     },
     {
@@ -10915,12 +10976,41 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::FaultEnum",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native/Ada data representation for this upstream data declaration; all meaningful fields/alternatives remain unbound.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_receive"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_event_view"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "LF_Fault_Kind"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Receive_LF_Status"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_lf_status.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_lf_status_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-046: None, Caution, Warning, Failed = 0..3.",
+      "limitations": [
+        "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected."
+      ],
       "representation": []
     },
     {
@@ -12218,43 +12308,121 @@
     },
     {
       "id": "ir:type:ams::iface::irmel::LFStatus",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "Missing aperture configuration ID, LF ID, LF status and fault alternatives; Health callback is conditional on LF support.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_receive"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_event_view"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "LF_Status"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Receive_LF_Status"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_lf_status.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_lf_status_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-046: Owned counted aperture ID bytes, uint32 LF ID, independent state and fault.",
+      "limitations": [
+        "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected."
+      ],
       "representation": [
         {
           "upstream": "getApertureConfigID",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+              "symbol": "Receive_LF_Status"
+            }
+          ]
         },
         {
           "upstream": "getLFID",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+              "symbol": "Receive_LF_Status"
+            }
+          ]
         },
         {
           "upstream": "getLFStatus",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+              "symbol": "Receive_LF_Status"
+            }
+          ]
         },
         {
           "upstream": "getFault",
-          "status": "not_exposed",
-          "evidence": []
+          "status": "represented",
+          "evidence": [
+            {
+              "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+              "symbol": "Receive_LF_Status"
+            }
+          ]
         }
       ]
     },
     {
       "id": "ir:type:ams::iface::irmel::LFStatusEnum",
-      "status": "missing",
-      "native": [],
-      "ada": [],
-      "tests": [],
-      "notes": "No native/Ada data representation for this upstream data declaration; all meaningful fields/alternatives remain unbound.",
-      "limitations": [],
+      "status": "safe_ada",
+      "native": [
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_receive"
+        },
+        {
+          "path": "native/src/ir_lf_status.cpp",
+          "symbol": "ams_mel_ir_lf_status_event_view"
+        }
+      ],
+      "ada": [
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "LF_Status_Kind"
+        },
+        {
+          "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+          "symbol": "Receive_LF_Status"
+        }
+      ],
+      "tests": [
+        {
+          "path": "native/tests/test_ir_lf_status.c",
+          "symbol": "verify"
+        },
+        {
+          "path": "ada/tests/src/ams_mel_ir_lf_status_tests.adb",
+          "symbol": "Verify"
+        }
+      ],
+      "notes": "IRMEL-ADA-046: Initializing, Normal, Degraded = 0..2.",
+      "limitations": [
+        "Inbound only. Unknown enum values and identifiers longer than INT32_MAX bytes rejected."
+      ],
       "representation": []
     },
     {
@@ -17145,7 +17313,7 @@
     }
   ],
   "priorities": [
-    "Evaluate Health LFStatus; qualify StackedImage acquisition and image-format/buffer extensions as separate slices."
+    "Qualify StackedImage acquisition and image-format/buffer extensions as separate slices."
   ],
   "qualifications": [
     "Verified upstream Git commit/tree objects fetched from the two authoritative repositories; main has not advanced from the supplied reference base. Frozen objects and licenses are audit evidence, not extra native vendor inputs.",

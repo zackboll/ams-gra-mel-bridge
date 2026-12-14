@@ -1954,6 +1954,65 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_nuc_event_close";
+
+   type LF_Status_Metadata_Handle is new System.Address;
+   Null_LF_Status_Metadata : constant LF_Status_Metadata_Handle :=
+     LF_Status_Metadata_Handle (System.Null_Address);
+   type LF_Status_Event_Handle is new System.Address;
+   Null_LF_Status_Event    : constant LF_Status_Event_Handle :=
+     LF_Status_Event_Handle (System.Null_Address);
+   type IR_LF_Status_V1 is record
+      Aperture_Config_ID   : String_View_V1;
+      LF_ID, Status, Fault : Interfaces.Unsigned_32;
+   end record
+   with Convention => C;
+   pragma
+     Assert
+       (System.Address'Size /= 64
+          or else (IR_LF_Status_V1'Object_Size = 256 and then IR_LF_Status_V1'Alignment = 8));
+   function IR_Health_LF_Status_Open
+     (Handle              : Health_Handle;
+      Queue_Capacity      : Size_T;
+      Output              : access LF_Status_Metadata_Handle;
+      Registration        : access Interfaces.Unsigned_32;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_health_lf_status_open";
+   function IR_LF_Status_Receive
+     (Handle              : LF_Status_Metadata_Handle;
+      Timeout_MS          : Interfaces.Unsigned_32;
+      Output              : access LF_Status_Event_Handle;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_lf_status_receive";
+   function IR_LF_Status_Get_Counters
+     (Handle              : LF_Status_Metadata_Handle;
+      Output              : access Metadata_Counters_V1;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_lf_status_get_counters";
+   function IR_LF_Status_Close
+     (Handle              : access LF_Status_Metadata_Handle;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_lf_status_close";
+   function IR_LF_Status_Event_View
+     (Handle              : LF_Status_Event_Handle;
+      Output              : access System.Address;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_lf_status_event_view";
+   function IR_LF_Status_Event_Close
+     (Handle              : access LF_Status_Event_Handle;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_lf_status_event_close";
    function IR_C2_Submit_Camera_Command
      (Handle              : C2_Handle;
       Command             : access IR_Camera_Command_V1;

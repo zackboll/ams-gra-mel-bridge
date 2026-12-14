@@ -12,6 +12,28 @@ from ams_mel import _native
 
 
 class AbiTests(unittest.TestCase):
+    def test_lf_status_layout(self) -> None:
+        view = _native.IrLfStatusV1
+        self.assertEqual(ctypes.sizeof(view), 32)
+        self.assertEqual(ctypes.alignment(view), 8)
+        self.assertEqual((view.lf_id.offset, view.status.offset, view.fault.offset), (16, 20, 24))
+        pointer = ctypes.POINTER
+        owner = _native.IrLfStatusMetadataHandle
+        event = _native.IrLfStatusEventHandle
+        signatures = {
+            "health_lf_status_open": [_native.IrHealthHandle, ctypes.c_size_t, pointer(owner), pointer(ctypes.c_uint32)],
+            "lf_status_receive": [owner, ctypes.c_uint32, pointer(event)],
+            "lf_status_get_counters": [owner, pointer(_native.IrC2MetadataCountersV1)],
+            "lf_status_close": [pointer(owner)],
+            "lf_status_event_view": [event, pointer(pointer(view))],
+            "lf_status_event_close": [pointer(event)],
+        }
+        for suffix, args in signatures.items():
+            function = getattr(_native, "ams_mel_ir_" + suffix)
+            self.assertEqual(function.argtypes, args + [
+                _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
+            self.assertIs(function.restype, ctypes.c_int32)
+
     def test_los3d_layout(self) -> None:
         self.assertEqual(ctypes.sizeof(_native.IrLos3dV1), 152)
         self.assertEqual(_native.IrLos3dV1.reference_frame.offset, 144)
@@ -1920,6 +1942,12 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_ir_nuc_close",
                 "ams_mel_ir_nuc_event_view",
                 "ams_mel_ir_nuc_event_close",
+                "ams_mel_ir_health_lf_status_open",
+                "ams_mel_ir_lf_status_receive",
+                "ams_mel_ir_lf_status_get_counters",
+                "ams_mel_ir_lf_status_close",
+                "ams_mel_ir_lf_status_event_view",
+                "ams_mel_ir_lf_status_event_close",
                 "ams_mel_ir_c2_submit_camera_command",
                 "ams_mel_ir_stream_submit_camera_command",
                 "ams_mel_ir_camera_command_request_wait",
@@ -2107,8 +2135,8 @@ class AbiTests(unittest.TestCase):
                 "ams_mel_rf_product_rx_event_close",
             ),
         )
-        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 370)
-        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 370)
+        self.assertEqual(len(_native.BOUND_FUNCTION_NAMES), 376)
+        self.assertEqual(len(set(_native.BOUND_FUNCTION_NAMES)), 376)
         repository = Path(__file__).resolve().parents[2]
         exports = (repository / "native/src/exports.map").read_text(encoding="utf-8")
         exported = sorted(
@@ -2116,7 +2144,7 @@ class AbiTests(unittest.TestCase):
             for line in exports.splitlines()
             if line.strip().startswith("ams_mel_")
         )
-        self.assertEqual(len(exported), 370)
+        self.assertEqual(len(exported), 376)
         self.assertEqual(sorted(_native.BOUND_FUNCTION_NAMES), exported)
         for name in _native.BOUND_FUNCTION_NAMES:
             function = getattr(_native, name)

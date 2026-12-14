@@ -7,6 +7,8 @@
 #include "internal/channel_buffer_registration.hpp"
 #include "internal/channel_comms_metadata.hpp"
 #include "internal/ir_nuc.hpp"
+#include "internal/ir_lf_status.hpp"
+#include <cstdio>
 
 #include <irmel/library/health-status/HealthStatusChannel.h>
 
@@ -254,6 +256,8 @@ template<class Build> void callback(const std::shared_ptr<MetadataState>& state,
 
 enum class Lifecycle { Attached,Enabling,Enabled,Disabling,Failed,Closed };
 struct HealthState {
+    bool lf_advertised{};
+    std::shared_ptr<LfStatusState> lf_status;
     ams_mel_common::BufferRegistrations application_buffers;
     bool disable_failed{};
     std::shared_ptr<CommsMetadataState> comms_metadata;
@@ -267,21 +271,40 @@ void retain_failed(const std::shared_ptr<HealthState>& state) noexcept
 {
     static std::atomic<HealthState*> head{};bool expected=false;if(!state->retained.compare_exchange_strong(expected,true))return;state->emergency_self=state;auto* current=head.load(std::memory_order_relaxed);do{state->emergency_next=current;}while(!head.compare_exchange_weak(current,state.get(),std::memory_order_release,std::memory_order_relaxed));
 }
-bool has_health(const irmel::ChannelCapability& capability)
-{const auto& types=capability.getChannelTypes();return std::find(types.begin(),types.end(),irmel::ChannelType::HealthAndStatus)!=types.end();}
+bool inspect_health(HealthState& state)
+{
+    const auto capability = state.channel->getCapabilities();
+    state.lf_advertised = capability.getChannelMetadataCapabilities().contains(
+        irmel::ChannelMetadataCapabilityType::LFStatus);
+    const auto& types = capability.getChannelTypes();
+    return std::find(types.begin(), types.end(), irmel::ChannelType::HealthAndStatus) != types.end();
+}
 
 bool cleanup(const std::shared_ptr<HealthState>& state,bool retain_orphan)
 {
     std::shared_ptr<irmel::Channel> channel;std::shared_ptr<MetadataState> metadata;std::shared_ptr<NucState> nuc;bool disable=false;
     {std::lock_guard lock{state->mutex};if(state->requests!=0U)return false;if(state->cleanup_started)return !state->channel;state->cleanup_started=true;channel=state->channel;metadata=state->metadata;nuc=state->nuc;disable=state->enable_attempted;}
+    if (state->lf_status) state->lf_status->await_copy();
     if(nuc)nuc->deactivate();
     if(metadata){std::lock_guard lock{metadata->mutex};if(metadata->lifecycle==MetadataLifecycle::Active)metadata->lifecycle=MetadataLifecycle::Inactive;}
     bool ok=!state->disable_failed;if(disable&&channel){try{if(channel->disable()!=irmel::Return::Success)ok=false;}catch(...){ok=false;}}
     state->disable_failed=!ok;
     bool detached=!channel;if(channel){try{detached=state->session->control->detachChannel(channel)==irmel::Return::Success;}catch(...){detached=false;}}
-    if(!detached){{std::lock_guard lock{state->mutex};state->cleanup_started=false;}if(metadata)metadata->fail();if(nuc)nuc->fail();if(state->comms_metadata)state->comms_metadata->deactivate(true);if(retain_orphan)retain_failed(state);return false;}
+    if (!detached) {
+        // Publish sticky failure before allowing a retry. An entered callback
+        // may still be parked in the live provider; do not drain it here.
+        if (state->lf_status) state->lf_status->stop(true);
+        if (metadata) metadata->fail();
+        if (nuc) nuc->fail();
+        if (state->comms_metadata) state->comms_metadata->deactivate(true);
+        if (retain_orphan) retain_failed(state);
+        std::lock_guard lock{state->mutex};
+        state->cleanup_started = false;
+        return false;
+    }
     {std::lock_guard lock{state->mutex};state->health.reset();state->channel.reset();state->lifecycle=Lifecycle::Closed;state->enable_attempted=false;}channel.reset();
     if(metadata){std::unique_lock lock{metadata->mutex};metadata->callbacks_done.wait(lock,[&]{return metadata->callbacks.load(std::memory_order_acquire)==0U;});if(metadata->lifecycle!=MetadataLifecycle::Failed)metadata->lifecycle=MetadataLifecycle::Stopped;metadata->ready.notify_all();}
+    if (state->lf_status) state->lf_status->drain(!ok);
     if(nuc)nuc->drain_and_stop();
     if(state->comms_metadata) {
         if (!ok) state->comms_metadata->deactivate(true);
@@ -453,7 +476,7 @@ extern "C" ams_mel_status_t ams_mel_ir_health_open(const ams_mel_session* sessio
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("",out,capacity,required);if(!session||!session->state||!config||!output||*output||(!out&&capacity)||config->channel_type!=AMS_MEL_IR_CHANNEL_HEALTH_AND_STATUS||!valid_view(config->channel_id.descriptive_label)||!valid_view(config->platform_id.descriptive_label)||!valid_view(config->sensor_location.key)||!valid_view(config->sensor_location.system_name))return AMS_MEL_INVALID_ARGUMENT;std::shared_ptr<HealthState> state;
-    try{state=std::make_shared<HealthState>();state->session=session->state;mel::ForeignKey key{copy_view(config->sensor_location.key),copy_view(config->sensor_location.system_name)};mel::ComponentLocation location{config->sensor_location.offset_x_m,config->sensor_location.offset_y_m,config->sensor_location.offset_z_m,key};irmel::Config upstream{convert_id(config->channel_id),irmel::ChannelType::HealthAndStatus,convert_id(config->platform_id),std::move(location),{},false,false};state->channel=state->session->control->attachChannel(upstream);if(!state->channel){diagnostic("attachChannel returned null",out,capacity,required);return AMS_MEL_FACTORY_FAILED;}state->health=std::dynamic_pointer_cast<irmel::HealthStatusChannel>(state->channel);if(!state->health||!has_health(state->channel->getCapabilities())){bool detached=false;try{detached=state->session->control->detachChannel(state->channel)==irmel::Return::Success;}catch(...){}if(!detached)retain_failed(state);diagnostic(detached?"attached channel is not compatible HealthAndStatus":"incompatible HealthAndStatus channel and detach failed",out,capacity,required);return detached?AMS_MEL_INITIALIZATION_FAILED:AMS_MEL_PROVIDER_FAILED;}auto owner=std::make_unique<ams_mel_ir_health>();owner->state=std::move(state);*output=owner.release();return AMS_MEL_OK;}catch(const std::bad_alloc&){if(state&&state->channel)retain_failed(state);diagnostic("allocation failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}catch(...){if(state&&state->channel)retain_failed(state);diagnostic("provider exception during Health open",out,capacity,required);return AMS_MEL_PROVIDER_EXCEPTION;}
+    try{state=std::make_shared<HealthState>();state->session=session->state;mel::ForeignKey key{copy_view(config->sensor_location.key),copy_view(config->sensor_location.system_name)};mel::ComponentLocation location{config->sensor_location.offset_x_m,config->sensor_location.offset_y_m,config->sensor_location.offset_z_m,key};irmel::Config upstream{convert_id(config->channel_id),irmel::ChannelType::HealthAndStatus,convert_id(config->platform_id),std::move(location),{},false,false};state->channel=state->session->control->attachChannel(upstream);if(!state->channel){diagnostic("attachChannel returned null",out,capacity,required);return AMS_MEL_FACTORY_FAILED;}state->health=std::dynamic_pointer_cast<irmel::HealthStatusChannel>(state->channel);if(!state->health||!inspect_health(*state)){bool detached=false;try{detached=state->session->control->detachChannel(state->channel)==irmel::Return::Success;}catch(...){}if(!detached)retain_failed(state);diagnostic(detached?"attached channel is not compatible HealthAndStatus":"incompatible HealthAndStatus channel and detach failed",out,capacity,required);return detached?AMS_MEL_INITIALIZATION_FAILED:AMS_MEL_PROVIDER_FAILED;}auto owner=std::make_unique<ams_mel_ir_health>();owner->state=std::move(state);*output=owner.release();return AMS_MEL_OK;}catch(const std::bad_alloc&){if(state&&state->channel)retain_failed(state);diagnostic("allocation failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}catch(...){if(state&&state->channel)retain_failed(state);diagnostic("provider exception during Health open",out,capacity,required);return AMS_MEL_PROVIDER_EXCEPTION;}
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_health_enable(ams_mel_ir_health* health,char* out,std::size_t capacity,std::size_t* required) noexcept
@@ -531,9 +554,53 @@ extern "C" ams_mel_status_t ams_mel_ir_health_metadata_event_close(ams_mel_ir_he
 {
     const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!event||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{delete std::exchange(*event,nullptr);return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
 
-extern "C" ams_mel_status_t ams_mel_ir_health_close(ams_mel_ir_health** health,char* out,std::size_t capacity,std::size_t* required) noexcept
+extern "C" ams_mel_status_t ams_mel_ir_health_close(
+    ams_mel_ir_health **health, char *out, std::size_t capacity, std::size_t *required) noexcept
 {
-    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!health||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;auto* owner=*health;if(!owner)return AMS_MEL_OK;try{auto state=owner->state;bool now;std::shared_ptr<MetadataState> metadata;std::shared_ptr<NucState> nuc;{std::lock_guard lock{state->mutex};if(state->application_buffers.count)return AMS_MEL_PROVIDER_FAILED;state->lifecycle=Lifecycle::Closed;if(state->comms_metadata)state->comms_metadata->deactivate();now=state->requests==0U;metadata=state->metadata;nuc=state->nuc;}if(metadata){std::lock_guard lock{metadata->mutex};if(metadata->lifecycle==MetadataLifecycle::Active)metadata->lifecycle=MetadataLifecycle::Inactive;metadata->ready.notify_all();}if(nuc)nuc->deactivate();if(!now){*health=nullptr;delete owner;return AMS_MEL_OK;}const bool ok=cleanup(state,false);if(state->channel){diagnostic("Health detach failed; provider state retained",out,capacity,required);return AMS_MEL_PROVIDER_FAILED;}*health=nullptr;delete owner;if(!ok){diagnostic("Health disable failed",out,capacity,required);return AMS_MEL_PROVIDER_FAILED;}return AMS_MEL_OK;}catch(...){diagnostic("Health close failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}}
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    diagnostic("", out, capacity, required);
+    if (!health || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
+    auto *owner = *health;
+    if (!owner) return AMS_MEL_OK;
+    try {
+        auto state = owner->state;
+        bool now;
+        std::shared_ptr<MetadataState> metadata;
+        std::shared_ptr<NucState> nuc;
+        {
+            std::lock_guard lock{state->mutex};
+            if (state->application_buffers.count) return AMS_MEL_PROVIDER_FAILED;
+            state->lifecycle = Lifecycle::Closed;
+            if (state->lf_status) state->lf_status->stop();
+            if (state->comms_metadata) state->comms_metadata->deactivate();
+            now = state->requests == 0U;
+            metadata = state->metadata;
+            nuc = state->nuc;
+        }
+        if (metadata) {
+            std::lock_guard lock{metadata->mutex};
+            if (metadata->lifecycle == MetadataLifecycle::Active)
+                metadata->lifecycle = MetadataLifecycle::Inactive;
+            metadata->ready.notify_all();
+        }
+        if (nuc) nuc->deactivate();
+        const bool ok = !now || cleanup(state, false);
+        if (now && state->channel) {
+            diagnostic("Health detach failed; provider state retained", out, capacity, required);
+            return AMS_MEL_PROVIDER_FAILED;
+        }
+        *health = nullptr;
+        delete owner;
+        if (!ok) {
+            diagnostic("Health disable failed", out, capacity, required);
+            return AMS_MEL_PROVIDER_FAILED;
+        }
+        return AMS_MEL_OK;
+    } catch (...) {
+        diagnostic("Health close failed", out, capacity, required);
+        return AMS_MEL_INTERNAL_ERROR;
+    }
+}
 
 /* IRMEL-ADA-002: opt-in @Optional HealthStatusChannel NUC_TempData
  * registration, independent of ams_mel_ir_health_metadata_open. */
@@ -565,4 +632,71 @@ extern "C" ams_mel_status_t ams_mel_ir_health_nuc_open(
     }
     return ams_mel::internal::open_nuc_owner(*channel, state, output, registration, out,
                                              capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_health_lf_status_open(
+    ams_mel_ir_health *health, std::size_t depth, ams_mel_ir_lf_status_metadata **output,
+    ams_mel_ir_return_t *registration, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    diagnostic("", out, capacity, required);
+    if (!health || !health->state || !depth || !output || *output || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
+    const auto state = health->state;
+    if (!state->lf_advertised) {
+        diagnostic("LFStatus not advertised", out, capacity, required);
+        return AMS_MEL_INITIALIZATION_FAILED;
+    }
+    try {
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (std::getenv("AMS_MEL_TEST_LF_ALLOCATION")) throw std::bad_alloc{};
+#endif
+        auto queue = std::make_shared<LfStatusState>(depth);
+        auto owner = std::make_unique<ams_mel_ir_lf_status_metadata>();
+        owner->state = queue;
+        using Message = irmel::LFStatus;
+        std::function<void(irmel::Channel&, const Message*)> callback =
+            [queue](irmel::Channel&, const Message *value) noexcept { queue->receive(value); };
+        std::shared_ptr<irmel::HealthStatusChannel> channel;
+        {
+            std::lock_guard lock{state->mutex};
+            if (state->lf_status || !state->health ||
+                (state->lifecycle != Lifecycle::Attached && state->lifecycle != Lifecycle::Enabled)) {
+                diagnostic("LFStatus ineligible or already attempted", out, capacity, required);
+                return AMS_MEL_INVALID_ARGUMENT;
+            }
+            state->lf_status = queue;
+            ++state->requests;
+            channel = state->health;
+        }
+        // Provider reentry can consume health. Only use the counted graph below.
+        ams_mel_status_t status = AMS_MEL_OK;
+        try {
+            const auto result = channel->registerMetadataCallback(std::move(callback));
+            const auto code = static_cast<std::uint32_t>(result);
+            if (registration) *registration = code;
+            if (result != irmel::Return::Success) {
+                char text[96];
+                std::snprintf(text, sizeof text, "LFStatus registration refused: Return=%lu",
+                              static_cast<unsigned long>(code));
+                diagnostic(text, out, capacity, required);
+                status = AMS_MEL_PROVIDER_FAILED;
+            }
+        } catch (...) {
+            diagnostic("LFStatus registration threw", out, capacity, required);
+            status = AMS_MEL_PROVIDER_EXCEPTION;
+        }
+        if (status != AMS_MEL_OK) queue->stop(true);
+        channel.reset();
+        if (!finish_health_request(state) && status == AMS_MEL_OK) {
+            queue->stop(true);
+            diagnostic("LFStatus deferred cleanup failed", out, capacity, required);
+            return AMS_MEL_PROVIDER_FAILED;
+        }
+        if (status == AMS_MEL_OK) *output = owner.release();
+        return status;
+    } catch (...) {
+        diagnostic("LFStatus preparation failed", out, capacity, required);
+        return AMS_MEL_INTERNAL_ERROR;
+    }
 }

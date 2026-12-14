@@ -3848,6 +3848,49 @@ extern "C" {
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
+    pub fn ams_mel_ir_health_lf_status_open(
+        health: *mut AmsMelIrHealth,
+        queue_capacity: usize,
+        out: *mut *mut AmsMelIrLfStatusMetadata,
+        out_registration: *mut AmsMelIrReturn,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_lf_status_receive(
+        metadata: *mut AmsMelIrLfStatusMetadata,
+        timeout_ms: u32,
+        out: *mut *mut AmsMelIrLfStatusEvent,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_lf_status_get_counters(
+        metadata: *const AmsMelIrLfStatusMetadata,
+        out: *mut AmsMelIrC2MetadataCountersV1,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_lf_status_close(
+        metadata: *mut *mut AmsMelIrLfStatusMetadata,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_lf_status_event_view(
+        event: *const AmsMelIrLfStatusEvent,
+        out: *mut *const AmsMelIrLfStatusV1,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_lf_status_event_close(
+        event: *mut *mut AmsMelIrLfStatusEvent,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
     pub fn ams_mel_ir_c2_submit_camera_command(
         c2: *mut AmsMelIrC2,
         command: *const AmsMelIrCameraCommandV1,
@@ -6737,4 +6780,20 @@ extern "C" {
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
+}
+
+#[repr(C)]
+pub struct AmsMelIrLfStatusMetadata {
+    _private: [u8; 0],
+}
+#[repr(C)]
+pub struct AmsMelIrLfStatusEvent {
+    _private: [u8; 0],
+}
+#[repr(C)]
+pub struct AmsMelIrLfStatusV1 {
+    pub aperture_config_id: AmsMelStringViewV1,
+    pub lf_id: u32,
+    pub status: u32,
+    pub fault: u32,
 }

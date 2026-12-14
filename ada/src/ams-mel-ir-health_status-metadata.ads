@@ -1,6 +1,6 @@
 private with Ada.Containers.Vectors;
 private with Ada.Finalization;
-private with Ada.Strings.Unbounded;
+with Ada.Strings.Unbounded;
 private with AMS.MEL_C_API;
 with AMS.MEL.Status;
 with AMS.MEL.IR.NUC;
@@ -341,7 +341,72 @@ package AMS.MEL.IR.Health_Status.Metadata is
    --  @param Stream NUC owner to close.
    --  @exception Provider_Error Native close failed.
 
+   type LF_Status_Kind is (Initializing, Normal, Degraded);
+   --  Local Function status reported independently of fault.
+   --  @enum Initializing Initialization in progress.
+   --  @enum Normal Normal status.
+   --  @enum Degraded Degraded status.
+
+   type LF_Fault_Kind is (None, Caution, Warning, Failed);
+   --  Local Function fault reported by the provider.
+   --  @enum None No fault.
+   --  @enum Caution Minor fault.
+   --  @enum Warning Major fault.
+   --  @enum Failed Severe fault.
+
+   type LF_Status is record
+      Aperture_Config_ID : Ada.Strings.Unbounded.Unbounded_String;
+      LF_ID              : Interfaces.Unsigned_32;
+      State              : LF_Status_Kind;
+      Fault              : LF_Fault_Kind;
+   end record;
+   --  Independent snapshot, valid after channel and Session closure.
+   --  @field Aperture_Config_ID Complete identifier bytes, possibly empty or containing NUL.
+   --  @field LF_ID Unsigned Local Function identifier, including zero.
+   --  @field State Reported status without fault-based inference.
+   --  @field Fault Reported fault without status-based inference.
+
+   type LF_Status_Stream is limited private;
+   --  Independent polling owner. Serialize use with Close. Finalization attempts
+   --  non-raising cleanup. Disable and Enable preserve this registration.
+
+   function Open_LF_Status
+     (Channel : Health_Channel; Queue_Capacity : Positive := 16) return LF_Status_Stream;
+   --  Registers only the advertised LFStatus callback. The provider may deliver
+   --  synchronously. A provider attempt consumes the slot even on failure.
+   --  @param Channel Attached or enabled HealthStatus owner.
+   --  @param Queue_Capacity Positive bound; full queues drop incoming valid events.
+   --  @return Independent receiver, not part of the six-kind Open operation.
+   --  @exception Provider_Error Missing capability, duplicate, invalid owner or registration failure.
+
+   function Receive_LF_Status
+     (Stream : LF_Status_Stream; Timeout_Milliseconds : Natural := 0) return LF_Status;
+   --  Drains accepted snapshots before reporting terminal status.
+   --  @param Stream Open LFStatus receiver.
+   --  @param Timeout_Milliseconds Maximum wait; zero polls without cancellation.
+   --  @return Oldest queued owned snapshot.
+   --  @exception Timeout_Error No event available before the deadline.
+   --  @exception Stream_Stopped Channel closed and queue drained normally.
+   --  @exception Provider_Error Closed receiver, failed copy, cleanup or native error.
+
+   function LF_Status_Counters (Stream : LF_Status_Stream) return Metadata_Counters;
+   --  Reads the independent saturating counters without consuming an event.
+   --  @param Stream Open LFStatus receiver.
+   --  @return Callback entries, full-queue drops and malformed payloads.
+   --  @exception Provider_Error Closed receiver or native query failure.
+
+   procedure Close (Stream : in out LF_Status_Stream);
+   --  Idempotently stops consumption without closing the channel or unregistering.
+   --  @param Stream LFStatus receiver to release.
+   --  @exception Provider_Error Native cleanup failure.
+
 private
+   type LF_Status_Stream is new Ada.Finalization.Limited_Controlled with record
+      Handle : aliased AMS.MEL_C_API.LF_Status_Metadata_Handle :=
+        AMS.MEL_C_API.Null_LF_Status_Metadata;
+   end record;
+   overriding
+   procedure Finalize (Stream : in out LF_Status_Stream);
    type NUC_Stream is new Ada.Finalization.Limited_Controlled with record
       Handle : aliased AMS.MEL_C_API.NUC_Metadata_Handle := AMS.MEL_C_API.Null_NUC_Metadata;
    end record;

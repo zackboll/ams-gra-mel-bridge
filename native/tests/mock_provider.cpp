@@ -2113,7 +2113,7 @@ bool track_buffer_metadata(const std::string& scenario)
 }
 bool common_metadata_scenario(const std::string& scenario)
 {
-    return scenario == "registration020-los45-buffer" || scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
+    return scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
            scenario == "registration020-scheduling-complete" ||
            track_buffer_metadata(scenario);
 }
@@ -2160,7 +2160,7 @@ public:
             else publish(channel, 0xabcdef01U, 0xfedcba98U);
             record("common_comms_registration_callback_returned");
         }
-        if (scenario == "registration020-los45-buffer" || scenario == "common-meta-sync" || scenario == "common-meta-partial" ||
+        if (scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario == "common-meta-sync" || scenario == "common-meta-partial" ||
             scenario == "common-meta-throw") {
             irmel::ChannelCommsTestRep report{0xabcdef01U, 0xfedcba98U};
             callback_(channel, &report);
@@ -4750,12 +4750,21 @@ mel::MFA_SecurityAuditRecord security_record(unsigned alternative)
     return value;
 }
 
+std::function<void()> emit_lf;
+extern "C" __attribute__((visibility("default"))) void mock_emit_lf()
+{
+    auto deliver = emit_lf;
+    deliver();
+}
+
 class MockHealthStatusChannel final : public irmel::HealthStatusChannel {
 ApplicationRegistration application_registration_;
 public:
     explicit MockHealthStatusChannel(std::string scenario) : scenario_{std::move(scenario)} {}
     ~MockHealthStatusChannel() override
     {
+        if (lf_routed_) emit_lf = {};
+        if (lf_) lf_(*this, nullptr); // retained even after refusal or throw
         nuc_.finish(*this, scenario_);
         if (scenario_ == "health-register-partial" && mfa_callback_) {
             auto value=rich_mfa_status(); record("retained_health_callback_invoked");
@@ -4798,22 +4807,73 @@ public:
     Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
         if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true);
         return Return::NotSupported; }
-    Return enable() override { enabled_=true;record("health_enabled");standalone_enable_hook();return scenario_=="health-enable-fail"?Return::Fail:Return::Success; }
+    Return enable() override { enabled_=true;record("health_enabled");standalone_enable_hook();if(lf_)publish_lf(++lf_enables_);return scenario_=="health-enable-fail"?Return::Fail:Return::Success; }
     Return disable() override { enabled_=false;record("health_disabled");if(standalone_disable_scenario(scenario_))return standalone_disable(scenario_,4U);if(scenario_=="health-metadata-nonquiescing-disable"){const char* base=std::getenv("AMS_MEL_TEST_HEALTH_CALLBACK_BARRIER");if(!base)std::abort();wait_for_file(std::string{base}+".entered");record("disable_returned_with_health_callback_active");}return scenario_ == "common-meta-disable-fail" ? Return::Fail : Return::Success; }
     irmel::ChannelCapability getCapabilities() const override
-    { auto value=rich_channel_capability();value.setChannelTypes({irmel::ChannelType::HealthAndStatus});value.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::MFAStatus,irmel::ChannelMetadataCapabilityType::BITStatus,irmel::ChannelMetadataCapabilityType::SubsystemStatusResp,irmel::ChannelMetadataCapabilityType::MFAStatusDetailed});return value; }
+    {
+        auto value = rich_channel_capability();
+        value.setChannelTypes({irmel::ChannelType::HealthAndStatus});
+        using Type = irmel::ChannelMetadataCapabilityType;
+        std::set<Type> types{Type::MFAStatus, Type::BITStatus, Type::SubsystemStatusResp, Type::MFAStatusDetailed};
+        if (scenario_.find("lf46-") != std::string::npos && scenario_ != "lf46-absent")
+            types.insert(Type::LFStatus);
+        value.setChannelMetadataCapabilities(types);
+        return value;
+    }
     Return registerMetadataCallback(CommonCommsCallback callback) override { return common_comms_.install(scenario_, *this, std::move(callback)); }
-    Return registerMetadataCallback(std::function<void(irmel::Channel&,const irmel::LFStatus*const)>) override{return Return::NotSupported;}
+    using LFCallback = std::function<void(irmel::Channel&, const irmel::LFStatus*)>;
+    LFCallback lf_;
+    bool lf_routed_{};
+    unsigned lf_enables_{};
+    void publish_lf(unsigned index)
+    {
+        irmel::LFStatus value;
+        value.setApertureConfigID(index == 0 ? std::string{"A\0B", 3} :
+                                  index == 1 ? "" : index == 2 ? std::string(8192, 'z') : "scope");
+        value.setLFID(index == 1 ? UINT32_MAX : index);
+        value.setLFStatus(static_cast<irmel::LFStatusEnum>(index == 4 ? 3 : index % 3));
+        value.setFault(static_cast<irmel::FaultEnum>(index == 5 ? UINT32_MAX : (index + 2) % 4));
+        lf_(*this, &value);
+        value.setApertureConfigID("changed");
+    }
+    Return registerMetadataCallback(LFCallback callback) override
+    {
+        if (lf_ || scenario_ == "lf46-absent") std::abort();
+        if (scenario_.find("lf46-") == std::string::npos) return Return::NotSupported;
+        lf_ = std::move(callback);
+        publish_lf(0);
+        if (scenario_ == "lf46-unsupported") return Return::NotSupported;
+        if (scenario_ == "lf46-fail") return Return::Fail;
+        if (scenario_ == "lf46-unknown") return static_cast<Return>(77U);
+        if (scenario_ == "lf46-throw") throw std::runtime_error("LFStatus registration");
+        if (scenario_ == "lf46-reentry") {
+            auto hook = std::exchange(registration_reentry, nullptr);
+            if (!hook) std::abort();
+            hook();
+            publish_lf(1);
+        } else if (scenario_ == "lf46-copy" || scenario_ == "lf46-drain" || scenario_ == "lf46-refusal") {
+            lf_routed_ = true;
+            emit_lf = [this, deliver = lf_] {
+                irmel::LFStatus message;
+                message.setApertureConfigID(std::string(8192, 'z'));
+                deliver(*this, &message);
+            };
+        } else {
+            for (unsigned i = 1; i <= 5; ++i) publish_lf(i);
+            lf_(*this, nullptr);
+        }
+        return Return::Success;
+    }
     Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_Status*const)> cb) override{mfa_callback_=std::move(cb);if(rich()){auto value=rich_mfa_status();mfa_callback_(*this,&value);}if(scenario_=="health-allocation"){auto value=rich_mfa_status();mfa_callback_(*this,&value);}if(scenario_=="health-malformed"){auto bad=rich_mfa_status();bad.setMFAStateDescription(std::string{"bad\xC3\x28",5});mfa_callback_(*this,&bad);auto good=rich_mfa_status();mfa_callback_(*this,&good);}return Return::Success;}
     Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::BIT_Status*const)> cb) override{bit_callback_=std::move(cb);if(rich()){auto value=rich_bit_status();bit_callback_(*this,&value);}if(scenario_=="health-allocation"){(void)setenv("AMS_MEL_TEST_HEALTH_CALLBACK_FAILURE","allocation",1);auto value=rich_bit_status();bit_callback_(*this,&value);(void)unsetenv("AMS_MEL_TEST_HEALTH_CALLBACK_FAILURE");}return Return::Success;}
     Return registerMetadataCallback(std::function<void(irmel::Channel&,const irmel::SubsystemStatusResp*const)> cb) override{subsystem_callback_=std::move(cb);if(scenario_=="health-register-partial")return Return::Fail;if(rich()){auto value=rich_subsystem_status();subsystem_callback_(*this,&value);}return Return::Success;}
     Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::DiscreteStatus*const)> cb) override{discrete_callback_=std::move(cb);if(rich()){std::vector<mel::NameValuePair> pairs{{"duplicate","one"},{"duplicate",""},{"utf8","\xE2\x82\xAC"}};mel::DiscreteStatus value{pairs};discrete_callback_(*this,&value);}return Return::Success;}
     Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_SecurityAuditRecord*const)> cb) override{security_callback_=std::move(cb);if(rich())for(unsigned i=0;i<7U;++i){auto value=security_record(i);security_callback_(*this,&value);}return Return::Success;}
     Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_StatusDetailed*const)> cb) override{detailed_callback_=std::move(cb);if(rich()){std::vector<mel::NameValuePair> pairs{{"load","23"},{"load",""},{"label","\xCE\xBC"}};mel::MFA_StatusDetailed value{pairs};detailed_callback_(*this,&value);}if(scenario_=="health-metadata-nonquiescing-disable")producer_=std::thread{[this]{const char* base=std::getenv("AMS_MEL_TEST_HEALTH_CALLBACK_BARRIER");if(!base)std::abort();wait_for_file(std::string{base}+".start");auto value=rich_mfa_status();mfa_callback_(*this,&value);record("health_callback_returned");}};return Return::Success;}
-    Return registerMetadataCallback(NucCallback cb) override{return nuc_.register_callback(scenario_,*this,std::move(cb));}
+    Return registerMetadataCallback(NucCallback cb) override{return nuc_.register_callback(scenario_ == "registration020-lf46-buffer" ? "nuc-rich" : scenario_,*this,std::move(cb));}
 private:
     MockCommonComms common_comms_{4U};
-    bool rich()const{return scenario_=="health-rich"||scenario_=="health-overflow";}
+    bool rich()const{return scenario_=="registration020-lf46-buffer"||scenario_=="health-rich"||scenario_=="health-overflow";}
     std::string scenario_;bool enabled_{};std::thread producer_;MockNuc nuc_;
     std::function<void(irmel::Channel&,const mel::MFA_Status*const)> mfa_callback_;
     std::function<void(irmel::Channel&,const mel::BIT_Status*const)> bit_callback_;
@@ -8249,7 +8309,7 @@ public:
             !std::dynamic_pointer_cast<MockSchedulingChannel>(channel) &&
             !std::dynamic_pointer_cast<MockStackedImageChannel>(channel)) std::abort();
         if (instance_ == "candidate43-detach-fail" || instance_ == "preproc44-detach-fail" ||
-            instance_.ends_with("los45-refusal")) {
+            instance_.ends_with("los45-refusal") || instance_ == "lf46-refusal") {
             if (!detach_failed_) {
                 retained_image_ = channel;
                 detach_failed_ = true;

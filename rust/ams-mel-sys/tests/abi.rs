@@ -6,6 +6,59 @@ use std::process::Command;
 use ams_mel_sys::*;
 
 #[test]
+fn lf_status_signatures_and_layout() {
+    use std::ffi::c_char;
+    assert_eq!(size_of::<AmsMelIrLfStatusV1>(), 32);
+    assert_eq!(align_of::<AmsMelIrLfStatusV1>(), 8);
+    assert_eq!(offset_of!(AmsMelIrLfStatusV1, lf_id), 16);
+    assert_eq!(offset_of!(AmsMelIrLfStatusV1, status), 20);
+    assert_eq!(offset_of!(AmsMelIrLfStatusV1, fault), 24);
+    let _: unsafe extern "C" fn(
+        *mut AmsMelIrHealth,
+        usize,
+        *mut *mut AmsMelIrLfStatusMetadata,
+        *mut AmsMelIrReturn,
+        *mut c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_health_lf_status_open;
+    let _: unsafe extern "C" fn(
+        *mut AmsMelIrLfStatusMetadata,
+        u32,
+        *mut *mut AmsMelIrLfStatusEvent,
+        *mut c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_lf_status_receive;
+    let _: unsafe extern "C" fn(
+        *const AmsMelIrLfStatusMetadata,
+        *mut AmsMelIrC2MetadataCountersV1,
+        *mut c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_lf_status_get_counters;
+    let _: unsafe extern "C" fn(
+        *mut *mut AmsMelIrLfStatusMetadata,
+        *mut c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_lf_status_close;
+    let _: unsafe extern "C" fn(
+        *const AmsMelIrLfStatusEvent,
+        *mut *const AmsMelIrLfStatusV1,
+        *mut c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_lf_status_event_view;
+    let _: unsafe extern "C" fn(
+        *mut *mut AmsMelIrLfStatusEvent,
+        *mut c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_lf_status_event_close;
+}
+
+#[test]
 fn los3d_signatures_and_layout() {
     let _: unsafe extern "C" fn(
         *mut AmsMelIrStream,
@@ -1789,8 +1842,8 @@ fn raw_inventory_matches_production_exports() {
         .collect();
     declared.sort_unstable();
     exported.sort_unstable();
-    assert_eq!(declared.len(), 370);
-    assert_eq!(exported.len(), 370);
+    assert_eq!(declared.len(), 376);
+    assert_eq!(exported.len(), 376);
     assert!(declared.windows(2).all(|pair| pair[0] != pair[1]));
     assert!(exported.windows(2).all(|pair| pair[0] != pair[1]));
     assert_eq!(declared, exported);

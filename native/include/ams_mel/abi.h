@@ -2837,6 +2837,56 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_nuc_event_close(
     ams_mel_ir_nuc_event **event, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
+/* Independent @RequiredIfLFSupport registration. Status and fault are
+ * independent, pinned uint32 codes. The aperture ID is a counted byte string
+ * (including embedded zeroes), NULL/0 when empty. Unknown codes, null
+ * payloads and IDs exceeding INT32_MAX bytes count as malformed. */
+typedef struct ams_mel_ir_lf_status_metadata ams_mel_ir_lf_status_metadata;
+typedef struct ams_mel_ir_lf_status_event ams_mel_ir_lf_status_event;
+#define AMS_MEL_IR_LF_INITIALIZING UINT32_C(0)
+#define AMS_MEL_IR_LF_NORMAL UINT32_C(1)
+#define AMS_MEL_IR_LF_DEGRADED UINT32_C(2)
+#define AMS_MEL_IR_LF_FAULT_NONE UINT32_C(0)
+#define AMS_MEL_IR_LF_FAULT_CAUTION UINT32_C(1)
+#define AMS_MEL_IR_LF_FAULT_WARNING UINT32_C(2)
+#define AMS_MEL_IR_LF_FAULT_FAILED UINT32_C(3)
+typedef struct ams_mel_ir_lf_status_v1 {
+    ams_mel_string_view_v1 aperture_config_id;
+    uint32_t lf_id, status, fault;
+} ams_mel_ir_lf_status_v1;
+/* Positive queue depth, DROP-INCOMING. Output owners must start NULL.
+ * Missing advertisement: INITIALIZATION_FAILED. Once attempted, never retry.
+ * Only a returned provider result writes out_registration; all refusals
+ * are PROVIDER_FAILED. Serialize use of each public handle with its close. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_health_lf_status_open(
+    ams_mel_ir_health *health, size_t queue_capacity,
+    ams_mel_ir_lf_status_metadata **out_metadata, ams_mel_ir_return_t *out_registration,
+    char *diagnostic, size_t diagnostic_capacity,
+    size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Zero polls. TIMEOUT while active and empty; STREAM_STOPPED once inactive/stopped and
+ * empty; PROVIDER_FAILED on copy or cleanup failure after draining. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_lf_status_receive(
+    ams_mel_ir_lf_status_metadata *metadata, uint32_t timeout_ms,
+    ams_mel_ir_lf_status_event **out_event, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_lf_status_get_counters(
+    const ams_mel_ir_lf_status_metadata *metadata,
+    ams_mel_ir_metadata_counters_v1 *out_counters, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Idempotent; deactivates consumption, does not unregister the callback. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_lf_status_close(
+    ams_mel_ir_lf_status_metadata **metadata, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Borrowed immutable event-owned view, valid until ams_mel_ir_lf_status_event_close
+ * and independent of the owner, channel, Session and provider library. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_lf_status_event_view(
+    const ams_mel_ir_lf_status_event *event,
+    const ams_mel_ir_lf_status_v1 **out_view, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_lf_status_event_close(
+    ams_mel_ir_lf_status_event **event, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
 /* IRMEL-ADA-003 CameraCommand. Two independent submissions invoke the pinned
  * send(CameraCommand) overload of their own channel only: C2 requires the
  * Enabled lifecycle (as ModeCmd); Image requires Attached or Running (as
