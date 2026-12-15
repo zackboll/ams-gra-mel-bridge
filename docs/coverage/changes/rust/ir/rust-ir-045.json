@@ -1,0 +1,1740 @@
+{
+  "task": "rust-ir-045",
+  "reason": "Qualify only four inherited Track paths using the unique safe owner, weak common view and existing native request engines. Reattest native Track Enable without changing status: the historical generic Enable reference lists only C2 and Stacked. No Track-specific operations, shared Channel promotion or representation credit.",
+  "qualification": "Compiled mock: foundation and lifecycle_failure cover Enable and snapshots; held, future_failure_and_admission, provider_rejections and lifecycle_failure cover inherited requests. Isolated rollback/deferred retention negatives, private boundary tests, public example, 20 repetitions and workspace passed.",
+  "evidence": "docs/rust-ir-045-track-foundation.md",
+  "changes": [
+    {
+      "layer": "native",
+      "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "abi": "ams_mel_ir_track_enable",
+        "symbol": "ams_mel_ir_track_enable",
+        "public": "native/src/ir_track.cpp",
+        "dispatch": "native/src/ir_track.cpp",
+        "test": "native/tests/test_ir_track_foundation.c"
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "public": "rust/ams-mel-ir/src/ir_track.rs",
+        "symbol": "enable",
+        "dispatch": "rust/ams-mel-ir/src/ir_track.rs",
+        "abi": "ams_mel_ir_track_enable",
+        "test": "rust/ams-mel/tests/ir_track.rs",
+        "owner": {
+          "status": "complete",
+          "public": "rust/ams-mel-ir/src/ir_track.rs",
+          "symbol": "channel_view",
+          "dispatch": "rust/ams-mel-ir/src/ir_track.rs",
+          "abi": "ams_mel_ir_channel_from_track",
+          "test": "rust/ams-mel/tests/ir_track.rs"
+        },
+        "qualification": "mock_profile",
+        "task": "docs/rust-ir-045-track-foundation.md"
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "public": "rust/ams-mel-ir/src/lib.rs",
+        "symbol": "capabilities",
+        "dispatch": "rust/ams-mel-ir/src/lib.rs",
+        "abi": "ams_mel_ir_channel_get_capabilities",
+        "test": "rust/ams-mel/tests/ir_track.rs",
+        "owner": {
+          "status": "complete",
+          "public": "rust/ams-mel-ir/src/ir_track.rs",
+          "symbol": "channel_view",
+          "dispatch": "rust/ams-mel-ir/src/ir_track.rs",
+          "abi": "ams_mel_ir_channel_from_track",
+          "test": "rust/ams-mel/tests/ir_track.rs"
+        },
+        "qualification": "mock_profile",
+        "task": "docs/rust-ir-045-track-foundation.md"
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "public": "rust/ams-mel-ir/src/lib.rs",
+        "symbol": "send_keepalive",
+        "dispatch": "rust/ams-mel-ir/src/lib.rs",
+        "abi": "ams_mel_ir_channel_send_keepalive",
+        "test": "rust/ams-mel/tests/ir_track.rs",
+        "owner": {
+          "status": "complete",
+          "public": "rust/ams-mel-ir/src/ir_track.rs",
+          "symbol": "channel_view",
+          "dispatch": "rust/ams-mel-ir/src/ir_track.rs",
+          "abi": "ams_mel_ir_channel_from_track",
+          "test": "rust/ams-mel/tests/ir_track.rs"
+        },
+        "qualification": "mock_profile",
+        "task": "docs/rust-ir-045-track-foundation.md"
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "public": "rust/ams-mel-ir/src/lib.rs",
+        "symbol": "submit_comms_test",
+        "dispatch": "rust/ams-mel-ir/src/lib.rs",
+        "abi": "ams_mel_ir_channel_submit_comms_test",
+        "test": "rust/ams-mel/tests/ir_track.rs",
+        "owner": {
+          "status": "complete",
+          "public": "rust/ams-mel-ir/src/ir_track.rs",
+          "symbol": "channel_view",
+          "dispatch": "rust/ams-mel-ir/src/ir_track.rs",
+          "abi": "ams_mel_ir_channel_from_track",
+          "test": "rust/ams-mel/tests/ir_track.rs"
+        },
+        "qualification": "mock_profile",
+        "task": "docs/rust-ir-045-track-foundation.md"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "native/tests/test_ir_track_foundation.c",
+      "unit": "file",
+      "sha256": "a5c433cbee15d04ae4e2a9ba758475f99e8782993907977408780f208438809f",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "@context",
+      "sha256": "bbbccda0f337205c08d5d7903a49fed4c2edc0f5584b8c4ebbd2c1d693d90415",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "best_effort_close",
+      "sha256": "4874c791eafba1fe4e4a0f1f7923fb1e81057b685c8deb48dcc9c52b66bbd956",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "close_with",
+      "sha256": "699c8fbc824bda28f3a46cc885c44377e9177bbe77950b9c968e3eccd18c7922",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl Drop for TrackChannel.drop",
+      "sha256": "f086ad43613ecdef6530a5261e775af11a8831eb6bd9dd8ee1b2c1b8f451ff8d",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl Session.open_track_channel",
+      "sha256": "f14501bbcb6fa786646f3aa7e19f7b09dae096aac69e65a52d9b577a2d0386ab",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.capabilities",
+      "sha256": "ca9e92cb00539f3254c79f783e0cd03df761c14b4a8bf8880316ddad9f6f1c95",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.channel_view",
+      "sha256": "454e83f9ecba556000e3d87aa0f50ee0dd7dc221a4463a3bcc38b0745bac6673",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.close",
+      "sha256": "f28752b2906db65a89d3a6c5727abc8e325cf4f2a0deb3306e5a9b9e984bd5a1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.enable",
+      "sha256": "6b047a6b3e7d19a0f965677c13401158d13b23922340fc1996b877945ba8dc87",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.is_open",
+      "sha256": "5339f2cf5287fcdfad8f2fc606a6c26da865c76290076ade7da2b01f04a70896",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.live",
+      "sha256": "5594b4fba1c9a60cfed6141c6bae5c5ec9a8454f3bc9d72ba2b9aa0b22f3a764",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackConfig.new",
+      "sha256": "38c0397c279ea6350d6b0362934d3bd9996f7e392bab06011b99ca04be272158",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "open_with",
+      "sha256": "a9c0901861489a2fce7ef4493b66c3aa4591e1864759921ce55f9c658fd8b753",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/tests.rs",
+      "unit": "@context",
+      "sha256": "94794ffc42c8135c1ec6efb6c70825e425106f6226ca530408e7af2bb5c411cb",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/tests.rs",
+      "unit": "configuration_and_atomic_publication",
+      "sha256": "2cb7aeebabc308490a370dc24ab717df0104c374c191ebf4110fc79a5d0d0e74",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/tests.rs",
+      "unit": "retry_requires_an_unchanged_slot_and_documented_failure",
+      "sha256": "b8d23455a21dd4a474f2b74537fa94912f017192463e852a771e59f1140a2204",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "@context",
+      "sha256": "b64b6c7fa77ad5ed76a8e60aa9c39ae93f2bbced67ac5ddf2f12a2b1d294bf31",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "assert_snapshot",
+      "sha256": "4ec7e510ad6016a012caa54f313b94f9b26ca54c6aa0a7f5a3d8ffb579120328",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "attachment_and_close_failures",
+      "sha256": "823343b3562cbc48229b95956dab0721e65418e2cc0344ab224cf2bf9f3b5640",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "attachment_failure",
+      "sha256": "60775f67fdbc7f947e03b1b29e2a44eda5c2fddb1d3e73d51dd6f682dd33430e",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "check_child",
+      "sha256": "0aa68171d0e346afea9f2bdc8702139f587ec37251dcd15fd6aebebc3fade90d",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "child",
+      "sha256": "9b3f00ba3c924e29b81bad8456032177c0b296acf35327ecc04251cdb1dc0a71",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "common_requests_and_deferred_teardown",
+      "sha256": "91156e6ed8952b1f8805715c41cc3cf93b0d0344a40820ac768bbc08e136f0fa",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "config",
+      "sha256": "2a95b062119f07a2f33365a197eed70ca5fe6ffe575ada3bf45aaa283f567f25",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "configuration_and_owner_lifecycle",
+      "sha256": "7dabdd7d57f883f8dfcb0a1aefa201546a28fdf98227a5308d704255d9d38e8c",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "count",
+      "sha256": "151f8b24fc865dce58946123d6cd504555c63ac19ccea52bab06b23b24955bee",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "error",
+      "sha256": "d979a96e2c57cac430424fe9e2021ef7eeb4fa37533955191bd211ff292947ed",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "foundation",
+      "sha256": "b2e261487f29aa133ba0622be902a26d6cc2c8bea0776129c3a8eb36cbb77a5f",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "future_failure_and_admission",
+      "sha256": "e0bacf733f476df6b65b02ba7031a4f01edfa3f1b4e7663b8bb0cf1c55ad184b",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "held",
+      "sha256": "14e674203b789cc8367a8b8648f6d7e070a6c785005634805f2d2bd3f8d02f69",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "impl Drop for Pin.drop",
+      "sha256": "d76b25513a48de35d3d7765847d846985f74f65ec4db6ecf1b1ffa49d90b4f88",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "impl Pin.configure_completions",
+      "sha256": "9d579f98b4b68e409ee881309678f8597b0fbc234679c232b25b47bd0fe12855",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "impl Pin.loaded",
+      "sha256": "aada6505188e3683a469465dc6a8e1fa2b0404ede8859013839536979c7b22de",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "impl Pin.release",
+      "sha256": "1dd1a72948172885ff1b4d6fe6bb8b3fecbef9828d81d9cf098b78d27529cb3f",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "intentionally_retained_graph_prevents_shutdown",
+      "sha256": "83a46d942c09a584022ccc4783213919d6cbdb89cdef3ea55750f387a1bc313b",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "lifecycle_failure",
+      "sha256": "761b05342dd4dbf52133d235544eae736b0b83dd5e73cf3d789b90b5ce871608",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "open",
+      "sha256": "145ffa9babdebc0b65990d770b604f9e639b4d8e4246d80169ad4b5aa0615464",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "provider",
+      "sha256": "85c5fe978ffb1610d256f3cd92a5b7139d182274e3850880433bf1a171ce6cbb",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "provider_rejections",
+      "sha256": "61bd6fa3c4d1294a9de51be32f2f3a1ad329c58403ec04b09e16ab2ca1ba639e",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "public_example",
+      "sha256": "871f21bb444289032f8e89cd0713285737d3bef1693b492ee27bd9feff92367c",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "retained_attach_rollback",
+      "sha256": "4ef3c6a6273bce3f427a10a838c7e66c9345d314aa1dfbfdae95358a2c8e8ce5",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "retained_deferred_detach",
+      "sha256": "687488fb5c34adacda213987292974d9cfb29ceefb7a8011a9e3ef662034cc8a",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "wait_for_owner_release",
+      "sha256": "51e7c1fe11db693d7e209b16a521337a0a03bfc4759fef616c22fe9085b1a94e",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/examples/track_foundation.rs",
+      "unit": "file",
+      "sha256": "eaf939ea5888e643565e98eeea219f4cc27e9aeeadb5c010948dd689424984ff",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/src/lib.rs",
+      "unit": "@context",
+      "sha256": "ef9a0cd20c5019d2617f580df4e3e7bf9616089fac390f8168e5b19e57bce54b",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "@context",
+      "sha256": "1bc63f1c9094f11db3b205414bc8f4d5db3b0e6f8d57e0950fe1db5c14f41a4f",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Session.open",
+      "sha256": "ef1508088e389b1f988c86ff9b1cdcd097f7331c0daabe260c71bf0b523a7d6b",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Session.open_with_options",
+      "sha256": "6d593bb996d477fd09bee992fec34f3d135968a3f7c922260743c2b1809a3989",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Session.close",
+      "sha256": "448a760326d2c0642bb083d1161a5ccec7724ac6a027a94e0bb3bb46f550ee6e",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Session.close_inner",
+      "sha256": "a072cd9851151d08d1a00cb67051aaff71d40aec9ce8a87935043fcbbc32b94a",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "channel_view_from",
+      "sha256": "d72662635ce44f0be3c0f39b8ba24d6191b78df4bfa2823f6c7ddba4fb9079be",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ChannelView.live",
+      "sha256": "5552c702709d32008f959431444f82440dfd945e28b1516ad40cca1abb989d7a",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ChannelView.is_open",
+      "sha256": "aa35ce3d84c4303d28f0365a99a556841c2a69c28ac088066ad4f51531de50ff",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ChannelView.close",
+      "sha256": "7e530847c129b214c89fcc5a9d8c3a4f37d85564d816fb22a6b1f53cab4a7a90",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Drop for ChannelView.drop",
+      "sha256": "fd56e59bbe5464e80ed71e20fb146da6477348ba40b2bab5c3e407b45c6fdb47",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "best_effort_close_channel_view",
+      "sha256": "5e752268358b2d46baca8adcfc5b0ca5db8273a0fc6f9eb61b7954f0f129ae27",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "call_with_diagnostic",
+      "sha256": "c0d22cbea068ee9daac9703bda21b8b249a0629c706156e972fc24156b8e970a",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "decode_diagnostic",
+      "sha256": "a97f2748fdf5bf41dee58a64eecd6e0e5fabbfd1becbde42c2855c793106c10d",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "decode_c_buffer",
+      "sha256": "d212905647fd966c925ee43b2d5b4a12baa68a3dd9bf9079a40d22e11ccf14e1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "error_from_status",
+      "sha256": "c8a04c4e9a2a41d4ddcb3aaa1e14722c85753df330703604fcc955ea48b7cc79",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "protocol",
+      "sha256": "027c4ed1dddbbc4a1d2ef5c2340b1bb6096ede29fd363dde5f48577fec8c92d8",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "raw_uci_id",
+      "sha256": "f94c0c24cc573d6f730c007edc37830093e35cd1c91fc2a6a844d0959a5ed5e4",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "string_view",
+      "sha256": "1926f7e6366e99ed61f9cfdd5135e8c565cb39e718955a37b4811a391246d9df",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "shutdown",
+      "sha256": "244410c95e900cd70031fc8d32605914bf155023d3748857cdd24e3c246640a8",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ChannelView.capabilities",
+      "sha256": "743a6811bd27833b14ecd717e19e4e46a05df971728b3ecf3af31502f48266d1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "capability_snapshot",
+      "sha256": "26c99462d613a0b2df8b97e2b35591f29b48ab19e71918560f9474cfe8697352",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "capability_snapshot_with",
+      "sha256": "9c37019094a201ec422ae9530d1245ac8e675bdea15b267abfc3622ab1ffe047",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl CapabilityCalls for NativeCapabilityCalls.view",
+      "sha256": "6b0eff9c10ed1d097a45ffc950162d3f5518ca3582f863081b93410e6709d7da",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl CapabilityCalls for NativeCapabilityCalls.close",
+      "sha256": "1096560c671f9c2d7c254b833461096828520892d6449cb60aadf11c6a22bd38",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "capability_from_raw",
+      "sha256": "3d33c3c319aa0652b7ea2d597ff1e4ab869653e501136ea9410980405a9bf31b",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "checked_bool",
+      "sha256": "5da1a2014c4354fcbba86bc8d153b23e0cb6c39b22daf2d3d3f27af7627bee74",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "checked_span",
+      "sha256": "36c4f2859ae3c2286eccbea023c3731f11fabd15510d8bc30226599b3dc14657",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "copy_mapped",
+      "sha256": "bc6b5c6bebde6aed4e31fea0ead3095ff651a2cac7313e08ff587511a0121ce6",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "reserve_owned",
+      "sha256": "5bd33af91e44aec44bc20d782d028b15a61a96fd5811f5a7e28f1c9d139dbc6e",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "owned_uci_id",
+      "sha256": "0b64dc5249ae58637b2e3ab86814afc454f4feebd1c5ed3b2e5b38c97aa2d557",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "owned_text",
+      "sha256": "3ab971841f634e49d511a7472ffb4c7aa2dd8354ef61c04bb609174e8ed28773",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "owned_location",
+      "sha256": "bddb1d44e600080903500cd390654280dce7cc2a92daa0ce77601309bec0400a",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "owned_u32_mapped",
+      "sha256": "e65fdf4b73debc9e693adf94263032e46f1c45290d62a427f6d12b61ee19ca2d",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "owned_image_band",
+      "sha256": "a5fd31f594f17ac006e91f957a0f0ab0a55c1214845ae5e9d0c7d87552beab79",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "band_type",
+      "sha256": "0cdecb67a8b989a2a21d1af3cd07b8d34a5ee7ebdea1c9e317fb908aa0570fee",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "coordinate_system",
+      "sha256": "2a2dab92ef8c99fb1f08a298888cfe0cd3a271a215dcf1415316e58e0c21d985",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "channel_type",
+      "sha256": "daf3ea9fbb5789053de348250f667079103ed64a4df1c47c5e1f66a2ec375865",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "pixel_format",
+      "sha256": "5d5ca249c2f3da768e3385547a877ded6edf70623f4a77c8e32ecb0e7b1e6630",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "sensor_type",
+      "sha256": "2c59c8222e14303c74a7bb63fc5d743f8ef17a6f25fce9b96199c516f363525a",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "metadata_capability",
+      "sha256": "c11b552f352737f2b611888a2442e22e5a4def23cd965f38bfd6daed08e3f92b",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_stacked/tests.rs",
+      "unit": "shared_snapshot_rejects_malformed_owners_and_conversions_with_one_cleanup",
+      "sha256": "b5445da2699abaa5490d993d84f2be238697c2d62c0e226b178484fc47494e4d",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_stacked/tests.rs",
+      "unit": "shared_snapshot_preserves_unknown_collections_and_maximum_depth",
+      "sha256": "8a2ef979dedbfd82fae89a1dd9a430934a624099f0b03d9ee362d7aa02dfbd28",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ChannelView.send_keepalive",
+      "sha256": "4671e7a0357e32f3d3186f8e33fa9af29ee0924e9237519191c9d45f48bef9c0",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ReturnRequest.wait",
+      "sha256": "47253b2f9246713ae297bcecee14db813aa36c4e19199edef264ee78f490751e",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ReturnRequest.close",
+      "sha256": "e2667aa2ec93baf0becd67004bd7808fcd071cf356653c045f1f73c28ddb28e2",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Drop for ReturnRequest.drop",
+      "sha256": "d0eb97523541424650cc7c6de3dfd5fab93759393016156c0924f253fb615d67",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "best_effort_close_return_request",
+      "sha256": "05fda894fde4fe5b18a72ba4e9d8092a94b782e382fb4839280cd99cdb41244f",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "wait_for_return",
+      "sha256": "a83ab87df416012008d39a5f3a8bcfd08cfb2323faf03e58c45bfcfa7eeb6f43",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "wait_for_return_with",
+      "sha256": "10e77fb17a2b9747a8f31f4f0b7be52e77b92906a0b3437eeaaeb277b417e8ab",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "command_return",
+      "sha256": "f62e572b4d79cd58390e5a22a1d120077db0c77bdee0dd2850a87d7232562b68",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ChannelView.submit_comms_test",
+      "sha256": "0ce84e12602d1eb246a924b25fb3923bbce16b2b31b059cb7b44c678df1c2eda",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl CommsRequest.wait",
+      "sha256": "8086ef54b71c4116bfdf26408504bf76efe606b90c4beeaa1d319906710ba5dd",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl CommsRequest.close",
+      "sha256": "a654da792d8966e3e65ad662360d491ee7c483bf210d2931fe917dbf261ad200",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Drop for CommsRequest.drop",
+      "sha256": "973a5a127bac2078f2df95c23fec804cbfe3e4aaf1e03fac5d31d95169e96eac",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "best_effort_close_comms_request",
+      "sha256": "30a8343ecf1f32e66ceebe8442249ca61d8d55756ad5a77ecb7a061b9e2e8872",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "raw_comms_wait",
+      "sha256": "b820a3d062b920155cfd62ef109fd254652d0aaa8e0e58acd1d70d26ae6c3333",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "same_comms_result",
+      "sha256": "f960769954c6c3bb5ba586f6799fe79be7fbe86170482b3fa716907da33fed7a",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "wait_for_comms",
+      "sha256": "c977040637fa1b7e2994fb254ba586aa6b73e1f39a334f73d909c77c54f1857d",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "mel_error_code",
+      "sha256": "0a55de8c873eeb908634cf41d5e06ec86926e9226b0946ad8ba3bbe66974de78",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "file",
+      "sha256": "3defbda7fa9fc902d81494b980bdf8cd101d4eb6cc753bcece7694c2fda7e66c",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "irmel-ada-048"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_open",
+      "sha256": "2182bc490414a9c96f1a263a8c7cbae4029219fface44da313615180295df7a4",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_enable",
+      "sha256": "ff68d1c9c2441a4c918af7a5f64c2a84ef1f07aabc444a9ac58b249dfd29078f",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_close",
+      "sha256": "343d60a427a048d780bcfdb4658c4b8ab0c854931475369723b28b9bdbdcc485",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.cleanup",
+      "sha256": "bf76485e43d76f1b11f2179f49e5ee0e2c82b11044dbe9f585b002accf67a965",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace ams_mel_common.common_from_track",
+      "sha256": "37216881e0faee4be5bf2b6b39e93d271adb3dd4d5bfc2f6be60335276add6d8",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_get_capabilities",
+      "sha256": "ba4e1215151fa78d30bcdfc853570c26ca43ed22a31187319689458137dc63e0",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.track_capability",
+      "sha256": "eb2aa3d18104b775a82f2fdc7f330ac5b880fc964c3168aa8e56b24ac43395a4",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_channel_from_track",
+      "sha256": "ff25499760fe342456ff030aca9617dca187084b0181bb4502f560f5a9bd86d3",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "namespace.channel_from",
+      "sha256": "6c355ef8b36c233eefb809188e1a4bd01b39b1aa343900725cce6cb366d312c0",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_channel_close",
+      "sha256": "75cc94864980d77c62f19a7b05e958543bd90b0e85518a3221ea1cf168cea1ec",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_channel_get_capabilities",
+      "sha256": "5e355ada6ccc86d61732a4dc682f8a1330d8d13b559a6ec721ed3630854453a2",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "namespace.submit_common",
+      "sha256": "b881e3172f2a8154360569e532654d871f874ad9c79bd85847202cee76e3085f",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "namespace.wait_common",
+      "sha256": "4057e536531076cd15ba4f489d2fd17495ef2d30250d02d436abd141418135a0",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_channel_send_keepalive",
+      "sha256": "46d4959c46f210c4287d1f71bffe08b8674979b5db6a18dcde62cc6d36c7f3d1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "namespace ams_mel_common.submit_common_keepalive",
+      "sha256": "8c6c785276d43f5acdba043d436d403d7f01fdec7aa102283bee9e308fcb93cd",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "namespace ams_mel_common.run_return_worker",
+      "sha256": "28275fb9ac67c77981144ee8e9806e9b5853a7b7d64125bbd9aefa851b704ec4",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_return_request_wait",
+      "sha256": "c0f372cb490d4de9201fa1c919dfbabf671c892a6d205ec9a8781dd7e2ea2ae3",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_return_request_close",
+      "sha256": "44a45068d392d51117c6b8caccb6aa57db189acedeb061abc53cb0093857ad85",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_channel_submit_comms_test",
+      "sha256": "8cfe5ec797e8c1ecb397afb6f161f0751bd71838afc4929d4e1bb9cb481a91f0",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "namespace ams_mel_common.submit_common_comms",
+      "sha256": "2e318f4f4642fcd2931c5aad91a7878770ab40e43158dafa656af48ba656ba46",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "namespace ams_mel_common.run_comms_worker",
+      "sha256": "0c46bececfdf9868427157c302b93bfa2b387f53ee016b57944f1be0e71f6038",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_channel_comms_request_wait",
+      "sha256": "2bccec621fdfef6e678abb572d5594857cb9a5b9aacfbf2f61a2bb5384113cb6",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_channel_comms_request_close",
+      "sha256": "cd858eddd2435c25ab5347058398d7b2fc0e5dca117e0da31e8ccc20fa8f295f",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    }
+  ]
+}
