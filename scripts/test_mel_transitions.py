@@ -10,6 +10,7 @@ import unittest
 
 import check_mel_api_coverage as checker
 import mel_abi_migration as migration
+import mel_changes as changes
 import mel_delta as transition
 import mel_evidence as evidence
 import mel_facets as facets
@@ -246,8 +247,10 @@ class Integration(unittest.TestCase):
     def test_native_changes_require_revalidation(self):
         path = self.root / 'native/src/ir_health.cpp'
         path.write_text(path.read_text().replace('bool valid_utf8(', 'bool invalid_utf8('))
+        _, current = changes.resolve(changes.read(ROOT / changes.CHANGES), self.records, ROOT)
+        abi = {key: value for key, value in current.items() if key[0] == migration.PATH}
         with self.assertRaisesRegex(ir.Invalid, 'source requires review'):
-            evidence.classifications(self.root, self.records, self.legacy)
+            evidence.classifications(self.root, self.records, self.legacy, checkpoints=abi)
 
     def test_source_scope_and_regression_revalidation(self):
         path = self.root / 'python/ams_mel/unrelated_module.py'

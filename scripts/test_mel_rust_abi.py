@@ -7,7 +7,7 @@ import unittest
 import mel_abi_migration as migration
 import mel_changes as changes
 from mel_evidence import Sources
-from mel_inventory import ROOT, ir, sha
+from mel_inventory import ROOT, inventory, ir, sha, upstream
 from mel_rust_abi import Inventory, PATH, PREFIX, Unsupported, check_exports
 
 
@@ -119,7 +119,10 @@ class AbiDeclarations(unittest.TestCase):
             original = target.read_text()
             name = 'ams_mel_rf_admin_get_provider_version'
             reviewed = migration.checkpoint(Inventory(original), name)
-            migration.validate(root, Sources(root), {(PATH, PREFIX+name): reviewed})
+            records, _ = inventory(*upstream(ROOT))
+            _, checkpoints = changes.resolve(changes.read(ROOT / changes.CHANGES), records, ROOT)
+            abi_checks = {key: value for key, value in checkpoints.items() if key[0] == PATH}
+            migration.validate(root, Sources(root), abi_checks | {(PATH, PREFIX+name): reviewed})
             changed = original.replace('pub type AmsMelStatus = i32;', 'pub type AmsMelStatus = u32;')
             self.assertNotEqual(changed, original)
             target.write_text(changed)
@@ -127,14 +130,18 @@ class AbiDeclarations(unittest.TestCase):
             alias_review = migration.checkpoint(inventory, 'AmsMelStatus')
             forgery = dict(reviewed, sha256=inventory.units[PREFIX+name])
             with self.assertRaisesRegex(ir.Invalid, 'dependencies require review'):
+                # Check the deliberately stale entry first; ambient feature
+                # reviews also cover any additive declarations in this tree.
                 migration.validate(root, Sources(root), {(PATH, PREFIX+name): forgery,
-                                                         (PATH, PREFIX+'AmsMelStatus'): alias_review})
-            target.write_text(original+'\npub const NEW_CONST: usize = 1;')
+                    (PATH, PREFIX+'AmsMelStatus'): alias_review, **{
+                        key: value for key, value in abi_checks.items()
+                        if key[1] not in {PREFIX+name, PREFIX+'AmsMelStatus'}}})
+            target.write_text(original+'\npub const MEL_PARALLEL_001_UNREVIEWED: usize = 1;')
             with self.assertRaisesRegex(ir.Invalid, 'unreviewed Rust ABI declaration'):
-                migration.validate(root, Sources(root), {})
+                migration.validate(root, Sources(root), abi_checks)
             target.write_text(original.replace('pub const AMS_MEL_IR_TIGHT_U8: u32 = 1;', ''))
             with self.assertRaisesRegex(ir.Invalid, 'required Rust ABI declarations missing'):
-                migration.validate(root, Sources(root), {})
+                migration.validate(root, Sources(root), abi_checks)
             target.write_text(original+'\nextra_items!(New);')
             with self.assertRaisesRegex(Unsupported, 'unsupported Rust ABI item'):
                 migration.validate(root, Sources(root), {})
