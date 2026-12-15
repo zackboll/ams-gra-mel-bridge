@@ -196,7 +196,9 @@ class ParallelPythonIR(unittest.TestCase):
                          review_source(root, test, 'ParallelPythonIR.test_has_flag', coverage_id)])
     canonical = review_source(root, 'python/tests/test_ir_buffer.py',
                               'PublicSurfaceTests.test_canonical_identity_and_pickle', coverage_id)
-    canonical['predecessors'] = ['py-mel-044-buffer-foundation']
+    prior = json.loads((root / 'docs/coverage/changes/python/ir/py-mel-044-buffer-foundation.json').read_text())
+    old, = [s for s in prior['sources'] if (s['path'], s['unit']) == (canonical['path'], canonical['unit'])]
+    canonical.update(predecessors=[prior['task']], affected=old['affected'])
     task['sources'].append(canonical)
     source_checks(root, task, {'ams_mel_ir_buffer_get_flags': [coverage_id]})
     save(root, PY_TASK, task)
