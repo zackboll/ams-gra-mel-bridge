@@ -183,6 +183,9 @@ class ParallelPythonIR(unittest.TestCase):
                 with self.assertRaises(TypeError):
                     buffer.has_flag(1)
 ''')
+    edit(root, 'docs/tests/test_python_api_reference.py',
+         '"info", "flags", "set_flags", "add_flag", "read_storage", "write_storage", "close",',
+         '"info", "flags", "set_flags", "add_flag", "has_flag", "read_storage", "write_storage", "close",')
     coverage_id = 'ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const'
     task = dict(task=Path(PY_TASK).stem, reason='Fixture Python owned-buffer flag projection through the checked getter.',
                 qualification='Mock host Buffer set/read round trip and invalid flag rejection.', evidence=NOTE, changes=[],
