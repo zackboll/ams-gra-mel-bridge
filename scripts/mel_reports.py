@@ -93,6 +93,11 @@ def ledger(records, layers):
         if limitations:
             row['limits'] = limitations
         rows[key] = row
+    for key, row in rows.items():
+        if row['metric'] == 'representation':
+            row['family'] = records[key]['path'].split('/')[-1]
+        if row['metric'] in ('constants', 'unresolved'):
+            row.update({k: records[key][k] for k in ('path', 'paths', 'signature') if k in records[key]})
     return rows
 
 
@@ -105,7 +110,7 @@ def dashboard(table, rows):
     lines = ['# MEL consumer API coverage', '',
              'Generated from pinned Git objects and layer evidence. [Method](methodology.md) · '
              '[JSON](summary.json) · [Declaration ledger](ledger.json) · [Parity](parity.md) · '
-             '[Backlog](backlog.md) · [Existing Ada review](../irmel-ada-coverage.md)', '',
+             '[Backlog](backlog.md) · [Existing Ada review](irmel-ada-coverage.md)', '',
              'Each line: **complete / partial / native only / raw only / missing / unverified · applicable · % complete**. '
              'Only complete earns credit. O = unique operations; T = value representations. '
              'An empty target is not 100%.', '', '| MEL API | Ada | Rust | Python |', '|---|---|---|---|']
@@ -200,11 +205,6 @@ def work(rows):
 
 def render(records, layers):
     rows = ledger(records, layers)
-    for key, row in rows.items():
-        if row['metric'] == 'representation':
-            row['family'] = records[key]['path'].split('/')[-1]
-        if row['metric'] in ('constants', 'unresolved'):
-            row.update({k: records[key][k] for k in ('path', 'paths', 'signature') if k in records[key]})
     table = summary(records, layers)
     parity, backlog = work(rows)
     return {'summary.json': json.dumps(table, indent=2)+'\n',

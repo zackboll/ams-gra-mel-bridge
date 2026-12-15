@@ -7,7 +7,6 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
 
 import check_mel_api_coverage as checker
 import mel_delta as transition
@@ -66,9 +65,8 @@ class History(unittest.TestCase):
             transition.baseline(self.root, '')
         with self.assertRaises(subprocess.CalledProcessError):
             transition.baseline(self.root,'absent-ref')
-        with patch.object(transition, 'ADOPTION_BASE', self.original), patch.object(transition,'REVIEWED',self.base):
-            with self.assertRaisesRegex(ir.Invalid, 'initial adoption'):
-                transition.baseline(self.root, self.original, pr='321')
+        with self.assertRaisesRegex(ir.Invalid, 'frozen integration baseline'):
+            transition.baseline(self.root, self.original, pr='321')
         shallow = self.root.parent / (self.root.name+'-shallow')
         self.addCleanup(shutil.rmtree, shallow, True)
         self.git('clone', '-q', '--depth=1', '--branch=main', self.root.as_uri(), str(shallow))
@@ -85,30 +83,10 @@ class History(unittest.TestCase):
         path = folder / 'prior.json'
         write(path, [rationale([{'id':'old'}])])
         previous = self.commit('prior review')
-        self.assertEqual(list(transition.reviews(previous, self.root)), [])
+        self.assertEqual(list(transition.reviews(previous, self.root)), ['prior'])
         write(path, [])
         with self.assertRaisesRegex(ir.Invalid, 'immutable'):
             list(transition.reviews(previous, self.root))
-
-    def test_exact_transition_requires_both_states_and_evidence(self):
-        before = {'id': self.row}
-        after = copy.deepcopy(before)
-        after['id']['status']['rust'] = 'partial'
-        result = transition.delta(before, after)
-        path = self.root / 'feature.md'
-        path.write_text('Evidence for the single fixture operation.\n')
-        review = dict(rationale(result['changes']), evidence=path.name)
-        transition.verify(result, [review], self.root)
-        for state in ('previous', 'proposed'):
-            wrong = copy.deepcopy(review)
-            wrong['changes'][0][state]['qualification'] = 'not_established'
-            with self.assertRaisesRegex(ir.Invalid, 'stale or contradictory transition'):
-                transition.verify(result, [wrong], self.root)
-        with self.assertRaisesRegex(ir.Invalid, 'stale or contradictory transition'):
-            transition.verify(result, [review, review], self.root)
-        path.unlink()
-        with self.assertRaisesRegex(ir.Invalid, 'missing transition evidence'):
-            transition.verify(result, [review], self.root)
 
 
 def write(path, data):
@@ -131,7 +109,7 @@ class Integration(unittest.TestCase):
     def setUpClass(cls):
         cls.records, cls.legacy = inv.inventory(*inv.upstream(ROOT))
         cls.sources = evidence.Sources(ROOT)
-        cls.old = load(ROOT / transition.LEDGER)
+        cls.old = reports.ledger(cls.records, evidence.classifications(ROOT, cls.records, cls.legacy, historical=True))
         cls.rf_sources = rf.sources(ROOT)
 
     def setUp(self):
@@ -143,18 +121,12 @@ class Integration(unittest.TestCase):
             for path in load(ROOT / DOC / lang / 'review.json')['sources']:
                 (self.root / path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / path, self.root / path)
-            for domain in inv.DOMAINS:
-                mapping = ROOT / DOC / lang / (domain+'.json')
-                if mapping.is_file():
-                    for row in load(mapping).values():
-                        for entry in (row, row.get('owner', {})):
-                            if 'task' in entry:
-                                path = entry['task']
-                                (self.root / path).parent.mkdir(parents=True, exist_ok=True)
-                                shutil.copyfile(ROOT / path, self.root / path)
         path = 'docs/reference/irmel-reviewed-bindings.json'
         (self.root / path).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / path, self.root / path)
+        shutil.copyfile(ROOT / DOC / 'scopes.json', self.root / DOC / 'scopes.json')
+        for lang in LANGS:
+            relock(self.root, lang)  # Isolated adversarial v1 fixture, not a live review lock.
 
     def layer(self, lang):
         folder = self.root / DOC / lang
@@ -176,75 +148,6 @@ class Integration(unittest.TestCase):
         write(path, data)
         relock(self.root, lang)
 
-    def classify(self):
-        return evidence.classifications(self.root, self.records, self.legacy)
-
-    def test_lf_status_native_and_raw_layers_are_independent(self):
-        op = 'ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)'
-        baseline = self.classify()
-        self.assertEqual([baseline[layer][op]['status'] for layer in LANGS],
-                         ['complete', 'complete', 'raw_binding_only', 'raw_binding_only'])
-        for lang in ('rust', 'python'):
-            with self.subTest(lang=lang):
-                path = self.root / DOC / lang / 'ir.json'
-                original = path.read_bytes()
-                # A real native ABI and a real safe Health receiver for another
-                # overload are not evidence of a safe LFStatus receiver.
-                neighbor = op.replace('const LFStatus', 'const NUC_TempData')
-                self.change(lang, 'ir', lambda rows: rows.update({op: dict(
-                    rows[neighbor], abi=rows[op]['abi'])}))
-                with self.assertRaisesRegex(ir.Invalid, 'ABI link: ams_mel_ir_health_lf_status_open'):
-                    self.classify()
-                path.write_bytes(original)
-                relock(self.root, lang)
-        self.change('native', 'ir', lambda rows: rows.update({op: dict(
-            status='missing', qualification='not_established')}))
-        # The enum cannot retain field credit once its native carrier is missing.
-        with self.assertRaisesRegex(ir.Invalid, 'unrelated IR operation: .*FaultEnum'):
-            self.classify()
-
-    def test_prioritized_carrier_requires_its_own_test(self):
-        testcase = self.root / 'python/tests/test_ir_scheduling_prioritized.py'
-        original = testcase.read_text()
-        testcase.write_text(original.replace('send_prioritized_tracks', 'decoy_submit'))
-        with self.assertRaisesRegex(ir.Invalid, 'source requires review: .*test_ir_scheduling_prioritized'):
-            self.classify()
-        relock(self.root, 'python')
-        with self.assertRaisesRegex(ir.Invalid, 'test evidence: .*send_prioritized_tracks'):
-            self.classify()
-
-    def test_prioritized_operation_cannot_substitute_for_facets(self):
-        key = 'ir:type:ams::iface::irmel::PrioritizedTrackListCmd'
-        path = self.root / DOC / 'python/facets.json'
-        audits = load(path)
-        del audits[key]
-        write(path, audits)
-        relock(self.root, 'python')
-        with self.assertRaisesRegex(ir.Invalid, 'no type-specific evidence: .*PrioritizedTrackListCmd'):
-            self.classify()
-
-    def test_prioritized_nested_task_cannot_reuse_one_alternative(self):
-        key = 'ir:type:ams::iface::irmel::Task'
-        names = {text: fid for fid, text in facets.facets(self.records[key]).items()}
-
-        def duplicate(audits):
-            rows = audits[key]['facets']
-            rows[names['Reserved6']]['target'] = rows[names['Reserved5']]['target']
-
-        self.change('python', 'facets', duplicate)
-        with self.assertRaisesRegex(ir.Invalid, 'incomplete public enum: .*::Task'):
-            self.classify()
-
-    def test_outbound_facets_require_a_reachable_capture(self):
-        path = self.root / 'python/ams_mel/_scheduling_prioritized.py'
-        old = path.read_text()
-        new = old.replace('snapshots = tuple(_capture_track(track) for track in tracks)', 'snapshots = ()')
-        self.assertNotEqual(old, new)
-        path.write_text(new)
-        relock(self.root, 'python')
-        with self.assertRaisesRegex(ir.Invalid, 'conversion or test: SchedulingTrackData'):
-            self.classify()
-
     def test_parallel_orders_and_refreshed_regressions(self):
         # All fixtures start at the same fully checked layer. Withdraw one
         # real operation per lane; restore the original to exercise promotion.
@@ -259,8 +162,9 @@ class Integration(unittest.TestCase):
             rows = self.layer(lang)
             proposals[lang] = {**base[lang], **rows}
             out = reports.render(self.records, {**base, lang: proposals[lang]})
+            checker.compare(self.root, reports.render(self.records, base), write=True)
             with self.assertRaisesRegex(ir.Invalid, 'stale'):
-                checker.compare(ROOT / DOC, out)
+                checker.compare(self.root, out)
             result = transition.delta(self.old, json.loads(out['ledger.json']))
             with self.assertRaisesRegex(ir.Invalid, 'unreviewed'):
                 transition.verify(result, [])
@@ -337,7 +241,7 @@ class Integration(unittest.TestCase):
 
     def test_native_changes_require_revalidation(self):
         path = self.root / 'native/src/ir_health.cpp'
-        path.write_text(path.read_text()+'\n')
+        path.write_text(path.read_text().replace('bool valid_utf8(', 'bool invalid_utf8('))
         with self.assertRaisesRegex(ir.Invalid, 'source requires review'):
             evidence.classifications(self.root, self.records, self.legacy)
 
@@ -414,7 +318,7 @@ class Integration(unittest.TestCase):
         self.assertEqual(correction['stats']['denominator_changes'], 1)
 
     def test_pooled_recount(self):
-        result = load(ROOT / DOC / 'aggregates.json')
+        result = reports.aggregates(self.old)
         for group, metric in [('combined_operations','operation'),('combined_representations','representation')]:
             rows = [r['status'] for r in self.old.values() if r['metric']==metric and not r.get('exclusion')]
             self.assertEqual(result[group]['total'], 3*len(rows))

@@ -38,7 +38,7 @@ class Coverage(unittest.TestCase):
 
     def test_arithmetic_independent_recount(self):
         # Do not use the report grouper, percentages or generated ledger.
-        table = load(ROOT / DOC / 'summary.json')
+        table = json.loads(reports.render(self.records, self.layers)['summary.json'])
         for name, section in table.items():
             domain, metric, *tail = name.split('/')
             ids = []
@@ -159,5 +159,9 @@ class Coverage(unittest.TestCase):
     def test_determinism(self):
         outputs = reports.render(self.records, self.layers)
         self.assertEqual(outputs, reports.render(self.records, self.layers))
-        checker.compare(ROOT / DOC, outputs)
-        checker.portal(ROOT, json.loads(outputs['summary.json']), False)
+        with tempfile.TemporaryDirectory() as tmp:
+            checker.compare(Path(tmp), outputs, True)
+            checker.compare(Path(tmp), reports.render(self.records, self.layers))
+        guide = checker.portal(ROOT, json.loads(outputs['summary.json']))
+        self.assertIn('IR operations: Native ', guide)
+        self.assertNotIn('IR operations: Native ', (ROOT / 'docs/guides/api-map.html').read_text())

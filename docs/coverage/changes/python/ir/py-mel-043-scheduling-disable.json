@@ -1,0 +1,1503 @@
+{
+  "task": "py-mel-043-scheduling-disable",
+  "reason": "Bind standalone Disable on the shared weak Python view; qualify Scheduling only and distinguish other exposed family profiles from formal qualification.",
+  "qualification": "Compiled-mock Scheduling lifecycle, request and metadata continuity, hostile result boundaries, and representative compatibility checks; no physical behavior or quiescence. Original qualified Python feature sources retained unchanged; qualification of the combined main tree remains pending.",
+  "evidence": "docs/py-mel-043-scheduling-disable.md",
+  "changes": [
+    {
+      "id": "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_channel_disable",
+        "dispatch": "python/ams_mel/_common.py",
+        "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
+        "owner": {
+          "abi": "ams_mel_ir_channel_from_c2",
+          "dispatch": "python/ams_mel/_c2.py",
+          "public": "python/ams_mel/_c2.py",
+          "status": "complete",
+          "symbol": "channel_view",
+          "test": "python/tests/test_common_channel.py"
+        },
+        "public": "python/ams_mel/_common.py",
+        "qualification": "not_established",
+        "status": "partial",
+        "symbol": "disable",
+        "task": "docs/py-mel-043-scheduling-disable.md",
+        "test": "python/tests/test_ir_scheduling_disable.py"
+      }
+    },
+    {
+      "id": "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_channel_disable",
+        "dispatch": "python/ams_mel/_common.py",
+        "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
+        "owner": {
+          "abi": "ams_mel_ir_channel_from_health",
+          "dispatch": "python/ams_mel/_health.py",
+          "public": "python/ams_mel/_health.py",
+          "status": "complete",
+          "symbol": "channel_view",
+          "test": "python/tests/test_ir_health.py"
+        },
+        "public": "python/ams_mel/_common.py",
+        "qualification": "not_established",
+        "status": "partial",
+        "symbol": "disable",
+        "task": "docs/py-mel-043-scheduling-disable.md",
+        "test": "python/tests/test_ir_scheduling_disable.py"
+      }
+    },
+    {
+      "id": "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_channel_disable",
+        "dispatch": "python/ams_mel/_common.py",
+        "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification. Acquisition requires Start and rejects duplicate Disable; control-only accepts the Attached no-op.",
+        "owner": {
+          "abi": "ams_mel_ir_channel_from_stream",
+          "dispatch": "python/ams_mel/_image.py",
+          "public": "python/ams_mel/_image.py",
+          "status": "complete",
+          "symbol": "channel_view",
+          "test": "python/tests/test_common_channel.py"
+        },
+        "public": "python/ams_mel/_common.py",
+        "qualification": "not_established",
+        "status": "partial",
+        "symbol": "disable",
+        "task": "docs/py-mel-043-scheduling-disable.md",
+        "test": "python/tests/test_ir_scheduling_disable.py"
+      }
+    },
+    {
+      "id": "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_channel_disable",
+        "dispatch": "python/ams_mel/_common.py",
+        "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
+        "owner": {
+          "abi": "ams_mel_ir_channel_from_instrumentation",
+          "dispatch": "python/ams_mel/_instrumentation.py",
+          "public": "python/ams_mel/_instrumentation.py",
+          "status": "complete",
+          "symbol": "channel_view",
+          "test": "python/tests/test_instrumentation.py"
+        },
+        "public": "python/ams_mel/_common.py",
+        "qualification": "not_established",
+        "status": "partial",
+        "symbol": "disable",
+        "task": "docs/py-mel-043-scheduling-disable.md",
+        "test": "python/tests/test_ir_scheduling_disable.py"
+      }
+    },
+    {
+      "id": "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_channel_disable",
+        "dispatch": "python/ams_mel/_common.py",
+        "owner": {
+          "abi": "ams_mel_ir_channel_from_scheduling",
+          "dispatch": "python/ams_mel/_scheduling.py",
+          "public": "python/ams_mel/_scheduling.py",
+          "status": "complete",
+          "symbol": "channel_view",
+          "test": "python/tests/test_ir_scheduling_foundation.py"
+        },
+        "public": "python/ams_mel/_common.py",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "disable",
+        "task": "docs/py-mel-043-scheduling-disable.md",
+        "test": "python/tests/test_ir_scheduling_disable.py"
+      }
+    },
+    {
+      "id": "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_channel_disable",
+        "dispatch": "python/ams_mel/_common.py",
+        "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
+        "owner": {
+          "abi": "ams_mel_ir_channel_from_stacked",
+          "dispatch": "python/ams_mel/_stacked.py",
+          "public": "python/ams_mel/_stacked.py",
+          "status": "complete",
+          "symbol": "channel_view",
+          "test": "python/tests/test_ir_stacked_foundation.py"
+        },
+        "public": "python/ams_mel/_common.py",
+        "qualification": "not_established",
+        "status": "partial",
+        "symbol": "disable",
+        "task": "docs/py-mel-043-scheduling-disable.md",
+        "test": "python/tests/test_ir_scheduling_disable.py"
+      }
+    },
+    {
+      "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_channel_disable",
+        "dispatch": "python/ams_mel/_common.py",
+        "limit": "Shared safe method delegates family-specific eligibility; representative mock compatibility only, without family campaign qualification.",
+        "owner": {
+          "abi": "ams_mel_ir_channel_from_track",
+          "dispatch": "python/ams_mel/_track.py",
+          "public": "python/ams_mel/_track.py",
+          "status": "complete",
+          "symbol": "channel_view",
+          "test": "python/tests/test_ir_track_foundation.py"
+        },
+        "public": "python/ams_mel/_common.py",
+        "qualification": "not_established",
+        "status": "partial",
+        "symbol": "disable",
+        "task": "docs/py-mel-043-scheduling-disable.md",
+        "test": "python/tests/test_ir_scheduling_disable.py"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Channel::disable()",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_channel_disable",
+        "dispatch": "python/ams_mel/_common.py",
+        "limit": "Standalone Disable qualified for Scheduling only; see inherited family/profile entries. No request cancellation, callback quiescence, or Buffer release.",
+        "public": "python/ams_mel/_common.py",
+        "qualification": "mock_profile",
+        "status": "partial",
+        "symbol": "disable",
+        "task": "docs/py-mel-043-scheduling-disable.md",
+        "test": "python/tests/test_ir_scheduling_disable.py"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "python/ams_mel/__init__.py",
+      "unit": "@context",
+      "sha256": "109f7a7c89c4894fdb45f52e6dbd73f9d41e52f667b8e9d3c633009e12e8e4d8",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_c2.py",
+      "unit": "ControlChannel.channel_view",
+      "sha256": "a67773063783187f2ff0ad819b344ee9dbd3ad500294127f220cd49ef3f01fbe",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_common.py",
+      "unit": "_open_channel_view",
+      "sha256": "add3e0cbc2e4517c54a923084e1687385021402e26823c4baeb4860ee041a2f0",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_common.py",
+      "unit": "@context",
+      "sha256": "582a9aea160f13723e23e8cc62482fb163272b2d98a461553fe22fa1f7ed9769",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_common.py",
+      "unit": "ChannelView._from_owner",
+      "sha256": "829badc0e0ba6918048254f4b815b46314357ae2cabdfc3e5c6910155a097258",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_common.py",
+      "unit": "ChannelView.close",
+      "sha256": "48c25ad2201fcf87aaec2697fd2690aedfc427c5aede16e72754ce5c535af669",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_common.py",
+      "unit": "ChannelView.disable",
+      "sha256": "8b52fd9bbb6645da4a1b851c6947c361e8600a5831da627e1e8a99b0660581f3",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_common.py",
+      "unit": "ChannelView.is_open",
+      "sha256": "80c70b79f778e67c1b33a932e6c5d1e72d84cde6d64e37e7564124ce1c48752b",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "_decode_complete_buffer",
+      "sha256": "c0b1a89249a244beced950872c3bfe74ae9311c0f6d8e616cbe13d0c40e2ddf9",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "_error_from_status",
+      "sha256": "7544f17c5d337135fe158f401a5faa17fe75debcd70f97828bd21d91d58ea0cb",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "_kind_from_status",
+      "sha256": "69faade451f6e95d0e7ef75a5f324f8a6a689dfefcc5826fe45a7ef27e56a5d9",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "@context",
+      "sha256": "737da6b13760632d674cb62a8efb9e24da02daf22bc55e0de03e0618bf3b296a",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "ChannelOperationError.__init__",
+      "sha256": "0b9a2105aa5077434b9ef6ef4cd99a9dece7737d0250c85e0f64c70495fb11e2",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "ChannelOperationError.__reduce__",
+      "sha256": "c7c4560f22f5ee0241791c2e1dcf18da6f75a729100848d727e4590b1d621e00",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "MelError.__init__",
+      "sha256": "8378b19b991cbdf6ae6fc34d8b97414421ff1dec1df407cff57e5ee7b1a9ec12",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_health.py",
+      "unit": "HealthStatusChannel.channel_view",
+      "sha256": "11f6a10574af4c9a20803b437ab0803dc2567d87ffab80906ef5e15aee748c01",
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.channel_view",
+      "sha256": "6ae761b030c7c1294ffb1ffccf2d73b1815ac2d7759fef954b7747acd708577e",
+      "affected": [
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_instrumentation.py",
+      "unit": "InstrumentationChannel.channel_view",
+      "sha256": "42a0d3daf1fa4564c46135d63f99aafe94bcfa0b73c3c0cae41fd922ee47b41e",
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling.py",
+      "unit": "SchedulingChannel.channel_view",
+      "sha256": "58f37b23f461342cbf8a71c29528c5349bd62fd78c5393af1219c16de12abcb9",
+      "affected": [
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_stacked.py",
+      "unit": "StackedChannel.channel_view",
+      "sha256": "5db088df4c8afd1b817646a2ef3cebf6061e3a7fed6275fa76c7c1c9d686d6da",
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track.py",
+      "unit": "TrackChannel.channel_view",
+      "sha256": "370313cb404c067058bbe87e8f9b58af60a0c64a7bfb9846f2302d7dd024d58c",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/common.py",
+      "unit": "@context",
+      "sha256": "f0e3a95a81bef4bb6494f659e1b9bc1f0119f2890320e9fa9ee4c05a71b5dda1",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "@context",
+      "sha256": "da2e100fe5420ea2eefd0464dc2077f49ea0b1b3c9da8bdc26fc3571f0c99cbb",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "CommonChannelTests.test_c2_view_attached_and_enabled_typed_api_unchanged",
+      "sha256": "b9635011777a99e6168fb892fcac3be7285c189c2cde6f29c61a973449acda74",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "CommonChannelTests.test_image_view_attached_and_running_existing_api_unchanged",
+      "sha256": "9b36a03f5320ed448800af5fddb44f42ddc3b4ba437f51b6b604f32601911580",
+      "affected": [
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "PublicSurfaceTests.test_public_exports",
+      "sha256": "e115228188b0adaa9d8f05b8c96647ce2b5e40253a15c16c0f64582d726a3e4e",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_instrumentation.py",
+      "unit": "InstrumentationTests.test_weak_common_view_does_not_close_or_retain_typed_owner",
+      "sha256": "d63bc38b9746901f732f83ab17b90c238eeb44c069875a2c1bca6d4b3f5dd6e2",
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_health.py",
+      "unit": "HealthTests.test_view_close_leaves_typed_owner_operational",
+      "sha256": "a9a359c318ae12387d51ddaf9f43c5cde0da157b7ce2669eaf44b97fac37f97b",
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "@context",
+      "sha256": "afdb4d73d77c9131170eaf3e2e72ec9148957a1fbf6808f3a4e4cc8cf098d55f",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_absence_sentinel",
+      "sha256": "a781df0c0bbdab5872f11c39f8507aa80138cf41bfe7841617e0ce23bb6f117b",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_canonical_pickle",
+      "sha256": "b3e46eb390aa1e3418bc388912059dad0e946e1cee39c0d34c96ca41972de503",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_closed_view_rejected_locally",
+      "sha256": "8997498e6162f05135fb091d22e8284d2fededb575904546d92f5513501ff594",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_contradictory_success",
+      "sha256": "e863400bec0976e159a1d4702fdd32f90eeacee609441d2b4e6e8d2a86282046",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_exact_raw_return",
+      "sha256": "8e8bd66ca74406e1340b1cf10ad439c4f360a0355a813de4a39dfc0ef2ccacb1",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_final_view_validation",
+      "sha256": "50297903e7677e4dea718ce788c9a6655630f4caf6ad2c7753c8d017f9804aab",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_malformed_diagnostics_keep_native_evidence",
+      "sha256": "0d7a21e1d57daf2066cfd983aaddbdfdc98ddec711d22c315c543ab2f370a102",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_oversized_failure_is_not_replayed",
+      "sha256": "d90dbe61b8a2566d1af4d296d4eaa6771d6d7685790c068f7dd0fd871186431c",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_preparation_failure_and_invocation_boundary",
+      "sha256": "3b862afb37db8e9f5bd198c151b53f03e8959311f1817adb99dda8b292a2bfee",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_status_category",
+      "sha256": "a2bd4c4db8ae5ee30bccdd3d361afc8247a6d482d8b5d613367fca3c78efa146",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "BoundaryTests.test_success_and_no_op",
+      "sha256": "6aedec359f0d4af956034085ee05c1c281ae18c7f48f6e7bfc4eb6c9195e1bf6",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "MockScenario.communications",
+      "sha256": "85810aa443cb8e0fee6ced5a08f6b4b20ee8356ca898ffe2c7ccd73bde390c9d",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "MockScenario.compatibility",
+      "sha256": "160a3e45b00694cdb7b76d7c691e0b8a609a9ddeb046f64d6e24d4faf07de318",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "MockScenario.continuity",
+      "sha256": "a90631a1b3cf77edaf5b88b41ec71f909df24261444a97874b8047518b373fbd",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "MockScenario.cycles",
+      "sha256": "fe6eba0186ad01409a96f78324f2d5a51ca49011b2282676b8fe93252e3884b0",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "MockScenario.failure",
+      "sha256": "6ac8975fd477b004ef5acdd24c5228a6f9995893ffd2322ca42ef99f341c5753",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "MockScenario.operation_error",
+      "sha256": "9388fe60628e853adfc35f02551e089468a51edde5d9530a96a8284e6dbc2ab5",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "SchedulingDisableTests.test_cleanup_failure",
+      "sha256": "8806a067e9738be90d6b06753ba4015c4075616e47166c36451dab1025fefecd",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "SchedulingDisableTests.test_cycles_and_weak_ownership",
+      "sha256": "22d296123b0a75e59b0bdfa4843c086414346f4c755a6e11ff2092e486bb3109",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "SchedulingDisableTests.test_documented_mock_example",
+      "sha256": "abc62dbc3e95a7dd02768f026b180dc6d2f53792017bd0987868b464d15888d3",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "SchedulingDisableTests.test_provider_outcomes_and_sticky_failure",
+      "sha256": "da35bb034574e835c9a3c4d2d914ed1bda7a6d716de8d626aae5d7aaa1230dec",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "SchedulingDisableTests.test_request_and_metadata_continuity",
+      "sha256": "a3b45c3b8b71ccb5fd7742aab6dfeac7b3aa8fece3fab76880f4aee9170342ff",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_disable.py",
+      "unit": "SchedulingDisableTests.test_shared_view_compatibility",
+      "sha256": "1c165681cd24355c829b30de6122529ea4c5ba7369e85799f2f80e5499eca904",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_foundation.py",
+      "unit": "ConfigTests.test_frozen_provider_free_value_and_unique_owner_surface",
+      "sha256": "a553ecb79ebd992a0b1f4b885832d06ebfa3aaad7fef407972417d953634f203",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_foundation.py",
+      "unit": "MockScenario.common_requests",
+      "sha256": "e0e61434ed5c949e278e459cc9a74939e9e57b56a115f26db3ff88fb9d01c13a",
+      "affected": [
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_foundation.py",
+      "unit": "StackedTests.test_common_ready_attached_enabled_and_multiple_weak_views",
+      "sha256": "6e8bd5e97a8f732fbf6a2ae0c49c9b08f9d288709f652bce206f09beb57e39c9",
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_track_foundation.py",
+      "unit": "TrackCapabilityTests.test_track_and_c2_owners_are_independent",
+      "sha256": "4247ab6e00faf75c9c0035977c12e61cbc303ee47d297920926fc76128561ed7",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    }
+  ]
+}

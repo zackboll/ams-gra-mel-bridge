@@ -50,6 +50,32 @@ class MelError(Exception):
         super().__init__(f"{kind.value}: {detail}")
 
 
+class ChannelOperationError(MelError):
+    """Failure of :meth:`ChannelView.disable`, with independent native evidence.
+
+    ``provider_return`` is the exact integer published by the provider,
+    including unrecognized values, or ``None`` when no Return was published.
+    ``native_status`` and ``diagnostic_required`` are absent for local errors.
+    An oversized failure diagnostic is not replayed: its text is ``None`` and
+    its required capacity (including the NUL terminator) is preserved.
+    """
+
+    def __init__(
+        self,
+        kind: ErrorKind,
+        diagnostic: str | None,
+        diagnostic_required: int | None = None,
+        native_status: int | None = None,
+        provider_return: int | None = None,
+    ) -> None:
+        super().__init__(kind, diagnostic, diagnostic_required, native_status)
+        self.provider_return = provider_return
+
+    def __reduce__(self):
+        return (type(self), (self.kind, self.diagnostic, self.diagnostic_required,
+                             self.native_status, self.provider_return))
+
+
 _STATUS_KINDS = {
     _native.AMS_MEL_INVALID_ARGUMENT: ErrorKind.INVALID_ARGUMENT,
     _native.AMS_MEL_LIBRARY_LOAD_FAILED: ErrorKind.LIBRARY_LOAD_FAILED,
@@ -70,11 +96,15 @@ def _error_from_status(
     status: int, diagnostic: str | None, required: int | None
 ) -> MelError:
     return MelError(
-        _STATUS_KINDS.get(status, ErrorKind.UNKNOWN),
+        _kind_from_status(status),
         diagnostic,
         required,
         status,
     )
+
+
+def _kind_from_status(status: int) -> ErrorKind:
+    return _STATUS_KINDS.get(status, ErrorKind.UNKNOWN)
 
 
 def _local_error(kind: ErrorKind, diagnostic: str) -> MelError:

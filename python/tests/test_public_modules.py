@@ -23,7 +23,8 @@ class PublicModuleTests(unittest.TestCase):
             self.assertIs(getattr(ams_mel, module.__name__.rsplit('.', 1)[1]), module)
             self.assertIs(importlib.import_module(module.__name__), module)
             self.assertEqual(len(module.__all__), len(set(module.__all__)))
-            self.assertFalse(classified.intersection(module.__all__))
+            shared = {'ChannelOperationError'} if module is ir else set()
+            self.assertEqual(classified.intersection(module.__all__), shared)
             classified.update(module.__all__)
             for name in module.__all__:
                 with self.subTest(module=module.__name__, export=name):
@@ -40,8 +41,11 @@ class PublicModuleTests(unittest.TestCase):
     def test_shared_and_domain_specific_contracts_have_unambiguous_homes(self):
         self.assertEqual(set(common.__all__), {
             'AbiVersion', 'ProviderVersion', 'UciId', 'ComponentLocation',
-            'ErrorKind', 'MelError', 'MFAState', 'abi_version', 'shutdown',
+            'ChannelOperationError', 'ErrorKind', 'MelError', 'MFAState', 'abi_version', 'shutdown',
         })
+        self.assertIs(ir.ChannelOperationError, common.ChannelOperationError)
+        self.assertIs(common.ChannelOperationError, ams_mel.ChannelOperationError)
+        self.assertNotIn('ChannelOperationError', rf.__all__)
         self.assertIn('RFAdmin', rf.__all__)
         self.assertNotIn('Session', rf.__all__)
         for name in ('Session', 'ChannelView', 'CommandReturn', 'MelErrorCode',

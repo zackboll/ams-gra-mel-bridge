@@ -182,6 +182,7 @@ from ._requests import (
 from ._common import (
     ChannelView,
 )
+from ._errors import ChannelOperationError
 
 from ._image import (
     ImageStream,
@@ -508,6 +509,7 @@ __all__ = [
     "BandInfo",
     "BandType",
     "ChannelCapability",
+    "ChannelOperationError",
     "ChannelType",
     "ChannelView",
     "CommandReturn",

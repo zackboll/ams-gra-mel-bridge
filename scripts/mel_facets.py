@@ -208,6 +208,27 @@ def validate(lang, rows, records, legacy, audits, sources):
             targets = [spec['facets'][f]['target'] for f in getters]
             require(set(targets) == fields and len(targets) == len(fields), 'incomplete public fields: '+key)
         else:
-            raise ir.Invalid('missing reviewed IR path: '+key)
+            # Direct Common/IR extensions do not edit the historical IR getter audit.
+            public, symbol = spec['public'], spec['symbol']
+            require(not spec.get('pure') and re.fullmatch(r'\w+', symbol) and
+                    (lang == 'native' and public == 'native/include/ams_mel/abi.h' or
+                     lang == 'ada' and re.fullmatch(r'ada/src/ams-mel-[\w-]+\.ads', public)),
+                    'missing reviewed IR path: '+key)
+            body = sources.read(public)
+            if lang == 'ada':
+                body = re.sub('--[^\n]*', '', body).split('\nprivate\n')[0]
+            else:
+                body = ir.uncomment(body)
+            conversion = sources.read(spec['conversion'])
+            require(spec['conversion'].startswith(lang+'/src/') and
+                    re.search(r'\b'+symbol+r'\b', body, re.I) and
+                    re.search(r'\b'+symbol+r'\b', conversion, re.I) and
+                    re.search(r'\b'+re.escape(spec['probe'])+r'\b', sources.read(spec['test']), re.I),
+                    'missing public conversion or regression: '+key)
+            for field in spec['facets'].values():
+                if field['state'] == 'represented':
+                    target = field['target']
+                    require(re.fullmatch(r'\w+', target) and re.search(r'\b'+target+r'\b', body, re.I)
+                            and re.search(r'\b'+target+r'\b', conversion, re.I), 'missing field: '+target)
     require(all(k in records and records[k]['metric'] == 'representation' and not records[k]['reason']
                 for k in audits), 'orphan type audit')

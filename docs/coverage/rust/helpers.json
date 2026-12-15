@@ -7,7 +7,5 @@
   "rust/ams-mel-ir/src/ir_scheduling/metadata.rs",
   "rust/ams-mel-ir/src/metadata_owner.rs",
   "rust/ams-mel-rf/src/lib.rs",
-  "rust/ams-mel-rf/src/transport.rs",
-  "rust/ams-mel-sys/src/lib.rs",
-  "rust/ams-mel-sys/tests/abi.rs"
+  "rust/ams-mel-rf/src/transport.rs"
 ]

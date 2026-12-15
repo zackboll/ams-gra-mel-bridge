@@ -8,12 +8,13 @@ import sys
 import tempfile
 
 import check_mel_api_coverage as checker
+import mel_changes as tasks
+import mel_evidence as evidence
+import mel_reports as reports
 from mel_inventory import ROOT, DOC, LANGS, load, require, sha
 
-ADOPTION_BASE = 'dae32c3c2c606d127b092c41a8605d037915d080'
-REVIEWED = '02e4107fba0fd8c401c13865c2b2612c432aac86'
 LEDGER = DOC / 'ledger.json'
-REVIEWS = DOC / 'transitions'
+REVIEWS = tasks.CHANGES
 
 
 def git(*args, root=ROOT):
@@ -29,7 +30,7 @@ def preserve_proposal(root, base, head, current):
     for path in changed.splitlines():
         require(git('rev-parse', head+':'+path, root=root) == git('rev-parse', current+':'+path, root=root),
                 'lost or rewritten proposal transition: '+path)
-    if git('ls-tree', fork, '--', str(LEDGER), root=root):
+    if git('ls-tree', head, '--', str(LEDGER), root=root):
         proposed = delta(read_ledger(root, fork), read_ledger(root, head))
         integrated = read_ledger(root, current)
         for change in proposed['changes']:
@@ -44,7 +45,7 @@ def read_ledger(root, reference):
         return load(path)
 
 
-def baseline(root, base, head='', build='', pr='', event=''):
+def baseline(root, base, head='', build='', pr='', event='', inventory=None):
     require(git('rev-parse', '--is-shallow-repository', root=root) == 'false',
             'full Git history required; fetch/unshallow or run the offline inventory check only')
     current = git('rev-parse', 'HEAD', root=root)
@@ -67,17 +68,23 @@ def baseline(root, base, head='', build='', pr='', event=''):
     base = git('rev-parse', '--verify', base+'^{commit}', root=root)
     require(git('merge-base', '--all', base, current, root=root) == base,
             'baseline is not integrated; reconcile current main first')
-    adoption = not git('ls-tree', base, '--', str(LEDGER), root=root)
-    reference = base
-    if adoption:
-        require(base == ADOPTION_BASE and (not pr or pr == '320') and
-                not git('ls-tree', base, '--', str(DOC), root=root), 'not the initial adoption baseline')
-        require(git('merge-base', REVIEWED, head or current, root=root) == REVIEWED,
-                'adoption requires the original reviewed PR')
-        if build and event != 'pull_request':
-            require(parents[0] == base and len(parents) == 2, 'adoption must be the first integration')
-        reference = REVIEWED
-    return base, reference, read_ledger(root, reference)
+    if git('ls-tree', base, '--', str(LEDGER), root=root):
+        rows = read_ledger(root, base)
+        if inventory is not None:
+            require(base == tasks.BASE and checker.digest(rows) == tasks.LEDGER_SHA,
+                    'unexpected migration base; reconcile merged evidence')
+    else:
+        require(inventory is not None and git('ls-tree', base, '--', str(DOC / 'scopes.json'), root=root),
+                'missing frozen integration baseline')
+        records, legacy, current_tasks = inventory
+        immutable = [str(DOC), 'docs/irmel-ada-coverage.json', 'docs/irmel-ada-coverage.md',
+                     'docs/reference/irmel-*.json', ':(exclude)docs/coverage/changes',
+                     ':(exclude)docs/coverage/methodology.md']
+        require(not git('diff', '--name-only', base, '--', *immutable, root=root), 'baseline replacement')
+        prior = {name: current_tasks[name] for name in reviews(base, root)}
+        decisions, _ = tasks.resolve(prior, records, root)
+        rows = reports.ledger(records, evidence.classifications(root, records, legacy, decisions, historical=True))
+    return base, base, rows
 
 
 def snapshot(row, layer):
@@ -149,20 +156,28 @@ def verify(result, reviews, root=ROOT):
 
 
 def reviews(base, root=ROOT):
-    folder = root / REVIEWS
     prior = git('ls-tree', '-r', '--name-only', base, '--', str(REVIEWS), root=root).splitlines()
     for name in prior:
-        require((root / name).read_text() == git('show', base+':'+name, root=root)+'\n',
+        require((root / name).is_file() and git('hash-object', name, root=root) ==
+                git('rev-parse', base+':'+name, root=root),
                 'immutable historical transition: '+name)
-    for path in sorted(folder.glob('*.json')):
-        if str(path.relative_to(root)) not in prior:
-            yield from load(path)
+        yield Path(name).stem
+
+
+def enforce(result, additions):
+    # A batch may contain a chain, including a reversal. Resolve tips first;
+    # never add up task deltas or allow a gain to pay for another cell's loss.
+    covered = {(c['id'], c['layer']) for task in additions.values() for c in task['changes']}
+    for change in result['changes']:
+        require(change['layer'] != 'catalog', 'catalog or exclusion drift: '+change['id'])
+        if change['metric'] == 'interface':
+            continue  # Deterministic roll-up, not an editable decision.
+        require(event_key(change) in covered, 'unreviewed transition: '+change['id'])
 
 
 def markdown(result):
     lines = ['# MEL coverage delta', '', 'Integration base: `'+result['base']+'`.',
-             'Inventory reference: `'+result['reference']+'`'+
-             (' (initial PR #320 reconciliation, not merged coverage).' if result['reference'] != result['base'] else '.'),
+             'Evidence: '+(', '.join(result['tasks']) or 'no new records')+'.',
              '', '| Layer/domain/metric | Baseline | Proposed | Δ complete | Qualified before → after |',
              '|---|---:|---:|---:|---:|']
     for name, group in result['groups'].items():
@@ -185,11 +200,13 @@ def markdown(result):
 
 def run():
     env = os.environ
+    records, legacy, layers, current = checker.validate()
     base, reference, old = baseline(ROOT, env.get('MEL_BASE'), env.get('MEL_HEAD'), env.get('MEL_BUILD'),
-                                    env.get('MEL_PR'), env.get('GITHUB_EVENT_NAME'))
-    checker.run()
-    result = dict(base=base, reference=reference, proposed_ledger_sha256=sha((ROOT / LEDGER).read_bytes()),
-                  **delta(old, load(ROOT / LEDGER)))
+                                    env.get('MEL_PR'), env.get('GITHUB_EVENT_NAME'), (records, legacy, current))
+    new = reports.ledger(records, layers)
+    added = {name: current[name] for name in sorted(current.keys() - set(reviews(base)))}
+    result = dict(base=base, reference=reference, proposed_ledger_sha256=checker.digest(new),
+                  tasks=added, **delta(old, new))
     out = ROOT / 'build'
     out.mkdir(exist_ok=True)
     (out / 'mel-delta.json').write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')
@@ -199,7 +216,7 @@ def run():
     if env.get('GITHUB_STEP_SUMMARY'):
         with open(env['GITHUB_STEP_SUMMARY'], 'a') as stream:
             stream.write(text)
-    verify(result, reviews(base))
+    enforce(result, added)
 
 
 if __name__ == '__main__':

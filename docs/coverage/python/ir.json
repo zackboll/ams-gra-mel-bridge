@@ -1900,9 +1900,9 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::PrioritizedTrackListCmd": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+    "limit": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::Priority": {
     "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
@@ -2016,9 +2016,9 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::Task": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TaskCompStatus": {
     "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
@@ -2062,9 +2062,9 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackData": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+    "limit": "PY-MEL-042 qualifies the send path; independent type and nested facet audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackDataUpdate": {
     "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
@@ -2072,9 +2072,9 @@
     "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackListResponse": {
-    "qualification": "mock_profile",
-    "status": "complete",
-    "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+    "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",
+    "qualification": "not_established",
+    "status": "unverified"
   },
   "ir:type:ams::iface::irmel::TrackStatus": {
     "limit": "Prior path identifies a carrier or profile, not a reviewed mapping of every consumer facet. Conversion audit outstanding.",

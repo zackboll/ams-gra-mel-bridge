@@ -19,14 +19,16 @@ and uniquely owned feature documentation wherever practical. Avoid shared
 `CHANGELOG.md`, generic README sections, `docs/architecture.md`,
 `docs/c-abi-policy.md` and `docs/coverage.md` edits merely to add feature status
 prose. Correctness still requires necessary native ABI, actual shared-interface,
-security-contract and authoritative structured coverage/API inventory updates,
-including generated reports. For IR Ada use `docs/reference/irmel-api-schema.md`;
+security-contract and authoritative task-owned coverage/API evidence updates.
+For IR Ada use `docs/reference/irmel-api-schema.md`;
 do not substitute task prose for implementation evidence or leave inventories
 stale. Keep ordinary Git merge behavior; no blanket `merge=union` attributes or
 custom conflict resolvers. Real shared-contract conflicts still require review.
 
-Follow `docs/coverage/methodology.md` for layer-specific checkpoints and exact
-transition records. Reconcile main, regenerate reports from evidence, run
+Follow `docs/coverage/methodology.md`. Add one record under
+`docs/coverage/changes/<language>/<domain>/` with explicit predecessors, scoped
+sources and qualification. Never rewrite history, layer locks or legacy IR maps;
+never commit generated reports. Reconcile main and run
 `make check-mel-api-coverage` and `MEL_BASE=origin/main make check-mel-api-coverage-delta`,
 then request independent technical review. A review hash is not an approval.
 

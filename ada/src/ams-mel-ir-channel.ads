@@ -439,7 +439,7 @@ package AMS.MEL.IR.Channel is
    --  C2, Health, Instrumentation, Track, Scheduling, Stacked or Image channel
    --  in the same native Session. Register before Enable or after successful Disable.
    --  Initialize bytes and flags first. Registration retains the native graph,
-   --  not public ownership; the View remains weak. Mono8 acquisition accepts
+   --  not public ownership; the View remains weak. Image acquisition accepts
    --  up to 16 additional owners of at least Buffer_Size bytes. Drain queued
    --  frames and close leases before changing the pool. Disable preserves it.
    --  @param Channel Weak view of the concrete typed channel; serialize closure.
