@@ -86,6 +86,64 @@ each lane separately and every integration order, preserving task blobs and
 comparing final trees and all ten reports. These synthetic fixtures do not
 claim production coverage credit for either projection.
 
+## Qualification results
+
+- The original #332 alone and the adapted combined replay both moved Rust IR
+  inherited coverage **45/56 → 49/56**, with four mock qualification changes
+  and no denominator changes. Adapted replay `a895a378da0efcdd03ff10c31dc35cb5a5873b30`,
+  tree `5dba1215944dbd5f16c3f252b0382577154dee9e`, has byte-identical Ada,
+  native, Python and Rust sources to the failing original replay. Its open
+  Track record explicitly names 135 roots (139 distinct declarations with
+  dependencies). `cargo test --manifest-path rust/Cargo.toml -p ams-mel
+  --test ir_track` against the compiled mock passed 5 tests; the child-process
+  entry point is intentionally ignored when run as a standalone test.
+- The first four-branch run, from
+  `dc11fb99a028be432b05721ca10d0e61185c915c`, completed **24 orders / 96 Git
+  merges**, with no merge or coverage evidence conflict. All final trees were
+  `886264ce04387a5241aa85f979ed478cf67d6619`; all ten generated files compared
+  byte-for-byte, including `evidence.json`. The driver ran comprehensive
+  validation, legacy IR validation, and the history-aware delta for each
+  branch and final merge. All kept four task records, 311 operations and 320
+  representations. Fixture heads: Ada RF `44c327b3330d21eede4dbd4bb984e05bad5b3edb`,
+  Ada IR `42a33979bb66024ad9d26643122bd8b8306b57b7`, Rust IR
+  `394b46d5d014eb42d5e8f35bcb1ffa57653c8c30`, Python IR
+  `926751af77a8bb4f795c8a3fa6eb96025634be86`. The Python projection's compiled
+  mock test and Ada RF projection's GNAT/GPRbuild compiled mock program both
+  passed. The Ada fixture sources passed GNATformat and the changed-declaration
+  GNATdoc annotation check (14 inspected, no missing annotations).
+- `make test-policy` passed on the candidate: 103 legacy IR, 57 comprehensive
+  coverage and the retained source, Bootstrap and documentation policy tests.
+  `make check-mel-api-coverage-delta MEL_BASE=1d1a34d8815a4b21c59ce50851cc10ab8b49f385`
+  passed with **no classification events**. The migration produced all ten
+  reports byte-for-byte identical to unmodified main. Focused negative
+  controls verify function/alias/union/record/constant edits, calling convention,
+  linkage, visibility and conditional ownership, required declarations and
+  versions, unsupported syntax, conflicting reviews, changed affected IDs and
+  a digest refresh that leaves stale dependency hashes.
+- `make check` passed, including 1,395 native tests, 21 production shutdown
+  tests, build isolation, Ada tests/format and newline checks. A sequential
+  `make test-rust test-python` passed 1,146 Rust tests/doctests and 1,346 Python
+  tests (plus compileall). `alr -C ada build` and `alr -C ada/tests run` passed.
+  Initial runs overlapped an isolation rebuild, producing transient ELF/link
+  errors; those are not credited. The sequential run did not share a build
+  tree with another native build.
+- Separate GCC 14.2 Release builds with tests off produced **byte-identical**
+  main and candidate `libams_mel_c.so.0` files, SHA-256
+  `67bbd5c167ca8830aa814b0b8446ba05be364a34b8caa01e44fd7ca20e141bbe`.
+  `readelf` confirmed 380 `AMS_MEL_0.1` exports and unchanged SONAME
+  `libams_mel_c.so.0`; the language suites exercised the compiled signature and
+  layout probes. No production or policy inputs changed.
+- Pinned current-Git `docs_ci.py build` and separate `verify` passed on
+  `dc11fb99a028be432b05721ca10d0e61185c915c`, with the GNATdoc 26.0.0,
+  GNAT 16.1.0, Alire 2.1.1, enhancer 0.1.8 and Rustdoc 1.98.1 environment.
+  Manifest SHA-256 `a9af2f25a868d81d1e793fc84b188f9cfc0d953a81c5634bcc3e718b644eba82`.
+  This is local, non-deploying qualification, not hosted authorization.
+
+Independent technical review is requested on the parser grammar, immutable
+crosswalk and fail-closed negative controls. Delivery commit and hosted
+integration identities are recorded on the pull request, not embedded in a
+self-referential commit. No self-approval or merge.
+
 ## Follow-on work
 
 1. **Rust sys:** add declaration support for new syntax only after reviewing
