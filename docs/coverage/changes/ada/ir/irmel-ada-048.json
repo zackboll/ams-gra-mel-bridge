@@ -1,0 +1,975 @@
+{
+  "task": "irmel-ada-048",
+  "reason": "Explicit v2 acquisition admits a limited unsigned 16-bit host monochrome subset while legacy acquisition remains Mono8. Preserve frozen field audits and record expanded carrier qualification in the operation and acquisition profile; no representation completeness promotions.",
+  "qualification": "Original exact-head compiled C and public Ada synthetic mock matrix, raw sys/ctypes tests and focused sanitizer evidence. The integrated Ada source identity preservation and new scoped coverage evidence require fresh hosted qualification. No hardware or leak claim.",
+  "evidence": "docs/irmel-ada-048-higher-depth-monochrome.md",
+  "changes": [
+    {
+      "id": "ir:profile:Higher-bit-depth monochrome",
+      "layer": "native",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "public": "native/src/ir_stream.cpp",
+        "symbol": "ams_mel_ir_stream_receive_snapshot_v2",
+        "dispatch": "native/src/ir_stream.cpp",
+        "test": "native/tests/test_ir_stream.c"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+      "layer": "native",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "public": "native/src/ir_stream.cpp",
+        "symbol": "ams_mel_ir_stream_receive_snapshot_v2",
+        "dispatch": "native/src/ir_stream.cpp",
+        "test": "native/tests/test_ir_stream.c"
+      }
+    },
+    {
+      "id": "ir:profile:Higher-bit-depth monochrome",
+      "layer": "ada",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "public": "ada/src/ams-mel-ir-image.ads",
+        "symbol": "Acquire_Frame",
+        "dispatch": "ada/src/ams-mel-ir-image.adb",
+        "test": "ada/tests/src/ams_mel_ir_unpacked_example.adb"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+      "layer": "ada",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Tight single-band host Mono8 or explicitly agreed unsigned 10/12/14/16 in 16-bit containers only; no packed, floating-point, RGB, Bayer, multiband or stacked delivery.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "public": "ada/src/ams-mel-ir-image.ads",
+        "symbol": "Acquire_Frame",
+        "dispatch": "ada/src/ams-mel-ir-image.adb",
+        "test": "ada/tests/src/ams_mel_ir_unpacked_example.adb"
+      }
+    },
+    {
+      "id": "ir:profile:Higher-bit-depth monochrome",
+      "layer": "rust",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "raw_binding_only",
+        "qualification": "not_established",
+        "limit": "Raw v2 Open and snapshot receive only; safe acquisition remains Mono8.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "raw": "rust/ams-mel-sys/src/lib.rs"
+      }
+    },
+    {
+      "id": "ir:profile:Higher-bit-depth monochrome",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "raw_binding_only",
+        "qualification": "not_established",
+        "limit": "Raw v2 Open and snapshot receive only; safe acquisition remains Mono8.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "raw": "python/ams_mel/_native.py"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "namespace.snapshot_frame",
+      "sha256": "016036987687f3c7f73712fc08d1ca725b61dca2dd05367789fc53e951f9abf9",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "struct CallbackState.CallbackState",
+      "sha256": "739c42914e5919dc80e749b9bd26652714c81daa6041c810f320e4c41f609afd",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "struct CallbackState.image",
+      "sha256": "96d01513b163509d3efcf951a61bbd8f072098a5f4c1b6857edc6bba019e8045",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "namespace.supported",
+      "sha256": "cca9a97842221603251639d20b2a3858ace734882a28245d7ee5f3a97756bec5",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "open_image",
+      "sha256": "cab0eaada34d273ff75cbd9496bf333fc7535f46b2dc9367521c21d3163c573b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_stream_open_v2",
+      "sha256": "ed4fb67c9a5f8d82644723a5d36f54633d029bd7ebe905901924409572224d36",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_stream_receive",
+      "sha256": "3b7cdc10189f1fb704a1fe1c8a3374688aaef6cd3ac3a0ba3ada81bc0e84db60",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "receive_snapshot",
+      "sha256": "55b8ccf02fc54cb40cfd33e5752d3bdbd102a279d2cc13a99a1db621ce610d98",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_stream_receive_snapshot",
+      "sha256": "8bab4b0ff73a1257f2afc0e5995458bedd8ae7cefe64347a05f7e7c2877955f2",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_stream_receive_snapshot_v2",
+      "sha256": "f11d6f66a2dfde2404edba04d5b18014f61925eb0822fc3e51496865ad462f78",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "@context",
+      "sha256": "fe95cf76fd5f5e287ecf5ce884eb704a3cca4aca362565f3beb5e1231756e134",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "namespace ams_mel::internal::image.struct Acquisition.valid_u16",
+      "sha256": "511bd96145f1bbb76e9da682f783696537fba29fd381d6174541aa532351eccc",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "namespace ams_mel::internal::image.struct Acquisition.admit",
+      "sha256": "4c683d70e7bb3b5e2da17262c4b972fc7184e8f3dedd32ac7a237044f9c83c83",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "@context",
+      "sha256": "42f6a4df01a7c610ac497171b6ed5232d75612e36b99ac430a1b2a0d132fb2c1",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_stream.c",
+      "unit": "file",
+      "sha256": "2e23fa795da9c1e51e536ecfe0258b00c83c434a4f656cfe279db3ceb0b7a5b1",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/tests/test_channel_buffer_registration.c",
+      "unit": "file",
+      "sha256": "919dd147e1e5f1935715af427dc3227bf48df95b816ee01af84c1997e109227a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "file",
+      "sha256": "f406f4700985875afbe4acc4c2fb12c640c8ba5f171924fb488827a5de746dda",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/tests/manual/native_qa_003_shutdown.c",
+      "unit": "file",
+      "sha256": "4342084ca07e183fc677b8bee8dd640fd941ea5bef1a14c0a7385f9dd6495c4a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.open",
+      "sha256": "211b6f327d8db72b4fca3060188b9c1b1840bd13250b0b482a80ca695997a74b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.to_lease_metadata",
+      "sha256": "cb4a4fcbaafaf4d542020e1f3f318274d6ccf22a1a4dbeb3c1444862149e9f59",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.view_metadata",
+      "sha256": "9879f1f1df449980b877b88a73664d40a6ea9ab0e8ccddf02e00c718bfacda89",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.acquire_snapshot",
+      "sha256": "fa5f6042f853e1e3c5fe85bd9bdf90983d72902210d1760e424f830f7b6aadcd",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.receive",
+      "sha256": "ad60fc7f249b5a38ff4a21170c305d492c79b66b7116c48b20f9692165a47ff4",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.representation",
+      "sha256": "9418ea710863fee660a3db1f8e91bd84b19d7e067cc7c05e91b393f3a54592ec",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.alignment",
+      "sha256": "19407be4541c7451289dc8bc79a916973471c5448e369816b1f418fc87bcd3ee",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.acquire_frame",
+      "sha256": "ab0e844f4f81399e6770daac9af68b28c046c27ca38ac043bd29fb9ab6cd265c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "@context",
+      "sha256": "4f7f3bcba313ab982a3add091b20c6aa3657fc00effea1416c238db0200d5afe",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir.adb",
+      "unit": "ams.mel.ir.open_image_stream",
+      "sha256": "bc19eb36a0fd6fadaac7c91b168e1233968cab6446e6edc93f7f515cf4a16b02",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir.adb",
+      "unit": "ams.mel.ir.attach_image",
+      "sha256": "98c41fb202f123c603db2bb43cccb576bfe418d57b2f8f7a1524010578ea1a19",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_unpacked_example.adb",
+      "unit": "ams_mel_ir_unpacked_example",
+      "sha256": "0aceed944bc142ee0397b6e6ca472da00d8cc881559711a9449dcd0d5d2d6f6a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_unpacked_example.adb",
+      "unit": "@context",
+      "sha256": "b5f8954d7ca2fb13fe709d135cfecdf76da8d594fc3b7540ba323655e6301c2c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-buffer.ads",
+      "unit": "file",
+      "sha256": "937073fc5514278486656fa50e77fc0a5c68c1626b3af011a88360ccfd5dcffe",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-channel.ads",
+      "unit": "file",
+      "sha256": "5a63b6c12827c1c96a19e99c94f7c289eff87edbe1765308c9fa3da817bda973",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.ads",
+      "unit": "file",
+      "sha256": "d3fb586f5e571b43366c244a297ae3cea79f830db187799ef8140a0ae6f6eb0e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir.ads",
+      "unit": "file",
+      "sha256": "d6407a3b126190114976876d0044a776f4a685ca63d9fd63ea2773248dfa68a8",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel_c_api.ads",
+      "unit": "file",
+      "sha256": "e1bb5c452015fe9fc85fa8198fb8bbdcee001bfbba61fc33019e1614fae14690",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "file",
+      "sha256": "aba8a0b2c3ede0f8d1c83a607be6a2f2cf396d079f337abdf9ebfa551ce75396",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/exports.map",
+      "unit": "file",
+      "sha256": "6fbf4733fc7d6d758184d34693c9c3fbffd7a2e8eaa3b63dad8b9c81971a453e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native.py",
+      "unit": "_library_path",
+      "sha256": "914857cad15b41a7bcd86f15eb52f5886404b842b074257ef3641491af7a85bb",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native.py",
+      "unit": "@context",
+      "sha256": "99a11f2a5d18814f2944126b88604bbf02306baff13803cc1ac3a8d355926f29",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "file",
+      "sha256": "3defbda7fa9fc902d81494b980bdf8cd101d4eb6cc753bcece7694c2fda7e66c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    }
+  ]
+}

@@ -11,7 +11,7 @@ private with System;
 package AMS.MEL.IR.Image is
    --  Complete-frame image access and asynchronous navigation over the consumer-side MEL bridge.
    --  Owned frames and explicit pixel copies have independent Ada storage; the lease path borrows
-   --  provider host memory under an explicit limited owner. Only the documented Mono8 single-band
+   --  provider host memory under an explicit limited owner. Only the documented single-band Mono
    --  receive subset is supported, not optional upstream image processing or pixel-format
    --  conversion.
 
@@ -170,6 +170,45 @@ package AMS.MEL.IR.Image is
    --  @enum Little_Endian Least significant octet first.
    --  @enum Big_Endian Most significant octet first.
 
+   type Monochrome_Depth is (Mono10, Mono12, Mono14, Mono16);
+   --  Agreed unsigned dynamic range, always in tight 16-bit containers.
+   --  @enum Mono10 Ten significant bits.
+   --  @enum Mono12 Twelve significant bits.
+   --  @enum Mono14 Fourteen significant bits.
+   --  @enum Mono16 All sixteen bits significant.
+
+   type Bit_Alignment is (Full_Width, Least_Significant, Most_Significant);
+   --  Position of significant bits, independent of octet order.
+   --  @enum Full_Width Canonical for Mono8 and Mono16 only.
+   --  @enum Least_Significant Right aligned within the container.
+   --  @enum Most_Significant Left aligned within the container.
+
+   subtype Explicit_Order is Byte_Order range Little_Endian .. Big_Endian;
+   --  Multibyte samples always require an explicit octet order.
+
+   type Acquisition_Agreement is record
+      Depth     : Monochrome_Depth;
+      Order     : Explicit_Order;
+      Alignment : Bit_Alignment;
+   end record;
+   --  One unsigned 16-bit scalar per column, 16 frame bits per pixel, tight
+   --  rows without padding. Provider bytes are not inspected or converted.
+   --  @field Depth Expected single-band Mono capability depth.
+   --  @field Order Agreed order of the two octets.
+   --  @field Alignment Full_Width for Mono16, otherwise an explicit end.
+
+   function Open
+     (Parent : Session; Config : Image_Config; Agreement : Acquisition_Agreement)
+      return Image_Stream;
+   --  Attach with a fixed unpacked agreement. Start separately. Use Receive
+   --  or Acquire_Frame here; root IR.Receive remains Mono8 only.
+   --  @param Parent Open provider session, serialized against Close.
+   --  @param Config Identity and storage sufficient for the nominal image.
+   --  @param Agreement Immutable consumer expectation, not format negotiation.
+   --  @return Attached stream with the ordinary Stop and Close obligations.
+   --  @exception Constraint_Error Alignment incompatible with selected depth.
+   --  @exception Provider_Error Attachment, capability or buffer size refused.
+
    type Image_Representation is record
       Format                                                             :
         AMS.MEL.IR.Channel.Pixel_Format;
@@ -182,7 +221,7 @@ package AMS.MEL.IR.Image is
       Row_Pitch_Bytes, Payload_Bytes                                     : Natural;
    end record;
    --  Independent value, without a reference to the frame, provider or payload.
-   --  Only the tightly packed single-band Mono8 agreement is delivered today.
+   --  See Alignment for significant-bit placement within each stored scalar.
    --  @field Format FrameHeader pixel format, not a storage encoding.
    --  @field Reported_Bit_Depth Dynamic range from the capability required at Open.
    --  @field Bits_Per_Pixel FrameHeader bits per pixel, not a numeric type.
@@ -223,7 +262,7 @@ package AMS.MEL.IR.Image is
    --  Ada-owned storage, then closing the temporary native snapshot before return. The result
    --  survives stream, Session and provider closure. Pixels makes another independent copy. This
    --  exposes more metadata than legacy IR Receive, but performs no pixel decoding or conversion.
-   --  Only Mono8 single-band nonempty dimensions and validated host-buffer spans are accepted;
+   --  Only agreed single-band Mono, positive dimensions and validated host-buffer spans are accepted;
    --  malformed provider frames are discarded by the native callback. At most one receive/acquire
    --  consumer may use a stream at once. Externally serialize lifecycle operations on a shared Ada
    --  owner. Timeout does not stop the stream. The private snapshot cleanup helper ignores native
@@ -254,9 +293,9 @@ package AMS.MEL.IR.Image is
    --  @param Value Ada-owned frame snapshot to inspect.
    --  @return Image height in pixels.
    function Bits_Per_Pixel (Value : Full_Frame) return Interfaces.Unsigned_32;
-   --  Number of bits per pixel; currently accepted frames have eight.
+   --  Number of bits per pixel; eight or sixteen.
    --  @param Value Ada-owned frame snapshot to inspect.
-   --  @return Number of bits per pixel; currently accepted frames have eight.
+   --  @return Number of bits per pixel; eight or sixteen.
    function Number_Of_Bands (Value : Full_Frame) return Interfaces.Unsigned_32;
    --  Raw FrameHeader number-of-bands value; current accepted frames require one. The upstream
    --  field prose also calls this a spectral-band indicator; no decoding is performed.
@@ -358,20 +397,24 @@ package AMS.MEL.IR.Image is
    --  @return Provider byte-sized band-map index; interpreted using the channel capability
    --  image-band map.
    function Pixel_Count (Value : Full_Frame) return Natural;
-   --  Number of stored payload bytes, not a generic decoded pixel count. Current accepted Mono8
-   --  frames contain width times height bytes.
+   --  Number of stored payload bytes, not a generic decoded pixel count. Mono8 uses one
+   --  byte per column; the unpacked profiles use two.
    --  @param Value Ada-owned frame snapshot to inspect.
-   --  @return Number of stored payload bytes, not a generic decoded pixel count. Current accepted
-   --  Mono8 frames contain width times height bytes.
+   --  @return Number of stored payload bytes, not a generic decoded pixel count. No decoding.
    function Payload_Byte_Count (Value : Full_Frame) return Natural;
    --  Counts owned bytes without copying them.
    --  @param Value Received Ada-owned frame.
    --  @return Same byte count as Pixel_Count, not a decoded sample count.
+   function Alignment (Value : Full_Frame) return Bit_Alignment;
+   --  Describes significant-bit placement without reading the payload.
+   --  @param Value Received frame with a live payload.
+   --  @return Agreed position or Full_Width for Mono8 and Mono16.
+   --  @exception Provider_Error No valid payload is present.
    function Representation (Value : Full_Frame) return Image_Representation;
    --  Describes the owned payload without reading it.
    --  @param Value Received Ada-owned frame.
    --  @return Independent metadata and agreed layout.
-   --  @exception Provider_Error No valid Mono8 payload is present.
+   --  @exception Provider_Error No valid payload is present.
    function Pixels (Value : Full_Frame) return AMS.MEL.IR.Pixel_Array;
    --  Independent Ada-owned copy of the stored row-major payload bytes.
    --  @param Value Ada-owned frame snapshot to copy.
@@ -398,7 +441,7 @@ package AMS.MEL.IR.Image is
      (Object : AMS.MEL.IR.Image_Stream; Timeout_Milliseconds : Natural := 0) return Frame_Lease;
    --  A control-only attachment raises Provider_Error; it has no image leases.
    --  Dequeues and owns one native snapshot, copying only small metadata and retaining the
-   --  provider payload by address and length. Uses the same Mono8 single-band validated queue as
+   --  provider payload by address and length. Uses the same validated single-band Mono queue as
    --  owned Receive. At most one receive/acquire consumer may operate on a stream at once;
    --  independent acquired leases can be processed separately. Stream Stop/Close stops admission
    --  and can defer physical cleanup without invalidating held leases. Provider callbacks and
@@ -440,11 +483,16 @@ package AMS.MEL.IR.Image is
    --  Counts borrowable bytes without accessing provider storage.
    --  @param Frame Lease to inspect.
    --  @return Same byte count as Pixel_Count, zero after Close.
+   function Alignment (Frame : Frame_Lease) return Bit_Alignment;
+   --  Describes significant-bit placement without reading the payload.
+   --  @param Frame Received frame with a live payload.
+   --  @return Agreed position or Full_Width for Mono8 and Mono16.
+   --  @exception Provider_Error No valid payload is present.
    function Representation (Frame : Frame_Lease) return Image_Representation;
    --  Describes borrowed bytes without extending their lifetime.
    --  @param Frame Open lease to inspect.
    --  @return Independent value that remains valid after lease Close.
-   --  @exception Provider_Error Lease is closed or has no valid Mono8 payload.
+   --  @exception Provider_Error Lease is closed or has no valid payload.
    procedure With_Pixels
      (Frame : Frame_Lease; Process : not null access procedure (Pixels : AMS.MEL.IR.Pixel_Array))
    with Pre => Is_Open (Frame);
@@ -495,11 +543,11 @@ package AMS.MEL.IR.Image is
    --  @param Frame Lease whose copied metadata is inspected.
    --  @return Image height in pixels.
    function Bits_Per_Pixel (Frame : Frame_Lease) return Interfaces.Unsigned_32;
-   --  Number of bits per pixel; currently accepted frames have eight. Reads the metadata copy made
+   --  Number of bits per pixel; eight or sixteen. Reads the metadata copy made
    --  at acquisition, without dereferencing provider storage. Explicit lease Close leaves these
    --  metadata fields intact.
    --  @param Frame Lease whose copied metadata is inspected.
-   --  @return Number of bits per pixel; currently accepted frames have eight.
+   --  @return Number of bits per pixel; eight or sixteen.
    function Number_Of_Bands (Frame : Frame_Lease) return Interfaces.Unsigned_32;
    --  Raw FrameHeader number-of-bands value; current accepted frames require one. The upstream
    --  field prose also calls this a spectral-band indicator; no decoding is performed. Reads the
@@ -901,6 +949,8 @@ private
    package Nav_Vectors is new Ada.Containers.Vectors (Positive, Sensor_Nav_State);
    package Pixel_Vectors is new Ada.Containers.Vectors (Positive, AMS.MEL.IR.Byte);
    type Full_Frame is record
+      Layout                : Image_Representation;
+      Placement             : Bit_Alignment;
       Time, Integration     : Long_Long_Integer;
       W, H, BPP, Bands      : Interfaces.Unsigned_32;
       HFOV, VFOV            : Long_Float;
@@ -920,6 +970,8 @@ private
 
    --  Small metadata copied at acquisition; the bulk payload is not copied.
    type Lease_Metadata is record
+      Layout                : Image_Representation;
+      Placement             : Bit_Alignment;
       Time, Integration     : Long_Long_Integer := 0;
       W, H, BPP, Bands      : Interfaces.Unsigned_32 := 0;
       HFOV, VFOV            : Long_Float := 0.0;

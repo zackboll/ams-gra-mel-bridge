@@ -2407,6 +2407,7 @@ public:
             callback_barrier->ready.wait(lock, [] { return callback_barrier->disable_called; });
         }
         auto *base = static_cast<std::uint8_t *>(stale_address_ ? stale_address_ : original_->getBufferAddress());
+        if (mode_ == "exact") return base;
         return mode_ == "null" ? nullptr : base + (mode_ == "span" ? 5 : 4);
     }
     std::int64_t getSize() const override
@@ -2517,7 +2518,8 @@ struct MockLos3d {
 void advertise_los3d(irmel::ChannelCapability& capability, const std::string& scenario)
 {
     if ((scenario.find("los45-") != std::string::npos && !scenario.ends_with("absent")) ||
-        scenario == "registration020-acquisition-pixel-cycles") {
+        scenario == "registration020-acquisition-pixel-cycles" ||
+        scenario == "registration020-acquisition-u12-pixel-cycles") {
         auto types = capability.getChannelMetadataCapabilities();
         types.insert(irmel::ChannelMetadataCapabilityType::LOS3DKinematicsType);
         capability.setChannelMetadataCapabilities(types);
@@ -2531,7 +2533,11 @@ class MockImageChannel final : public irmel::ImageChannel {
 ApplicationRegistration application_registration_;
     std::shared_ptr<CheckoutDelivery> checkout_delivery_;
     bool acquisition_test() const { return scenario_.starts_with("registration020-acquisition-"); }
-    std::string mode() const { return scenario_.substr(sizeof("registration020-acquisition-") - 1); }
+    bool unpacked() const { return scenario_.starts_with("registration020-acquisition-u1"); }
+    std::string mode() const
+    {
+        return scenario_.substr(sizeof("registration020-acquisition-") - 1 + (unpacked() ? 4 : 0));
+    }
     std::vector<std::shared_ptr<irmel::Buffer>> applications_;
     std::map<irmel::Buffer *, std::weak_ptr<PixelCheckout>> busy_;
     unsigned cycle_{};
@@ -2540,12 +2546,24 @@ ApplicationRegistration application_registration_;
     {
         if (!busy_[original.get()].expired()) return; // still queued or leased
         auto *bytes = static_cast<std::uint8_t *>(original->getBufferAddress());
-        for (unsigned i = 0; i < 12; ++i) bytes[4 + i] = static_cast<std::uint8_t>(id + i);
+        const auto offset = mode() == "pixel-exact" ? 0U : 4U;
+        if (original->getSize() < offset + 12U) std::abort();
+        for (unsigned i = 0; i < 12; ++i) bytes[offset + i] = static_cast<std::uint8_t>(id + i);
         // A stale descriptor reports a removed address without touching its bytes.
-        auto checkout = std::make_shared<PixelCheckout>(original, fault, std::exchange(stale_address_, nullptr));
+        auto checkout = std::make_shared<PixelCheckout>(original, offset ? fault : "exact",
+            std::exchange(stale_address_, nullptr));
         busy_[original.get()] = checkout;
+        auto width = unpacked() ? 3U : 4U, height = unpacked() ? 2U : 3U;
+        auto bpp = unpacked() ? 16U : 8U;
+        if (fault == "packed") bpp = 12;
+        if (fault == "float") bpp = 32;
+        if (fault == "octet") bpp = 8;
+        if (fault == "zero") width = 0;
+        if (fault == "overflow") width = height = UINT32_MAX;
+        if (mode() == "pixel-subframe") width = 2;
         irmel::FrameHeader header{std::chrono::nanoseconds{1}, std::chrono::nanoseconds{2},
-            4U, 3U, 8U, 1U, 0.25, 0.125, {}, irmel::PixelFormat::Mono, id, 2U, 4U,
+            width, height, bpp, fault == "bands" ? 2U : 1U, 0.25, 0.125, {},
+            fault == "rgb" ? irmel::PixelFormat::RGB : irmel::PixelFormat::Mono, id, 2U, 4U,
             irmel::ImageType::Staring, irmel::ImageFlip::Horizontal, {}, 0.5, -0.25, 7U, 9U, {}, {}, 3U};
         record("pixel_delivered");
         listener_->onImage(*this, header, std::move(checkout));
@@ -3019,8 +3037,20 @@ public:
                              irmel::PixelFormat::RGB : irmel::PixelFormat::Mono);
         capability.setBitDepth(scenario_ == "capability-depth" ? 16U : 8U);
         capability.setNumberOfBands(scenario_ == "capability-bands" ? 2U : 1U);
+        if (unpacked()) {
+            capability.setBitDepth(static_cast<std::uint32_t>(std::stoul(
+                scenario_.substr(sizeof("registration020-acquisition-u") - 1, 2))));
+            capability.setWidth(mode() == "pixel-cap-zero" ? 0 : 3);
+            capability.setHeight(2);
+            capability.setRowPitch(mode() == "pixel-padded" ? 8 : mode() == "pixel-narrow" ? 5 : 6);
+            capability.setImageSize(12);
+            capability.setBufferSize(mode() == "pixel-exact" ? 12 : 16);
+            if (mode() == "pixel-cap-bands") capability.setNumberOfBands(2);
+            if (mode() == "pixel-cap-rgb") capability.setFormat(irmel::PixelFormat::RGB);
+        }
         if (scenario_ == "candidate43-race" || scenario_ == "candidate43-detach-fail" ||
             scenario_ == "registration020-acquisition-pixel-cycles" ||
+            scenario_ == "registration020-acquisition-u12-pixel-cycles" ||
             (scenario_.starts_with("preproc44-") && scenario_ != "preproc44-absent"))
             capability.setChannelMetadataCapabilities({irmel::ChannelMetadataCapabilityType::CandidateObjectMessage,
                                                        irmel::ChannelMetadataCapabilityType::CandidateObjectPreProcMessage});

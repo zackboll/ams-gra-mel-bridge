@@ -71,6 +71,70 @@ static int close_all(ams_mel_session **session, ams_mel_ir_stream **stream)
     return EXIT_SUCCESS;
 }
 
+static int test_unpacked(void)
+{
+    ams_mel_ir_stream_config_v1 config = configuration();
+    config.buffer_count = 1;
+    ams_mel_session *session = NULL;
+    ams_mel_ir_stream *stream = NULL;
+    const char *bad_caps[] = {"padded", "narrow", "cap-zero", "cap-bands", "cap-rgb"};
+    char scenario[96];
+    ams_mel_ir_acquisition_v1 a = {AMS_MEL_IR_TIGHT_U16, 12, AMS_MEL_IR_ORDER_BIG, AMS_MEL_IR_ALIGN_MSB};
+    for (size_t i = 0; i < sizeof bad_caps / sizeof *bad_caps; ++i) {
+        snprintf(scenario, sizeof scenario, "registration020-acquisition-u12-pixel-%s", bad_caps[i]);
+        CHECK(ams_mel_session_open(AMS_MEL_TEST_MOCK_PROVIDER, scenario, "", &session, NULL, 0, NULL) == AMS_MEL_OK);
+        CHECK(ams_mel_ir_stream_open_v2(session, &config, &a, &stream, NULL, 0, NULL) == AMS_MEL_INITIALIZATION_FAILED && !stream);
+        CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
+    }
+    for (unsigned depth = 10; depth <= 16; depth += 2) {
+        snprintf(scenario, sizeof scenario, "registration020-acquisition-u%u-pixel-exact", depth);
+        CHECK(ams_mel_session_open(AMS_MEL_TEST_MOCK_PROVIDER, scenario, "", &session, NULL, 0, NULL) == AMS_MEL_OK);
+        config.buffer_size = 12;
+        CHECK(ams_mel_ir_stream_open(session, &config, &stream, NULL, 0, NULL) == AMS_MEL_INITIALIZATION_FAILED && !stream);
+        const ams_mel_ir_acquisition_v1 bad[] = {
+            {0}, {1, depth, 1, 1}, {3, depth, 1, 1}, {2, 32, 1, 0}, {2, 11, 1, 1},
+            {2, 12, 0, 1}, {2, 12, 3, 1}, {2, 12, 1, 0}, {2, 16, 1, 1}, {2, 12, 2, 3}};
+        CHECK(ams_mel_ir_stream_open_v2(session, &config, NULL, &stream, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT);
+        for (size_t i = 0; i < sizeof bad / sizeof *bad; ++i)
+            CHECK(ams_mel_ir_stream_open_v2(session, &config, &bad[i], &stream, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT && !stream);
+        a.bit_depth = depth == 12 ? 10 : 12;
+        a.alignment = AMS_MEL_IR_ALIGN_LSB;
+        CHECK(ams_mel_ir_stream_open_v2(session, &config, &a, &stream, NULL, 0, NULL) == AMS_MEL_INITIALIZATION_FAILED && !stream);
+        a.bit_depth = depth;
+        a.alignment = depth == 16 ? AMS_MEL_IR_ALIGN_FULL : AMS_MEL_IR_ALIGN_LSB;
+        config.buffer_size = 11;
+        CHECK(ams_mel_ir_stream_open_v2(session, &config, &a, &stream, NULL, 0, NULL) == AMS_MEL_INITIALIZATION_FAILED && !stream);
+        config.buffer_size = 12;
+        for (unsigned order = 1; order <= 2; ++order) {
+            for (unsigned pos = depth == 16 ? 0 : 1; pos <= (depth == 16 ? 0U : 2U); ++pos) {
+                a.byte_order = order;
+                a.alignment = pos;
+                ams_mel_ir_acquisition_v1 input = a;
+                CHECK(ams_mel_ir_stream_open_v2(session, &config, &input, &stream, NULL, 0, NULL) == AMS_MEL_OK);
+                memset(&input, 0, sizeof input);
+                CHECK(ams_mel_ir_stream_start(stream, NULL, 0, NULL) == AMS_MEL_OK);
+                ams_mel_ir_frame_v1 legacy = {0};
+                ams_mel_ir_frame_snapshot *owner = NULL;
+                const ams_mel_ir_frame_snapshot_v1 *raw = NULL;
+                ams_mel_ir_representation_v1 r;
+                CHECK(ams_mel_ir_stream_receive(stream, 0, &legacy, NULL, 0, NULL) == AMS_MEL_INITIALIZATION_FAILED && !legacy.pixel_required);
+                CHECK(ams_mel_ir_stream_receive_snapshot(stream, 0, &owner, NULL, 0, NULL) == AMS_MEL_INITIALIZATION_FAILED && !owner);
+                CHECK(ams_mel_ir_stream_receive_snapshot_v2(stream, 0, &owner, NULL, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT && !owner);
+                CHECK(ams_mel_ir_stream_receive_snapshot_v2(stream, 0, &owner, &r, NULL, 0, NULL) == AMS_MEL_OK);
+                CHECK(ams_mel_ir_stream_close(&stream, NULL, 0, NULL) == AMS_MEL_OK);
+                CHECK(ams_mel_ir_frame_snapshot_view(owner, &raw, NULL, 0, NULL) == AMS_MEL_OK);
+                CHECK(r.admitted.profile == AMS_MEL_IR_TIGHT_U16 && r.admitted.bit_depth == depth &&
+                      r.admitted.byte_order == order && r.admitted.alignment == pos && r.row_pitch_bytes == 6);
+                CHECK(raw->frame_id == 32 && raw->bits_per_pixel == 16 && raw->pixels.size == 12);
+                for (unsigned i = 0; i < 12; ++i) CHECK(raw->pixels.data[i] == 32 + i);
+                CHECK(ams_mel_ir_frame_snapshot_close(&owner, NULL, 0, NULL) == AMS_MEL_OK);
+            }
+        }
+        CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
+    }
+    return EXIT_SUCCESS;
+}
+
 static int test_success(void)
 {
     ams_mel_session *session = NULL;
@@ -3711,6 +3775,7 @@ int main(void)
         "unsupported-bpp", "unsupported-bands", "unsupported-format",
         "ambiguous-mono12", "ambiguous-mono32", "unsupported-bayer"};
     CHECK(test_arguments() == EXIT_SUCCESS);
+    CHECK(test_unpacked() == EXIT_SUCCESS);
     CHECK(test_success() == EXIT_SUCCESS);
     CHECK(test_capability_snapshot_lifetime() == EXIT_SUCCESS);
     CHECK(test_snapshot_fifo_and_lifetime() == EXIT_SUCCESS);

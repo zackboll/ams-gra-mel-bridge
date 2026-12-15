@@ -2,6 +2,30 @@
 
 use std::ffi::{c_char, c_void};
 
+pub const AMS_MEL_IR_TIGHT_U8: u32 = 1;
+pub const AMS_MEL_IR_TIGHT_U16: u32 = 2;
+pub const AMS_MEL_IR_ORDER_LITTLE: u32 = 1;
+pub const AMS_MEL_IR_ORDER_BIG: u32 = 2;
+pub const AMS_MEL_IR_ALIGN_FULL: u32 = 0;
+pub const AMS_MEL_IR_ALIGN_LSB: u32 = 1;
+pub const AMS_MEL_IR_ALIGN_MSB: u32 = 2;
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct AmsMelIrAcquisitionV1 {
+    pub profile: u32,
+    pub bit_depth: u32,
+    pub byte_order: u32,
+    pub alignment: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct AmsMelIrRepresentationV1 {
+    pub admitted: AmsMelIrAcquisitionV1,
+    pub row_pitch_bytes: usize,
+}
+
 /// Complete raw outgoing IR TaskInfo; action is 0..=3, without implicit rewriting.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -3390,6 +3414,15 @@ extern "C" {
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
+    pub fn ams_mel_ir_stream_open_v2(
+        session: *const AmsMelSession,
+        config: *const AmsMelIrStreamConfigV1,
+        agreement: *const AmsMelIrAcquisitionV1,
+        out_stream: *mut *mut AmsMelIrStream,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
 
     pub fn ams_mel_ir_image_control_open(
         session: *const AmsMelSession,
@@ -3492,6 +3525,15 @@ extern "C" {
         stream: *mut AmsMelIrStream,
         timeout_ms: u32,
         out_snapshot: *mut *mut AmsMelIrFrameSnapshot,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_stream_receive_snapshot_v2(
+        stream: *mut AmsMelIrStream,
+        timeout_ms: u32,
+        out_snapshot: *mut *mut AmsMelIrFrameSnapshot,
+        out_representation: *mut AmsMelIrRepresentationV1,
         diagnostic: *mut c_char,
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
