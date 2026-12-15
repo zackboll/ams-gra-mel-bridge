@@ -148,8 +148,9 @@ Python IR operations (`ir/operation`) advance by nine: seven complete
 (`getBuffer`, `init`, `getSize`, `getContext`, `getFlags`, `setFlags`,
 `addFlag`) and two partial (`getBufferAddress` as an equality, and
 `getImageAddress` as a three-way classification, because no raw address is
-exposed). `BufferFlag` becomes a complete Python representation with a
-direct audit of all three published alternatives. `Buffer::release`,
+exposed). `BufferFlag` is implemented and regression-tested for all three
+published alternatives, but its representation credit stays unverified
+(see below). `Buffer::release`,
 `Channel::registerBuffer`/`unregisterBuffer`, Scheduling Buffer registration,
 image checkout, FrameLease, zero-copy and GPU/RDMA allocation are outside this
 task. Scheduling campaign coverage remains **17/19**. Ada classifications,
@@ -157,3 +158,104 @@ frozen mappings and earlier task records are unchanged.
 
 Evidence is Linux LP64 and compiled-mock only; no real provider, hardware,
 32-bit platform or callback quiescence is established.
+
+### Coverage record and delta
+
+`docs/coverage/changes/python/ir/py-mel-044-buffer-foundation.json` holds ten
+Python decisions with `baseline` predecessors, all naming the existing native
+ABI symbols. Scoped checkpoints cover 118 units: every public body, dispatch
+helper, conversion and owner in `_buffer.py`; `Session.open_host_buffer`; the
+changed `@context` units of `_session.py`, `__init__.py` and `ir.py`; and the
+regression bodies. `__init__.py#@context` and `ir.py#@context` name PY-MEL-043
+as predecessor and revalidate its 40 identities unchanged. No frozen
+mapping, scope snapshot, layer lock, earlier task record, Ada classification or
+generated report is edited.
+
+`MEL_BASE=origin/main make check-mel-api-coverage-delta` against
+`ee17e96ffde3624186c6f52c5bc3b5f7b1aedbc7` reports exactly these transitions,
+with 0 regressions, denominator, exclusion or unverified-promotion changes:
+
+| Python metric | Before | After |
+| --- | ---: | ---: |
+| `ir/operation` complete | 57/84 | **64/84** |
+| `ir/operation` mock-qualified (complete or partial) | 63 | **72** |
+| `ir/operation/Buffer` | 0/9 complete, 9 raw | **7/9 complete, 2 partial** |
+| `all/operation` complete | 59/311 | **66/311** |
+| `ir/representation` complete | 9/117 | 9/117 |
+| `ir/interface` `Buffer` roll-up | raw_binding_only | partial |
+
+`BufferFlag` stays **unverified** with a revised limit. The safe enum exists
+and all three alternatives are regression-tested, but the current Python facet
+resolver audits annotated dataclass fields only; an enum audit failed with
+`conversion or test: BufferFlag`. Complete representation credit is therefore
+not claimed and the resolver was not changed. Representation totals are
+unchanged.
+
+## Qualification ledger
+
+Starting and incorporated main: `ee17e96ffde3624186c6f52c5bc3b5f7b1aedbc7`
+(tree `1e245ce1d2c067da79cee158d9104d2622dc9129`), which contains merged PR
+#328 (PY-MEL-043) and PR #331 (MEL-COVERAGE-002, `4633f936`). No open PR or
+remote branch implemented Python Buffers. The pre-change baseline passed:
+native `ir_buffer_foundation`/`ir_buffer_allocation` 2/2, Python 1,301/1,301,
+focused ABI/public modules 112/112, and coverage generation. The delivered
+commit and hosted results are recorded in the PR, not in this file.
+
+All Python ran with `-W error`. Ordinary artifacts: GCC 14.2 Debug, CMake
+3.31.6, Python 3.13.5. Instrumented: Clang 19.1.7 Debug with
+`-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -shared-libasan`
+in a separate tree; Python preloaded the matching shared ASan runtime.
+
+| Gate | Result |
+| --- | --- |
+| `python3 -m unittest test_ir_buffer` | **43/43**: 37 in-process boundary tests plus six groups running 27 isolated compiled-mock subprocess cases. |
+| Focused ABI, public modules, package layout, import identity, common channel | **204/204** on the test facade; **112/112** `test_abi test_buffer_abi test_public_modules test_package_layout` on the production facade with `CC=clang-19`. |
+| Focused regressions: Buffer, ABI, common channel, Session, shutdown, Image stream/control, Scheduling foundation/Disable | **177/177**. |
+| `scripts/test_buffer_python_mutations.py` | **5/5**, each intact 0, mutated 1, restored 0 with its targeted assertion: lost init Return, accepted contradictory Open, unbounded span, discarded retained Close and accepted unknown flag. |
+| Deterministic repetitions (`AMS_MEL_BUFFER_REPEAT=12`) | **72/72** subprocesses: parent-close-first, parent-GC-first, context exit (normal and exceptional), retained Close and shutdown fence. |
+| ASan/UBSan native `ir_buffer_foundation`, `ir_buffer_allocation` | **2/2** with `detect_leaks=0`. With leak detection on, allocation passed; foundation reports the expected leaks from its deliberately retained `foundation-retained` and `foundation-init-throw` graphs. |
+| ASan/UBSan Python Buffer, ABI, public modules, common channel, Session, shutdown, Scheduling foundation/Disable, Image stream | **176/176**, `detect_leaks=0`, no findings. |
+| ASan/UBSan leak-checked Python subprocesses | **24/24** non-retaining cases with `detect_leaks=1`; `retained` and `init-throw` passed with leak detection off. Negative control: discarding a live owner without native Close made LeakSanitizer fail (1,093 bytes). **60/60** instrumented repetitions of the five lifetime cases. |
+| `CMAKE_GENERATOR='Unix Makefiles' make check` | Exit 0 (263 s): build isolation, **1,394/1,394** native, **21/21** production shutdown, Ada format/tests, newline and diff checks. |
+| `make test-python` | **1,346/1,346** and compileall (129 s). |
+| `make test-rust` | **1,146** passed, 18 ignored, 0 failed. |
+| `make check-mel-api-coverage`; `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed (103 IR and 49 MEL controls); delta above. |
+| `make test-policy`; `make test-docs-ci` | **501** policy tests in 16 suites; **144** docs-CI tests in 9 suites (including the new HostBuffer reference test). |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | Both passed (56 s and 124 s) on a detached checkout of the committed implementation tree. |
+| C11 `buffer_layout_probe.c` (GCC and Clang 19, `-std=c11 -pedantic-errors -Werror`) | `40 8 0 8 16 24 32 36 0 1 2`, matching ctypes. |
+| `check_final_newlines.py`, `check_doc_source_integrity.py` (825 vendor files, 8 workflows), `git diff --check`, `compileall` | Passed. |
+
+The pinned docs build (`docs_ci.py build` under Alire 2.1.1 with GNATdoc
+26.0.0 and enhancer 0.1.8) ran on a detached checkout of the committed tree:
+349 Python HTML pages, GNATdoc 5,630/5,642 and 125 informational warnings.
+Standalone `docs_ci.py verify --manifest-sha` passed. The sealed
+`python-reference.json` matched production-facade runtime reflection: 284
+exports, 263 methods, 43 properties and three public modules. `ams_mel.ir`
+publishes `HostBuffer`, `HostBufferError`, `BufferInfo`, `BufferFlag` and
+`BufferImageLocation`; no handle or ctypes name appears.
+
+Independently built production facades (`AMS_MEL_BUILD_TESTS=OFF`) for main
+and this branch have identical sorted `readelf --dyn-syms -W` rows for **378**
+`ams_mel_*` exports (SHA-256 `0f87265a86b19344dfcc55f320ca29a0c61322e0808b3eccd3eacbf5a8f61071`),
+SONAME `libams_mel_c.so.0`, no RPATH/RUNPATH, an identical export map and no
+`native/` diff. The production ABI delta is zero.
+
+Development failures, fixed before qualification: Python tests first ran
+against a relative library path; test fixtures had wrong diagnostic lengths and
+a mutation ordering; the first doc-reference expectation used another default
+format; the first docs build used an older local enhancer; a first focused
+sanitizer tree omitted the RF and missing-symbol mocks; and three files lacked
+final newlines. The ctypes-header comparison in `test_abi` cannot link against
+the instrumented facade without the ASan runtime and was run on the ordinary
+and production facades instead.
+
+### Limitations
+
+The retained-ownership mock has no relinquish hook, so successful retry after
+retention is shown with injected native outputs, not the compiled provider.
+Python cannot defend against a native implementation that writes past a
+supplied capacity; the bridge remains the trusted boundary. Python
+leak detection was off for the broad instrumented selection. No real provider,
+hardware, 32-bit target, ThreadSanitizer or callback quiescence is claimed.
+Remaining work: Python `ChannelView.register_buffer`/`unregister_buffer`,
+Scheduling Buffer registration, image checkout and FrameLease.
