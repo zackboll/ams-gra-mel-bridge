@@ -934,6 +934,10 @@ int main(void)
         ams_mel_status_t (*admin_close)(ams_mel_rf_admin **, char *, size_t, size_t *) = ams_mel_rf_admin_close;
         (void)admin_open; (void)admin_command; (void)admin_close;
         ams_mel_status_t (*rf_open)(const char *, const char *, ams_mel_rf_data **, char *, size_t, size_t *) = ams_mel_rf_data_open;
+        ams_mel_status_t (*admin_version)(const ams_mel_rf_admin *, ams_mel_provider_version_v1 *, char *, size_t, size_t *) = ams_mel_rf_admin_get_provider_version;
+        (void)admin_version;
+        ams_mel_status_t (*c2_version)(const ams_mel_rf_c2 *, ams_mel_provider_version_v1 *, char *, size_t, size_t *) = ams_mel_rf_c2_get_provider_version;
+        (void)c2_version;
         ams_mel_status_t (*rf_version)(const ams_mel_rf_data *, ams_mel_provider_version_v1 *, char *, size_t, size_t *) = ams_mel_rf_data_get_provider_version;
         ams_mel_status_t (*rf_mfa)(const ams_mel_rf_data *, ams_mel_rf_mfa_info **, char *, size_t, size_t *) = ams_mel_rf_data_get_mfa_info;
         ams_mel_status_t (*rf_view)(const ams_mel_rf_mfa_info *, const ams_mel_rf_mfa_info_v1 **, char *, size_t, size_t *) = ams_mel_rf_mfa_info_view;

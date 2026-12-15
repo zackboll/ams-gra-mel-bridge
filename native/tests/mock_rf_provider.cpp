@@ -1041,6 +1041,22 @@ private:
     std::shared_ptr<Scenario> scenario_;
 };
 
+mel::VersionInfo owner_version(std::string_view scenario, const char *family,
+                               unsigned& calls)
+{
+    if (scenario.ends_with(":version-throw")) throw std::runtime_error("mock RF version exception");
+    if (scenario.ends_with(":version-unknown")) throw 42;
+    if (scenario.ends_with(":version-alloc")) throw std::bad_alloc{};
+    if (scenario.ends_with(":version-utf8")) return {3, 4, "bad\xC3\x28", family};
+    if (scenario.ends_with(":version-nul")) return {3, 4, family, std::string{"a\0b", 3}};
+    if (scenario.ends_with(":version-empty")) return {0, 0, "", ""};
+    if (scenario.ends_with(":version-grow")) return {3, 4, std::string(++calls, 'v'), family};
+    if (scenario.ends_with(":version-full"))
+        return {UINT32_MAX, UINT32_C(0x89abcdef), "\xC2\xB5Vendor",
+                std::string{family} + " \xF0\x9F\x93\xA1"};
+    return {1, 1, "mock", family};
+}
+
 class MockAdminMEL final : public rfmel::AdminMEL {
 public:
     explicit MockAdminMEL(std::shared_ptr<Scenario> scenario) : scenario_{std::move(scenario)} {}
@@ -1052,7 +1068,8 @@ public:
     }
     mel::RequestFor<rfmel::SubsystemConfiguration> requestSubsystemConfiguration() override
     { forbidden("AdminMEL::requestSubsystemConfiguration"); }
-    mel::VersionInfo getVersionInfo() const override { return {1, 1, "mock", "Admin"}; }
+    mel::VersionInfo getVersionInfo() const override
+    { return owner_version(scenario_->name, "Admin", version_calls_); }
     void shutdown() override
     {
         admin_shutdown_calls.fetch_add(1U);
@@ -1061,6 +1078,7 @@ public:
             throw std::runtime_error("mock Admin shutdown exception");
     }
 private:
+    mutable unsigned version_calls_{};
     std::shared_ptr<Scenario> scenario_;
 };
 
@@ -2278,7 +2296,8 @@ public:
     { forbidden("C2MEL::registerExternalTxEndpoint"); }
     const rfmel::RFMFAInfo& getRFMFAInfo() const override
     { forbidden("C2MEL::getRFMFAInfo"); }
-    mel::VersionInfo getVersionInfo() const override { return {1, 1, "mock", "C2"}; }
+    mel::VersionInfo getVersionInfo() const override
+    { return owner_version(configuration_, "C2", version_calls_); }
     void shutdown() override
     {
         c2_shutdown_calls.fetch_add(1U);
@@ -2296,6 +2315,7 @@ public:
             throw std::runtime_error("mock C2 shutdown exception");
     }
 private:
+    mutable unsigned version_calls_{};
     std::string configuration_;
     std::size_t owner_{};
 };
@@ -2372,6 +2392,10 @@ std::shared_ptr<ams::iface::rfmel::C2MEL> createC2MEL(std::string_view configura
     if (configuration == "c2:factory-throw-unknown") throw 5;
     if (configuration != "c2:f1" && configuration != "c2:ok" && configuration != "c2:shutdown-throw" &&
         configuration != "c2:va-lf" && configuration != "c2:va-ok" && configuration != "c2:va-query-changing" && configuration != "c2:va-failure" &&
+        configuration != "c2:version-full" && configuration != "c2:version-empty" &&
+        configuration != "c2:version-utf8" && configuration != "c2:version-nul" &&
+        configuration != "c2:version-grow" && configuration != "c2:version-throw" &&
+        configuration != "c2:version-unknown" && configuration != "c2:version-alloc" &&
         !configuration.starts_with("c2:va-notify-") &&
         !configuration.starts_with("c2:element-") &&
         configuration != "c2:va-null" && configuration != "c2:va-future-throw" &&
