@@ -2296,7 +2296,9 @@ public:
     Return call(const std::string& scenario, std::shared_ptr<irmel::Buffer> buffer, bool removing)
     {
         record(removing ? "application_unregister_entered" : "application_register_entered");
-        if (!buffer || buffer->getSize() != 16 || buffer->getContext() != -20)
+        const auto expected_size = scenario == "registration020-pixel-binary32" ||
+            scenario == "registration020-pixel-big" ? 49 : 16;
+        if (!buffer || buffer->getSize() != expected_size || buffer->getContext() != -20)
             throw std::runtime_error("application Buffer descriptor changed");
         auto entry = registrations_.find(buffer.get());
         if (removing) {
@@ -2408,12 +2410,14 @@ public:
         }
         auto *base = static_cast<std::uint8_t *>(stale_address_ ? stale_address_ : original_->getBufferAddress());
         if (mode_ == "exact") return base;
+        if (mode_ == "binary32" || mode_ == "truncated32") return base + 1;
         return mode_ == "null" ? nullptr : base + (mode_ == "span" ? 5 : 4);
     }
     std::int64_t getSize() const override
     {
         if (mode_ == "negative") return -1;
         if (mode_ == "short") return 15;
+        if (mode_ == "truncated32") return 48;
         return original_->getSize() + (mode_ == "oversize" ? 1 : 0);
     }
     std::int64_t getContext() const override { std::abort(); }
@@ -2527,6 +2531,7 @@ void advertise_los3d(irmel::ChannelCapability& capability, const std::string& sc
 }
 
 class MockImageChannel final : public irmel::ImageChannel {
+    mel::UCI_ID channel_id_;
     MockLos3d los3d_;
     ImageCandidateCallback candidate_;
     ImagePreProcCallback preproc_;
@@ -2534,9 +2539,10 @@ ApplicationRegistration application_registration_;
     std::shared_ptr<CheckoutDelivery> checkout_delivery_;
     bool acquisition_test() const { return scenario_.starts_with("registration020-acquisition-"); }
     bool unpacked() const { return scenario_.starts_with("registration020-acquisition-u1"); }
+    bool binary32() const { return scenario_.starts_with("registration020-acquisition-f32"); }
     std::string mode() const
     {
-        return scenario_.substr(sizeof("registration020-acquisition-") - 1 + (unpacked() ? 4 : 0));
+        return scenario_.substr(sizeof("registration020-acquisition-") - 1 + (unpacked() || binary32() ? 4 : 0));
     }
     std::vector<std::shared_ptr<irmel::Buffer>> applications_;
     std::map<irmel::Buffer *, std::weak_ptr<PixelCheckout>> busy_;
@@ -2546,15 +2552,29 @@ ApplicationRegistration application_registration_;
     {
         if (!busy_[original.get()].expired()) return; // still queued or leased
         auto *bytes = static_cast<std::uint8_t *>(original->getBufferAddress());
-        const auto offset = mode() == "pixel-exact" ? 0U : 4U;
-        if (original->getSize() < offset + 12U) std::abort();
-        for (unsigned i = 0; i < 12; ++i) bytes[offset + i] = static_cast<std::uint8_t>(id + i);
+        const auto offset = binary32() ? 1U : mode() == "pixel-exact" ? 0U : 4U;
+        if (binary32()) {
+            if (original->getSize() < 49) std::abort();
+            constexpr std::uint32_t words[] = {0x3fc00000, 0xc0100000, 0, 0x80000000,
+                1, 0x807fffff, 0x7f7fffff, 0xff7fffff, 0x7f800000, 0xff800000,
+                0x7fc12345, 0xffc54321};
+            for (unsigned i = 0; i < 48; ++i) {
+                const auto shift = 8 * (mode() == "pixel-big" ? 3 - i % 4 : i % 4);
+                bytes[offset + i] = static_cast<std::uint8_t>(words[i / 4] >> shift);
+            }
+        } else {
+            if (original->getSize() < offset + 12U) std::abort();
+            for (unsigned i = 0; i < 12; ++i) bytes[offset + i] = static_cast<std::uint8_t>(id + i);
+        }
         // A stale descriptor reports a removed address without touching its bytes.
-        auto checkout = std::make_shared<PixelCheckout>(original, offset ? fault : "exact",
+        const auto checkout_mode = binary32() ? (fault == "short" ? "truncated32" : "binary32") :
+            offset ? fault : "exact";
+        auto checkout = std::make_shared<PixelCheckout>(original, checkout_mode,
             std::exchange(stale_address_, nullptr));
         busy_[original.get()] = checkout;
         auto width = unpacked() ? 3U : 4U, height = unpacked() ? 2U : 3U;
-        auto bpp = unpacked() ? 16U : 8U;
+        auto bpp = binary32() ? 32U : unpacked() ? 16U : 8U;
+        if (fault == "integer") bpp = 16;
         if (fault == "packed") bpp = 12;
         if (fault == "float") bpp = 32;
         if (fault == "octet") bpp = 8;
@@ -2570,8 +2590,9 @@ ApplicationRegistration application_registration_;
     }
 public:
     bool delivered_cycle() const { return cycle_ != 0; }
-    MockImageChannel(std::string scenario, std::shared_ptr<irmel::ImageListener> listener)
-        : scenario_{std::move(scenario)}, listener_{std::move(listener)},
+    MockImageChannel(std::string scenario, std::shared_ptr<irmel::ImageListener> listener,
+                     mel::UCI_ID channel_id = {})
+        : channel_id_{std::move(channel_id)}, scenario_{std::move(scenario)}, listener_{std::move(listener)},
           barrier_{callback_barrier}
     {
         if (scenario_.starts_with("checkout021-")) {
@@ -2879,6 +2900,8 @@ public:
             if (mode() == "enable-failed") return Return::Fail;
             if (acquisition_enabled_ || buffers_.size() != 1U) std::abort();
             acquisition_enabled_ = true;
+            // Failure after taking ownership still requires exactly one Disable.
+            if (mode() == "partial-enable") return Return::Fail;
             ++cycle_;
             if (mode() == "pixel-inflight") {
                 // The wrong-attachment fixture has already destroyed its own
@@ -2896,7 +2919,7 @@ public:
             } else if (mode().starts_with("pixel-")) {
                 unsigned id = cycle_ * 32;
                 for (const auto& app : applications_) deliver(app, ++id, mode().substr(6));
-                deliver(buffers_.front(), cycle_ * 32, "");
+                deliver(buffers_.front(), cycle_ * 32, binary32() ? mode().substr(6) : "");
                 if (bad_pixel_callback_) {
                     auto value = rich_bad_pixels();
                     bad_pixel_callback_(*this, &value);
@@ -3037,7 +3060,16 @@ public:
                              irmel::PixelFormat::RGB : irmel::PixelFormat::Mono);
         capability.setBitDepth(scenario_ == "capability-depth" ? 16U : 8U);
         capability.setNumberOfBands(scenario_ == "capability-bands" ? 2U : 1U);
-        if (unpacked()) {
+        if (binary32()) {
+            capability.setChanID(mode() == "pixel-wrong-id" ? metadata_id(9, "other") : channel_id_);
+            capability.setBitDepth(32);
+            capability.setWidth(4);
+            capability.setHeight(3);
+            capability.setRowPitch(mode() == "pixel-padded" ? 17 : mode() == "pixel-narrow" ? 15 : 16);
+            capability.setImageSize(48);
+            capability.setBufferSize(48);
+            if (mode() == "pixel-cap-bands") capability.setNumberOfBands(2);
+        } else if (unpacked()) {
             capability.setBitDepth(static_cast<std::uint32_t>(std::stoul(
                 scenario_.substr(sizeof("registration020-acquisition-u") - 1, 2))));
             capability.setWidth(mode() == "pixel-cap-zero" ? 0 : 3);
@@ -8315,7 +8347,16 @@ public:
             callback_barrier->disable_called = false;
             if (instance_ == "image-disable041-inflight") callback_barrier->callback_returned = false;
         }
-        auto image = std::make_shared<MockImageChannel>(instance_, config.getImgLstnr());
+        auto scenario = instance_;
+        if (scenario == "mixed-float32") {
+            switch (config.getChanID().getUUID()[0]) {
+            case 1: scenario = "registration020-acquisition-f32-pixel-binary32"; break;
+            case 2: scenario = "registration020-acquisition-f32-pixel-big"; break;
+            case 3: scenario = "registration020-acquisition-u16-pixel-cycles"; break;
+            default: return {};
+            }
+        }
+        auto image = std::make_shared<MockImageChannel>(scenario, config.getImgLstnr(), config.getChanID());
         if (instance_ == "image-control-attach-reentry" ||
             instance_ == "image-control-attach-reentry-throw") {
             auto buffer = std::make_shared<ControlUnexpectedBuffer>(nullptr);

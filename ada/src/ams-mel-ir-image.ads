@@ -179,7 +179,7 @@ package AMS.MEL.IR.Image is
 
    type Bit_Alignment is (Full_Width, Least_Significant, Most_Significant);
    --  Position of significant bits, independent of octet order.
-   --  @enum Full_Width Canonical for Mono8 and Mono16 only.
+   --  @enum Full_Width Mono8, Mono16 or binary32 without integer alignment.
    --  @enum Least_Significant Right aligned within the container.
    --  @enum Most_Significant Left aligned within the container.
 
@@ -209,6 +209,30 @@ package AMS.MEL.IR.Image is
    --  @exception Constraint_Error Alignment incompatible with selected depth.
    --  @exception Provider_Error Attachment, capability or buffer size refused.
 
+   type Float32_Agreement is record
+      Channel_ID : UCI_ID;
+      Order      : Explicit_Order;
+   end record;
+   --  Deployment agreement for this session: single-band Mono, IEEE 754
+   --  binary32, tight rows. MEL reports neither encoding nor byte order.
+   --  @field Channel_ID Agreed product identity including its label.
+   --  @field Order Byte order supplied by the provider agreement.
+
+   function Open
+     (Parent         : Session;
+      Config         : Image_Config;
+      Agreement      : Float32_Agreement;
+      Expected_Order : Explicit_Order) return Image_Stream;
+   --  Attach only when the selected channel and order match the externally
+   --  agreed Float32 product. Start separately; root IR.Receive is unavailable.
+   --  @param Parent Session for which the external agreement was obtained.
+   --  @param Config Channel identity and storage for the nominal image.
+   --  @param Agreement Provider contract, not inferred from Mono or depth.
+   --  @param Expected_Order Consumer selection; no implicit byte conversion.
+   --  @return Attached channel with immutable binary32 interpretation.
+   --  @exception Constraint_Error Channel identity or order mismatch.
+   --  @exception Provider_Error Attachment, capability or buffer size refused.
+
    type Image_Representation is record
       Format                                                             :
         AMS.MEL.IR.Channel.Pixel_Format;
@@ -223,7 +247,7 @@ package AMS.MEL.IR.Image is
    --  Independent value, without a reference to the frame, provider or payload.
    --  See Alignment for significant-bit placement within each stored scalar.
    --  @field Format FrameHeader pixel format, not a storage encoding.
-   --  @field Reported_Bit_Depth Dynamic range from the capability required at Open.
+   --  @field Reported_Bit_Depth Capability depth; 32 encoding bits for Float32, not precision.
    --  @field Bits_Per_Pixel FrameHeader bits per pixel, not a numeric type.
    --  @field Width Frame columns in pixels.
    --  @field Height Frame rows in pixels.
@@ -293,9 +317,9 @@ package AMS.MEL.IR.Image is
    --  @param Value Ada-owned frame snapshot to inspect.
    --  @return Image height in pixels.
    function Bits_Per_Pixel (Value : Full_Frame) return Interfaces.Unsigned_32;
-   --  Number of bits per pixel; eight or sixteen.
+   --  Number of bits per pixel; 8, 16 or 32.
    --  @param Value Ada-owned frame snapshot to inspect.
-   --  @return Number of bits per pixel; eight or sixteen.
+   --  @return Number of bits per pixel; 8, 16 or 32.
    function Number_Of_Bands (Value : Full_Frame) return Interfaces.Unsigned_32;
    --  Raw FrameHeader number-of-bands value; current accepted frames require one. The upstream
    --  field prose also calls this a spectral-band indicator; no decoding is performed.
@@ -398,7 +422,7 @@ package AMS.MEL.IR.Image is
    --  image-band map.
    function Pixel_Count (Value : Full_Frame) return Natural;
    --  Number of stored payload bytes, not a generic decoded pixel count. Mono8 uses one
-   --  byte per column; the unpacked profiles use two.
+   --  byte per column, unpacked integers two and Float32 four.
    --  @param Value Ada-owned frame snapshot to inspect.
    --  @return Number of stored payload bytes, not a generic decoded pixel count. No decoding.
    function Payload_Byte_Count (Value : Full_Frame) return Natural;
@@ -408,7 +432,7 @@ package AMS.MEL.IR.Image is
    function Alignment (Value : Full_Frame) return Bit_Alignment;
    --  Describes significant-bit placement without reading the payload.
    --  @param Value Received frame with a live payload.
-   --  @return Agreed position or Full_Width for Mono8 and Mono16.
+   --  @return Agreed position or Full_Width for Mono8, Mono16 and Float32.
    --  @exception Provider_Error No valid payload is present.
    function Representation (Value : Full_Frame) return Image_Representation;
    --  Describes the owned payload without reading it.
@@ -486,13 +510,48 @@ package AMS.MEL.IR.Image is
    function Alignment (Frame : Frame_Lease) return Bit_Alignment;
    --  Describes significant-bit placement without reading the payload.
    --  @param Frame Received frame with a live payload.
-   --  @return Agreed position or Full_Width for Mono8 and Mono16.
+   --  @return Agreed position or Full_Width for Mono8, Mono16 and Float32.
    --  @exception Provider_Error No valid payload is present.
    function Representation (Frame : Frame_Lease) return Image_Representation;
    --  Describes borrowed bytes without extending their lifetime.
    --  @param Frame Open lease to inspect.
    --  @return Independent value that remains valid after lease Close.
    --  @exception Provider_Error Lease is closed or has no valid payload.
+   function Float32_Bits (Frame : Full_Frame; Row, Column : Positive) return Interfaces.Unsigned_32;
+   --  Read one binary32 encoding without evaluating it as a floating-point value.
+   --  @param Frame Owned Float32 frame.
+   --  @param Row One-based row in storage order.
+   --  @param Column One-based column.
+   --  @return Exact bits including signed zero, infinities and NaN payloads.
+   --  @exception Constraint_Error Integer frame or out-of-range coordinate.
+   --  @exception Provider_Error Empty frame.
+   function Float32_Bits
+     (Frame : Frame_Lease; Row, Column : Positive) return Interfaces.Unsigned_32;
+   --  Read a word without copying the image or requiring aligned storage.
+   --  @param Frame Live Float32 lease; do not race Close.
+   --  @param Row One-based row in storage order.
+   --  @param Column One-based column.
+   --  @return Exact bits including signed zero, infinities and NaN payloads.
+   --  @exception Constraint_Error Integer frame or out-of-range coordinate.
+   --  @exception Provider_Error Empty or closed lease.
+   function Float32_Value
+     (Frame : Full_Frame; Row, Column : Positive) return Interfaces.IEEE_Float_32;
+   --  Inspect a finite sample. Use Float32_Bits for exceptional encodings.
+   --  @param Frame Owned Float32 frame.
+   --  @param Row One-based row in storage order.
+   --  @param Column One-based column.
+   --  @return Finite binary32 value without scaling or rounding.
+   --  @exception Constraint_Error Nonfinite sample, integer frame or invalid coordinate.
+   --  @exception Provider_Error Empty frame.
+   function Float32_Value
+     (Frame : Frame_Lease; Row, Column : Positive) return Interfaces.IEEE_Float_32;
+   --  Inspect a finite sample. Use Float32_Bits for exceptional encodings.
+   --  @param Frame Live Float32 lease; do not race Close.
+   --  @param Row One-based row in storage order.
+   --  @param Column One-based column.
+   --  @return Finite binary32 value without scaling or rounding.
+   --  @exception Constraint_Error Nonfinite sample, integer frame or invalid coordinate.
+   --  @exception Provider_Error Empty or closed lease.
    procedure With_Pixels
      (Frame : Frame_Lease; Process : not null access procedure (Pixels : AMS.MEL.IR.Pixel_Array))
    with Pre => Is_Open (Frame);
@@ -543,11 +602,11 @@ package AMS.MEL.IR.Image is
    --  @param Frame Lease whose copied metadata is inspected.
    --  @return Image height in pixels.
    function Bits_Per_Pixel (Frame : Frame_Lease) return Interfaces.Unsigned_32;
-   --  Number of bits per pixel; eight or sixteen. Reads the metadata copy made
+   --  Number of bits per pixel; 8, 16 or 32. Reads the metadata copy made
    --  at acquisition, without dereferencing provider storage. Explicit lease Close leaves these
    --  metadata fields intact.
    --  @param Frame Lease whose copied metadata is inspected.
-   --  @return Number of bits per pixel; eight or sixteen.
+   --  @return Number of bits per pixel; 8, 16 or 32.
    function Number_Of_Bands (Frame : Frame_Lease) return Interfaces.Unsigned_32;
    --  Raw FrameHeader number-of-bands value; current accepted frames require one. The upstream
    --  field prose also calls this a spectral-band indicator; no decoding is performed. Reads the

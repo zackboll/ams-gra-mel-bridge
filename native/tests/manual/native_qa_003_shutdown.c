@@ -346,6 +346,33 @@ static void image(const char *path, bool reenter)
     CALL(ams_mel_shutdown, 10000U);
 }
 
+static void float32_lease(const char *path)
+{
+    ams_mel_session *session = NULL;
+    ams_mel_ir_stream *stream = NULL;
+    ams_mel_ir_frame_snapshot *frame = NULL;
+    const ams_mel_ir_frame_snapshot_v1 *view = NULL;
+    ams_mel_ir_stream_config_v1 config = {0};
+    config.channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE;
+    config.buffer_count = config.queue_capacity = 1;
+    config.buffer_size = 49;
+    const ams_mel_ir_acquisition_v1 agreement = {
+        AMS_MEL_IR_TIGHT_F32, 32, AMS_MEL_IR_ORDER_BIG, AMS_MEL_IR_ALIGN_FULL};
+    ams_mel_ir_representation_v1 layout;
+    CALL(ams_mel_session_open, path, "registration020-acquisition-f32-pixel-big", "", &session);
+    CALL(ams_mel_ir_stream_open_v2, session, &config, &agreement, &stream);
+    CALL(ams_mel_ir_stream_start, stream);
+    CALL(ams_mel_ir_stream_receive_snapshot_v2, stream, 0U, &frame, &layout);
+    CALL(ams_mel_ir_stream_close, &stream);
+    CALL(ams_mel_session_close, &session);
+    CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+    CALL(ams_mel_ir_frame_snapshot_view, frame, &view);
+    CHECK(layout.admitted.profile == AMS_MEL_IR_TIGHT_F32 && view->pixels.size == 48 &&
+          !memcmp(view->pixels.data + 40, "\x7f\xc1\x23\x45", 4));
+    CALL(ams_mel_ir_frame_snapshot_close, &frame);
+    CALL(ams_mel_shutdown, 10000U);
+}
+
 static void image_buffer(const char *path, bool uncertain, bool unpacked)
 {
     ams_mel_session *session = NULL;
@@ -549,6 +576,7 @@ int main(int argc, char **argv)
         los_shutdown(ir, strstr(mode, "stacked") != NULL, strstr(mode, "refusal") != NULL);
     else if (!strcmp(mode, "pending") || !strcmp(mode, "multi")) pending(ir, rf, !strcmp(mode, "multi"));
     else if (!strcmp(mode, "image") || !strcmp(mode, "reentry")) image(ir, !strcmp(mode, "reentry"));
+    else if (!strcmp(mode, "float32-lease")) float32_lease(ir);
     else if (!strcmp(mode, "image-buffer") || !strcmp(mode, "image-buffer-retained"))
         image_buffer(ir, !strcmp(mode, "image-buffer-retained"), false);
     else if (!strcmp(mode, "unpacked") || !strcmp(mode, "unpacked-retained"))

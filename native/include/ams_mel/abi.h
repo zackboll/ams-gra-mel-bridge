@@ -2199,11 +2199,13 @@ typedef struct ams_mel_ir_frame_snapshot_v1 {
     ams_mel_u8_span_v1 pixels;
 } ams_mel_ir_frame_snapshot_v1;
 
-/* Bridge agreements, not MEL pixel formats. Each profile fixes unsigned
+/* Bridge agreements, not MEL pixel formats. Each profile fixes
  * single-band Mono, one byte-aligned scalar per column, frame bpp equal
  * to storage bits, tight rows and no final padding. No byte conversion. */
 #define AMS_MEL_IR_TIGHT_U8 UINT32_C(1)
 #define AMS_MEL_IR_TIGHT_U16 UINT32_C(2)
+/* IEEE 754 binary32, never an unsigned integer or inferred from bpp. */
+#define AMS_MEL_IR_TIGHT_F32 UINT32_C(3)
 #define AMS_MEL_IR_ORDER_LITTLE UINT32_C(1)
 #define AMS_MEL_IR_ORDER_BIG UINT32_C(2)
 #define AMS_MEL_IR_ALIGN_FULL UINT32_C(0)
@@ -2349,9 +2351,12 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_open(
     size_t diagnostic_capacity,
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
-/* As stream_open, but copies a required TIGHT_U16 agreement: capability
- * depth 10/12/14 with LSB or MSB alignment, or 16 with FULL. LITTLE or BIG
- * required. Nominal pitch must be width*2; each frame must independently
+/* As stream_open, but copies a required external session/channel agreement:
+ * TIGHT_U16 capability depth 10/12/14 with LSB or MSB alignment, or 16
+ * with FULL; TIGHT_F32 depth 32 with FULL (no integer significance).
+ * LITTLE or BIG required. TIGHT_F32 also checks the attached capability's
+ * channel UUID and label. MEL cannot verify encoding or byte order.
+ * Nominal pitch must be width*2 or width*4 respectively; each frame must independently
  * be tight for its actual dimensions (MEL has no frame stride getter).
  * Both unversioned receives return INITIALIZATION_FAILED without dequeue. */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_open_v2(
@@ -2411,7 +2416,7 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_receive_snapshot(
     ams_mel_ir_frame_snapshot **out_snapshot, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 /* Same FIFO, timeout, snapshot_view and snapshot_close as above. Accepts
- * both profiles. On success also copies the queued representation; combine
+ * all profiles. On success also copies the queued representation; combine
  * with snapshot_view for frame fields and pixels.size (payload bytes).
  * Legacy Mono8 returns TIGHT_U8, depth 8, order 0 and FULL alignment. */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_receive_snapshot_v2(

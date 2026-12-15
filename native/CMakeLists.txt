@@ -116,7 +116,7 @@ if(AMS_MEL_BUILD_SHUTDOWN_REGRESSION)
     target_link_libraries(test_production_shutdown PRIVATE ams_mel::ams_mel_c Threads::Threads ${CMAKE_DL_LIBS})
     ams_mel_warnings(test_production_shutdown)
     foreach(case IN ITEMS poll ready pending unscheduled unload retirement retained retained-detach
-            multi image reentry image-buffer image-buffer-retained unpacked unpacked-retained
+            multi image reentry image-buffer image-buffer-retained unpacked unpacked-retained float32-lease
             los3d-image-reentry los3d-image-refusal los3d-stacked-reentry los3d-stacked-refusal lf-reentry lf-refusal)
         add_test(NAME production_shutdown_${case} COMMAND test_production_shutdown
             "${AMS_MEL_SHUTDOWN_IR_MOCK}" "${AMS_MEL_SHUTDOWN_RF_MOCK}" ${case})
@@ -964,6 +964,7 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_ir_stream mock_ir_provider)
     ams_mel_warnings(test_ir_stream)
     add_test(NAME ir_stream_contract COMMAND test_ir_stream)
+    add_test(NAME ir_float32_contract COMMAND test_ir_stream float32)
 
     add_executable(test_ir_image_control tests/test_ir_image_control.c)
     target_compile_features(test_ir_image_control PRIVATE c_std_11)

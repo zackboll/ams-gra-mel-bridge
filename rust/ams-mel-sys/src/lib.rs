@@ -4,6 +4,7 @@ use std::ffi::{c_char, c_void};
 
 pub const AMS_MEL_IR_TIGHT_U8: u32 = 1;
 pub const AMS_MEL_IR_TIGHT_U16: u32 = 2;
+pub const AMS_MEL_IR_TIGHT_F32: u32 = 3;
 pub const AMS_MEL_IR_ORDER_LITTLE: u32 = 1;
 pub const AMS_MEL_IR_ORDER_BIG: u32 = 2;
 pub const AMS_MEL_IR_ALIGN_FULL: u32 = 0;
