@@ -186,11 +186,18 @@ class ParallelPythonIR(unittest.TestCase):
     edit(root, 'docs/tests/test_python_api_reference.py',
          '"info", "flags", "set_flags", "add_flag", "read_storage", "write_storage", "close",',
          '"info", "flags", "set_flags", "add_flag", "has_flag", "read_storage", "write_storage", "close",')
+    edit(root, 'python/tests/test_ir_buffer.py',
+         '{"add_flag", "close", "flags", "info", "is_open", "read_storage",',
+         '{"add_flag", "close", "flags", "has_flag", "info", "is_open", "read_storage",')
     coverage_id = 'ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const'
     task = dict(task=Path(PY_TASK).stem, reason='Fixture Python owned-buffer flag projection through the checked getter.',
                 qualification='Mock host Buffer set/read round trip and invalid flag rejection.', evidence=NOTE, changes=[],
                 sources=[review_source(root, path, 'HostBuffer.has_flag', coverage_id),
                          review_source(root, test, 'ParallelPythonIR.test_has_flag', coverage_id)])
+    canonical = review_source(root, 'python/tests/test_ir_buffer.py',
+                              'PublicSurfaceTests.test_canonical_identity_and_pickle', coverage_id)
+    canonical['predecessors'] = ['py-mel-044-buffer-foundation']
+    task['sources'].append(canonical)
     source_checks(root, task, {'ams_mel_ir_buffer_get_flags': [coverage_id]})
     save(root, PY_TASK, task)
 
