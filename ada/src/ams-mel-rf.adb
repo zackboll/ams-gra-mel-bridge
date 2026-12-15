@@ -1,6 +1,5 @@
 with Ada.Unchecked_Conversion;
 with Interfaces.C.Strings;
-with System;
 
 package body AMS.MEL.RF is
    package C renames AMS.MEL_C_API;
@@ -115,7 +114,15 @@ package body AMS.MEL.RF is
          Object.Handle := C.Null_RF_Data;
    end Finalize;
 
-   function Query_Provider_Version (Object : Data_MEL) return AMS.MEL.Provider_Version is
+   function Copy_Provider_Version
+     (Get_Version :
+        not null access function
+          (Output              : access C.Provider_Version_V1;
+           Diagnostic          : System.Address;
+           Diagnostic_Capacity : C.Size_T;
+           Diagnostic_Required : access C.Size_T) return Interfaces.Integer_32)
+      return AMS.MEL.Provider_Version
+   is
       Raw    : aliased C.Provider_Version_V1 :=
         (API_Version          => 0,
          Library_Version      => 0,
@@ -129,11 +136,7 @@ package body AMS.MEL.RF is
       R      : aliased C.Size_T := 0;
       Status : Interfaces.Integer_32;
    begin
-      if not Is_Open (Object) then
-         raise Provider_Error with "RF DataMEL is closed";
-      end if;
-      Status :=
-        C.RF_Data_Get_Provider_Version (Object.Handle, Raw'Access, D'Address, D'Length, R'Access);
+      Status := Get_Version (Raw'Access, D'Address, D'Length, R'Access);
       if Status /= C.Buffer_Too_Small then
          raise Provider_Error with Message (D);
       end if;
@@ -156,16 +159,28 @@ package body AMS.MEL.RF is
          Raw.Vendor_Capacity := Vendor'Length;
          Raw.Description := Description'Address;
          Raw.Description_Capacity := Description'Length;
-         Check
-           (C.RF_Data_Get_Provider_Version
-              (Object.Handle, Raw'Access, D'Address, D'Length, R'Access),
-            D);
+         Check (Get_Version (Raw'Access, D'Address, D'Length, R'Access), D);
          return
            (API_Value         => AMS.MEL.Provider_Version_Number (Raw.API_Version),
             Library_Value     => AMS.MEL.Provider_Version_Number (Raw.Library_Version),
             Vendor_Value      => US.To_Unbounded_String (Interfaces.C.To_Ada (Vendor)),
             Description_Value => US.To_Unbounded_String (Interfaces.C.To_Ada (Description)));
       end;
+   end Copy_Provider_Version;
+
+   function Query_Provider_Version (Object : Data_MEL) return AMS.MEL.Provider_Version is
+      function Read_Version
+        (Output              : access C.Provider_Version_V1;
+         Diagnostic          : System.Address;
+         Diagnostic_Capacity : C.Size_T;
+         Diagnostic_Required : access C.Size_T) return Interfaces.Integer_32
+      is (C.RF_Data_Get_Provider_Version
+            (Object.Handle, Output, Diagnostic, Diagnostic_Capacity, Diagnostic_Required));
+   begin
+      if not Is_Open (Object) then
+         raise Provider_Error with "RF DataMEL is closed";
+      end if;
+      return Copy_Provider_Version (Read_Version'Access);
    end Query_Provider_Version;
 
    function Checked_Count (Span : C.Span_V1) return Natural is

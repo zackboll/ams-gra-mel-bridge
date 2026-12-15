@@ -1387,9 +1387,9 @@
     {
       "path": "python/ams_mel/_native.py",
       "unit": "@context",
-      "sha256": "99a11f2a5d18814f2944126b88604bbf02306baff13803cc1ac3a8d355926f29",
+      "sha256": "ce377c62ea7be4e2b3a5a6168db51095e1efe7add7e07582686faa15811ea2dc",
       "predecessors": [
-        "irmel-ada-048"
+        "rfmel-ada-001-provider-version"
       ],
       "affected": [
         "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
@@ -1399,21 +1399,27 @@
         "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
         "ir:type:ams::iface::irmel::LFStatus",
         "ir:type:ams::iface::irmel::LFStatusEnum",
-        "ir:type:ams::iface::irmel::FaultEnum"
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome"
       ]
     },
     {
       "path": "rust/ams-mel-sys/src/lib.rs",
       "unit": "file",
-      "sha256": "3defbda7fa9fc902d81494b980bdf8cd101d4eb6cc753bcece7694c2fda7e66c",
+      "sha256": "beec6cbb6d6c02916f647201f6d95131b4538d48860f9844e568c1db841d1790",
       "predecessors": [
-        "irmel-ada-048"
+        "rfmel-ada-001-provider-version"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
         "ir:type:ams::iface::irmel::LFStatus",
         "ir:type:ams::iface::irmel::LFStatusEnum",
-        "ir:type:ams::iface::irmel::FaultEnum"
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome"
       ]
     },
     {
@@ -1447,15 +1453,17 @@
     {
       "path": "rust/ams-mel-sys/tests/abi.rs",
       "unit": "file",
-      "sha256": "fda644c8bb6c329794751e4076ae464770764814310587015cccd85b1495416d",
+      "sha256": "8c4ac3d242106035e9e500526567a95461f21f61fbecae6dd3daafd0c9298452",
       "predecessors": [
-        "baseline"
+        "rfmel-ada-001-provider-version"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
         "ir:type:ams::iface::irmel::LFStatus",
         "ir:type:ams::iface::irmel::LFStatusEnum",
-        "ir:type:ams::iface::irmel::FaultEnum"
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
       ]
     },
     {

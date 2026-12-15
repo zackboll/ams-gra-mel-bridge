@@ -89,6 +89,9 @@ static void run(void)
         }
     }
     reset_log(); open_admin(&admin, "admin:shutdown-throw");
+    ams_mel_provider_version_v1 version = {0};
+    CHECK(ams_mel_rf_admin_get_provider_version(admin, &version, NULL, 0, NULL) ==
+          AMS_MEL_BUFFER_TOO_SMALL);
     CHECK(ams_mel_rf_admin_close(&admin, diag, sizeof diag, &required) == AMS_MEL_PROVIDER_EXCEPTION);
     CHECK(admin == NULL && strstr(diag, "mock Admin shutdown exception") != NULL);
     CHECK(strstr(text(), "rf_admin_shutdown\n") != NULL);

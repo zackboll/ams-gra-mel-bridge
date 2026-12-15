@@ -1,5 +1,7 @@
 with AMS.MEL;
 with AMS.MEL.RF;
+with AMS.MEL.RF.Admin;
+with AMS.MEL.RF.C2;
 with Ada.Exceptions;
 with Interfaces;
 
@@ -11,6 +13,77 @@ package body AMS_MEL_RF_Tests is
    use type Interfaces.Unsigned_64;
    use type Interfaces.Integer_64;
    use type AMS.MEL.Provider_Version_Number;
+
+   generic
+      type Owner is limited private;
+      with function Open (Path, Configuration : String) return Owner;
+      with function Query (Object : Owner) return AMS.MEL.Provider_Version;
+      with procedure Close (Object : in out Owner);
+   procedure Test_Version (Path, Prefix, Family : String);
+
+   procedure Test_Version (Path, Prefix, Family : String) is
+      procedure Expect_Error (Object : Owner; Message : String) is
+      begin
+         raise Program_Error with "unexpected version: " & AMS.MEL.Vendor (Query (Object));
+      exception
+         when Error : AMS.MEL.Provider_Error =>
+            if Ada.Exceptions.Exception_Message (Error) /= Message then
+               raise;
+            end if;
+      end Expect_Error;
+
+      procedure Failure (Scenario, Message : String) is
+         Object : Owner := Open (Path, Prefix & Scenario);
+      begin
+         Expect_Error (Object, Message);
+         Close (Object);
+      end Failure;
+
+      procedure Check (Value : AMS.MEL.Provider_Version) is
+      begin
+         if AMS.MEL.API_Version (Value) /= AMS.MEL.Provider_Version_Number'Last
+           or else AMS.MEL.Library_Version (Value) /= 16#89AB_CDEF#
+           or else AMS.MEL.Vendor (Value) /= "µVendor"
+           or else AMS.MEL.Description (Value) /= Family & " 📡"
+         then
+            raise Program_Error with Family & " version snapshot changed";
+         end if;
+      end Check;
+
+      Object : Owner := Open (Path, Prefix & "full");
+      First  : constant AMS.MEL.Provider_Version := Query (Object);
+      Second : constant AMS.MEL.Provider_Version := Query (Object);
+      Empty  : Owner := Open (Path, Prefix & "empty");
+      Blank  : constant AMS.MEL.Provider_Version := Query (Empty);
+   begin
+      Close (Object);
+      Expect_Error (Object, "RF " & Family & "MEL is closed");
+      Close (Empty);
+      if AMS.MEL.API_Version (Blank) /= 0
+        or else AMS.MEL.Library_Version (Blank) /= 0
+        or else AMS.MEL.Vendor (Blank) /= ""
+        or else AMS.MEL.Description (Blank) /= ""
+      then
+         raise Program_Error with Family & " empty version changed";
+      end if;
+      Failure ("utf8", "provider version contains invalid UTF-8 or NUL");
+      Failure ("nul", "provider version contains invalid UTF-8 or NUL");
+      Failure ("throw", "mock RF version exception");
+      Failure ("unknown", "unknown provider exception");
+      Failure ("alloc", "allocation failed");
+      Failure ("grow", "provider version buffer too small");
+      Check (First);
+      Check (Second);
+   end Test_Version;
+
+   procedure Test_Admin_Version is new
+     Test_Version
+       (RF.Admin.Admin_MEL,
+        RF.Admin.Open,
+        RF.Admin.Query_Provider_Version,
+        RF.Admin.Close);
+   procedure Test_C2_Version is new
+     Test_Version (RF.C2.C2_MEL, RF.C2.Open, RF.C2.Query_Provider_Version, RF.C2.Close);
 
    procedure Verify (Value : RF.MFA_Info; Reported : Interfaces.Unsigned_64) is
       Seven     : constant RF.Face_Info := RF.Face_At (Value, 1);
@@ -347,6 +420,11 @@ package body AMS_MEL_RF_Tests is
       Version  : constant AMS.MEL.Provider_Version := RF.Query_Provider_Version (Data);
       Snapshot : constant RF.MFA_Info := RF.Snapshot_MFA_Info (Data);
    begin
+      Test_Admin_Version (Provider_Path, "admin:version-", "Admin");
+      Test_C2_Version (Provider_Path, "c2:version-", "C2");
+      if AMS.MEL.Vendor (RF.Query_Provider_Version (Data)) /= "Mock RF µVendor" then
+         raise Program_Error with "other owners changed DataMEL version";
+      end if;
       Test_Physical;
       Test_Tx;
       Test_Quantization;
