@@ -11,6 +11,8 @@ import mel_delta as delta
 import mel_evidence as evidence
 import mel_reports as reports
 import mel_scopes as scopes
+import mel_abi_migration as migration
+from mel_rust_abi import PATH as SYS, PREFIX as ABI
 from mel_inventory import ROOT, DOC, inventory, upstream, load, sha, ir
 
 
@@ -220,6 +222,15 @@ class Records(unittest.TestCase):
                     name, = [k for k in source if k.split('.')[-1] == unit.split('.')[-1]]
                 result['sources'].append(dict(path=path, unit=name, sha256=source[name],
                                               predecessors=['baseline'], affected=[key]))
+        if lang == 'rust':
+            sources = evidence.Sources(ROOT)
+            roots = {entry['abi'] for entry in entries}
+            for source in result['sources']:
+                if '/src/' in source['path']:
+                    roots |= migration.dispatch_roots(sources.fragments(source['path'])[source['unit']])
+            for name in sorted(roots):
+                result['sources'].append(dict(path=SYS, unit=ABI+name, affected=[key], predecessors=['baseline'],
+                                              **migration.checkpoint(sources.rust_abi(), name)))
         return result
 
     def test_merged_feature_replay(self):

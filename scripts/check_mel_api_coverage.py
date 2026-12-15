@@ -8,6 +8,7 @@ from mel_inventory import ROOT, DOC, LANGS, inventory, upstream, require, sha, i
 from mel_evidence import classifications
 from mel_reports import render, summary, ledger
 import mel_changes as changes
+import mel_abi_migration as migration
 import mel_rf_audit
 
 
@@ -50,6 +51,7 @@ def validate(root=ROOT):
     initial = classifications(root, records, legacy, historical=True)
     require(digest(ledger(records, initial)) == changes.LEDGER_SHA, 'baseline reconstruction mismatch')
     tasks = changes.read(root / changes.CHANGES)
+    migration.preserve(root, tasks)
     layers = classifications(root, records, legacy, *changes.resolve(tasks, records, root))
     return records, legacy, layers, tasks
 

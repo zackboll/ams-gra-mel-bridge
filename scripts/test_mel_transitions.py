@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 import check_mel_api_coverage as checker
+import mel_abi_migration as migration
 import mel_delta as transition
 import mel_evidence as evidence
 import mel_facets as facets
@@ -125,6 +126,9 @@ class Integration(unittest.TestCase):
         (self.root / path).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / path, self.root / path)
         shutil.copyfile(ROOT / DOC / 'scopes.json', self.root / DOC / 'scopes.json')
+        for path in (migration.FILE, migration.PATH):
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / path, self.root / path)
         for lang in LANGS:
             relock(self.root, lang)  # Isolated adversarial v1 fixture, not a live review lock.
 
