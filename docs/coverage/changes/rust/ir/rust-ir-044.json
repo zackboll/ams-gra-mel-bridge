@@ -1,0 +1,336 @@
+{
+  "task": "rust-ir-044",
+  "reason": "Complete whole-channel Instrumentation qualification without replaying the two Buffer decisions or interface rollup already incorporated by #325. Preserve the ten existing mock-qualified operation classifications; attest the public examples, private event failure regression, integration harness and documentation context.",
+  "qualification": "Historical exact HEAD 6dcb4d2e24262a7b863abe03c9aea2d7e55f85b1: 61 Instrumentation tests, 80 public example executions across test and production facades, 1,145 Rust tests and doctests; both examples forbid unsafe code. The R1 migration preserves the exact five Rust blobs and requires fresh integration CI. No new runtime qualification or real-provider claim.",
+  "evidence": "docs/rust-ir-044-instrumentation-completeness.md",
+  "changes": [],
+  "sources": [
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "unit": "@context",
+      "sha256": "97860b450e7281362e2677e0b2c80c19055e42e64c12b06e930b62e21d23f2ab",
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation.rs",
+      "unit": "@context",
+      "sha256": "25a5efabcc3157d2e00a5e5dc977068629767f70b9ea6d409b544674befd5039",
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation.rs",
+      "unit": "child",
+      "sha256": "8951ad7f2e49289e7c5a9856257c23cb914052cbcbeba2c3d2924d401bfe2069",
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation.rs",
+      "unit": "complete_public_failure_boundaries",
+      "sha256": "3bb65c1eb367a2871d687d4097e4df565d9a75b78a676de21f0bbbd04e3aede8",
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation.rs",
+      "unit": "complete_public_workflow",
+      "sha256": "0788e7f6dce3ffb57ef61eaaea98718d0677f0e1c40dc4b109741881d7f58747",
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "@context",
+      "sha256": "2c81746ac0263f5d439c25decc49ea9073006d59b70870fe818b80e77755e3b0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "all_report_fields_are_owned_and_released_before_publication",
+      "sha256": "7bf0803143a4505870c8ce05fe335fde11d8a446ec1d3b54931c186716b5c76b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "counters_preserve_extrema_and_propagate_errors",
+      "sha256": "618b407c9992c68c41818da52247397d8cf13dce87e7e99b44654c3eb4c2669b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "diagnostic",
+      "sha256": "204f47b54569e57bf9afc2062e69575dc6fa3c904f0b2b27e8a896f51580f556",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "expect",
+      "sha256": "26472a0762cbe5a3beb7120815ada8f8f73040356850e4a0dbb542eaaa5e4920",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "explicit_release_errors_do_not_replay_or_publish_a_report",
+      "sha256": "818048d50f8c6ae39eb30669e4501b7abd57dc763c4273a8d64ba28837df6a76",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "impl Default for Script.default",
+      "sha256": "2280fadfe1a448f49fc0cf0854f35d1331448d821b1c966fa473d029ddebb17b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "invalid_views_and_records_release_once",
+      "sha256": "d350feeaf14adc133e4fb64de394a234e501d3108607d1757a7bd5a7a84fee96",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "open_script",
+      "sha256": "481de62f8b9099bc703af82be061161e12d780c83be5ad3277b765f5b2e1582d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "receive_errors_do_not_view_or_publish_unexpected_events",
+      "sha256": "55050f9556b19cd647de176557e045a013c38021dd7df973131a8aceee5fc0ed",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "receive_failure_preserves_the_next_queued_report",
+      "sha256": "8792dadda2dacb3787fd2d29e932cb7ffe1105e1e07a9f443b9806fe2889074e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "recv",
+      "sha256": "f07a39227178997dd617342eb83cb8247153e8466ca97c1c2443d45e214e4450",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "registration_capacity_and_atomic_publication",
+      "sha256": "ceb745e4065576ad93b9dee650adad04319398da247fa3aa5a34792279e79883",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "registration_errors_preserve_primary_error_and_release_once",
+      "sha256": "71e835b37e546abc11d0a92624113a1d83d8a5a9aaa3751b57ba4ac0f8994eae",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "release",
+      "sha256": "b26e7c6c6797451065795945cc5bc8df10d81b93a2a56e2a104e2395a8d471f1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "token",
+      "sha256": "ab836833efe268c39eebcb0c2957a07703201e164835c4d3518ee0fea8e0a161",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation/metadata/tests.rs",
+      "unit": "view",
+      "sha256": "c223368074fa0109b866ed38342bb647167887a1bcdcdb5bca8c69720f2cb710",
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/examples/instrumentation_complete.rs",
+      "unit": "file",
+      "sha256": "17e968c606c89a488b16e9fbb27b9264a34954acd9164b0f19ca2a7c1ed45bee",
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/examples/instrumentation_complete_negative.rs",
+      "unit": "file",
+      "sha256": "4048387fd01ff8426cd774752f812d8d9157fccd0576987f2570da78efbd906f",
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    }
+  ]
+}

@@ -225,13 +225,25 @@
     {
       "path": "ada/src/ams-mel_c_api.ads",
       "unit": "file",
-      "sha256": "31b856bacc7a5eec8eb4ff50b3de7a4cf2635f446046a284955dc9e4d1f17a7e",
+      "sha256": "dff116aaa850fb1ccd4f9e4be77535850edd43a388311b89efdfed80129a4d92",
       "predecessors": [
-        "baseline"
+        "irmel-ada-048"
       ],
       "affected": [
         "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
-        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
       ]
     },
     {
@@ -276,25 +288,49 @@
     {
       "path": "native/include/ams_mel/abi.h",
       "unit": "file",
-      "sha256": "d5b017708a4f7ccbbfd16e6c59abeb792d5d4a939cf0908d4e783879f8f3e213",
+      "sha256": "fd1833657122ecf5d0f099a77d675d0455536ed3a2b9d98ea6a57497e8e656ac",
       "predecessors": [
-        "baseline"
+        "irmel-ada-048"
       ],
       "affected": [
         "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
-        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
       ]
     },
     {
       "path": "native/src/exports.map",
       "unit": "file",
-      "sha256": "adbe956aa53fb91d373356270c2f8c8b5b9a5b083675253ada7798e8c07430b9",
+      "sha256": "e84409def635edce02b7f796d0347dc93e22244d77870cb9d65d3bcdfb72d614",
       "predecessors": [
-        "baseline"
+        "irmel-ada-048"
       ],
       "affected": [
         "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
-        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
       ]
     },
     {
@@ -430,19 +466,20 @@
     {
       "path": "rust/ams-mel-sys/src/lib.rs",
       "unit": "file",
-      "sha256": "fa7cb39aecd8dffc31efa0f39f0d4600caaaed7378f559d9c4ab0dfb1c822d0e",
+      "sha256": "beec6cbb6d6c02916f647201f6d95131b4538d48860f9844e568c1db841d1790",
       "predecessors": [
-        "baseline"
+        "irmel-ada-048"
       ],
       "affected": [
         "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
-        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome"
       ]
     },
     {
       "path": "rust/ams-mel-sys/tests/abi.rs",
       "unit": "file",
-      "sha256": "990dd0ed9ac3afaff93901998e6f4f868a1f96d1475b5bc4f8456a8ea806250d",
+      "sha256": "8c4ac3d242106035e9e500526567a95461f21f61fbecae6dd3daafd0c9298452",
       "predecessors": [
         "baseline"
       ],
@@ -466,7 +503,7 @@
     {
       "path": "python/tests/abi_probe.c",
       "unit": "file",
-      "sha256": "ac61365ded17694f28f3a94e7a9166c084eb044394269f36caee8b13aff1e80e",
+      "sha256": "92e870593331934ad24888dec8cf9a805943189acedd36469568c512f6e0df21",
       "predecessors": [
         "baseline"
       ],
@@ -478,19 +515,20 @@
     {
       "path": "python/ams_mel/_native.py",
       "unit": "@context",
-      "sha256": "a828b7e79bbf2429b6075afbf0b5932d022de7f6d28e0ebf943c1c27fa6ca071",
+      "sha256": "ce377c62ea7be4e2b3a5a6168db51095e1efe7add7e07582686faa15811ea2dc",
       "predecessors": [
-        "baseline"
+        "irmel-ada-048"
       ],
       "affected": [
         "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
-        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome"
       ]
     },
     {
       "path": "python/tests/test_abi.py",
       "unit": "AbiTests.test_private_layer_binds_complete_current_facade",
-      "sha256": "1ab38567b5eb4be68b944b9e8c9918442403890de64e0081491f424330e01352",
+      "sha256": "c40990b79554f912ce116c41c9f5b8a69f121eb0fb9849b9b45b3a27da2b95f6",
       "predecessors": [
         "baseline"
       ],

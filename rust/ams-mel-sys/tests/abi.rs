@@ -6,6 +6,36 @@ use std::process::Command;
 use ams_mel_sys::*;
 
 #[test]
+fn acquisition_signatures_and_layout() {
+    use std::ffi::c_char;
+    assert_eq!(size_of::<AmsMelIrAcquisitionV1>(), 16);
+    assert_eq!(offset_of!(AmsMelIrAcquisitionV1, alignment), 12);
+    assert_eq!(offset_of!(AmsMelIrRepresentationV1, row_pitch_bytes), 16);
+    assert_eq!(
+        size_of::<AmsMelIrRepresentationV1>(),
+        16 + size_of::<usize>()
+    );
+    let _: unsafe extern "C" fn(
+        *const AmsMelSession,
+        *const AmsMelIrStreamConfigV1,
+        *const AmsMelIrAcquisitionV1,
+        *mut *mut AmsMelIrStream,
+        *mut c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_stream_open_v2;
+    let _: unsafe extern "C" fn(
+        *mut AmsMelIrStream,
+        u32,
+        *mut *mut AmsMelIrFrameSnapshot,
+        *mut AmsMelIrRepresentationV1,
+        *mut c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_stream_receive_snapshot_v2;
+}
+
+#[test]
 fn lf_status_signatures_and_layout() {
     use std::ffi::c_char;
     assert_eq!(size_of::<AmsMelIrLfStatusV1>(), 32);
@@ -1856,8 +1886,8 @@ fn raw_inventory_matches_production_exports() {
         .collect();
     declared.sort_unstable();
     exported.sort_unstable();
-    assert_eq!(declared.len(), 378);
-    assert_eq!(exported.len(), 378);
+    assert_eq!(declared.len(), 380);
+    assert_eq!(exported.len(), 380);
     assert!(declared.windows(2).all(|pair| pair[0] != pair[1]));
     assert!(exported.windows(2).all(|pair| pair[0] != pair[1]));
     assert_eq!(declared, exported);

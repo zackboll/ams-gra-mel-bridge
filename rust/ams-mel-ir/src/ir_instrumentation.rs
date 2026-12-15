@@ -56,10 +56,47 @@ impl Session {
 
 /// Unique owner of one attached Instrumentation channel.
 ///
-/// Use [`Self::channel_view`] for inherited operations, including
-/// [`ChannelView::disable`], [`ChannelView::send_keepalive`] and
-/// [`ChannelView::submit_comms_test`]. The view is weak; admitted requests retain
-/// independent native completion claims.
+/// # Complete consumer workflow
+///
+/// 1. Discover [`ChannelCapability`] values with [`Session::capabilities`], then
+///    build an [`InstrumentationConfig`] and attach with
+///    [`Session::open_instrumentation_channel`]. Read [`Self::capabilities`] or
+///    [`ChannelView::capabilities`] via the weak [`Self::channel_view`].
+/// 2. Open independent [`InstrumentationMetadataStream`] and
+///    [`CommsMetadataStream`] observers with [`Self::open_metadata`] and
+///    [`ChannelView::open_comms_metadata`]. While Attached, optionally allocate
+///    a [`HostBuffer`] and call [`ChannelView::register_buffer`].
+/// 3. Call [`Self::enable`] explicitly. Use [`Self::submit_level`],
+///    [`ChannelView::send_keepalive`] and [`ChannelView::submit_comms_test`]
+///    and observe each result independently with [`InstrumentationRequest::wait`],
+///    [`ReturnRequest::wait`] or [`CommsRequest::wait`]. Metadata reception is
+///    independent of these results; matching fields do not imply correlation.
+/// 4. Call [`ChannelView::disable`], then [`ChannelView::unregister_buffer`]
+///    and reconcile any remaining Buffer ownership. Enable explicitly to
+///    start a new cycle. Close owners, drain and close observers, and use
+///    [`crate::shutdown`] after releasing all provider-backed owners.
+///
+/// See the public-only `instrumentation_complete` and
+/// `instrumentation_complete_negative` examples in `rust/ams-mel-ir/examples`
+/// and the operation matrix and ownership audit in
+/// `docs/rust-ir-044-instrumentation-completeness.md`. With the compiled mock
+/// and test facade, run either example:
+///
+/// ```sh
+/// for example in instrumentation_complete instrumentation_complete_negative; do
+///   AMS_MEL_NATIVE_LIB_DIR="$PWD/native/build-tests/lib" \
+///     cargo +1.98.1 run --locked --offline --manifest-path rust/Cargo.toml -p ams-mel-ir \
+///       --example "$example" -- "$PWD/native/build-tests/test-providers/libmock_ir_provider.so"
+/// done
+/// ```
+///
+/// The ten-operation workflow is qualified against the compiled mock, not
+/// physical hardware or every provider.
+///
+/// # Lifecycle and ownership
+///
+/// A view does not own the attachment; admitted requests retain independent
+/// native completion claims.
 ///
 /// Successful standalone Disable leaves the same owner attached. Capabilities,
 /// common requests and an existing report stream remain available. Call

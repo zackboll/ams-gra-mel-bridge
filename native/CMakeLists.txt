@@ -116,7 +116,7 @@ if(AMS_MEL_BUILD_SHUTDOWN_REGRESSION)
     target_link_libraries(test_production_shutdown PRIVATE ams_mel::ams_mel_c Threads::Threads ${CMAKE_DL_LIBS})
     ams_mel_warnings(test_production_shutdown)
     foreach(case IN ITEMS poll ready pending unscheduled unload retirement retained retained-detach
-            multi image reentry image-buffer image-buffer-retained
+            multi image reentry image-buffer image-buffer-retained unpacked unpacked-retained
             los3d-image-reentry los3d-image-refusal los3d-stacked-reentry los3d-stacked-refusal lf-reentry lf-refusal)
         add_test(NAME production_shutdown_${case} COMMAND test_production_shutdown
             "${AMS_MEL_SHUTDOWN_IR_MOCK}" "${AMS_MEL_SHUTDOWN_RF_MOCK}" ${case})
@@ -1409,6 +1409,11 @@ if(AMS_MEL_BUILD_TESTS)
         add_test(NAME channel_buffer_registration_${family}_transient
             COMMAND test_channel_buffer_registration ${family} transient)
         set_tests_properties(channel_buffer_registration_${family}_transient PROPERTIES TIMEOUT 30)
+    endforeach()
+    foreach(case IN ITEMS cycles full stale inflight bad-base null span negative short oversize
+            release-fail release-throw drop packed float octet zero overflow bands rgb)
+        add_test(NAME ir_unpacked_${case} COMMAND test_channel_buffer_registration unpacked pixel-${case})
+        set_tests_properties(ir_unpacked_${case} PROPERTIES TIMEOUT 30)
     endforeach()
     foreach(case IN ITEMS callback pixel-cycles pixel-full pixel-stale pixel-inflight pixel-bad-base pixel-null pixel-span
             pixel-negative pixel-short pixel-oversize pixel-release-fail pixel-release-throw pixel-detach)

@@ -2199,6 +2199,25 @@ typedef struct ams_mel_ir_frame_snapshot_v1 {
     ams_mel_u8_span_v1 pixels;
 } ams_mel_ir_frame_snapshot_v1;
 
+/* Bridge agreements, not MEL pixel formats. Each profile fixes unsigned
+ * single-band Mono, one byte-aligned scalar per column, frame bpp equal
+ * to storage bits, tight rows and no final padding. No byte conversion. */
+#define AMS_MEL_IR_TIGHT_U8 UINT32_C(1)
+#define AMS_MEL_IR_TIGHT_U16 UINT32_C(2)
+#define AMS_MEL_IR_ORDER_LITTLE UINT32_C(1)
+#define AMS_MEL_IR_ORDER_BIG UINT32_C(2)
+#define AMS_MEL_IR_ALIGN_FULL UINT32_C(0)
+#define AMS_MEL_IR_ALIGN_LSB UINT32_C(1)
+#define AMS_MEL_IR_ALIGN_MSB UINT32_C(2)
+typedef struct ams_mel_ir_acquisition_v1 {
+    uint32_t profile, bit_depth, byte_order, alignment;
+} ams_mel_ir_acquisition_v1;
+
+typedef struct ams_mel_ir_representation_v1 {
+    ams_mel_ir_acquisition_v1 admitted;
+    size_t row_pitch_bytes;
+} ams_mel_ir_representation_v1;
+
 typedef struct ams_mel_ir_stream_counters_v1 {
     uint64_t frames_received;
     uint64_t frames_dropped_queue_full;
@@ -2330,6 +2349,16 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_open(
     size_t diagnostic_capacity,
     size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
+/* As stream_open, but copies a required TIGHT_U16 agreement: capability
+ * depth 10/12/14 with LSB or MSB alignment, or 16 with FULL. LITTLE or BIG
+ * required. Nominal pitch must be width*2; each frame must independently
+ * be tight for its actual dimensions (MEL has no frame stride getter).
+ * Both unversioned receives return INITIALIZATION_FAILED without dequeue. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_open_v2(
+    const ams_mel_session *session, const ams_mel_ir_stream_config_v1 *config,
+    const ams_mel_ir_acquisition_v1 *agreement, ams_mel_ir_stream **out_stream,
+    char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
 /* On first acquisition Start, calls getBuffer/init/registerBuffer for every
  * configured internal buffer, then enables the channel. After a successful
  * standalone Disable, Start reuses internal and current application registrations.
@@ -2380,6 +2409,14 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_receive(
 AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_receive_snapshot(
     ams_mel_ir_stream *stream, uint32_t timeout_ms,
     ams_mel_ir_frame_snapshot **out_snapshot, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Same FIFO, timeout, snapshot_view and snapshot_close as above. Accepts
+ * both profiles. On success also copies the queued representation; combine
+ * with snapshot_view for frame fields and pixels.size (payload bytes).
+ * Legacy Mono8 returns TIGHT_U8, depth 8, order 0 and FULL alignment. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_receive_snapshot_v2(
+    ams_mel_ir_stream *stream, uint32_t timeout_ms, ams_mel_ir_frame_snapshot **out_snapshot,
+    ams_mel_ir_representation_v1 *out_representation, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 /* Deep-copy ImageChannel capability snapshot. The returned owner remains valid
  * after Image_Stream, Session, and provider-library teardown. This call must be
@@ -2594,7 +2631,7 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_submit_config_set(
 
 /* Application-owned registration: C2, Health, Instrumentation, Track, Scheduling, Stacked
  * and Image, attached and disabled, same native Session graph only.
- * Mono8 acquisition: buffer_count internal plus at most 16 application buffers
+ * Image acquisition: buffer_count internal plus at most 16 application buffers
  * each at least buffer_size bytes. Drain all frames and leases before changing
  * membership. Disable preserves registrations; unregister before Stop/Close.
  * Ownership is not transferred. Close and property/byte/flag access refuse while

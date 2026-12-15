@@ -113,7 +113,7 @@ class ConfigTests(SchedulingCase):
                           "open_task_executing", "open_schedule_created", "open_update_track_list",
                           "open_task_events", "open_scan_performance", "exec_abort", "exec_stare", "exec_scan",
                           "exec_track", "send_prioritized_tracks"})
-        self.assertFalse(hasattr(m.ChannelView, "disable"))
+        self.assertTrue(callable(m.ChannelView.disable))
         with m.Session.open(provider(), "sched-config", "") as session:
             with session.open_scheduling_channel(value) as scheduling:
                 for operation in (copy.copy, copy.deepcopy, pickle.dumps):

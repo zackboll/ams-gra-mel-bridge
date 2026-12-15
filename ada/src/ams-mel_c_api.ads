@@ -1507,6 +1507,34 @@ private package AMS.MEL_C_API is
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_stream_open";
 
+   type IR_Acquisition_V1 is record
+      Profile, Bit_Depth, Byte_Order, Alignment : Interfaces.Unsigned_32;
+   end record
+   with Convention => C;
+   type IR_Representation_V1 is record
+      Admitted        : IR_Acquisition_V1;
+      Row_Pitch_Bytes : Size_T;
+   end record
+   with Convention => C;
+   function IR_Stream_Open_V2
+     (Session             : Session_Handle;
+      Config              : access IR_Stream_Config_V1;
+      Agreement           : access constant IR_Acquisition_V1;
+      Output              : access Stream_Handle;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stream_open_v2";
+   function IR_Stream_Receive_Snapshot_V2
+     (Handle              : Stream_Handle;
+      Timeout_MS          : Interfaces.Unsigned_32;
+      Output              : access Frame_Snapshot_Handle;
+      Description         : access IR_Representation_V1;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stream_receive_snapshot_v2";
+
    type IR_Image_Control_Config_V1 is record
       Channel_Type    : Interfaces.Unsigned_32;
       Channel_ID      : UCI_ID_V1;

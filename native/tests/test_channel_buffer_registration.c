@@ -23,6 +23,9 @@ static ams_mel_ir_instrumentation *instrumentation;
 static ams_mel_ir_track *track;
 static ams_mel_ir_stream *image;
 static int acquisition;
+static int unpacked;
+static const ams_mel_ir_acquisition_v1 mono12 = {
+    AMS_MEL_IR_TIGHT_U16, 12, AMS_MEL_IR_ORDER_LITTLE, AMS_MEL_IR_ALIGN_LSB};
 static ams_mel_ir_channel *view, *second, *wrong;
 static ams_mel_ir_buffer *buffer;
 static ams_mel_ir_buffer *spare;
@@ -174,13 +177,26 @@ static void concurrent(void (*install)(void (*)(void)), int remove)
     CHECK(!pthread_cond_broadcast(&ready)); CHECK(!pthread_mutex_unlock(&mutex));
     CHECK(!pthread_join(thread, NULL));
 }
+static ams_mel_status_t receive_pixel(ams_mel_ir_frame_snapshot **frame)
+{
+    if (!unpacked) return ams_mel_ir_stream_receive_snapshot(image, 0, frame, ARGS);
+    ams_mel_ir_representation_v1 description;
+    const ams_mel_status_t status = ams_mel_ir_stream_receive_snapshot_v2(
+        image, 0, frame, &description, ARGS);
+    if (status == AMS_MEL_OK) {
+        CHECK(description.row_pitch_bytes == 6 && description.admitted.bit_depth == 12);
+    }
+    return status;
+}
+
 static ams_mel_ir_frame_snapshot *lease(unsigned id)
 {
     ams_mel_ir_frame_snapshot *frame = NULL;
     const ams_mel_ir_frame_snapshot_v1 *data = NULL;
-    CALL(ams_mel_ir_stream_receive_snapshot, image, 0, &frame);
+    CHECK(receive_pixel(&frame) == AMS_MEL_OK);
     CALL(ams_mel_ir_frame_snapshot_view, frame, &data);
     CHECK(data && data->frame_id == id && data->pixels.size == 12);
+    CHECK(data->bits_per_pixel == (unpacked ? 16U : 8U));
     for (unsigned i = 0; i < 12; ++i) CHECK(data->pixels.data[i] == id + i);
     return frame;
 }
@@ -284,9 +300,14 @@ static void pixels(const char *which, void *pin)
         CALL(ams_mel_ir_stream_get_counters, image, &counters);
         CHECK(counters.malformed_or_unsupported_frames == 1 && count("pixel_released\n") == 3);
         ams_mel_ir_frame_snapshot *empty = NULL;
-        CHECK(ams_mel_ir_stream_receive_snapshot(image, 0, &empty, ARGS) == AMS_MEL_TIMEOUT && !empty);
+        CHECK(receive_pixel(&empty) == AMS_MEL_TIMEOUT && !empty);
         CALL(ams_mel_ir_channel_disable, view, &result);
         CALL(ams_mel_ir_channel_register_buffer, view, buffer, &result);
+    } else if (!strcmp(which, "pixel-drop")) {
+        ams_mel_ir_stream_counters_v1 counters;
+        CALL(ams_mel_ir_stream_get_counters, image, &counters);
+        CHECK(counters.frames_dropped_queue_full == 1 && count("pixel_released\n") == 1);
+        consume(33);
     } else if (detach) {
         consume(33); consume(32);
     } else {
@@ -337,9 +358,10 @@ int main(int argc, char **argv)
     void (*install_disable)(void (*)(void));
     void (*drop)(void);
     CHECK(argc == 3 && signatures[0] && signatures[1]); which = argv[2];
-    acquisition = !strcmp(argv[1], "acquisition");
+    unpacked = !strcmp(argv[1], "unpacked");
+    acquisition = unpacked || !strcmp(argv[1], "acquisition");
     CHECK(snprintf(scenario, sizeof scenario, "registration020-%s%s",
-                   acquisition ? "acquisition-" : "", which) > 0);
+                   unpacked ? "acquisition-u12-" : acquisition ? "acquisition-" : "", which) > 0);
     fd = mkstemp(log_path); CHECK(fd >= 0); CHECK(!close(fd));
     CHECK(!setenv("AMS_MEL_TEST_LIFETIME_LOG", log_path, 1));
     pin = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_LOCAL); CHECK(pin);
@@ -393,9 +415,14 @@ int main(int argc, char **argv)
         config.channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE;
         config.buffer_count = 1;
         config.buffer_size = 16;
-        config.queue_capacity = 17;
-        CALL(ams_mel_ir_stream_open, session, &config, &image);
-        CALL(ams_mel_ir_stream_open, session, &config, &other_image);
+        config.queue_capacity = !strcmp(which, "pixel-drop") ? 1 : 17;
+        if (unpacked) {
+            CALL(ams_mel_ir_stream_open_v2, session, &config, &mono12, &image);
+            CALL(ams_mel_ir_stream_open_v2, session, &config, &mono12, &other_image);
+        } else {
+            CALL(ams_mel_ir_stream_open, session, &config, &image);
+            CALL(ams_mel_ir_stream_open, session, &config, &other_image);
+        }
         CALL(ams_mel_ir_channel_from_stream, image, &view);
         CALL(ams_mel_ir_channel_from_stream, image, &second);
         CALL(ams_mel_ir_channel_from_stream, other_image, &wrong);

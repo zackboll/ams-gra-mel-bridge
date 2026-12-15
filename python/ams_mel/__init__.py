@@ -24,7 +24,8 @@ Common Channel: :meth:`ControlChannel.channel_view`,
 :meth:`SchedulingChannel.channel_view`, and :meth:`TrackChannel.channel_view`
 return a weak :class:`ChannelView` offering
 the inherited KeepAlive (the existing :class:`ReturnRequest`), CommsTest
-(:class:`CommsRequest`), and a complete Python-owned
+(:class:`CommsRequest`), family-specific nonterminal Disable (with
+:class:`ChannelOperationError`), and a complete Python-owned
 :class:`ChannelCapability`. A Python ``ChannelView`` owns only the native
 ``ams_mel_ir_channel`` weak-view wrapper, and that native view owns only weak
 family state: keeping a View alive keeps no typed owner, Session, provider
@@ -69,6 +70,7 @@ from . import common, ir, rf
 
 from .common import (
     AbiVersion,
+    ChannelOperationError,
     ProviderVersion,
     UciId,
     ComponentLocation,
@@ -616,6 +618,7 @@ for _public_symbol in (
     InstrumentationRejected,
     InstrumentationReport,
     InstrumentationRequest,
+    ChannelOperationError,
     MelError,
     MelErrorCode,
     MetadataCapability,
@@ -783,6 +786,7 @@ __all__ = [
     "BandInfo",
     "BandType",
     "ChannelCapability",
+    "ChannelOperationError",
     "ChannelType",
     "ChannelView",
     "CommandReturn",
