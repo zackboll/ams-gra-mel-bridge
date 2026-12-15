@@ -19,6 +19,10 @@ mod buffer_registration_example;
 mod comms_metadata;
 #[path = "../../ams-mel-ir/examples/instrumentation_comms_metadata.rs"]
 mod comms_metadata_example;
+#[path = "../../ams-mel-ir/examples/instrumentation_complete.rs"]
+mod complete_example;
+#[path = "../../ams-mel-ir/examples/instrumentation_complete_negative.rs"]
+mod complete_negative_example;
 #[path = "ir_instrumentation/disable.rs"]
 mod disable;
 #[path = "../../ams-mel-ir/examples/instrumentation_disable.rs"]
@@ -844,6 +848,22 @@ fn level_retained_detach() {
 #[ignore = "subprocess entry; exercised by the public qualification tests"]
 fn child() {
     let case = env::var(CASE).unwrap();
+    if case == "complete-positive" || case == "complete-negative" {
+        if case == "complete-positive" {
+            complete_example::run(&provider()).unwrap();
+        } else {
+            complete_negative_example::run(&provider()).unwrap();
+            // Neither duplicate attempts nor observer Close replay registration.
+            // The second typed registration belongs to the unaffected family
+            // on the separate refusal fixture.
+            assert_eq!(count("instrumentation_callback_registered"), 2);
+            assert_eq!(count("common_comms_registration"), 2);
+            assert_eq!(count("application_register_entered"), 1);
+            assert_eq!(count("application_unregister_entered"), 1);
+        }
+        println!("INSTRUMENTATION_CHILD_COMPLETE {case}");
+        return;
+    }
     if let Some(scenario) = case.strip_prefix("buffer-") {
         buffer_registration::run(scenario);
         println!("INSTRUMENTATION_CHILD_COMPLETE {case}");
@@ -977,6 +997,16 @@ fn configuration_and_owner_lifecycle() {
         &ErrorKind::InvalidArgument
     );
     check_child("foundation");
+}
+
+#[test]
+fn complete_public_workflow() {
+    check_child("complete-positive");
+}
+
+#[test]
+fn complete_public_failure_boundaries() {
+    check_child("complete-negative");
 }
 
 #[test]
