@@ -218,3 +218,45 @@ The flag was in the actual commands. CMake reconfiguration changed the generated
 Ninja file hash, not the cache, command digest, dependencies or binaries.
 The Ninja tree was preserved; the required Unix Makefiles test build used
 `sh native/scripts/configure-build.sh tests; cmake --build native/build-tests -j 10`.
+The resulting Debug facade and IR mock matched the original SHA-256 values.
+`make check` then passed unmodified (`check2.log`): isolation, 1,394 native
+tests, 21 production shutdown cases, Ada formatting, IR coverage and Ada
+tests/examples, newlines and diff checks. An initial newline check on this
+note found a missing final LF; a later diff check found an extra blank line.
+Both were corrected before their respective commits. No failed test was
+removed. Local logs include `delta1.log`, `generate1.log`, `native-tests.log`,
+`san-clean.log`, `san-retained.log`, `check.log` and `check2.log`.
+
+On implementation commit `a3b8ae982cb33900fbbc9b33eada03ed72a55be7`, tree
+`73f134cf690ce74f9d3eb1bf0eaeaf0989fb7666`, the entire gate sequence passed
+again: `make test-mel-api-coverage` (49), `make check-mel-api-coverage`
+(103 IR and 49 MEL controls plus validation), `MEL_BASE=origin/main make
+check-mel-api-coverage-delta`, `make generate-mel-api-coverage` and all ten
+report hash checks. All 129 scoped units in 11 files were independently
+matched to `mel_scopes.py` output. No frozen inputs were edited.
+
+### Current-Git documentation
+
+Pinned local tools: Alire 2.1.1, GNAT 16.1.0, GPRbuild 26.0.1, GNATdoc
+26.0.0, repository enhancer environment and Rustdoc 1.98.1. With `DOC_PY`
+pointing to the enhancer Python, `OUTPUT` a fresh absolute directory and
+the pinned GNATdoc prefix and isolated settings directory exported:
+
+```sh
+alr -n -s "$ALIRE_SETTINGS_DIR" -C docs/toolchain exec -- sh -ec '
+  cd ../..
+  "$DOC_PY" docs/tools/docs_ci.py build --gnatdoc-prefix "$GNATDOC_PREFIX" --directory "$OUTPUT"
+  "$DOC_PY" docs/tools/docs_ci.py verify --gnatdoc-prefix "$GNATDOC_PREFIX" --directory "$OUTPUT" \
+    --manifest-sha "$(sha256sum "$OUTPUT/manifest.json" | cut -d" " -f1)"'
+```
+
+Build and separate verification passed on the implementation commit above,
+manifest SHA-256 `e2f3dce5697356d4d7a6f5129bab6301f77ccef618e8412cde3f710c8d96c08f`.
+1,983 Rust HTML pages include both crate entry points with all five channel
+methods and both request links. The portal's informational warnings (125
+GNATdoc; Rust diagnostics confined to the unchanged sys crate) are distinct
+from the strict safe-crate Rustdoc gate. A bounded status poll timed out
+without terminating the background build; both completion markers were
+verified. Local verification is not publication, hosted CI or independent
+review. The PR records the exact delivery revision and final manifest to
+avoid self-referential Git identities in this note.
