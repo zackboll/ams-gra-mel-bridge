@@ -77,6 +77,7 @@ class AbiDeclarations(unittest.TestCase):
                       'pub type Unsupported = [u32; WIDTH + 1];', 'pub static X: u32 = 0;',
                       '#[new_attribute] pub type New = u32;', '#![no_std]',
                       'pub use somewhere::*;', 'pub union NotC { field: u32 }',
+                      '#[repr(C)] pub struct std {}', '#[link(name = include!("x"))] extern "C" {}',
                       '#[cfg(windows)] extern "C" { pub fn ams_mel_read(); }',
                       'extern "C" { #[link_name = "ams_mel_read"] pub fn duplicate(); }'):
             with self.subTest(extra=extra), self.assertRaises(Unsupported):

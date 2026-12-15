@@ -13,6 +13,7 @@ PATH = 'rust/ams-mel-sys/src/lib.rs'
 PREFIX = 'abi:'
 IDENT = re.compile(r'[A-Za-z_][A-Za-z_0-9]*\Z')
 NUMBER = re.compile(r'(?:0[xX][0-9a-fA-F_]+|[0-9][0-9_]*)\Z')
+STRING = re.compile(r'"[^"\\]*"')
 LEX = re.compile(r'\s+|//[^\n]*|/\*|"(?:\\.|[^"\\\n])*"|'
                  r'0[xX][0-9a-fA-F_]+|[0-9][0-9_]*|[A-Za-z_][A-Za-z_0-9]*|'
                  r'::|->|=>|\.\.\.|[{}\[\](),:;=*!#$<>.\-]')
@@ -97,14 +98,6 @@ class Parser:
                 self.take(close)
                 break
 
-    def group(self, close):
-        while not self.eat(close):
-            token = self.take()
-            if token in ('(', '[', '{'):
-                self.group({'(': ')', '[': ']', '{': '}'}[token])
-            elif token in (')', ']', '}'):
-                raise Unsupported('unbalanced group')
-
     def attr(self):
         if self.eat('unsafe'):
             self.take('(')
@@ -123,18 +116,33 @@ class Parser:
             self.predicate()
             self.take(')')
         elif name in ('link_name', 'link_section', 'doc', 'deprecated') and self.eat('='):
-            self.take(pattern=re.compile(r'"[^"\\]*"'))
-        elif name in ('repr', 'derive', 'link', 'allow', 'warn', 'deny', 'forbid'):
+            self.take(pattern=STRING)
+        elif name == 'link':
             self.take('(')
-            start = self.pos
-            self.group(')')
-            args = self.items[start:self.pos-1]
-            if name == 'derive' and any(t not in {'Clone', 'Copy', 'Debug', 'Default', 'PartialEq', 'Eq', ','}
-                                        for t in args):
-                raise Unsupported('non-builtin derive')
-            if name == 'repr' and any(t not in {'C', 'transparent', 'packed', 'align', ',', '(', ')'}
-                                      and not NUMBER.fullmatch(t) for t in args):
-                raise Unsupported('unsupported repr')
+
+            def link_arg():
+                self.take(pattern=re.compile('name|kind|modifiers|wasm_import_module|import_name_type'))
+                self.take('=')
+                self.take(pattern=STRING)
+
+            self.comma_list(')', link_arg)
+        elif name == 'derive':
+            self.take('(')
+            self.comma_list(')', lambda: self.take(pattern=re.compile('Clone|Copy|Debug|Default|PartialEq|Eq')))
+        elif name == 'repr':
+            self.take('(')
+
+            def repr_arg():
+                item = self.take(pattern=re.compile('C|transparent|packed|align'))
+                if item == 'align' or item == 'packed' and self.peek() == '(':
+                    self.take('(')
+                    self.take(pattern=NUMBER)
+                    self.take(')')
+
+            self.comma_list(')', repr_arg)
+        elif name in ('allow', 'warn', 'deny', 'forbid'):
+            self.take('(')
+            self.comma_list(')', self.name)
         elif name not in ('deprecated', 'must_use'):
             raise Unsupported('unsupported attribute '+name)
         return name
@@ -142,7 +150,7 @@ class Parser:
     def predicate(self):
         name = self.name()
         if self.eat('='):
-            self.take(pattern=re.compile(r'"[^"\\]*"'))
+            self.take(pattern=STRING)
         elif self.eat('('):
             if name not in ('all', 'any', 'not'):
                 raise Unsupported('unsupported cfg predicate')
@@ -212,7 +220,8 @@ class Parser:
                 refs.add(('type', name))
 
     def add(self, kind, name, start, refs=(), context=(), symbol=''):
-        if name in self.decls or name in BUILTINS or symbol and symbol in self.symbols:
+        if (name in self.decls or name in BUILTINS or name in {'std', 'core', 'Default'} or
+                symbol and symbol in self.symbols):
             raise Unsupported('duplicate ABI namespace entry: '+name)
         if symbol:
             self.symbols.add(symbol)
@@ -225,6 +234,8 @@ class Parser:
         while not self.eat('}'):
             start = self.pos
             attrs = self.attrs()
+            if any(t in {'link', 'link_section'} for _, raw in attrs for t in raw):
+                raise Unsupported('unsupported linkage attribute on foreign function')
             if any(name == 'cfg_attr' and 'link_name' in raw for name, raw in attrs):
                 raise Unsupported('conditional link name')
             self.visibility()
@@ -257,6 +268,8 @@ class Parser:
         self.eat('unsafe')
         kind = self.take()
         if kind == 'extern':
+            if any('link_name' in raw or 'link_section' in raw for _, raw in attrs):
+                raise Unsupported('unsupported linkage attribute on extern block')
             self.extern(start)
         elif kind in ('struct', 'union'):
             name, refs = self.name(), set()

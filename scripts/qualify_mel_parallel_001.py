@@ -31,7 +31,7 @@ def run(root, *args, env=None):
 
 
 def git(root, *args):
-    return run(root, 'git', '-c', 'commit.gpgsign=false', *args)
+    return run(root, 'git', '-c', 'commit.gpgsign=false', '-c', 'advice.detachedHead=false', *args)
 
 
 def edit(root, path, before, after):
@@ -219,6 +219,9 @@ def matrix(folder, candidate):
         git(root, 'commit', '-m', 'Qualification fixture: '+lane)
         branches[lane] = git(root, 'rev-parse', 'HEAD')
         check(root, candidate, folder / lane)
+    added = {name: branch for branch in branches.values() for name in
+             git(root, 'diff', '--name-only', candidate, branch, '--', 'docs/coverage/changes').splitlines()}
+    require(len(added) == 4, 'the matrix needs four independent task records')
     expected = None
     results = {}
     for order in permutations(lanes):
@@ -228,6 +231,9 @@ def matrix(folder, candidate):
         name = '-'.join(order)
         outputs, delta = check(root, candidate, folder / name)
         require(len(delta['tasks']) == 4, 'lost task evidence in '+name)
+        for path, branch in added.items():
+            require(git(root, 'rev-parse', 'HEAD:'+path) == git(root, 'rev-parse', branch+':'+path),
+                    'rewritten branch task in '+name+': '+path)
         if expected is None:
             expected = outputs
         require(outputs == expected, 'non-identical coverage output in '+name)
