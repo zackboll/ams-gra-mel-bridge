@@ -6,6 +6,7 @@ import ctypes as _ctypes
 import os
 
 from . import _native
+from ._buffer import HostBuffer, _open_host_buffer
 from ._discovery import _capabilities
 from ._errors import (
     ErrorKind,
@@ -159,6 +160,18 @@ class Session:
                 "session open succeeded without returning an owner",
             )
         return cls._from_owner(owner)
+
+    def open_host_buffer(self, size: int, context: int = 0) -> HostBuffer:
+        """Create one standalone, application-owned :class:`HostBuffer`.
+
+        Calls the provider ``getBuffer`` factory and ``Buffer::init`` exactly
+        once over a new, fixed, zero-filled native host allocation of ``size``
+        bytes (positive, at most ``INT64_MAX``) with the full signed 64-bit
+        ``context``. The Buffer is not registered with any channel and does not
+        retain this Python Session. Raises :class:`HostBufferError`, whose
+        ``provider_return`` is the exact ``init`` Return or ``None``.
+        """
+        return _open_host_buffer(self, size, context)
 
     @property
     def is_open(self) -> bool:

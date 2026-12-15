@@ -12,6 +12,12 @@ attachment, plus explicit navigation submission and independent metadata
 receivers. StackedImage provides attachment, enablement and common services;
 stacked acquisition is not exposed. RFAdmin uses an independent provider factory.
 
+:meth:`Session.open_host_buffer` creates a standalone application-owned
+:class:`HostBuffer` over fixed, zero-filled native host storage, with copying
+storage access, :class:`BufferInfo`, ordered :class:`BufferFlag` bookkeeping
+and :class:`HostBufferError`. It is not registered with a channel and exposes
+no address, image view or GPU/RDMA allocation.
+
 IR C2 provides asynchronous :class:`ModeRequest` and :class:`ReturnRequest`
 owners. BIT support is limited to the empty/no-op profile; payload-bearing BIT
 execution is not exposed. C2 metadata independently receives CommandStatus,
@@ -82,6 +88,11 @@ from .common import (
 )
 
 from .ir import (
+    BufferFlag,
+    BufferImageLocation,
+    BufferInfo,
+    HostBuffer,
+    HostBufferError,
     CalibrationControlInterface,
     SubsystemCalibration,
     CalibrationConfiguration,
@@ -361,6 +372,11 @@ from . import _native
 
 # Keep public introspection and pickle paths independent of implementation files.
 for _public_symbol in (
+    BufferFlag,
+    BufferImageLocation,
+    BufferInfo,
+    HostBuffer,
+    HostBufferError,
     CalibrationControlInterface,
     SubsystemCalibration,
     CalibrationConfiguration,
@@ -645,6 +661,11 @@ del _public_symbol
 
 
 __all__ = [
+    "BufferFlag",
+    "BufferImageLocation",
+    "BufferInfo",
+    "HostBuffer",
+    "HostBufferError",
     "CalibrationControlInterface",
     "SubsystemCalibration",
     "CalibrationConfiguration",
