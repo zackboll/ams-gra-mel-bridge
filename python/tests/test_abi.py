@@ -2245,6 +2245,23 @@ class AbiTests(unittest.TestCase):
         ):
             self.assertIs(getattr(_native, name).restype, ctypes.c_int32)
 
+    def test_channel_disable_c11_and_ctypes_agree(self) -> None:
+        source = """
+#include <ams_mel/abi.h>
+typedef ams_mel_status_t (*disable_signature)(const ams_mel_ir_channel *,
+    uint32_t *, char *, size_t, size_t *);
+_Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, default: 0),
+    "standalone Disable signature changed");
+"""
+        root = Path(__file__).resolve().parents[2]
+        subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror",
+                        "-pedantic-errors", "-fsyntax-only", "-I", str(root / "native/include"),
+                        "-x", "c", "-"], input=source, text=True, check=True)
+        disable = _native.ams_mel_ir_channel_disable
+        self.assertEqual(disable.argtypes, [_native.IrChannelHandle, ctypes.POINTER(ctypes.c_uint32),
+                                           _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
+        self.assertIs(disable.restype, ctypes.c_int32)
+
     def test_private_rf_admin_signatures_are_exact(self) -> None:
         diagnostic = [_native.CharPointer, ctypes.c_size_t, _native.SizePointer]
         handle = _native.RfAdminHandle

@@ -134,8 +134,9 @@ MUTATIONS += [
      "",
      RECEIVE_STATUS, ["pending"]),
     ("omit failed-detach notification", OWNER,
-     "        ams_mel::internal::scheduling_task_executing_failed(executing);\n        return false;",
-     "        return false;",
+     "        /* IRMEL-ADA-013: likewise for the retained TaskExecutingRep callback. */\n"
+     "        ams_mel::internal::scheduling_task_executing_failed(executing);\n",
+     "        /* IRMEL-ADA-013: likewise for the retained TaskExecutingRep callback. */\n",
      "_receive(m, 10U, &event, d, sizeof d, NULL) == AMS_MEL_PROVIDER_FAILED", ["detach-fail"]),
     ("foundation implicitly registers", OWNER,
      "        /* Publish the owner only after every validation succeeded. */",

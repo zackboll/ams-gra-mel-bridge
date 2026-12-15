@@ -413,6 +413,21 @@ class PythonReferenceTests(unittest.TestCase):
         self.assertNotEqual(before["sources"], after["sources"])
 
 
+class SchedulingDisableReferenceTests(unittest.TestCase):
+    def test_disable_and_structured_error_are_public_and_canonical(self):
+        model = reference.inventory(ROOT)
+        exports = {item["name"]: item for item in model["exports"]}
+        error = exports["ChannelOperationError"]
+        self.assertEqual(error["definition_module"], "ams_mel._errors")
+        self.assertIn("provider_return", error["doc"])
+        self.assertEqual([module["name"] for module in model["public_modules"]
+                          if "ChannelOperationError" in module["exports"]], ["ams_mel.common", "ams_mel.ir"])
+        disable, = (member for member in exports["ChannelView"]["members"] if member["name"] == "disable")
+        self.assertEqual(disable["signature"], "disable(self) -> None")
+        self.assertIn("ChannelOperationError", disable["doc"])
+        self.assertNotIn("disable", {member["name"] for member in exports["SchedulingChannel"]["members"]})
+
+
 class SchedulingScanReferenceTests(unittest.TestCase):
     def test_scan_task_and_submission_are_documented_with_canonical_types(self):
         model = reference.inventory(ROOT)
