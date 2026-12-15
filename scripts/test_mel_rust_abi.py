@@ -126,9 +126,9 @@ class AbiDeclarations(unittest.TestCase):
             changed = original.replace('pub type AmsMelStatus = i32;', 'pub type AmsMelStatus = u32;')
             self.assertNotEqual(changed, original)
             target.write_text(changed)
-            inventory = Inventory(changed)
-            alias_review = migration.checkpoint(inventory, 'AmsMelStatus')
-            forgery = dict(reviewed, sha256=inventory.units[PREFIX+name])
+            changed_index = Inventory(changed)
+            alias_review = migration.checkpoint(changed_index, 'AmsMelStatus')
+            forgery = dict(reviewed, sha256=changed_index.units[PREFIX+name])
             with self.assertRaisesRegex(ir.Invalid, 'dependencies require review'):
                 # Check the deliberately stale entry first; ambient feature
                 # reviews also cover any additive declarations in this tree.
