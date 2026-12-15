@@ -1,0 +1,2455 @@
+{
+  "changes": [
+    {
+      "id": "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_buffer_open",
+        "dispatch": "python/ams_mel/_buffer.py",
+        "limit": "Standalone application-owned host storage only; no channel registration, checkout, release, image layout or GPU/RDMA allocation.",
+        "public": "python/ams_mel/_session.py",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "open_host_buffer",
+        "task": "docs/py-mel-044-buffer-foundation.md",
+        "test": "python/tests/test_ir_buffer.py"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_buffer_open",
+        "dispatch": "python/ams_mel/_buffer.py",
+        "limit": "Standalone application-owned host storage only; no channel registration, checkout, release, image layout or GPU/RDMA allocation.",
+        "public": "python/ams_mel/_session.py",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "open_host_buffer",
+        "task": "docs/py-mel-044-buffer-foundation.md",
+        "test": "python/tests/test_ir_buffer.py"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_buffer_get_info",
+        "dispatch": "python/ams_mel/_buffer.py",
+        "limit": "Standalone application-owned host storage only; no channel registration, checkout, release, image layout or GPU/RDMA allocation.",
+        "public": "python/ams_mel/_buffer.py",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "info",
+        "task": "docs/py-mel-044-buffer-foundation.md",
+        "test": "python/tests/test_ir_buffer.py"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_buffer_get_info",
+        "dispatch": "python/ams_mel/_buffer.py",
+        "limit": "Standalone application-owned host storage only; no channel registration, checkout, release, image layout or GPU/RDMA allocation.",
+        "public": "python/ams_mel/_buffer.py",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "info",
+        "task": "docs/py-mel-044-buffer-foundation.md",
+        "test": "python/tests/test_ir_buffer.py"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_buffer_get_flags",
+        "dispatch": "python/ams_mel/_buffer.py",
+        "limit": "Standalone application-owned host storage only; no channel registration, checkout, release, image layout or GPU/RDMA allocation.",
+        "public": "python/ams_mel/_buffer.py",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "flags",
+        "task": "docs/py-mel-044-buffer-foundation.md",
+        "test": "python/tests/test_ir_buffer.py"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_buffer_set_flags",
+        "dispatch": "python/ams_mel/_buffer.py",
+        "limit": "Standalone application-owned host storage only; no channel registration, checkout, release, image layout or GPU/RDMA allocation.",
+        "public": "python/ams_mel/_buffer.py",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "set_flags",
+        "task": "docs/py-mel-044-buffer-foundation.md",
+        "test": "python/tests/test_ir_buffer.py"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_buffer_add_flag",
+        "dispatch": "python/ams_mel/_buffer.py",
+        "limit": "Standalone application-owned host storage only; no channel registration, checkout, release, image layout or GPU/RDMA allocation.",
+        "public": "python/ams_mel/_buffer.py",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "add_flag",
+        "task": "docs/py-mel-044-buffer-foundation.md",
+        "test": "python/tests/test_ir_buffer.py"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_buffer_get_info",
+        "dispatch": "python/ams_mel/_buffer.py",
+        "limit": "Reports only whether getBufferAddress equals the original bridge storage start; no raw address is exposed. Standalone application-owned host storage only; no channel registration, checkout, release, image layout or GPU/RDMA allocation.",
+        "public": "python/ams_mel/_buffer.py",
+        "qualification": "mock_profile",
+        "status": "partial",
+        "symbol": "info",
+        "task": "docs/py-mel-044-buffer-foundation.md",
+        "test": "python/tests/test_ir_buffer.py"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_buffer_get_info",
+        "dispatch": "python/ams_mel/_buffer.py",
+        "limit": "Classifies the image start as null, inside or outside original storage only; no raw address, extent, format or layout. Standalone application-owned host storage only; no channel registration, checkout, release, image layout or GPU/RDMA allocation.",
+        "public": "python/ams_mel/_buffer.py",
+        "qualification": "mock_profile",
+        "status": "partial",
+        "symbol": "info",
+        "task": "docs/py-mel-044-buffer-foundation.md",
+        "test": "python/tests/test_ir_buffer.py"
+      }
+    },
+    {
+      "id": "ir:type:ams::iface::irmel::BufferFlag",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "limit": "Safe BufferFlag maps HOST=0, GPU=1 and RDMA=2 through the native constants and is regression-tested through getFlags, setFlags and addFlag (see task note). Complete credit is withheld: the current Python facet resolver audits annotated value fields only and cannot verify enum alternatives.",
+        "qualification": "not_established",
+        "status": "unverified"
+      }
+    }
+  ],
+  "evidence": "docs/py-mel-044-buffer-foundation.md",
+  "qualification": "Compiled-mock IR Buffer foundation scenarios in isolated subprocesses, hostile injected native outputs, parent-first and finalization lifetime, shutdown fence and documented example; no real provider, hardware or callback quiescence.",
+  "reason": "Expose the existing standalone native host Buffer through a safe, unique Python owner with structured Return-preserving errors; addresses stay classified, never exposed.",
+  "sources": [
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "7c6b904c8620afbf4289d13ee647308e3ad1c81deca6b52ca62e0929da07c71a",
+      "unit": "@context"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5876abfc744b3acf52c0bd77c1c6e1d5e574aa647252cc70fc0d0b6374147dd0",
+      "unit": "_check_int"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "1b4eab9417b7dc54a2016ee7ae96dea395a0a01be48bf459b3641bf038d77508",
+      "unit": "_prepare"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "30aedfe7f3b89cc74a52d68fb7234612cbe06e0b9551d2246d1da24471142ed9",
+      "unit": "_returned"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "7c2be62fe4f6eb725b6d0a3866b82ecc8fc95f026ab814ec6eb7459dcacc023c",
+      "unit": "_allocate"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "d018b180857b1d050dc3a31a1d4446189f230ff61b1ac0504573964ffc781774",
+      "unit": "_record"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "072e01aa43cf1f24380c4e3f77f7fed2442204f992e582b8daada64f240d65c1",
+      "unit": "_failure"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "75d4ff8aff770785cd45036b1e3594fa14cfb64129b1bba557a70229121e051d",
+      "unit": "_call"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "63a6c08240fd9c5de6fd3dd800b354b03283ac8facc892620fbccf3205f07836",
+      "unit": "_open_host_buffer"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "03e8c78cc6cf65b7f334eaeeb660e7e98a97e2688c03264297b536d498831260",
+      "unit": "_capture"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "10e3c59c98bd937d9f67b7290fefb6753c24b673aeb4d34b0190ad09c50787cd",
+      "unit": "BufferInfo.__post_init__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "709acf64df452ea9523b4e20ea155d595b98e4d19c3e86c3a788d317ea284954",
+      "unit": "HostBufferError.__init__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "d8d039c4498171325e150281e8c8f23687a4b34b7d3813ea10a0dfe412d6290d",
+      "unit": "HostBufferError.__reduce__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "bec03f674b6eb7412e1d4aa56b9918a1ba81549484e8769fa00d5e785715a1bc",
+      "unit": "HostBuffer.__init__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "2774ecbe350c54f6f77ccbc0ccc253c4af0b86acc73ba14ced024d67de4ff595",
+      "unit": "HostBuffer._from_owner"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "a942c5c64cb64a0251095911fa9e46f459bdf528414b9e4da1d5507e05ff234b",
+      "unit": "HostBuffer.__copy__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "cd98d6a6c30092452575165839ca65e3d33216b49c7ce022809229c9174349ae",
+      "unit": "HostBuffer.__deepcopy__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e88007a4a2cd74c89b28027826603a99bd890726426de2b1ec9298a58e86659e",
+      "unit": "HostBuffer.__reduce_ex__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b73e5bd7facf16a9d3fc7cd13fc2ea6220ba021640b7d3b51e5a788073f6ce0c",
+      "unit": "HostBuffer.is_open"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "496e88a4e26f85174635fd2387c2bde3288b53d2e325d921dd61b36d9d5e7ecd",
+      "unit": "HostBuffer._live"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "fb77b9999ad9a4bad1577dc568b8537d7b1978c9a7f3117d84485236bd9a8d4d",
+      "unit": "HostBuffer.info"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "c320dd2143dfeab60befa0eeb414bf6a5c3b3b25d48b0504ac33608e10e3221f",
+      "unit": "HostBuffer._span"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "2e099771e0f728cf8fcba1d980fbd060fa53b8fe8ccca92b40befdbef0b0bac2",
+      "unit": "HostBuffer.read_storage"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "1924bac364bd960221eb10ad327b60c5cc1d564cded2633dfd3264cac07383c5",
+      "unit": "HostBuffer.write_storage"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "f7f7a5818c943ce03e3f8e63a1adfea7cbe92a45327981bcbb36517a9c82fc85",
+      "unit": "HostBuffer.flags"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "78b4dbc5e8dded5c1752004d29e4fde3491baf61bfbbb4eabbf804aecb3ad7a2",
+      "unit": "HostBuffer.set_flags"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "aeb30b1923571b6e84bc45eecb45e0ca5225d209933814bc1b6a638433a47e47",
+      "unit": "HostBuffer.add_flag"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5f2e771f83b54261312f69e1b4354c516d0fee85dd403c5913a8a77ca87d7c60",
+      "unit": "HostBuffer.close"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "ffaecd0e0235ec09857c8767d669f1aa274d3a4f4f435f906b7847d636cd3ce8",
+      "unit": "HostBuffer.__enter__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "c3c1d087fe4026f508792ef23a0e4bfecfe9c2b2dacdd8e3914bc2921a55eb3c",
+      "unit": "HostBuffer.__exit__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "89783bfe2f0d03bf081e008c6ea4cff5baa86d7f8c6e302526a45e25dfdc7f02",
+      "unit": "HostBuffer.__del__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)"
+      ],
+      "path": "python/ams_mel/_session.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "0747130048e37ac25a1b7dbcdcaf1cbe3cbfc0dc909f6c143f1fb094d4288846",
+      "unit": "@context"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)"
+      ],
+      "path": "python/ams_mel/_session.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "7dcb1f8d8c317efc6fdc59e37ae560d8212081cb06134ef8e555fb536352af3e",
+      "unit": "Session.open_host_buffer"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/__init__.py",
+      "predecessors": [
+        "py-mel-043-scheduling-disable"
+      ],
+      "sha256": "68ba627227f4a5ff778605aa1d9482a97ac5602e5f3bbe2d1609ad5aaa1870e2",
+      "unit": "@context"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/ir.py",
+      "predecessors": [
+        "py-mel-043-scheduling-disable"
+      ],
+      "sha256": "b94f6bb4035951f37309cbcf64b9df6fab4a1f9f2eb9fe4bab44876500e65260",
+      "unit": "@context"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_buffer_abi.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "22808e4875e1fffd1c2542aee30784ab8acce7a9e2aac82f91b6f7a8d57822cd",
+      "unit": "@context"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_buffer_abi.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "87b8ef2b3096cac2e2ef08c003fd9f6a85efc9be15fe6c29c5ff5e75ecb9cb48",
+      "unit": "BufferABI.test_shapes"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_buffer_abi.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "215e2d9c37b752143bc045eea43aa0ffafd353a11465c347ad35a9a8f2d7aa4f",
+      "unit": "BufferABI.test_layout"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_buffer_abi.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "0428f2fe3e16ad79886665548b33840f8bbcc666cd9a4fdfa71358a691598aed",
+      "unit": "BufferABI.test_safe_public_owner_hides_raw_mirrors"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_public_modules.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "3175ee802158e2eb8217c20be345682b0b9e297ab0428371703b79fd7608fc43",
+      "unit": "PublicModuleTests.test_host_buffer_identity_and_private_boundary"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "a71f7b6b30476d73df5911947e47d5d5c5f24c4ed1e677ea6cbae414d4d5d04e",
+      "unit": "@context"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "f18d17350391a435d626bfc6b2bb9a383db5b7a2c25afedd235bbd9fe2d7d974",
+      "unit": "CloseBoundaryTests.close"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5dd0adaeecf8950716d4104d6d71a84671f18a10a796ee2ef4106bd9dbc4f183",
+      "unit": "CloseBoundaryTests.test_close_dispatch_exception_is_uncertain"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "be319cbfcc2dee52f337330a6424aeb0402a788352cf852a7d79a99edbd9b102",
+      "unit": "CloseBoundaryTests.test_consumed_close_is_never_retried"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b42eb14edd1c2e893c51a3153c6b34939c6b574607435b3885d71cf741078360",
+      "unit": "CloseBoundaryTests.test_context_manager_closes_and_preserves_body_exception"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b70d34075f3728694565f141218752cd36d046243538017c8f3d6c1da1846352",
+      "unit": "CloseBoundaryTests.test_contradictory_close_leaves_ownership_unresolved"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "2cb526b29ce4f5ce0a9198b8328da84357a185cf3a642377a37e4779553fa543",
+      "unit": "CloseBoundaryTests.test_finalizer_makes_one_bounded_silent_attempt"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "d5ca2c211332b28645da94433478c46900d026285d8e4f1170228f4e031baa41",
+      "unit": "CloseBoundaryTests.test_retained_close_retry"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "99a88745f2c90447d605d058ea96a54e85264626f810047eb0aa0ad7f4ac1539",
+      "unit": "CompiledMockTests.test_construction_storage_and_flags"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "26fe957d06622ae6c4ca20daa6529593026a75bfc0ce09ddd90364692bb93e9f",
+      "unit": "CompiledMockTests.test_documented_mock_example"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "25ae6176d24ead1c38fcb22f2862b03703fb96a4d688d25e70fc08468aa7333f",
+      "unit": "CompiledMockTests.test_open_failures"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "22c9e56799e6dedb3536241d1bc1dc2ed3a6fd9136c83cf57d9ac311188f3955",
+      "unit": "CompiledMockTests.test_operation_failures"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5df4a33fa4b27f60e3e04dd960c6b11dd7342093df05aaeea743dfdc2db0ad33",
+      "unit": "CompiledMockTests.test_ownership_and_teardown"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "077efcc28df5252837a82c9208ef856ce2daf04c5fde8cb78d8a77faf6fcbb9e",
+      "unit": "CompiledMockTests.test_properties"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "08e3d64a8f92febd2ac00836324a48746a78f59661b00b710aba714cd2bf075d",
+      "unit": "FailingArray.__mul__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "787ba025cadfb4af1edd119edd4505a117ffbfa3cb05da00b10f1cd8e537f479",
+      "unit": "FakeSession.__init__"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "636fc277fa8813eac5caf7a7387778580dee2f1e9b565cf39678f6a2fa132077",
+      "unit": "FakeSession.is_open"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "190f5a09b7d702671888d89400e809f467afac839c60e0171d25ed4d2ba4817e",
+      "unit": "Lifetime.check_teardown"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "ff70ceb15e2f3183a9ad6e2570b4e80485402eab49535c0ce434eda031989e5d",
+      "unit": "Lifetime.context_exit"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "2cf51ac5e94e27829ea0a1e5aff98c36ee449573a3ab757ba5695c67637246ad",
+      "unit": "Lifetime.count"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "878aa52f964cbd87d8418d59f28771e7524b34ed4290fe5d62d5913d1eda5776",
+      "unit": "Lifetime.error"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "8ab9f14fe17b4a2f643af2c20f446205ee1812000e06d226dbce5f376673530c",
+      "unit": "Lifetime.events"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b324028ea2dc8775f610874b7a45f90b9c641d15380a1348941633cf06772c0f",
+      "unit": "Lifetime.example"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b7bddc3938a8e11d30fd27f4d80c58fef1a30599d247d439c961d5d3a6bbb154",
+      "unit": "Lifetime.invalid_input"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "eb27fdec485d256dc12850b61b6a7e69e87fd768175ca1201527f28c0d075ee2",
+      "unit": "Lifetime.normal"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "dc61b94fc68b32e65f8df00057f5f74b474a6fc89495a8ccc5755508365b0640",
+      "unit": "Lifetime.open_failure"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "7dcf43c07599fed9c074ad76cfc12c606850312977cdb6316d43e8b9042ed35e",
+      "unit": "Lifetime.operation_failure"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "8c92eec17c6d9de026d77feca2392f765930de8842f67bd944eecbb7569dbd1f",
+      "unit": "Lifetime.parent_first"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "05af81e549c6c13c9afa0e29a7f7ad16af59cd0b9d238c43ad6affd95d6bfc0a",
+      "unit": "Lifetime.properties"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "7a3cddce94cca53c255bd2e1f9f909fc1b98ecd71bddfa4db986b8d6e3f98d44",
+      "unit": "Lifetime.resident"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e5ef7ed169c87273b318a9d4495e78e6fc76cfe4362c2e058cdcf73a903dfbc1",
+      "unit": "Lifetime.retained"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e1e648de0e4eaa53bffc28c163aaa141412d0400f13e9ab6c17b3cebcd02aa5b",
+      "unit": "Lifetime.session"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "26e681c9bb185b0ecb1340e9788fd98606de0a8881aa7eda9c9fbeeec10bf51d",
+      "unit": "Lifetime.setUp"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "0a7e3e1810aab9c8ad424eb4afd2ef4698223aedfaa20808d89a551eeefcfdf0",
+      "unit": "Lifetime.shutdown_fence"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "624a4cc5ad304461512e0fc82057f83e14b673cf777f0ab1e78a7312d3cf37f5",
+      "unit": "OpenBoundaryTests.native"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "441dc5e3e84234ef08096417f43e354cd08ffdf0b6e938fed6d39ccc86f49796",
+      "unit": "OpenBoundaryTests.open"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5644e82a05b1dd848225cfe9889eb4f32d049d53b74a3a39198afd5a693cb906",
+      "unit": "OpenBoundaryTests.test_contradictory_success_is_rejected_and_cleaned"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "0992eabcdcd52d073da95bf5a819cdd5736de0dfc4b06b95e7f128beae7f4be4",
+      "unit": "OpenBoundaryTests.test_extreme_valid_inputs_are_passed_unchanged"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b0db205dc332f2ee59948959973ec1a897f5c49d60bbb1b1c033fce061d2082d",
+      "unit": "OpenBoundaryTests.test_invalid_input_and_closed_session_are_local"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "d3fa9bb15590563761727487345cb9974ea4febde019a8ee25b320e06e74551c",
+      "unit": "OpenBoundaryTests.test_malformed_and_oversized_diagnostics_keep_native_evidence"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "ccefd0d81f05ef7660c705bf33e031607b99753f6bfaba648d4eab151329aeb3",
+      "unit": "OpenBoundaryTests.test_open_failure_preserves_return"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "c7f6c562be44a592ba9a3b7835b2bf39d068a9b4f56b838ca8d317c0573b3fec",
+      "unit": "OpenBoundaryTests.test_session_closed_during_preparation_is_not_dispatched"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "26af62d5b18c289540dc61c9243f91978fe5ace4f5dc11f8943b25b1f49dad78",
+      "unit": "OpenBoundaryTests.test_success_publishes_exact_owner_once"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5479e61f0d1a57cbb017ca722c2efa324f287a32bb77818922dcd887555cd65f",
+      "unit": "OpenBoundaryTests.test_unexpected_owner_receives_one_cleanup_preserving_failure"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "67f2ddca16ae9d468e1de12a48084d172321ed39c515fe961cbf359d9c658a0c",
+      "unit": "OperationBoundaryTests.flag_error"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "cc370083ef22662d8899ad451834725130449635fcfed254e0e9817af88daab1",
+      "unit": "OperationBoundaryTests.flags"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "bc877687ac9b9283f1384093af5f5c45df7160df29748183d1f0403859453da5",
+      "unit": "OperationBoundaryTests.info"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "fb249cbec7dca1e285e8fe374fbb8d6cb73a8375e846ebebd443b24ce698ab04",
+      "unit": "OperationBoundaryTests.native"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "f84dfe660a25189eb39741762bb0d503e688296af1f4309af2017c43f8e49b25",
+      "unit": "OperationBoundaryTests.setUp"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "1e57d389bbb336024cfd63190caa4810d0816df8caa40fefa8edd34f1acb1a03",
+      "unit": "OperationBoundaryTests.test_allocation_failure_precedes_native_access"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "fac47ca7a2efa8112695c38a73719988155d482cf4dab3d94a2358a462f529bf",
+      "unit": "OperationBoundaryTests.test_closed_owner_rejects_operations_without_dispatch"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "8c8a51bab19d1e295185ecdd9fba150d3b5c528e877b1cb29f19cb663c591171",
+      "unit": "OperationBoundaryTests.test_flags_copy_failure_and_success_return_with_native_failure"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5a39ff89a2acc073bc253853d9117ad94b42fa15afa49ef687a60464d063e5b8",
+      "unit": "OperationBoundaryTests.test_flags_count_and_copy_preserve_order_and_duplicates"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e4518b18bd1cac812fa31dcc9e528009b0aff39bfb7d3a5fdd51ec1289289069",
+      "unit": "OperationBoundaryTests.test_flags_count_query_failure_preserves_return"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e46c35e088a41200549b9d2ee72caecfb5a3672d58efa01179f36a8dd8b8bb32",
+      "unit": "OperationBoundaryTests.test_flags_reject_bad_copies"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b08e190866dee82b36194d31ab29ae8158bebb7bbaeec605c1b7d64f88dc5f99",
+      "unit": "OperationBoundaryTests.test_flags_reject_impossible_count_relationships"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "ee91c31b1ee07e0b229df21c4ca59501a146efa35dbc4a3481cfdc65ddc9c0ab",
+      "unit": "OperationBoundaryTests.test_flags_shrink_is_accepted_and_growth_fails_without_retry"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "43853a04e7a0ec8b1e75cfd18b2d8369d89de5612804e9fdc48d118a5bb0255e",
+      "unit": "OperationBoundaryTests.test_info_failure_has_no_invented_return"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b60fbb193a94bdc8986eebad02882c95f9402ef485db3cd0506023c17147b38f",
+      "unit": "OperationBoundaryTests.test_info_preserves_signed_provider_values"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "c3c3a6d48d34598b09e66ef19e51b7b0bd420340ac3725104194814c93eea554",
+      "unit": "OperationBoundaryTests.test_info_rejects_unknown_boolean_location_and_contradiction"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "841e9883625a8604cba58dded79b87bd29cf4ed43bb7b29b93256af3569219a7",
+      "unit": "OperationBoundaryTests.test_partial_read_failure_returns_nothing"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "edaf7474f0c3527d77813c1132887b62acc494c095cae7a4b665af8fd3fccc60",
+      "unit": "OperationBoundaryTests.test_set_flags_validates_complete_input_before_dispatch"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5e8ac80e35a600ebbaadcd82a7b758241a8b27d72924824459a8825f9f547b6d",
+      "unit": "OperationBoundaryTests.test_setters_pass_exact_values_without_inventing_a_return"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "8ca57ddb669007fe3057bfc3079f892c729cc735ca4c95ef6df4c3193f104b98",
+      "unit": "OperationBoundaryTests.test_span_bounds"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "a120b4389444ab6c06aa71963bf5ad3c589b0d18c933befcefae2a271ddb5fcb",
+      "unit": "OperationBoundaryTests.test_storage_bounds_use_original_capacity_not_provider_size"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "dffd631691bb72764aec314f33e8c4b32489c16b2d2a1fa0892a7303f0f41c81",
+      "unit": "OperationBoundaryTests.test_write_captures_stable_input"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "64e98c1894bd359560bc50ffb3270e665cad0efb6ffc6736bc8788da04f4f9ae",
+      "unit": "OperationBoundaryTests.test_write_rejects_unsupported_inputs"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "04c35c9f42d2e8e849f04b09ed97d4603a69430c6a943c0ff3d50267e0ed1e7e",
+      "unit": "PublicSurfaceTests.test_buffer_info_is_an_immutable_validated_value"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "62d89edf171a39d831228a24706d5d176fad76bb8949727b6498f55df4aa871a",
+      "unit": "PublicSurfaceTests.test_canonical_identity_and_pickle"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "ccdfb8dcd0f1851013621fb35df4e3e50c34c7bc461ddff61590783702a353b8",
+      "unit": "PublicSurfaceTests.test_enumerations_preserve_every_published_alternative"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "f25d34d593b9fca400aa38de65c4cbd2aaff3e8b2facb886ef55057f0492c4be",
+      "unit": "PublicSurfaceTests.test_error_preserves_independent_evidence_through_pickle"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "8f54881f248b6d80ef2177b03a835bf46aee5cbc47598104a9eed5ac27808ace",
+      "unit": "PublicSurfaceTests.test_owner_cannot_be_constructed_copied_or_pickled"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "17fe620154374afeb076954b252c6aa8b86fe69a55dae3b382e1169feb939745",
+      "unit": "diagnose"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "cec75df53d54b1d5a5d543570871535a145018816dc5af7eca70724ead126164",
+      "unit": "failing"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "d63bf3970a9bceb73f52152e28686bfdb717aef62db3be5f4057248f375ed267",
+      "unit": "fake"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "a6366753b60e1592bf5f7ae11e06d689af11ab0bb87aa347e8af78dbe17d0db9",
+      "unit": "isolated"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e2ca778452debf3c9cf3bbdbb78bddd9ad60873607fa50ba4b9589f766621d2b",
+      "unit": "provider"
+    },
+    {
+      "affected": [
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getContext() const",
+        "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "ir:operation:ams::iface::irmel::Buffer::setFlags(const std::vector<BufferFlag>&)",
+        "ir:operation:ams::iface::irmel::Buffer::addFlag(BufferFlag)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "9443e27b6b5a13dfde4b594f2b2a89b0863b185299d6d4c0a29c75f0cdbb55a7",
+      "unit": "store"
+    }
+  ],
+  "task": "py-mel-044-buffer-foundation"
+}
