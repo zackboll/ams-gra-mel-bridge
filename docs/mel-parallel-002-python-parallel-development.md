@@ -287,3 +287,106 @@ Migration steps for any open Python branch:
 
 None of these steps rewrites merged evidence.
 
+
+## 8. Parallel merge qualification
+
+Command: `python3 scripts/qualify_mel_parallel_002.py <fresh-dir> --jobs 6`.
+All four lanes branch from one exact candidate commit. Each commits its own
+implementation, test, and task-owned source-revalidation record (`changes: []`,
+so no fixture coverage is awarded). Each record cites this note:
+
+| Lane | Files | Evidence units |
+|---|---|---|
+| python-ir-api | `ir.py`, `_parallel_ir_fixture.py`, `test_parallel_ir_api.py`, record | `export:FlagMembership`, method, test |
+| python-rf-api | `rf.py`, `_parallel_rf_fixture.py`, `test_parallel_rf_api.py`, record | `export:StateAcceptance`, method, test |
+| python-ir-raw | `_native_ir.py` (+3 header constants), `test_parallel_ir_raw.py`, record | 3 `decl:ir.*` with closures, test |
+| python-rf-raw | `_native_rf.py` (+3 header constants), `test_parallel_rf_raw.py`, record | 3 `decl:rf.*` with closures, test |
+
+No lane touches `__init__.py`, `_native.py`, `test_abi.py` or a Common file.
+The script asserts this.
+
+For each lane alone, and for each of the 96 intermediate merges across all 24
+permutations (`git merge --no-ff`, each order in its own disposable worktree),
+the script runs the following checks:
+
+- `check_mel_api_coverage.py --write`;
+- the history-aware `mel_delta.py` (no changes, no denominator change, exactly
+  the merged tasks present);
+- legacy `check_ir_api_coverage.py`;
+- the Python effect tests for every merged lane, plus `test_abi*`,
+  `test_public_modules`, `test_package_layout` and `test_import_identity`;
+- the source-only API reference generation;
+- that every merged task record is byte-identical to its lane branch.
+
+Results (run against candidate `9a63e50`, rerun on the final HEAD in section 10):
+
+- All 4 independent lanes pass, and all 24 orders × 4 steps = 96 intermediate
+  validations pass.
+- No Git conflict, manual reconciliation, custom merge driver or union strategy.
+- Final integration tree is identical in all 24 orders:
+  `a3651a1554f83a481939e92253728fc58f85f27b`.
+- Generated coverage reports (`build/coverage/*`) are byte-identical across
+  orders (sha256 of the canonical bundle `580320666470326a…`).
+- The generated Python API inventory is byte-identical across orders
+  (`c79f101846fd37e3…`). It contains both new public exports, and the fixtures'
+  raw constants resolve.
+
+## 9. Negative controls
+
+`python3 scripts/negative_controls_mel_parallel_002.py <fresh-dir>` mutates one
+disposable worktree at a time and runs the gate that must reject each
+mutation. It checks the exact rejection, restores the tree (verified clean)
+before the next control, and finishes with the positive control.
+`scripts/test_mel_python_declarations.py` (14 tests, part of
+`make test-mel-api-coverage`) covers the in-memory controls. These include
+unrelated IR and RF sibling additions leaving all other digests unchanged,
+callback-signature changes, injected transitive constants, partition bypass,
+and crosswalk reproduction.
+
+| Control | Rejecting gate and evidence |
+|---|---|
+| Conflicting public export | Import: `conflicting public export 'Session': ams_mel.ir and ams_mel.rf` |
+| Removed public export | Import: `removed original public exports: UciId` |
+| Contradictory ctypes function | `test_abi.py` partition identity test fails |
+| Incorrect argtypes | `test_buffer_abi.test_shapes` |
+| Incorrect restype | `test_abi_rf` domain inventory test |
+| Changed structure layout | `test_abi_ir` compiled C11 layout comparison |
+| Layout-neutral field type change | Coverage: `unreviewed … ir.IrStreamConfigV1` |
+| Changed packing/alignment | `test_abi_common` compiled C11 layout comparison |
+| Missing declaration | `test_abi_rf` domain inventory test |
+| Changed transitive constant | Coverage: `… require review: decl:ir.AMS_MEL_IR_TIGHT_U16` |
+| Changed alias | Coverage: `unreviewed … ir.IrBufferHandle` |
+| Shared Common contract without renewed evidence | Coverage: `unreviewed … common.CharPointer` |
+| Stale closure (`_LIBRARY` changed) | Coverage: `unreviewed … common._LIBRARY` |
+| Unresolved dependency | Coverage: `unresolved dependency of …: RfAdminHandle` |
+| Unsupported dynamic syntax | Coverage: `dynamic attribute lookup` |
+| Ambiguous ownership | Coverage: `ambiguous declaration ownership: IrBufferHandle` |
+| Unsupported dynamic export | Reference generator `ReferenceError` |
+| Forged migration crosswalk | Coverage: `immutable Python evidence migration changed` |
+| Rewritten historical task record | Coverage: `missing or rewritten Python migration task` |
+| Dropped coverage decision (record removed) | Coverage: `missing or rewritten Python migration task` |
+| **Positive control (restored)** | Coverage and `test_abi*` pass (rc 0) |
+
+All 20 negative controls were rejected for their stated reason. The positive
+control passed. These expected failures are not counted as regression failures.
+
+## 11. Remaining genuine shared-source constraints
+
+These are intentional shared contracts that still require coordination:
+
+- Common: `_native_common.py`, `common.py`, `test_abi_common.py` and
+  `abi_probe_common.c` are shared contracts. A change there invalidates every
+  dependent closure and needs renewed evidence.
+- Two features adding exports to the same domain module edit adjacent lines
+  of one `__all__` list, which can produce a textual Git conflict. Their
+  evidence never conflicts: each export is its own unit.
+- Two features adding raw declarations to the same partition may
+  conflict textually at the partition's `BOUND_FUNCTION_NAMES` tuple. Changes
+  to one declaration or its dependencies always need coordination.
+- Native ABI, C header, version script, Ada and Rust bindings are unchanged and
+  remain shared contracts.
+- `scripts/mel_facets.py` and the other validators are shared infrastructure.
+  #329's own validator extension needed one manual merge (section 7).
+- `ams_mel.__all__` order after the frozen 54 names is derived (section 5),
+  not historical.
+
