@@ -76,6 +76,18 @@ def coverage_guide(directory):
     (directory / 'docs/guides/api-map.html').write_text(guide)
 
 
+def export_publication(root, commit, destination):
+    """Reconstruct immutable source and its derived guide for every renderer/audit.
+
+    Historical source without structured MEL coverage retains its tracked
+    guide. Current source must pass the coverage gate before the guide is
+    derived. Git objects and the original checkout remain unmodified.
+    """
+    export(root, commit, destination)
+    if (destination / 'docs/coverage/scopes.json').exists():
+        coverage_guide(destination)
+
+
 def run(command, cwd, log):
     result = subprocess.run(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     with log.open("ab") as stream:
@@ -112,9 +124,7 @@ def generate(root, commit, directory, prefix, log, *, native_only=False):
     from check_doc_coverage import measure
     from ada_examples import References
 
-    export(root, commit, directory)
-    if (directory / 'docs/coverage/scopes.json').exists():
-        coverage_guide(directory)
+    export_publication(root, commit, directory)
     public, _ = specifications(directory)
     obj = directory / "obj/docs"
     obj.mkdir(parents=True)
