@@ -11,11 +11,10 @@ the supported grammar raises Unsupported instead of being grouped silently.
 """
 import ast
 from collections import defaultdict
-import hashlib
-import json
 import re
 
 from mel_inventory import require
+from mel_rust_abi import digest
 
 PREFIX = 'decl:'
 PARTITIONS = {'common': 'python/ams_mel/_native_common.py', 'ir': 'python/ams_mel/_native_ir.py',
@@ -35,10 +34,6 @@ CLASS_MEMBERS = ('_fields_', '_pack_', '_anonymous_', '_align_')
 
 class Unsupported(ValueError):
     """The partition cannot be represented by exact declaration evidence."""
-
-
-def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
 def _loads(node, local=()):
@@ -79,9 +74,11 @@ def _check_expression(node):
 
 
 class Partition:
-    def __init__(self, path, text):
-        require(path in PATHS, 'not a Python ctypes partition: '+path)
-        self.path, self.domain = path, PATHS[path]
+    def __init__(self, path, text, legacy=False):
+        # legacy: the historical single-module _native.py, parsed with the
+        # Common grammar so moved declarations can be compared byte for byte.
+        require(legacy and path == FACADE or path in PATHS, 'not a Python ctypes partition: '+path)
+        self.path, self.domain = path, COMMON if legacy else PATHS[path]
         self.module = 'ams_mel._native_'+self.domain
         try:
             tree = ast.parse(text)
@@ -104,13 +101,18 @@ class Partition:
                     and all(a.asname is None and IDENT.match(a.name) for a in first.names)):
                 raise Unsupported('domain partition must import only named Common declarations')
             self.imports = {a.name: a.name for a in first.names}
+        covered = set()
         for node in body:
             if any(isinstance(n, (ast.Import, ast.ImportFrom)) for n in ast.walk(node)):
                 raise Unsupported('late or nested import')
             start = node.lineno-1
             while start and lines[start-1].lstrip().startswith('#'):
                 start -= 1
+            covered.update(range(start, node.end_lineno))
             self._statement(node, ''.join(lines[start:node.end_lineno]))
+        detached = [i+1 for i, line in enumerate(lines) if line.lstrip().startswith('#') and i not in covered]
+        if detached:
+            raise Unsupported(f'detached comment outside a declaration: {self.path}:{detached[0]}')
         if self.bound is None:
             raise Unsupported('missing BOUND_FUNCTION_NAMES inventory: '+self.path)
         names = set(self.statements)
@@ -232,7 +234,7 @@ class Inventory:
             for name, sources in part.statements.items():
                 key = part.domain+'.'+name
                 self.owner[key] = path
-                self.local[key] = digest(['pydecl:v1', part.module, name, sources])
+                self.local[key] = digest(['pydecl:v1', key, sources])
                 refs = set()
                 for ref in part.refs[name] - EXTERNAL - BUILTINS:
                     if ref in part.statements:

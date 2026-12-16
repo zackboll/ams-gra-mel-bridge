@@ -8,10 +8,15 @@ import check_ir_api_coverage as ir
 import mel_facets
 import mel_scopes
 import mel_abi_migration as migration
+import mel_python_abi as python_abi
+import mel_python_exports as python_exports
+import mel_python_migration as python_migration
 import mel_rust_abi as rust_abi
 from mel_inventory import DOC, LANGS, DOMAINS, STATES, require, sha, load
 
-RAW = {'python': 'python/ams_mel/_native.py', 'rust': 'rust/ams-mel-sys/src/lib.rs'}
+# The historical/frozen Python raw path is the compatibility facade; it resolves
+# through the source inventory to the one owning partition, which is also valid.
+RAW = {'python': (python_abi.FACADE, *python_abi.PATHS), 'rust': ('rust/ams-mel-sys/src/lib.rs',)}
 IMPLEMENTED = ('complete', 'partial')
 
 
@@ -24,6 +29,9 @@ class Sources:
         self.binding = lru_cache(None)(self._binding)
         self.abi = lru_cache(None)(self._abi)
         self.rust_abi = lru_cache(None)(lambda: rust_abi.Inventory(self.read(rust_abi.PATH)))
+        self.python_abi = lru_cache(None)(lambda: python_abi.Inventory(
+            {path: self.read(path) for path in python_abi.PATHS}))
+        self.python_exports = lru_cache(None)(lambda: frozenset(python_exports.exported(self.read)))
         for file in sorted((root / 'native/src').glob('*.cpp')):
             path = str(file.relative_to(root))
             for name in re.findall(r'extern\s+"C"\s+ams_mel_status_t\s+(ams_mel_\w+)\s*\(',
@@ -72,11 +80,12 @@ class Sources:
             # imports that exact native symbol, not merely an exported name.
             require(self.rust_abi().imported(abi) == abi, 'Rust ABI link: '+abi)
         elif language == 'python':
-            require(all(re.fullmatch(r'python/ams_mel/\w+\.py', p) and p not in RAW.values()
+            require(all(re.fullmatch(r'python/ams_mel/\w+\.py', p) and p not in RAW['python'] and
+                        p != python_abi.FACADE
                         for p in (path, dispatch)) and re.fullmatch(r'python/tests/test_\w+\.py', test),
                     'safe Python paths')
-            public = self.read('python/ams_mel/__init__.py')
-            require(any(isinstance(cls, ast.ClassDef) and '"'+cls.name+'"' in public and
+            public = self.python_exports()
+            require(any(isinstance(cls, ast.ClassDef) and cls.name in public and
                         any(isinstance(fn, ast.FunctionDef) and fn.name == symbol and
                             any(isinstance(n, ast.Call) for n in ast.walk(fn)) for fn in cls.body)
                         for cls in ast.parse(body).body), 'Python public body: '+path+':'+symbol)
@@ -100,11 +109,15 @@ class Sources:
         abi = item['abi']
         self.abi(abi)
         if status == 'raw_binding_only':
-            require(language in RAW and RAW[language] == item['raw'], 'raw path')
+            require(language in RAW and item['raw'] in RAW[language], 'raw path')
             if language == 'rust':
                 require(self.rust_abi().imported(abi) == abi, 'raw declaration: '+abi)
             else:
-                require(re.search(r'\b'+abi+r'\.argtypes\s*=', self.read(item['raw'])), 'raw declaration: '+abi)
+                index = self.python_abi()
+                require(index.functions.get(abi) and item['raw'] in (python_abi.FACADE,
+                                                                     python_abi.PARTITIONS[index.functions[abi]]) and
+                        re.search(r'\b'+abi+r'\.argtypes\s*=', ''.join(index.partitions[python_abi.PARTITIONS[index.functions[abi]]].statements[abi])),
+                        'raw declaration: '+abi)
             return
         if status == 'native_only':
             require(language != 'native', 'native-only language')
@@ -215,8 +228,11 @@ def classifications(root, records, legacy, decisions=None, checkpoints=None, *, 
             from mel_changes import CHANGES, read, resolve
             _, checkpoints = resolve(read(root / CHANGES), records, root)
         migration.validate(root, sources, checkpoints or {})
+        python_migration.validate(root, sources, checkpoints or {})
         mel_scopes.validate(sources, load(root / DOC / 'scopes.json'),
-                            {key: value for key, value in (checkpoints or {}).items() if key[0] != rust_abi.PATH})
+                            {key: value for key, value in (checkpoints or {}).items()
+                             if key[0] != rust_abi.PATH and key[0] not in python_abi.PATHS},
+                            python_migration.retired_scopes(root))
     layers = {}
     for language in LANGS:
         review_path = root / DOC / language / 'review.json'
@@ -360,7 +376,10 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints):
         if lang == 'rust':
             require((rust_abi.PATH, rust_abi.PREFIX+row['abi']) in checkpoints, 'missing raw declaration scope')
         else:
-            require(any(p == row['raw'] for p, _ in checkpoints), 'missing raw source scope')
+            index = sources.python_abi()
+            require(row['abi'] in index.functions, 'raw declaration: '+row['abi'])
+            key = index.key(row['abi'])
+            require((index.owner[key], python_abi.PREFIX+key) in checkpoints, 'missing raw declaration scope')
     if row.get('value_only'):
         require(lang != 'native' and record['metric'] == 'representation' and row['status'] in IMPLEMENTED
                 and audit and audit.get('pure') and 'via' not in row, 'invalid pure value')

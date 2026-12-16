@@ -6,6 +6,8 @@ import re
 
 from mel_inventory import DOC, LANGS, DOMAINS, STATES, ir, load, require, sha
 import mel_abi_migration as migration
+import mel_python_abi as python_abi
+import mel_python_migration as python_migration
 import mel_rust_abi as rust_abi
 
 CHANGES = DOC / 'changes'
@@ -17,12 +19,13 @@ INPUT_SHA = '03896768832902e27380d483acfb7a05a4207148430a0924288145efdfb6fc81'
 def frozen(root):
     files = [p for p in (root / DOC).rglob('*') if p.is_file() and
              not p.is_relative_to(root / CHANGES) and p != root / DOC / 'methodology.md'
-             and p != root / migration.FILE]
+             and p != root / migration.FILE and p != root / python_migration.FILE]
     files.extend(root / p for p in (ir.COVERAGE, ir.REPORT, ir.REVIEW, ir.REFERENCE, ir.EVIDENCE))
     require(all(p.resolve() == p for p in files), 'unsafe baseline input')
     hashes = {str(p.relative_to(root)): sha(p.read_bytes()) for p in files}
     require(sha(json.dumps(hashes, sort_keys=True).encode()) == INPUT_SHA, 'immutable MEL baseline changed')
     migration.read(root)
+    python_migration.read(root)
 
 
 def read(folder):
@@ -111,22 +114,41 @@ def resolve(tasks, records, root):
             cells[layer, key][name] = item
         for source in task['sources']:
             path, unit = source['path'], source['unit']
-            declaration = path == rust_abi.PATH and unit.startswith(rust_abi.PREFIX)
+            projected = python_migration.project(root, task, source)
+            if projected is not None:
+                for entry in projected:
+                    key = entry['path'], entry['unit']
+                    require(name not in checkpoints[key], 'duplicate source checkpoint: '+str(key))
+                    checkpoints[key][name] = entry
+                    task_sources[name].append(entry)
+                continue
+            python_decl = path in python_abi.PATHS
+            if python_decl:
+                require(unit.startswith(python_abi.PREFIX), 'unsupported Python ctypes unit: '+unit)
+                dep = source.get('dependencies')
+                key = unit.removeprefix(python_abi.PREFIX)
+                require(isinstance(dep, dict) and key in dep and key.split('.', 1)[0] == python_abi.PATHS[path] and
+                        all(re.fullmatch(r'(common|ir|rf)\.[A-Za-z_]\w*', k) and hex_digest.fullmatch(v)
+                            for k, v in dep.items()) and source['sha256'] == python_abi.digest(sorted(dep.items())),
+                        'invalid Python ctypes dependency map: '+unit)
+            else:
+                require(not unit.startswith(python_abi.PREFIX), 'ctypes declaration outside a partition: '+path)
+            declaration = path == rust_abi.PATH and unit.startswith(rust_abi.PREFIX) or python_decl
             fields = {'path','unit','sha256','predecessors','affected'}
             require(set(source) == (fields | {'dependencies'} if declaration else fields) and
                     Path(path).parts[0] in LANGS and str(Path(path)) == path and '..' not in Path(path).parts
                     and unit and hex_digest.fullmatch(source['sha256']) and isinstance(source['affected'], list) and
                     source['affected'] and all(k in records and not records[k]['reason'] for k in source['affected']),
                     'invalid source checkpoint: '+path)
-            if declaration:
+            if declaration and not python_decl:
                 dep = source['dependencies']
                 require(isinstance(dep, dict) and unit.removeprefix(rust_abi.PREFIX) in dep and
                         all(rust_abi.IDENT.fullmatch(k) and hex_digest.fullmatch(v) for k, v in dep.items()) and
                         source['sha256'] == rust_abi.digest(sorted(dep.items())),
                         'invalid ABI review dependency map: '+unit)
-            elif path == rust_abi.PATH:
+            elif path == rust_abi.PATH and not declaration:
                 require(unit == 'file', 'unsupported Rust ABI unit: '+unit)
-            else:
+            elif path != rust_abi.PATH:
                 require(not unit.startswith(rust_abi.PREFIX), 'ABI declaration outside Rust sys: '+path)
             projected = migration.project(root, task, source) if path == rust_abi.PATH and unit == 'file' else [source]
             for entry in projected:
@@ -135,7 +157,8 @@ def resolve(tasks, records, root):
                 checkpoints[key][name] = entry
                 task_sources[name].append(entry)
     decisions = {key: (tip(key, nodes), nodes) for key, nodes in cells.items()}
-    sources = {key: tip(key, nodes, shared_source=True, declaration=key[0] == rust_abi.PATH)
+    sources = {key: tip(key, nodes, shared_source=True,
+                        declaration=key[0] == rust_abi.PATH or key[0] in python_abi.PATHS)
                for key, nodes in checkpoints.items()}
     selected = {}
     for key, (name, nodes) in decisions.items():
