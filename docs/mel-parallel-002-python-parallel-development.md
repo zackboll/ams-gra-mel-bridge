@@ -318,15 +318,15 @@ the script runs the following checks:
 - the source-only API reference generation;
 - that every merged task record is byte-identical to its lane branch.
 
-Results (run against candidate `9a63e50`, rerun on the final HEAD in section 10):
+Results (first run on `9a63e50`; rerun on `d85d4c3`, recorded in section 10):
 
 - All 4 independent lanes pass, and all 24 orders × 4 steps = 96 intermediate
   validations pass.
 - No Git conflict, manual reconciliation, custom merge driver or union strategy.
-- Final integration tree is identical in all 24 orders:
-  `a3651a1554f83a481939e92253728fc58f85f27b`.
+- Final integration tree is identical in all 24 orders (`a3651a15…` on
+  `9a63e50`, `7ae7c5e4…` on `d85d4c3`).
 - Generated coverage reports (`build/coverage/*`) are byte-identical across
-  orders (sha256 of the canonical bundle `580320666470326a…`).
+  orders (canonical bundle sha256 `58032066…` on `9a63e50` and `b69285ac…` on `d85d4c3`).
 - The generated Python API inventory is byte-identical across orders
   (`c79f101846fd37e3…`). It contains both new public exports, and the fixtures'
   raw constants resolve.
@@ -369,6 +369,59 @@ and crosswalk reproduction.
 
 All 20 negative controls were rejected for their stated reason. The positive
 control passed. These expected failures are not counted as regression failures.
+
+## 10. Local qualification ledger
+
+All commands ran on Linux x86-64 in `/home/zboll/git/ams-mel-p002`, using
+Python 3.13, system CC and the repository test tree `native/build-tests`. Exit
+codes are as recorded. Logs are not committed.
+
+| Gate | Command | Result |
+|---|---|---|
+| Baseline Python suite (base `ce4631d`) | `make test-python` | 1346 tests OK, rc 0 |
+| Full Python suite (candidate) | `make test-python` | 1354 tests OK, rc 0. Includes compileall, public import, pickle, ownership, lifetime, shutdown and finalization regressions |
+| Python IR/RF domain ABI tests | `unittest -p 'test_abi*.py'` | 89 tests OK |
+| Compiled ABI signature and layout parity | `test_abi_{common,ir,rf}` C11 probes | 306 + 775 + 687 = 1768 values; same as the former monolithic probe |
+| Native regression suite | `make test-native` | 100% of 1395 CTest tests passed, rc 0 |
+| Ada regression suite | `make test-ada` | rc 0 |
+| Rust regression suite | `make test-rust` | 65 `test result: ok`, 0 failed, rc 0 |
+| Existing Python mutation tests | `python3 scripts/test_*python_mutations.py` (11) | 11/11 rc 0. In the first run, 4 (stare, task_events, task_executing, track) failed to load the library (`file too short` / `invalid ELF header`): I had started them while `make check` was relinking `native/build-tests/lib/libams_mel_c.so.0`. All 4 passed rerun on the stable library. This was my scheduling error, not a regression |
+| Legacy IR coverage | `python3 scripts/check_ir_api_coverage.py`, `test_ir_api_coverage.py` | rc 0 |
+| Comprehensive MEL coverage plus controls | `make check-mel-api-coverage` (inside `make test-policy`) | rc 0 |
+| MEL coverage tests | `unittest -p 'test_mel_*.py'` | 79 OK (includes 14 new declaration controls) |
+| History-aware delta | `MEL_BASE=1202e07… python3 scripts/mel_delta.py` | rc 0; 0 regressions, 0 denominator, exclusion, qualification or limitation changes; no changed declarations |
+| Repository policy | `make test-policy` | rc 0 |
+| Pinned documentation build | `make docs` with GNAT 16.1.0, gprbuild 26.0.1, gnatdoc 26.0.0, enhancer 0.1.8 | rc 0. Python reference 349 HTML, 3 assets; coverage 5636/5648 |
+| Documentation verification | `docs_ci.py verify --manifest-sha f776b3b2…` | rc 0 |
+| 24 merge permutations | `scripts/qualify_mel_parallel_002.py` on `d85d4c3` | 24/24 orders, 96/96 steps; tree `7ae7c5e4…`; reports `b69285ac…`; API inventory `c79f1018…` |
+| Open-proposal replay | `scripts/replay_mel_parallel_002.py` on `89ecb07` | Original rejection reproduced; #329 ported and validating (`adapted` tree `3ddf94b1…`); #336 rc 0; #333 unreviewed declaration rejected |
+| Negative controls | `scripts/negative_controls_mel_parallel_002.py` | 20/20 rejected; positive control rc 0 |
+| Whitespace | `git diff --check ce4631d HEAD`, `check_final_newlines.py` | Clean |
+| `make check` | `make check` (build isolation, native tests, Ada format check, Ada tests, final newlines, `git diff --check`) | rc 0 |
+
+Two documentation build attempts failed for environmental reasons before the
+pinned run succeeded. They are recorded here, not suppressed:
+
+1. System GNAT 14.2 was first on PATH (`source epoch: unqualified GNAT`).
+2. The pre-existing local enhancer venv was 0.1.0.dev0 (`enhancer version
+   mismatch`).
+
+I then installed the pinned 0.1.8 with `docs/tools/install_enhancer.sh` into
+a fresh venv.
+
+Migration-only comparison against base `ce4631d`:
+
+| Item | Result |
+|---|---|
+| Public export manifest (284 names: module, qualname, signature, domains) | Identical |
+| Domain `__all__` lists | Identical |
+| Flat `__all__` | Same set; frozen 54-name prefix exact; later order documented (section 5) |
+| Raw ctypes manifest (1,303 attributes) | Identical, except the two private facade helpers and the reordered combined tuple (same set) |
+| Native exported symbols (`nm -D`, 380 `ams_mel_*`) | Identical |
+| Native binary (fresh `make native` in disposable worktrees, same absolute path) | Byte-identical: `1384e76f…` for both |
+| Coverage classifications, qualifications, numerators and denominators | All `build/coverage/*` reports byte-identical to base |
+| Historical task records | Byte-identical (`git diff ce4631d -- docs/coverage/changes` is empty) |
+| Frozen inventories (`scopes.json`, layer and review files, upstream, #331 digest) | Unchanged; `mel_changes.frozen` passes |
 
 ## 11. Remaining genuine shared-source constraints
 
