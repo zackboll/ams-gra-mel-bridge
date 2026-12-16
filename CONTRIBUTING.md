@@ -40,6 +40,25 @@ historical IR Ada inventory procedure is in
 `docs/reference/irmel-api-schema.md`. Do not omit a required shared change to
 make a PR conflict-free, or substitute feature prose for reviewed evidence.
 
+### Independent Python IR/RF tasks (MEL-PARALLEL-002)
+
+- Public exports: add the import and `__all__` entry only to the owning domain
+  module (`python/ams_mel/ir.py`, `rf.py` or, for genuinely shared values,
+  `common.py`). Never edit `python/ams_mel/__init__.py` for a feature.
+- Raw ctypes: add declarations, their `argtypes`/`restype` and the
+  `BOUND_FUNCTION_NAMES` entry to `_native_ir.py` or `_native_rf.py`. Domain
+  partitions may import only named Common declarations. Consumers keep using
+  `_native.<name>`; never import a partition directly.
+- ABI tests: add exact signature/layout tests to `python/tests/test_abi_ir.py`
+  or `test_abi_rf.py` and C probe lines to `abi_probe_ir.c` or `abi_probe_rf.c`.
+  Common tests and probes change only for genuine shared contracts.
+- Coverage evidence: cite `export:<Name>` units on the domain module and
+  `decl:<domain>.<name>` units (with their dependency map from
+  `python3 scripts/mel_scopes.py python/ams_mel/_native_ir.py`) for every raw
+  declaration a public, dispatch or raw-only decision relies on.
+- Genuine coordination remains required for Common declarations, the native
+  ABI, the same declaration or the same domain export list.
+
 Start independent tasks from freshly fetched `main` on dedicated branches.
 Uniquely owned paths let GitHub's normal **Update branch** merge bring unrelated
 language work into a PR without shared status-file conflicts. This does not

@@ -1,3 +1,289 @@
 # MEL-PARALLEL-002: Independent Python IR/RF development
 
-Qualification record in progress; see the final revision of this document.
+This is infrastructure only. No public Python API, ctypes declaration, native
+ABI, C/C++ source, header, version script, Ada binding or Rust binding changes
+behavior. No coverage classification, numerator, denominator or qualification
+changes. Production coverage is not awarded for any fixture.
+
+Dependency: MEL-PARALLEL-001 (#335) merged at
+`ce4631d76dc3644e6407526274e7fb5cf0669a33`, tree
+`449d768c50360571f5fe267f891e3b0bfda3466c`. #338 later merged to main
+(`1202e07e6c3ebc4dfa778aab2c2acb3aa434385c`). It changed documentation tooling
+only, and this branch integrates it with an ordinary merge.
+
+## 1. Original #329/#334 failure
+
+`python3 scripts/replay_mel_parallel_002.py <out>` reproduces the failure in a
+disposable worktree:
+
+- Base: `1d1a34d` (main after #334, before #335).
+- Merge: `git merge --no-ff 6077ab1` (#329), with no Git conflict.
+- Resulting tree: `cebf85323febfc169cc8e95110b404b43bb985c5`.
+- `check_mel_api_coverage.py` then exits 1 with:
+
+  `contradictory evidence for ('python/ams_mel/__init__.py', '@context'):
+  ['mel-coverage-002-python-prioritized-audit', 'py-mel-044-buffer-foundation']`
+
+Mechanism: `__init__.py`, `ir.py` and `common.py` contained no function or
+class bodies, so each file was a single `@context` unit. #334 added five
+HostBuffer exports, which changed `__init__.py#@context`. #329 attested the
+earlier text of the same unit. The resolver therefore correctly failed closed
+on two contradictory reviews of one unit, even though the two features were
+unrelated. The monolithic `_native.py` `@context` and the duplicated 380-entry
+`BOUND_FUNCTION_NAMES` literal in `test_abi.py` were the next hotspots of the
+same kind (#333 edits `_native.py`).
+
+## 2. Module ownership
+
+| Concern | Before (`ce4631d`) | After |
+|---|---|---|
+| Public exports | `__init__.py` (948 lines) listed each name three times: import, `__module__` loop and `__all__`. | Each export appears once, in its domain module (`common.py`, `ir.py` or `rf.py`). `__init__.py` (141 lines) holds the frozen 54-name order plus one `_compose(...)` call. |
+| Composition rules | Implicit | Runtime: `_exports.py`. Source-only model: `docs/tools/python_api_reference.py`. Both implement the same rules. |
+| Raw ctypes | `_native.py`, 3,920 lines, IR and RF interleaved | `_native_common.py` (268 lines), `_native_ir.py` (1,985) and `_native_rf.py` (1,753). `_native.py` is now a 59-line compatibility facade. |
+| Function inventory | One 380-name tuple, copied verbatim into `test_abi.py` | One tuple per partition: Common 6, IR 250, RF 124. The facade composes them in Common, IR, RF order. |
+| ABI tests | `test_abi.py` (3,437 lines) and `abi_probe.c` (1,371) | `test_abi_{common,ir,rf}.py` (196/1,794/1,112) and `abi_probe_{common,ir,rf}.c` (141/519/717), sharing `abi_probe.h` and `abi_support.py`. `test_abi.py` (73 lines) checks composition only. |
+| Coverage units | Whole-module `@context` | `export:<Name>` on the domain modules; closure-bound `decl:<domain>.<name>` on the partitions |
+
+Dependency direction: Common imports nothing from IR or RF. IR and RF import
+only named Common declarations. A test and the source parser both enforce
+this. The native library is loaded exactly once, in `_native_common.py`. No
+implementation module imports a partition directly: every consumer still
+dispatches through `_native.<name>`, so the 71 existing monkeypatch sites and
+all mutation scripts behave as before.
+
+## 3. Declaration inventory
+
+`scripts/mel_python_abi.py` reads source only. It never imports or executes
+the binding. It accepts:
+
+- the fixed partition imports;
+- `ctypes.Structure` and `ctypes.Union` classes (`_fields_`, `_pack_`,
+  `_anonymous_`, `_align_`) and late `_fields_` assignments;
+- constants and `range`-unpacked constants;
+- aliases and opaque handles (`c_void_p`, `POINTER(<private struct>)`);
+- callback types (`ctypes.CFUNCTYPE`);
+- native bindings (`_LIBRARY.<symbol>` with the identical name);
+- optional bindings (`getattr(_LIBRARY, "<symbol>", None)` guarded by
+  `if <name> is not None:`);
+- `argtypes`/`restype` assignments.
+
+Everything else is rejected, including:
+
+- late or nested imports, `exec` and dynamic `getattr`;
+- conditional declarations, renamed symbols and repeated declarations;
+- detached comments and unresolved names;
+- cross-domain references and inventory drift.
+
+| Partition | Declarations | Structures | Constants | Opaque handles / aliases | Native bindings (optional) |
+|---|---:|---:|---:|---:|---:|
+| Common | 142 | 47 | 83 | 1 / 0 | 6 (1: `ams_mel_shutdown`) |
+| IR | 742 | 135 | 289 | 68 / 0 | 250 (13) |
+| RF | 416 | 167 | 99 (80 `AMS_MEL_RF_*`, 19 `RF_*`) | 22 / 3 | 124 (2) |
+| **Total** | **1,300** | **349** | **471** | **91 / 3** | **380 (16)** |
+
+Common also holds `_library_path`, `_LIBRARY`, `CharPointer`, `SizePointer`
+and `_CHANNEL_DIAGNOSTIC`. There are 2,063 dependency edges. Edge directions
+observed: Common→Common, IR→IR, IR→Common, RF→RF and RF→Common. No edge runs
+from IR to RF, RF to IR, or Common to a domain.
+
+Preservation is exact:
+
+- Every one of the 1,300 declarations of the base `_native.py` (`ce4631d`) has
+  byte-identical statement text and the same dependency set in its new
+  partition. `freeze_mel_python_migration.reproduce` enforces this.
+- A runtime manifest of every `_native` attribute (kind, ctypes identity
+  relations, `argtypes`/`restype`, structure size, alignment, packing, field
+  types and offsets, constant values, alias identity, and
+  `__module__ == 'ams_mel._native'` for moved types) is identical between
+  base and candidate.
+- The only differences are the facade's two private helpers (`_compose` and
+  `_PARTITIONS`) and the documented reorder of the combined
+  `BOUND_FUNCTION_NAMES`: the same set, now ordered Common, IR, RF.
+
+
+## 4. Evidence units and historical migration
+
+New units (see the methodology section "Python declaration identity"):
+
+- `python/ams_mel/{common,ir,rf}.py#export:<Name>` records the canonical
+  binding of one public export. Adding an export changes no other unit.
+- `python/ams_mel/_native_<domain>.py#decl:<domain>.<name>` records the exact
+  declaration statements plus their transitive closure (`dependencies`), like
+  MEL-PARALLEL-001 `abi:` units.
+  - Unrelated sibling additions change no existing digest.
+  - A changed shared dependency (for example `CharPointer` or `_LIBRARY`)
+    changes every dependent digest.
+- `mel_python_migration.validate` enforces two rules:
+  - every declaration added or changed relative to the pinned 1,300-declaration
+    baseline needs a checkpoint, and every checkpoint's closure is re-verified;
+  - a `raw_binding_only` decision needs the `decl:` checkpoint of its ABI.
+
+The crosswalk is `docs/coverage/history/mel-parallel-002-python.json`. It is
+pinned in `scripts/mel_python_migration.py`:
+
+`PIN = 7c25c315d21ba75381d282dd5d650c800cf9f849c7e94cb83283f198d5cb9182`
+
+It is separate from both the #331 frozen-input digest and the MEL-PARALLEL-001
+crosswalk. Reproduce it with:
+
+```sh
+python3 scripts/freeze_mel_python_migration.py > /tmp/candidate.json
+python3 -c "import json,sys; a,b=(json.load(open(p)) for p in sys.argv[1:]); assert a==b" \
+  /tmp/candidate.json docs/coverage/history/mel-parallel-002-python.json
+```
+
+The freeze:
+
+1. Reads each historical task from the base Git object and requires the
+   checked-in record to be identical.
+2. Recomputes each retired checkpoint from the task's own merge-time source
+   object, using the pre-MEL-PARALLEL-002 scope rules. The digest must match.
+3. Projects only onto units whose current statements are byte-identical:
+
+| Task (merge-time revision) | Retired checkpoint | Replacement |
+|---|---|---|
+| irmel-ada-048 (`691c9fe`) | `_native.py#@context` | 11 `decl:ir.*`: snapshot/open v2, `IrAcquisitionV1`, `IrRepresentationV1` and the 7 acquisition constants. MEL-PARALLEL-001 pinned these same roots for this review. |
+| irmel-ada-048 | `_native.py#_library_path` | `decl:common._library_path` |
+| rfmel-ada-001 (`517eff0`) | `_native.py#@context` | The same 11 IR declarations (predecessor `irmel-ada-048`), plus `decl:rf.ams_mel_rf_{admin,c2}_get_provider_version`, each with only its own affected ID |
+| rfmel-ada-001 | `abi_probe.c#file` | The compiled-layout tests in `test_abi_common.py` and `test_abi_rf.py` |
+| rfmel-ada-001 | `test_abi.py#…complete_current_facade` | The retained aggregate test, plus the `test_abi_rf.py` domain inventory test |
+| rfmel-ada-001 | `test_abi.py#…rf_{admin,c2}_signatures_are_exact` | The byte-identical moved tests in `test_abi_rf.py` |
+| py-mel-043 (`ee17e96`) | `__init__.py#@context`, `common.py#@context`, `ir.py#@context` | One `export:` unit per reviewed export |
+| py-mel-044 (`1d1a34d`) | `__init__.py#@context`, `ir.py#@context` | 284 `export:` units: 279 with predecessor `py-mel-043`, and the 5 new HostBuffer exports with `baseline` |
+
+Frozen inputs:
+
+- `docs/coverage/scopes.json` is unchanged. Its four retired `@context` digests
+  (`__init__.py`, `common.py`, `ir.py`, `rf.py`) are released only through the
+  pinned crosswalk, and only when the frozen digest equals the recorded one.
+  Their successor units are then validated like any other checkpoint.
+- `python/review.json` is unchanged. Its `sources` never included `_native.py`
+  or the ABI tests.
+
+Each replacement is stored once per task. Its affected IDs are derived from
+the immutable task checkpoints (exact per-declaration subsets for
+`_native.py`), so they are never stored as free data.
+
+Tests reject:
+
+- rewritten or dropped records;
+- a forged checkpoint (for example, one extra affected ID);
+- a stale `decl:` digest;
+- an unreviewed changed or added declaration;
+- a crosswalk that differs from reproduction.
+
+All 151 `raw_binding_only` Python rows (52 IR, 99 RF) keep their frozen
+`raw: python/ams_mel/_native.py`. The validator resolves each ABI through the
+source inventory to its single owning partition and requires the binding to
+declare its `argtypes` there. The frozen inventories are untouched.
+
+
+## 5. Public API compatibility and the `__all__` ordering decision
+
+Comparison of runtime manifests between base `ce4631d` and the candidate,
+captured by importing the binding against the same test library:
+
+- All 284 exports are the same set, and each has the same `__module__`
+  (`ams_mel`), qualname, signature and domain membership.
+- `ams_mel.{common,ir,rf}.__all__` are identical, including order.
+- Object identity across the flat and domain imports, pickle round-trips, all
+  six fresh import orders, and the explicit `AMS_MEL_NATIVE_LIB` ImportError for
+  every namespace are unchanged. The existing `test_public_modules.py`,
+  `test_package_layout.py` and `test_import_identity.py` cover these and pass.
+- `ChannelOperationError` remains a shared export of `common` and `ir`. Any other
+  repeated name fails the import (runtime) and the build (documentation).
+
+**Ordering decision.** `ams_mel.__all__[:54]` is exactly the frozen
+`tests/public_api_baseline.json` order. The 230 later exports follow in
+Common, IR, RF declaration order. The previous order put later additions in
+front of the frozen names (for example, `__all__[0]` was `BufferFlag`) and
+depended on edit history, so it could not be composed without a shared index.
+`ams_mel.__all__` order matters only to star-import order and to tools that
+display `__all__` verbatim. The baseline test pins only the relative order of
+the frozen 54 names, which is preserved.
+
+## 6. Source-only Python documentation
+
+`docs/tools/python_api_reference.py` still parses source with `ast` and never
+imports or executes the binding. It now also models exactly two composition
+forms:
+
+- the package's `_compose(globals(), _ORIGINAL_EXPORTS, (common, ir, rf))`,
+  with the same conflict, removal and shadowing rules as `_exports.py`;
+- the `_native` facade's `_PARTITIONS`, binding each name to its single
+  defining partition, so that enum values written `_native.X` still resolve.
+
+Any other call-valued `__all__` is rejected with the existing "literal names"
+error.
+
+Generating from base and from the candidate gives byte-identical output for
+all 349 HTML files, `assets/search-index.js`, `search.js` and `reference.css`,
+because the reference sorts its directories. In `python-reference.json` only
+two parts of the inventory differ:
+
+- `exports` order (the content of every export record is identical);
+- `sources`, which now lists `_exports.py` and the three partitions, and has
+  new hashes for `__init__.py` and `_native.py`.
+
+The API Map and the published names, aliases, signatures, values, domains and
+links are unchanged.
+
+
+## 7. Open proposals
+
+States after refreshing on 2026-12-16 (`git fetch`, `gh pr view`):
+
+| PR | State | Head | Python impact |
+|---|---|---|---|
+| #329 MEL-COVERAGE-002 | OPEN | `6077ab1` | Collides on `__init__.py#@context`, `_native.py#@context` and `lib.rs#file` |
+| #332 RUST-IR-045 | OPEN | `76275c7` | None (Rust only) |
+| #333 IRMEL-ADA-049 | OPEN | `b2fc664` | One raw constant, `AMS_MEL_IR_TIGHT_F32`, in `_native.py` |
+| #334 PY-MEL-044 | MERGED (`1d1a34d`) | | Its merged evidence is migrated (section 4) |
+| #335 MEL-PARALLEL-001 | MERGED (`ce4631d`) | | Dependency |
+| #336 PY-MEL-045 | OPEN | `dce6e97` | Private modules and tests only |
+| #337 NATIVE-QA-004 | OPEN | `e905683` | None |
+
+Results of `scripts/replay_mel_parallel_002.py`, run in disposable worktrees
+(no proposal branch was edited or pushed):
+
+- **#329 + #334.** The original rejection reproduces on `1d1a34d`. On current
+  main, unported #329 also fails earlier, on its `lib.rs#file` checkpoint, as
+  #335 intended. Porting it to the candidate, in a disposable replay only,
+  takes these steps:
+  1. Merge the candidate normally. There is one genuine conflict: both sides
+     edit the same statement in `scripts/mel_facets.py`. Keep #329's
+     outbound-projection extension and replace only its `__init__.py` text
+     lookup with `sources.python_exports()`.
+  2. Retire the record's three whole-module checkpoints.
+  3. Cite the 7 `export:` units its consumers use, and 44 closure-bound `decl:`
+     units (every ctypes name referenced by its attested scopes).
+  4. Keep `AbiTests.test_lf_status_layout` by its byte-identical identity in
+     `test_abi_ir.py`.
+
+  Outcome: none of #329's production bytes change, the merged #334 record is
+  byte-identical, and coverage validates. All four #329 decisions (→ complete
+  `mock_profile`) and #334's Buffer decisions are retained. Python
+  `ir/representation` is 13/117 (main: 9/117), which is exactly #329's
+  intended +4. Every other cell is unchanged.
+- **#336.** It merges onto the candidate with ordinary Git and no conflict
+  (`a9905f8`). Coverage validates unchanged, with no port needed.
+- **#333.** Its Python raw change (`AMS_MEL_IR_TIGHT_F32 = 3`) becomes the
+  single new unit `decl:ir.AMS_MEL_IR_TIGHT_F32`. No existing IR, RF or Common
+  digest changes. Without a checkpoint, validation fails with
+  `unreviewed Python ctypes declaration additions/changes:
+  ir.AMS_MEL_IR_TIGHT_F32`. To port it: add the constant to `_native_ir.py`,
+  add its probe/expectation to `abi_probe_ir.c` and `test_abi_ir.py`, and cite
+  the `decl:` checkpoint instead of `_native.py#@context`.
+
+Migration steps for any open Python branch:
+
+1. Merge main.
+2. Move new exports from `__init__.py` into the domain module.
+3. Move new ctypes and their `BOUND_FUNCTION_NAMES` entries into the domain
+   partition.
+4. Move ABI tests and probe lines into the domain files.
+5. Replace whole-module checkpoints with `export:` and `decl:` units.
+6. Run `make check-mel-api-coverage` and the delta check.
+
+None of these steps rewrites merged evidence.
+

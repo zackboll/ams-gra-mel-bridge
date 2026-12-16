@@ -76,10 +76,23 @@ qualification.
 
 ## Internal package layout (PY-PKG-001)
 
-`ams_mel/__init__.py` explicitly re-exports the existing public API. Public
-classes and enums retain `__module__ == "ams_mel"` for introspection and pickle;
-the exports are the implementation objects themselves. Consumers may import
-public names from the domain modules or the compatible flat `ams_mel` facade.
+`ams_mel.common`, `ams_mel.ir` and `ams_mel.rf` are the authoritative owners of
+public exports (MEL-PARALLEL-002). `ams_mel/__init__.py` composes the flat
+`__all__` deterministically: the frozen original 54-name order first, then every
+remaining Common, IR and RF export in domain declaration order. A name exported
+by two domains must be the same Common-owned object (`ChannelOperationError`);
+any other conflict, a removed original export or a shadowed package binding
+fails the import. Public classes and enums retain `__module__ == "ams_mel"` for
+introspection and pickle; the exports are the implementation objects themselves.
+Adding an IR or RF export edits only its domain module, never `__init__.py`.
+
+Private ctypes declarations are partitioned into `_native_common.py` (native
+library loading, status, session and shared values), `_native_ir.py` and
+`_native_rf.py`; IR and RF import only named Common declarations. `_native.py`
+is a compatibility facade that re-binds every declaration under its existing
+name, so implementation code and tests keep calling and monkeypatching
+`_native.<name>`. Each partition owns its `BOUND_FUNCTION_NAMES`; the facade
+composes them and rejects duplicate or conflicting declarations.
 
 The implementation dependency graph is acyclic. In this diagram arrows mean
 "may import from" (higher layers depend on lower layers):
@@ -136,7 +149,7 @@ Responsibilities:
 - `_session`: Session lifetime, version queries and typed channel factories.
 
 No implementation module imports public names back from `__init__`. `_native.py`
-remains the single, unchanged private ctypes module, not a package. The original
+remains a single private module (not a package) and the only dispatch path. The original
 PY-PKG-001 layout refactor added no API or lifecycle semantics; PY-MEL-005 adds
 Health metadata vertically in separate modules without changing that baseline.
 PY-MEL-007 adds Image metadata through the same modular layering.

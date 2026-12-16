@@ -253,6 +253,28 @@ expand includes, macros or generics, resolve aliases, or prove dependencies.
 If a previously split file becomes ambiguous, the old checks fail closed;
 separate the unsupported addition or seek explicit migration review.
 
+### Python declaration identity (MEL-PARALLEL-002)
+
+- Domain export modules (`python/ams_mel/{common,ir,rf}.py`) may contain only
+  documentation, named relative imports from private modules and one literal
+  `__all__` naming exactly those imports. Each export is a unit
+  `export:<Name>` bound to its canonical source module; `@context` is the module
+  documentation. Any other construct falls back to whole-file evidence.
+- Ctypes partitions (`python/ams_mel/_native_{common,ir,rf}.py`) are reviewed
+  only through `decl:<domain>.<name>` units with a `dependencies` map, exactly
+  like Rust `abi:` units: the digest covers the declaration's exact statements
+  and its transitive closure, including Common imports and the native library
+  loader. `python3 scripts/mel_scopes.py <partition>` prints current
+  checkpoints. Unsupported dynamic syntax, detached comments, ambiguous
+  ownership, cross-domain dependencies and unresolved names are rejected. Any
+  declaration added or changed relative to the pinned baseline needs a task
+  checkpoint; a `raw_binding_only` decision needs the checkpoint of its ABI.
+- Merged whole-module checkpoints on `_native.py`, `__init__.py`, `common.py`,
+  `ir.py` and the former monolithic `test_abi.py`/`abi_probe.c` are projected by
+  the separately pinned `docs/coverage/history/mel-parallel-002-python.json`
+  (reproduce with `python3 scripts/freeze_mel_python_migration.py`). Task
+  records are never edited; forged, dropped or rewritten records fail.
+
 ## Reporting
 
 `aggregates.json` pools complete operation cells over three times the applicable
