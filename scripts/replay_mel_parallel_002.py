@@ -1,0 +1,215 @@
+"""Replay the #329/#334 collision and port open Python proposals in disposable worktrees.
+
+1. Reproduce the original rejection: merged #334 (main) plus open #329 fails
+   with contradictory ``__init__.py#@context`` evidence on the old layout.
+2. Install only the MEL-PARALLEL-002 candidate on top of that exact integration
+   and port the #329 record: its retired whole-module checkpoints become the
+   exact export/declaration units it relied on. Production bytes of #329 stay
+   identical; #334's merged record is untouched; both intended decisions and
+   every unaffected qualification survive.
+3. Port #336 (PY-MEL-045) unchanged onto the candidate.
+4. Evaluate the Python raw ABI change of #333 (AMS_MEL_IR_TIGHT_F32) as a
+   decl:ir unit with its closure, without porting the rest of #333.
+
+Does not edit or push any proposal branch. Output: a fresh directory.
+"""
+from argparse import ArgumentParser
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from mel_inventory import ROOT, require
+
+PR329 = '6077ab1b62d57d46f273225c56cf78073b8a551a'
+PR333 = 'b2fc6647a94bc5a2edc3497bb45c40b03a98a4f8'
+PR336 = 'dce6e979650057885c244dba170270340cbc2a2e'
+TASK329 = 'docs/coverage/changes/python/ir/mel-coverage-002-python-prioritized-audit.json'
+TASK336 = 'docs/coverage/changes/python/ir/py-mel-045-scheduling-buffer-registration.json'
+NOTE = 'docs/mel-parallel-002-python-parallel-development.md'
+
+
+def run(root, *args, env=None, check=True):
+    result = subprocess.run(args, cwd=root, env=env, text=True, capture_output=True)
+    if check and result.returncode:
+        raise RuntimeError(f'{" ".join(map(str, args))} failed:\n{result.stdout[-3000:]}\n{result.stderr[-3000:]}')
+    return result
+
+
+def git(root, *args):
+    return run(root, 'git', '-c', 'commit.gpgsign=false', '-c', 'advice.detachedHead=false', '-c',
+               'user.name=MEL qualification', '-c', 'user.email=mel-qualification@invalid', *args).stdout.strip()
+
+
+def coverage(root, base):
+    env = os.environ | {'MEL_BASE': base}
+    check = run(root, 'python3', 'scripts/check_mel_api_coverage.py', '--write', env=env, check=False)
+    delta = run(root, 'python3', 'scripts/mel_delta.py', env=env, check=False)
+    return check, delta
+
+
+def units(root, path):
+    out = run(root, 'python3', 'scripts/mel_scopes.py', path).stdout
+    if path.startswith('python/ams_mel/_native_'):
+        return json.loads(out)
+    return {line[len(path)+1:].rsplit(': ', 1)[0]: line.rsplit(': ', 1)[1] for line in out.splitlines()}
+
+
+def port_record(root, task_path, name, consumers):
+    """Port a proposal record onto declaration-scoped evidence (new disposable record).
+
+    Retired units: ``__init__.py#@context`` -> ``export:<Name>`` on the owning
+    domain module for every export consumed by the record's own public sources;
+    ``_native.py#@context`` -> ``decl:`` checkpoints for every ctypes name its
+    attested consumer scopes reference (closure-bound); ``lib.rs#file`` is
+    dropped where MEL-PARALLEL-001 requires declaration units it never cited
+    (those IDs are re-attested only through their own retained sources);
+    moved test units keep their exact identity in the domain test module.
+    """
+    import mel_python_abi as abi
+    from mel_scopes import fragments
+    task = json.loads((root / task_path).read_text())
+    index = abi.Inventory({p: (root / p).read_text() for p in abi.PATHS})
+    kept, retired = [], []
+    for source in task['sources']:
+        if source['path'] in ('python/ams_mel/__init__.py', abi.FACADE, 'rust/ams-mel-sys/src/lib.rs'):
+            retired.append(source)
+        elif source['path'] == 'python/tests/test_abi.py':
+            moved = [p for p in (f'python/tests/test_abi_{d}.py' for d in ('common', 'ir', 'rf'))
+                     if source['unit'] in units(root, p)]
+            require(len(moved) == 1 and units(root, moved[0])[source['unit']] == source['sha256'],
+                    'moved ABI test changed: '+source['unit'])
+            kept.append(dict(source, path=moved[0], predecessors=['baseline']))
+        else:
+            kept.append(source)
+    affected = sorted({i for s in retired for i in s['affected'] if s['path'] != 'rust/ams-mel-sys/src/lib.rs'})
+    python_ids = {c['id'] for c in task['changes'] if c['layer'] == 'python'}
+    exported = set()
+    for path in sorted({s['path'] for s in kept if s['path'].startswith('python/ams_mel/_')}):
+        text = (root / path).read_text()
+        exported |= {n for n in consumers if n in text}
+    for path in ('python/ams_mel/common.py', 'python/ams_mel/ir.py', 'python/ams_mel/rf.py'):
+        for unit, digest in units(root, path).items():
+            if unit.removeprefix('export:') in exported:
+                kept.append(dict(path=path, unit=unit, sha256=digest, predecessors=['baseline'],
+                                 affected=sorted(python_ids & set(affected)) or affected))
+    raw = set()
+    for source in kept:
+        if source['path'].startswith('python/ams_mel/_') and source['path'] not in abi.PATHS:
+            raw |= index.references(fragments(source['path'], (root / source['path']).read_text()).get(source['unit'], ''))
+    for key in sorted(raw):
+        kept.append(dict(path=index.owner[key], unit=abi.PREFIX+key, predecessors=['baseline'], affected=affected,
+                         **abi.checkpoint(index, key)))
+    ported = dict(task, task=name, evidence=NOTE, sources=kept)
+    (root / task_path).unlink()
+    (root / Path(task_path).with_name(name+'.json')).write_text(json.dumps(ported, indent=2)+'\n')
+    return dict(retired=[f"{s['path']}#{s['unit']}" for s in retired], exports=sorted(exported), declarations=sorted(raw))
+
+
+
+INSTALL = ('scripts', 'python/ams_mel', 'python/tests', 'docs/tools/python_api_reference.py',
+           'docs/coverage/history/mel-parallel-002-python.json', NOTE)
+# #329's Python consumers of the package API (its Prioritized audit symbols).
+CONSUMERS329 = ('SchedulingPrioritizedTrackListCommand', 'SchedulingTrackData', 'TaskKind', 'TrackListResponse',
+                'TrackListRequest', 'TrackListCompleted', 'TrackListRejected')
+
+
+def install(root, candidate):
+    """Install candidate infrastructure only; leave proposal feature bytes alone."""
+    git(root, 'checkout', candidate, '--', *INSTALL)
+    for path in git(root, 'ls-files', 'python/tests/abi_probe.c').splitlines():
+        git(root, 'rm', '-q', path)
+
+
+def replay329(folder, candidate, base):
+    root = folder / 'replay-329'
+    git(ROOT, 'worktree', 'add', '--detach', str(root), base)
+    try:
+        git(root, 'merge', '--no-ff', '--no-edit', '-q', PR329)
+        original = git(root, 'rev-parse', 'HEAD')
+        check, _ = coverage(root, base)
+        require(check.returncode and "contradictory evidence for ('python/ams_mel/__init__.py', '@context')"
+                in check.stderr + check.stdout, 'original #329/#334 rejection not reproduced')
+        (folder / 'original-329-334.log').write_text(check.stdout + check.stderr)
+        install(root, candidate)
+        ported = port_record(root, TASK329, 'mel-parallel-002-replay-329', CONSUMERS329)
+        git(root, 'add', '-A')
+        git(root, 'commit', '-q', '-m', 'Replay #329 on MEL-PARALLEL-002 declaration evidence')
+        changed = git(root, 'diff', '--name-only', original, 'HEAD', '--', 'ada', 'native', 'rust').splitlines()
+        require(not changed, 'replay changed proposal production inputs: '+', '.join(changed))
+        record = 'docs/coverage/changes/python/ir/py-mel-044-buffer-foundation.json'
+        require(git(root, 'rev-parse', 'HEAD:'+record) == git(root, 'rev-parse', base+':'+record),
+                'merged #334 record changed')
+        result = run(root, 'python3', 'scripts/check_mel_api_coverage.py', '--write',
+                     env=os.environ | {'MEL_BASE': candidate}, check=False)
+        (folder / 'replay-329.log').write_text(result.stdout + result.stderr)
+        require(result.returncode == 0, 'ported #329 does not validate:\n'+result.stderr[-2000:])
+        ledger = json.loads((root / 'build/coverage/ledger.json').read_text())
+        task = json.loads((root / 'docs/coverage/changes/python/ir/mel-parallel-002-replay-329.json').read_text())
+        decisions = {c['id']: c['proposed']['status'] for c in task['changes']}
+        for key, status in decisions.items():
+            require(ledger[key]['status']['python'] == status, 'lost #329 decision: '+key)
+        flags = 'ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const'
+        require(ledger[flags]['status']['python'] == 'complete', 'lost #334 decision')
+        return dict(original=original, adapted=git(root, 'rev-parse', 'HEAD'),
+                    adapted_tree=git(root, 'rev-parse', 'HEAD^{tree}'), decisions=decisions, **ported)
+    finally:
+        git(ROOT, 'worktree', 'remove', '--force', str(root))
+
+
+def replay336(folder, candidate):
+    root = folder / 'replay-336'
+    git(ROOT, 'worktree', 'add', '--detach', str(root), candidate)
+    try:
+        merge = run(root, 'git', '-c', 'user.name=q', '-c', 'user.email=q@invalid', 'merge', '--no-ff', '--no-edit',
+                    PR336, check=False)
+        require(merge.returncode == 0, '#336 does not merge cleanly onto the candidate:\n'+merge.stdout+merge.stderr)
+        result = run(root, 'python3', 'scripts/check_mel_api_coverage.py', env=os.environ | {'MEL_BASE': candidate},
+                     check=False)
+        (folder / 'replay-336.log').write_text(result.stdout + result.stderr)
+        return dict(merged=git(root, 'rev-parse', 'HEAD'), coverage_returncode=result.returncode,
+                    coverage_tail=(result.stdout + result.stderr)[-600:])
+    finally:
+        git(ROOT, 'worktree', 'remove', '--force', str(root))
+
+
+
+def evaluate333(folder, candidate):
+    """Port only #333's Python raw declaration onto _native_ir.py and review it."""
+    import mel_python_abi as abi
+    root = folder / 'replay-333'
+    git(ROOT, 'worktree', 'add', '--detach', str(root), candidate)
+    try:
+        path = abi.PARTITIONS['ir']
+        text = (root / path).read_text()
+        require(text.count('AMS_MEL_IR_TIGHT_U16 = 2\n') == 1, '#333 anchor changed')
+        (root / path).write_text(text.replace('AMS_MEL_IR_TIGHT_U16 = 2\n',
+                                              'AMS_MEL_IR_TIGHT_U16 = 2\nAMS_MEL_IR_TIGHT_F32 = 3\n'))
+        new = abi.Inventory({p: (root / p).read_text() for p in abi.PATHS})
+        old = abi.Inventory({p: run(ROOT, 'git', 'show', candidate+':'+p).stdout for p in abi.PATHS})
+        changed = sorted(k for k in new.units if old.units.get(k) != new.units[k])
+        result = run(root, 'python3', 'scripts/check_mel_api_coverage.py', env=os.environ | {'MEL_BASE': candidate},
+                     check=False)
+        (folder / 'replay-333.log').write_text(result.stdout + result.stderr)
+        require(result.returncode and 'unreviewed Python ctypes declaration additions/changes: ir.AMS_MEL_IR_TIGHT_F32'
+                in result.stdout + result.stderr, 'unreviewed #333 raw declaration was not rejected')
+        return dict(changed_units=changed, unreviewed_rejection=True,
+                    checkpoint=abi.checkpoint(new, 'ir.AMS_MEL_IR_TIGHT_F32'))
+    finally:
+        git(ROOT, 'worktree', 'remove', '--force', str(root))
+
+
+if __name__ == '__main__':
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=lambda p: Path(p).resolve())
+    parser.add_argument('--candidate', default='HEAD')
+    parser.add_argument('--base', default='origin/main', help='merged main containing #334')
+    args = parser.parse_args()
+    args.output.mkdir()
+    candidate = git(ROOT, 'rev-parse', args.candidate+'^{commit}')
+    base = git(ROOT, 'rev-parse', args.base+'^{commit}')
+    manifest = dict(candidate=candidate, base=base, pr329=replay329(args.output, candidate, base),
+                    pr336=replay336(args.output, candidate), pr333=evaluate333(args.output, candidate))
+    (args.output / 'replay.json').write_text(json.dumps(manifest, indent=2, sort_keys=True)+'\n')
+    print(json.dumps(manifest, indent=2, sort_keys=True)[:4000])
+
