@@ -312,5 +312,17 @@ if __name__ == '__main__':
         print(json.dumps(freeze(ROOT), indent=2, sort_keys=True))
     else:
         for path in sys.argv[1:]:
+            import mel_rust_abi as abi
+            if path == abi.PATH:
+                from mel_abi_migration import checkpoint
+                text = (ROOT / path).read_text()
+                try:
+                    index = abi.Inventory(text)
+                except abi.Unsupported as error:
+                    print(f'{path}#file: {sha(text.encode())} (declaration evidence unavailable: {error})')
+                    continue
+                print(json.dumps({abi.PREFIX+name: checkpoint(index, name)
+                                  for name in sorted(index.declarations)}, indent=2))
+                continue
             for name, digest in sorted(units(path, (ROOT / path).read_text()).items()):
                 print(f'{path}#{name}: {digest}')

@@ -7,6 +7,8 @@ from pathlib import Path
 import check_ir_api_coverage as ir
 import mel_facets
 import mel_scopes
+import mel_abi_migration as migration
+import mel_rust_abi as rust_abi
 from mel_inventory import DOC, LANGS, DOMAINS, STATES, require, sha, load
 
 RAW = {'python': 'python/ams_mel/_native.py', 'rust': 'rust/ams-mel-sys/src/lib.rs'}
@@ -21,6 +23,7 @@ class Sources:
         self.fragments = lru_cache(None)(lambda path: mel_scopes.fragments(path, self.read(path)))
         self.binding = lru_cache(None)(self._binding)
         self.abi = lru_cache(None)(self._abi)
+        self.rust_abi = lru_cache(None)(lambda: rust_abi.Inventory(self.read(rust_abi.PATH)))
         for file in sorted((root / 'native/src').glob('*.cpp')):
             path = str(file.relative_to(root))
             for name in re.findall(r'extern\s+"C"\s+ams_mel_status_t\s+(ams_mel_\w+)\s*\(',
@@ -65,6 +68,9 @@ class Sources:
             require(re.search(r'\bpub\s+fn\s+'+symbol+r'\s*\([^;{}]*\)[^;{}]*\{', ir.uncomment(body)),
                     'Rust public body: '+path+':'+symbol)
             require(re.search(r'\bsys::'+abi+r'\b', ir.uncomment(code)), 'Rust ABI link: '+abi)
+            # The claimed identity must be the typed foreign function that
+            # imports that exact native symbol, not merely an exported name.
+            require(self.rust_abi().imported(abi) == abi, 'Rust ABI link: '+abi)
         elif language == 'python':
             require(all(re.fullmatch(r'python/ams_mel/\w+\.py', p) and p not in RAW.values()
                         for p in (path, dispatch)) and re.fullmatch(r'python/tests/test_\w+\.py', test),
@@ -95,8 +101,10 @@ class Sources:
         self.abi(abi)
         if status == 'raw_binding_only':
             require(language in RAW and RAW[language] == item['raw'], 'raw path')
-            pattern = r'pub fn '+abi+r'\s*\(' if language == 'rust' else r'\b'+abi+r'\.argtypes\s*='
-            require(re.search(pattern, self.read(item['raw'])), 'raw declaration: '+abi)
+            if language == 'rust':
+                require(self.rust_abi().imported(abi) == abi, 'raw declaration: '+abi)
+            else:
+                require(re.search(r'\b'+abi+r'\.argtypes\s*=', self.read(item['raw'])), 'raw declaration: '+abi)
             return
         if status == 'native_only':
             require(language != 'native', 'native-only language')
@@ -206,7 +214,9 @@ def classifications(root, records, legacy, decisions=None, checkpoints=None, *, 
             # including scoped requalifications already applied to its sources.
             from mel_changes import CHANGES, read, resolve
             _, checkpoints = resolve(read(root / CHANGES), records, root)
-        mel_scopes.validate(sources, load(root / DOC / 'scopes.json'), checkpoints or {})
+        migration.validate(root, sources, checkpoints or {})
+        mel_scopes.validate(sources, load(root / DOC / 'scopes.json'),
+                            {key: value for key, value in (checkpoints or {}).items() if key[0] != rust_abi.PATH})
     layers = {}
     for language in LANGS:
         review_path = root / DOC / language / 'review.json'
@@ -309,13 +319,48 @@ def merge_limits(rows, audits):
             row['limit'] = ' '.join(filter(None, [row.get('limit'), audit['limitations']]))
 
 
+def require_rust_roots(entry, sources, checkpoints, key):
+    """Bind a Rust ABI claim to the attested scopes that actually reach it.
+
+    Scope labels are not trusted: the ABI must be referenced by an owned
+    dispatch scope, and every declaration named by any owned public, dispatch
+    or conversion scope (including a whole-file `file` fallback and residual
+    `@context`) needs its own declaration checkpoint. Each checkpoint's
+    complete transitive closure is verified separately by the migration gate.
+    """
+    abi = sources.rust_abi()
+    claimed = entry['abi']
+    abi.imported(claimed)
+    require('dispatch' in entry, 'Rust ABI evidence without a dispatch: '+key)
+    roots, callers = {claimed}, []
+    for field in ('public', 'dispatch', 'conversion'):
+        path = entry.get(field)
+        if not path:
+            continue
+        units = sources.fragments(path)
+        for owned_path, unit in sorted(checkpoints):
+            if owned_path != path:
+                continue
+            require(unit in units, 'stale Rust source scope: '+path+'#'+unit)
+            names = abi.references(units[unit])
+            roots |= names
+            if field == 'dispatch' and claimed in names:
+                callers.append(unit)
+    require(callers, 'no attested dispatch scope references Rust ABI '+claimed+': '+entry['dispatch'])
+    names = {u.removeprefix(rust_abi.PREFIX) for p, u in checkpoints if p == rust_abi.PATH}
+    require(roots <= names, 'missing Rust ABI declaration scopes: '+', '.join(sorted(roots - names)))
+
+
 def check_change(lang, key, row, records, sources, audit, name, checkpoints):
     record = records[key]
     require('legacy' not in row, 'new evidence must identify current implementation: '+name)
     if row['status'] in ('missing', 'unverified'):
         require(row.keys() <= {'status','qualification','limit'}, 'unsupported evidence on unknown state')
     if row['status'] == 'raw_binding_only':
-        require(any(p == row['raw'] for p, _ in checkpoints), 'missing raw source scope')
+        if lang == 'rust':
+            require((rust_abi.PATH, rust_abi.PREFIX+row['abi']) in checkpoints, 'missing raw declaration scope')
+        else:
+            require(any(p == row['raw'] for p, _ in checkpoints), 'missing raw source scope')
     if row.get('value_only'):
         require(lang != 'native' and record['metric'] == 'representation' and row['status'] in IMPLEMENTED
                 and audit and audit.get('pure') and 'via' not in row, 'invalid pure value')
@@ -332,6 +377,8 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints):
     if lang == 'native' and 'dispatch' in row and record['metric'] in ('operation', 'inherited'):
         sources.provider_call(row, record)
     for entry in (row, row.get('owner', {}), audit or {}):
+        if lang == 'rust' and 'abi' in entry:
+            require_rust_roots(entry, sources, checkpoints, key)
         for field in ('public', 'dispatch', 'conversion', 'test'):
             if field in entry:
                 path = entry[field]
