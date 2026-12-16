@@ -242,6 +242,7 @@ States after refreshing on 2026-12-16 (`git fetch`, `gh pr view`):
 | #335 MEL-PARALLEL-001 | MERGED (`ce4631d`) | | Dependency |
 | #336 PY-MEL-045 | OPEN | `dce6e97` | Private modules and tests only |
 | #337 NATIVE-QA-004 | OPEN | `e905683` | None |
+| #339 documentation qualification | OPEN | `aaeb033` | None (`docs/tests/source_epoch_regression_tests.py` only) |
 
 Results of `scripts/replay_mel_parallel_002.py`, run in disposable worktrees
 (no proposal branch was edited or pushed):
