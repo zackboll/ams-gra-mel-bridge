@@ -41,11 +41,26 @@ substitute it for active declaration reviews.
 A source entry at the Rust sys path must have the usual `path`, `unit`,
 `sha256`, `affected` and `predecessors` plus `dependencies`. The map includes
 the root. Its canonical digest is checked against the entry, and both the
-entry and the entire map are checked against source. Rust promotions must
-include their proposed ABI, owner ABI and direct `sys::` references on the
-attested dispatch declaration. Review the additional roots used by conversion
-helpers, aliases, constants and regression cases: neither the source checker
-nor a refreshed hash can establish that a reviewer audited consumer behavior.
+entry and the entire map are checked against source. Rust promotions (row,
+owner and audit) must attest at least one `dispatch` scope that actually
+references the claimed ABI; the scope label is not matched to the row symbol.
+Every owned `public`, `dispatch` and `conversion` scope, including a
+whole-file `file` fallback and residual `@context`, contributes all ABI
+declarations it names directly, and each needs its own declaration review.
+The extractor skips comments and literals and also counts fully qualified
+`ams_mel_sys::` paths and bare declaration names passed to local macros. It
+rejects unresolved `sys::` names, renamed ABI imports and unterminated
+literals. Review the additional roots used by called helpers, local aliases,
+and regression cases: neither the source checker nor a refreshed hash can
+establish that a reviewer audited consumer behavior.
+
+Each foreign function must import exactly its own name. The reviewed alias
+table `REVIEWED_IMPORTS` in `scripts/mel_rust_abi.py` is empty; an entry is
+an explicit ABI review decision, not an exemption. Every claimed Rust ABI
+identity must resolve to that typed foreign function, in addition to global
+export-set parity. Empty foreign blocks and linkage attributes outside a
+foreign block are unsupported: block linkage is hashed only into the
+declarations a block encloses.
 Different live reviews for one declaration require an explicit join, and
 changed reviews must still name all affected prior IDs. A join does not resolve
 incompatible signatures or layouts; those need source and ABI review.
@@ -138,6 +153,133 @@ claim production coverage credit for either projection.
   GNAT 16.1.0, Alire 2.1.1, enhancer 0.1.8 and Rustdoc 1.98.1 environment.
   Manifest SHA-256 `a9af2f25a868d81d1e793fc84b188f9cfc0d953a81c5634bcc3e718b644eba82`.
   This is local, non-deploying qualification, not hosted authorization.
+
+## R1 corrections (independent review of `5ce0e82c30dadb7418b93ffcbd3aacfb29b771b4`)
+
+Main remains `1d1a34d8815a4b21c59ce50851cc10ab8b49f385` and is already an
+ancestor; no integration merge was needed. The correction changes only
+`scripts/` validation and tests. `python3 scripts/qualify_mel_parallel_001_r1.py
+/absolute/new/output --candidate <commit>` commits each control to a disposable
+worktree of the candidate. It then runs that worktree's own
+`scripts/check_mel_api_coverage.py` and, with `MEL_BASE=origin/main`,
+`scripts/mel_delta.py`. Both must reject each negative control for the named
+reason, and both must accept the positive control. The same driver replayed
+against the reviewed head shows the "before" state.
+
+| Control | Reviewed head (both validators) | Corrected (both validators) |
+|---|---|---|
+| P1 `#[link(name = "m")] extern "C" {}` | accepted | rejected: `unsupported empty foreign block` |
+| P1 `#[cfg_attr(unix, link(name = "m"))] unsafe extern "C" {}` | accepted | rejected: `unsupported empty foreign block` |
+| P2 whole-file `ir_mode.rs`, `sys::AMS_MEL_IR_MFA_MODE_SCAN_BAR_SCHED` in `submit_mode`, primary ABI only (review reproduction) | accepted | rejected: `missing Rust ABI declaration scopes:` six names, including the constant |
+| P2 same, every direct root except the constant | accepted | rejected: `missing Rust ABI declaration scopes: AMS_MEL_IR_MFA_MODE_SCAN_BAR_SCHED` |
+| P2 same, all roots, stale constant review | rejected (closure) | rejected: `… require review: abi:AMS_MEL_IR_MFA_MODE_SCAN_BAR_SCHED` |
+| P2 positive: same, complete whole-file evidence | accepted | **accepted** |
+| P3 exchanged admin/C2 `link_name`, both declarations refreshed with predecessor `rfmel-ada-001-provider-version` and affected IDs | accepted | rejected: `Rust ABI import mismatch: ams_mel_rf_admin_get_provider_version -> ams_mel_rf_c2_get_provider_version, ams_mel_rf_c2_get_provider_version -> ams_mel_rf_admin_get_provider_version` |
+
+**P1.** The parser rejects a foreign block with no declarations, whatever its
+attributes: plain or `unsafe`, `link`, `cfg` and `cfg_attr` linkage. It also
+rejects `link`, `link_name` or `link_section` (including within `cfg_attr`)
+on any non-foreign item. Nonempty blocks are unchanged: their attributes,
+including conditional linkage, are hashed into each enclosed declaration only.
+Siblings outside the block keep their identities.
+
+**P2.** `check_change` no longer matches a scope label to the row symbol. For
+each Rust row, owner and audit, it:
+
+- resolves the claimed ABI to a typed foreign function;
+- requires an owned `dispatch` scope whose source actually references it;
+- requires a declaration checkpoint for every ABI name in any owned `public`,
+  `dispatch` or `conversion` scope, including `file` and `@context`.
+
+The existing migration gate then verifies each checkpoint's complete transitive
+closure. An unrelated sibling cannot satisfy the dispatch requirement, and a
+differently named owned scope contributes its own dependencies. The reference
+extractor is a token-level superset: it skips comments and every literal form,
+and it counts `ams_mel_sys::` paths and bare names passed to local macros (for
+example `span!`). It fails closed on the cases listed in the evidence section
+above. Across current consumer sources, the old regex missed
+`ams_mel_sys::ams_mel_shutdown` (`rust/ams-mel-rf/src/lib.rs`) and three
+span types passed to the test-only `span!` macro in `ir_health_metadata.rs`
+(`AmsMelCompletedBitSpanV1`, `AmsMelFaultAmbiguityGroupSpanV1`,
+`AmsMelFaultSpanV1`). No current-main task carries a Rust implementation
+row, so no merged evidence changed.
+
+**P3.** `check_exports` keeps exact export-set parity. It now also requires
+every one of the 380 foreign functions to import its own name. The only
+exception is a reviewed alias in `REVIEWED_IMPORTS`; that table is empty, and
+a stale entry is rejected. `Sources.check` resolves each claimed `abi`, for
+both direct and raw-binding rows, to that typed foreign function. A missing
+declaration, or one that is a record, alias, constant or callback type, is
+rejected.
+
+Permanent regressions are in `scripts/test_mel_rust_abi.py` and
+`scripts/test_mel_changes.py`:
+
+- empty/conditional/unsafe linkage blocks and non-foreign linkage;
+- nonempty-block ownership;
+- exchanged, same-name, reviewed and stale aliases;
+- mistyped claims;
+- extractor positive and fail-closed cases;
+- a production-gate copy;
+- precise-scope missing primary, unrelated sibling, additional-scope dependencies,
+  stale dependency and valid evidence;
+- the whole-file primary-only, missing, stale and complete cases.
+
+Run against the reviewed head's validators, the new tests fail: 14 failures and
+2 errors. Restoring only the old `check_change` reproduces the P2 failures.
+
+### R1 local qualification
+
+All results are for validation commit `c40067d0`, tree
+`af2496e8b459cb78d3586c13fa865ece96deda04`, in a clean disposable worktree.
+That commit is this document's parent, and this commit changes only this
+document.
+
+- Controls: `python3 scripts/qualify_mel_parallel_001_r1.py <out> --candidate c40067d0`
+  passed (rc 0) with every expected outcome in the table above. Run with
+  `--candidate 5ce0e82c…`, it exits 1 with 10 unexpected outcomes: both
+  validators accept all five negative controls other than the stale
+  dependency, which the closure check already rejected.
+- `python3 -W error -m unittest discover -s scripts -p 'test_mel_*.py' -v`:
+  65 tests OK (57 before R1). `make check-ir-api-coverage`: 103 legacy IR tests OK.
+- `make check-mel-api-coverage`: passed (rc 0).
+- `MEL_BASE=origin/main make check-mel-api-coverage-delta`: passed against
+  `1d1a34d8…`. Regressions, denominator, exclusion, unverified-promotion,
+  qualification and limitation changes are all 0.
+- `make test-policy`: passed.
+- `make check`: passed. This includes 1,395/1,395 native and 21/21 production
+  shutdown tests, plus build isolation, Ada tests/format and newline checks.
+- Sequential `make test-rust` then `make test-python`: 1,146 Rust
+  tests/doctests passed (0 failed, 18 ignored, 65 suites), and 1,346 Python
+  tests passed.
+- `python3 scripts/freeze_mel_rust_abi.py` regenerated the crosswalk
+  byte-for-byte; SHA-256 `148c74351fa717060562dc41e86c3eaad691c174a6485d578a3cc83e19104ed9`
+  equals the pin.
+- `python3 scripts/qualify_mel_parallel_001.py <out> --candidate c40067d0`
+  passed:
+  - 24/24 merge orders and 96 ordinary Git merges, with no merge or evidence
+    conflict.
+  - Every order kept the same four task records (`irmel-ada-049`, the RF,
+    Python and Track fixtures) with branch-identical blobs.
+  - All ten generated reports were byte-identical across orders; the single
+    final tree is `c22da17b44b88a2dcc703e651aee69069cbf34a8`.
+  - Zero denominator changes.
+  - The original #327/#332 replay (tree
+    `be68af54233ee47f959610bb7966f682140d2b27`) still fails with the
+    `contradictory evidence for ('rust/ams-mel-sys/src/lib.rs', 'file')`
+    collision.
+  - The adapted replay (tree `351aa34b3a37fd386f3174d880a04181e1da78a9`) keeps
+    Rust IR inherited coverage at **45/56 → 49/56**.
+  - Fixture heads: Ada RF `da5fbb9e78c1f86c321c42472254a17ae8cfd8c2`, Ada IR
+    `93fedcee7f96ba585a845c24ff50bad7f946966e`, Rust IR
+    `5a39d3d9c5c77fec6b3f3f5215528be23613d4e3`, Python IR
+    `ab6997bfe3d739777a1adcd6c812153ff74f1c60`.
+- Relative to main, the only non-`scripts/` change is the task-owned note,
+  together with the crosswalk this PR already pins. No native, Ada, Rust,
+  Python, workflow, Makefile, frozen inventory, mapping, historical task record
+  or methodology byte changed in R1. The ABI exports, version and layouts are
+  therefore unchanged. The 380-function import identity is now checked
+  explicitly against `native/src/exports.map`.
 
 Independent technical review is requested on the parser grammar, immutable
 crosswalk and fail-closed negative controls. Delivery commit and hosted
