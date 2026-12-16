@@ -14,7 +14,7 @@ from ams_mel import AbiVersion, abi_version
 from ams_mel import _native, _native_common
 
 
-class CommonAbiTests(unittest.TestCase):
+class AbiTests(unittest.TestCase):
     def test_partition_binds_exactly_its_domain_exports(self) -> None:
         abi_support.check_partition(self, _native_common, "common")
 
