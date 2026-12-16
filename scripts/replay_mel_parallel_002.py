@@ -254,4 +254,3 @@ if __name__ == '__main__':
                     pr336=replay336(args.output, candidate), pr333=evaluate333(args.output, candidate))
     (args.output / 'replay.json').write_text(json.dumps(manifest, indent=2, sort_keys=True)+'\n')
     print(json.dumps(manifest, indent=2, sort_keys=True)[:4000])
-

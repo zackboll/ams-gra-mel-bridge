@@ -389,4 +389,3 @@ These are intentional shared contracts that still require coordination:
   #329's own validator extension needed one manual merge (section 7).
 - `ams_mel.__all__` order after the frozen 54 names is derived (section 5),
   not historical.
-

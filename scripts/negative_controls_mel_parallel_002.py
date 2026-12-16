@@ -134,4 +134,3 @@ if __name__ == '__main__':
     require(results[-1]['returncode'] == 0, 'positive control failed')
     require(all(r['rejected'] for r in results[:-1]), 'a negative control was not rejected')
     print('positive control passed;', len(results)-1, 'negative controls rejected')
-

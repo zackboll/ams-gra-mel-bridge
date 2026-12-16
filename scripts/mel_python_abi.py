@@ -321,4 +321,3 @@ def check_exports(index, exports_map):
     for name, domain in sorted(index.functions.items()):
         owner = name[8:10] if name.startswith(('ams_mel_ir_', 'ams_mel_rf_')) else COMMON
         require(domain == owner, f'native binding in the wrong partition: {name} ({domain})')
-

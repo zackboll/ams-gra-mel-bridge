@@ -353,4 +353,3 @@ if __name__ == '__main__':
     manifest = matrix(args.output, candidate, args.jobs)
     (args.output / 'qualification.json').write_text(json.dumps(manifest, indent=2, sort_keys=True)+'\n')
     print('qualified', manifest['final_tree'])
-
