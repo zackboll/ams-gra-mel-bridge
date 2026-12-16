@@ -122,7 +122,22 @@ def install(root, candidate):
     """
     merge = run(root, 'git', '-c', 'user.name=q', '-c', 'user.email=q@invalid', 'merge', '--no-ff', '--no-edit',
                 candidate, check=False)
-    require(merge.returncode == 0, 'candidate does not merge with the proposal:\n'+merge.stdout+merge.stderr)
+    if merge.returncode == 0:
+        return []
+    conflicts = git(root, 'diff', '--name-only', '--diff-filter=U').splitlines()
+    require(conflicts == ['scripts/mel_facets.py'], 'unexpected port conflict: '+', '.join(conflicts))
+    # Documented port step: both sides edit the same binding_fields statement.
+    # Keep the proposal's extension and replace only the retired __init__.py
+    # text lookup with the source-composed export set.
+    git(root, 'checkout', '--ours', '--', 'scripts/mel_facets.py')
+    path = root / 'scripts/mel_facets.py'
+    text = path.read_text()
+    old = "'\"'+symbol+'\"' in sources.read('python/ams_mel/__init__.py')"
+    require(text.count(old) == 1, 'port anchor changed in scripts/mel_facets.py')
+    path.write_text(text.replace(old, 'symbol in sources.python_exports()'))
+    git(root, 'add', 'scripts/mel_facets.py')
+    git(root, 'commit', '-q', '--no-edit')
+    return ['scripts/mel_facets.py: keep proposal hunk; export lookup -> sources.python_exports()']
 
 
 def reproduce_original(folder):
@@ -153,7 +168,7 @@ def replay329(folder, candidate, base):
         # the Python collision remains behind it (reproduced separately above).
         require(check.returncode, 'unported #329 unexpectedly validates on current main')
         (folder / 'unported-329-current-main.log').write_text(check.stdout + check.stderr)
-        install(root, candidate)
+        steps = install(root, candidate)
         ported = port_record(root, TASK329, 'mel-parallel-002-replay-329', CONSUMERS329)
         git(root, 'add', '-A')
         git(root, 'commit', '-q', '-m', 'Replay #329 on MEL-PARALLEL-002 declaration evidence')
@@ -177,7 +192,8 @@ def replay329(folder, candidate, base):
         flags = 'ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const'
         require(ledger[flags]['status']['python'] == 'complete', 'lost #334 decision')
         return dict(original=original, adapted=git(root, 'rev-parse', 'HEAD'),
-                    adapted_tree=git(root, 'rev-parse', 'HEAD^{tree}'), decisions=decisions, **ported)
+                    adapted_tree=git(root, 'rev-parse', 'HEAD^{tree}'), decisions=decisions,
+                    port_steps=steps, **ported)
     finally:
         git(ROOT, 'worktree', 'remove', '--force', str(root))
 
