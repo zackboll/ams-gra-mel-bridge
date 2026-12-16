@@ -24,6 +24,7 @@ from mel_inventory import ROOT, require
 PR329 = '6077ab1b62d57d46f273225c56cf78073b8a551a'
 PR333 = 'b2fc6647a94bc5a2edc3497bb45c40b03a98a4f8'
 PR336 = 'dce6e979650057885c244dba170270340cbc2a2e'
+PRE335 = '1d1a34d8815a4b21c59ce50851cc10ab8b49f385'  # main after #334, before #335
 TASK329 = 'docs/coverage/changes/python/ir/mel-coverage-002-python-prioritized-audit.json'
 TASK336 = 'docs/coverage/changes/python/ir/py-mel-045-scheduling-buffer-registration.json'
 NOTE = 'docs/mel-parallel-002-python-parallel-development.md'
@@ -107,18 +108,38 @@ def port_record(root, task_path, name, consumers):
 
 
 
-INSTALL = ('scripts', 'python/ams_mel', 'python/tests', 'docs/tools/python_api_reference.py',
-           'docs/coverage/history/mel-parallel-002-python.json', NOTE)
 # #329's Python consumers of the package API (its Prioritized audit symbols).
 CONSUMERS329 = ('SchedulingPrioritizedTrackListCommand', 'SchedulingTrackData', 'TaskKind', 'TrackListResponse',
                 'TrackListRequest', 'TrackListCompleted', 'TrackListRejected')
 
 
 def install(root, candidate):
-    """Install candidate infrastructure only; leave proposal feature bytes alone."""
-    git(root, 'checkout', candidate, '--', *INSTALL)
-    for path in git(root, 'ls-files', 'python/tests/abi_probe.c').splitlines():
-        git(root, 'rm', '-q', path)
+    """Integrate the candidate exactly as a proposal owner would: an ordinary merge.
+
+    Proposal-owned feature bytes and validator extensions (for example #329's
+    outbound projection in mel_facets.py) are retained by Git; only genuinely
+    overlapping hunks would require manual review and fail this replay.
+    """
+    merge = run(root, 'git', '-c', 'user.name=q', '-c', 'user.email=q@invalid', 'merge', '--no-ff', '--no-edit',
+                candidate, check=False)
+    require(merge.returncode == 0, 'candidate does not merge with the proposal:\n'+merge.stdout+merge.stderr)
+
+
+def reproduce_original(folder):
+    """The Python collision on the pre-#335 main that merged #334 (1d1a34d)."""
+    root = folder / 'original-329-334'
+    git(ROOT, 'worktree', 'add', '--detach', str(root), PRE335)
+    try:
+        git(root, 'merge', '--no-ff', '--no-edit', '-q', PR329)
+        check, delta = coverage(root, PRE335)
+        text = check.stdout + check.stderr
+        require(check.returncode and "contradictory evidence for ('python/ams_mel/__init__.py', '@context')" in text,
+                'original #329/#334 rejection not reproduced')
+        (folder / 'original-329-334.log').write_text(text + '\n--- delta ---\n' + delta.stdout + delta.stderr)
+        return dict(base=PRE335, merge=git(root, 'rev-parse', 'HEAD'), tree=git(root, 'rev-parse', 'HEAD^{tree}'),
+                    rejection=text.strip().splitlines()[-1])
+    finally:
+        git(ROOT, 'worktree', 'remove', '--force', str(root))
 
 
 def replay329(folder, candidate, base):
@@ -128,14 +149,18 @@ def replay329(folder, candidate, base):
         git(root, 'merge', '--no-ff', '--no-edit', '-q', PR329)
         original = git(root, 'rev-parse', 'HEAD')
         check, _ = coverage(root, base)
-        require(check.returncode and "contradictory evidence for ('python/ams_mel/__init__.py', '@context')"
-                in check.stderr + check.stdout, 'original #329/#334 rejection not reproduced')
-        (folder / 'original-329-334.log').write_text(check.stdout + check.stderr)
+        # On post-#335 main #329's Rust whole-file checkpoint is rejected first;
+        # the Python collision remains behind it (reproduced separately above).
+        require(check.returncode, 'unported #329 unexpectedly validates on current main')
+        (folder / 'unported-329-current-main.log').write_text(check.stdout + check.stderr)
         install(root, candidate)
         ported = port_record(root, TASK329, 'mel-parallel-002-replay-329', CONSUMERS329)
         git(root, 'add', '-A')
         git(root, 'commit', '-q', '-m', 'Replay #329 on MEL-PARALLEL-002 declaration evidence')
-        changed = git(root, 'diff', '--name-only', original, 'HEAD', '--', 'ada', 'native', 'rust').splitlines()
+        # Every proposal-owned production byte survives: only candidate-owned files differ from #329.
+        own = set(git(root, 'diff', '--name-only', git(root, 'merge-base', base, PR329), PR329).splitlines())
+        changed = [p for p in git(root, 'diff', '--name-only', PR329, 'HEAD', '--', 'ada', 'native', 'rust', 'python').splitlines()
+                   if p in own]
         require(not changed, 'replay changed proposal production inputs: '+', '.join(changed))
         record = 'docs/coverage/changes/python/ir/py-mel-044-buffer-foundation.json'
         require(git(root, 'rev-parse', 'HEAD:'+record) == git(root, 'rev-parse', base+':'+record),
@@ -208,7 +233,8 @@ if __name__ == '__main__':
     args.output.mkdir()
     candidate = git(ROOT, 'rev-parse', args.candidate+'^{commit}')
     base = git(ROOT, 'rev-parse', args.base+'^{commit}')
-    manifest = dict(candidate=candidate, base=base, pr329=replay329(args.output, candidate, base),
+    manifest = dict(candidate=candidate, base=base, original=reproduce_original(args.output),
+                    pr329=replay329(args.output, candidate, base),
                     pr336=replay336(args.output, candidate), pr333=evaluate333(args.output, candidate))
     (args.output / 'replay.json').write_text(json.dumps(manifest, indent=2, sort_keys=True)+'\n')
     print(json.dumps(manifest, indent=2, sort_keys=True)[:4000])
