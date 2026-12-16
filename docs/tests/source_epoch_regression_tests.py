@@ -38,19 +38,26 @@ class GeneratedSourceTests(unittest.TestCase):
         cls.git('config', 'user.name', 'Documentation Regression Fixture')
         cls.git('config', 'user.email', 'fixture@example.invalid')
         cls.target = cls.git('rev-parse', 'HEAD')
-        path = cls.repo / 'ada/src/ams-mel-rf-product_rx.ads'
-        cls.original = path.read_text()
-        addition = ('\n   subtype Qualification_Observation_Count is Natural;\n'
-                    '   --  Count observed values without retaining a native owner.\n')
-        if cls.original.count('\nprivate\n') != 1:
-            raise ValueError('test requires one private section in Product_Rx specification')
-        path.write_text(cls.original.replace('\nprivate\n', addition + '\nprivate\n'))
+        # Add a fixture-owned unit. The existing public MEL specifications
+        # are covered by immutable evidence and may not be edited solely to
+        # exercise a documentation-only synthetic source addition.
+        cls.fixture_path = 'ada/src/ams-mel-rf-qualification_probe.ads'
+        path = cls.repo / cls.fixture_path
+        if path.exists():
+            raise ValueError('documentation fixture would replace production source')
+        path.write_text(
+            'package AMS.MEL.RF.Qualification_Probe is\n'
+            '   subtype Qualification_Observation_Count is Natural;\n'
+            '   --  Count observed values without retaining a native owner.\n'
+            'end AMS.MEL.RF.Qualification_Probe;\n')
         cls.git('add', '-A')
         cls.git('commit', '-qm', 'ordinary documented Ada addition')
         cls.candidate = cls.git('rev-parse', 'HEAD')
         cls.prefix = epoch.toolchain(os.environ['GNATDOC_PREFIX'])
         cls.output = cls.directory / 'epoch'
         cls.value = epoch.qualify(cls.repo, cls.target, cls.candidate, cls.output, cls.prefix)
+        cls.publication_root = cls.directory / 'publication-source'
+        epoch.export_publication(cls.repo, cls.candidate, cls.publication_root)
 
     @classmethod
     def git(cls, *args):
@@ -138,8 +145,8 @@ class GeneratedSourceTests(unittest.TestCase):
                 report = json.loads((directory / 'epoch.json').read_bytes())
                 from ada_examples import References
                 with self.assertRaises(ValueError):
-                    epoch.verify_presentation(directory / 'pristine', self.repo, {'native': report['native']},
-                                              References(self.repo, directory / 'pristine', ledger=report['native']),
+                    epoch.verify_presentation(directory / 'pristine', self.publication_root, {'native': report['native']},
+                                              References(self.publication_root, directory / 'pristine', ledger=report['native']),
                                               directory / 'published', deep=True)
 
     def test_current_source_required_occurrences_include_operational_subtype(self):
@@ -355,10 +362,12 @@ class GeneratedSourceTests(unittest.TestCase):
         directory = Path(temp.name)
         repo = directory / 'source'
         subprocess.run(['git', 'clone', '-q', '--shared', str(self.repo), str(repo)], check=True)
-        path = repo / 'ada/src/ams-mel-rf-product_rx.ads'
-        path.write_text(self.original.replace('\nprivate\n',
-                        '\n   subtype Undocumented_Count is Natural;\n'
-                        '   function Undocumented_Value (Input : Natural) return Natural;\n\nprivate\n'))
+        path = repo / self.fixture_path
+        path.write_text(
+            'package AMS.MEL.RF.Qualification_Probe is\n'
+            '   subtype Undocumented_Count is Natural;\n'
+            '   function Undocumented_Value (Input : Natural) return Natural is (Input);\n'
+            'end AMS.MEL.RF.Qualification_Probe;\n')
         subprocess.run(['git', '-C', str(repo), 'add', '-A'], check=True)
         subprocess.run(['git', '-C', str(repo), '-c', 'user.name=Documentation Test',
                         '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'undocumented addition'], check=True)
