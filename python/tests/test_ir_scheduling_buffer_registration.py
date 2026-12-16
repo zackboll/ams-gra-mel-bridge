@@ -186,9 +186,9 @@ class CloseBoundaryTests(unittest.TestCase):
 
 class RegistrationScenario(foundation.MockScenario):
     def setUp(self):
-        directory = self.enterContext(tempfile.TemporaryDirectory(prefix="py-registration-"))
-        self.log = Path(directory) / "events"
-        self.enterContext(mock.patch.dict(os.environ, AMS_MEL_TEST_LIFETIME_LOG=str(self.log)))
+        # The parent supplies a fresh log for this process. Do not mutate the
+        # provider's environment while native worker threads may be running.
+        self.log = Path(os.environ["AMS_MEL_TEST_LIFETIME_LOG"])
 
     def scheduling(self, profile):
         session = self.open("registration020-" + profile)
@@ -711,8 +711,10 @@ CASES = {f"{op}-{outcome}": ("provider_failure", op, outcome)
 
 class CompiledMockTests(unittest.TestCase):
     def isolated(self, case):
-        result = subprocess.run([sys.executable, "-W", "error", __file__, case],
-                                capture_output=True, text=True, timeout=45)
+        with tempfile.TemporaryDirectory(prefix="py-registration-") as directory:
+            env = dict(os.environ, AMS_MEL_TEST_LIFETIME_LOG=str(Path(directory) / "events"))
+            result = subprocess.run([sys.executable, "-W", "error", __file__, case],
+                                    env=env, capture_output=True, text=True, timeout=45)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_example(self):

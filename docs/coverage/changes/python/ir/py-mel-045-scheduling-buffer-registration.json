@@ -1540,7 +1540,7 @@
     {
       "path": "python/tests/test_ir_scheduling_buffer_registration.py",
       "unit": "CompiledMockTests.isolated",
-      "sha256": "cc89204b85e10da89009dd7d5501fac0d2274cb98bcbd0dfe9561ad312c32f50",
+      "sha256": "aa1c55701d004a23d0b846657f6364fa9541b50d2e76f53d5674005bf844f8e7",
       "affected": [
         "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
         "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
@@ -1910,7 +1910,7 @@
     {
       "path": "python/tests/test_ir_scheduling_buffer_registration.py",
       "unit": "RegistrationScenario.setUp",
-      "sha256": "e1c9cb269ae5a3d1b729beed52f92aa47b912a21a6d82c052102973259a79ebb",
+      "sha256": "e2d152c347a4d499b9da40418abd572b5dfba5412c4a0d76e00b3ac703b09dcf",
       "affected": [
         "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
         "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
