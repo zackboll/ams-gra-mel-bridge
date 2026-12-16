@@ -93,3 +93,72 @@ GPU/RDMA allocation, native/ABI/raw binding changes, enum coverage changes,
 or Ada/Rust changes. Qualification is against the Linux LP64 compiled mock only;
 no claim is made about real-provider support, hardware, callbacks outside shared
 ownership, 32-bit platforms, or concurrent Close of the same Python wrapper.
+
+## Qualification ledger
+
+- Starting and incorporated main: `1d1a34d8815a4b21c59ce50851cc10ab8b49f385`
+  (tree `d28389195dd53a9242b725c6dfa7c7951e8430b8`, merge of #334).
+- Implementation: `30282f9cc5cd60f6b0b201ad297f983f5082a4cd`
+  (tree `f2b50d0b32be2c84497a685c78fa7d8d96fcd0a8`); test harness environment
+  isolation and resealed test scopes: `aa4e4eaaca115f5cbe45d9b50ffb437c17703eb8`
+  (tree `9799da5ccf1e34d1692cce6b43eee90c1c78b4bf`). The PR records delivered
+  HEAD, its tree, and the separate hosted integration identity.
+- Unchanged native tree `4a9c7b853dffce8e2ca9c4ccb687801d342e1b28`; vendor tree
+  `47a16b10c1382f84814d63549f1d082c852d1c79`. Separate GCC Release CMake builds
+  with `AMS_MEL_BUILD_TESTS=OFF` were byte-identical (SHA-256
+  `67bbd5c167ca8830aa814b0b8446ba05be364a34b8caa01e44fd7ca20e141bbe`).
+  `readelf --dyn-syms -W` comparison: **380** identical versioned `ams_mel_*`
+  name/type/binding/visibility rows (`AMS_MEL_0.1`); SONAME
+  `libams_mel_c.so.0`, same `NEEDED` entries, no RPATH/RUNPATH and no test exports.
+
+### Local commands and results
+
+| Command or selection | Observed result |
+| --- | --- |
+| `make test-native` | 1,395/1,395. Focused native CTest selection `^(channel_buffer_registration_scheduling_\|scheduling_buffer_registration020-)`: 24/24. |
+| `make test-rust` | 1,146 passed, 18 ignored, none failed. |
+| `make test-ada`; `alr -n -C ada build`; `alr -n -C ada/tests run` | Passed; no Ada source or pin changes. |
+| `python3 -W error -m unittest -v test_ir_scheduling_buffer_registration` | 38/38: 23 Scheduling scenarios corresponding to RUST-IR-036, two additional deterministic overlapping operations, six family smoke tests, six boundary tests and the example. |
+| Focused Python revalidation (`test_ir_scheduling_buffer_registration`, `test_ir_scheduling_disable`, `test_ir_scheduling_foundation`, `test_ir_track_foundation`, `test_ir_stacked_foundation`, `test_ir_buffer`, `test_ir_common_comms_metadata`, `test_common_channel`) | 263/263. |
+| `python3 -W error scripts/test_scheduling_buffer_registration_python_mutations.py` | 10/10, each intact/mutated/restored 0/1/0. Exact Return and sentinel, explicit Success, both final owner checks, all three refusal recoveries, changed pointer and oversized empty-looking diagnostic controls. |
+| Deterministic lifetime repetitions | 120/120 Python subprocess invocations (ten scenarios ×12). 72/72 native Clang sanitizer invocations (six scenarios ×12 with CTest `--repeat until-fail:12`). |
+| `make check-mel-api-coverage`; `MEL_BASE=origin/main make check-mel-api-coverage-delta` | 103 IR/49 MEL controls; delta passed, 16 explicit transitions and one derived Scheduling interface roll-up, zero regressions, denominator/exclusion changes or unverified promotions. |
+| `make test-docs-ci` | 145 tests in nine suites, including 27 generated Python reference tests. |
+| `python3 scripts/check_final_newlines.py`; `python3 scripts/check_doc_source_integrity.py`; `git diff --check origin/main HEAD` | Passed; 825 vendor hashes and eight workflows verified. |
+
+Both seven-stream scenarios assert exact delivery order for registration,
+Enable/CommsTest, Disable and unregister, and count the Comms drop independently
+of the Scheduling FIFOs. Refused Close preserves admission and queues; terminal
+Close stops admission, preserves queued reports, and defers detach across two
+pending common requests. The last request is released through a mock barrier;
+the completion-owner and native wait-and-seal probes verify worker retirement
+and DSO unload independently. Probes are test-fixture evidence, not a public
+quiescence guarantee.
+
+### Sanitizer and development observations
+
+Clang 19.1.7 Debug CMake facade and mock were built separately with
+`-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -shared-libasan`.
+The focused C matrix passed 22/22 with LeakSanitizer and 2/2 intentionally
+retaining failed Enable/Disable cases with leak detection off. Python preloaded
+the matching runtime and passed all 38 focused tests with fatal ASan/UBSan and
+`detect_leaks=0`. The releasing public-only example passed with leak detection
+on. The distro CPython test harness also exposed a 741-byte allocation from
+Python bytecode loading under LeakSanitizer; a no-registration fixture on the
+incorporated base reproduced the same allocation. All **29/29** fully releasing
+compiled-mock Python cases passed with `detect_leaks=1` against the same
+instrumented binaries when using a fresh empty `PYTHONPYCACHEPREFIX` and
+`PYTHONDONTWRITEBYTECODE=1` to load source instead of cached bytecode. No sanitizer
+suppression was added.
+
+Early test iterations corrected fixture names and a documentation link
+expectation. A full Python attempt exposed the required `ChannelView` public
+member baseline update. Later concurrent validation of the mutable CMake test
+build caused subprocess `file too short`/`invalid ELF header` errors; independent
+focused runs used a read-only-by-convention binary snapshot, and aggregate gates
+were rerun serially. The first documentation attempt used an old enhancer at an
+existing path, and a later run detected a moving source revision during its
+identity check. Final document qualification uses a fixed checkout and pinned
+tools, without modifying the documentation policy or its pins. Previously
+recorded intermittent Stacked KeepAlive and CameraProtect finalization findings
+are unrelated and are not cleared by this focused campaign.
