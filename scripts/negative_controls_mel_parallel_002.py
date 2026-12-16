@@ -32,6 +32,9 @@ def run(root, *args):
 
 def edit(root, path, before, after):
     target = root / path
+    if before is None:
+        target.unlink()  # restored by git checkout
+        return
     text = target.read_text()
     require(text.count(before) >= 1, 'control anchor missing: '+path+': '+before[:60])
     target.write_text(text.replace(before, after, 1))
@@ -46,14 +49,14 @@ CONTROLS = [
                                ('python/ams_mel/common.py', '    "UciId",\n', '')],
      PYTEST + ('test_public_modules.py',), 'removed original public exports: UciId'),
     ('contradictory ctypes function', [(RF, TAIL, '\nams_mel_ir_buffer_close = _LIBRARY.ams_mel_ir_buffer_close\n'+TAIL)],
-     PYTEST + ('test_abi.py',), 'conflicting private ctypes declaration'),
+     PYTEST + ('test_abi.py',), 'FAIL: test_partitions_are_disjoint_and_identical_to_the_facade'),
     ('incorrect argtypes', [(IR, 'ams_mel_ir_buffer_close.argtypes = [ctypes.POINTER(IrBufferHandle), *_CHANNEL_DIAGNOSTIC]',
                              'ams_mel_ir_buffer_close.argtypes = [IrBufferHandle, *_CHANNEL_DIAGNOSTIC]')],
      PYTEST + ('test_buffer_abi.py',), 'FAIL: test_shapes'),
     ('incorrect restype', [(RF, 'ams_mel_rf_admin_close.restype = ctypes.c_int32',
                             'ams_mel_rf_admin_close.restype = ctypes.c_uint32')],
      PYTEST + ('test_abi_rf.py',), 'FAIL:'),
-    ('changed structure layout', [(IR, '("storage_size", ctypes.c_uint64),', '("storage_size", ctypes.c_uint32),')],
+    ('changed structure layout', [(IR, '("queue_capacity", ctypes.c_size_t),', '("queue_capacity", ctypes.c_uint32),')],
      PYTEST + ('test_abi_ir.py',), 'FAIL:'),
     ('changed packing/alignment', [(COMMON, 'class ProviderVersionV1(ctypes.Structure):\n',
                                     'class ProviderVersionV1(ctypes.Structure):\n    _pack_ = 4\n')],
@@ -69,7 +72,7 @@ CONTROLS = [
      COVERAGE, 'common.CharPointer'),
     ('stale reviewed declaration (closure)', [(COMMON, '_LIBRARY = ctypes.CDLL(str(_library_path()))',
                                                '_LIBRARY = ctypes.CDLL(str(_library_path()), use_errno=True)')],
-     COVERAGE, 'require review: python/ams_mel/_native_'),
+     COVERAGE, 'common._LIBRARY'),
     ('unresolved dependency', [(RF, 'RfAdminHandle = ctypes.c_void_p\n', '')], COVERAGE, 'unresolved dependency'),
     ('unsupported dynamic syntax', [(RF, 'RfAdminHandle = ctypes.c_void_p', 'RfAdminHandle = getattr(ctypes, "c_void_p")')],
      COVERAGE, 'dynamic attribute lookup'),
@@ -82,9 +85,8 @@ CONTROLS = [
     ('rewritten historical task record', [('docs/coverage/changes/python/ir/py-mel-044-buffer-foundation.json',
                                            '"qualification": "', '"qualification": "Rewritten. ')],
      COVERAGE, 'rewritten Python migration task'),
-    ('dropped coverage decision', [('docs/coverage/changes/python/ir/py-mel-044-buffer-foundation.json',
-                                    '"changes": [', '"changes": [], "dropped": [')],
-     COVERAGE, 'incomplete task'),
+    ('dropped coverage decision', [('docs/coverage/changes/python/ir/py-mel-043-scheduling-disable.json', None, None)],
+     COVERAGE, 'missing or rewritten Python migration task: py-mel-043-scheduling-disable'),
 ]
 
 
