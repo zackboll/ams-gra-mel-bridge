@@ -1,7 +1,6 @@
 """Exact crosswalk for the merged Rust sys whole-file evidence retired by MEL-PARALLEL-001."""
 from collections import defaultdict
 import json
-import re
 
 from mel_inventory import load, require, sha
 from mel_rust_abi import PATH, PREFIX, check_exports
@@ -63,7 +62,10 @@ def validate(root, sources, checkpoints):
         require(evidence == checkpoint(abi, name), 'Rust ABI declaration or dependencies require review: '+unit)
 
 
-def dispatch_roots(fragment):
-    """Direct `sys::` references; aliases and called helpers need human review."""
-    code = re.sub(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"', ' ', fragment)
-    return set(re.findall(r'\bsys\s*::\s*([A-Za-z_]\w*)', code))
+def dispatch_roots(fragment, abi):
+    """Direct ABI references; local aliases and called helpers need human review.
+
+    Delegates to the fail-closed token extractor, which also sees fully
+    qualified `ams_mel_sys::` paths and declaration names passed to macros.
+    """
+    return abi.references(fragment)

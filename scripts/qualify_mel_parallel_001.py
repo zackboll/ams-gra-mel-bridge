@@ -63,11 +63,12 @@ def track_evidence(root):
             if 'abi' in row:
                 requested[row['abi']].add(item['id'])
     rust_paths = {s['path'] for s in migrated['sources'] if s['path'].startswith('rust/')}
+    index = Inventory((root / PATH).read_text())
     for path in sorted(rust_paths):
         docs = fragments(path, (root / path).read_text())
         for source in migrated['sources']:
             if source['path'] == path:
-                for name in dispatch_roots(docs[source['unit']]):
+                for name in dispatch_roots(docs[source['unit']], index):
                     requested[name].update(source['affected'])
     source_checks(root, migrated, requested)
     (root / TRACK_TASK).unlink()

@@ -18,6 +18,16 @@ LEX = re.compile(r'\s+|//[^\n]*|/\*|"(?:\\.|[^"\\\n])*"|'
                  r'0[xX][0-9a-fA-F_]+|[0-9][0-9_]*|[A-Za-z_][A-Za-z_0-9]*|'
                  r'::|->|=>|\.\.\.|[{}\[\](),:;=*!#$<>.\-]')
 BUILTINS = set('u8 u16 u32 u64 i8 i16 i32 i64 usize isize f32 f64 c_char c_void'.split())
+LINKAGE = {'link', 'link_name', 'link_section'}
+# Reviewed Rust foreign identity -> imported symbol pairs that differ. Every
+# other foreign function must import exactly its own name. None exist today.
+REVIEWED_IMPORTS = {}
+# Consumer (safe crate) source: skip comments and every literal form so that
+# only code tokens can name an ABI declaration.
+CONSUMER = re.compile(r'''\s+|//[^\n]*|/\*|[bc]?r(#*)"|[bc]?"(?:\\[\s\S]|[^"\\])*"|'''
+                      r'''b?'(?:[^'\\\n]|\\(?:[nrt\\0'"]|x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]{1,6}\}))'|'''
+                      r''''[A-Za-z_]\w*|(?:r#)?[A-Za-z_]\w*|\$[A-Za-z_]\w*|[0-9]\w*|::|\S''')
+CRATE = ('sys', 'ams_mel_sys')
 SPAN = '''macro_rules! span {
     ($n:ident,$t:ty) => {
         #[repr(C)] #[derive(Clone, Copy, Debug)]
@@ -231,6 +241,11 @@ class Parser:
         self.take(pattern=re.compile(r'"[A-Za-z0-9_-]+"'))
         self.take('{')
         owner = tuple(self.items[context:self.pos])
+        # Block attributes (including conditional linkage) are hashed into
+        # each enclosed declaration. With no declaration to carry them, an
+        # added linkage requirement would be invisible to every review.
+        if self.peek() == '}':
+            raise Unsupported('unsupported empty foreign block')
         while not self.eat('}'):
             start = self.pos
             attrs = self.attrs()
@@ -267,6 +282,9 @@ class Parser:
         self.visibility()
         self.eat('unsafe')
         kind = self.take()
+        if kind != 'extern' and any(LINKAGE & set(raw) for _, raw in attrs):
+            # Never accept linkage that no foreign declaration carries.
+            raise Unsupported('linkage attribute outside a foreign block')
         if kind == 'extern':
             if any('link_name' in raw or 'link_section' in raw for _, raw in attrs):
                 raise Unsupported('unsupported linkage attribute on extern block')
@@ -403,6 +421,70 @@ class Inventory:
         return [(name, self.local[name]) for name in sorted(self.closure(roots))]
 
 
+    def imported(self, name):
+        """The typed foreign function a claimed ABI identity must resolve to."""
+        decl = self.declarations.get(name)
+        require(decl is not None and decl.kind == 'fn',
+                'claimed Rust ABI identity is not a foreign function: '+name)
+        require(decl.symbol == REVIEWED_IMPORTS.get(name, name),
+                f'Rust ABI import mismatch: {name} -> {decl.symbol}')
+        return decl.symbol
+
+    def references(self, fragment):
+        """Every ABI declaration a consumer source fragment can name directly.
+
+        Deliberately a superset: any code token spelling a declaration name
+        counts, including bare names passed to local macros. Comments and
+        literals are skipped. Spellings that could reach the crate without a
+        recognizable name (renamed imports, unknown paths, unterminated
+        literals) are rejected rather than ignored.
+        """
+        found, items, pos = set(), [], 0
+        while pos < len(fragment):
+            match = CONSUMER.match(fragment, pos)
+            token, pos = match[0], match.end()
+            if token == '/*':
+                depth = 1
+                while depth:
+                    end = re.compile(r'/\*|\*/').search(fragment, pos)
+                    if end is None:
+                        raise Unsupported('unterminated block comment in consumer source')
+                    depth += 1 if end[0] == '/*' else -1
+                    pos = end.end()
+            elif match[1] is not None:
+                end = fragment.find('"'+match[1], pos)
+                if end < 0:
+                    raise Unsupported('unterminated raw literal in consumer source')
+                pos = end + 1 + len(match[1])
+            elif token == '"' or token[:2] in ('b"', 'c"') and len(token) == 2:
+                raise Unsupported('unterminated literal in consumer source')
+            elif not (token.isspace() or token.startswith('//') or token[-1:] in '"\'' and
+                      (token[0] in '"\'' or token[:2] in ('b"', 'c"', "b'"))):
+                items.append(token.removeprefix('r#'))
+        in_use = False
+        for index, token in enumerate(items):
+            following = items[index+1:index+3]
+            previous = items[index-1] if index else ''
+            if token == 'use':
+                in_use = True
+            elif token == ';':
+                in_use = False
+            if token in self.declarations:
+                found.add(token)
+            elif token in CRATE and following[:1] == ['::']:
+                target = following[1:2]
+                # `sys::$ty` in a local macro names its argument; `{` and `*`
+                # import declarations whose uses are bare tokens. Both remain
+                # visible because every bare declaration token is collected.
+                require(target and (target[0] in self.declarations or target[0][0] in '${*'),
+                        'unresolved Rust ABI reference: '+token+'::'+''.join(target))
+            elif in_use and token == 'as' and (previous in self.declarations or
+                                               previous in CRATE and following[:1] != ['sys']):
+                # A renamed declaration or crate would hide later references.
+                raise Unsupported('renamed Rust ABI import: '+previous+' as '+''.join(following[:1]))
+        return found
+
+
 def check_exports(abi, text):
     # Match the complete version script, not a bag of names from comments.
     match = re.fullmatch(r'\s*AMS_MEL_0\.1\s*\{\s*global:\s*'
@@ -411,3 +493,10 @@ def check_exports(abi, text):
     symbols = re.findall(r'ams_mel_\w+', match[1])
     require(len(symbols) == len(set(symbols)) and set(symbols) == abi.exports,
             'Rust ABI declaration/export inventory mismatch')
+    # Set parity alone accepts exchanged link names. Each foreign identity
+    # must import its own symbol unless the pair is explicitly reviewed.
+    mismatched = sorted(f'{name} -> {decl.symbol}' for name, decl in abi.declarations.items()
+                        if decl.kind == 'fn' and decl.symbol != REVIEWED_IMPORTS.get(name, name))
+    require(not mismatched, 'Rust ABI import mismatch: '+', '.join(mismatched))
+    stale = sorted(set(REVIEWED_IMPORTS) - {n for n, d in abi.declarations.items() if d.kind == 'fn'})
+    require(not stale, 'reviewed Rust ABI import without a declaration: '+', '.join(stale))

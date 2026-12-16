@@ -68,6 +68,9 @@ class Sources:
             require(re.search(r'\bpub\s+fn\s+'+symbol+r'\s*\([^;{}]*\)[^;{}]*\{', ir.uncomment(body)),
                     'Rust public body: '+path+':'+symbol)
             require(re.search(r'\bsys::'+abi+r'\b', ir.uncomment(code)), 'Rust ABI link: '+abi)
+            # The claimed identity must be the typed foreign function that
+            # imports that exact native symbol, not merely an exported name.
+            require(self.rust_abi().imported(abi) == abi, 'Rust ABI link: '+abi)
         elif language == 'python':
             require(all(re.fullmatch(r'python/ams_mel/\w+\.py', p) and p not in RAW.values()
                         for p in (path, dispatch)) and re.fullmatch(r'python/tests/test_\w+\.py', test),
@@ -99,7 +102,7 @@ class Sources:
         if status == 'raw_binding_only':
             require(language in RAW and RAW[language] == item['raw'], 'raw path')
             if language == 'rust':
-                require(abi in self.rust_abi().exports, 'raw declaration: '+abi)
+                require(self.rust_abi().imported(abi) == abi, 'raw declaration: '+abi)
             else:
                 require(re.search(r'\b'+abi+r'\.argtypes\s*=', self.read(item['raw'])), 'raw declaration: '+abi)
             return
@@ -316,6 +319,38 @@ def merge_limits(rows, audits):
             row['limit'] = ' '.join(filter(None, [row.get('limit'), audit['limitations']]))
 
 
+def require_rust_roots(entry, sources, checkpoints, key):
+    """Bind a Rust ABI claim to the attested scopes that actually reach it.
+
+    Scope labels are not trusted: the ABI must be referenced by an owned
+    dispatch scope, and every declaration named by any owned public, dispatch
+    or conversion scope (including a whole-file `file` fallback and residual
+    `@context`) needs its own declaration checkpoint. Each checkpoint's
+    complete transitive closure is verified separately by the migration gate.
+    """
+    abi = sources.rust_abi()
+    claimed = entry['abi']
+    abi.imported(claimed)
+    require('dispatch' in entry, 'Rust ABI evidence without a dispatch: '+key)
+    roots, callers = {claimed}, []
+    for field in ('public', 'dispatch', 'conversion'):
+        path = entry.get(field)
+        if not path:
+            continue
+        units = sources.fragments(path)
+        for owned_path, unit in sorted(checkpoints):
+            if owned_path != path:
+                continue
+            require(unit in units, 'stale Rust source scope: '+path+'#'+unit)
+            names = abi.references(units[unit])
+            roots |= names
+            if field == 'dispatch' and claimed in names:
+                callers.append(unit)
+    require(callers, 'no attested dispatch scope references Rust ABI '+claimed+': '+entry['dispatch'])
+    names = {u.removeprefix(rust_abi.PREFIX) for p, u in checkpoints if p == rust_abi.PATH}
+    require(roots <= names, 'missing Rust ABI declaration scopes: '+', '.join(sorted(roots - names)))
+
+
 def check_change(lang, key, row, records, sources, audit, name, checkpoints):
     record = records[key]
     require('legacy' not in row, 'new evidence must identify current implementation: '+name)
@@ -343,13 +378,7 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints):
         sources.provider_call(row, record)
     for entry in (row, row.get('owner', {}), audit or {}):
         if lang == 'rust' and 'abi' in entry:
-            dispatch = entry['dispatch']
-            roots = {entry['abi']}
-            for path, unit in checkpoints:
-                if path == dispatch and unit.split('.')[-1] == entry['symbol']:
-                    roots |= migration.dispatch_roots(sources.fragments(path)[unit])
-            names = {u.removeprefix(rust_abi.PREFIX) for p, u in checkpoints if p == rust_abi.PATH}
-            require(roots <= names, 'missing Rust ABI declaration scopes: '+', '.join(sorted(roots - names)))
+            require_rust_roots(entry, sources, checkpoints, key)
         for field in ('public', 'dispatch', 'conversion', 'test'):
             if field in entry:
                 path = entry[field]
