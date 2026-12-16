@@ -205,6 +205,65 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'untrusted PR'):
             ci.identity(self.repo)
 
+    def test_publication_export_regenerates_guide_without_mutating_git_source(self):
+        import check_mel_api_coverage as coverage
+
+        guide = self.repo / 'docs/guides/api-map.html'
+        scope = self.repo / 'docs/coverage/scopes.json'
+        guide.parent.mkdir(parents=True)
+        scope.parent.mkdir(parents=True)
+        guide.write_text('<ul id="mel-coverage-matrix"></ul>')
+        self.git('add', '-A')
+        self.git('commit', '-qm', 'historical authored template')
+        old = self.git('rev-parse', 'HEAD').strip()
+        scope.write_text('{}')
+        self.git('add', '-A')
+        self.git('commit', '-qm', 'structured coverage')
+        head = self.git('rev-parse', 'HEAD').strip()
+        derived = '<ul id="mel-coverage-matrix"><li>Current evidence</li></ul>'
+        with mock.patch.object(coverage, 'validate', return_value=('records', None, 'layers', 'tasks')) as validate, \
+             mock.patch.object(coverage, 'outputs', return_value={'api-map.html': derived}) as outputs:
+            for name in ('generate', 'independent-audit', 'toggle'):
+                target = self.root / name
+                source_epoch.export_publication(self.repo, head, target)
+                validate.assert_called_with(target)
+                outputs.assert_called_with(target, 'records', 'layers', 'tasks')
+                self.assertEqual((target / 'docs/guides/api-map.html').read_text(), derived)
+            self.assertEqual(validate.call_count, 3)
+            historical = self.root / 'historical'
+            source_epoch.export_publication(self.repo, old, historical)
+            self.assertEqual(validate.call_count, 3)
+            self.assertEqual((historical / 'docs/guides/api-map.html').read_bytes(), guide.read_bytes())
+        with mock.patch.object(coverage, 'validate', side_effect=ValueError('stale evidence')), \
+             mock.patch.object(coverage, 'outputs') as outputs:
+            with self.assertRaisesRegex(ValueError, 'stale evidence'):
+                source_epoch.export_publication(self.repo, head, self.root / 'invalid')
+            outputs.assert_not_called()
+        self.assertEqual(guide.read_text(), '<ul id="mel-coverage-matrix"></ul>')
+        self.assertEqual(self.git('status', '--porcelain'), '')
+
+    def test_resize_baseline_controller_uses_only_selected_module_root(self):
+        import resize_baseline
+
+        baseline = self.root / 'baseline'
+        baseline_tools = baseline / 'docs/tools'
+        baseline_tools.mkdir(parents=True)
+        chosen = {name: mock.Mock(__file__=str(baseline_tools / (name + '.py')))
+                  for name in ('docs_ci', 'source_epoch')}
+        with mock.patch.dict(sys.modules, chosen), \
+             mock.patch.object(sys, 'argv', ['resize_baseline.py', '--root', str(baseline)]), \
+             mock.patch.object(sys, 'path', list(sys.path)), \
+             mock.patch.object(resize_baseline.runpy, 'run_path') as run:
+            resize_baseline.main()
+            self.assertEqual(sys.path[:2], [str(baseline_tools), str(baseline / 'scripts')])
+            run.assert_called_once_with(str(ROOT / 'docs/tools/resize_parity.py'), run_name='__main__')
+        with mock.patch.object(sys, 'argv', ['resize_baseline.py', '--root', str(baseline)]), \
+             mock.patch.object(sys, 'path', list(sys.path)), \
+             mock.patch.object(resize_baseline.runpy, 'run_path') as run:
+            with self.assertRaisesRegex(ValueError, 'outside the selected checkout'):
+                resize_baseline.main()
+            run.assert_not_called()
+
     def test_warning_classification_failure_is_retained_not_a_gate(self):
         # Exercise actual generation control flow with isolated fake tool output;
         # the real GNATdoc source-addition case is in explicit source qualification.

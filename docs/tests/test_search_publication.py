@@ -5,12 +5,14 @@ import json
 import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'docs/tools'), str(ROOT / 'scripts')]
 import build_enhanced_site as p
 import search_audit
+import source_epoch as epoch
 import resize_audit
 from local_type_audit import Authority
 from check_doc_coverage import measure
@@ -22,12 +24,16 @@ class SearchPublicationTests(unittest.TestCase):
         cls.directory = Path(os.environ.get('MEL_SEARCH_QUALIFICATION',
                                             ROOT / '.doc-tools/search-qualified'))
         cls.site = cls.directory / 'pristine'
-        cls.report = measure(cls.site, ROOT)
-        cls.authority = Authority(ROOT, cls.site, ledger=cls.report['native'])
+        workspace = tempfile.TemporaryDirectory(prefix='mel-publication-test-')
+        cls.addClassCleanup(workspace.cleanup)
+        cls.root = Path(workspace.name) / 'source'
+        epoch.export_publication(ROOT, 'HEAD', cls.root)
+        cls.report = measure(cls.site, cls.root)
+        cls.authority = Authority(cls.root, cls.site, ledger=cls.report['native'])
         cls.actual = p.files(cls.directory / 'published')
 
     def qualify(self, actual):
-        return search_audit.qualify(ROOT, self.site, self.report, self.authority, actual)
+        return search_audit.qualify(self.root, self.site, self.report, self.authority, actual)
 
     def test_complete_source_native_identity_authorization(self):
         insertion, report = self.qualify(self.actual)

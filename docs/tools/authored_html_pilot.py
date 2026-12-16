@@ -194,7 +194,7 @@ def probe(root, commit, baseline, output):
     site = baseline / 'pristine'
     with tempfile.TemporaryDirectory(prefix='mel-authored-pilot-') as temp:
         exported = Path(temp) / 'source'
-        source_epoch.export(root, commit, exported)
+        source_epoch.export_publication(root, commit, exported)
         source_bytes = {n: (exported / n).read_bytes() for n in feature_source.tree(root, commit)
                         if n != 'docs/gnatdoc-native-anchors.json'}
         report = measure(site, exported)
