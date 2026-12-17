@@ -83,7 +83,7 @@ def binding_fields(lang, spec, sources):
     if lang == 'python':
         require(all(re.fullmatch(r'python/ams_mel/(?!_native|_ffi)\w+\.py', p)
                     for p in (path, spec['conversion'])) and spec['test'].startswith('python/tests/test_') and
-                '"'+symbol+'"' in sources.read('python/ams_mel/__init__.py'), 'unsafe Python type')
+                symbol in sources.python_exports(), 'unsafe Python type')
         fields = {node.target.id for cls in ast.parse(body).body if isinstance(cls, ast.ClassDef) and cls.name == symbol
                   for node in cls.body if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)}
     else:

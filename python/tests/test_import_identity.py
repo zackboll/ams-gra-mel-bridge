@@ -28,6 +28,10 @@ class ImportIdentityTests(unittest.TestCase):
             shadow.mkdir(exist_ok=True)
             # A functional-looking package must not evade the identity contract.
             shutil.copyfile(package / '_native.py', shadow / '__init__.py')
+            # The facade composes sibling partitions; copy them so the shadow
+            # still loads and only the identity assertion can reject it.
+            for partition in package.glob('_native_*.py'):
+                shutil.copyfile(partition, shadow / partition.name)
             script = (
                 'import ams_mel, importlib; from pathlib import Path; '
                 'm=importlib.import_module("ams_mel._native"); '
