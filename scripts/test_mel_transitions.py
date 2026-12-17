@@ -253,10 +253,8 @@ class Integration(unittest.TestCase):
         # Keep the live ctypes and export checkpoints in this isolated native
         # mutation. Otherwise a valid additive lane fails for a missing
         # Python review before reaching the mutated native scope.
-        from mel_python_exports import MODULES
-        paths = {migration.PATH, *python_abi.PATHS, *MODULES}
-        checks = {key: value for key, value in current.items() if key[0] in paths}
-        with self.assertRaisesRegex(ir.Invalid, r'source requires review:\n[^\n]*native/src/ir_health.cpp'):
+        checks = {key: value for key, value in current.items() if (self.root / key[0]).is_file()}
+        with self.assertRaisesRegex(ir.Invalid, r'(?s)source requires review:\n.*\bnative/src/ir_health\.cpp#'):
             evidence.classifications(self.root, self.records, self.legacy, checkpoints=checks)
 
     def test_source_scope_and_regression_revalidation(self):
