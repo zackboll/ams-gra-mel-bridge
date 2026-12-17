@@ -110,6 +110,91 @@ class Sources:
                     for name in conditional_writes(node):
                         bindings[name] = ("ambiguous", name, None)
             self.bindings[module] = bindings
+        self.composed = {}
+        self.compose_native()
+        self.compose_package()
+
+    def compose_native(self):
+        """Bind ``_native`` facade names to their single defining ctypes partition.
+
+        The facade composes ``_PARTITIONS`` with ``_compose(globals(), ...)``.
+        Model only that exact form; a name defined by two partitions is
+        ambiguous unless one is an import of the other's definition.
+        """
+        facade = self.bindings.get("ams_mel._native")
+        if not facade or "_PARTITIONS" not in facade:
+            return
+        partitions = facade["_PARTITIONS"]
+        require(partitions[0] == "assignment" and isinstance(partitions[2][0].value, ast.Tuple),
+                "unsupported ctypes facade composition")
+        modules = []
+        for item in partitions[2][0].value.elts:
+            owner = facade.get(item.id) if isinstance(item, ast.Name) else None
+            require(owner and owner[0] == "module" and owner[1] in self.modules, "unknown ctypes partition")
+            modules.append(owner[1])
+        for module in modules:
+            for name, binding in self.bindings[module].items():
+                if name.startswith("__") or name == "BOUND_FUNCTION_NAMES" or binding[0] in (
+                        "external", "external-module"):
+                    continue
+                target = ("import", module, name)
+                if name in facade:
+                    existing = facade[name]
+                    require(existing[0] == "import" and self.resolve(*existing[1:]) == self.resolve(module, name),
+                            "ambiguous ctypes facade declaration: " + name)
+                    continue
+                facade[name] = target
+
+    def compose_package(self):
+        """Model the one supported package composition without executing it.
+
+        ``__all__ = _compose(globals(), _ORIGINAL_EXPORTS, (common, ir, rf))``
+        binds the frozen original order, then every remaining domain export in
+        domain and declaration order. Mirrors python/ams_mel/_exports.py: a
+        repeated export must resolve to the same Common-owned object, original
+        names cannot disappear, and no export may shadow a package binding.
+        """
+        bindings = self.bindings["ams_mel"]
+        binding = bindings.get("__all__")
+        if not (binding and binding[0] == "assignment" and isinstance(binding[2][0].value, ast.Call)):
+            return
+        call = binding[2][0].value
+        function = bindings.get(expression(call.func)) if isinstance(call.func, ast.Name) else None
+        require(function == ("import", "ams_mel._exports", "compose"),
+                "public __all__ must be literal names or the supported domain composition")
+        require(len(call.args) == 3 and
+                not call.keywords and expression(call.args[0]) == "globals()" and
+                isinstance(call.args[1], ast.Name) and isinstance(call.args[2], ast.Tuple),
+                "unsupported public export composition")
+        original = bindings.get(call.args[1].id)
+        require(original and original[0] == "assignment" and isinstance(original[2][0].value, ast.List) and
+                all(isinstance(n, ast.Constant) and isinstance(n.value, str) for n in original[2][0].value.elts),
+                "frozen public export order must be one literal list")
+        original = [n.value for n in original[2][0].value.elts]
+        require(len(set(original)) == len(original), "duplicate frozen public export")
+        domains = []
+        for item in call.args[2].elts:
+            owner = bindings.get(item.id) if isinstance(item, ast.Name) else None
+            require(owner and owner[0] == "module" and owner[1] in self.modules, "unknown composed domain module")
+            domains.append(owner[1])
+        require(domains and domains[0] == "ams_mel.common", "Common must own shared composed exports")
+        owners, order = {}, []
+        for module in domains:
+            for name in self.export_names(module):
+                if name in owners:
+                    require(owners[name] == "ams_mel.common" and
+                            self.resolve(module, name) == self.resolve(owners[name], name),
+                            "conflicting public export: " + name)
+                    continue
+                owners[name] = module
+                order.append(name)
+        missing = [name for name in original if name not in owners]
+        require(not missing, "removed original public exports: " + ", ".join(missing))
+        composed = original + [name for name in order if name not in set(original)]
+        for name in composed:
+            require(not name.startswith("_") and name not in bindings, "public export would shadow a package binding: " + name)
+            bindings[name] = ("import", owners[name], name)
+        self.composed["ams_mel"] = composed
 
     @staticmethod
     def bind(bindings, name, value):
@@ -452,6 +537,8 @@ class Sources:
 
     def export_names(self, module):
         tree = self.modules[module]
+        if module in getattr(self, "composed", {}):
+            return list(self.composed[module])
         binding = self.bindings[module].get("__all__")
         require(binding and binding[0] == "assignment", "public __all__ must be one literal assignment")
         all_node = binding[2][0].value

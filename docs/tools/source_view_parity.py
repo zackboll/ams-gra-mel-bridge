@@ -82,7 +82,7 @@ def qualify(root, candidate, manifest_sha, output, previous_python):
     after = p.files(candidate / 'published')
     with tempfile.TemporaryDirectory(prefix='mel-source-control-') as temp:
         exported, control = Path(temp) / 'source', Path(temp) / 'control'
-        epoch.export(root, context['commit'], exported)
+        epoch.export_publication(root, context['commit'], exported)
         site = candidate / 'pristine'
         authority = Authority(exported, site, ledger=json.loads((candidate / 'native-anchors.json').read_bytes()))
         report = measure(site, exported)

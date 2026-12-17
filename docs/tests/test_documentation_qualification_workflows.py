@@ -146,7 +146,7 @@ class WorkflowTests(unittest.TestCase):
         for name in ('resize-baseline', 'resize-current', 'resize-repeated'):
             self.assertIn('sha256sum .doc-tools/' + name + '/manifest.json', text)
         self.assertIn('sh .doc-tools/resize-baseline-source/docs/tools/install_enhancer.sh .doc-tools/resize-baseline-enhancer', text)
-        self.assertIn('GITHUB_ACTIONS=false .doc-tools/resize-baseline-enhancer/bin/python .doc-tools/resize-baseline-source/docs/tools/resize_parity.py', text)
+        self.assertIn('GITHUB_ACTIONS=false .doc-tools/resize-baseline-enhancer/bin/python docs/tools/resize_baseline.py', text)
         self.assertIn('.doc-tools/resize-source.json', text)
         for command in ('docs/tools/docs_ci.py qualify', 'test_resize_publication.py',
                         'test_enhancer_release.py', 'test_resize_parity.py', 'docs/tools/resize_browser.py',
@@ -154,7 +154,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn(command, text)
 
     def test_resize_verifiers_share_absolute_workspace_toolchain(self):
-        # The baseline runs its own checked-out verifier. Schema 2 regenerates
+        # The baseline uses its own checked-out verifier and pinned renderer. Schema 2 regenerates
         # native pages during verification, so the baseline-local default
         # cannot locate the toolchain installed by the current workflow.
         text = workflow('documentation-resize.yml')
@@ -164,7 +164,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('  GNATDOC_PREFIX: ${{ github.workspace }}/.doc-tools/gnatdoc-26.0.0\n',
                       workflow('documentation.yml'))
         self.assertIn('GITHUB_ACTIONS=false .doc-tools/resize-baseline-enhancer/bin/python '
-                      '.doc-tools/resize-baseline-source/docs/tools/resize_parity.py', text)
+                      'docs/tools/resize_baseline.py', text)
         self.assertIn('.doc-tools/enhancer/bin/python docs/tools/resize_parity.py', text)
 
     def test_search_and_authored_campaigns_remain_mandatory(self):

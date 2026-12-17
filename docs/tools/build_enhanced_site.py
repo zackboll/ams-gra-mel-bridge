@@ -374,7 +374,7 @@ def build(pristine, output, root=ROOT):
     require(not output.is_relative_to(pristine), 'output inside pristine site')
     with tempfile.TemporaryDirectory(prefix='mel-authored-build-') as temp:
         exported = Path(temp) / 'source'
-        source_epoch.export(root, 'HEAD', exported)
+        source_epoch.export_publication(root, 'HEAD', exported)
         report = measure(pristine, exported)
         return source_epoch.enhance(pristine, exported, report,
             References(exported, pristine, ledger=report['native']), output)

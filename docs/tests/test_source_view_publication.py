@@ -29,7 +29,7 @@ class SourcePublicationTests(unittest.TestCase):
         workspace = tempfile.TemporaryDirectory()
         cls.addClassCleanup(workspace.cleanup)
         cls.root = Path(workspace.name) / 'source'
-        epoch.export(ROOT, 'HEAD', cls.root)
+        epoch.export_publication(ROOT, 'HEAD', cls.root)
         cls.enterClassContext(source_modes.control(cls.root, 1))
         cls.report = measure(cls.site, cls.root)
         cls.authority = Authority(cls.root, cls.site, ledger=cls.report['native'])
