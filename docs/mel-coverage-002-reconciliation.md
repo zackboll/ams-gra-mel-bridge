@@ -154,3 +154,124 @@ The previous migrated HEAD `cba5c60f0910b8a1ae3afbe8b3565853dd716920` passed all
 The four Python representation decisions and their full facet audits, the outbound/enum validator extension, and its regression controls are unchanged. The three overlapping task-owned source attestations (Python raw module context, Rust sys declarations and Rust ABI test file) now explicitly follow the merged `rfmel-ada-001-provider-version` checkpoints, using their current digests and retaining the union of affected identities. The Python LFStatus layout regression body in `python/tests/test_abi.py` is unchanged despite other additions to that file; its scoped fingerprint is retained. No other audited source path changed. The merged RF evidence and frozen baseline are untouched. No production, ABI, workflow, operation, inherited exposure or denominator change is introduced by this PR.
 
 Expected delta remains four Python representation promotions: 9/117 to 13/117 IR representations and 222/960 to 226/960 pooled language representations. This connector-based integration checked the merged evidence records, changed-path inventory and LFStatus test body; it did not execute a fresh local coverage checker or build. Exact reconciled-HEAD hosted qualification is mandatory.
+
+## PR #329 reconciliation after MEL-PARALLEL-001 and MEL-PARALLEL-002
+
+[PR #329](https://github.com/zackboll/ams-gra-mel-bridge/pull/329) was open,
+not draft, and `DIRTY`/`CONFLICTING`. The branch and pull-request head ref
+agreed. The fetched main was 46 commits ahead and the proposal had three
+unique commits. This delivery uses an ordinary merge on the existing
+`fix/mel-coverage-002-baseline-reconciliation` branch in a dedicated worktree.
+
+| Identity | Commit | Tree |
+|---|---|---|
+| Starting PR branch and PR head ref | `6077ab1b62d57d46f273225c56cf78073b8a551a` | `9217eab114ca29d69e4dd0f886df0db144c56e43` |
+| Original fork / previously incorporated main | `517eff08f93248728842c2b0f324245a3e0edcd8` | `00fd786363e68ee69baa0254807296c883d3c4a1` |
+| #335 (merged ancestor) | `ce4631d76dc3644e6407526274e7fb5cf0669a33` | `449d768c50360571f5fe267f891e3b0bfda3466c` |
+| #340 / incorporated `origin/main` | `e7d3760b0c4e3912eb4d1a96fc9a2885fe8649ef` | `84b92d0fa1ffcfb8d2b930691882ff876812a8f5` |
+| Local merge (before final control correction and ledger) | `32b6fe3aac39f51124b8f33edad1e607c64ea95c` | `9571f4c2cce8cba36a5b2ff8a437e4f5eacbd775` |
+| Corrected regression test commit (before ledger) | `d9363c62721138d14c05b71c724c607f1c4ddc7b` | `002a66dd7af196d7eb9b40284981cb0b16163ce4` |
+
+`git merge --no-ff --no-commit origin/main` exited 1 with content conflicts
+only in `scripts/mel_facets.py` and `scripts/test_mel_changes.py`. The facet
+resolution kept #329's outbound marshaller/capture traversal and `IntEnum`
+validation, replacing the old `__init__.py` string test with main's
+`Sources.python_exports()` lookup. The test conflict was only adjacent
+imports: retained `mel_facets`, `mel_python_abi` and `mel_python_exports`,
+plus all test methods from both parents. No declaration or dependency
+validator was relaxed.
+
+With those conflicts resolved but the original proposal record intact,
+`python3 scripts/check_mel_api_coverage.py` exited 1 and
+`MEL_BASE=origin/main make check-mel-api-coverage-delta` exited 2, both with
+`unreviewed Rust ABI whole-file checkpoint: mel-coverage-002-python-prioritized-audit`.
+Using `replay_mel_parallel_002.reproduce_original` in a disposable worktree
+also reproduced the original #334 collision at `1d1a34d8815a4b21c59ce50851cc10ab8b49f385`:
+tree `cebf85323febfc169cc8e95110b404b43bb985c5`, contradictory
+`python/ams_mel/__init__.py#@context` evidence between this task and
+`py-mel-044-buffer-foundation`, rejected by both checkers.
+
+### Live checkpoint migration
+
+The production task name, all four proposed decisions and full facet audits
+are unchanged. The [task record](coverage/changes/python/ir/mel-coverage-002-python-prioritized-audit.json)
+contains 192 checkpoints: 67 Python `decl:`, 23 Rust `abi:`, nine Python
+`export:` and 93 other source scopes. Declaration digests and entire
+dependency maps were calculated from the actual merged declarations. The
+affected identity set is unchanged (11 IDs). The 78 unaffected original
+source checkpoints retain their exact digest and affected IDs.
+
+| Original checkpoint | Current evidence and predecessor handling |
+|---|---|
+| `python/ams_mel/__init__.py#@context` | Canonical `ir.py#export:` for the four audited types, `TrackListRequest`, `TrackListCompleted`, `TrackListRejected`, `SchedulingChannel` and `RangeAzimuthElevation`. The seven #340 replay exports are all retained. Each exported unit follows the merged `py-mel-044-buffer-foundation` tip, already descended from `py-mel-043-scheduling-disable` on those units. |
+| `python/ams_mel/_native.py#@context` | The 44 #340 replay declaration names are resolved against current IR/Common partitions and paired with the relevant consumer scopes. The other 23 units retain LFStatus's raw layout, handles, metadata tag and six functions; the two RF queries; and the higher-bit-depth acquisition tags, layout and entry points. The two RF and eleven acquisition units follow `rfmel-ada-001-provider-version` (which follows `irmel-ada-048` on the acquisition units). |
+| `rust/ams-mel-sys/src/lib.rs#file` | Rust `abi:` roots and full closures for the raw LFStatus records, handles, metadata tag and functions, both RF queries and the acquisition profile tags, records and functions. The shared RF and acquisition declaration tips follow `rfmel-ada-001-provider-version` wherever applicable. |
+| `python/tests/test_abi.py#AbiTests.test_lf_status_layout` | Same scope and digest on its domain owner `test_abi_ir.py`. No LFStatus safe credit. |
+| `rust/ams-mel-sys/tests/abi.rs#file` | The current extractor still gives `file` for the macro-bearing Rust ABI regression. Retain the `rfmel-ada-001-provider-version` predecessor and its RF identities alongside LFStatus. Also retain the Rust C probe and the prior Common/RF ABI inventory and exact-signature checks on their currently resolved units. |
+| Regression/probe companions | Attest the existing IR prioritized layout test and compiled C11 prioritized layout probe, plus the relocated Python domain probe scopes for RF versions and IR acquisition. Keep existing public, dispatch, conversion, helpers, LFStatus Ada example and compiled-mock regression bodies. |
+
+The pinned crosswalks are read to resolve history, not extended to exempt this
+proposal. No merged task record, inventory hash, exclusion, provider behavior,
+production ABI, language binding source or workflow changes relative to main.
+
+### Exact coverage comparison
+
+The comprehensive checker generated ledgers on fetched main, original
+`6077ab1` under its old policy, the qualified #340 disposable replay
+`4a0f9c747d22a34bd4c041f17dec0a71577db252` (tree
+`31fd7b1fb2b858ebde7af5b3258fc169f50290ad`) and the reconciled candidate.
+The four proposal rows and decision/audit objects match the original and the
+replay exactly. Comparing all 1,013 rows against fetched main, the other
+1,009 are identical, including all merged Buffer decisions, the RF version
+decisions, LFStatus and the acquisition profile. In the four changed rows,
+only Python status, mock qualification and the corresponding audit limitation
+change. All four (`PrioritizedTrackListCmd`, `TrackData`, `Task`,
+`TrackListResponse`) move from `unverified` / `not_established` to `complete` /
+`mock_profile`. No qualification is withdrawn.
+
+| Metric | Current main | Reconciled #329 |
+|---|---:|---:|
+| Python IR complete representations | 9/117 | 13/117 |
+| Python IR mock-qualified representations (complete or partial) | 13 | 17 |
+| Python IR complete operations | 64/84 | 64/84 |
+| Pooled language complete representations | 222/960 | 226/960 |
+| Pooled language complete operations | 276/933 | 276/933 |
+| Operations complete in all three languages | 47/311 | 47/311 |
+
+History-aware delta reports four promotions, four qualification improvements,
+four limitation changes and zero regressions, denominator or exclusion changes.
+This is mock-provider evidence only, not a real-provider or hardware claim.
+
+### Negative controls and local qualification
+
+In addition to the unported rejection above, the new task regression controls
+remove the prioritized Python declaration or canonical export, and omit a
+transitive Python or Rust dependency while recomputing the aggregate digest.
+Current validators reject the missing task evidence and both incomplete
+closures. Removing the merged RF version decision's own Rust checkpoint
+also fails (`missing raw declaration scope`), even when the proposal separately
+attests the same declaration. Existing outbound/enum, LFStatus, Rust linkage
+and Python dispatch/dependency controls are retained. The initial new Rust
+omission test incorrectly assumed the RF declaration was not already in the
+pinned Rust inventory; the gate correctly accepted loss of that redundant
+attestation. The corrected test removes decision-owned evidence instead.
+The full policy pass also exposed an older RF fixture sharing `AMS_MEL_OK`
+with the migrated task: the stale fixture failed at the contradictory-tip
+check, before reaching validation against source. The fixture now uses an
+independently scoped Common status constant and still requires the original
+source-staleness diagnostic, including its whole-file and indirect-use controls.
+
+| Gate | Local result |
+|---|---|
+| Comprehensive coverage / generated reports | `python3 scripts/check_mel_api_coverage.py --write`: exit 0; exact ledger comparison above. No reports committed. |
+| History-aware coverage delta | `MEL_BASE=origin/main make check-mel-api-coverage-delta`: exit 0. Also passed in a clean local synthetic merge with `GITHUB_EVENT_NAME=pull_request` and the ordered base/head parents supplied via `MEL_BASE`, `MEL_HEAD`, `MEL_BUILD` and `MEL_PR=329`. |
+| Legacy IR coverage | The policy and Ada targets both run the legacy checker and its 103 regressions; pass. Legacy report: 127 headers, 148 operations, 75 safe Ada. |
+| Native | `make test-native`: 1,395/1,395 pass (GCC Debug, provider-free build / compiled mock providers). |
+| Ada | `make test-ada`: exit 0 with GNAT 16.1.0 and GPRbuild package 26.0.1; compiled mocks, examples and focused repeats pass. `make check-ada-format`: exit 0 with GNATformat 26.0.0; source-less imported C project warnings only. No Ada source changed relative to main. |
+| Python and Rust | First combined `make test-python test-rust` exited 2 during Python (221 failures, 293 errors) because concurrent Ada qualification selected a different compiler path and reset the shared test tree. Rust was not reached. Serialized after Ada: native prerequisite 1,395/1,395, Python (including the domain ABI probes) 1,354/1,354 and `compileall` pass; Rust workspace 1,146 tests pass. `cargo check`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --all -- --check` pass using the workspace manifest. |
+| Pinned documentation, first attempt | `docs/tools/docs_ci.py build` in the mutable branch checkout reached the internal exact-source check, then rejected the concurrently edited `scripts/test_mel_changes.py`. It did not qualify the candidate. The final documentation run uses a clean detached checkout of the delivered commit. |
+| Whitespace and newlines | `git diff --check origin/main HEAD`, staged and unstaged whitespace checks, and `python3 scripts/check_final_newlines.py` pass. |
+
+The immutable delivery commit and GitHub's generated synthetic merge identity
+are recorded in the exact-HEAD PR review request. A tracked file cannot
+contain the hash of its own final commit or tree without changing that hash.
