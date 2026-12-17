@@ -260,3 +260,97 @@ without terminating the background build; both completion markers were
 verified. Local verification is not publication, hosted CI or independent
 review. The PR records the exact delivery revision and final manifest to
 avoid self-referential Git identities in this note.
+
+## R1 — reconciliation with current main
+
+Everything above is the historical record of original head
+`76275c7bb389a93893836dc9fdedc5ca8d02c312` and is not edited by R1.
+
+### Merge and preserved functionality
+
+Fetched `origin/main` `9c007f2ecec89644cb01f6f0f08389f1bf98adad`, tree
+`68f76f42b4489847dd8fda26aef7c0dc5aeb179a` (59 commits after the original
+base, including #327 RF provider version, #334, #335 MEL-PARALLEL-001,
+#338, #339, #340 and #329). Merged with an ordinary `git merge --no-ff` into
+the existing branch: no rebase, no force-push and **no Git conflicts**. The
+merge produced the same Rust IR and RF export surface as both parents:
+`ams-mel-ir` keeps `mod ir_track` and `pub use ir_track::{TrackChannel,
+TrackConfig}`, the umbrella `ams-mel` re-exports both, and main's two RF
+provider-version imports in `ams-mel-sys` are unchanged. Relative to main the
+PR still changes only the eight original task files; `native/`, `ada/`,
+`python/`, `rust/ams-mel-sys/`, `scripts/`, `Makefile` and workflows are
+byte-identical to main. All six Rust files the PR changes (Track module,
+private tests, integration suite, example and both crate roots) are
+byte-identical to the original head.
+
+### Evidence migration
+
+On the merged tree the unmodified record failed `check_mel_api_coverage.py`
+with `unreviewed Rust ABI whole-file checkpoint: rust-ir-045`: its single
+`rust/ams-mel-sys/src/lib.rs#file` checkpoint (predecessor `irmel-ada-048`) is
+not one of the two records sealed by the MEL-PARALLEL-001 crosswalk, and the
+note for that task requires open proposals to port their own checkpoints. R1
+replaces only that entry, using the same derivation as
+`scripts/qualify_mel_parallel_001.py:track_evidence`:
+
+- roots: each `abi`, including the `owner` ABI, of the five change rows,
+  plus every ABI that `Inventory.references` finds in each of the task's own
+  attested Rust scopes, with that scope's affected IDs;
+- one `abi:<name>` entry per root, predecessor `baseline`, with the
+  `mel_abi_migration.checkpoint` digest and complete transitive dependency
+  map. **135 roots, 139 distinct declarations in their closure.**
+
+`task`, `reason`, `qualification`, `evidence`, all five `changes` and the 128
+other source checkpoints (order included) are unchanged. The migrated source
+set is identical (sorted) to the record in the MEL-PARALLEL-001 qualification
+fixture `5a39d3d9c5c77fec6b3f3f5215528be23613d4e3` that was independently
+replayed. All 263 checkpoints (11 files) were rechecked against current source:
+263 match, 0 mismatch. The crosswalk
+`docs/coverage/history/mel-parallel-001-rust-sys.json` is still at its pin
+`148c7435…04ed9`, and no historical or other task record changed. Record
+SHA-256 changed `bb9f2d80…a793a` → `51e79b26…564fb`.
+
+### Promotions and inherited contracts
+
+The four Rust promotions are preserved exactly: Track-prefixed inherited
+`enable()`, `getCapabilities() const`, `sendKeepAliveRep()` and
+`send(ChannelCommsTestReq)` move `raw_binding_only / not_established` →
+`complete / mock_profile`, plus the unchanged native Track Enable
+reattestation. Main changed none of `native/src/ir_track.cpp`,
+`native/src/common_channel_requests.cpp`, the IR mock provider, the Track C
+test or any `ams-mel-ir`/`ams-mel` source, so the ownership, Close retry,
+diagnostic (`Track Buffer registrations outstanding`, `Track detach failed;
+provider state retained`) and deferred-retirement contracts were rerun rather
+than re-derived; results are below.
+
+### R1 commands and results
+
+Run serially in one worktree on the merge commit; the gates sharing
+`native/build-tests` and `rust/target` were never concurrent.
+
+| Command | Result |
+|---|---|
+| `make test-policy` | passed; 16 suites, 540 tests (103 legacy IR, 86 MEL coverage) |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | passed; only Rust IR inherited **45/56 → 49/56**; regressions, denominator, exclusion, unverified-promotion and limitation changes 0; 4 qualification changes; Track interface roll-up raw → partial |
+| `make generate-mel-api-coverage` twice | all ten reports byte-identical (`sha256sum --check`) |
+| `make check` | passed: build isolation, 1,395/1,395 native, 21/21 production shutdown, Ada format and tests, newline and diff checks |
+| `make test-rust` | 66 suites: 1,157 passed, 0 failed, 19 ignored; `ir_track` 5 passed plus the ignored child entry |
+| `make test-python` | 1,354 tests OK; compileall passed |
+| `cargo +1.98.1 fmt --all -- --check`; `clippy --workspace --all-targets -- -D warnings`; `RUSTDOCFLAGS='-D warnings -D missing-docs' doc --no-deps -p ams-mel-ir -p ams-mel` | all passed |
+| `test -p ams-mel-ir --lib ir_track` | 2 passed |
+| `test -p ams-mel --test ir_track` ×10 | 10/10 (5 passed each) |
+| `track_foundation` example ×5 against the test facade and IR mock | 5/5 |
+| `ctest -R 'track_foundation\|common_.*track\|track_.*deferred\|common_.*held'` | 29/29 |
+| `make check-ada-docs-changed` | passed; 0 public Ada declarations changed |
+
+The production library has 380 `AMS_MEL_0.1` exports, equal to
+`native/src/exports.map` (main's #327 count). SONAME `libams_mel_c.so.0` is
+unchanged. The test facade additionally exports 76 `ams_mel_test_*` hooks. No
+ABI, export, version or layout change is attributable to this task.
+
+Not repeated in R1: the separate Release/Clang/sanitizer profiles and the
+Rust ASan run in the original ledger. Their inputs (native sources and Track
+Rust sources) are byte-identical to that run. Current-Git documentation results
+and hosted CI identities are recorded on the pull request for the delivery
+commit, to avoid self-referential identities here. This is local
+qualification only, not hosted authorization or independent review.
