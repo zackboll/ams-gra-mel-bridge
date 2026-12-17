@@ -1,21 +1,24 @@
 """Task DAG, scoped evidence and real Git integration qualification."""
+import copy
 import itertools
 import json
 from pathlib import Path
 import re
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import check_mel_api_coverage as checker
 import mel_changes as changes
 import mel_delta as delta
 import mel_evidence as evidence
+import mel_facets as facets
 import mel_python_abi as python_abi
 import mel_python_exports as python_exports
 import mel_reports as reports
 import mel_scopes as scopes
 import mel_abi_migration as migration
-from mel_rust_abi import PATH as SYS, PREFIX as ABI, Inventory
+from mel_rust_abi import PATH as SYS, PREFIX as ABI, Inventory, digest as rust_abi_digest
 from mel_inventory import ROOT, DOC, inventory, upstream, load, sha, ir
 
 
@@ -205,6 +208,105 @@ class Records(unittest.TestCase):
             check['affected'] = [self.first]
         with self.assertRaisesRegex(ir.Invalid, 'unrelated native'):
             self.project({'python':borrowed})
+
+
+    def test_prioritized_representation_audit_controls(self):
+        # Exercise the live facet validator against the reviewed, task-owned
+        # decisions, not a mutation of the immutable migration maps.
+        record = load(ROOT / DOC / 'changes/python/ir/mel-coverage-002-python-prioritized-audit.json')
+        rows = {self.python: load(ROOT / DOC / 'python/ir.json')[self.python]}
+        audits = {}
+        for change in record['changes']:
+            rows[change['id']] = change['proposed']
+            audits[change['id']] = change['audit']
+        sources = evidence.Sources(ROOT)
+        facets.validate('python', rows, self.records, self.legacy, audits, sources)
+
+        key = 'ir:type:ams::iface::irmel::PrioritizedTrackListCmd'
+        incomplete = copy.deepcopy(audits)
+        del incomplete[key]
+        with self.assertRaisesRegex(ir.Invalid, 'no type-specific evidence'):
+            facets.validate('python', rows, self.records, self.legacy, incomplete, sources)
+        incomplete = copy.deepcopy(audits)
+        incomplete[key]['facets'].popitem()
+        with self.assertRaisesRegex(ir.Invalid, 'missing or orphan facet'):
+            facets.validate('python', rows, self.records, self.legacy, incomplete, sources)
+
+        key = 'ir:type:ams::iface::irmel::Task'
+        duplicate = copy.deepcopy(audits)
+        enum = duplicate[key]['facets']
+        represented = [row for row in enum.values() if row['state'] == 'represented']
+        represented[0]['target'] = represented[1]['target']
+        with self.assertRaisesRegex(ir.Invalid, 'incomplete public enum'):
+            facets.validate('python', rows, self.records, self.legacy, duplicate, sources)
+
+        path = 'python/ams_mel/_scheduling_prioritized.py'
+        original = sources.read(path)
+        disconnected = original.replace('snapshots = tuple(_capture_track(track) for track in tracks)',
+                                        'snapshots = ()')
+        self.assertNotEqual(original, disconnected)
+        read = sources.read
+        with patch.object(sources, 'read', side_effect=lambda p: disconnected if p == path else read(p)):
+            with self.assertRaisesRegex(ir.Invalid, 'conversion or test: SchedulingTrackData'):
+                facets.validate('python', rows, self.records, self.legacy, audits, sources)
+
+    def test_lf_status_safe_credit_requires_its_own_native_path(self):
+        # The historical raw declarations remain raw; a real neighbor
+        # receiver and a real LFStatus export are not a safe LFStatus binding.
+        key = ('ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback'
+               '(std::function<void(Channel&,const LFStatus*const)>)')
+        neighbor = key.replace('const LFStatus', 'const NUC_TempData')
+        for lang in ('rust', 'python'):
+            with self.subTest(lang=lang):
+                rows = load(ROOT / DOC / lang / 'ir.json')
+                self.assertEqual(rows[key]['status'], 'raw_binding_only')
+                borrowed = dict(rows[neighbor], abi=rows[key]['abi'])
+                with self.assertRaisesRegex(ir.Invalid, 'ABI link: ams_mel_ir_health_lf_status_open'):
+                    evidence.Sources(ROOT).check(lang, borrowed, key)
+
+    def test_prioritized_task_requires_scoped_python_evidence(self):
+        tasks = changes.read(ROOT / changes.CHANGES)
+        record = tasks['mel-coverage-002-python-prioritized-audit']
+        for unit, diagnostic in (
+                ('decl:ir.IrPrioritizedTrackListCmdV1', 'missing Python ABI declaration scopes'),
+                ('export:SchedulingPrioritizedTrackListCommand', 'missing canonical Python export scope')):
+            with self.subTest(unit=unit):
+                proposal = dict(record, sources=[entry for entry in record['sources'] if entry['unit'] != unit])
+                self.assertEqual(len(proposal['sources']), len(record['sources']) - 1)
+                with self.assertRaisesRegex(ir.Invalid, diagnostic):
+                    self.project(tasks | {record['task']: proposal})
+
+    def test_prioritized_task_rejects_incomplete_declaration_closures(self):
+        # Recompute the digest after omitting a transitive dependency so the
+        # test exercises verification against source, not just JSON shape.
+        tasks = changes.read(ROOT / changes.CHANGES)
+        record = tasks['mel-coverage-002-python-prioritized-audit']
+        for unit, dependency, digest, diagnostic in (
+                ('decl:ir.IrPrioritizedTrackListCmdV1', 'ir.IrTrackDataV1', python_abi.digest,
+                 'Python ctypes declaration or dependencies require review'),
+                (ABI+'ams_mel_ir_health_lf_status_open', 'AmsMelIrLfStatusMetadata', rust_abi_digest,
+                 'Rust ABI declaration or dependencies require review')):
+            with self.subTest(unit=unit):
+                proposal = copy.deepcopy(record)
+                entry, = (entry for entry in proposal['sources'] if entry['unit'] == unit)
+                del entry['dependencies'][dependency]
+                entry['sha256'] = digest(sorted(entry['dependencies'].items()))
+                with self.assertRaisesRegex(ir.Invalid, diagnostic):
+                    self.project(tasks | {record['task']: proposal})
+
+    def test_rf_version_raw_decision_requires_its_own_rust_declaration(self):
+        # A second attestation in this Python proposal is not a substitute
+        # for the checkpoint owned by the merged Rust raw-binding decision.
+        tasks = changes.read(ROOT / changes.CHANGES)
+        decisions, _ = changes.resolve(tasks, self.records, ROOT)
+        key = 'AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const'
+        task_name, decision, checkpoints, _ = decisions['rust', key]
+        row = decision['proposed']
+        unit = (SYS, ABI+row['abi'])
+        self.assertIn(unit, checkpoints)
+        with self.assertRaisesRegex(ir.Invalid, 'missing raw declaration scope'):
+            evidence.check_change('rust', key, row, self.records, evidence.Sources(ROOT),
+                                  None, task_name, checkpoints - {unit})
 
     def replay(self, lang, key, tests):
         # Reuse the exact PY-MEL-042 (#322) and RUST-IR-043 (#323) evidence
