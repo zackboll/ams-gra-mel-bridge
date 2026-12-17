@@ -443,3 +443,57 @@ These are intentional shared contracts that still require coordination:
   #329's own validator extension needed one manual merge (section 7).
 - `ams_mel.__all__` order after the frozen 54 names is derived (section 5),
   not historical.
+
+## 12. MEL-PARALLEL-002-R1 — independent review corrections
+
+The independent technical review was against `f6148e3b0876cc3d6c0c9ba052f32d6a2f96177f`.
+The correction integrates `origin/main` at `ba247bd44f20d91069f1b122c39a13dffa71ce8f`
+by ordinary merge; the incoming change is the #339 documentation regression
+fixture update. Sections 1–11 retain the original qualification record.
+
+### Reproduction before the fix
+
+- **P1:** In a detached worktree at the reviewed HEAD, use the IR raw lane's
+  header-constant fixture with only `AMS_MEL_IR_PIXEL_VALUE_UINT32` and its
+  exact checkpoint. Production `check_mel_api_coverage.validate()` accepted
+  it. `python3 -m unittest discover -s scripts -p test_mel_python_declarations.py`
+  exited 1 with both `1301 != 1300` and `the ctypes partition is not a
+  byte-preserving move of the base declarations`.
+- **P2:** In the same reviewed worktree without the raw fixture, append a
+  disposable RF `StatusControl::commandState` task using the real RF method and
+  regression scopes but no `decl:` or `export:` checkpoints. The production
+  validator accepted the otherwise valid safe-Python override.
+
+### Policy and preservation
+
+- The crosswalk generator reads the original partition, export, map and ABI
+  test blobs from `ba41b6567b09e313ab895ca1c848c29f8f5c3e66` and the original
+  pre-migration and task-review blobs from their existing pins. It does not read
+  today's source. Both normal reconstruction and reconstruction with only the
+  Git object database produce the exact checked-in bytes (SHA-256
+  `7c25c315d21ba75381d282dd5d650c800cf9f849c7e94cb83283f198d5cb9182`).
+- Live declarations are checked against the pinned baseline and the resolved
+  task-owned checkpoints, not a frozen count. Declared functions still match
+  the production export map exactly. Additive Python exports need exact
+  domain `export:` checkpoints; frozen, missing and stale evidence is still
+  checked even when there are no new coverage decisions.
+- New implemented Python decisions require their own closure checkpoints for
+  the named function and the direct references in the affected public,
+  dispatch and conversion scopes. A helper contributes its own direct
+  dependencies when attested; a whole-file scope contributes all of its
+  references. Static facade import aliases are resolved from module source.
+  Dynamic or ambiguous facade expressions cannot witness a dependency. The
+  check is scoped source qualification, not a transitive Python call-graph
+  analysis; the task must still attest the applicable helper/conversion units.
+  The matching canonical class or value export must be attested where
+  applicable. Exact task hashes in the existing crosswalk preserve the
+  mapped historical decisions without exempting replacements or successors.
+- Rust validation is unchanged. Comparing against the reviewed HEAD shows no
+  changes to production bindings, native code, API/ABI inventories, upstream
+  pins, coverage layer inputs, `scopes.json`, the crosswalk or task records.
+  The regenerated Python API reference is byte-identical to the reviewed HEAD
+  (`b33570365b39401927e4c1f63fd3b18941a5ae45a0feeea5a8252da4e4238406`).
+  All generated MEL coverage reports match the existing base evidence except
+  the copied methodology text documenting the new rule. The history-aware
+  delta against refreshed main reports no regressions, changed declarations,
+  denominator, qualification, exclusion or limitation changes.

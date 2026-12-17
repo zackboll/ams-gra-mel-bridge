@@ -250,9 +250,14 @@ class Integration(unittest.TestCase):
         path = self.root / 'native/src/ir_health.cpp'
         path.write_text(path.read_text().replace('bool valid_utf8(', 'bool invalid_utf8('))
         _, current = changes.resolve(changes.read(ROOT / changes.CHANGES), self.records, ROOT)
-        abi = {key: value for key, value in current.items() if key[0] == migration.PATH}
-        with self.assertRaisesRegex(ir.Invalid, 'source requires review'):
-            evidence.classifications(self.root, self.records, self.legacy, checkpoints=abi)
+        # Keep the live ctypes and export checkpoints in this isolated native
+        # mutation. Otherwise a valid additive lane fails for a missing
+        # Python review before reaching the mutated native scope.
+        from mel_python_exports import MODULES
+        paths = {migration.PATH, *python_abi.PATHS, *MODULES}
+        checks = {key: value for key, value in current.items() if key[0] in paths}
+        with self.assertRaisesRegex(ir.Invalid, r'source requires review:\n[^\n]*native/src/ir_health.cpp'):
+            evidence.classifications(self.root, self.records, self.legacy, checkpoints=checks)
 
     def test_source_scope_and_regression_revalidation(self):
         path = self.root / 'python/ams_mel/unrelated_module.py'
