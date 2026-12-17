@@ -294,16 +294,19 @@ class Records(unittest.TestCase):
                 with self.assertRaisesRegex(ir.Invalid, diagnostic):
                     self.project(tasks | {record['task']: proposal})
 
-    def test_migrated_rust_declaration_cannot_disappear_from_resolved_evidence(self):
-        # An unchanged declaration can be attested by both the proposal and
-        # main. Removing the redundant proposal attestation alone is not a
-        # missing declaration; remove the effective checkpoint instead.
-        unit = (SYS, ABI+'ams_mel_rf_admin_get_provider_version')
-        checks = dict(self.current_scopes)
-        del checks[unit]
-        with self.assertRaisesRegex(ir.Invalid,
-                                    'unreviewed Rust ABI declaration additions/changes: '+unit[1].removeprefix(ABI)):
-            migration.validate(ROOT, evidence.Sources(ROOT), checks)
+    def test_rf_version_raw_decision_requires_its_own_rust_declaration(self):
+        # A second attestation in this Python proposal is not a substitute
+        # for the checkpoint owned by the merged Rust raw-binding decision.
+        tasks = changes.read(ROOT / changes.CHANGES)
+        decisions, _ = changes.resolve(tasks, self.records, ROOT)
+        key = 'AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const'
+        task_name, decision, checkpoints, _ = decisions['rust', key]
+        row = decision['proposed']
+        unit = (SYS, ABI+row['abi'])
+        self.assertIn(unit, checkpoints)
+        with self.assertRaisesRegex(ir.Invalid, 'missing raw declaration scope'):
+            evidence.check_change('rust', key, row, self.records, evidence.Sources(ROOT),
+                                  None, task_name, checkpoints - {unit})
 
     def replay(self, lang, key, tests):
         # Reuse the exact PY-MEL-042 (#322) and RUST-IR-043 (#323) evidence
