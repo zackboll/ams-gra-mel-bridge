@@ -497,3 +497,47 @@ fixture update. Sections 1–11 retain the original qualification record.
   the copied methodology text documenting the new rule. The history-aware
   delta against refreshed main reports no regressions, changed declarations,
   denominator, qualification, exclusion or limitation changes.
+
+### R1 qualification ledger
+
+| Gate | Command or fixture | Result |
+|---|---|---|
+| Historical evidence | `python3 scripts/freeze_mel_python_migration.py \| cmp - docs/coverage/history/mel-parallel-002-python.json` | Exact match; crosswalk kept byte-identical |
+| Full policy on the corrected checkout | `make test-policy` | 535 tests pass, including production-validator controls for absent/stale declaration evidence, missing canonical export, dispatch, helper, conversion, ambiguity and whole-file evidence |
+| Standalone lanes | `make test-policy` in each of the four matrix lane worktrees | 535 policy tests and 120 Python tests per lane; all four pass independently with zero coverage delta |
+| History-aware delta | `MEL_BASE=origin/main make check-mel-api-coverage-delta` and a local two-parent PR-shaped integration with `MEL_BASE`, `MEL_HEAD`, `MEL_BUILD`, `MEL_PR=340` | Both pass; identical integration/head trees and no coverage delta |
+| Existing negative controls | `python3 scripts/negative_controls_mel_parallel_002.py /tmp/mp002/r1-neg-delivery` | 20/20 rejected; restored positive coverage and ABI controls pass |
+| Unreviewed export | Remove only the RF API fixture task in a detached worktree | Production validator rejects `rf.py#export:StateAcceptance` |
+| Python runtime suite | `python3 -W error -m unittest discover -s python/tests` with `PYTHONPATH=python` and the existing test library/provider paths in `native/build-tests` | 1,354 tests pass; no provider hardware |
+| Proposal replay | `python3 scripts/replay_mel_parallel_002.py /tmp/mp002/r1-replay-delivery` | Pass: original collision reproduced, #329 port validates after retaining both adjacent test imports, #336 validates with 22 Python checkpoints in its disposable proposal record, unreviewed #333 declaration rejected |
+| Pinned documentation | `docs/tools/docs_ci.py build` with GNAT 16.1.0, gprbuild 26.0.1, GNATdoc 26.0.0 and enhancer 0.1.8 | Build and internal verification pass in a clean detached worktree at `5a682a8`; the earlier mutable checkout run failed the exact-source gate as intended |
+| Current-source documentation controls | `make test-documentation-source` with the same pinned toolchain | 11/11 pass on the #339-integrated checkout |
+
+The policy-enabled matrix initially exposed a native regression fixture that
+discarded valid additive Python evidence before reaching the native mutation.
+The corrected fixture retains applicable current checkpoints and requires the
+rejection to name `native/src/ir_health.cpp`; it does not omit the native gate.
+
+`python3 scripts/qualify_mel_parallel_002.py /tmp/mp002/r1-matrix-policy --jobs 24`
+passed on `cbbc0c6a1e9e5df41dbc930675e709d5da1bd92e` (the subsequent commit
+records this ledger only). All **24 orders and 96 intermediate merge states**
+passed: 95 ran `make check-mel-api-coverage` (including both legacy IR and
+MEL policy regression suites); the representative combined state ran all of
+`make test-policy` (535 tests). All 96 also ran report generation, the
+history-aware delta, the applicable lane effects and the existing ABI/import
+controls. Lane task blobs survived every intermediate merge. There was no
+conflict, merge driver or coverage credit for the synthetic lane features.
+
+| Matrix identity | Value |
+|---|---|
+| Independent IR public export | `843db130418ad9ef2cff76c7853e236233f18e53` |
+| Independent RF public export | `815e9cf2c70d3a3c5e0df933f5e611e7af19b66e` |
+| Independent IR declarations | `e6ec571ebb04c56a257be02a2a25cd0e735ea8b4` |
+| Independent RF declarations | `37661dadb785b1a364530502099fb9b0e835b598` |
+| Identical final tree | `19b6e742527e131c27b9a53f7de99d5bb281eb0e` |
+| Identical final report bundle SHA-256 | `ccfe817ba0a382f38f388710449a3ce80aebb1434ad64f4bae5384ba2b3d80e2` |
+| Identical final Python API inventory SHA-256 | `c79f101846fd37e3c367d8d16ea513aa7cf71891c2f8816c149f3817e2fffd05` |
+| Local `qualification.json` SHA-256 | `4e01f9d86de0c38e63916e50eee072780f010b27f450f4f5883cceabc8a20088` |
+
+Historical/production artifact comparisons and the full local policy reruns
+do not replace hosted qualification or independent review of the delivered HEAD.
