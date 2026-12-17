@@ -125,7 +125,9 @@ def install(root, candidate):
     if merge.returncode == 0:
         return []
     conflicts = git(root, 'diff', '--name-only', '--diff-filter=U').splitlines()
-    require(conflicts == ['scripts/mel_facets.py'], 'unexpected port conflict: '+', '.join(conflicts))
+    expected = {'scripts/mel_facets.py', 'scripts/test_mel_changes.py'}
+    require('scripts/mel_facets.py' in conflicts and set(conflicts) <= expected,
+            'unexpected port conflict: '+', '.join(conflicts))
     # Documented port step: both sides edit the same binding_fields statement.
     # Keep the proposal's extension and replace only the retired __init__.py
     # text lookup with the source-composed export set.
@@ -136,8 +138,20 @@ def install(root, candidate):
     require(text.count(old) == 1, 'port anchor changed in scripts/mel_facets.py')
     path.write_text(text.replace(old, 'symbol in sources.python_exports()'))
     git(root, 'add', 'scripts/mel_facets.py')
+    steps = ['scripts/mel_facets.py: keep proposal hunk; export lookup -> sources.python_exports()']
+    if 'scripts/test_mel_changes.py' in conflicts:
+        path = root / 'scripts/test_mel_changes.py'
+        text = path.read_text()
+        import re
+        text, count = re.subn(r'^<<<<<<< HEAD\n(import mel_facets as facets\n)=======\n'
+                              r'(import mel_python_abi as python_abi\nimport mel_python_exports as python_exports\n)'
+                              r'>>>>>>> [^\n]+\n', r'\1\2', text, flags=re.M)
+        require(count == 1 and '<<<<<<<' not in text, 'unexpected test conflict beyond adjacent imports')
+        path.write_text(text)
+        git(root, 'add', 'scripts/test_mel_changes.py')
+        steps.append('scripts/test_mel_changes.py: keep both adjacent test imports')
     git(root, 'commit', '-q', '--no-edit')
-    return ['scripts/mel_facets.py: keep proposal hunk; export lookup -> sources.python_exports()']
+    return steps
 
 
 def reproduce_original(folder):
