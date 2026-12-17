@@ -32,6 +32,11 @@ never commit generated reports. Reconcile main and run
 `make check-mel-api-coverage` and `MEL_BASE=origin/main make check-mel-api-coverage-delta`,
 then request independent technical review. A review hash is not an approval.
 
+Python IR/RF tasks add exports only to `python/ams_mel/ir.py`/`rf.py` (never
+`__init__.py`), raw ctypes only to `_native_ir.py`/`_native_rf.py`, ABI tests to
+`test_abi_ir.py`/`test_abi_rf.py`, and cite `export:`/`decl:` evidence units.
+Common declarations and the native ABI still require coordination.
+
 Whenever a task changes first-party Ada sources under `ada/src` or
 `ada/tests/src`, run `make format-ada` before build/test and
 `make check-ada-format` before final validation/commit. Do not manually fight

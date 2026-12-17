@@ -104,7 +104,7 @@ def binding_fields(lang, spec, sources, *, enum=False, dispatch=''):
     if lang == 'python':
         require(all(re.fullmatch(r'python/ams_mel/(?!_native|_ffi)\w+\.py', p)
                     for p in (path, spec['conversion'])) and spec['test'].startswith('python/tests/test_') and
-                '"'+symbol+'"' in sources.read('python/ams_mel/__init__.py'), 'unsafe Python type')
+                symbol in sources.python_exports(), 'unsafe Python type')
         classes = [cls for cls in ast.parse(body).body if isinstance(cls, ast.ClassDef) and cls.name == symbol]
         if enum:
             require(len(classes) == 1 and any(isinstance(base, ast.Name) and base.id == 'IntEnum'

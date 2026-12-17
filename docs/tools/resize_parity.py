@@ -49,7 +49,12 @@ def qualify(root, candidate, output, manifest_sha, *, repeated=None, repeated_ma
                           'repeated source/native records differ: ' + name)
     with tempfile.TemporaryDirectory(prefix='mel-resize-control-') as temp:
         exported, control = Path(temp) / 'source', Path(temp) / 'published'
+        # This controller is also run with the baseline's pinned modules.
+        # Older epochs predate export_publication but must still derive their
+        # own guide if their committed source contains structured coverage.
         epoch.export(root, context['commit'], exported)
+        if (exported / 'docs/coverage/scopes.json').exists():
+            epoch.coverage_guide(exported)
         path = exported / CONFIGURATION
         original = path.read_bytes()
         epoch.require(original.count(ENABLED.encode()) == 1 and
