@@ -1,0 +1,563 @@
+{
+  "task": "rfmel-ada-001-provider-version",
+  "reason": "Expose the existing independent AdminMEL and C2MEL version-query contracts through native and safe Ada paths; preserve raw Rust/Python mirrors and migrate the eight reviewed inherited decisions to the task-owned evidence architecture.",
+  "qualification": "Historical exact-head compiled-C, Ada RF smoke, Rust/Python ABI and full regression qualification are documented in the task note. Requalify the reconciled integration tree with all mandatory Bootstrap and documentation checks; mock-only, no real-provider claim.",
+  "evidence": "docs/rfmel-ada-001-provider-version.md",
+  "changes": [
+    {
+      "id": "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+      "layer": "native",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_rf_admin_get_provider_version",
+        "dispatch": "native/src/rf_admin.cpp",
+        "public": "native/src/rf_admin.cpp",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "ams_mel_rf_admin_get_provider_version",
+        "task": "docs/rfmel-ada-001-provider-version.md",
+        "test": "native/tests/test_rf_provider_version.c"
+      }
+    },
+    {
+      "id": "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+      "layer": "native",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_rf_c2_get_provider_version",
+        "dispatch": "native/src/rf_c2.cpp",
+        "public": "native/src/rf_c2.cpp",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "ams_mel_rf_c2_get_provider_version",
+        "task": "docs/rfmel-ada-001-provider-version.md",
+        "test": "native/tests/test_rf_provider_version.c"
+      }
+    },
+    {
+      "id": "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+      "layer": "ada",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_rf_admin_get_provider_version",
+        "dispatch": "ada/src/ams-mel-rf-admin.adb",
+        "public": "ada/src/ams-mel-rf-admin.ads",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "Query_Provider_Version",
+        "task": "docs/rfmel-ada-001-provider-version.md",
+        "test": "ada/tests/src/ams_mel_rf_tests.adb"
+      }
+    },
+    {
+      "id": "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+      "layer": "ada",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_rf_c2_get_provider_version",
+        "dispatch": "ada/src/ams-mel-rf-c2.adb",
+        "public": "ada/src/ams-mel-rf-c2.ads",
+        "qualification": "mock_profile",
+        "status": "complete",
+        "symbol": "Query_Provider_Version",
+        "task": "docs/rfmel-ada-001-provider-version.md",
+        "test": "ada/tests/src/ams_mel_rf_tests.adb"
+      }
+    },
+    {
+      "id": "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+      "layer": "rust",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_rf_admin_get_provider_version",
+        "qualification": "not_established",
+        "raw": "rust/ams-mel-sys/src/lib.rs",
+        "status": "raw_binding_only"
+      }
+    },
+    {
+      "id": "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+      "layer": "rust",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_rf_c2_get_provider_version",
+        "qualification": "not_established",
+        "raw": "rust/ams-mel-sys/src/lib.rs",
+        "status": "raw_binding_only"
+      }
+    },
+    {
+      "id": "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_rf_admin_get_provider_version",
+        "qualification": "not_established",
+        "raw": "python/ams_mel/_native.py",
+        "status": "raw_binding_only"
+      }
+    },
+    {
+      "id": "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_rf_c2_get_provider_version",
+        "qualification": "not_established",
+        "raw": "python/ams_mel/_native.py",
+        "status": "raw_binding_only"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "ada/src/ams-mel-rf-admin.adb",
+      "unit": "ams.mel.rf.admin.query_provider_version",
+      "sha256": "b4fcb3f90fe614bc93885c907bda776d63aed378f74dc863062244b1fbaf4ab3",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-rf-admin.ads",
+      "unit": "file",
+      "sha256": "d938d239fbf4403c12bbaed2b6443e2c2986494cdb972dd42da137dba876800e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-rf-c2.adb",
+      "unit": "ams.mel.rf.c2.query_provider_version",
+      "sha256": "46d67ee2edc199f01af628e560739c092e5a5369b087a70a392a23aa9bef7aae",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-rf-c2.ads",
+      "unit": "file",
+      "sha256": "7a6159e745fe950cfe19050f14f005e20dc1b704f9398bee7b54eb17cc233325",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-rf.adb",
+      "unit": "ams.mel.rf.copy_provider_version",
+      "sha256": "cceadeef66eed8247cd8b7cb6fdf3e5edd1f4a872268aac390cb050f2cf97850",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "DataMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-rf.adb",
+      "unit": "ams.mel.rf.query_provider_version",
+      "sha256": "8ee9e170dd9273ace854dcd0526f71049982bde98b7abefa79fa2bc2977b073b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "DataMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-rf.adb",
+      "unit": "@context",
+      "sha256": "b1fa43fd94f5de72ee2972964f33f5a8335fcef94211e391e09c2f82be1ba96c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "DataMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-rf.ads",
+      "unit": "file",
+      "sha256": "18d3f49a7aba65a69cb845cefdb3b045bae005d999b1eb83d532aa6d8a1680f8",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "DataMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel_c_api.ads",
+      "unit": "file",
+      "sha256": "dff116aaa850fb1ccd4f9e4be77535850edd43a388311b89efdfed80129a4d92",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_rf_tests.adb",
+      "unit": "ams_mel_rf_tests.test_version",
+      "sha256": "db0428b4a921bb3af5770e99b872f9cfa99ca995afc7c3aa189ee19716694809",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "DataMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_rf_tests.adb",
+      "unit": "ams_mel_rf_tests.run",
+      "sha256": "0aae2b65f7a8a79d2dee22e827c072257bc1a618b5c4a19c9eb2a9553ae7bb02",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "DataMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_rf_tests.adb",
+      "unit": "@context",
+      "sha256": "740cc49616465863b4db11677aa39e4f963428c91dbb546e55998b5e342e0cbe",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "DataMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "file",
+      "sha256": "fd1833657122ecf5d0f099a77d675d0455536ed3a2b9d98ea6a57497e8e656ac",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/exports.map",
+      "unit": "file",
+      "sha256": "e84409def635edce02b7f796d0347dc93e22244d77870cb9d65d3bcdfb72d614",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/src/rf_admin.cpp",
+      "unit": "file",
+      "sha256": "254ebdbcd15c0d5e73456d25fe7a4423d60f5ec91e511f528b8061079d2f5db5",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "native/src/rf_c2.cpp",
+      "unit": "ams_mel_rf_c2_get_provider_version",
+      "sha256": "b4c55a0d444e189e45d3d748647fc0df86b06db62ae2976045317d7ca8230d8c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_admin.c",
+      "unit": "run",
+      "sha256": "ddae451cd346e722a265f4b5c480fd821f587904a816f9a9d5bd88b7c8ad8cd3",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_c2.c",
+      "unit": "main",
+      "sha256": "1d0264c400a9dc3dc5830c2f309908e2cba15455e1313fbfff0f0ccdcec06ded",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::shutdown()"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_provider_version.c",
+      "unit": "open_owner",
+      "sha256": "49d9251dc7e50c0b290996caa61c004f79be9aa64538d073bee55d20acdf637b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_provider_version.c",
+      "unit": "close_owner",
+      "sha256": "d7e96ed3380708e6ead7468869fec1fe96bf73d00c67d4c5366293f25273304c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_provider_version.c",
+      "unit": "query",
+      "sha256": "18c986c6498f2a9c1c327871acc3aa29b9152f89bec3d45601858c61d6b763f4",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_provider_version.c",
+      "unit": "exercise",
+      "sha256": "3e2062e82ed08f884ed7fc3623f6924d2c2796da6170a355d55ddcc9b76e7367",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_provider_version.c",
+      "unit": "main",
+      "sha256": "af126351c1928843af0851c19635fd6a8ac7f98a2f31fd8c2cade97e95506c44",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_provider_version.c",
+      "unit": "@context",
+      "sha256": "7cd5cea8b529bb4cd54b324ade5581d75f10a6e3531b119519b1958885db940c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "native/tests/mock_rf_provider.cpp",
+      "unit": "file",
+      "sha256": "530db6a70f01f6d068817975426dd161e7acdd3c8fdc32fefb3b4b72089375af",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "file",
+      "sha256": "beec6cbb6d6c02916f647201f6d95131b4538d48860f9844e568c1db841d1790",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi.rs",
+      "unit": "file",
+      "sha256": "8c4ac3d242106035e9e500526567a95461f21f61fbecae6dd3daafd0c9298452",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi_probe.c",
+      "unit": "file",
+      "sha256": "1dad59f01e88d66f4f37b8ea08d8f407c86a829e3cd3b6273be3f3d1f259d362",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe.c",
+      "unit": "file",
+      "sha256": "92e870593331934ad24888dec8cf9a805943189acedd36469568c512f6e0df21",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native.py",
+      "unit": "@context",
+      "sha256": "ce377c62ea7be4e2b3a5a6168db51095e1efe7add7e07582686faa15811ea2dc",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi.py",
+      "unit": "AbiTests.test_private_layer_binds_complete_current_facade",
+      "sha256": "c40990b79554f912ce116c41c9f5b8a69f121eb0fb9849b9b45b3a27da2b95f6",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi.py",
+      "unit": "AbiTests.test_private_rf_admin_signatures_are_exact",
+      "sha256": "2802c00b7255f02b5865a4ef5befb5797f9084254daa88f20c75fb12e3d9a299",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi.py",
+      "unit": "AbiTests.test_private_rf_c2_signatures_are_exact",
+      "sha256": "68d1a6a138e26a13ac2c832f2e05ca8df82de850e74ade75f18667bbe43cd669",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    }
+  ]
+}

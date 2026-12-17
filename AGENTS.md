@@ -31,6 +31,10 @@ assertion that its proposed APIs have already been implemented.
   inventories via task-owned records whenever the implementation requires
   it. For IR Ada, follow `docs/reference/irmel-api-schema.md`; task prose must not
   replace or leave stale the reviewed coverage evidence.
+- Python IR/RF tasks add exports only to `python/ams_mel/ir.py`/`rf.py` (never
+  `__init__.py`), raw ctypes only to `_native_ir.py`/`_native_rf.py`, ABI tests to
+  `test_abi_ir.py`/`test_abi_rf.py`, and cite `export:`/`decl:` evidence units.
+  Common declarations and the native ABI still require coordination.
 - Keep ordinary Git merge behavior. Do not use blanket `merge=union` attributes
   or custom conflict resolvers. Disjoint task documents remove a routine conflict
   source; genuine shared-code or contract conflicts still require review.

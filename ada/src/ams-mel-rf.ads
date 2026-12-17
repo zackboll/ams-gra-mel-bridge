@@ -2,6 +2,7 @@ private with Ada.Containers.Vectors;
 private with Ada.Finalization;
 private with Ada.Strings.Unbounded;
 private with Interfaces.C;
+private with System;
 private with AMS.MEL_C_API;
 with Interfaces;
 
@@ -491,6 +492,19 @@ package AMS.MEL.RF is
    --  @exception Constraint_Error Index exceeds the stored collection length.
 
 private
+   function Copy_Provider_Version
+     (Get_Version :
+        not null access function
+          (Output              : access AMS.MEL_C_API.Provider_Version_V1;
+           Diagnostic          : System.Address;
+           Diagnostic_Capacity : AMS.MEL_C_API.Size_T;
+           Diagnostic_Required : access AMS.MEL_C_API.Size_T) return Interfaces.Integer_32)
+      return AMS.MEL.Provider_Version;
+   --  Probe and copy through the caller's live, typed RF handle.
+   --  @param Get_Version Synchronous query bound to one owner; never retained.
+   --  @return Independently owned version numbers and validated UTF-8 strings.
+   --  @exception Provider_Error A native query or length check failed.
+
    type Physical_Data is record
       Antenna_Height_M_Value          : Long_Float := 0.0;
       Antenna_Width_M_Value           : Long_Float := 0.0;

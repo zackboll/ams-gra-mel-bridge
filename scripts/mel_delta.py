@@ -9,6 +9,8 @@ import tempfile
 
 import check_mel_api_coverage as checker
 import mel_changes as tasks
+import mel_abi_migration as migration
+import mel_python_migration as python_migration
 import mel_evidence as evidence
 import mel_reports as reports
 from mel_inventory import ROOT, DOC, LANGS, load, require, sha
@@ -79,8 +81,15 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
         records, legacy, current_tasks = inventory
         immutable = [str(DOC), 'docs/irmel-ada-coverage.json', 'docs/irmel-ada-coverage.md',
                      'docs/reference/irmel-*.json', ':(exclude)docs/coverage/changes',
-                     ':(exclude)docs/coverage/methodology.md']
+                     ':(exclude)docs/coverage/methodology.md', ':(exclude)'+migration.FILE,
+                     ':(exclude)'+python_migration.FILE]
         require(not git('diff', '--name-only', base, '--', *immutable, root=root), 'baseline replacement')
+        if git('ls-tree', base, '--', migration.FILE, root=root):
+            require(not git('diff', '--name-only', base, '--', migration.FILE, root=root),
+                    'immutable Rust ABI migration replacement')
+        if git('ls-tree', base, '--', python_migration.FILE, root=root):
+            require(not git('diff', '--name-only', base, '--', python_migration.FILE, root=root),
+                    'immutable Python evidence migration replacement')
         prior = {name: current_tasks[name] for name in reviews(base, root)}
         decisions, _ = tasks.resolve(prior, records, root)
         rows = reports.ledger(records, evidence.classifications(root, records, legacy, decisions, historical=True))
