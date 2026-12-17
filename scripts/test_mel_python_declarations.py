@@ -1,10 +1,10 @@
-"""Negative and positive controls for MEL-PARALLEL-002 Python declaration evidence.
-
-Every mutation is applied to an in-memory copy of the real sources; the
-checkout is never edited. Each control asserts the specific rejection.
-"""
+"""Positive and negative Python policy controls; never edit the checkout."""
 import copy
 import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 import mel_changes as changes
@@ -36,11 +36,8 @@ class Declarations(unittest.TestCase):
     def closure(self, changed, key):
         return abi.checkpoint(abi.Inventory(changed), key)
 
-    def test_complete_and_exact_inventory(self):
-        self.assertEqual(len(self.index.local), 1300)
-        self.assertEqual({d: len(n) for d, n in self.index.bound.items()}, {'common': 6, 'ir': 250, 'rf': 124})
+    def test_current_bindings_match_native_exports(self):
         abi.check_exports(self.index, (ROOT / EXPORTS_MAP).read_text())
-        self.assertEqual(migration.read(ROOT)['baseline']['declarations'], self.index.local)
 
     def test_unrelated_sibling_additions_keep_both_domains(self):
         keys = ('ir.ams_mel_ir_buffer_get_flags', 'rf.ams_mel_rf_admin_open', 'common.ams_mel_session_open')
@@ -138,11 +135,22 @@ class Declarations(unittest.TestCase):
 
     def test_consumer_references_reject_partition_bypass(self):
         self.assertEqual(self.index.references('x = _native.ams_mel_ir_buffer_close'), {'ir.ams_mel_ir_buffer_close'})
-        for fragment in ('from ._native_ir import ams_mel_ir_buffer_close', 'getattr(_native, name)'):
+        for fragment in ('from ._native_ir import ams_mel_ir_buffer_close', 'getattr(_native, name)',
+                         'import ams_mel._native_ir as raw', 'raw = _native', 'ams_mel._native.foo',
+                         'getattr(_native, 1)', 'def shadow(_native):\n    return _native.foo',
+                         'from . import _native as raw\nraw = None\ndef helper():\n    return raw.foo'):
             with self.subTest(fragment=fragment), self.assertRaises(abi.Unsupported):
                 self.index.references(fragment)
         with self.assertRaises(ir.Invalid):
             self.index.references('_native.ams_mel_ir_not_declared')
+        module = '''from . import _native as raw
+class Buffer:
+    def close(self):
+        return getattr(raw, 'ams_mel_ir_buffer_close')
+    def flags(self):
+        return raw.ams_mel_ir_buffer_get_flags
+'''
+        self.assertEqual(self.index.references(module, 'Buffer.close'), {'ir.ams_mel_ir_buffer_close'})
 
 
 class Exports(unittest.TestCase):
@@ -189,7 +197,19 @@ class Migration(unittest.TestCase):
 
     def test_reproducible_crosswalk(self):
         import freeze_mel_python_migration as freeze
-        self.assertEqual(json.loads((ROOT / migration.FILE).read_text()), json.loads(json.dumps(freeze.reproduce())))
+        reconstructed = json.dumps(freeze.reproduce(), sort_keys=True, indent=2)+'\n'
+        self.assertEqual(reconstructed.encode(), (ROOT / migration.FILE).read_bytes())
+
+    def test_bare_git_reconstructs_without_current_sources(self):
+        import freeze_mel_python_migration as freeze
+
+        # Only the object database is available. A live declaration, export,
+        # regression probe or task record cannot affect reconstruction.
+        with tempfile.TemporaryDirectory() as folder:
+            git_dir = freeze.git('rev-parse', '--path-format=absolute', '--git-common-dir').decode().strip()
+            (Path(folder) / '.git').write_text(f'gitdir: {git_dir}\n')
+            self.assertEqual(json.dumps(freeze.reproduce(Path(folder)), sort_keys=True, indent=2)+'\n',
+                             (ROOT / migration.FILE).read_text())
 
     def test_forged_dropped_or_rewritten_evidence_is_rejected(self):
         tasks = self.tasks()
@@ -231,6 +251,105 @@ class Migration(unittest.TestCase):
         stale[key] = dict(stale[key], sha256='0'*64)
         with self.assertRaisesRegex(ir.Invalid, 'require review'):
             migration.validate(ROOT, sources, stale)
+
+
+class SafeClaims(unittest.TestCase):
+    KEY = 'rf:operation:ams::iface::rfmel::StatusControl::commandState(ams::iface::mel::MFA_State)'
+    PUBLIC = 'python/ams_mel/_rf_admin.py'
+    DISPATCH = 'python/ams_mel/_policy_dispatch_fixture.py'
+    CONVERSION = 'python/ams_mel/_policy_convert_fixture.py'
+    METHOD = 'RFAdmin.command_state'
+    ABI = 'rf.ams_mel_rf_admin_command_state'
+    CONSTANT = 'common.AMS_MEL_OK'
+    CONVERTED = 'rf.RfAdminHandle'
+    EXPORT = 'export:RFAdmin'
+
+    def test_safe_claim_in_production_validator(self):
+        import check_mel_api_coverage as checker
+
+        # Real catalogs, tokenized evidence, native bindings and current task
+        # records; no stubs for binding, digest, source or coverage checks.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            tracked = subprocess.check_output(['git', 'ls-files', '-z', 'ada', 'docs', 'native', 'python', 'rust'],
+                                              cwd=ROOT).decode().split('\0')
+            for path in filter(None, tracked):
+                dest = root / path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / path, dest)
+            task_name = 'rf-python-policy-regression-fixture'
+            path = root / changes.CHANGES / 'python/rf' / (task_name+'.json')
+            path.parent.mkdir(parents=True, exist_ok=True)
+            row = json.loads((root / 'docs/coverage/python/rf.json').read_text())[self.KEY]
+            row.update(dispatch=self.DISPATCH, conversion=self.CONVERSION)
+            test = 'RFAdminTests.test_missing_interfaces_and_command_exceptions'
+            # Use the real RF ABI and wrapper with a separately scoped
+            # dispatch fixture. The constant occurs only in its helper.
+            dispatch = '''from . import _native as raw
+
+def dispatch(*args):
+    return raw.ams_mel_rf_admin_command_state(*args)
+
+def helper():
+    return raw.AMS_MEL_OK
+'''
+            conversion = '''from . import _native as raw
+
+def convert():
+    return raw.RfAdminHandle()
+'''
+            (root / self.CONVERSION).write_text(conversion)
+            (root / self.DISPATCH).write_text(dispatch)
+            task = dict(task=task_name, reason='Exercise task-owned Python safe claim policies.',
+                        evidence='docs/mel-parallel-002-python-parallel-development.md',
+                        qualification='Synthetic source-evidence regression only.',
+                        changes=[dict(id=self.KEY, layer='python', predecessors=['baseline'], proposed=row)])
+            index = abi.Inventory({p: (root / p).read_text() for p in abi.PATHS})
+
+            def scope(p, u):
+                return dict(path=p, unit=u, sha256=units(p, (root / p).read_text())[u],
+                            predecessors=['baseline'], affected=[self.KEY])
+
+            def declaration(key):
+                return dict(path=index.owner[key], unit=abi.PREFIX+key, predecessors=['baseline'],
+                            affected=[self.KEY], **abi.checkpoint(index, key))
+
+            def check(checkpoints, error=None):
+                path.write_text(json.dumps(dict(task, sources=checkpoints)))
+                if error:
+                    with self.assertRaisesRegex((ir.Invalid, abi.Unsupported), error):
+                        checker.validate(root)
+                else:
+                    self.assertEqual(checker.validate(root)[2]['python'][self.KEY]['status'], 'complete')
+
+            primary, helper, conversion_decl = map(declaration, (self.ABI, self.CONSTANT, self.CONVERTED))
+            export = scope('python/ams_mel/rf.py', self.EXPORT)
+            common = [scope(self.PUBLIC, self.METHOD), scope(self.CONVERSION, 'convert'),
+                      scope(row['test'], test), export]
+            dispatch_scopes = [scope(self.DISPATCH, unit) for unit in ('dispatch', 'helper')]
+            complete = common + dispatch_scopes + [primary, helper, conversion_decl]
+            check(complete)
+            for omitted, expected in ((primary, self.ABI), (helper, self.CONSTANT), (conversion_decl, self.CONVERTED)):
+                with self.subTest(omitted=omitted['unit']):
+                    check([c for c in complete if c != omitted], 'missing Python ABI declaration scopes: '+expected)
+            check([c for c in complete if c != export], 'missing canonical Python export scope')
+            check([c for c in complete if c != dispatch_scopes[0]], 'no attested dispatch scope references Python ABI')
+            changed = {p: (root / p).read_text() for p in abi.PATHS}
+            changed[COMMON] = replace(changed[COMMON], 'AMS_MEL_OK = 0', 'AMS_MEL_OK = 99')
+            stale = dict(helper, **abi.checkpoint(abi.Inventory(changed), self.CONSTANT))
+            check([stale if c == helper else c for c in complete], 'require review: decl:'+self.CONSTANT)
+            # Attest the whole file after making a conditional helper trigger
+            # fallback. The aliased constant is still a direct dependency.
+            (root / self.DISPATCH).write_text(dispatch.replace('def helper():\n    return raw.AMS_MEL_OK',
+                                                               'if True:\n    def helper():\n        return raw.AMS_MEL_OK'))
+            whole = common+[scope(self.DISPATCH, 'file'), primary, conversion_decl]
+            check(whole, 'missing Python ABI declaration scopes: '+self.CONSTANT)
+            check(whole + [helper])
+            for helper_body, expected in (('return getattr(raw, name)', 'dynamic ctypes facade lookup'),
+                                          ('return raw.NO_SUCH_DECLARATION', 'missing Python declaration')):
+                (root / self.DISPATCH).write_text(dispatch.replace('return raw.AMS_MEL_OK', helper_body))
+                check(common+[scope(self.DISPATCH, unit) for unit in ('dispatch', 'helper')]+
+                      [primary, conversion_decl], expected)
 
 
 if __name__ == '__main__':

@@ -7,7 +7,8 @@
    exact export/declaration units it relied on. Production bytes of #329 stay
    identical; #334's merged record is untouched; both intended decisions and
    every unaffected qualification survive.
-3. Port #336 (PY-MEL-045) unchanged onto the candidate.
+3. Port #336 (PY-MEL-045) onto the candidate, adding only its required
+   task-owned Python declaration and canonical export checkpoints.
 4. Evaluate the Python raw ABI change of #333 (AMS_MEL_IR_TIGHT_F32) as a
    decl:ir unit with its closure, without porting the rest of #333.
 
@@ -68,7 +69,6 @@ def port_record(root, task_path, name, consumers):
     moved test units keep their exact identity in the domain test module.
     """
     import mel_python_abi as abi
-    from mel_scopes import fragments
     task = json.loads((root / task_path).read_text())
     index = abi.Inventory({p: (root / p).read_text() for p in abi.PATHS})
     kept, retired = [], []
@@ -97,7 +97,7 @@ def port_record(root, task_path, name, consumers):
     raw = set()
     for source in kept:
         if source['path'].startswith('python/ams_mel/_') and source['path'] not in abi.PATHS:
-            raw |= index.references(fragments(source['path'], (root / source['path']).read_text()).get(source['unit'], ''))
+            raw |= index.references((root / source['path']).read_text(), source['unit'])
     for key in sorted(raw):
         kept.append(dict(path=index.owner[key], unit=abi.PREFIX+key, predecessors=['baseline'], affected=affected,
                          **abi.checkpoint(index, key)))
@@ -199,16 +199,49 @@ def replay329(folder, candidate, base):
 
 
 def replay336(folder, candidate):
+    import mel_python_abi as abi
+    import mel_python_exports as exports
+
     root = folder / 'replay-336'
     git(ROOT, 'worktree', 'add', '--detach', str(root), candidate)
     try:
         merge = run(root, 'git', '-c', 'user.name=q', '-c', 'user.email=q@invalid', 'merge', '--no-ff', '--no-edit',
                     PR336, check=False)
         require(merge.returncode == 0, '#336 does not merge cleanly onto the candidate:\n'+merge.stdout+merge.stderr)
+        task_path = root / TASK336
+        task = json.loads(task_path.read_text())
+        read = lambda path: (root / path).read_text()
+        index = abi.Inventory({path: read(path) for path in abi.PATHS})
+        _, canonical = exports.composition(read)
+        reviewed = {}
+        for change in task['changes']:
+            row = change['proposed']
+            if change['layer'] != 'python' or row['status'] not in ('complete', 'partial'):
+                continue
+            affected = change['id']
+            for entry in (row, row.get('owner', {}), change.get('audit', {})):
+                paths = {entry[field] for field in ('public', 'dispatch', 'conversion') if field in entry}
+                for source in task['sources']:
+                    path, unit = source['path'], source['unit']
+                    if path not in paths or affected not in source['affected']:
+                        continue
+                    for key in index.references(read(path), unit):
+                        reviewed.setdefault((index.owner[key], abi.PREFIX+key), set()).add(affected)
+                    if path == entry.get('public') and unit.endswith('.'+entry['symbol']):
+                        owner = unit.split('.')[0]
+                        reviewed.setdefault((canonical[owner][0], exports.PREFIX+owner), set()).add(affected)
+        for (path, unit), affected in sorted(reviewed.items()):
+            digest = units(root, path)[unit]
+            evidence = digest if path in abi.PATHS else {'sha256': digest}
+            task['sources'].append(dict(path=path, unit=unit, affected=sorted(affected),
+                                        predecessors=['baseline'], **evidence))
+        task_path.write_text(json.dumps(task, indent=2)+'\n')
         result = run(root, 'python3', 'scripts/check_mel_api_coverage.py', env=os.environ | {'MEL_BASE': candidate},
                      check=False)
         (folder / 'replay-336.log').write_text(result.stdout + result.stderr)
+        require(result.returncode == 0, 'ported #336 does not validate:\n'+result.stderr[-2000:])
         return dict(merged=git(root, 'rev-parse', 'HEAD'), coverage_returncode=result.returncode,
+                    added_checkpoints=len(reviewed),
                     coverage_tail=(result.stdout + result.stderr)[-600:])
     finally:
         git(ROOT, 'worktree', 'remove', '--force', str(root))

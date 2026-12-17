@@ -31,7 +31,9 @@ class Sources:
         self.rust_abi = lru_cache(None)(lambda: rust_abi.Inventory(self.read(rust_abi.PATH)))
         self.python_abi = lru_cache(None)(lambda: python_abi.Inventory(
             {path: self.read(path) for path in python_abi.PATHS}))
-        self.python_exports = lru_cache(None)(lambda: frozenset(python_exports.exported(self.read)))
+        self.python_composition = lru_cache(None)(lambda: python_exports.composition(self.read))
+        self.python_exports = lru_cache(None)(lambda: frozenset(self.python_composition()[0]))
+        self.python_references = lru_cache(None)(lambda path, unit: self.python_abi().references(self.read(path), unit))
         for file in sorted((root / 'native/src').glob('*.cpp')):
             path = str(file.relative_to(root))
             for name in re.findall(r'extern\s+"C"\s+ams_mel_status_t\s+(ams_mel_\w+)\s*\(',
@@ -229,26 +231,29 @@ def classifications(root, records, legacy, decisions=None, checkpoints=None, *, 
             _, checkpoints = resolve(read(root / CHANGES), records, root)
         migration.validate(root, sources, checkpoints or {})
         python_migration.validate(root, sources, checkpoints or {})
+        retired = python_migration.retired_scopes(root)
+        python_migration.validate_exports(sources, checkpoints or {}, retired)
         mel_scopes.validate(sources, load(root / DOC / 'scopes.json'),
                             {key: value for key, value in (checkpoints or {}).items()
                              if key[0] != rust_abi.PATH and key[0] not in python_abi.PATHS},
-                            python_migration.retired_scopes(root))
+                            retired)
     layers = {}
     for language in LANGS:
         review_path = root / DOC / language / 'review.json'
         require(sha(review_path.read_bytes()) == review_path.with_suffix('.sha256').read_text().strip(),
                 'review anchor: '+language)
-        overrides = {k: dict(item['proposed']) for (lang, k), (_, item, _) in decisions.items() if lang == language}
+        overrides = {k: dict(item['proposed']) for (lang, k), (_, item, _, _) in decisions.items() if lang == language}
         audits = load(review_path.with_name('facets.json'))
         for key, row in overrides.items():
-            name, change, owned = decisions[language, key]
+            name, change, owned, historical_claim = decisions[language, key]
             if 'audit' in change:
                 if change['audit'] is None:
                     audits.pop(key, None)
                 else:
                     audits[key] = change['audit']
             if sources:
-                check_change(language, key, row, records, sources, audits.get(key), name, owned)
+                check_change(language, key, row, records, sources, audits.get(key), name, owned,
+                             historical_python=historical_claim)
         rows = layers[language] = {}
         for domain in DOMAINS:
             if language == 'native' and domain != 'rf':
@@ -367,7 +372,58 @@ def require_rust_roots(entry, sources, checkpoints, key):
     require(roots <= names, 'missing Rust ABI declaration scopes: '+', '.join(sorted(roots - names)))
 
 
-def check_change(lang, key, row, records, sources, audit, name, checkpoints):
+def require_python_roots(entry, sources, checkpoints, key):
+    index = sources.python_abi()
+    claimed = entry.get('abi')
+    roots = set()
+    if claimed:
+        require(claimed in index.functions, 'missing Python ABI binding: '+claimed)
+        roots.add(index.key(claimed))
+    dispatch_roots = set()
+    for path in sorted({entry[field] for field in ('public', 'dispatch', 'conversion') if field in entry}):
+        require(re.fullmatch(r'python/ams_mel/\w+\.py', path) and path not in RAW['python'],
+                'unsafe Python consumer path: '+path)
+        units = sources.fragments(path)
+        for p, unit in sorted(checkpoints):
+            if p != path:
+                continue
+            require(unit in units, 'stale Python source scope: '+path+'#'+unit)
+            names = sources.python_references(path, unit)
+            roots |= names
+            if path == entry.get('dispatch'):
+                dispatch_roots |= names
+    if claimed:
+        require(index.key(claimed) in dispatch_roots,
+                'no attested dispatch scope references Python ABI '+claimed+': '+key)
+    missing = [name for name in sorted(roots) if (index.owner[name], python_abi.PREFIX+name) not in checkpoints]
+    require(not missing, 'missing Python ABI declaration scopes: '+', '.join(missing))
+
+
+def require_python_export(entry, sources, checkpoints, *, method):
+    path, symbol = entry['public'], entry['symbol']
+    module = 'ams_mel.'+Path(path).stem
+    _, owners = sources.python_composition()
+    names = []
+    for cls in ast.parse(sources.read(path)).body:
+        if not isinstance(cls, ast.ClassDef):
+            continue
+        if method:
+            if not any(isinstance(fn, ast.FunctionDef) and fn.name == symbol and
+                       any(isinstance(n, ast.Call) for n in ast.walk(fn)) for fn in cls.body):
+                continue
+            if not ({(path, cls.name+'.'+symbol), (path, 'file')} & checkpoints):
+                continue
+        elif cls.name != symbol:
+            continue
+        if cls.name in owners and owners[cls.name][1] == module:
+            names.append(cls.name)
+    require(len(names) == 1, 'unresolved or ambiguous canonical Python export: '+path+':'+symbol)
+    name = names[0]
+    require((owners[name][0], python_exports.PREFIX+name) in checkpoints,
+            'missing canonical Python export scope: '+owners[name][0]+'#'+python_exports.PREFIX+name)
+
+
+def check_change(lang, key, row, records, sources, audit, name, checkpoints, *, historical_python=False):
     record = records[key]
     require('legacy' not in row, 'new evidence must identify current implementation: '+name)
     if row['status'] in ('missing', 'unverified'):
@@ -412,3 +468,9 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints):
                     require(probe and any(re.search(r'\b'+re.escape(probe)+r'\b',
                                                     sources.fragments(path).get(u, ''), re.I)
                                           for u in units), 'unrelated regression scope: '+path)
+        if lang == 'python' and not historical_python:
+            require_python_roots(entry, sources, checkpoints, key)
+            # Methods are exposed through their owner class. A direct value
+            # audit must attest its exported class (not a C-only/legacy audit).
+            if 'public' in entry:
+                require_python_export(entry, sources, checkpoints, method=entry is not audit)

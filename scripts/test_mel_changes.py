@@ -10,6 +10,8 @@ import check_mel_api_coverage as checker
 import mel_changes as changes
 import mel_delta as delta
 import mel_evidence as evidence
+import mel_python_abi as python_abi
+import mel_python_exports as python_exports
 import mel_reports as reports
 import mel_scopes as scopes
 import mel_abi_migration as migration
@@ -223,8 +225,8 @@ class Records(unittest.TestCase):
                     name, = [k for k in source if k.split('.')[-1] == unit.split('.')[-1]]
                 result['sources'].append(dict(path=path, unit=name, sha256=source[name],
                                               predecessors=['baseline'], affected=[key]))
+        sources = evidence.Sources(ROOT)
         if lang == 'rust':
-            sources = evidence.Sources(ROOT)
             roots = {entry['abi'] for entry in entries}
             for source in result['sources']:
                 if '/src/' in source['path']:
@@ -233,6 +235,20 @@ class Records(unittest.TestCase):
             for name in sorted(roots):
                 result['sources'].append(dict(path=SYS, unit=ABI+name, affected=[key], predecessors=['baseline'],
                                               **migration.checkpoint(sources.rust_abi(), name)))
+        elif lang == 'python':
+            index = sources.python_abi()
+            roots = set()
+            for source in result['sources'][::2]:
+                path, unit = source['path'], source['unit']
+                roots |= index.references(sources.read(path), unit)
+                owner = python_exports.PREFIX+unit.split('.')[0]
+                export_path, _ = sources.python_composition()[1][unit.split('.')[0]]
+                result['sources'].append(dict(path=export_path, unit=owner, predecessors=['baseline'], affected=[key],
+                                              sha256=scopes.units(export_path, sources.read(export_path))[owner]))
+            for name in sorted(roots):
+                result['sources'].append(dict(path=index.owner[name], unit=python_abi.PREFIX+name,
+                                              predecessors=['baseline'], affected=[key],
+                                              **python_abi.checkpoint(index, name)))
         return result
 
     def abi_task(self, key, scopes_, test, roots, *, root=ROOT, stale=None):
@@ -261,7 +277,7 @@ class Records(unittest.TestCase):
             # the Rust import identity, scopes and closures are not stubbed.
             sources.abi = sources.binding = lambda *args: None
         migration.validate(root, sources, {k: v for k, v in (self.current_scopes | checks).items() if k[0] == SYS})
-        ((lang, key), (name, item, owned)), = decisions.items()
+        ((lang, key), (name, item, owned, _)), = decisions.items()
         evidence.check_change(lang, key, item['proposed'], self.records, sources, None, name, owned)
 
     def test_direct_abi_dependencies_of_precise_scopes(self):

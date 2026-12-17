@@ -22,6 +22,7 @@ import json
 
 from mel_inventory import load, require, sha
 import mel_python_abi as python_abi
+import mel_python_exports as python_exports
 
 FILE = 'docs/coverage/history/mel-parallel-002-python.json'
 PIN = '7c25c315d21ba75381d282dd5d650c800cf9f849c7e94cb83283f198d5cb9182'
@@ -121,3 +122,17 @@ def validate(root, sources, checkpoints):
         key = unit.removeprefix(python_abi.PREFIX)
         require(key in index.local and index.owner[key] == path, 'required Python ctypes declaration missing: '+unit)
         require(evidence == checkpoint(index, key), 'Python ctypes declaration or dependencies require review: '+unit)
+
+
+def validate_exports(sources, checkpoints, retired):
+    """New domain exports need their own review; frozen digests stay in scopes.validate."""
+    from mel_scopes import units
+
+    baseline = {(p, u) for _, successors in retired.values() for p, u, _ in successors}
+    for path in python_exports.MODULES:
+        actual = units(path, sources.read(path))
+        require('file' not in actual, 'unsupported Python export module: '+path)
+        for unit in sorted(actual):
+            if unit.startswith(python_exports.PREFIX):
+                require((path, unit) in baseline or (path, unit) in checkpoints,
+                        'unreviewed Python public export: '+path+'#'+unit)

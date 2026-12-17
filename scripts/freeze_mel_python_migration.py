@@ -8,6 +8,7 @@ statements are unchanged in the migration candidate.
 from collections import defaultdict
 import argparse
 import ast
+from functools import lru_cache
 import json
 import subprocess
 
@@ -15,10 +16,12 @@ from freeze_mel_rust_abi import ACQUISITION, PROFILE
 from mel_inventory import ROOT, require
 import mel_python_abi as python_abi
 import mel_python_exports as python_exports
-from mel_python_migration import FILE, checkpoint, record_hash
+from mel_python_migration import checkpoint, record_hash
 from mel_scopes import units
 
 BASE = 'ce4631d76dc3644e6407526274e7fb5cf0669a33'
+# Original declaration partition, export composition and ABI test split.
+MIGRATION = 'ba41b6567b09e313ab895ca1c848c29f8f5c3e66'
 # Merge-time revisions whose exact Python sources each historical task attested.
 REVIEWED = {
     'irmel-ada-048': ('691c9fed7c5b0e5509395e6ac68c8f7a8e6be3f1', 'docs/coverage/changes/ada/ir/irmel-ada-048.json'),
@@ -48,10 +51,6 @@ def blob(commit, path, root=ROOT):
     return git('show', f'{commit}:{path}', root=root).decode()
 
 
-def current(root, path):
-    return (root / path).read_text()
-
-
 def raw_roots(task):
     """Reviewed raw roots per affected ID: each ABI a decision names, plus the
     acquisition representation already pinned for the same historical review
@@ -66,7 +65,7 @@ def raw_roots(task):
     return roots
 
 
-def native_replacements(root, index, legacy, source, task, inherited):
+def native_replacements(index, legacy, source, task, inherited):
     """Project a whole _native.py checkpoint onto the declarations it reviewed.
 
     A reconciliation that re-attests an affected ID decided by its predecessor
@@ -95,11 +94,11 @@ def native_replacements(root, index, legacy, source, task, inherited):
     return result
 
 
-def export_replacements(root, source, reviewed_text):
+def export_replacements(migrated, source, reviewed_text):
     """Project a package/domain export @context onto per-export units."""
     owners = {}
     for path in python_exports.MODULES:
-        _, sources, names = python_exports.parse(current(root, path))
+        _, _, names = python_exports.parse(migrated(path))
         for name in names:
             owners.setdefault(name, path)
     if source['path'] == 'python/ams_mel/__init__.py':
@@ -114,11 +113,11 @@ def export_replacements(root, source, reviewed_text):
         require(name in owners, 'reviewed export removed: '+name)
         path = owners[name]
         result.append(dict(path=path, unit=python_exports.PREFIX+name, affected=sorted(source['affected']),
-                           predecessors=['baseline'], sha256=units(path, current(root, path))[python_exports.PREFIX+name]))
+                           predecessors=['baseline'], sha256=units(path, migrated(path))[python_exports.PREFIX+name]))
     return result
 
 
-def test_replacements(root, source):
+def test_replacements(migrated, source):
     """Moved byte-identical tests keep identity; aggregate tests map to their split."""
     if source['path'] == PROBE:
         targets = [(f'python/tests/test_abi_{d}.py', LAYOUT_TEST[d]) for d in ('common', 'rf')]
@@ -126,25 +125,28 @@ def test_replacements(root, source):
         targets = [(TEST, source['unit']), ('python/tests/test_abi_rf.py', INVENTORY_TEST['rf'])]
     else:
         targets = [(path, source['unit']) for path in (f'python/tests/test_abi_{d}.py' for d in ('common', 'ir', 'rf'))
-                   if source['unit'] in units(path, current(root, path))]
+                   if source['unit'] in units(path, migrated(path))]
         require(len(targets) == 1, 'moved ABI test is not uniquely relocated: '+source['unit'])
         path = targets[0][0]
-        require(units(path, current(root, path))[source['unit']] == source['sha256'],
+        require(units(path, migrated(path))[source['unit']] == source['sha256'],
                 'relocated ABI test changed: '+source['unit'])
     return [dict(path=path, unit=unit, affected=sorted(source['affected']), predecessors=['baseline'],
-                 sha256=units(path, current(root, path))[unit]) for path, unit in targets]
+                 sha256=units(path, migrated(path))[unit]) for path, unit in targets]
 
 
 def reproduce(root=ROOT):
-    index = python_abi.Inventory({path: current(root, path) for path in python_abi.PATHS})
-    python_abi.check_exports(index, current(root, 'native/src/exports.map'))
+    @lru_cache(None)
+    def migrated(path):
+        return blob(MIGRATION, path, root)
+
+    index = python_abi.Inventory({path: migrated(path) for path in python_abi.PATHS})
+    python_abi.check_exports(index, migrated('native/src/exports.map'))
     base = python_abi.Partition(NATIVE, blob(BASE, NATIVE, root), legacy=True)
     moved = {k.split('.', 1)[1]: index.partitions[index.owner[k]].statements[k.split('.', 1)[1]] for k in index.local}
     require(base.statements == moved, 'the ctypes partition is not a byte-preserving move of the base declarations')
     retired, inherited, seen = {}, {}, {}
     for name, (revision, task_path) in REVIEWED.items():
         task = json.loads(blob(BASE, task_path, root))
-        require(json.loads(current(root, task_path)) == task, 'merged task record changed: '+name)
         legacy = python_abi.Partition(NATIVE, blob(revision, NATIVE, root), legacy=True)
         checkpoints = {}
         for source in task['sources']:
@@ -155,13 +157,13 @@ def reproduce(root=ROOT):
             require(units(path, reviewed_text, historical=True).get(source['unit']) == source['sha256'],
                     f'historical checkpoint does not match its merge-time object: {name} {path}#{source["unit"]}')
             if path == NATIVE:
-                replacements = native_replacements(root, index, legacy, source, task, inherited)
+                replacements = native_replacements(index, legacy, source, task, inherited)
                 if source['unit'] == '@context':
                     inherited[name] = raw_roots(task)
             elif path in EXPORTS:
-                replacements = export_replacements(root, source, reviewed_text)
+                replacements = export_replacements(migrated, source, reviewed_text)
             else:
-                replacements = test_replacements(root, source)
+                replacements = test_replacements(migrated, source)
             checkpoints[path+'#'+source['unit']] = dict(checkpoint=source, revision=revision,
                                                         replacements=replacements)
         if not checkpoints:
@@ -205,7 +207,7 @@ def reproduce(root=ROOT):
     scopes = json.loads(blob(BASE, 'docs/coverage/scopes.json', root))
     retired_scopes = []
     for path in EXPORTS:
-        now = units(path, current(root, path))
+        now = units(path, migrated(path))
         for unit, digest in sorted(scopes.get(path, {}).items()):
             if now.get(unit) != digest:
                 retired_scopes.append(dict(path=path, unit=unit, sha256=digest,

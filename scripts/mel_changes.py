@@ -87,6 +87,7 @@ def tip(key, nodes, *, shared_source=False, declaration=False):
 def resolve(tasks, records, root):
     cells, checkpoints = defaultdict(dict), defaultdict(dict)
     task_sources = defaultdict(list)
+    historical_python = python_migration.retired(root)
     hex_digest = re.compile('[0-9a-f]{64}')
     for name, task in tasks.items():
         require(set(task) == {'task', 'reason', 'qualification', 'evidence', 'changes', 'sources'} and
@@ -163,5 +164,10 @@ def resolve(tasks, records, root):
     selected = {}
     for key, (name, nodes) in decisions.items():
         owned = {(s['path'], s['unit']) for s in task_sources[name] if key[1] in s['affected']}
-        selected[key] = (name, nodes[name], owned)
+        # Only the exact task records already sealed by the Python crosswalk
+        # retain their historical qualification rules. A successor never does.
+        mapped = historical_python.get(name)
+        historical_claim = (key[0] == 'python' and mapped is not None and
+                            python_migration.record_hash(tasks[name]) == mapped['record_sha256'])
+        selected[key] = (name, nodes[name], owned, historical_claim)
     return selected, sources

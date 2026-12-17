@@ -68,8 +68,8 @@ def blocks(text):
     return result
 
 
-def exported(read):
-    """The flat ``ams_mel.__all__`` from source; read(path) returns text."""
+def composition(read):
+    """Return the flat export order and canonical (domain path, implementation module)."""
     tree = ast.parse(read(PACKAGE))
     names = {}
     for node in tree.body:
@@ -78,7 +78,7 @@ def exported(read):
     value = names.get('__all__')
     require(value is not None, 'missing package __all__')
     if isinstance(value, (ast.List, ast.Tuple)):
-        return [e.value for e in value.elts]
+        return [e.value for e in value.elts], {}
     require(isinstance(value, ast.Call) and ast.unparse(value) ==
             '_compose(globals(), _ORIGINAL_EXPORTS, (common, ir, rf))' and
             isinstance(names.get('_ORIGINAL_EXPORTS'), ast.List), 'unsupported package export composition')
@@ -95,4 +95,9 @@ def exported(read):
             order.append(name)
     require(len(set(original)) == len(original) and set(original) <= set(owners),
             'removed or duplicate original public export')
-    return original + [n for n in order if n not in set(original)]
+    return original + [n for n in order if n not in set(original)], owners
+
+
+def exported(read):
+    """The flat ``ams_mel.__all__`` from source; read(path) returns text."""
+    return composition(read)[0]

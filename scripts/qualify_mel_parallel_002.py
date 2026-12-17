@@ -238,15 +238,18 @@ SUITES = ('test_parallel_*.py', 'test_abi*.py', 'test_public_modules.py', 'test_
           'test_import_identity.py')
 
 
-def check(root, base, dest, lanes):
-    """Coverage, history-aware delta, legacy IR, Python effects and API inventory."""
+def check(root, base, dest, lanes, *, full_policy=False):
+    """Mandatory coverage policy, delta, Python effects and API inventory."""
     dest.mkdir(parents=True)
     env = os.environ | {'MEL_BASE': base, 'AMS_MEL_NATIVE_LIB': NATIVE, 'AMS_MEL_TEST_PROVIDER_DIR': PROVIDERS,
                         'PYTHONPATH': str(root / 'python')}
-    for name, command in (('coverage', ('python3', 'scripts/check_mel_api_coverage.py', '--write')),
-                          ('delta', ('python3', 'scripts/mel_delta.py')),
-                          ('legacy', ('python3', 'scripts/check_ir_api_coverage.py'))):
-        (dest / (name+'.log')).write_text(run(root, *command, env=env).stdout)
+    for name, command in (('policy', ('make', 'test-policy' if full_policy else 'check-mel-api-coverage')),
+                          ('coverage', ('python3', 'scripts/check_mel_api_coverage.py', '--write')),
+                          ('delta', ('python3', 'scripts/mel_delta.py'))):
+        result = run(root, *command, env=env, check=False)
+        log = dest / (name+'.log')
+        log.write_text(result.stdout + result.stderr)
+        require(result.returncode == 0, f'{" ".join(command)} failed ({result.returncode}): {log}')
     delta = json.loads((root / 'build/mel-delta.json').read_text())
     require(delta['stats']['denominator_changes'] == 0 and not delta['changes'], 'fixture changed coverage')
     require(sorted(delta['tasks']) == sorted('mel-parallel-002-fixture-'+l.removeprefix('python-') for l in lanes),
@@ -277,7 +280,6 @@ def lane_branches(folder, candidate):
         git(root, 'commit', '-q', '-m', 'Qualification fixture: '+lane)
         branches[lane] = git(root, 'rev-parse', 'HEAD')
         files = git(root, 'diff', '--name-only', candidate, branches[lane]).splitlines()
-        check(root, candidate, folder / 'independent' / lane, [lane])
         print(lane, branches[lane], files, flush=True)
     for lane, branch in branches.items():
         others = {f for o, b in branches.items() if o != lane for f in git(root, 'diff', '--name-only', candidate, b).splitlines()}
@@ -294,6 +296,16 @@ def lane_branches(folder, candidate):
 
 
 
+def independent(folder, candidate, lane, branch):
+    root = folder / 'standalone' / lane
+    git(ROOT, 'worktree', 'add', '--detach', str(root), branch)
+    try:
+        check(root, candidate, folder / 'independent' / lane, [lane], full_policy=True)
+        return lane
+    finally:
+        git(ROOT, 'worktree', 'remove', '--force', str(root))
+
+
 def replay(folder, candidate, branches, order):
     """One merge order in its own worktree: validate all four intermediate merges."""
     name = '-'.join(lane.removeprefix('python-') for lane in order)
@@ -304,13 +316,16 @@ def replay(folder, candidate, branches, order):
         for step, lane in enumerate(order, 1):
             git(root, 'merge', '--no-ff', '--no-edit', '-q', branches[lane])
             require(not git(root, 'status', '--porcelain'), 'merge left a dirty tree')
-            reports, inventory, _ = check(root, candidate, folder / 'logs' / name / str(step), order[:step])
+            full_policy = step == len(LANES) and order == LANES
+            reports, inventory, _ = check(root, candidate, folder / 'logs' / name / str(step), order[:step],
+                                           full_policy=full_policy)
             for added in order[:step]:
                 for path in git(root, 'diff', '--name-only', candidate, branches[added], '--',
                                 'docs/coverage/changes').splitlines():
                     require(git(root, 'rev-parse', 'HEAD:'+path) == git(root, 'rev-parse', branches[added]+':'+path),
                             'rewritten task record: '+path)
-            steps.append(dict(lane=lane, commit=git(root, 'rev-parse', 'HEAD'), tree=git(root, 'rev-parse', 'HEAD^{tree}')))
+            steps.append(dict(lane=lane, commit=git(root, 'rev-parse', 'HEAD'), tree=git(root, 'rev-parse', 'HEAD^{tree}'),
+                              policy='test-policy' if full_policy else 'check-mel-api-coverage'))
         return name, steps, reports, inventory
     finally:
         git(ROOT, 'worktree', 'remove', '--force', str(root))
@@ -321,11 +336,13 @@ def matrix(folder, candidate, jobs):
     lanes_root, branches = lane_branches(folder, candidate)
     results, outputs = {}, {}
     with ThreadPoolExecutor(jobs) as pool:
+        standalone = [pool.submit(independent, folder, candidate, lane, branch) for lane, branch in branches.items()]
         for name, steps, reports, inventory in pool.map(lambda o: replay(folder, candidate, branches, o),
                                                         permutations(LANES)):
             results[name] = steps
             outputs[name] = (reports, inventory)
             print(name, steps[-1]['tree'], flush=True)
+        qualified = sorted(future.result() for future in standalone)
     require(len(results) == 24 and sum(len(s) for s in results.values()) == 96, 'incomplete merge matrix')
     trees = {steps[-1]['tree'] for steps in results.values()}
     require(len(trees) == 1, 'integration trees differ')
@@ -338,6 +355,7 @@ def matrix(folder, candidate, jobs):
     require({'FlagMembership', 'StateAcceptance'} <= set(exported), 'lost public feature in API inventory')
     git(ROOT, 'worktree', 'remove', '--force', str(lanes_root))
     return dict(candidate=candidate, branches=branches, final_tree=trees.pop(), orders=results,
+                independent_policy=dict.fromkeys(qualified, 'test-policy'),
                 coverage_reports_sha256=__import__('hashlib').sha256(next(iter(reports.values())).encode()).hexdigest(),
                 api_inventory_sha256=__import__('hashlib').sha256(any_output[1]).hexdigest())
 

@@ -273,36 +273,91 @@ class Inventory:
         require(name in self.by_name, 'missing Python declaration: '+name)
         return self.by_name[name]
 
-    def references(self, fragment):
-        """Declarations a consumer fragment names through ``_native.<name>``.
+    def references(self, text, unit='file'):
+        """Resolve direct facade references in an attested Python source unit.
 
-        A deliberate superset: any attribute of a name bound to the facade.
-        Unknown attribute names are errors, not silently ignored references.
+        Parse the whole module to resolve imports (including aliases), even for
+        a method or helper. Only the selected scope contributes dependencies.
+        No textual fallback: invalid or dynamic facade use is not evidence.
         """
         try:
-            tree = ast.parse(fragment)
-        except SyntaxError:
-            tree = None
-        names = set()
-        if tree is None:
-            names = set(re.findall(r'\b_native\.([A-Za-z_]\w*)', fragment))
-        else:
-            aliases = {'_native'}
-            for node in ast.walk(tree):
-                if isinstance(node, ast.ImportFrom) and any(a.name == '_native' for a in node.names):
-                    aliases |= {a.asname or a.name for a in node.names if a.name == '_native'}
-                if isinstance(node, ast.ImportFrom) and node.module in ('_native', 'ams_mel._native') or \
-                        isinstance(node, ast.ImportFrom) and (node.module or '').startswith(('_native_', 'ams_mel._native_')):
+            tree = ast.parse(text)
+        except SyntaxError as error:
+            raise Unsupported('unparseable ctypes consumer source') from error
+        module_nodes = list(ast.walk(tree))
+        nodes = set(module_nodes)
+        if unit != 'file':
+            roots = []
+            functions = (ast.FunctionDef, ast.AsyncFunctionDef)
+            for node in tree.body:
+                if isinstance(node, ast.ClassDef):
+                    context = [*node.decorator_list, *node.bases, *node.keywords, *getattr(node, 'type_params', [])]
+                    if unit == '@context':
+                        roots.extend(context + [member for member in node.body if not isinstance(member, functions)])
+                    else:
+                        for member in node.body:
+                            if isinstance(member, functions) and unit == node.name+'.'+member.name:
+                                roots.extend([member, *context])
+                elif (unit == '@context' and not isinstance(node, functions) or
+                      isinstance(node, functions) and node.name == unit):
+                    roots.append(node)
+            nodes = {child for node in roots for child in ast.walk(node)}
+
+        direct_imports = [node for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom))]
+        aliases = {'_native'}  # Recognize the reserved spelling even in isolated fragments.
+        imports = set()
+        for node in dict.fromkeys([*direct_imports, *nodes]):
+            if isinstance(node, ast.ImportFrom):
+                module = node.module or ''
+                if module.split('.')[-1] == '_native' or module.split('.')[-1].startswith('_native_'):
                     raise Unsupported('direct ctypes import bypasses the reviewed facade')
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in aliases:
-                    names.add(node.attr)
-                if isinstance(node, ast.Call) and ast.unparse(node.func) == 'getattr' and node.args and \
-                        isinstance(node.args[0], ast.Name) and node.args[0].id in aliases:
-                    if not (len(node.args) >= 2 and isinstance(node.args[1], ast.Constant)):
-                        raise Unsupported('dynamic ctypes facade lookup')
-                    names.add(node.args[1].value)
-        names -= {'BOUND_FUNCTION_NAMES', '_LIBRARY', '_compose', '_PARTITIONS'}
+                for alias in node.names:
+                    if alias.name == '*' and (node.level or module.startswith('ams_mel')):
+                        raise Unsupported('ambiguous star import in ctypes consumer')
+                    if alias.name == '_native' and (node.level == 1 and not module or module == 'ams_mel'):
+                        aliases.add(alias.asname or alias.name)
+                        imports.add(alias)
+                    elif alias.name.startswith('_native'):
+                        raise Unsupported('direct ctypes import bypasses the reviewed facade')
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name == 'ams_mel._native' and alias.asname:
+                        aliases.add(alias.asname)
+                        imports.add(alias)
+                    elif any(part.startswith('_native') for part in alias.name.split('.')):
+                        raise Unsupported('direct ctypes import bypasses the reviewed facade')
+
+        def facade(node):
+            return isinstance(node, ast.Name) and node.id in aliases
+
+        # A module alias must not be passed around or rebound. Count recognized
+        # uses by AST node identity, not by name or by a matched string.
+        allowed = set()
+        names = set()
+        for node in nodes:
+            if isinstance(node, ast.Attribute) and node.attr.startswith('_native'):
+                raise Unsupported('indirect ctypes module access')
+            if isinstance(node, ast.Attribute) and facade(node.value):
+                if not isinstance(node.ctx, ast.Load) or node.attr.startswith('__'):
+                    raise Unsupported('dynamic ctypes facade access')
+                names.add(node.attr)
+                allowed.add(node.value)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'getattr' and \
+                    node.args and facade(node.args[0]):
+                if not (len(node.args) == 2 and not node.keywords and isinstance(node.args[1], ast.Constant) and
+                        isinstance(node.args[1].value, str) and not node.args[1].value.startswith('__')):
+                    raise Unsupported('dynamic ctypes facade lookup')
+                names.add(node.args[1].value)
+                allowed.add(node.args[0])
+        for node in module_nodes:
+            if (facade(node) and (not isinstance(node.ctx, ast.Load) or node in nodes and node not in allowed) or
+                    isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler,
+                                      ast.MatchAs, ast.MatchStar)) and node.name in aliases or
+                    isinstance(node, ast.MatchMapping) and node.rest in aliases or
+                    isinstance(node, ast.arg) and node.arg in aliases or
+                    isinstance(node, ast.alias) and node not in imports and
+                    (node.asname or node.name.split('.')[0]) in aliases):
+                raise Unsupported('ambiguous ctypes facade reference or binding')
         return {self.key(n) for n in names}
 
 

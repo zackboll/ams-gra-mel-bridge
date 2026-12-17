@@ -259,7 +259,9 @@ separate the unsupported addition or seek explicit migration review.
   documentation, named relative imports from private modules and one literal
   `__all__` naming exactly those imports. Each export is a unit
   `export:<Name>` bound to its canonical source module; `@context` is the module
-  documentation. Any other construct falls back to whole-file evidence.
+  documentation. Unsupported export syntax is rejected; a module-wide
+  checkpoint cannot replace `export:<Name>`. A new public export needs its
+  own task checkpoint.
 - Ctypes partitions (`python/ams_mel/_native_{common,ir,rf}.py`) are reviewed
   only through `decl:<domain>.<name>` units with a `dependencies` map, exactly
   like Rust `abi:` units: the digest covers the declaration's exact statements
@@ -269,10 +271,21 @@ separate the unsupported addition or seek explicit migration review.
   ownership, cross-domain dependencies and unresolved names are rejected. Any
   declaration added or changed relative to the pinned baseline needs a task
   checkpoint; a `raw_binding_only` decision needs the checkpoint of its ABI.
+- A new implemented Python decision needs task-owned `decl:` checkpoints for
+  the named ABI and all direct ctypes references in its attested public,
+  dispatch, helper and conversion units, including whole-file fallback.
+  The dispatch evidence must actually reference the claimed ABI. Use direct
+  facade references or a literal `getattr` on a statically recognizable facade
+  import; unresolved, ambiguous or dynamic facade usage cannot attest a claim.
+  For a public method, also attest the canonical export of its class; for a
+  direct value audit, attest the value class's canonical export. The same rule
+  applies to typed owners. Frozen layer mappings and exact historical task
+  records in the crosswalk retain their reviewed qualification; successors do not.
 - Merged whole-module checkpoints on `_native.py`, `__init__.py`, `common.py`,
   `ir.py` and the former monolithic `test_abi.py`/`abi_probe.c` are projected by
   the separately pinned `docs/coverage/history/mel-parallel-002-python.json`
-  (reproduce with `python3 scripts/freeze_mel_python_migration.py`). Task
+  (reproduce from the original Git objects with
+  `python3 scripts/freeze_mel_python_migration.py`). Task
   records are never edited; forged, dropped or rewritten records fail.
 
 ## Reporting
