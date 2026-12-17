@@ -35,7 +35,74 @@
   `ir_stream_contract` exit 66 *after* its contract passes. **PR #333 is not
   unblocked by this PR on the complete-TSan-matrix gate.**
 
-## Identities and environment
+## NATIVE-QA-004-R1 — reconciliation with current main
+
+R1 merged `9c007f2ecec89644cb01f6f0f08389f1bf98adad` into the original PR
+HEAD `e90568392ae979a85541b753d1f6a849cae96d96`; Git reported no conflicts.
+The two contract-test sources match this main byte-for-byte after substituting
+only the C11 thread header, type, create/join calls and success constant. No
+test assertion, scenario or ordering was changed. No production source, public
+header, export map or language binding differs from the integrated main. The
+CMake changes are under `AMS_MEL_BUILD_TESTS` only. `readelf --dyn-syms --wide`
+and `readelf -d` on separate test-disabled GCC Debug builds confirmed the same
+380 defined `ams_mel_*` symbols (type/binding/visibility/versioned name) and
+SONAME `libams_mel_c.so.0`.
+
+- `make check-mel-api-coverage`, `make generate-mel-api-coverage` and
+  `MEL_BASE=origin/main make check-mel-api-coverage-delta` passed. All three
+  scoped fingerprints still match: `test_ir_stream.c#file` succeeds
+  `irmel-ada-048`; `test_ir_image_metadata.c#@context` and
+  `#test_concurrent_open_one_shot` succeed `baseline`. The existing
+  `native-qa-004` record is already the correct source-only revalidation; no
+  predecessor, fingerprint, decision or baseline rewrite was warranted. The
+  generated reports show zero declaration, denominator, exclusion,
+  qualification or limitation changes and zero regressions.
+- GCC 14.2 Debug/Release and Clang 19.1.7 Release, tests enabled: full
+  `ctest --output-on-failure`, 1,396/1,396 each. The test-disabled GCC shutdown
+  suites passed 21/21 each in Debug and Release. The guard rejected original
+  C11 source, a bare `<threads.h>` include and a `thrd_detach` call; it accepted
+  a look-alike identifier and the isolated reproduction directory.
+- A temporary C11 ownership harness linked with GNU `--wrap` around `malloc`,
+  `free`, `pthread_create` and `pthread_join`. It passed 20/20 each at `-O0`
+  and `-O2 -DNDEBUG` for GCC and Clang, and under ASan+UBSan with leak
+  detection on both. It checked invalid inputs, allocation failure, record
+  disposal on create failure, a simulated join failure leaving the output and
+  record untouched, successful retry and exactly-once free, `INT_MIN` and
+  `INT_MAX` result propagation, and a successful join with null result output.
+  Successful create hands off the start record; the entry borrows its caller
+  argument, which must remain alive through join. The caller must join each
+  successful creation once. Cancellation, detach and abnormal entry exit are
+  not part of the helper's contract.
+
+R1 repeated focused TSan with GCC `-O0`, Clang `-O1`,
+`-g1 -fno-omit-frame-pointer -fno-sanitize-recover=all -fsanitize=thread` and
+`TSAN_OPTIONS=halt_on_error=1`. No suppressions or instrumentation changes:
+
+| Test/process mode | GCC 14.2 | Clang 19.1.7 |
+|---|---|---|
+| Recompiled current-main C11 stream source, same instrumented libraries | SEGV `0x18` 20/20 | SEGV `0x18` 20/20 |
+| Pthread image metadata | exit 0, 100/100 | exit 0, 100/100 |
+| Pthread IR stream | SEGV 0/100; contract PASS 96/100; exit 66 in all 100 | SEGV 0/100; contract PASS 95/100; exit 66 in all 100 |
+| Current-main stream source with diagnostic pthread `--wrap` shim only | SEGV 0/40; 39 leaks, 1 race | SEGV 0/40; 39 leaks, 1 race |
+
+In the pthread stream runs, 97 GCC and 95 Clang processes reported a thread
+leak. One of those GCC processes first failed the existing `release-throw`
+Stop-status assertion. The other runs reported intermittent test-probe races
+(3 GCC, 5 Clang): completion lifetime log (`completion_probe.hpp`, `fopen`)
+and, once on GCC, the failed-buffer park failpoint (`strcmp`); the competing
+stacks contain test environment setup. The shim control independently
+reproduced race reports without the delivered helper. No claim is made here
+about the root cause of the isolated Stop assertion failure. These results are
+not counted as stream TSan passes and do not supersede F1–F8 below. The
+standalone `run_probes.sh 100 gcc clang-19` reproduced the C11 SEGV and
+`pthread_clockjoin_np` leak 100/100 per compiler/optimization, and the public
+pthread/helper and ordinary/try-join controls passed 100/100 each.
+
+The remaining sections record the original delivery, not fresh R1 counts.
+The exact-HEAD PR review request records the final identity and remaining R1
+gate results without making this document self-reference its Git hash.
+
+## Identities and environment (original delivery)
 
 - Starting main: `517eff08f93248728842c2b0f324245a3e0edcd8`, tree
   `00fd786363e68ee69baa0254807296c883d3c4a1` (merged PR #327).
