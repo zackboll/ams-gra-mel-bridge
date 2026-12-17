@@ -304,7 +304,7 @@ class Inventory:
             nodes = {child for node in roots for child in ast.walk(node)}
 
         direct_imports = [node for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom))]
-        aliases = {'_native'}  # Recognize the reserved spelling even in isolated fragments.
+        aliases = set()
         imports = set()
         for node in dict.fromkeys([*direct_imports, *nodes]):
             if isinstance(node, ast.ImportFrom):
@@ -315,6 +315,8 @@ class Inventory:
                     if alias.name == '*' and (node.level or module.startswith('ams_mel')):
                         raise Unsupported('ambiguous star import in ctypes consumer')
                     if alias.name == '_native' and (node.level == 1 and not module or module == 'ams_mel'):
+                        if node not in direct_imports:
+                            raise Unsupported('conditional or local ctypes facade import')
                         aliases.add(alias.asname or alias.name)
                         imports.add(alias)
                     elif alias.name.startswith('_native'):
@@ -322,6 +324,8 @@ class Inventory:
             elif isinstance(node, ast.Import):
                 for alias in node.names:
                     if alias.name == 'ams_mel._native' and alias.asname:
+                        if node not in direct_imports:
+                            raise Unsupported('conditional or local ctypes facade import')
                         aliases.add(alias.asname)
                         imports.add(alias)
                     elif any(part.startswith('_native') for part in alias.name.split('.')):
@@ -334,7 +338,10 @@ class Inventory:
         # uses by AST node identity, not by name or by a matched string.
         allowed = set()
         names = set()
+        literal_lookup = False
         for node in nodes:
+            if isinstance(node, ast.Name) and node.id == '_native' and node.id not in aliases:
+                raise Unsupported('unresolved ctypes facade name')
             if isinstance(node, ast.Attribute) and node.attr.startswith('_native'):
                 raise Unsupported('indirect ctypes module access')
             if isinstance(node, ast.Attribute) and facade(node.value):
@@ -349,14 +356,21 @@ class Inventory:
                     raise Unsupported('dynamic ctypes facade lookup')
                 names.add(node.args[1].value)
                 allowed.add(node.args[0])
+                literal_lookup = True
+            if isinstance(node, ast.Call) and ((isinstance(node.func, ast.Name) and
+                    node.func.id in {'__import__', 'eval', 'exec', 'globals', 'locals'}) or
+                    (isinstance(node.func, ast.Attribute) and node.func.attr in {'__import__', 'import_module'})):
+                raise Unsupported('dynamic namespace access in ctypes consumer scope')
+        protected = aliases | ({'getattr'} if literal_lookup else set())
         for node in module_nodes:
             if (facade(node) and (not isinstance(node.ctx, ast.Load) or node in nodes and node not in allowed) or
+                    isinstance(node, ast.Name) and node.id in protected and not isinstance(node.ctx, ast.Load) or
                     isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler,
-                                      ast.MatchAs, ast.MatchStar)) and node.name in aliases or
-                    isinstance(node, ast.MatchMapping) and node.rest in aliases or
-                    isinstance(node, ast.arg) and node.arg in aliases or
+                                      ast.MatchAs, ast.MatchStar)) and node.name in protected or
+                    isinstance(node, ast.MatchMapping) and node.rest in protected or
+                    isinstance(node, ast.arg) and node.arg in protected or
                     isinstance(node, ast.alias) and node not in imports and
-                    (node.asname or node.name.split('.')[0]) in aliases):
+                    (node.asname or node.name.split('.')[0]) in protected):
                 raise Unsupported('ambiguous ctypes facade reference or binding')
         return {self.key(n) for n in names}
 

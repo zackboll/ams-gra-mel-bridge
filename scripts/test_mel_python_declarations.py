@@ -134,15 +134,21 @@ class Declarations(unittest.TestCase):
             abi.check_exports(abi.Inventory(missing), (ROOT / EXPORTS_MAP).read_text())
 
     def test_consumer_references_reject_partition_bypass(self):
-        self.assertEqual(self.index.references('x = _native.ams_mel_ir_buffer_close'), {'ir.ams_mel_ir_buffer_close'})
+        prelude = 'from . import _native\n'
+        self.assertEqual(self.index.references(prelude+'x = _native.ams_mel_ir_buffer_close'),
+                         {'ir.ams_mel_ir_buffer_close'})
         for fragment in ('from ._native_ir import ams_mel_ir_buffer_close', 'getattr(_native, name)',
                          'import ams_mel._native_ir as raw', 'raw = _native', 'ams_mel._native.foo',
                          'getattr(_native, 1)', 'def shadow(_native):\n    return _native.foo',
+                         'getattr = custom\ngetattr(_native, "ams_mel_ir_buffer_close")',
+                         'globals()["_native"].ams_mel_ir_buffer_close',
                          'from . import _native as raw\nraw = None\ndef helper():\n    return raw.foo'):
             with self.subTest(fragment=fragment), self.assertRaises(abi.Unsupported):
-                self.index.references(fragment)
+                self.index.references(prelude+fragment)
+        with self.assertRaisesRegex(abi.Unsupported, 'unresolved ctypes facade name'):
+            self.index.references('_native.ams_mel_ir_buffer_close')
         with self.assertRaises(ir.Invalid):
-            self.index.references('_native.ams_mel_ir_not_declared')
+            self.index.references(prelude+'_native.ams_mel_ir_not_declared')
         module = '''from . import _native as raw
 class Buffer:
     def close(self):
