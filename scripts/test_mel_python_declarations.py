@@ -266,7 +266,7 @@ class SafeClaims(unittest.TestCase):
     CONVERSION = 'python/ams_mel/_policy_convert_fixture.py'
     METHOD = 'RFAdmin.command_state'
     ABI = 'rf.ams_mel_rf_admin_command_state'
-    CONSTANT = 'common.AMS_MEL_OK'
+    CONSTANT = 'common.AMS_MEL_PROVIDER_EXCEPTION'
     CONVERTED = 'rf.RfAdminHandle'
     EXPORT = 'export:RFAdmin'
 
@@ -297,7 +297,7 @@ def dispatch(*args):
     return raw.ams_mel_rf_admin_command_state(*args)
 
 def helper():
-    return raw.AMS_MEL_OK
+    return raw.AMS_MEL_PROVIDER_EXCEPTION
 '''
             conversion = '''from . import _native as raw
 
@@ -341,19 +341,24 @@ def convert():
             check([c for c in complete if c != export], 'missing canonical Python export scope')
             check([c for c in complete if c != dispatch_scopes[0]], 'no attested dispatch scope references Python ABI')
             changed = {p: (root / p).read_text() for p in abi.PATHS}
-            changed[COMMON] = replace(changed[COMMON], 'AMS_MEL_OK = 0', 'AMS_MEL_OK = 99')
+            # Keep this fixture's helper independent of production claims on
+            # AMS_MEL_OK, which would reject at the predecessor check before
+            # reaching the stale-dependency check against source.
+            changed[COMMON] = replace(changed[COMMON], 'AMS_MEL_PROVIDER_EXCEPTION = 6',
+                                      'AMS_MEL_PROVIDER_EXCEPTION = 99')
             stale = dict(helper, **abi.checkpoint(abi.Inventory(changed), self.CONSTANT))
             check([stale if c == helper else c for c in complete], 'require review: decl:'+self.CONSTANT)
             # Attest the whole file after making a conditional helper trigger
             # fallback. The aliased constant is still a direct dependency.
-            (root / self.DISPATCH).write_text(dispatch.replace('def helper():\n    return raw.AMS_MEL_OK',
-                                                               'if True:\n    def helper():\n        return raw.AMS_MEL_OK'))
+            (root / self.DISPATCH).write_text(dispatch.replace(
+                'def helper():\n    return raw.AMS_MEL_PROVIDER_EXCEPTION',
+                'if True:\n    def helper():\n        return raw.AMS_MEL_PROVIDER_EXCEPTION'))
             whole = common+[scope(self.DISPATCH, 'file'), primary, conversion_decl]
             check(whole, 'missing Python ABI declaration scopes: '+self.CONSTANT)
             check(whole + [helper])
             for helper_body, expected in (('return getattr(raw, name)', 'dynamic ctypes facade lookup'),
                                           ('return raw.NO_SUCH_DECLARATION', 'missing Python declaration')):
-                (root / self.DISPATCH).write_text(dispatch.replace('return raw.AMS_MEL_OK', helper_body))
+                (root / self.DISPATCH).write_text(dispatch.replace('return raw.AMS_MEL_PROVIDER_EXCEPTION', helper_body))
                 check(common+[scope(self.DISPATCH, unit) for unit in ('dispatch', 'helper')]+
                       [primary, conversion_decl], expected)
 
