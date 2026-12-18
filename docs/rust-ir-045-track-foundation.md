@@ -369,6 +369,10 @@ corrects that claim (struck through above; the historical ledger is otherwise
 unedited) and re-executes every original profile. Historical results stay in
 their own sections. **Every result in this section was newly executed in R2.**
 
+The results immediately below describe the first local R2 checkpoint, before
+PR #336 landed. The delivery rerun against refreshed main is recorded separately
+in [R2 — final integration](#r2--final-integration).
+
 ### Merge
 
 Fetched `origin/main` `3c91edb870745cf4ec99bcfa540b558112147ba1`, tree
@@ -489,3 +493,94 @@ sanitizer lanes are Clang ASan/UBSan and Rust ASan; there is no TSan or MSan
 claim for this task. Retained lifecycle cases prove deliberate retention
 under Timeout, not retirement. Hosted CI and independent review are separate
 from this local qualification.
+
+## R2 — final integration
+
+`git fetch origin` and the PR head ref confirmed reviewed HEAD
+`2918385bbfac82a67884206ce55a7a421430147e`. The first local R2 evidence
+commit `a72bd342ff5d6e960f52ca1deedb78fa0c140266` was preserved. An ordinary
+`git merge --no-ff origin/main` brought in PR #336 with no conflicts. Main is
+`19429bc184d2025bda64da0eca4e5de24ec5683d` (tree
+`4f86d66f9ebfb286284ee34bc69098da34ad7d58`); the merge used for the profiles
+below is `634160008a7e8d527200dad9d8564582a266bab0` (tree
+`e427eeff6a65a299d917e54b86c4f20ceb2f7dd8`). PRs #335, #337, #340 and #336
+are ancestors. Only the original eight task paths differ from main. All
+previously merged coverage records and both pinned migration artifacts are
+unchanged; the Track record and all six Rust feature files match the reviewed
+head. The only corrective edits are in this note.
+
+### Build input identities
+
+The original-to-candidate comparison above still applies: `git diff --raw
+76275c7b 63416000 -- native rust` showed the same input changes as the first
+R2 checkpoint. The IR mock (`cf30ca181358`), Track adapter, common dispatch,
+Track/common C tests, safe Rust inputs, Cargo lockfile and vendor headers did
+not change. The shared CMake configuration, public ABI header, export map,
+RF adapter, RF/adjacent native test inputs and Rust sys declarations/tests
+did change. In particular, `rf_admin.cpp` is `e6fb522fae0d` → `a906584fdf65`
+and `rf_c2.cpp` is `194762392156` → `5c4e444722e5`. Current native tree
+`389d691c60727ff7d4297af50836ac0c90dab135`, public include tree
+`02007d55a02a7bc0a010d553cfbd423c2f97c26a`, vendor tree
+`47a16b10c1382f84814d63549f1d082c852d1c79` and Rust sys tree
+`d6ff7d93cc8c108ac3490aab75c109a1f346ab33` match main. PR #336 changes
+Python sources, tests and evidence, not the native or Rust profile inputs.
+The final evidence commit changes only this Markdown file after the merge.
+
+### Fresh profile results
+
+New native and Cargo trees, CMake caches, commands, logs and exit statuses:
+`R=/tmp/rust-ir-045-r2-main336.huy6SQ`. Linux x86_64, GCC/G++ 14.2.0
+(Debian 14.2.0-19), Clang/Clang++ 19.1.7, CMake 3.31.6, Ninja 1.12.1,
+Rust/Cargo/Rustdoc 1.98.1 and Python 3.13.5. The `native.sh` and `rust.sh`
+drivers ran sequentially. These are newly executed results, not carried over
+from either earlier ledger.
+
+| Profile | Commands and result |
+|---|---|
+| GCC Debug | `CC=cc CXX=c++ cmake -G Ninja -S native -B "$R/gcc-Debug" -DCMAKE_BUILD_TYPE=Debug -DAMS_MEL_BUILD_TESTS=ON -DAMS_MEL_SANITIZED_BUILD_ENVIRONMENT:BOOL=ON`; `cmake --build "$R/gcc-Debug" -j 20`; original 52-test CTest selection above: **52/52**. |
+| GCC Release, Clang Debug, Clang Release | Same Ninja configure with the respective compiler and build type, omitting the sanitized-build-environment option; `cmake --build "$b" -j 20 --target mock_ir_provider test_ir_track_foundation test_common_channel_instrumentation_track test_common_channel_view`; original 48-test CTest selection above: **48/48 each**. |
+| Clang ASan/UBSan | Same Clang Debug targets; both C and C++ flags `-fsanitize=address,undefined -fno-omit-frame-pointer -shared-libasan`; `LD_LIBRARY_PATH=$(dirname "$(clang -print-file-name=libclang_rt.asan-x86_64.so)")` and `UBSAN_OPTIONS=halt_on_error=1`. Original split: **38/38** with `ASAN_OPTIONS=detect_leaks=1`; separately **10/10** intentional retention cases with `detect_leaks=0`. No sanitizer report or new suppression. |
+| Rust Track | `cargo +1.98.1 test --offline --locked --manifest-path rust/Cargo.toml`, against the fresh GCC Debug test tree: `-p ams-mel-ir --lib ir_track` **2 passed**; `-p ams-mel --test ir_track` **5 passed**, one ignored child entry driven by the parents; repeated 20 times with `timeout 90`, **20/20**. |
+| Rust ASan | Same Cargo selections with isolated `CARGO_TARGET_DIR`, `RUSTC_BOOTSTRAP=1 RUSTFLAGS=-Zsanitizer=address`, `--target x86_64-unknown-linux-gnu`, fresh GCC Release test facade and mock. Private **2 passed** and public `-- --skip intentionally_retained` **4 passed** with `ASAN_OPTIONS=detect_leaks=1`; public `intentionally_retained` **1 passed** separately with `detect_leaks=0`. ASan symbols present in both binaries; no sanitizer report. The standard library and native GCC Release libraries were not rebuilt with Rust ASan. |
+| Production example and shutdown | GCC Release Ninja, `-DAMS_MEL_BUILD_TESTS=OFF -DAMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`, with `AMS_MEL_SHUTDOWN_IR_MOCK` and `AMS_MEL_SHUTDOWN_RF_MOCK` pointing to the separate GCC Debug mock DSOs. `ctest --test-dir "$R/production" --output-on-failure --no-tests=error -R '^production_shutdown_'`: **21/21**. `cargo +1.98.1 build --offline --locked --manifest-path rust/Cargo.toml -p ams-mel-ir --example track_foundation`: example **20/20 per facade** (GCC Debug test and GCC Release production, `ldd` verified), with `timeout 25` and the fresh GCC Debug IR mock. |
+
+All CTest selections used `--no-tests=error --output-on-failure`; test names
+matched the original logs, including the two sanitizer subsets. The fresh
+Track tests keep the original failure, ownership, diagnostic and retirement
+assertions. Intentional retention is not leak-clean or successful shutdown
+evidence. The qualification uses synthetic values and mock providers only;
+no Squall, hardware, TSan or MSan qualification is claimed.
+
+| Fresh artifact | Facade SHA-256 | IR mock SHA-256 |
+|---|---|---|
+| GCC Debug | `c2366f063c07809996e7ef82af71e85eb065b30d66e21d0f23d9af4923f527ed` | `6965f69b12844eab61654138c461e98b89d98a18d878d95c996736bcb439948a` |
+| GCC Release | `3f77462b846161b560ad0ec6dbe5859311147f836e6b30360ab3368deb05f5ad` | `af54879ae661d37a40cd45d8cece6aeb4b65658922e92978bc05d8fdab30a2ac` |
+| Clang Debug | `d91c65034c66fb6fb0c1d54e32b89a8f482e70f64f915455a83b2b1909673820` | `e8d158fc4a84a714a2ce76cf0ec0116f1531b2a58863578efec137a092afd91d` |
+| Clang Release | `fd6c19a722c542de25c1efc4f6ade5c53b5894af313c1334a426e010e8b7d6b7` | `4949a435cbde343e6d1bb9ed52be910c27ffe61e84b47ce0bce2d60c7407352c` |
+| Clang ASan/UBSan | `1ac688c5af7f9fad693d7b53f3640106c9aac484c1055e958e49432f20b88efe` | `5ff3a9de28f9970eed129c5d3814de7502f7cad1b226b9291b24f958ec948f43` |
+| GCC Release production and independently built main | `67bbd5c167ca8830aa814b0b8446ba05be364a34b8caa01e44fd7ca20e141bbe` | separate GCC Debug mock |
+
+### Coverage, ABI and final handoff
+
+- `MEL_BASE=origin/main make check-mel-api-coverage-delta` on the merge passed:
+  Rust IR inherited **45/56 → 49/56**, with only the same four Track promotions
+  and their derived interface roll-up. Zero regressions, denominator changes,
+  exclusion changes, unverified promotions or limitation changes. Candidate
+  ledger SHA-256 `30c9408261d8ba39267c61e28506d52375b3a9304bacb28b490611e9227b0590`.
+- Separately recomputed all Track checkpoints with `mel_abi_migration.checkpoint`
+  and `mel_scopes.units`: **135** Rust ABI roots (**139** closure declarations)
+  and **128** other scoped units matched. Both migration artifacts matched
+  their full SHA-256 pins and main.
+- A fresh build from `git archive 19429bc1 native` matched the production facade
+  byte-for-byte (`cmp`). `nm -D --defined-only` and `readelf -d` confirmed the
+  identical dynamic export set (380 `AMS_MEL_0.1` functions, matching the map)
+  and SONAME `libams_mel_c.so.0`.
+- The serialized final-commit gate driver is `$R/final.sh`: policy, coverage
+  and delta, two clean report generations, `make check`, `make test-rust`,
+  `make test-python`, pinned Cargo fmt/clippy and strict safe-crate Rustdoc,
+  then separate pinned `docs_ci.py build` and `verify` invocations (as above,
+  verification uses the manifest SHA-256). The default native, Ada and Cargo
+  output directories were set aside before running the final gates. The exact
+  final commit/tree, outcomes, documentation manifest SHA-256, hosted state
+  and GitHub integration comparison are recorded on PR #332 to avoid
+  self-referential identities in this file.
