@@ -98,3 +98,44 @@ the evidence describe the shared ownership engine rather than duplicating it
 in a facade entry point merely to satisfy lexical evidence. Controls reject
 missing and disconnected hops. This is source evidence, not C++ call-graph
 inference or a substitute for the compiled tests.
+
+## Local qualification ledger
+
+The native and Ada behavior checks use synthetic fixtures only. Python and
+Rust were run against an isolated copy of the test facade and its provider
+DSOs. Raw first-attempt and rerun logs are kept outside the source tree in
+`/tmp/irmel-ada-053-qa/`.
+
+| Gate | Measured result |
+|---|---|
+| Focused compiled C regression | Six new CTest cases passed: frame results (including sibling deferral and detach refusal), and opaque checkout success, documented refusal, `UINT32_MAX`, throw and no safe submission. Rejected arguments leave caller output and owner intact. |
+| Focused Clang 19.1.7 ASan, ASan+UBSan and TSan | Each passed 12/12 cases with `ctest --repeat until-fail:3`, including existing concurrent and reentrant checkout cases. ASan used `detect_leaks=1`. No suppression. |
+| Production Release | 22/22 production shutdown cases (`AMS_MEL_BUILD_TESTS=OFF`, `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`, separate IR/RF mock DSOs). |
+| Binary and layout compatibility | `nm -D --defined-only` shows 385 → 387 `AMS_MEL_0.1` production exports, no removal. `readelf -d` shows unchanged `libams_mel_c.so.0`. Strict C11 `_Generic`, ctypes, and Rust sys agree on both signatures, all result tags and size/alignment/offsets `16/4/0,4,8,12`. Existing checkout probe output is unchanged. |
+| Rust workspace | `cargo test --locked --offline --manifest-path rust/Cargo.toml --workspace`: 1,177 passed, 19 ignored, 0 failed. `cargo fmt --all -- --check` and workspace/all-targets Clippy with `-D warnings` passed. |
+| Integrated report and transition | `make generate-mel-api-coverage` at the baseline, `python3 scripts/check_mel_api_coverage.py`, and `MEL_BASE=origin/main make check-mel-api-coverage-delta`: two limitation changes only, zero status, qualification, denominator, or exclusion changes. |
+
+First attempts are not overwritten. Ada initially failed to compile the private
+record type reference; qualification fixed the package name. An overlapping
+Ada bind then correctly rejected sources changed while compiling. Initial TSan
+found two joinable mock producer threads stranded by deliberately retained
+graphs; the fixture now delivers a fixed synchronous batch, with ownership
+logic unchanged and no TSan suppressions. The first production configuration
+was missing its two separate mock DSO paths and was rerun with both supplied.
+Initial Rust verification with isolated artifacts lacked the linker's `.so`
+symlink; the next runs found the expected tag list in the wrong probe position,
+which was fixed and both layout probes rerun. Early policy/data-only checks
+found missing/stale declaration checkpoints while the sources and evidence
+were being edited; final checks use a stable tree. Initial newline validation
+caught two new text files without final newlines; both were corrected.
+
+Python first ran 1,438 tests with seven Scheduling subprocess failures
+(`invalid ELF header`) during a concurrent test-facade rebuild. An isolated
+rerun caught a package-layout import/source mismatch during addition of the raw
+tags, and `stacked-keepalive-throw` aborted. The final focused IR ABI and package
+identity checks passed 41/41 with stable source. Main's full run completed
+1,437/1,437 once. Directly comparing the same child probes 12 times per tree
+with immutable DSOs reproduced `stacked-keepalive-throw` (SIGABRT: main 10/12,
+candidate 11/12) and `finalize-observer` (SIGSEGV: main 1/12, candidate 3/12).
+This identifies existing failures, not statistical equivalence or a waiver;
+the task does not change those safe Python paths or their native operations.

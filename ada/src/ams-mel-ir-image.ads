@@ -521,19 +521,23 @@ package AMS.MEL.IR.Image is
    --  Independently copyable result, holding no provider storage or native handle.
 
    function Outcome (Result : Release_Result) return Release_Kind;
+   --  Classifies the hand-back of this checkout, not the Image lifecycle.
    --  @param Result Observation to inspect.
    --  @return Outcome of releasing this checkout only.
 
    function Has_Provider_Return (Result : Release_Result) return Boolean;
+   --  Tests presence without reserving a sentinel in the provider Return domain.
    --  @param Result Observation to inspect.
    --  @return True if the provider returned a value for this release.
 
    function Provider_Return (Result : Release_Result) return Release_Return_Code;
+   --  Reads the copied numeric value, not a reference into provider storage.
    --  @param Result Observation to inspect.
    --  @return Verbatim upstream Return of this release, including any unknown value.
    --  @exception Constraint_Error No provider Return is present.
 
    function Image_Cleanup (Result : Release_Result) return Image_Cleanup_Kind;
+   --  Describes the separate Image cleanup observed at close, without waiting again.
    --  @param Result Observation to inspect.
    --  @return Separate Image cleanup observation; never a Session shutdown result.
 
@@ -1117,6 +1121,10 @@ private
    function Decode_Release
      (Status : Interfaces.Integer_32; Raw : AMS.MEL_C_API.IR_Release_Result_V1)
       return Release_Result;
+   --  Converts a private facade observation without retaining provider storage.
+   --  @param Status Facade invocation status, not the upstream Return.
+   --  @param Raw Copied release and Image cleanup observations on success.
+   --  @return Owned Ada observation of the call, or local rejection.
 
    package US renames Ada.Strings.Unbounded;
    type Navigation_Result is record
