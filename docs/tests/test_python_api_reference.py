@@ -457,6 +457,25 @@ class HostBufferReferenceTests(unittest.TestCase):
         self.assertNotIn(b"IrBufferHandle", files["api/HostBuffer.html"])
 
 
+class ChannelBufferRegistrationReferenceTests(unittest.TestCase):
+    def test_channel_view_documents_both_operations_without_typed_duplicates(self):
+        model = reference.inventory(ROOT)
+        exports = {item["name"]: item for item in model["exports"]}
+        operations = ("register_buffer", "unregister_buffer")
+        members = {item["name"]: item for item in exports["ChannelView"]["members"]}
+        for name in operations:
+            self.assertEqual(members[name]["signature"], f"{name}(self, buffer: HostBuffer) -> None")
+            self.assertIn("ChannelOperationError", members[name]["doc"])
+        for name in ("SchedulingChannel", "TrackChannel", "StackedChannel", "HostBuffer"):
+            self.assertTrue(set(operations).isdisjoint(item["name"] for item in exports[name]["members"]))
+        files, _ = reference.generate(ROOT)
+        page = files["api/ChannelView.html"]
+        for name in operations:
+            self.assertIn(f'id="{name}"'.encode(), page)
+        self.assertIn(b"HostBuffer.html", page)
+        self.assertNotIn(b"IrBufferHandle", page)
+
+
 class SchedulingScanReferenceTests(unittest.TestCase):
     def test_scan_task_and_submission_are_documented_with_canonical_types(self):
         model = reference.inventory(ROOT)

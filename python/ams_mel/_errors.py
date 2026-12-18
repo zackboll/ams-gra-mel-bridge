@@ -51,7 +51,10 @@ class MelError(Exception):
 
 
 class ChannelOperationError(MelError):
-    """Failure of :meth:`ChannelView.disable`, with independent native evidence.
+    """Failure of a synchronous common Channel operation with native evidence.
+
+    Used by :meth:`ChannelView.disable`, :meth:`ChannelView.register_buffer`
+    and :meth:`ChannelView.unregister_buffer`.
 
     ``provider_return`` is the exact integer published by the provider,
     including unrecognized values, or ``None`` when no Return was published.

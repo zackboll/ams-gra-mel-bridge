@@ -65,6 +65,7 @@ class StackedChannel:
     def close(self) -> None:
         """Close once, or explicitly retry only a proven retained detach failure.
 
+        Outstanding Buffer obligations refuse Close without closing the owner.
         Disable failure may consume the owner despite reporting an error. An
         exception, malformed diagnostic or unexpected output disarms cleanup.
         Preparation failures before native invocation leave ownership unchanged.
@@ -74,6 +75,7 @@ class StackedChannel:
                                "Stacked ownership unresolved after Close")
         if not self.is_open:
             return
+        was_live = self._close_state == "live"
         original = self._owner.value
         status = None
 
@@ -99,9 +101,13 @@ class StackedChannel:
                 elif (self._owner.value == original
                       and status == _native.AMS_MEL_PROVIDER_FAILED
                       and error.native_status == _native.AMS_MEL_PROVIDER_FAILED
-                      and error.kind is ErrorKind.PROVIDER_FAILED
-                      and error.diagnostic == "Stacked detach failed; provider state retained"):
-                    self._close_state = "retry"
+                      and error.kind is ErrorKind.PROVIDER_FAILED):
+                    if error.diagnostic == "Stacked detach failed; provider state retained":
+                        self._close_state = "retry"
+                    elif was_live and error.diagnostic_required == 1 and error.diagnostic is None:
+                        # The native preterminal Buffer refusal leaves the
+                        # initial, validated empty diagnostic intact.
+                        self._close_state = "live"
             raise
         if self._owner.value:
             raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,
