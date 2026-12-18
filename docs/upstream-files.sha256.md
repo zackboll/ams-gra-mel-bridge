@@ -1,5 +1,12 @@
 # Vendored source file checksums
 
+IRMEL-ADA-050 adds two exact headers from the existing pinned IR revision:
+
+```text
+9ee3d5ec7c5d800f3a9a1dca4e32b63ad67a3e3824db8ba9cb392ab4f02d18a3  native/vendor/ir-mel/include/irmel/library/stacked-image/StackFrameHeader.h
+af439ec6c38b929e37871ea8ac97ac88a9f95f7995b56a23bd48661b45d6d420  native/vendor/ir-mel/include/irmel/library/stacked-image/StackedImageListener.h
+```
+
  SHA-256 values for the task 001 source closure, followed by task 002 and task 003 additions:
 
 ```text

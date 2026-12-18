@@ -1492,6 +1492,22 @@ pub struct AmsMelIrStackedConfigV1 {
     pub platform_id: AmsMelUciIdV1,
     pub sensor_location: AmsMelComponentLocationV1,
 }
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct AmsMelIrStackHeaderV1 {
+    pub capability_id: AmsMelUciIdV1,
+    pub activity_id: AmsMelUciIdV1,
+    pub stack_id: u32,
+    pub packed_pixels_size: u32,
+    pub width: u32,
+    pub height: u32,
+    pub dead_pixel_mask: u32,
+    pub platform_id: u16,
+    pub stack_depth: u16,
+    pub txa_fom: u8,
+    pub bit_depth: u8,
+    pub pixel_depth: u8,
+}
 /// IRMEL-ADA-011 Scheduling channel configuration. `channel_type` must be
 /// `AMS_MEL_IR_CHANNEL_SCHEDULING` (3). No task, queue or priority field.
 #[repr(C)]
@@ -2412,6 +2428,10 @@ pub struct AmsMelIrTrack {
 pub struct AmsMelIrStacked {
     _private: [u8; 0],
     _not_send_sync: std::marker::PhantomData<*mut c_void>,
+}
+#[repr(C)]
+pub struct AmsMelIrStackHeader {
+    _private: [u8; 0],
 }
 /// IRMEL-ADA-011: opaque SchedulingChannel foundation owner (Open, Enable,
 /// capabilities, Close). ExecuteTaskAck has a separate raw opt-in owner; no exec/send.
@@ -4634,6 +4654,28 @@ extern "C" {
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
+    pub fn ams_mel_ir_stacked_open_listener(
+        session: *const AmsMelSession,
+        config: *const AmsMelIrStackedConfigV1,
+        queue_capacity: usize,
+        out_stacked: *mut *mut AmsMelIrStacked,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_stacked_receive_header(
+        stacked: *mut AmsMelIrStacked,
+        timeout_ms: u32,
+        out_header: *mut *mut AmsMelIrStackHeader,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_stack_header_view(
+        header: *const AmsMelIrStackHeader,
+        out_view: *mut AmsMelIrStackHeaderV1,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_stack_header_close(header: *mut *mut AmsMelIrStackHeader) -> AmsMelStatus;
     pub fn ams_mel_ir_scheduling_open(
         session: *const AmsMelSession,
         config: *const AmsMelIrSchedulingConfigV1,

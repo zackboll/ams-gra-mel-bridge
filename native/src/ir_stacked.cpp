@@ -1,7 +1,5 @@
-/* IRMEL-ADA-016: required channel details and common communications, even on
- * sensors without stack acquisition. No image buffers or listeners are created.
- * Application-owned buffers are supported separately from acquisition;
- * optional LOS3D requires explicit registration. */
+/* Required StackedImage channel details, with independent opt-in LOS3D and
+ * stack-header delivery. No image buffers are created by this channel owner. */
 #include "internal/shutdown.hpp"
 #include "internal/ir_los3d.hpp"
 #include <ams_mel/abi.h>
@@ -13,11 +11,15 @@
 #include "internal/channel_comms_metadata.hpp"
 
 #include <irmel/library/stacked-image/StackedImageChannel.h>
+#include <irmel/library/stacked-image/StackedImageListener.h>
 
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <mutex>
@@ -26,6 +28,11 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+
+struct ams_mel_ir_stack_header {
+    ams_mel_ir_stack_header_v1 value{};
+    std::string capability_label, activity_label;
+};
 
 namespace {
 using namespace ams::iface;
@@ -89,6 +96,19 @@ static_assert(AMS_MEL_IR_CHANNEL_STACKED_IMAGE == 6U);
 
 enum class Lifecycle { Attached, Enabling, Enabled, Disabling, Failed, Closed };
 
+constexpr std::size_t max_stack_headers = 64U;
+struct StackInbox {
+    explicit StackInbox(std::size_t depth) : queue(depth) {}
+    std::vector<std::unique_ptr<ams_mel_ir_stack_header>> queue;
+    std::condition_variable changed;
+    std::size_t head{}, size{};
+    // Own the exact checkout before any provider release attempt. Reentrant or
+    // concurrent deliveries transfer ownership to the running return executor.
+    std::array<std::shared_ptr<irmel::Buffer>, max_stack_headers> returns;
+    std::size_t return_head{}, obligations{};
+    bool uncertain{};
+};
+
 /* Owns the complete Stacked provider graph: the Session state (and thus
  * Control, manager and provider library), the attached generic Channel and its
  * StackedImageChannel view. `requests` counts admitted inherited common
@@ -103,6 +123,7 @@ struct StackedState {
     std::shared_ptr<SessionState> session;
     std::shared_ptr<irmel::Channel> channel;
     std::shared_ptr<irmel::StackedImageChannel> stacked;
+    std::unique_ptr<StackInbox> inbox;
     Lifecycle lifecycle{Lifecycle::Attached};
     std::size_t requests{};
     bool enable_attempted{};
@@ -127,6 +148,108 @@ void retain_failed(const std::shared_ptr<StackedState>& state) noexcept
     while (!head.compare_exchange_weak(current, state.get(),
         std::memory_order_release, std::memory_order_relaxed));
 }
+
+bool stack_buffers_idle(const StackedState& state) noexcept
+{
+    return !state.inbox || (!state.inbox->obligations && !state.inbox->uncertain);
+}
+
+std::unique_ptr<ams_mel_ir_stack_header> copy_header(const irmel::StackFrameHeader& header)
+{
+    auto result = std::make_unique<ams_mel_ir_stack_header>();
+    auto& fields = result->value;
+    const auto capability = header.getCapabilityId();
+    const auto activity = header.getActivityId();
+    result->capability_label = capability.getDescriptiveLabel();
+    result->activity_label = activity.getDescriptiveLabel();
+    if (!valid_utf8(result->capability_label) || !valid_utf8(result->activity_label)) return {};
+    std::copy_n(capability.getUUID().begin(), mel::UUID_SIZE, fields.capability_id.uuid);
+    std::copy_n(activity.getUUID().begin(), mel::UUID_SIZE, fields.activity_id.uuid);
+    fields.stack_id = header.getStackId();
+    fields.packed_pixels_size = header.getPackedPixelsSize();
+    fields.width = header.getWidth();
+    fields.height = header.getHeight();
+    fields.dead_pixel_mask = header.getDeadPixelMask();
+    fields.platform_id = header.getplatformId();
+    fields.stack_depth = header.getStackDepth();
+    fields.txa_fom = header.getTxaFOM();
+    fields.bit_depth = header.getBitDepth();
+    fields.pixel_depth = header.getPixelDepth();
+    return result;
+}
+
+class StackListener final : public irmel::StackedImageListener {
+public:
+    explicit StackListener(const std::shared_ptr<StackedState>& state) : state_{state} {}
+
+    // Inherit the pinned ordinary onImage no-op; do not synthesize stack events.
+    irmel::Return onImageStack(irmel::Channel& source, const irmel::StackFrameHeader& header,
+                               std::shared_ptr<irmel::Buffer> buffer) noexcept override
+    {
+        const ams_mel::internal::ProviderCallScope scope;
+        auto state = state_.lock();
+        if (!state || !buffer) return irmel::Return::Fail;
+        auto& inbox = *state->inbox;
+        std::unique_lock lock{state->mutex};
+        // The finite emergency storage cannot safely surrender an unreturned
+        // checkout on overflow. Fail-stop, as in the opaque Image checkout path.
+        if (inbox.obligations == inbox.returns.size()) std::abort();
+        const auto index = (inbox.return_head + inbox.obligations) % inbox.returns.size();
+        inbox.returns[index] = std::move(buffer);
+        if (inbox.obligations++ || inbox.uncertain) return irmel::Return::Fail;
+        if (state->cleanup_started || state->application_buffers.operation ||
+            !state->application_buffers.count) {
+            // An out-of-contract checkout around attachment/unregistration
+            // cannot be returned concurrently with provider teardown/storage changes.
+            inbox.uncertain = true;
+            retain_failed(state);
+            inbox.changed.notify_all();
+            return irmel::Return::Fail;
+        }
+
+        const auto eligible = [&] {
+            return (state->lifecycle == Lifecycle::Enabling ||
+                    state->lifecycle == Lifecycle::Enabled) &&
+                   state->channel.get() == &source && state->application_buffers.count &&
+                   inbox.size < inbox.queue.size();
+        };
+        const bool copy = eligible();
+        lock.unlock();
+        std::unique_ptr<ams_mel_ir_stack_header> value;
+        if (copy) {
+            try { value = copy_header(header); }
+            catch (...) { /* Reject the entire header but still return the Buffer. */ }
+        }
+
+        auto slot = index;
+        for (;;) {
+            bool returned = false;
+            try { returned = inbox.returns[slot]->release() == irmel::Return::Success; }
+            catch (...) { /* A throwing release is also ownership-uncertain. */ }
+            // Neither provider release nor wrapper destruction runs under a lock.
+            if (returned) inbox.returns[slot].reset();
+            lock.lock();
+            if (!returned) {
+                inbox.uncertain = true;
+                retain_failed(state);
+                inbox.changed.notify_all();
+                return irmel::Return::Fail;
+            }
+            inbox.return_head = (slot + 1U) % inbox.returns.size();
+            if (!--inbox.obligations) break;
+            slot = inbox.return_head;
+            lock.unlock();
+        }
+        if (!value || !eligible()) return irmel::Return::Fail;
+        inbox.queue[(inbox.head + inbox.size) % inbox.queue.size()] = std::move(value);
+        ++inbox.size;
+        inbox.changed.notify_one();
+        return irmel::Return::Success;
+    }
+
+private:
+    std::weak_ptr<StackedState> state_;
+};
 
 bool has_stacked(const irmel::ChannelCapability& capability)
 {
@@ -155,6 +278,10 @@ bool cleanup(const std::shared_ptr<StackedState>& state, bool retain_orphan)
         std::lock_guard lock{state->mutex};
         if (state->cleanup_started) return !state->channel;
         if (state->requests != 0U) return true;
+        if (!stack_buffers_idle(*state)) {
+            if (retain_orphan) retain_failed(state);
+            return false;
+        }
         state->cleanup_started = true;
         channel = state->channel;
         disable = state->enable_attempted;
@@ -188,6 +315,7 @@ bool cleanup(const std::shared_ptr<StackedState>& state, bool retain_orphan)
     }
     {
         std::lock_guard lock{state->mutex};
+        if (!stack_buffers_idle(*state)) return false;
         state->stacked.reset();
         state->channel.reset();
         state->lifecycle = Lifecycle::Closed;
@@ -259,7 +387,7 @@ bool reconcile_application_buffer(ams_mel_ir_buffer& buffer) noexcept
 {
     auto state = std::static_pointer_cast<StackedState>(buffer.channel_owner);
     return ams_mel_common::reconcile_buffer(buffer, state->mutex,
-        state->application_buffers, [] { return true; });
+        state->application_buffers, [&] { return stack_buffers_idle(*state); });
 }
 } // namespace
 
@@ -308,12 +436,15 @@ CommonChannelAccess common_from_stacked(const ams_mel_ir_stacked *owner)
             auto state = std::static_pointer_cast<StackedState>(erased);
             const auto status = disable_attached(state, state->mutex, state->lifecycle,
                 Lifecycle::Attached, Lifecycle::Enabled, Lifecycle::Disabling,
-                Lifecycle::Failed, true, state->enable_attempted, state->disable_failed,
+                 Lifecycle::Failed, true, state->enable_attempted, state->disable_failed,
                 state->requests, state->channel,
                 [](const std::shared_ptr<StackedState>& claimed) noexcept {
                     try { return finish_request(claimed); }
                     catch (...) { retain_failed(claimed); return false; }
-                }, retain_failed, result, &state->application_buffers.operation);
+                }, retain_failed, result, &state->application_buffers.operation, false,
+                [](StackedState& claimed) noexcept {
+                    if (claimed.inbox) claimed.inbox->changed.notify_all();
+                });
             diagnostic(status == AMS_MEL_OK ? "" : "Stacked Disable failed or unavailable",
                        out, capacity, required);
             return status;
@@ -323,7 +454,9 @@ CommonChannelAccess common_from_stacked(const ams_mel_ir_stacked *owner)
             auto state = std::static_pointer_cast<StackedState>(erased);
             return buffer_registration(state, state->mutex, state->lifecycle,
                 Lifecycle::Attached, true, state->application_buffers, state->channel,
-                buffer, removing, result, reconcile_application_buffer, [] { return true; });
+                buffer, removing, result, reconcile_application_buffer,
+                [&] { return stack_buffers_idle(*state) &&
+                    (removing || !state->inbox || state->application_buffers.count < max_stack_headers); });
         }};
 }
 } // namespace ams_mel_common
@@ -370,8 +503,9 @@ extern "C" __attribute__((visibility("default"))) void ams_mel_test_stacked_obse
     ams_mel_test_stacked_observer **observer) noexcept
 { if (observer) { delete *observer; *observer = nullptr; } }
 #endif
-extern "C" ams_mel_status_t ams_mel_ir_stacked_open(
-    const ams_mel_session *session, const ams_mel_ir_stacked_config_v1 *config,
+namespace {
+ams_mel_status_t open_stacked(
+    const ams_mel_session *session, const ams_mel_ir_stacked_config_v1 *config, std::size_t depth,
     ams_mel_ir_stacked **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
@@ -379,7 +513,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_open(
     diagnostic("", out, capacity, required);
     if (!session || !session->state || !config || !output || *output ||
         (!out && capacity) ||
-        config->channel_type != AMS_MEL_IR_CHANNEL_STACKED_IMAGE ||
+         depth > max_stack_headers || config->channel_type != AMS_MEL_IR_CHANNEL_STACKED_IMAGE ||
         !valid_view(config->channel_id.descriptive_label) ||
         !valid_view(config->platform_id.descriptive_label) ||
         !valid_view(config->sensor_location.key) ||
@@ -401,15 +535,27 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_open(
         }
         state = std::make_shared<StackedState>();
         state->session = session->state;
+        std::shared_ptr<StackListener> listener;
+        if (depth) {
+            state->inbox = std::make_unique<StackInbox>(depth);
+            listener = std::make_shared<StackListener>(state);
+        }
         mel::ForeignKey key{copy_view(config->sensor_location.key),
                             copy_view(config->sensor_location.system_name)};
         mel::ComponentLocation location{config->sensor_location.offset_x_m,
             config->sensor_location.offset_y_m, config->sensor_location.offset_z_m, key};
         irmel::Config upstream{convert_id(config->channel_id),
             irmel::ChannelType::StackedImage, convert_id(config->platform_id),
-            std::move(location), {}, false, false};
+            std::move(location), std::move(listener), false, false};
         /* Exactly one attachment attempt. */
         state->channel = state->session->control->attachChannel(upstream);
+        {
+            std::lock_guard lock{state->mutex};
+            if (!stack_buffers_idle(*state)) {
+                diagnostic("unexpected Stacked checkout during attachment", out, capacity, required);
+                return AMS_MEL_PROVIDER_FAILED;
+            }
+        }
         if (!state->channel) {
             diagnostic("attachChannel returned null", out, capacity, required);
             return AMS_MEL_FACTORY_FAILED;
@@ -460,6 +606,25 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_open(
         return AMS_MEL_PROVIDER_EXCEPTION;
     }
 }
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_ir_stacked_open(
+    const ams_mel_session *session, const ams_mel_ir_stacked_config_v1 *config,
+    ams_mel_ir_stacked **output, char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    return open_stacked(session, config, 0U, output, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stacked_open_listener(
+    const ams_mel_session *session, const ams_mel_ir_stacked_config_v1 *config, std::size_t depth,
+    ams_mel_ir_stacked **output, char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    if (!depth) {
+        diagnostic("invalid Stacked configuration", out, capacity, required);
+        return AMS_MEL_INVALID_ARGUMENT;
+    }
+    return open_stacked(session, config, depth, output, out, capacity, required);
+}
 
 extern "C" ams_mel_status_t ams_mel_ir_stacked_enable(
     ams_mel_ir_stacked *stacked, char *out, std::size_t capacity,
@@ -473,10 +638,12 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_enable(
     std::shared_ptr<irmel::Channel> channel;
     {
         std::lock_guard lock{state->mutex};
-        if (state->application_buffers.operation || state->application_buffers.uncertain)
+        if (state->application_buffers.operation || state->application_buffers.uncertain ||
+            !stack_buffers_idle(*state))
                 return AMS_MEL_PROVIDER_FAILED;
         if (state->lifecycle == Lifecycle::Enabled) return AMS_MEL_OK;
-        if (state->lifecycle != Lifecycle::Attached) {
+        if (state->lifecycle != Lifecycle::Attached ||
+            (state->inbox && !state->application_buffers.count)) {
             diagnostic("Stacked channel is not attached", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
         }
@@ -499,8 +666,10 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_enable(
     }
     {
         std::lock_guard lock{state->mutex};
+        if (state->inbox && state->inbox->uncertain) status = AMS_MEL_PROVIDER_FAILED;
         if (state->lifecycle == Lifecycle::Enabling)
             state->lifecycle = status == AMS_MEL_OK ? Lifecycle::Enabled : Lifecycle::Failed;
+        if (state->inbox) state->inbox->changed.notify_all();
     }
     channel.reset();
     if (!finish_request(state)) {
@@ -521,6 +690,50 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_get_capabilities(
      * a reference to its shared_ptr member across that provider boundary. */
     auto state = stacked->state;
     return stacked_capability(state, output, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stacked_receive_header(
+    ams_mel_ir_stacked *stacked, std::uint32_t timeout, ams_mel_ir_stack_header **output,
+    char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    diagnostic("", out, capacity, required);
+    if (!stacked || !stacked->state->inbox || !output || *output || (!out && capacity))
+        return AMS_MEL_INVALID_ARGUMENT;
+    try {
+        auto state = stacked->state;
+        auto& inbox = *state->inbox;
+        std::unique_lock lock{state->mutex};
+        if (!inbox.changed.wait_for(lock, std::chrono::milliseconds{timeout}, [&] {
+                return inbox.size || inbox.uncertain || state->lifecycle != Lifecycle::Enabled;
+            })) return AMS_MEL_TIMEOUT;
+        if (inbox.uncertain) {
+            diagnostic("Stacked Buffer ownership uncertain", out, capacity, required);
+            return AMS_MEL_PROVIDER_FAILED;
+        }
+        if (state->lifecycle == Lifecycle::Failed) return AMS_MEL_PROVIDER_FAILED;
+        if (!inbox.size) return AMS_MEL_STREAM_STOPPED;
+        *output = inbox.queue[inbox.head].release();
+        inbox.head = (inbox.head + 1U) % inbox.queue.size();
+        --inbox.size;
+        return AMS_MEL_OK;
+    } catch (...) { return AMS_MEL_INTERNAL_ERROR; }
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stack_header_view(
+    const ams_mel_ir_stack_header *header, ams_mel_ir_stack_header_v1 *output) noexcept
+{
+    if (!header || !output) return AMS_MEL_INVALID_ARGUMENT;
+    *output = header->value;
+    output->capability_id.descriptive_label = {header->capability_label.data(), header->capability_label.size()};
+    output->activity_id.descriptive_label = {header->activity_label.data(), header->activity_label.size()};
+    return AMS_MEL_OK;
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stack_header_close(ams_mel_ir_stack_header **header) noexcept
+{
+    if (!header) return AMS_MEL_INVALID_ARGUMENT;
+    delete std::exchange(*header, nullptr);
+    return AMS_MEL_OK;
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_stacked_los3d_open(
@@ -558,7 +771,8 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_close(
         bool now = false;
         {
             std::lock_guard lock{state->mutex};
-            if (state->application_buffers.count) return AMS_MEL_PROVIDER_FAILED;
+            if (state->application_buffers.count || !stack_buffers_idle(*state))
+                return AMS_MEL_PROVIDER_FAILED;
             /* New common requests are refused from here on; admitted ones
              * keep their claim and own the graph until completion. */
             state->lifecycle = Lifecycle::Closed;

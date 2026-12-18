@@ -19,6 +19,22 @@ from ams_mel import _native, _native_ir
 
 
 class AbiTests(unittest.TestCase):
+    def test_private_stack_listener_signatures(self) -> None:
+        ptr = ctypes.POINTER
+        hdr = _native.IrStackHeaderHandle
+        owner = _native.IrStackedHandle
+        diagnostic = [_native.CharPointer, ctypes.c_size_t, _native.SizePointer]
+        for fn, args in (
+            (_native.ams_mel_ir_stacked_open_listener,
+             [_native.SessionHandle, ptr(_native.IrStackedConfigV1), ctypes.c_size_t, ptr(owner), *diagnostic]),
+            (_native.ams_mel_ir_stacked_receive_header,
+             [owner, ctypes.c_uint32, ptr(hdr), *diagnostic]),
+            (_native.ams_mel_ir_stack_header_view, [hdr, ptr(_native.IrStackHeaderV1)]),
+            (_native.ams_mel_ir_stack_header_close, [ptr(hdr)]),
+        ):
+            self.assertEqual(fn.argtypes, args)
+            self.assertIs(fn.restype, ctypes.c_int32)
+
     def test_partition_binds_exactly_its_domain_exports(self) -> None:
         abi_support.check_partition(self, _native_ir, "ir")
 
@@ -1786,6 +1802,11 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
             _native.AMS_MEL_IR_CAMERA_PROTECT_UNAVAILABLE,
             _native.AMS_MEL_IR_CAMERA_PROTECT_UNSUPPORTED,
         ])
+        expected.extend(self._layout(
+            _native.IrStackHeaderV1, 'capability_id', 'activity_id', 'stack_id',
+            'packed_pixels_size', 'width', 'height', 'dead_pixel_mask', 'platform_id',
+            'stack_depth', 'txa_fom', 'bit_depth', 'pixel_depth',
+        ))
         self.assertEqual(actual, expected)
 
     _layout = staticmethod(abi_support.layout)
