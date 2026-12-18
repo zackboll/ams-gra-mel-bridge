@@ -8,9 +8,9 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "file",
-      "sha256": "63ab48dacbaac073304358521beffcc4f49b3e43c31c616e38a9bfaf7fb92e8b",
+      "sha256": "8610f64385abf8d538dfc67647d64de2ada57a4a9b63bc0b39377aa3be27a5d8",
       "predecessors": [
-        "irmel-ada-050-r1"
+        "irmel-ada-051"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
@@ -116,6 +116,20 @@
         "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
         "ir:type:ams::iface::irmel::CandidateObjectHeader",
         "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "file",
+      "sha256": "58f0e5d715ca4cce5ad056db61db3dc6a121857fcc1498b04635d29668ae0a52",
+      "predecessors": [
+        "irmel-ada-051"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
         "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
         "ir:type:ams::iface::irmel::HotRegion",
         "ir:type:ams::iface::irmel::HotRegionTypeEnum"
