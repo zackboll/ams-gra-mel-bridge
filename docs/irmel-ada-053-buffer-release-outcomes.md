@@ -108,11 +108,17 @@ DSOs. Raw first-attempt and rerun logs are kept outside the source tree in
 
 | Gate | Measured result |
 |---|---|
+| `make check` | Passed with build-tree isolation, the full native suite, Ada formatting, Ada regression and compiled examples. |
+| `make test-native` | 1,476/1,476 on a detached implementation checkout. |
 | Focused compiled C regression | Six new CTest cases passed: frame results (including sibling deferral and detach refusal), and opaque checkout success, documented refusal, `UINT32_MAX`, throw and no safe submission. Rejected arguments leave caller output and owner intact. |
 | Focused Clang 19.1.7 ASan, ASan+UBSan and TSan | Each passed 12/12 cases with `ctest --repeat until-fail:3`, including existing concurrent and reentrant checkout cases. ASan used `detect_leaks=1`. No suppression. |
-| Production Release | 22/22 production shutdown cases (`AMS_MEL_BUILD_TESTS=OFF`, `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`, separate IR/RF mock DSOs). |
+| Production Release | 22/22 production shutdown cases (`AMS_MEL_BUILD_TESTS=OFF`, `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`, separate IR/RF mock DSOs). Separately linked strict C11 `-O2 -DNDEBUG` checkout regression passed all four non-failpoint result scenarios. |
 | Binary and layout compatibility | `nm -D --defined-only` shows 385 → 387 `AMS_MEL_0.1` production exports, no removal. `readelf -d` shows unchanged `libams_mel_c.so.0`. Strict C11 `_Generic`, ctypes, and Rust sys agree on both signatures, all result tags and size/alignment/offsets `16/4/0,4,8,12`. Existing checkout probe output is unchanged. |
 | Rust workspace | `cargo test --locked --offline --manifest-path rust/Cargo.toml --workspace`: 1,177 passed, 19 ignored, 0 failed. `cargo fmt --all -- --check` and workspace/all-targets Clippy with `-D warnings` passed. |
+| Alire and compiled example | `alr -n -C ada build` and `alr -n -C ada/tests run` passed in an isolated worktree, including the release regression. The production-linked public example printed `First release succeeded; Image cleanup completed on the last lease.` |
+| Ada formatting and documentation policy | `make format-ada`, `make check-ada-format`, and `make check-ada-docs-changed` passed; 10 changed public declarations checked, no annotation errors. `make test-docs-ci` and source integrity passed; 827 vendor files and eight workflows checked. |
+| Pinned documentation | `docs_ci.py build` and `verify --manifest-sha` passed with GNAT 16.1.0, GNATdoc 26.0.0 and enhancer 0.1.8 on `13ebf33f3963244a1eecf3149be0d5c451b0a271` (before this ledger-only update). Manifest `e09012d3cfde7b643e3016fc1c59aeeac69a0cc700686db10813029a3a5c8c85`; 3,462 files, 5,735/5,747 documented elements, 125 informational warnings. |
+| Python `python3 -W error -m unittest discover -s python/tests -v` | Stable candidate: 1,438 tests run, two failing subprocess cases (`stacked-keepalive-throw`, `gc-parents`). `compileall` and 41 focused ABI and package identity checks passed. See the baseline comparisons below; the full gate is not a pass. |
 | Integrated report and transition | `make generate-mel-api-coverage` at the baseline, `python3 scripts/check_mel_api_coverage.py`, and `MEL_BASE=origin/main make check-mel-api-coverage-delta`: two limitation changes only, zero status, qualification, denominator, or exclusion changes. |
 
 First attempts are not overwritten. Ada initially failed to compile the private
@@ -126,7 +132,12 @@ Initial Rust verification with isolated artifacts lacked the linker's `.so`
 symlink; the next runs found the expected tag list in the wrong probe position,
 which was fixed and both layout probes rerun. Early policy/data-only checks
 found missing/stale declaration checkpoints while the sources and evidence
-were being edited; final checks use a stable tree. Initial newline validation
+were being edited. The first clean policy run found one stale Rust import-count
+assertion (`385` instead of `387`); the count was updated and the import identity
+and exact export-map checks retained. The first pinned GNATdoc
+generation flagged four accessor summaries as undocumented despite parameter
+and return tags. The accessors now have summaries, and those warnings no longer
+appear. Initial newline validation
 caught two new text files without final newlines; both were corrected.
 
 Python first ran 1,438 tests with seven Scheduling subprocess failures
@@ -137,5 +148,9 @@ identity checks passed 41/41 with stable source. Main's full run completed
 1,437/1,437 once. Directly comparing the same child probes 12 times per tree
 with immutable DSOs reproduced `stacked-keepalive-throw` (SIGABRT: main 10/12,
 candidate 11/12) and `finalize-observer` (SIGSEGV: main 1/12, candidate 3/12).
+The stable full candidate run also hit CameraProtect `gc-parents` (SIGSEGV).
+The same probe initially passed 24/24 in both trees via direct import;
+using the suite's `--child gc-parents` entry point, both trees reproduced
+SIGSEGV 5/64 times with six subprocesses in parallel.
 This identifies existing failures, not statistical equivalence or a waiver;
 the task does not change those safe Python paths or their native operations.
