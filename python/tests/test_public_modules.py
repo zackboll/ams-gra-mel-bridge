@@ -210,6 +210,35 @@ class PublicModuleTests(unittest.TestCase):
         for module in (ams_mel, ir):
             self.assertEqual({name for name in dir(module) if name.startswith("ScanPerformance")}, names)
 
+    def test_host_buffer_identity_and_private_boundary(self):
+        from ams_mel import _buffer as impl
+
+        names = {"HostBuffer", "HostBufferError", "BufferInfo", "BufferFlag", "BufferImageLocation"}
+        for name in names:
+            with self.subTest(name=name):
+                value = getattr(impl, name)
+                for module in (ams_mel, ir):
+                    self.assertEqual(module.__all__.count(name), 1)
+                    self.assertIs(getattr(module, name), value)
+                self.assertNotIn(name, common.__all__)
+                self.assertNotIn(name, rf.__all__)
+                self.assertEqual(value.__module__, "ams_mel")
+                self.assertIs(pickle.loads(pickle.dumps(value)), value)
+        for module in (ams_mel, ir):
+            self.assertEqual({name for name in dir(module) if "Buffer" in name and not name.startswith("_")},
+                             names)
+        self.assertTrue(issubclass(ir.HostBufferError, common.MelError))
+        for value in (ir.BufferInfo(1, -1, -42, -(1 << 63), False, ir.BufferImageLocation.NULL),
+                      ir.BufferFlag.RDMA, ir.BufferImageLocation.OUTSIDE_STORAGE,
+                      ir.HostBufferError(common.ErrorKind.PROVIDER_FAILED, "μ", 3, 11, 0)):
+            restored = pickle.loads(pickle.dumps(value))
+            self.assertIs(type(restored), type(value))
+            self.assertEqual(type(restored).__module__, "ams_mel")
+            if isinstance(value, Exception):
+                self.assertEqual(vars(restored), vars(value))
+            else:
+                self.assertEqual(restored, value)
+
     def test_track_identity_and_canonical_shared_values(self):
         from ams_mel import _track, _types
 

@@ -398,6 +398,15 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_rf_c2 mock_rf_provider missing_symbol_rf_provider)
     ams_mel_warnings(test_rf_c2)
     add_test(NAME rf-c2-lifecycle COMMAND test_rf_c2)
+    add_executable(test_rf_provider_version tests/test_rf_provider_version.c)
+    target_compile_features(test_rf_provider_version PRIVATE c_std_11)
+    set_target_properties(test_rf_provider_version PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_rf_provider_version PRIVATE
+        AMS_MEL_TEST_MOCK_RF_PROVIDER="$<TARGET_FILE:mock_rf_provider>")
+    target_link_libraries(test_rf_provider_version PRIVATE ams_mel::ams_mel_c)
+    add_dependencies(test_rf_provider_version mock_rf_provider)
+    ams_mel_warnings(test_rf_provider_version)
+    add_test(NAME rf-provider-version COMMAND test_rf_provider_version)
     add_executable(test_rf_va tests/test_rf_va.c)
     target_compile_features(test_rf_va PRIVATE c_std_11)
     set_target_properties(test_rf_va PROPERTIES C_EXTENSIONS OFF)
@@ -960,11 +969,17 @@ if(AMS_MEL_BUILD_TESTS)
         AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
     # Task 030B resolves the mock provider's deterministic backpressure probes
     # with dlsym/RTLD_NOLOAD against the already-loaded provider image.
-    target_link_libraries(test_ir_stream PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS})
+    # NATIVE-QA-004: threads come from tests/test_thread.h (public pthreads).
+    target_link_libraries(test_ir_stream PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS}
+        Threads::Threads)
     add_dependencies(test_ir_stream mock_ir_provider)
     ams_mel_warnings(test_ir_stream)
     add_test(NAME ir_stream_contract COMMAND test_ir_stream)
     add_test(NAME ir_float32_contract COMMAND test_ir_stream float32)
+    # NATIVE-QA-004: glibc C11 thrd_* bypass sanitizer thread interceptors.
+    add_test(NAME native_tests_no_c11_threads COMMAND ${CMAKE_COMMAND}
+        -DAMS_MEL_TEST_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_no_c11_threads.cmake)
 
     add_executable(test_ir_image_control tests/test_ir_image_control.c)
     target_compile_features(test_ir_image_control PRIVATE c_std_11)
@@ -981,7 +996,7 @@ if(AMS_MEL_BUILD_TESTS)
     set_target_properties(test_ir_image_metadata PROPERTIES C_EXTENSIONS OFF)
     target_compile_definitions(test_ir_image_metadata PRIVATE
         AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
-    target_link_libraries(test_ir_image_metadata PRIVATE ams_mel::ams_mel_c)
+    target_link_libraries(test_ir_image_metadata PRIVATE ams_mel::ams_mel_c Threads::Threads)
     add_dependencies(test_ir_image_metadata mock_ir_provider)
     ams_mel_warnings(test_ir_image_metadata)
     add_test(NAME ir_image_metadata_contract COMMAND test_ir_image_metadata)

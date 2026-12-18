@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <threads.h>
+#include "test_thread.h"
 #include <time.h>
 #include <unistd.h>
 
@@ -85,7 +85,7 @@ static int test_concurrent_open_one_shot(void)
     ams_mel_ir_image_metadata *second = NULL;
     ams_mel_session *session = NULL;
     ams_mel_ir_stream *stream = NULL;
-    thrd_t opener;
+    test_thread opener;
     CHECK(descriptor >= 0); CHECK(close(descriptor) == 0);
     descriptor = mkstemp(barrier); CHECK(descriptor >= 0); CHECK(close(descriptor) == 0);
     CHECK(unlink(barrier) == 0);
@@ -95,13 +95,13 @@ static int test_concurrent_open_one_shot(void)
     CHECK(setenv("AMS_MEL_TEST_IMAGE_METADATA_REGISTER_BARRIER", barrier, 1) == 0);
     CHECK(open_all("image-metadata-register-blocked", &session, &stream) == EXIT_SUCCESS);
     first.stream = stream; first.status = AMS_MEL_INTERNAL_ERROR;
-    CHECK(thrd_create(&opener, metadata_open, &first) == thrd_success);
+    CHECK(test_thread_create(&opener, metadata_open, &first) == TEST_THREAD_SUCCESS);
     CHECK(wait_for_file(entered) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_image_metadata_open(stream, 2, &second, NULL, 0, NULL) ==
           AMS_MEL_INVALID_ARGUMENT);
     CHECK(second == NULL);
     CHECK(append_log(release, "release") == EXIT_SUCCESS);
-    CHECK(thrd_join(opener, NULL) == thrd_success);
+    CHECK(test_thread_join(opener, NULL) == TEST_THREAD_SUCCESS);
     CHECK(first.status == AMS_MEL_OK && first.metadata != NULL);
     CHECK(ams_mel_ir_image_metadata_close(&first.metadata, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(close_all(&session, &stream) == EXIT_SUCCESS);

@@ -23,6 +23,39 @@ import resize_parity as parity
 import source_epoch as epoch
 
 
+def fixture_source_review(repo, name, language, domain, review):
+    """Attest only additive test-fixture source edits, with no coverage credit."""
+    import mel_changes
+    import mel_scopes
+    from mel_inventory import DOC, load
+
+    tasks = mel_changes.read(repo / mel_changes.CHANGES)
+    frozen = load(repo / DOC / 'scopes.json')
+    sources = []
+    for path, unit, baseline_ids in review:
+        if unit not in frozen[path]:
+            raise ValueError('fixture source baseline changed: ' + path)
+        nodes = {task: entry for task, record in tasks.items()
+                 for entry in record['sources']
+                 if (entry['path'], entry['unit']) == (path, unit)}
+        superseded = {prior for entry in nodes.values() for prior in entry['predecessors']}
+        predecessors = sorted(nodes.keys() - superseded) or ['baseline']
+        affected = set(baseline_ids)
+        for entry in nodes.values():
+            affected.update(entry['affected'])
+        sources.append(dict(path=path, unit=unit, predecessors=predecessors,
+                            affected=sorted(affected),
+                            sha256=mel_scopes.units(path, (repo / path).read_text())[unit]))
+    task = dict(task=name, reason='Add an independent public documentation fixture without changing MEL behavior.',
+                qualification='Disposable source-local resize regression only; no coverage promotion.',
+                evidence='docs/tests/README-qualification.md', changes=[], sources=sources)
+    path = repo / mel_changes.CHANGES / language / domain / (name + '.json')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        raise ValueError('fixture would overwrite a historical task')
+    path.write_text(json.dumps(task, indent=2) + '\n')
+
+
 class SameSourceParityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -157,20 +190,27 @@ class SameSourceParityTests(unittest.TestCase):
         self.assertEqual(text.count('__all__ = [\n'), 1)
         path.write_text(text.replace('__all__ = [\n', '__all__ = [\n    "ResizeQualificationValue",\n') +
                         '\nfrom .common import ResizeQualificationValue\n')
+        fixture_source_review(repo, 'resize-fixture-python', 'python', 'ir', [
+            ('python/ams_mel/common.py', '@context', []),
+            ('python/ams_mel/__init__.py', '@context', [])])
         git('add', '-A')
         git('commit', '-qm', 'Python-only public documentation addition')
         publications = [self.actual]
         summaries = []
         for stage in ('python', 'ada-rust'):
             if stage == 'ada-rust':
-                path = repo / 'ada/src/ams-mel-rf-product_rx.ads'
-                text = path.read_text()
-                self.assertEqual(text.count('\nprivate\n'), 1)
-                path.write_text(text.replace('\nprivate\n', '\n   subtype Resize_Qualification_Count is Natural;\n'
-                                '   --  Count values in a disposable documentation fixture.\n\nprivate\n'))
+                path = repo / 'ada/src/ams-mel-rf-resize_probe.ads'
+                self.assertFalse(path.exists())
+                path.write_text('package AMS.MEL.RF.Resize_Probe is\n'
+                                '   subtype Resize_Qualification_Count is Natural;\n'
+                                '   --  Count values in a disposable documentation fixture.\n'
+                                'end AMS.MEL.RF.Resize_Probe;\n')
                 path = repo / 'rust/ams-mel-common/src/lib.rs'
                 path.write_text(path.read_text() + '\n/// A value in a disposable documentation fixture.\n'
                                 'pub struct ResizeQualificationValue;\n')
+                fixture_source_review(repo, 'resize-fixture-rust', 'rust', 'common', [
+                    ('rust/ams-mel-common/src/lib.rs', 'file',
+                     ['common:type:ams::iface::mel::ComponentLocation'])])
                 git('add', '-A')
                 git('commit', '-qm', 'Independent documented Ada and Rust additions')
             directory = self.workspace / stage

@@ -428,6 +428,35 @@ class SchedulingDisableReferenceTests(unittest.TestCase):
         self.assertNotIn("disable", {member["name"] for member in exports["SchedulingChannel"]["members"]})
 
 
+class HostBufferReferenceTests(unittest.TestCase):
+    def test_host_buffer_api_is_documented_under_the_ir_namespace(self):
+        model = reference.inventory(ROOT)
+        modules = {module["name"]: module["exports"] for module in model["public_modules"]}
+        exports = {item["name"]: item for item in model["exports"]}
+        for name in ("HostBuffer", "HostBufferError", "BufferInfo", "BufferFlag", "BufferImageLocation"):
+            self.assertEqual([module for module, values in modules.items() if name in values], ["ams_mel.ir"])
+            self.assertEqual(exports[name]["definition_module"], "ams_mel._buffer")
+        members = {member["name"]: member for member in exports["HostBuffer"]["members"]}
+        self.assertEqual(set(members) - {"__enter__", "__exit__"},
+                         {"info", "flags", "set_flags", "add_flag", "read_storage", "write_storage", "close",
+                          "is_open"})
+        self.assertEqual(members["read_storage"]["signature"], "read_storage(self, offset: int, count: int) -> bytes")
+        self.assertEqual(members["flags"]["signature"], "flags(self) -> tuple[BufferFlag, ...]")
+        self.assertIn("provider_return", exports["HostBufferError"]["doc"])
+        self.assertEqual([(field["name"], field["annotation"]) for field in exports["BufferInfo"]["fields"]],
+                         [("storage_size", "int"), ("initialized_context", "int"), ("provider_size", "int"),
+                          ("provider_context", "int"), ("buffer_address_matches", "bool"),
+                          ("image_location", "BufferImageLocation")])
+        self.assertEqual([(item["name"], item["value"]) for item in exports["BufferFlag"]["enum_members"]],
+                         [("HOST", 0), ("GPU", 1), ("RDMA", 2)])
+        factory, = (member for member in exports["Session"]["members"] if member["name"] == "open_host_buffer")
+        self.assertEqual(factory["signature"], "open_host_buffer(self, size: int, context: int=0) -> HostBuffer")
+        files, _ = reference.generate(ROOT)
+        self.assertIn(b"HostBuffer.html", files["api/Session.html"])
+        self.assertIn(b"BufferInfo.html", files["api/HostBuffer.html"])
+        self.assertNotIn(b"IrBufferHandle", files["api/HostBuffer.html"])
+
+
 class SchedulingScanReferenceTests(unittest.TestCase):
     def test_scan_task_and_submission_are_documented_with_canonical_types(self):
         model = reference.inventory(ROOT)

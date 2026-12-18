@@ -5966,6 +5966,14 @@ AMS_MEL_API ams_mel_status_t ams_mel_rf_job_cancel(
 AMS_MEL_API ams_mel_status_t ams_mel_rf_job_close(
     ams_mel_rf_job **job, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Query this live C2MEL's getVersionInfo(), not the bridge ABI. Serialize
+ * with all use and close of this owner. Same caller-owned output, UTF-8,
+ * sizing (including NUL), diagnostic and error rules as
+ * ams_mel_rf_data_get_provider_version. Copies survive owner closure. */
+AMS_MEL_API ams_mel_status_t ams_mel_rf_c2_get_provider_version(
+    const ams_mel_rf_c2 *c2, ams_mel_provider_version_v1 *out_version,
+    char *diagnostic, size_t diagnostic_capacity,
+    size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 AMS_MEL_API ams_mel_status_t ams_mel_rf_c2_open(
     const char *library_path, const char *configuration,
     ams_mel_rf_c2 **out_c2, char *diagnostic,
@@ -5973,6 +5981,14 @@ AMS_MEL_API ams_mel_status_t ams_mel_rf_c2_open(
 AMS_MEL_API ams_mel_status_t ams_mel_rf_c2_close(
     ams_mel_rf_c2 **c2, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Query this live AdminMEL's getVersionInfo(), not the bridge ABI. Serialize
+ * with all use and close of this owner. Same caller-owned output, UTF-8,
+ * sizing (including NUL), diagnostic and error rules as
+ * ams_mel_rf_data_get_provider_version. Copies survive owner closure. */
+AMS_MEL_API ams_mel_status_t ams_mel_rf_admin_get_provider_version(
+    const ams_mel_rf_admin *admin, ams_mel_provider_version_v1 *out_version,
+    char *diagnostic, size_t diagnostic_capacity,
+    size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 AMS_MEL_API ams_mel_status_t ams_mel_rf_admin_open(
     const char *library_path, const char *configuration,
     ams_mel_rf_admin **out_admin, char *diagnostic,

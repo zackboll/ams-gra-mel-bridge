@@ -1,7 +1,8 @@
 """IR MEL sessions, channels, commands, requests and owned metadata values.
 
 Session opens the IR Control factory and provides discovery and typed channel
-factories. This namespace also includes the inherited IR ChannelView services,
+factories, plus standalone application-owned host Buffers (HostBuffer). This
+namespace also includes the inherited IR ChannelView services,
 Image/StackedImage, C2, Health, Instrumentation, Track, navigation and metadata APIs.
 Shared values such as UciId, ComponentLocation and MFAState, plus MelError and
 ErrorKind, are available from ams_mel.common.
@@ -15,6 +16,14 @@ introspection and pickle module remains ams_mel."""
 from ._comms_metadata import (
     CommsMetadataCounters,
     CommsMetadataStream,
+)
+
+from ._buffer import (
+    BufferFlag,
+    BufferImageLocation,
+    BufferInfo,
+    HostBuffer,
+    HostBufferError,
 )
 
 from ._image_types import (
@@ -369,6 +378,11 @@ from ._session import (
 
 
 __all__ = [
+    "BufferFlag",
+    "BufferImageLocation",
+    "BufferInfo",
+    "HostBuffer",
+    "HostBufferError",
     "CalibrationControlInterface",
     "SubsystemCalibration",
     "CalibrationConfiguration",

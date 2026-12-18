@@ -27,6 +27,15 @@ package AMS.MEL.RF.Admin is
    --  @param Library_Path Provider shared-library path passed to the native loader.
    --  @param Configuration Provider-defined text passed synchronously as a string view; no bridge interpretation.
    --  @return Open unique administrative owner retaining the provider and library.
+   function Query_Provider_Version (Object : Admin_MEL) return AMS.MEL.Provider_Version;
+   --  Query this AdminMEL directly using the native size/copy protocol. This
+   --  reports provider versions, not the bridge ABI, and opens no other owner.
+   --  @param Object Open AdminMEL; serialize use against other calls and closure.
+   --  @return Independent Ada snapshot of both unsigned 32-bit numbers and
+   --  UTF-8 vendor and description bytes, usable after the owner closes.
+   --  @exception Provider_Error Closed owner, provider or native failure,
+   --  invalid UTF-8, embedded NUL, invalid lengths or insufficient copy space.
+
    function Is_Open (Object : Admin_MEL) return Boolean;
    --  Inspect only the local handle, without querying provider health or MFA
    --  state. False after Close even when shutdown failed and native resources

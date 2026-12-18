@@ -38,19 +38,26 @@ class GeneratedSourceTests(unittest.TestCase):
         cls.git('config', 'user.name', 'Documentation Regression Fixture')
         cls.git('config', 'user.email', 'fixture@example.invalid')
         cls.target = cls.git('rev-parse', 'HEAD')
-        path = cls.repo / 'ada/src/ams-mel-rf-product_rx.ads'
-        cls.original = path.read_text()
-        addition = ('\n   subtype Qualification_Observation_Count is Natural;\n'
-                    '   --  Count observed values without retaining a native owner.\n')
-        if cls.original.count('\nprivate\n') != 1:
-            raise ValueError('test requires one private section in Product_Rx specification')
-        path.write_text(cls.original.replace('\nprivate\n', addition + '\nprivate\n'))
+        # Add a fixture-owned unit. The existing public MEL specifications
+        # are covered by immutable evidence and may not be edited solely to
+        # exercise a documentation-only synthetic source addition.
+        cls.fixture_path = 'ada/src/ams-mel-rf-qualification_probe.ads'
+        path = cls.repo / cls.fixture_path
+        if path.exists():
+            raise ValueError('documentation fixture would replace production source')
+        path.write_text(
+            'package AMS.MEL.RF.Qualification_Probe is\n'
+            '   subtype Qualification_Observation_Count is Natural;\n'
+            '   --  Count observed values without retaining a native owner.\n'
+            'end AMS.MEL.RF.Qualification_Probe;\n')
         cls.git('add', '-A')
         cls.git('commit', '-qm', 'ordinary documented Ada addition')
         cls.candidate = cls.git('rev-parse', 'HEAD')
         cls.prefix = epoch.toolchain(os.environ['GNATDOC_PREFIX'])
         cls.output = cls.directory / 'epoch'
         cls.value = epoch.qualify(cls.repo, cls.target, cls.candidate, cls.output, cls.prefix)
+        cls.publication_root = cls.directory / 'publication-source'
+        epoch.export_publication(cls.repo, cls.candidate, cls.publication_root)
 
     @classmethod
     def git(cls, *args):
@@ -138,8 +145,8 @@ class GeneratedSourceTests(unittest.TestCase):
                 report = json.loads((directory / 'epoch.json').read_bytes())
                 from ada_examples import References
                 with self.assertRaises(ValueError):
-                    epoch.verify_presentation(directory / 'pristine', self.repo, {'native': report['native']},
-                                              References(self.repo, directory / 'pristine', ledger=report['native']),
+                    epoch.verify_presentation(directory / 'pristine', self.publication_root, {'native': report['native']},
+                                              References(self.publication_root, directory / 'pristine', ledger=report['native']),
                                               directory / 'published', deep=True)
 
     def test_current_source_required_occurrences_include_operational_subtype(self):
@@ -147,16 +154,25 @@ class GeneratedSourceTests(unittest.TestCase):
         report = json.loads((self.output / 'epoch.json').read_text())
         authority = Authority(self.repo, self.output / 'pristine', ledger=report['native'])
         required = authority.required_additions()
-        # Twenty-nine pre-existing source-derived additions plus this feature's
-        # range-constrained subtype. Do not substitute a count for ownership.
-        self.assertEqual(len(required), 30)
-        self.assertEqual(sum(r['context'] == 'subtype-base' for r in required), 21)
-        self.assertEqual({r['containing']['package'] for r in required
-                          if r['context'] == 'subtype-base'}, {
+        # This is a current-source fixture, not the historical inventory.
+        # Preserve the known package witnesses and prove completeness against
+        # every independently derived occurrence, including later additions.
+        subtypes = [r for r in required if r['context'] == 'subtype-base']
+        self.assertLessEqual({
             'ams.mel.ir.c2.system_data', 'ams.mel.ir.calibration_status',
             'ams.mel.ir.camera', 'ams.mel.ir.camera_protection', 'ams.mel.ir.erase',
             'ams.mel.ir.image.metadata', 'ams.mel.ir.line_of_sight_quaternion',
-            'ams.mel.ir.scheduling.metadata'})
+            'ams.mel.ir.scheduling.metadata', 'ams.mel.ir.image', 'ams.mel.ir.los3d'},
+            {r['containing']['package'] for r in subtypes})
+        # Later public aliases are legitimate new obligations, not changes to
+        # the historical count. Bind each to its actual source-owned target.
+        for owner, name, target in (
+                ('ams.mel.ir.image', 'Explicit_Order', 'ams.mel.ir.image.byte_order'),
+                ('ams.mel.ir.los3d', 'Receiver', 'ams.mel.ir.los3d_receiver')):
+            with self.subTest(owner=owner, name=name):
+                self.assertEqual([r['target_identity'] for r in subtypes
+                                  if r['containing']['package'] == owner and
+                                  r['containing']['name'] == name], [target])
         record = next(r for r in required if r['containing']['name'] == 'Operational_Task_Kind')
         self.assertEqual(record['target_identity'], 'ams.mel.ir.scheduling.metadata.task_kind')
         self.assertEqual(record['containing']['source'], 'ada/src/ams-mel-ir-scheduling-metadata.ads')
@@ -164,6 +180,14 @@ class GeneratedSourceTests(unittest.TestCase):
         self.assertEqual(record['visible'], 'Task_Kind')
         self.assertEqual(record['target']['name'], 'Task_Kind')
         require_complete_additions(self.value['publication']['type_occurrences'], required)
+        # In particular, an omitted newly added link must not pass just because
+        # the historical witnesses are still present.
+        for record in subtypes:
+            with self.subTest(omitted=record['containing']['identity']):
+                with self.assertRaisesRegex(ValueError, 'required type-link occurrence'):
+                    require_complete_additions(
+                        [r for r in self.value['publication']['type_occurrences'] if r != record],
+                        required)
 
     def assert_operational_source_destination(self, record, report):
         """Raw committed source and pristine HTML, not the occurrence's own line."""
@@ -355,10 +379,25 @@ class GeneratedSourceTests(unittest.TestCase):
         directory = Path(temp.name)
         repo = directory / 'source'
         subprocess.run(['git', 'clone', '-q', '--shared', str(self.repo), str(repo)], check=True)
-        path = repo / 'ada/src/ams-mel-rf-product_rx.ads'
-        path.write_text(self.original.replace('\nprivate\n',
-                        '\n   subtype Undocumented_Count is Natural;\n'
-                        '   function Undocumented_Value (Input : Natural) return Natural;\n\nprivate\n'))
+        path = repo / self.fixture_path
+        path.write_text(
+            'package AMS.MEL.RF.Qualification_Probe is\n'
+            '   subtype Undocumented_Count is Natural;\n'
+            '   function Undocumented_Value (Input : Natural) return Natural;\n'
+            'end AMS.MEL.RF.Qualification_Probe;\n')
+        # GNATdoc's native callable snippet is the declaration profile, not an
+        # expression-function body. Use an ordinary declaration and provide the
+        # implementation in a separate, fixture-owned body. Do not relax the
+        # independent native signature or coverage checks for this test.
+        body = path.with_suffix('.adb')
+        self.assertFalse(body.exists())
+        body.write_text(
+            'package body AMS.MEL.RF.Qualification_Probe is\n'
+            '   function Undocumented_Value (Input : Natural) return Natural is\n'
+            '   begin\n'
+            '      return Input;\n'
+            '   end Undocumented_Value;\n'
+            'end AMS.MEL.RF.Qualification_Probe;\n')
         subprocess.run(['git', '-C', str(repo), 'add', '-A'], check=True)
         subprocess.run(['git', '-C', str(repo), '-c', 'user.name=Documentation Test',
                         '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'undocumented addition'], check=True)
@@ -366,7 +405,10 @@ class GeneratedSourceTests(unittest.TestCase):
             repo, 'HEAD', directory / 'export', self.prefix, directory / 'generation.log')
         self.assertTrue(site.is_dir())
         gaps = [e for e in report['elements'] if not e['documented']]
-        self.assertTrue(any('Undocumented_Count' in e['identity'] for e in gaps))
+        for kind, name in (('subtype', 'Undocumented_Count'), ('function', 'Undocumented_Value')):
+            matches = [e for e in gaps if e['package'] == 'AMS.MEL.RF.Qualification_Probe'
+                       and e['kind'] == kind and f'.{name}:' in e['identity']]
+            self.assertEqual(len(matches), 1)
         self.assertIn('Undocumented_Count', (directory / 'export/obj/docs/gnatdoc.log').read_text())
 
 

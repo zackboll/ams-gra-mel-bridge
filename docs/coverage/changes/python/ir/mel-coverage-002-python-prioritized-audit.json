@@ -1,0 +1,3244 @@
+{
+  "task": "mel-coverage-002-python-prioritized-audit",
+  "reason": "Independently audit the four previously unverified Python prioritized submission and receipt representations using existing merged PY-MEL-042 implementation and compiled mock evidence; retain LFStatus example and raw-only ABI traceability without changing those classifications.",
+  "qualification": "Previously recorded focused Python getter, exact ctypes, ownership, receipt and rejection controls and LFStatus ABI/example qualification; revalidate exact current integration tree with mandatory Bootstrap and documentation. Mock profiles only; no new production functionality or hardware qualification.",
+  "evidence": "docs/mel-coverage-002-reconciliation.md",
+  "changes": [
+    {
+      "id": "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "qualification": "mock_profile",
+        "status": "complete",
+        "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+      },
+      "audit": {
+        "capture": "_capture_command",
+        "contract": "Signed int64 nanoseconds without inferred epoch; two independent uint32 fields. The immutable owned tuple preserves order, duplicates and empty input, separately from the declared count.",
+        "conversion": "python/ams_mel/_scheduling_prioritized.py",
+        "facets": {
+          "12a5499996932f4e0d98": {
+            "state": "represented",
+            "target": "command_id"
+          },
+          "37c9cc6698601165133c": {
+            "state": "represented",
+            "target": "time_to_live_ns"
+          },
+          "3f7a2e3e58670b89619a": {
+            "state": "represented",
+            "target": "tracks"
+          },
+          "50a130eb8d1e75d7eb74": {
+            "state": "represented",
+            "target": "schedule_time_ns"
+          },
+          "5ce9e25ba528a303df11": {
+            "state": "represented",
+            "target": "command_id"
+          },
+          "6e9a9c744c6faafe848c": {
+            "state": "represented",
+            "target": "schedule_time_ns"
+          },
+          "7fd396100037dde9dde7": {
+            "state": "represented",
+            "target": "track_count"
+          },
+          "96fe5ff58191f783f18d": {
+            "state": "represented",
+            "target": "tracks"
+          },
+          "ae980880ea4d4edc1d25": {
+            "state": "represented",
+            "target": "time_to_live_ns"
+          },
+          "bc00025c25988fc1aea7": {
+            "state": "represented",
+            "target": "track_count"
+          },
+          "d9a271f9819ff8284582": {
+            "state": "represented",
+            "target": "SchedulingPrioritizedTrackListCommand"
+          },
+          "e216fdb76d926f8cb299": {
+            "state": "represented",
+            "target": "tracks"
+          }
+        },
+        "limitations": "Outbound value snapshot; supply the final tuple (or list), not a mutable C++ command. Does not imply scheduling or physical tracking.",
+        "marshal": "_marshal_prioritized",
+        "nested": [
+          "ir:type:ams::iface::irmel::TrackData"
+        ],
+        "operation": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+        "probe": "test_exact_ctypes_and_provider_getters",
+        "public": "python/ams_mel/_scheduling_prioritized.py",
+        "symbol": "SchedulingPrioritizedTrackListCommand",
+        "test": "python/tests/test_ir_scheduling_prioritized.py"
+      }
+    },
+    {
+      "id": "ir:type:ams::iface::irmel::TrackData",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "qualification": "mock_profile",
+        "status": "complete",
+        "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+      },
+      "audit": {
+        "capture": "_capture_track",
+        "contract": "Signed int64 nanoseconds; signed int32 track IDs; uint32 priorities, precedences and command ID; exact Booleans and TaskKind. Position and velocity independently preserve all four binary64 components (m, rad, rad, m/s), including nonfinite values and signed zero.",
+        "conversion": "python/ams_mel/_scheduling_prioritized.py",
+        "facets": {
+          "19420b466a482c9e38a0": {
+            "state": "represented",
+            "target": "position"
+          },
+          "1c5a9647c4d9160ddabe": {
+            "state": "represented",
+            "target": "timestamp_ns"
+          },
+          "2c577494147441d09252": {
+            "state": "represented",
+            "target": "is_skippable"
+          },
+          "2d82c12e575503fce415": {
+            "state": "represented",
+            "target": "maintain_outside_fos"
+          },
+          "364ee939f930762a1411": {
+            "state": "represented",
+            "target": "task"
+          },
+          "39f1fb1e4d35d2823a69": {
+            "state": "represented",
+            "target": "track_id"
+          },
+          "40a06136c728c5a1ed35": {
+            "state": "represented",
+            "target": "command_id"
+          },
+          "45b18c61f4e75bcab5d2": {
+            "state": "represented",
+            "target": "irst_precedence"
+          },
+          "4f094346da09adf46f33": {
+            "state": "represented",
+            "target": "is_skippable"
+          },
+          "582f54f69507fec06d1a": {
+            "state": "represented",
+            "target": "maintain_outside_fos"
+          },
+          "7d7f60ebf273f45f7357": {
+            "state": "represented",
+            "target": "reserved_priority"
+          },
+          "82f595d935152228aa0c": {
+            "state": "represented",
+            "target": "task"
+          },
+          "890d38ecfe9637674d44": {
+            "state": "represented",
+            "target": "command_id"
+          },
+          "929c13f87d9fc5f1f5fd": {
+            "state": "represented",
+            "target": "position"
+          },
+          "948648bc389852c0f855": {
+            "state": "represented",
+            "target": "irst_priority"
+          },
+          "9fd51bea7072bdab8459": {
+            "state": "represented",
+            "target": "reserved_priority"
+          },
+          "a99bbf77aff03cf05b59": {
+            "state": "represented",
+            "target": "velocity"
+          },
+          "aaca07f8500318affeaf": {
+            "state": "represented",
+            "target": "reserved_precedence"
+          },
+          "af6f074c1b4531f0fa14": {
+            "state": "represented",
+            "target": "reserved_precedence"
+          },
+          "ba2073ffe5718dd2ce60": {
+            "state": "represented",
+            "target": "irst_precedence"
+          },
+          "bfea7537200067f4ef69": {
+            "state": "represented",
+            "target": "irst_track_id"
+          },
+          "c0c9ee72c57d5fdbec25": {
+            "state": "represented",
+            "target": "irst_track_id"
+          },
+          "e551b9a5d75746cfc1dc": {
+            "state": "represented",
+            "target": "timestamp_ns"
+          },
+          "e6c0e41c33b1a1d606bf": {
+            "state": "represented",
+            "target": "irst_priority"
+          },
+          "eb8aad999ba1018c6f50": {
+            "state": "represented",
+            "target": "track_id"
+          },
+          "fb837c267886b54bb28d": {
+            "state": "represented",
+            "target": "velocity"
+          }
+        },
+        "limitations": "Outbound owned snapshot; no unit/frame reinterpretation or C++ setter API. AMS Math RangeAzEl is external to the MEL denominator.",
+        "marshal": "_marshal_prioritized",
+        "nested": [
+          "ir:type:ams::iface::irmel::Task"
+        ],
+        "operation": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+        "probe": "test_exact_ctypes_and_provider_getters",
+        "public": "python/ams_mel/_scheduling_prioritized.py",
+        "symbol": "SchedulingTrackData",
+        "test": "python/tests/test_ir_scheduling_prioritized.py"
+      }
+    },
+    {
+      "id": "ir:type:ams::iface::irmel::Task",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "qualification": "mock_profile",
+        "status": "complete",
+        "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+      },
+      "audit": {
+        "contract": "All seventeen published Task codes cross the prioritized submission boundary unchanged; the exclusive bound is not a value.",
+        "conversion": "python/ams_mel/_scheduling_prioritized.py",
+        "facets": {
+          "190825df044406c54b75": {
+            "state": "represented",
+            "target": "RESERVED_5"
+          },
+          "1a008bafcbad7671e186": {
+            "state": "represented",
+            "target": "IRST_MULTIPLE_TARGET_TRACK"
+          },
+          "1ab81177835c1a0025ce": {
+            "state": "represented",
+            "target": "ABORT_TASK"
+          },
+          "39ddcd4ecb786cca36c6": {
+            "state": "represented",
+            "target": "IRST_BORESIGHT"
+          },
+          "4a14ccb95a0e52e8a334": {
+            "state": "represented",
+            "target": "IDLE"
+          },
+          "658b3ab343be4ba00424": {
+            "state": "represented",
+            "target": "RESERVED_6"
+          },
+          "6b0a570217469ce1be22": {
+            "state": "represented",
+            "target": "IRST_UPDATE"
+          },
+          "74abe30ea77b84bb681f": {
+            "state": "represented",
+            "target": "CAMERA_CALIBRATION"
+          },
+          "8e07bfd979ee4cae5c4d": {
+            "state": "represented",
+            "target": "IRST_CAMERA_CALIBRATION"
+          },
+          "91c319aa2e86d7ec44bc": {
+            "reason": "Published upper bound 17; validation rejects it and out-of-range values.",
+            "state": "not_applicable",
+            "target": "Exclusive bound, not a Task value"
+          },
+          "9e2444867035df2df7e1": {
+            "state": "represented",
+            "target": "RESERVED_4"
+          },
+          "9e53918133f8b94bb3a1": {
+            "state": "represented",
+            "target": "RESERVED_1"
+          },
+          "acb27badef5eb030a953": {
+            "state": "represented",
+            "target": "IRST_SINGLE_TARGET_TRACK"
+          },
+          "b4b24c2ea40d2c0cc8df": {
+            "state": "represented",
+            "target": "RESERVED_2"
+          },
+          "c3641ab0e0f6b7d6be90": {
+            "state": "represented",
+            "target": "NO_TASK"
+          },
+          "d591eb1668e51494fdb5": {
+            "state": "represented",
+            "target": "IRST_SCAN"
+          },
+          "e458baf44d05a1438150": {
+            "state": "represented",
+            "target": "IRST_POSITION"
+          },
+          "f34d62e79d3d8b85da3d": {
+            "state": "represented",
+            "target": "RESERVED_3"
+          }
+        },
+        "limitations": "Reserved codes have no assigned operational meaning; no claim on execution.",
+        "nested": [],
+        "operation": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+        "probe": "test_exact_ctypes_and_provider_getters",
+        "public": "python/ams_mel/_scheduling_task_executing.py",
+        "symbol": "TaskKind",
+        "test": "python/tests/test_ir_scheduling_prioritized.py"
+      }
+    },
+    {
+      "id": "ir:type:ams::iface::irmel::TrackListResponse",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "qualification": "mock_profile",
+        "status": "complete",
+        "via": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+      },
+      "audit": {
+        "contract": "All four pinned receipt codes remain ordinary completed results; NONE is not absence. MEL ErrorOr rejection uses a separate typed result and exact bytes.",
+        "conversion": "python/ams_mel/_track_list_request.py",
+        "facets": {
+          "3d02101615cebf302f48": {
+            "state": "represented",
+            "target": "REJECTED_EXPIRED"
+          },
+          "ce240dd3348ca42b1ec9": {
+            "state": "represented",
+            "target": "REJECTED"
+          },
+          "ceb574bbbb80436358e8": {
+            "state": "represented",
+            "target": "NONE"
+          },
+          "e6729486b9568f7db4c8": {
+            "state": "represented",
+            "target": "ACCEPTED"
+          }
+        },
+        "limitations": "Prioritized request receipt only; no credit for metadata correlation, generic ErrorOr/RequestFor, or physical execution.",
+        "nested": [],
+        "operation": "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)",
+        "probe": "test_all_receipts_are_completed",
+        "public": "python/ams_mel/_scheduling_update_track_list.py",
+        "symbol": "TrackListResponse",
+        "test": "python/tests/test_ir_scheduling_prioritized.py"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "python/ams_mel/_scheduling_prioritized.py",
+      "unit": "@context",
+      "sha256": "d7a173d8cf795e2a3a987f75cab32b78d9c08af6d56d0f112c79640976fc523e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_prioritized.py",
+      "unit": "SchedulingPrioritizedTrackListCommand.__post_init__",
+      "sha256": "6371108093e0cb361a4397f732604e3bd9e8c999fa7268ea2b035777e4074a01",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_prioritized.py",
+      "unit": "SchedulingTrackData.__post_init__",
+      "sha256": "87855ab824129d5fc0c1248797c82c2dd34277e4a0cdfe59b95cd82800682a70",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_prioritized.py",
+      "unit": "_capture_command",
+      "sha256": "0f356e6b6dd0e3d33ffb4f46f6f309aa92a1a85e188ead2c31f51e13da6a916d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_prioritized.py",
+      "unit": "_capture_track",
+      "sha256": "0f84ace212ea65d49422760e2ae01b73839d1f88f7efdfd7b18d932a11b9bb7c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_prioritized.py",
+      "unit": "_check_track_span",
+      "sha256": "92f0a8c50a821fa6c079f3c7b3c1411cb3f1d90c96083ec896dab7f0daf2f8dc",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_prioritized.py",
+      "unit": "_marshal_prioritized",
+      "sha256": "3700c05b9ff5978591f698fc66bc323effb3ddd372caf6d034c2926f50590047",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_prioritized.py",
+      "unit": "_snapshot",
+      "sha256": "5e3127403b5fee40156b0cc6ec886344812874b894c96e0e8140e6de7e53e04a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_prioritized.py",
+      "unit": "_validate_track",
+      "sha256": "6ee4208e04a77b4e052d949af7c95b9875b8a659987d670edb4a1b8a73d25645",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_task_executing.py",
+      "unit": "@context",
+      "sha256": "999dea3cba8e017ab27d2e4f671f0b926bf172cb036940b6d4e48d4b1a9dc4d7",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_task_executing.py",
+      "unit": "_exact_enum",
+      "sha256": "f67078cb8b0989b46b78f90d9ddb31434fe8da56e3ad85de5b964bb8b8f2a33c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_task_executing.py",
+      "unit": "_exact_signed",
+      "sha256": "3f4238fa630d2566f8eca581346e0c992e038534b780565c9354111d38685b47",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_update_track_list.py",
+      "unit": "@context",
+      "sha256": "685e63e843059a8e59f0fdaf854681db4e1f2032afad31262ee2fbf80e2e9938",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_update_track_list.py",
+      "unit": "_report_from_raw",
+      "sha256": "8f3aac5a65758d94c314efbf4d581f1980e9ad77b782399164dfa3ee6e6f4ce5",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "@context",
+      "sha256": "757da662b433c98605a6329e796b00077c09faff45176b18c26d94283f350eb8",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "TrackListRequest.__del__",
+      "sha256": "e3c8d3a264b97ecec2cf8bf24042458bb68f32b4e398ee45a770eb8711c30c87",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "TrackListRequest.__init__",
+      "sha256": "b7c1533eb80a544b6f8587856e250d087cc09b43423b089a425f510a5c1084ad",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "TrackListRequest.__reduce_ex__",
+      "sha256": "cb0c5e37c3f8720bb0f5ba6dccaec8cddad8f1948cab82fddfe41442934e8805",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "TrackListRequest._abandon",
+      "sha256": "2fd9d5fa26b518462d5d2692755f1f12c21b5b564caf010ac1c8c675033b7dce",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "TrackListRequest.close",
+      "sha256": "874ce2a31c80b5135097c4d1d7cd02941c77a1d537814f069fafd3f1ce025526",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "TrackListRequest.is_open",
+      "sha256": "cb1b6e317dbf82a02a77a2be99c8e96896e7e47857090c04a4e7e16d6b68c21d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "TrackListRequest.wait",
+      "sha256": "aff533f907e5b3d465af908486ffb550c276c217603d9242f5623793440d61b7",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "_protocol",
+      "sha256": "f45f77602fbe3ad4f49b9a046788dedd82d344ce8c6b8ae95474bd784cbbfc8c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "_submit_track_list",
+      "sha256": "31b41b4f7a0c14a3e00ecbb96080fd89ede9c225c025fecfb57541016fc43108",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_list_request.py",
+      "unit": "_wait_for_track_list",
+      "sha256": "9cbf5fb46b4e2fff2959253492285a03ecd70dfca9ba91c4dc00a98457006cac",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse",
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "@context",
+      "sha256": "e68d521187a1244de1d2ce9a11df6834ea97e3f7cd54c40b828637866e8f2b05",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.fail_close_preparation",
+      "sha256": "e9cdb486c05fcbf68df2ec0b29a30339491ee955e20a4511d6e181076f517529",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.setUp",
+      "sha256": "6d81e53ac4b4fbdfd5603086fa8b0249636421770bff273576b9a14de665f603",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.test_close_consumption_uncertainty_is_sticky",
+      "sha256": "f3a95a323a87d9f50572bb31d175270db2e1ab609e28031ea60525c8d67f09b9",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.test_close_preparation_failure_keeps_owner_for_explicit_close",
+      "sha256": "bee1ee94031a29818fb322e12f5fc3c570b5b6423ff4e93cd351a5c100d35908",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.test_close_preparation_failure_keeps_owner_for_finalization",
+      "sha256": "c54f40ad232e6dfb0d045effe87ef860d2aae2fa3b87c536f5384206550cf3bf",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.test_exact_ctypes_and_provider_getters",
+      "sha256": "49bf3448dcf0dfe33470278ee996bf4a2d2c0a0f61fd8fbbcedf5ef9ebe5d648",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.test_malformed_and_incomplete_objects",
+      "sha256": "8c2747a7e4c79f9636617e0002a80a33889d5ab15712961d29ff6254b1582164",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.test_no_retained_command_or_channel_and_unique_owner",
+      "sha256": "830fa0d72c574040b6b5e75bc6dbaea9bf651af76ec3ae594575d77846d68968",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.test_publication_errors_and_at_most_once_cleanup",
+      "sha256": "a9356fc086e7881c770642ff3a35f8d4d438963d523bcbef544006338a076b90",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.test_rejects_invalid_discriminators",
+      "sha256": "fa618507c4eeff9f352a0b596c49da69bd619baff64282e12479995c78059f17",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.test_snapshot_is_not_reread_during_allocation",
+      "sha256": "9b28221397ca0fbecdc152e7e71f119bea12289547b92df19b537515e9bf0ae4",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Boundary.test_span_allocation_and_final_parent_validation",
+      "sha256": "0db8011d4a73630807aeee39f1e84b5d7825a7c35773a2a70b042fa2dc2609c8",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "CompiledMock.isolated",
+      "sha256": "18e7cfeeb455d26f370eb019d1aa0c832f27872c2c095bfc49b36c6c1079519c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "CompiledMock.test_documented_example",
+      "sha256": "d313baa50840c239e15a41b530e9511344e17ef3623bfc9785ee80e57657b5ee",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "CompiledMock.test_metadata_independence",
+      "sha256": "286f28659c37a8ff9e75d2b8e53bee6e8cf3ed5623015fd26f6c6549093c1750",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "CompiledMock.test_parent_and_observer_order_and_deferred_cleanup",
+      "sha256": "3440264cd1396da2eb1c73a022294d4300d48de29d033322d748840ddd0653d1",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "CompiledMock.test_resource_admission_and_finalization",
+      "sha256": "64300cbedab7ffd9961100bc045e98526a3657b0eb57f4f9880c245be2fc63f2",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "CompiledMock.test_results_and_statuses",
+      "sha256": "2315af67be29c7f69b2ac054e263b93fd6e1c71b5ae93d0a1e38626e3ae1a3e6",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Results.setUp",
+      "sha256": "851179d2b6607f8b02319fdc509a2eafa4b45472cc59e60225e5994161bd2d87",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Results.test_all_receipts_are_completed",
+      "sha256": "06fd57aa94fd0d93efded9b641f60876100c2d3548af4dace1fab5047a83b6af",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Results.test_binary_is_never_decoded_or_split_at_nul",
+      "sha256": "c6ca93420f141ca5cb2b999c034b31c1e2df55ad9712d4cf0f8c22601017e9b0",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Results.test_cached_reread_must_agree",
+      "sha256": "48c729543c0c3477cc661d756e9e58f981e74f1754c5579694417db5ad6acfba",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Results.test_contradictory_results_and_invalid_diagnostic_sizes",
+      "sha256": "98b48d9d2357217641be14f546d8ced851c65793ba34ca0844a3aafa6c4d4eea",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Results.test_diagnostic_allocation_failure_does_not_retry",
+      "sha256": "1014278c6826ac2e2c64c380c8499d2c4351c93787a823684dd774ecb85ae7d9",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Results.test_oversized_diagnostics_use_one_cached_zero_timeout_wait",
+      "sha256": "861ecf40728939980a2ed22c3ca91587d24cd603dc27f42ca0fd3bea7ce77ae4",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Results.test_timeout_and_nonrejection_diagnostics_are_utf8",
+      "sha256": "331838d91e95bda2cbf310493c2ae6e44d224d98db1bb46a4e5e1ff62cf921a2",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Scenario.check_scope",
+      "sha256": "741589696b895295c30baa2044952283c2f5d4c455d824529dd03eba87438d76",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Scenario.check_teardown",
+      "sha256": "ddaf983d4b0954169c09295d49d8b59c2ee2b99b8145b4d25923a435f9794915",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Scenario.deliver",
+      "sha256": "596df2b73f2c890797bc933d1ca909b24869576b5ec37af5e2bf31f7630212f6",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Scenario.lifetime",
+      "sha256": "daf19b03ce32bacedc025e06ecb1755cee7d1ddc13a9c2689e07c5e0fa2de32f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Scenario.metadata",
+      "sha256": "cb0ce047a25756d331dc243d9c054c2e4ef9620f8681235736a240be1a0e87fc",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Scenario.resource",
+      "sha256": "cbdd5caf912d1d0bf300418d11b850ab66891f3300aab5ab2804c8774d287570",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Scenario.results",
+      "sha256": "eb2713f357e1866acc0a0203718ce5c584130b539e56815c070cde962839ad15",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Scenario.retired",
+      "sha256": "beac26575c7007c1d5cae88ceb8a827ab928f8232e8e8343028fdd72d1f2c5b1",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Scenario.setUp",
+      "sha256": "b33e60fd42d27bfa396d796ff491dec23d851f413f59f5d930155c056de1cd61",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "Values.test_canonical_inventories_ownership_and_pickle",
+      "sha256": "5170cfe80fcf8d131d65f97a34e631a6f27f9bb748515f75c33585ece725e586",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "command",
+      "sha256": "ce714da00f30ab4da67f8cfd2383e4d4f18e4b4cab45658eb8fa1a4184c2ee4a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "damaged",
+      "sha256": "4489aec260b9d32a343564f80a28d15d137b93c0b37f29bdd2a9b198a130a659",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "wait_record",
+      "sha256": "e22f3a0babaf2dd355bcbd4b37133f52688987e0ddcc8f781a9bfd26d6533926",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_scheduling_prioritized.py",
+      "unit": "words",
+      "sha256": "e64bae8554fc66d3096a5d0a5ec80805bb82440acb7adfd713ceddc05e49e121",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling.py",
+      "unit": "SchedulingChannel.send_prioritized_tracks",
+      "sha256": "8ef6b0d225c3370001a660b7515fe1e7f667e560bf57b935ff6dc753ebe9c2d2",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling.py",
+      "unit": "@context",
+      "sha256": "4dcd292070d49a1ce33f922180d8cc1ff2ae410fbac6e54b325e033c973ffef2",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_schedule_created.py",
+      "unit": "@context",
+      "sha256": "46b43577981523c89236a9a31ce2699f7949a7ec77885c03e4b24c68138fb361",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_schedule_created.py",
+      "unit": "RangeAzimuthElevation.__post_init__",
+      "sha256": "322241cc87f4e875a5e26aae6ccd3b2c89154b03774e0cf84c5d238b3ed08407",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_execute_task_ack.py",
+      "unit": "@context",
+      "sha256": "7293dea75b01d0a5e9bb24535b8e5d8a06c5afc525349257f45279f23cd621e2",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_execute_task_ack.py",
+      "unit": "_exact_int",
+      "sha256": "2d4f9e0e6e5814d08f973a64ff769d8352c6c33d6080517b6702cb8685e5bdf4",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_execute_task_ack.py",
+      "unit": "_exact_uint32",
+      "sha256": "fc027a1538d8461d511d080a69350c52d6c1ebd12ca7f78936fa21c9f3642a5e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_scheduling_execute_task_ack.py",
+      "unit": "_exact_timeout",
+      "sha256": "e6bfd3d021d869f5832f02f556e8b3334787a62df6486f61a121dd58acbc181f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_requests.py",
+      "unit": "@context",
+      "sha256": "2a5ce2b4cc79b9f1f869b8a529dc6ad907af73585cb0e5b78e395898d2293335",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_validation.py",
+      "unit": "@context",
+      "sha256": "9cd7ab6f20ed7695e23d674f8c24cc01299952ffb6ced5de1c75f13027e0b958",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_lf_status_example.adb",
+      "unit": "ams_mel_ir_lf_status_example",
+      "sha256": "52fb935584bf45addf595a431b8cb05cef1199d4eb11e8f97b391e5d3dad34c5",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum",
+        "ir:type:ams::iface::irmel::FaultEnum"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_lf_status_example.adb",
+      "unit": "@context",
+      "sha256": "5f3759a5e4bc59b79d1dceacdc424a410a56da663e12ba3eb0774ba1da27fec8",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum",
+        "ir:type:ams::iface::irmel::FaultEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:SchedulingPrioritizedTrackListCommand",
+      "sha256": "afaf0f935d32e84ccd118d302c244b9a75126a4b604b1655155d006ed3b2f099",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:SchedulingTrackData",
+      "sha256": "890fc2f13f5489f1feb58a25462ab63f613054ba64f9ec321ab00fb72df73411",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:TaskKind",
+      "sha256": "6e95a2eb56680f34ab18f86dfa028789b8a970a114f742288d8c547138dfeb3e",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::Task"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:TrackListResponse",
+      "sha256": "cc7c073797048d6b5bd7ae9aa44e710db22cc06416efa0508ffa4736771de302",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:SchedulingChannel",
+      "sha256": "ec54b03beee421fbd9f30d7945a5ae548dd28374c0723c86a64eb7e4b0a47607",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:RangeAzimuthElevation",
+      "sha256": "5ad0aa6146c4b8a2280e9db4ce03666e5d50b1b7d9d0dd245a61d92caf3f104a",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:TrackListRequest",
+      "sha256": "0b1b1f9b528a4fa81dcd0d15a10af1fb42e942d7f24cd2a3146f094683ff4ebc",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:TrackListCompleted",
+      "sha256": "9575e71ba5bf29f0ebc13f53187aa2f500a8996ac5d58ae7f80183cfda773303",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:TrackListRejected",
+      "sha256": "47b7a3704ff2110f6e8d0fee17e339dce8b25755e2e5e4e023980e83aa679e51",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrTrackDataV1",
+      "sha256": "4221f50aef3a8675f22f779a42a504b29963bd3b0a1f4b0dc2ac23175adf21d3",
+      "dependencies": {
+        "ir.IrRangeAzElV1": "1083fa7ea9f25ad3a633ec1684fee6ef76325eccda257422ab7b648bd5070731",
+        "ir.IrTrackDataV1": "72c98507595264e58c0c3dbc7854b323f0ba3a8e423a445dee37cc983d85295f"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrTrackDataSpanV1",
+      "sha256": "ab580bb3b6aff830e9c7223e16d91ae5852541175fe75ce06890df309b8f7e85",
+      "dependencies": {
+        "ir.IrRangeAzElV1": "1083fa7ea9f25ad3a633ec1684fee6ef76325eccda257422ab7b648bd5070731",
+        "ir.IrTrackDataSpanV1": "a6cd5f8d53b06e7d330690a45ffc927959056feea012c2aa22a2b1cde5b9bb23",
+        "ir.IrTrackDataV1": "72c98507595264e58c0c3dbc7854b323f0ba3a8e423a445dee37cc983d85295f"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrPrioritizedTrackListCmdV1",
+      "sha256": "4dcbc4a341febd77365cbad211f52c9fc66d8145d1d531d64482cd0e82736e34",
+      "dependencies": {
+        "ir.IrPrioritizedTrackListCmdV1": "2e25e1a16f881051c307eeeddb73206947811b43c41cdc3cdc628d08b61d896b",
+        "ir.IrRangeAzElV1": "1083fa7ea9f25ad3a633ec1684fee6ef76325eccda257422ab7b648bd5070731",
+        "ir.IrTrackDataSpanV1": "a6cd5f8d53b06e7d330690a45ffc927959056feea012c2aa22a2b1cde5b9bb23",
+        "ir.IrTrackDataV1": "72c98507595264e58c0c3dbc7854b323f0ba3a8e423a445dee37cc983d85295f"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrRangeAzElV1",
+      "sha256": "9070d11a2138cbea224c530771145866b3d794abad2ca634ea2927374a6a010a",
+      "dependencies": {
+        "ir.IrRangeAzElV1": "1083fa7ea9f25ad3a633ec1684fee6ef76325eccda257422ab7b648bd5070731"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_RESERVED_6",
+      "sha256": "b289b944070ca3026135d9b8eae557fd66320abc50063f45f549dec1c7cf192a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_RESERVED_6": "5e17c28fe2fbb23490d14942a3a6ad622b086a5e9f94d45f49231b9d623f1c51"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_IRST_POSITION",
+      "sha256": "42876d7061e3d2b96352d1228a0f1a000cff24801d1870c8af30f9e4920273ce",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_IRST_POSITION": "5cdc16470f91e14d1f8b73b7cf3b781a9a47663381ebb88fbb977eba9ae6ded2"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_IRST_CAM_CAL",
+      "sha256": "ee5775eba6d31680d104355076a8a28af5b3765131dbc91e5d37a8e6183081b4",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_IRST_CAM_CAL": "11c2cb04f36981320b1a31001c391cf34e7a3ebe25b18de935099b1a46b27dd5"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_RESERVED_2",
+      "sha256": "6e99f82ead21c6355c1698ea48e244080be92dd2e4ca9c43822f22d8da1d9336",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_RESERVED_2": "39bf3f22e369cf462e8b98ebd810ac870be9995329ca529fd0998a6bba002585"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_COMP_STATUS_COMPLETE",
+      "sha256": "9dadc32e975a853f9f550a704048a12133b2e6f303701a2f74c16c0b9e81d792",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_COMP_STATUS_COMPLETE": "9acfcb7630414e7832f5cbd026dad6e106ee6b38bb915988471b55e00afacc36"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_IRST_MTT",
+      "sha256": "586665af335226a60a139964b79b7f89edcbe1d76ce595fec5ee7d84c8b2b4ad",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_IRST_MTT": "7d2211ed2ebf6a6010bb20b25de8cccdda30a3003a1997718bd9b2c0f03e91ff"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_COMP_STATUS_TIMEOUT",
+      "sha256": "bb75ac0da6fcf1d0013345731ed91958988e33612403b4ca7e0e91361187b48b",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_COMP_STATUS_TIMEOUT": "15788c53d1b609f9f1cc69462470cb2b085659bced4d097d7e8c197e8d2546bc"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_IRST_BORESIGHT",
+      "sha256": "92cb343f9a918dec11fa5f2e24072c92545cab71f175d8301ed83555a34984f2",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_IRST_BORESIGHT": "31adf4313287bc48b5220fc36ab57c9c86c0223c665d1621633d63f93a8f94f5"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_IRST_UPDATE",
+      "sha256": "e975598843d2d8e249805d4c90c00ea50308fa7fb44bfb23d97e421b50e1f3c4",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_IRST_UPDATE": "30d1ff2a8b2c4cba80957ddf2597977eb0919b0e25b086984c27646a9dc73396"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_ABORT_TASK",
+      "sha256": "0f8224eb0d80f18180554b407eb9f2261a27c8e01197098b6190dc3a920a9cb7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_ABORT_TASK": "d9e7d8e46d7147fce7807fa7f7313b3824073ff6f8dc97bbcad45f3479b63191"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_NO_TASK",
+      "sha256": "61225223fa181dbba227ae2a76056d2613294176249dba6a12a48999aa0c2820",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_NO_TASK": "d700d15d42026c96031ddba575d140907abf6213720e63128043dc8fd1d5b109"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_RESERVED_1",
+      "sha256": "82ec6e94b52f52d2e4175f4190614841bcdbfea519268bb72a7e246420cc00fd",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_RESERVED_1": "1241ae82c2b9128d5e44c3d6737ca50c7644fa49a242e74fe5684d2177aae07e"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_IRST_STT",
+      "sha256": "c2ec64bcdc2bce0d5962c43a9a91efa39f4719e7ee6c90488ca6e8bf6d0ada25",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_IRST_STT": "b64a4ea925264a63a74a2bd1cf366997f58fa7167e21216a01410ada97bc71f8"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_RESERVED_3",
+      "sha256": "e4bb582cb9d3c7420995f75c784fbf4239ed613e6016556a0fa472b11c8137a8",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_RESERVED_3": "67ddb69118dcedde85ce45fdbe1043700067329e7c68860ce5abbf29f937e057"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_CAM_CAL",
+      "sha256": "1cba56bc05520db37c6bea08b74c22b063d90aa54d14f58781a4d161ee8c077d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_CAM_CAL": "e77929040b9f49742aa3d1c9125e0fbfcb955eec9c27fc5f136a821c7b2213f3"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_RESERVED_4",
+      "sha256": "88d6ca69235c8265d7e9c715e3bf3459bdc11e7ee3bd57e63b424ab3152b7763",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_RESERVED_4": "829f1c890e0e86f34d82385a4ac963ad4e0df4558ff11a904ae3379bd9fbef22"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_COMP_STATUS_ABORT",
+      "sha256": "9752afb29c74e2873d149f557ba3a9468e98a738a735e57bd80ccd72f2261fea",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_COMP_STATUS_ABORT": "a9710eca898dddd488722371f6422a138416713129c141f759cfcbe8e6b4f992"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_scheduling_task_executing_close",
+      "sha256": "17d426e66eaddbb3c915769d453b1ca239148ade4403d60dc95c38f6bdc5551f",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrSchedulingRepMetadataHandle": "e150b572242b7370575e983f18b05d38ba230083b23d0a2d2120925385056cca",
+        "ir.ams_mel_ir_scheduling_task_executing_close": "b592b6b9b3a11afa31d04e8112a98095981cdc0fefc70ca424f5d7994fdad7ff"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_IRST_SCAN",
+      "sha256": "3b1f22701745d1be82f2f6a2cda59b6c451c5f7edeaa4311494d4b0345712f0c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_IRST_SCAN": "05683fcdd779a9cb3512396d34afeea92fb8c5ef77b95006b67c76439f5dbfb6"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_COMP_STATUS_SKIPPED",
+      "sha256": "08b9b08598125971a79839144a2628710f97ce08a6283611d571e0d1da9d52f7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_COMP_STATUS_SKIPPED": "9436a132f21f030358f2891194432ec4591046245248bffa135f1df9db468d34"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_COMP_STATUS_NO_TASK",
+      "sha256": "555c4e691b2cc7d32968e45c7bc297d128c01a24451f74e9dfbb852e6236d5be",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_COMP_STATUS_NO_TASK": "7903cec571bce5fd2ffd2700bbb44ceb376298193aeb5ecc0587da39e313e076"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_IDLE",
+      "sha256": "f51635abf2cd9db4eb8ac49e55384e9a82a48dbd633660c42fdc326c68839e99",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_IDLE": "95265ae1380efdc2dd46f689f208ddd8a3a2210f9ae06be935d0b03b2072f7f6"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TASK_RESERVED_5",
+      "sha256": "d7c4cbc5caaffd3c1776e534341f00bb6137791d51b725dcf6306c1d21bbbb51",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TASK_RESERVED_5": "40a4641807ce6bd44d81ad3aec829f2c81867a7c28c192b9733e77a8337fb53a"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_scheduling_update_track_list_close",
+      "sha256": "b6d76bd7d2d25d1ed31b9ffda677f21c49c82cc502d9083ea0a774eebf0a71a4",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrSchedulingUpdateTrackListMetadataHandle": "3e46ef7ee1c464700d7acac7111f59e876d1962744e8682ed157583abbd396d7",
+        "ir.ams_mel_ir_scheduling_update_track_list_close": "bc6771bc04f7eaeb796e68970e4eb1ec16ef89420f245c9d35d5b9076b9287c2"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TRACK_LIST_RESPONSE_ACCEPTED",
+      "sha256": "ae1ebc876728205f151190f40b2042c27ec2a2e728bb658f09b649b5f1382cb3",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TRACK_LIST_RESPONSE_ACCEPTED": "983346ed41e9642f0e936af77c831275a233ba20e5817a2026770e041b47105d"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TRACK_LIST_RESPONSE_REJECTED_EXPIRED",
+      "sha256": "8b9933f6c8e086883f5952e6cfe8d74885cbb5f00e72adf1c7d405614175305c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TRACK_LIST_RESPONSE_REJECTED_EXPIRED": "34d758532a93db8994645d92d42dc22bfa4c39367df94ab904db448b7652cd0c"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TRACK_LIST_RESPONSE_NONE",
+      "sha256": "c5d284c7d691bbf80d05a977579e7f226528e21d50ac2865d01f5877a4d1ff8c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TRACK_LIST_RESPONSE_NONE": "ecd2ece13bb73f40be90a68caf099e5615153a2e137bbf2d42aaa7718de2a82d"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TRACK_LIST_RESPONSE_REJECTED",
+      "sha256": "925e42f66c9c57850831988fce2742f87a7161ac43dcde539fba95cfd19bb9d4",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TRACK_LIST_RESPONSE_REJECTED": "338edd9533c56a7319d0301af68ed43ddfc53c3665c19e01bd08a052b42dc412"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrUpdateTrackListResponseV1",
+      "sha256": "d746d9339458096399da1f05936901c61f9e9da0e617299a0803a945842041b4",
+      "dependencies": {
+        "ir.IrUpdateTrackListResponseV1": "8da3da57e64e2f3d29cf247523e2db362dec4f40010f98d373c81d771cf8d860"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_track_list_request_close",
+      "sha256": "74d84efc006f5fe9ead1237219eaac1a4924afd67345fcbf923e4d46efec1897",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrTrackListRequestHandle": "7325deee18e7e67fccaf275e9d7a38ee7bb2c101b46d73dbdf91eb3a8701501f",
+        "ir._IrTrackListRequest": "48923558eb6fb3de8f70231d89f5fff63717d58f1cf962c3559927f5f8c644e0",
+        "ir.ams_mel_ir_track_list_request_close": "57a7d799c7491adab89b245579befcafcc812a24189b9bc48455b39423fe848a"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrTrackListRequestHandle",
+      "sha256": "bfc68b3111ab6a9600c2be213bce7d10c3507d85fa4296351aa63ace405ea2ed",
+      "dependencies": {
+        "ir.IrTrackListRequestHandle": "7325deee18e7e67fccaf275e9d7a38ee7bb2c101b46d73dbdf91eb3a8701501f",
+        "ir._IrTrackListRequest": "48923558eb6fb3de8f70231d89f5fff63717d58f1cf962c3559927f5f8c644e0"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_ERROR_NONE",
+      "sha256": "91ae53e0abae82ebcbb1011d049ce55a5eebce759bd9cbd57f4467b7bddd4c2f",
+      "dependencies": {
+        "common.AMS_MEL_ERROR_NONE": "9158154963559404df24dd72b9eb7bb356a5aa880d491d3771dfe066be1298a4"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_COMMAND_REJECTED",
+      "sha256": "c4a8a1eb6bb9943c5bb87457ed624cf15ea54c90dd2e35d5b7ae09bcf75a4700",
+      "dependencies": {
+        "common.AMS_MEL_COMMAND_REJECTED": "2d59a96a29baece0b712760897af2bfb4bc16e963c1d3c78fdc0894f6c0196f9"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_TIMEOUT",
+      "sha256": "af09762c0162dc85929fdaafedcb308971c4f750620d75ae482ca32f56fe2ffa",
+      "dependencies": {
+        "common.AMS_MEL_TIMEOUT": "db9423db137c98bf9d7b825f76f34762cb3043508edc4c8d2c377906352a35b3"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_track_list_request_wait",
+      "sha256": "2b03440ef7e30816ca7cb203a0b8a9089f2ae5f6df0c5257413c55be077f2915",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrTrackListRequestHandle": "7325deee18e7e67fccaf275e9d7a38ee7bb2c101b46d73dbdf91eb3a8701501f",
+        "ir.IrTrackListResultV1": "4a070437ce287fde615b62af274c209c6251dfe5ddcf8f126f73cdf93ee088a6",
+        "ir._IrTrackListRequest": "48923558eb6fb3de8f70231d89f5fff63717d58f1cf962c3559927f5f8c644e0",
+        "ir.ams_mel_ir_track_list_request_wait": "0c743021eee484fcf847ccfce37e6bc9d4668c68b6dc1ae9b20284c6abd84308"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrTrackListResultV1",
+      "sha256": "a29c4861e406852d659e936825e7e7d9551c8651bfe2c7f54ab9312eeeb54711",
+      "dependencies": {
+        "ir.IrTrackListResultV1": "4a070437ce287fde615b62af274c209c6251dfe5ddcf8f126f73cdf93ee088a6"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_OK",
+      "sha256": "3d4700e11ec8620b9567d18af9fdca344d7afd6a58f112410839d5a4b1121fcb",
+      "dependencies": {
+        "common.AMS_MEL_OK": "cee1ea20244a8e714eaffd90fccfeb03032488256bc10894dfb714cb6326a41b"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_scheduling_send_prioritized_tracks",
+      "sha256": "17159bdf3945957cabd5a3c4ce105b56768b2b6f5bc66e3e1098e413c099bafa",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrPrioritizedTrackListCmdV1": "2e25e1a16f881051c307eeeddb73206947811b43c41cdc3cdc628d08b61d896b",
+        "ir.IrRangeAzElV1": "1083fa7ea9f25ad3a633ec1684fee6ef76325eccda257422ab7b648bd5070731",
+        "ir.IrSchedulingHandle": "ce4fe0792d988684f058a2c1ade4a8752f72a41c1ca34cd51d07c2f52d49642f",
+        "ir.IrTrackDataSpanV1": "a6cd5f8d53b06e7d330690a45ffc927959056feea012c2aa22a2b1cde5b9bb23",
+        "ir.IrTrackDataV1": "72c98507595264e58c0c3dbc7854b323f0ba3a8e423a445dee37cc983d85295f",
+        "ir.IrTrackListRequestHandle": "7325deee18e7e67fccaf275e9d7a38ee7bb2c101b46d73dbdf91eb3a8701501f",
+        "ir._IrTrackListRequest": "48923558eb6fb3de8f70231d89f5fff63717d58f1cf962c3559927f5f8c644e0",
+        "ir.ams_mel_ir_scheduling_send_prioritized_tracks": "585f7000b8a845b9f1f4d659d31f4ad8bd7f67f0460a15c62133b165bb7e9319"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_scheduling_schedule_created_close",
+      "sha256": "8caa07580ada0b777eee5f0a7a67a70ac5838b391cfd4e3d275bd6e5c9d02ebf",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrSchedulingCreatedMetadataHandle": "6509479eb38244254e553f829f383e4b14d092920ab092ac8b00031440dc9d36",
+        "ir.ams_mel_ir_scheduling_schedule_created_close": "58d3525192632c465cf000fb93614f27451175c54330ee63ae7e538a8c82afe3"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::TrackData"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_scheduling_execute_task_ack_close",
+      "sha256": "15e26cbdd9ff920c4fa18cc649f9c4a1b38395fd5097a5d5b7280f148662bde8",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrSchedulingAckMetadataHandle": "04ffa0dd19a293615266f4446deaf9ab0084e5601d6226fc6f41144d8ad5646d",
+        "ir.ams_mel_ir_scheduling_execute_task_ack_close": "4f6b4335a54a1acec9adbcd0c332a00efb14a83b2b92204f5d7dd7019e9a171b"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_LF_STATUS",
+      "sha256": "bf231cc8c485bbe18c3e6727af79dee0434a7d278bb271bdb98e94b4d45ea631",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_LF_STATUS": "97ef9587f69e40eb0f43467d293888adb2f4e8d89190a91709a678f341da2fa9"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrLfStatusMetadataHandle",
+      "sha256": "ecf05df7ce75d10843e2f6a34b0c20815c3a330581040c0c6306440d09475c74",
+      "dependencies": {
+        "ir.IrLfStatusMetadataHandle": "8f3173fdd4168c2b4463c8c8ec80f33b93bce933f496b2e1ab364fb40d092b04"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrLfStatusEventHandle",
+      "sha256": "4f02d5926ae50eee42a8af8e209f0e9bfa03a77e7d544fc53dede4029b8baf85",
+      "dependencies": {
+        "ir.IrLfStatusEventHandle": "8b201cc8aecd9c0c4e91a5799ed36f0ebfc0fe424cd4bd23ab946470c0e1c00d"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrLfStatusV1",
+      "sha256": "aa268510c2dfdfeeef384263fd7577ca35df9959c4d0299af9e0582b98cdf635",
+      "dependencies": {
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "ir.IrLfStatusV1": "b8f2f1b3939381ad82e270b3abce00e46a180384d185fd4a9afd48324537a007"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_health_lf_status_open",
+      "sha256": "210afc0ddb70e2ba6ad9c364915bac7de5030c77d11562345214907981c159f3",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrHealthHandle": "08e0ef79df65634e7a0cb29b03a171bf1b653cf5a633cd6652e83a304a07ee41",
+        "ir.IrLfStatusMetadataHandle": "8f3173fdd4168c2b4463c8c8ec80f33b93bce933f496b2e1ab364fb40d092b04",
+        "ir.ams_mel_ir_health_lf_status_open": "5e030ed561b756a4e236a62f6daf5af706b1c066115b882d7ec913b170c9e1ad"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_lf_status_receive",
+      "sha256": "dc2ac476113e3ea51fb8ed73ff8a7a1419a27c1a734064e9d698be809f4657b6",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrLfStatusEventHandle": "8b201cc8aecd9c0c4e91a5799ed36f0ebfc0fe424cd4bd23ab946470c0e1c00d",
+        "ir.IrLfStatusMetadataHandle": "8f3173fdd4168c2b4463c8c8ec80f33b93bce933f496b2e1ab364fb40d092b04",
+        "ir.ams_mel_ir_lf_status_receive": "7793c651d984ef5612803dcb3045a08acc13574cc71a8af3346b10fe20127fca"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_lf_status_get_counters",
+      "sha256": "131a47d993c0c102017f58fec8fec437e76f8b25066edaa755de205074d41647",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrC2MetadataCountersV1": "5ce0cfb297487311c3c2d784f47a0f038202b8efa701ca0f2b2a6961439abafd",
+        "ir.IrLfStatusMetadataHandle": "8f3173fdd4168c2b4463c8c8ec80f33b93bce933f496b2e1ab364fb40d092b04",
+        "ir.ams_mel_ir_lf_status_get_counters": "1333795b64b77b0f2a7907e4889784f6ec9d66fb33a303a531a7a8daa0600e63"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_lf_status_close",
+      "sha256": "ae25ae4029d4829eb9c5a6d090bceeb54768797b028e56d243b81ac65bb88721",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrLfStatusMetadataHandle": "8f3173fdd4168c2b4463c8c8ec80f33b93bce933f496b2e1ab364fb40d092b04",
+        "ir.ams_mel_ir_lf_status_close": "8acf75e712a79c6788e73f7dd223e6004f66f697c744b198645b760c3e8349a4"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_lf_status_event_view",
+      "sha256": "e10a12f0dacf8ec6526c7e86e8c88f66a1a271fa0cd33298d2d2221f6729a03d",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrLfStatusEventHandle": "8b201cc8aecd9c0c4e91a5799ed36f0ebfc0fe424cd4bd23ab946470c0e1c00d",
+        "ir.IrLfStatusV1": "b8f2f1b3939381ad82e270b3abce00e46a180384d185fd4a9afd48324537a007",
+        "ir.ams_mel_ir_lf_status_event_view": "8221697ac28f491723a8395dd2b09b5ecd62adf22207596b5c8e603c584d9e8d"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_lf_status_event_close",
+      "sha256": "6fcbfa2c85bcce0cfa684ddd61de9249c3feb2a0ab0e41b71437cce535be3451",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrLfStatusEventHandle": "8b201cc8aecd9c0c4e91a5799ed36f0ebfc0fe424cd4bd23ab946470c0e1c00d",
+        "ir.ams_mel_ir_lf_status_event_close": "79d6ce0ee6e6267fe1ee07225218a2c2b0171f2fab931d8354e1bcbcb95b7a4b"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_METADATA_LF_STATUS",
+      "sha256": "c3d49646df4bfcfdf9c7fe3a86480e06f000afbc9353a57ebcb8b7c4a7e44b8d",
+      "dependencies": {
+        "AMS_MEL_IR_METADATA_LF_STATUS": "5f46ce6798e34cbce8864c86d876e8d9cdd205c4f083f4f5a42389d2a759388c"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrLfStatusMetadata",
+      "sha256": "935cc6aaab0be863d6207d1ab46ac22f19785cc9711f7cb939d05cb7041a75ab",
+      "dependencies": {
+        "AmsMelIrLfStatusMetadata": "5848decb9132e2d96a1fdc7a0529b11b8b92b58233c369836d5ee3834a5915cd"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrLfStatusEvent",
+      "sha256": "399da3e7d798126c0961ae5b508b8f00c6e0eecf87d7f6c72f61fe22b7ffbf87",
+      "dependencies": {
+        "AmsMelIrLfStatusEvent": "c25298bebf837200daacab94f82b9ada03194417e2466407303c91dacd973cee"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrLfStatusV1",
+      "sha256": "c95fe2aa1a4c9befa27b18f837d3eb1d01e30f6d1dfff62857f8a405b2e0e58b",
+      "dependencies": {
+        "AmsMelIrLfStatusV1": "8e7aff36511b325d7e9d80ef17147486fd43abfe26e2e2889f5f5cdb9e1aa146",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_health_lf_status_open",
+      "sha256": "7e650df8e07fe486f5b9653ee60691497bbd5c7fc6c0707c5a266474d28dcff0",
+      "dependencies": {
+        "AmsMelIrHealth": "f7406e75a95b0b6748c91bcc1ba59cd9ddadfedc4c914fdb8b15afbdac932584",
+        "AmsMelIrLfStatusMetadata": "5848decb9132e2d96a1fdc7a0529b11b8b92b58233c369836d5ee3834a5915cd",
+        "AmsMelIrReturn": "7b980ad6042c76ae2dd57ae9a10dec25bdfd3e3f2c555a0145b57ae907bb66d6",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_health_lf_status_open": "d69de33b405ff7d027f5605df04fcc518fb310240c77794bc68966e358ed9e27"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_lf_status_receive",
+      "sha256": "89d23e9c2073bb16189e56eb5d2b19beaa428dd54644d1b3ad8054498f9bf662",
+      "dependencies": {
+        "AmsMelIrLfStatusEvent": "c25298bebf837200daacab94f82b9ada03194417e2466407303c91dacd973cee",
+        "AmsMelIrLfStatusMetadata": "5848decb9132e2d96a1fdc7a0529b11b8b92b58233c369836d5ee3834a5915cd",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_lf_status_receive": "8ccfb0100973f84c44e93ff488c46ccba33bd5809a5be07a16a319e046dc25c0"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_lf_status_get_counters",
+      "sha256": "389fd74344f72cee925d77da1ebbec397bba173476d71850fe672aef7542380e",
+      "dependencies": {
+        "AmsMelIrC2MetadataCountersV1": "19adece5083fedcf56b34d7cf34dc4ba6c8e3420e27b38b456abfe51a52467a9",
+        "AmsMelIrLfStatusMetadata": "5848decb9132e2d96a1fdc7a0529b11b8b92b58233c369836d5ee3834a5915cd",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_lf_status_get_counters": "28e79685300176d8dd5e98918c8949ecbf0aed2228a9a3d196144cb6d4da262e"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_lf_status_close",
+      "sha256": "a961847076a5353247b5607de542fbfa19595ff2d51ff4fd4d7c32f5d92b868e",
+      "dependencies": {
+        "AmsMelIrLfStatusMetadata": "5848decb9132e2d96a1fdc7a0529b11b8b92b58233c369836d5ee3834a5915cd",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_lf_status_close": "78ea85351f0aec8737d436b55d41d3cd502c424c681748d5444ac19576ffdb84"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_lf_status_event_view",
+      "sha256": "aa170c37991b42e5dedb9603840b89032b486a76a6c59af27dd03b9b407f198c",
+      "dependencies": {
+        "AmsMelIrLfStatusEvent": "c25298bebf837200daacab94f82b9ada03194417e2466407303c91dacd973cee",
+        "AmsMelIrLfStatusV1": "8e7aff36511b325d7e9d80ef17147486fd43abfe26e2e2889f5f5cdb9e1aa146",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58",
+        "ams_mel_ir_lf_status_event_view": "59deab82748ecea055a312a1ee130527202289128b34a6684405192759617a66"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_lf_status_event_close",
+      "sha256": "dc2d4c574b8a918df534e95d030b407e28046326425f71669e84792b00e377e4",
+      "dependencies": {
+        "AmsMelIrLfStatusEvent": "c25298bebf837200daacab94f82b9ada03194417e2466407303c91dacd973cee",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_lf_status_event_close": "b65ebe7aa4280a547d339c61257215344557083235983b93629bd180f789d16b"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ALIGN_FULL",
+      "sha256": "5d53268e4f4fed202f00002ff9f1b5046a94667699d0e8045661f6cd9d379e01",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ALIGN_FULL": "2a1bd18c08d22d84d414b5a303958e86abf95acc504fc40810a57b2e7ebb926f"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ALIGN_LSB",
+      "sha256": "12306eda85512968489da22721d872de42400b1a6537dca6b3426b22041fc3a7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ALIGN_LSB": "5494b26bc660c3c29b53cca09ea22b90e65b4302a57f3ad043f6e0641ab55830"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ALIGN_MSB",
+      "sha256": "9f87a6e400a5313a07e6caa3a2beef33c3dfd617d0a39bc07588ece056415477",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ALIGN_MSB": "8e678a4f4c6a66fb9004932fde98fbecda8230769b2a771d232bb557c08c35aa"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ORDER_BIG",
+      "sha256": "44cd88dceed96344d4489a41b358ad653e60f751e12c409274cb96133cbf5dc2",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ORDER_BIG": "c6971754d6ada2ba69a530ff905a5b5c6db7fcdce1791025ec8c53d06e4e6f15"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ORDER_LITTLE",
+      "sha256": "402f0d1757001cb5a8907831738012f5b922da5dfbc4b401805167fb9047889c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ORDER_LITTLE": "516bd40b5b18a239aa50f98ba1fb793ea2114f926859e9f11851ee9a5abc3b94"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TIGHT_U16",
+      "sha256": "b0b89537a451ea07ec15ef916857007b8a38cb6f4c1b19b3abe868dfe6aa864d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TIGHT_U16": "01286cc7cfa00d288522a8514b0f383a1451306726ed7455d948c23266a9d56e"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TIGHT_U8",
+      "sha256": "3dc3934bb4f2c86646575845a5d9403b5d3845ff6aac4c03ce284e6e369aed02",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TIGHT_U8": "e58edf8a44babd17ebbd937def857974c11dc893c7ee182f196d75bb5430258a"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrAcquisitionV1",
+      "sha256": "79da86c74bed72c305c94c1549444caac0d5c95130e80420940cb855b239db97",
+      "dependencies": {
+        "ir.IrAcquisitionV1": "bd9efbef44a0c3086bb656424031c098b609e97a5b51da38a6b6716eb8894b6c"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrRepresentationV1",
+      "sha256": "728d5814481ecea28d3cbe101cb52aec0f8be21fa5aac84e339d404c6b1995ef",
+      "dependencies": {
+        "ir.IrAcquisitionV1": "bd9efbef44a0c3086bb656424031c098b609e97a5b51da38a6b6716eb8894b6c",
+        "ir.IrRepresentationV1": "a3212d33fc1b6d8f56a3f78d9d0b396a328aec38bf7439b67225dcc61324ce6f"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stream_open_v2",
+      "sha256": "be07afaa8dfd8278253504b3ddc6079b92278418610b4bfe16cb8529deee5488",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.SessionHandle": "4d0ebbbdf8cdcb6edf098c4416bc146770374fc5fb8169dc294ed6ef7011699f",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrAcquisitionV1": "bd9efbef44a0c3086bb656424031c098b609e97a5b51da38a6b6716eb8894b6c",
+        "ir.IrStreamConfigV1": "b1feaed5f127c5f3748bd87741cebf795e4ade09ece7e8961444578c8b5a6100",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_stream_open_v2": "d2ef1f823b27c707a16911b781c0694d8b3f1f0a36804e6b49d0e4846dcfd9e5"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stream_receive_snapshot_v2",
+      "sha256": "aa403fdbaba41f5c19a6614001227a64af777d01f19b3e2017a9da1e3c2f1547",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrAcquisitionV1": "bd9efbef44a0c3086bb656424031c098b609e97a5b51da38a6b6716eb8894b6c",
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f",
+        "ir.IrRepresentationV1": "a3212d33fc1b6d8f56a3f78d9d0b396a328aec38bf7439b67225dcc61324ce6f",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_stream_receive_snapshot_v2": "b1e76d5e304bf02790dc5feaa09e46ac7b0f1dee73568f4367e16900c4ea3210"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_ALIGN_FULL",
+      "sha256": "560a62c7e693df8c68275e6f8916be9330e545fbc9b4584b6a98922fc042d051",
+      "dependencies": {
+        "AMS_MEL_IR_ALIGN_FULL": "7da2ba46e9eb317824438e5d8573c39d94c26de707b747ada3d289279d6148ea"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_ALIGN_LSB",
+      "sha256": "c48425026d71483f61a8b95530d9160e2add8fab52d2de8adaffa32541fc4128",
+      "dependencies": {
+        "AMS_MEL_IR_ALIGN_LSB": "83d1dd2bb7f42599562096b88bcd103c7ea1ccef624f6bb320e5f99c07ddaa3d"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_ALIGN_MSB",
+      "sha256": "cc78b6196355dee662f0b285f36c9fd282618649d1e5794620b7f4c7a4986778",
+      "dependencies": {
+        "AMS_MEL_IR_ALIGN_MSB": "5c92bd4b6bdd4bed0aef8fd6860525fd20629f4af3a3ffaca7251ba88b7896ab"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_ORDER_BIG",
+      "sha256": "977b3e14353f6ff49824546a4644bbabb5b22321bae61afa70c2c8a0ec4e2120",
+      "dependencies": {
+        "AMS_MEL_IR_ORDER_BIG": "f67b71c1248978648249c62658342f69441a2c5594d8179b772ce1b49ac19270"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_ORDER_LITTLE",
+      "sha256": "a51134247fa18303cf27edc170d3e0b51b79f2ab5c68d47b7c4281086fb574ec",
+      "dependencies": {
+        "AMS_MEL_IR_ORDER_LITTLE": "832a04bf198d8879a627c4e6782c136721a9a48cda0a207cc3ed5c2ea3cc80cf"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TIGHT_U16",
+      "sha256": "9a74f93b15439d55e74aa535692ea0628c2a9c1bd4b1e7ed9679c843003bf78f",
+      "dependencies": {
+        "AMS_MEL_IR_TIGHT_U16": "2858ec19c14f8096c90c8cbca4a990ac3d45727add65246b42fb6daf78a1bb2f"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TIGHT_U8",
+      "sha256": "b216ef7d5d656cc112e5219430c44a39a7961089f96e212979140c4a2495e46a",
+      "dependencies": {
+        "AMS_MEL_IR_TIGHT_U8": "59dd387de63747fd1c26f252a69feef2feb2f978e91a05374ec99ee7cc2c36e6"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_stream_open_v2",
+      "sha256": "68d0b85cc19ed1c3e81c93e6ec1d20f3be953ca9ae1676078d1614848ff7a008",
+      "dependencies": {
+        "AmsMelComponentLocationV1": "6fc7053b3e4284c9e3482d93968c342ea9601d8a89bf6eb389ece286e3e37b61",
+        "AmsMelIrAcquisitionV1": "d2f3214e66dd388985b700c384268650834333a78a9f41a40846ea6a32606511",
+        "AmsMelIrStream": "40ddd102d7e80748cf51a1564c95af6fdfffd96ff6b017038ff5679dfac25374",
+        "AmsMelIrStreamConfigV1": "51535648fb6d45612ec25b2637ee0894959422e74a9c0585a3aff979185aab34",
+        "AmsMelSession": "11b875fda80215dfc9e66560c65efbca14ad951790e44a3b4106119650891ff7",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58",
+        "AmsMelUciIdV1": "7d33ef20bc4c6a676bb1cb07e89ea2c19a8a02a8b4f2cbc02166de8eb2bd846e",
+        "ams_mel_ir_stream_open_v2": "3489eb974f1cb5a5848557b176c0312f8bdc55470c1a6ac993fa0befa7cb840a"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_stream_receive_snapshot_v2",
+      "sha256": "f1813d4af461c7be9bbe8e1efba21014c156c8822e48b735e404b49ec5b7a1aa",
+      "dependencies": {
+        "AmsMelIrAcquisitionV1": "d2f3214e66dd388985b700c384268650834333a78a9f41a40846ea6a32606511",
+        "AmsMelIrFrameSnapshot": "0cceae4c2a0df0b6f74d6e8ee5eca67a095a8dbcd5b3595200b6bf5f703468d1",
+        "AmsMelIrRepresentationV1": "5751f999265e3cbaf2208f327fb8f644d31b2f319981e747855dc508ddd587b6",
+        "AmsMelIrStream": "40ddd102d7e80748cf51a1564c95af6fdfffd96ff6b017038ff5679dfac25374",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_stream_receive_snapshot_v2": "2f71cc4dc5c93d33fc45a609689c5f50e7e10537043e4ca54f87ce71f44f0ed7"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_rf_admin_get_provider_version",
+      "sha256": "353a14bc9d981d47b60e0f08fbd55bff6e0c91e4bc8c347b279f6020d1d41d31",
+      "dependencies": {
+        "AmsMelProviderVersionV1": "75a738dc7715ce66705aee4e2c36017e606192a3bfdaa079acd6a33f2403b939",
+        "AmsMelRfAdmin": "45f0b73e2c406f6d785b9b82049bebf5f37ba57cb2e33cc5a7bfafb35e82c835",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_rf_admin_get_provider_version": "be77e73e0ab74c04bc03aca33bfcfcd85d3b436fb5957e25432492de28a113b7"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi.rs",
+      "unit": "file",
+      "sha256": "8c4ac3d242106035e9e500526567a95461f21f61fbecae6dd3daafd0c9298452",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi_probe.c",
+      "unit": "file",
+      "sha256": "1dad59f01e88d66f4f37b8ea08d8f407c86a829e3cd3b6273be3f3d1f259d362",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_common.py",
+      "unit": "AbiTests.test_ctypes_declarations_match_compiled_common_header",
+      "sha256": "cdf5032cf280ec5362df4a6a95858d432d7e4830ab3ee94bc8b09f31c2130c68",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_rf.py",
+      "unit": "AbiTests.test_ctypes_declarations_match_compiled_rf_header",
+      "sha256": "e454de6a01cd6f98c48da1e11a35ca6d51ac62d61bcb6cedd9a3a0ca700518b8",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_rf.py",
+      "unit": "decl:rf.ams_mel_rf_admin_get_provider_version",
+      "sha256": "133f1e9b220994aee472a794a69d0e27590adfc48618c4588b6f07fbf4e8d223",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.ProviderVersionV1": "bef3d81e7b2f7618f95f999f11d7ae96cb1a580dd005d3af8f77f1b87bb6ee65",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "rf.RfAdminHandle": "7e2ccfd34194cf461cca3720154bb292cdf408ea99d89a44c383ca3673eb00f9",
+        "rf.ams_mel_rf_admin_get_provider_version": "28a39e657fa915175b9070c066fec28e5465bf6d38dd4e16f09f41e63392e50d"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi.py",
+      "unit": "AbiTests.test_private_layer_binds_complete_current_facade",
+      "sha256": "826691fe6890ea2752637d2735c3420f00473bb8c0cf68449518ce67f05c24ab",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_rf.py",
+      "unit": "AbiTests.test_partition_binds_exactly_its_domain_exports",
+      "sha256": "92cc96d8966491055082618799831bf8e9d23c3dbb06829e0b377980b0b3671f",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_rf.py",
+      "unit": "AbiTests.test_private_rf_admin_signatures_are_exact",
+      "sha256": "2802c00b7255f02b5865a4ef5befb5797f9084254daa88f20c75fb12e3d9a299",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_rf_c2_get_provider_version",
+      "sha256": "07d8065a817abe8ceab65a51b99edc677bf1a33ba8388e9d485b8c389667dfcc",
+      "dependencies": {
+        "AmsMelProviderVersionV1": "75a738dc7715ce66705aee4e2c36017e606192a3bfdaa079acd6a33f2403b939",
+        "AmsMelRfC2": "a72ac11775e02f40aabfaac5cc0220df3e5780bb425dbfa0e8979ff694bf83e3",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_rf_c2_get_provider_version": "664b842d59706c61daab697fe8887e194ddedd6e51a75328b3fe68db004ddb6b"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_rf.py",
+      "unit": "decl:rf.ams_mel_rf_c2_get_provider_version",
+      "sha256": "5bfd17af099dddcb296739a26650378e1bd1651b5bff550e28cc0cc9ffe2d570",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.ProviderVersionV1": "bef3d81e7b2f7618f95f999f11d7ae96cb1a580dd005d3af8f77f1b87bb6ee65",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "rf.RfC2Handle": "f814fc9fc50787f5918cf0e9fbbe0fbf98184cf64b81490313bfc2c0f7d90a13",
+        "rf.ams_mel_rf_c2_get_provider_version": "c3cacd8bf1ceb77fbfd077dd10f08e2d21d5c7cd449109c290f0c4065911b507"
+      },
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_rf.py",
+      "unit": "AbiTests.test_private_rf_c2_signatures_are_exact",
+      "sha256": "68d1a6a138e26a13ac2c832f2e05ca8df82de850e74ade75f18667bbe43cd669",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrAcquisitionV1",
+      "sha256": "fe79359861865c125f683d6f406cbe26188ed5cd3c8e5fcf9189334a39c90828",
+      "dependencies": {
+        "AmsMelIrAcquisitionV1": "d2f3214e66dd388985b700c384268650834333a78a9f41a40846ea6a32606511"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrRepresentationV1",
+      "sha256": "e1b32d0977de3544980f633b64a2f5e2e43ac3bdae23f13b830a3df34b245086",
+      "dependencies": {
+        "AmsMelIrAcquisitionV1": "d2f3214e66dd388985b700c384268650834333a78a9f41a40846ea6a32606511",
+        "AmsMelIrRepresentationV1": "5751f999265e3cbaf2208f327fb8f644d31b2f319981e747855dc508ddd587b6"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_lf_status_layout",
+      "sha256": "503907790776425dc620d321619a50c9f82cb07bf789476b3eba675c51c90d67",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "main",
+      "sha256": "416eacae257d694416a54beadecda1b43d78a68afb36dadb5bb75d4699072e6a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "@context",
+      "sha256": "82ea0901972eabb51e1da79b05d3fcff67424673245c1d87eab60b7544725749",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_rf.c",
+      "unit": "main",
+      "sha256": "be8726e6bfb9cb919c8382140d2b104638e69000ed397cf4e1952f96df5fca5f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_rf.c",
+      "unit": "@context",
+      "sha256": "4406a1d58710fda7e15758b03253e91e32d198a3f0f93773605d241a1e10a2f4",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const"
+      ]
+    },
+    {
+      "path": "native/tests/scheduling_prioritized_layout_probe.c",
+      "unit": "file",
+      "sha256": "68849ce7a100b96f8288b3eedc5f5e556fff681eebab003eb1c706c4e07899f7",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_private_scheduling_prioritized_layout",
+      "sha256": "27bad328badcd178ba266c05c759fa8493098c0dbe8e938aeefff3460a2a4866",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::PrioritizedTrackListCmd",
+        "ir:type:ams::iface::irmel::Task",
+        "ir:type:ams::iface::irmel::TrackData",
+        "ir:type:ams::iface::irmel::TrackListResponse"
+      ]
+    }
+  ]
+}

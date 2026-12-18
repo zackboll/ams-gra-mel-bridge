@@ -167,6 +167,33 @@ extern "C" ams_mel_status_t ams_mel_rf_c2_open(
     return AMS_MEL_OK;
 }
 
+extern "C" ams_mel_status_t ams_mel_rf_c2_get_provider_version(
+    const ams_mel_rf_c2 *c2, ams_mel_provider_version_v1 *out_version,
+    char *diagnostic, std::size_t diagnostic_capacity,
+    std::size_t *diagnostic_required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    clear_diagnostic(diagnostic, diagnostic_capacity, diagnostic_required);
+    if (c2 == nullptr || !c2->state || !c2->state->c2 ||
+        bad_diagnostic(diagnostic, diagnostic_capacity) ||
+        !valid_provider_version_output(out_version)) {
+        write_diagnostic("invalid argument", diagnostic, diagnostic_capacity,
+                         diagnostic_required);
+        return AMS_MEL_INVALID_ARGUMENT;
+    }
+    try {
+        const ams::iface::mel::VersionInfo value =
+            c2->state->c2->getVersionInfo();
+        return publish_provider_version(value, out_version, diagnostic,
+                                        diagnostic_capacity,
+                                        diagnostic_required);
+    } catch (...) {
+        return translate_provider_exception(
+            "provider exception", "unknown provider exception", diagnostic,
+            diagnostic_capacity, diagnostic_required);
+    }
+}
+
 extern "C" ams_mel_status_t ams_mel_rf_c2_close(
     ams_mel_rf_c2 **c2, char *diagnostic, std::size_t capacity,
     std::size_t *required) noexcept

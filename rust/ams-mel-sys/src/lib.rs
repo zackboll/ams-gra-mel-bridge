@@ -5064,10 +5064,24 @@ extern "C" {
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
 
+    pub fn ams_mel_rf_admin_get_provider_version(
+        admin: *const AmsMelRfAdmin,
+        out_version: *mut AmsMelProviderVersionV1,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
     pub fn ams_mel_rf_admin_open(
         library_path: *const c_char,
         configuration: *const c_char,
         out_admin: *mut *mut AmsMelRfAdmin,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_rf_c2_get_provider_version(
+        c2: *const AmsMelRfC2,
+        out_version: *mut AmsMelProviderVersionV1,
         diagnostic: *mut c_char,
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,

@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <threads.h>
+#include "test_thread.h"
 #include <time.h>
 #include <unistd.h>
 
@@ -1060,13 +1060,13 @@ static int test_capability_during_inflight_callback(void)
     ams_mel_ir_stream *stream = NULL;
     ams_mel_ir_stream_config_v1 config = configuration();
     struct capability_arguments args = {0};
-    thrd_t query;
+    test_thread query;
     CHECK(open_stream("capability-inflight", &session, &stream, &config) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_stream_start(stream, NULL, 0, NULL) == AMS_MEL_OK);
     args.stream = stream;
     args.status = AMS_MEL_INTERNAL_ERROR;
-    CHECK(thrd_create(&query, capability_query, &args) == thrd_success);
-    CHECK(thrd_join(query, NULL) == thrd_success);
+    CHECK(test_thread_create(&query, capability_query, &args) == TEST_THREAD_SUCCESS);
+    CHECK(test_thread_join(query, NULL) == TEST_THREAD_SUCCESS);
     CHECK(args.status == AMS_MEL_OK);
     CHECK(args.capability != NULL);
     CHECK(ams_mel_ir_channel_capability_close(&args.capability, NULL, 0, NULL) ==
@@ -1091,14 +1091,14 @@ static int test_concurrent_receive_stop(void)
     ams_mel_ir_stream_config_v1 config = configuration();
     struct receiver_arguments args;
     struct timespec delay = {0, 2000000};
-    thrd_t receiver;
+    test_thread receiver;
     CHECK(open_stream("idle", &session, &stream, &config) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_stream_start(stream, NULL, 0, NULL) == AMS_MEL_OK);
     args.stream = stream; args.status = AMS_MEL_INTERNAL_ERROR;
-    CHECK(thrd_create(&receiver, blocked_receiver, &args) == thrd_success);
+    CHECK(test_thread_create(&receiver, blocked_receiver, &args) == TEST_THREAD_SUCCESS);
     (void)nanosleep(&delay, NULL);
     CHECK(ams_mel_ir_stream_stop(stream, NULL, 0, NULL) == AMS_MEL_OK);
-    CHECK(thrd_join(receiver, NULL) == thrd_success);
+    CHECK(test_thread_join(receiver, NULL) == TEST_THREAD_SUCCESS);
     CHECK(args.status == AMS_MEL_STREAM_STOPPED);
     CHECK(close_all(&session, &stream) == EXIT_SUCCESS);
     return EXIT_SUCCESS;
@@ -1759,7 +1759,7 @@ static int run_teardown_race_late_uncertain(int skip_recheck)
     ams_mel_ir_stream *stream = NULL;
     ams_mel_ir_stream_config_v1 config = configuration();
     struct race_close_args args;
-    thrd_t closer, producer;
+    test_thread closer, producer;
     char base[64] = "/tmp/ams-mel-race-XXXXXX";
     char detach_arm[128], detach_reached[128], detach_release[128];
     unsigned long registered_destroyed_before;
@@ -1793,7 +1793,7 @@ static int run_teardown_race_late_uncertain(int skip_recheck)
 
     /* Ask for one frame; its callback blocks INSIDE the bridge listener.
        Production is driven on another thread so this one can proceed. */
-    CHECK(thrd_create(&producer, produce_once_entry, NULL) == thrd_success);
+    CHECK(test_thread_create(&producer, produce_once_entry, NULL) == TEST_THREAD_SUCCESS);
     /* Explicit published condition, no sleeping decides anything: the
        callback is genuinely in flight. */
     for (attempt = 0; attempt < 20000U; ++attempt) {
@@ -1807,7 +1807,7 @@ static int run_teardown_race_late_uncertain(int skip_recheck)
        still in flight. Close parks on the armed before-detach barrier. */
     args.stream = &stream;
     args.status = AMS_MEL_INTERNAL_ERROR;
-    CHECK(thrd_create(&closer, race_close_entry, &args) == thrd_success);
+    CHECK(test_thread_create(&closer, race_close_entry, &args) == TEST_THREAD_SUCCESS);
     CHECK(wait_for_file(detach_reached) == EXIT_SUCCESS);
 
     /* Cleanup has passed its initial gate and owns cleanup. NOW let the
@@ -1822,8 +1822,8 @@ static int run_teardown_race_late_uncertain(int skip_recheck)
     /* Release cleanup; it detaches, destroys the channel, drains the callback,
        and reaches the post-drain recheck. */
     CHECK(create_file(detach_release) == EXIT_SUCCESS);
-    CHECK(thrd_join(closer, NULL) == thrd_success);
-    CHECK(thrd_join(producer, NULL) == thrd_success);
+    CHECK(test_thread_join(closer, NULL) == TEST_THREAD_SUCCESS);
+    CHECK(test_thread_join(producer, NULL) == TEST_THREAD_SUCCESS);
 
     /* THE ASSERTION: registered host storage must NOT have been freed. */
     host_storage_kept =
@@ -2157,15 +2157,15 @@ static int test_blocked_receive_provider_failure(void)
     ams_mel_ir_stream_config_v1 config = configuration();
     struct receiver_arguments args;
     struct timespec delay = {0, 2000000};
-    thrd_t receiver;
+    test_thread receiver;
     CHECK(open_stream("release-fail-blocked", &session, &stream, &config) ==
           EXIT_SUCCESS);
     CHECK(ams_mel_ir_stream_start(stream, NULL, 0, NULL) == AMS_MEL_OK);
     args.stream = stream; args.status = AMS_MEL_INTERNAL_ERROR;
-    CHECK(thrd_create(&receiver, blocked_receiver, &args) == thrd_success);
+    CHECK(test_thread_create(&receiver, blocked_receiver, &args) == TEST_THREAD_SUCCESS);
     (void)nanosleep(&delay, NULL);
     CHECK(ams_mel_ir_stream_stop(stream, NULL, 0, NULL) == AMS_MEL_PROVIDER_FAILED);
-    CHECK(thrd_join(receiver, NULL) == thrd_success);
+    CHECK(test_thread_join(receiver, NULL) == TEST_THREAD_SUCCESS);
     /* Stop logically stops the stream before the in-flight callback's release
        failure poisons it, and a logical stop is terminal for Receive. The
        blocked receiver therefore unblocks immediately with STREAM_STOPPED,
@@ -2362,7 +2362,7 @@ static int test_release_reuse_handoff(const char *scenario)
     ams_mel_ir_stream_config_v1 config = configuration();
     struct handoff_ctx ctx;
     struct handoff_closer closer;
-    thrd_t closer_thread;
+    test_thread closer_thread;
     const int reuse_inside = strcmp(scenario, "handoff-reuse-inside") == 0;
     size_t i;
 
@@ -2408,14 +2408,14 @@ static int test_release_reuse_handoff(const char *scenario)
     closer.snapshot = ctx.leases[0];
     closer.status = AMS_MEL_INTERNAL_ERROR;
     ctx.leases[0] = NULL;
-    CHECK(thrd_create(&closer_thread, handoff_close_thread, &closer) == thrd_success);
+    CHECK(test_thread_create(&closer_thread, handoff_close_thread, &closer) == TEST_THREAD_SUCCESS);
 
     if (reuse_inside) {
         /* The provider itself drives the reusing callback from INSIDE the
            still-executing release call, with its pool mutex released. The fix
            therefore cannot depend on an unsupported return-before-reuse
            assumption. Join first, then verify reentry actually happened. */
-        CHECK(thrd_join(closer_thread, NULL) == thrd_success);
+        CHECK(test_thread_join(closer_thread, NULL) == TEST_THREAD_SUCCESS);
         CHECK(closer.status == AMS_MEL_OK);
         CHECK(closer.snapshot == NULL);
         CHECK(mock_handoff_window_reached() == 1);
@@ -2434,7 +2434,7 @@ static int test_release_reuse_handoff(const char *scenario)
 
         /* 5: let the paused release return and join its owner thread. */
         mock_handoff_release_window();
-        CHECK(thrd_join(closer_thread, NULL) == thrd_success);
+        CHECK(test_thread_join(closer_thread, NULL) == TEST_THREAD_SUCCESS);
         CHECK(closer.status == AMS_MEL_OK);
         CHECK(closer.snapshot == NULL);
     }
@@ -2534,7 +2534,7 @@ static int test_concurrent_release_distinct_owners(void)
     ams_mel_ir_frame_snapshot *leases[3] = {NULL, NULL, NULL};
     ams_mel_ir_frame_snapshot *extra = NULL;
     struct handoff_closer closers[2];
-    thrd_t threads[2];
+    test_thread threads[2];
     ams_mel_ir_stream_counters_v1 counters;
     unsigned long failed_attempts_before, destructor_before;
     char barrier[] = "/tmp/ams-mel-release-waiter-XXXXXX";
@@ -2565,22 +2565,22 @@ static int test_concurrent_release_distinct_owners(void)
     closers[0].snapshot = leases[0];
     closers[0].status = AMS_MEL_INTERNAL_ERROR;
     leases[0] = NULL;
-    CHECK(thrd_create(&threads[0], handoff_close_thread, &closers[0]) == thrd_success);
+    CHECK(test_thread_create(&threads[0], handoff_close_thread, &closers[0]) == TEST_THREAD_SUCCESS);
     CHECK(mock_handoff_wait_count(1UL));
     closers[1].snapshot = leases[1];
     closers[1].status = AMS_MEL_INTERNAL_ERROR;
     leases[1] = NULL;
-    CHECK(thrd_create(&threads[1], handoff_close_thread, &closers[1]) == thrd_success);
+    CHECK(test_thread_create(&threads[1], handoff_close_thread, &closers[1]) == TEST_THREAD_SUCCESS);
     /* The bridge itself has observed the second explicit closer at execution
        backpressure; thread creation and provider-entry count are not evidence. */
     CHECK(wait_for_marker(waiter));
     CHECK(mock_handoff_reached_count() == 1UL);
     mock_handoff_release_count(1UL);
-    CHECK(thrd_join(threads[0], NULL) == thrd_success);
+    CHECK(test_thread_join(threads[0], NULL) == TEST_THREAD_SUCCESS);
     CHECK(mock_handoff_wait_count(2UL));
     CHECK(closers[0].status == AMS_MEL_OK && closers[0].snapshot == NULL);
     mock_handoff_release_count(2UL);
-    CHECK(thrd_join(threads[1], NULL) == thrd_success);
+    CHECK(test_thread_join(threads[1], NULL) == TEST_THREAD_SUCCESS);
     mock_handoff_disarm();
     CHECK(unsetenv("AMS_MEL_TEST_RELEASE_EXECUTOR_BARRIER") == 0);
     CHECK(unlink(waiter) == 0);
@@ -2616,7 +2616,7 @@ static int test_failed_release_executor_handoff(const char *scenario, int mutati
     ams_mel_ir_stream_config_v1 config = configuration();
     ams_mel_ir_frame_snapshot *leases[2] = {NULL, NULL};
     struct handoff_closer closers[2] = {{0}};
-    thrd_t threads[2];
+    test_thread threads[2];
     int started[2] = {0, 0};
     int joined[2] = {0, 0};
     int result = EXIT_FAILURE;
@@ -2655,14 +2655,14 @@ static int test_failed_release_executor_handoff(const char *scenario, int mutati
     stage = 4U;
     closers[0].snapshot = leases[0]; leases[0] = NULL;
     closers[0].status = AMS_MEL_INTERNAL_ERROR;
-    if (thrd_create(&threads[0], handoff_close_thread, &closers[0]) != thrd_success)
+    if (test_thread_create(&threads[0], handoff_close_thread, &closers[0]) != TEST_THREAD_SUCCESS)
         goto cleanup;
     started[0] = 1;
     if (!wait_for_marker(reached)) goto cleanup;
     stage = 5U;
     closers[1].snapshot = leases[1]; leases[1] = NULL;
     closers[1].status = AMS_MEL_INTERNAL_ERROR;
-    if (thrd_create(&threads[1], handoff_close_thread, &closers[1]) != thrd_success)
+    if (test_thread_create(&threads[1], handoff_close_thread, &closers[1]) != TEST_THREAD_SUCCESS)
         goto cleanup;
     started[1] = 1;
     if (mutation) {
@@ -2675,7 +2675,7 @@ static int test_failed_release_executor_handoff(const char *scenario, int mutati
     }
     stage = 6U;
     for (size_t i = 0; i < 2U; ++i) {
-        if (thrd_join(threads[i], NULL) != thrd_success) goto cleanup;
+        if (test_thread_join(threads[i], NULL) != TEST_THREAD_SUCCESS) goto cleanup;
         joined[i] = 1;
     }
     stage = 7U;
@@ -2703,7 +2703,7 @@ cleanup:
     (void)create_marker(release);
     mock_executor_race_void("ams_mel_mock_executor_race_release_c");
     for (size_t i = 0; i < 2U; ++i)
-        if (started[i] && !joined[i]) (void)thrd_join(threads[i], NULL);
+        if (started[i] && !joined[i]) (void)test_thread_join(threads[i], NULL);
     for (size_t i = 0; i < 2U; ++i)
         if (leases[i] != NULL)
             (void)ams_mel_ir_frame_snapshot_close(&leases[i], NULL, 0, NULL);
@@ -2721,7 +2721,7 @@ static int test_callback_only_release_close(int mutation)
     ams_mel_ir_stream *stream = NULL;
     ams_mel_ir_stream_config_v1 config = configuration();
     struct stream_closer closer = {NULL, AMS_MEL_INTERNAL_ERROR};
-    thrd_t thread;
+    test_thread thread;
     int started = 0, joined = 0, result = EXIT_FAILURE;
     unsigned stage = 0U;
     char base[] = "/tmp/ams-mel-close-obligation-XXXXXX";
@@ -2753,44 +2753,44 @@ static int test_callback_only_release_close(int mutation)
     {
         int producer_started = 0;
         struct pool_producer producer = {0};
-        thrd_t producer_thread;
-        if (thrd_create(&producer_thread, pool_produce_thread, &producer) != thrd_success)
+        test_thread producer_thread;
+        if (test_thread_create(&producer_thread, pool_produce_thread, &producer) != TEST_THREAD_SUCCESS)
             goto cleanup;
         producer_started = 1;
         if (!mock_executor_race_int("ams_mel_mock_executor_race_wait_c")) {
             mock_executor_race_void("ams_mel_mock_executor_race_release_c");
-            if (producer_started) (void)thrd_join(producer_thread, NULL);
+            if (producer_started) (void)test_thread_join(producer_thread, NULL);
             goto cleanup;
         }
         stage = 3U;
         closer.stream = stream;
         stream = NULL;
-        if (thrd_create(&thread, stream_close_thread, &closer) != thrd_success) {
+        if (test_thread_create(&thread, stream_close_thread, &closer) != TEST_THREAD_SUCCESS) {
             stream = closer.stream;
             closer.stream = NULL;
             mock_executor_race_void("ams_mel_mock_executor_race_release_c");
-            (void)thrd_join(producer_thread, NULL);
+            (void)test_thread_join(producer_thread, NULL);
             goto cleanup;
         }
         started = 1;
         if (!mutation && !wait_for_marker(marker)) {
             mock_executor_race_void("ams_mel_mock_executor_race_release_c");
-            (void)thrd_join(producer_thread, NULL);
+            (void)test_thread_join(producer_thread, NULL);
             goto cleanup;
         }
         if (mutation) {
-            if (thrd_join(thread, NULL) != thrd_success) goto cleanup;
+            if (test_thread_join(thread, NULL) != TEST_THREAD_SUCCESS) goto cleanup;
             joined = 1;
             if (closer.status != AMS_MEL_OK || closer.stream == NULL) goto cleanup;
         }
         stage = 4U;
         mock_executor_race_void("ams_mel_mock_executor_race_release_c");
-        if (thrd_join(producer_thread, NULL) != thrd_success || producer.status != 1)
+        if (test_thread_join(producer_thread, NULL) != TEST_THREAD_SUCCESS || producer.status != 1)
             goto cleanup;
     }
     stage = 5U;
     if (!joined) {
-        if (thrd_join(thread, NULL) != thrd_success) goto cleanup;
+        if (test_thread_join(thread, NULL) != TEST_THREAD_SUCCESS) goto cleanup;
         joined = 1;
     }
     stage = 6U;
@@ -2825,7 +2825,7 @@ cleanup:
                 "lifetime=%s\n", stage, (int)closer.status,
                 (void *)closer.stream, log);
     mock_executor_race_void("ams_mel_mock_executor_race_release_c");
-    if (started && !joined) (void)thrd_join(thread, NULL);
+    if (started && !joined) (void)test_thread_join(thread, NULL);
     if (closer.stream != NULL)
         (void)ams_mel_ir_stream_close(&closer.stream, NULL, 0, NULL);
     if (stream != NULL) (void)ams_mel_ir_stream_close(&stream, NULL, 0, NULL);
@@ -2846,7 +2846,7 @@ static int test_deferred_wrapper_destruction_reentry(void)
     ams_mel_ir_stream_config_v1 config = configuration();
     ams_mel_ir_frame_snapshot *lease = NULL;
     struct handoff_closer closer = {NULL, AMS_MEL_INTERNAL_ERROR};
-    thrd_t thread;
+    test_thread thread;
     int started = 0, joined = 0, result = EXIT_FAILURE;
 
     config.buffer_count = 2;
@@ -2859,10 +2859,10 @@ static int test_deferred_wrapper_destruction_reentry(void)
             AMS_MEL_OK) goto cleanup;
     closer.snapshot = lease;
     lease = NULL;
-    if (thrd_create(&thread, handoff_close_thread, &closer) != thrd_success)
+    if (test_thread_create(&thread, handoff_close_thread, &closer) != TEST_THREAD_SUCCESS)
         goto cleanup;
     started = 1;
-    if (thrd_join(thread, NULL) != thrd_success) goto cleanup;
+    if (test_thread_join(thread, NULL) != TEST_THREAD_SUCCESS) goto cleanup;
     joined = 1;
     if (closer.status != AMS_MEL_OK || closer.snapshot != NULL ||
         mock_pool_query("ams_mel_mock_reentrant_wrapper_destructions") != 1UL ||
@@ -2873,7 +2873,7 @@ static int test_deferred_wrapper_destruction_reentry(void)
     result = EXIT_SUCCESS;
 
 cleanup:
-    if (started && !joined) (void)thrd_join(thread, NULL);
+    if (started && !joined) (void)test_thread_join(thread, NULL);
     if (lease != NULL) (void)ams_mel_ir_frame_snapshot_close(&lease, NULL, 0, NULL);
     if (closer.snapshot != NULL)
         (void)ams_mel_ir_frame_snapshot_close(&closer.snapshot, NULL, 0, NULL);
@@ -2894,7 +2894,7 @@ static int test_destructor_close_gap(int mutation)
     ams_mel_ir_stream_config_v1 config = configuration();
     struct handoff_closer releaser = {NULL, AMS_MEL_INTERNAL_ERROR};
     struct stream_closer closer = {NULL, AMS_MEL_INTERNAL_ERROR};
-    thrd_t release_thread, close_thread;
+    test_thread release_thread, close_thread;
     int release_started = 0, close_started = 0, result = EXIT_FAILURE;
     unsigned stage = 0U;
     char base[] = "/tmp/ams-mel-destructor-gap-XXXXXX";
@@ -2943,13 +2943,13 @@ static int test_destructor_close_gap(int mutation)
     destroyed_before = mock_registered_buffers_destroyed();
     retry_before = mock_destructor_driven_releases();
     releaser.snapshot = lease; lease = NULL;
-    if (thrd_create(&release_thread, handoff_close_thread, &releaser) != thrd_success)
+    if (test_thread_create(&release_thread, handoff_close_thread, &releaser) != TEST_THREAD_SUCCESS)
         goto cleanup;
     release_started = 1;
     if (!wait_for_marker(entered)) goto cleanup;
     stage = 4U;
     closer.stream = stream; stream = NULL;
-    if (thrd_create(&close_thread, stream_close_thread, &closer) != thrd_success)
+    if (test_thread_create(&close_thread, stream_close_thread, &closer) != TEST_THREAD_SUCCESS)
         goto cleanup;
     close_started = 1;
     if (!mutation && !wait_for_marker(waiting)) goto cleanup;
@@ -2981,9 +2981,9 @@ static int test_destructor_close_gap(int mutation)
            cleanup owner, which must no longer be paused at before-detach. */
     }
     stage = 6U;
-    if (thrd_join(release_thread, NULL) != thrd_success) goto cleanup;
+    if (test_thread_join(release_thread, NULL) != TEST_THREAD_SUCCESS) goto cleanup;
     release_started = 0;
-    if (thrd_join(close_thread, NULL) != thrd_success) goto cleanup;
+    if (test_thread_join(close_thread, NULL) != TEST_THREAD_SUCCESS) goto cleanup;
     close_started = 0;
     stage = 7U;
     if (releaser.status != AMS_MEL_OK || closer.status != AMS_MEL_OK ||
@@ -3027,8 +3027,8 @@ cleanup:
     if (unblock[0]) (void)create_marker(unblock);
     if (claim_release[0]) (void)create_marker(claim_release);
     if (completion_release[0]) (void)create_marker(completion_release);
-    if (release_started) (void)thrd_join(release_thread, NULL);
-    if (close_started) (void)thrd_join(close_thread, NULL);
+    if (release_started) (void)test_thread_join(release_thread, NULL);
+    if (close_started) (void)test_thread_join(close_thread, NULL);
     if (lease) (void)ams_mel_ir_frame_snapshot_close(&lease, NULL, 0, NULL);
     if (closer.stream) (void)ams_mel_ir_stream_close(&closer.stream, NULL, 0, NULL);
     if (stream) (void)ams_mel_ir_stream_close(&stream, NULL, 0, NULL);
@@ -3105,7 +3105,7 @@ static int test_late_callback_close(int child)
     ams_mel_ir_navigation_result_v1 navigation_result;
     char nav_base[] = "/tmp/ams-mel-late-nav-XXXXXX";
     char nav_release[PATH_MAX] = "", nav_complete[PATH_MAX] = "";
-    thrd_t close_thread, callback_thread;
+    test_thread close_thread, callback_thread;
     int close_started = 0, callback_started = 0, result = EXIT_FAILURE;
     char base[] = "/tmp/ams-mel-late-close-XXXXXX";
     char joining[PATH_MAX] = "";
@@ -3161,7 +3161,7 @@ static int test_late_callback_close(int child)
                                                        NULL, 0, NULL) != AMS_MEL_OK ||
             ams_mel_ir_stream_close(&stream, NULL, 0, NULL) != AMS_MEL_OK || stream != NULL ||
             mock_image_channels_destroyed() != channel_before ||
-            thrd_create(&callback_thread, pool_produce_thread, &producer) != thrd_success)
+            test_thread_create(&callback_thread, pool_produce_thread, &producer) != TEST_THREAD_SUCCESS)
             LATE_FAIL();
         callback_started = 1;
         if (!wait_for_marker(entered) || !create_marker(nav_release) ||
@@ -3182,16 +3182,16 @@ static int test_late_callback_close(int child)
     }
     closer.stream = stream; stream = NULL;
     if (child == 3) {
-        if (thrd_create(&callback_thread, pool_produce_thread, &producer) != thrd_success)
+        if (test_thread_create(&callback_thread, pool_produce_thread, &producer) != TEST_THREAD_SUCCESS)
             LATE_FAIL();
         callback_started = 1;
         if (!wait_for_marker(entered)) LATE_FAIL();
     }
     if (child) {
         snapshot_closer.snapshot = snapshot; snapshot = NULL;
-        if (thrd_create(&close_thread, handoff_close_thread, &snapshot_closer) != thrd_success)
+        if (test_thread_create(&close_thread, handoff_close_thread, &snapshot_closer) != TEST_THREAD_SUCCESS)
             LATE_FAIL();
-    } else if (thrd_create(&close_thread, stream_close_thread, &closer) != thrd_success)
+    } else if (test_thread_create(&close_thread, stream_close_thread, &closer) != TEST_THREAD_SUCCESS)
         LATE_FAIL();
     close_started = 1;
     if (child == 3) {
@@ -3204,17 +3204,17 @@ static int test_late_callback_close(int child)
     }
     if (!wait_for_marker(decision) || ams_mel_mock_pool_available() != 2UL)
         LATE_FAIL();
-    if (thrd_create(&callback_thread, pool_produce_thread, &producer) != thrd_success)
+    if (test_thread_create(&callback_thread, pool_produce_thread, &producer) != TEST_THREAD_SUCCESS)
         LATE_FAIL();
     callback_started = 1;
     if (!wait_for_marker(entered)) LATE_FAIL();
     if (child == 4) {
         /* Complete B healthily before S skips the final cleanup call. */
-        if (!create_marker(release) || thrd_join(callback_thread, NULL) != thrd_success)
+        if (!create_marker(release) || test_thread_join(callback_thread, NULL) != TEST_THREAD_SUCCESS)
             LATE_FAIL();
         callback_started = 0;
         if (producer.status != 1 || !create_marker(resume) ||
-            thrd_join(close_thread, NULL) != thrd_success) LATE_FAIL();
+            test_thread_join(close_thread, NULL) != TEST_THREAD_SUCCESS) LATE_FAIL();
         close_started = 0;
         if (snapshot_closer.status != AMS_MEL_OK || snapshot_closer.snapshot != NULL ||
             ams_mel_test_lost_cleanup_inspect() != 1) LATE_FAIL();
@@ -3245,7 +3245,7 @@ verify_join:
         goto verify_cleaned;
     }
     if (!create_marker(release)) LATE_FAIL();
-    if (thrd_join(callback_thread, NULL) != thrd_success) LATE_FAIL();
+    if (test_thread_join(callback_thread, NULL) != TEST_THREAD_SUCCESS) LATE_FAIL();
     callback_started = 0;
     if (child == 3) {
         if (!wait_for_marker(decision) || mock_pool_releases() != 2UL ||
@@ -3257,7 +3257,7 @@ verify_join:
             ams_mel_ir_navigation_request_close(&request, NULL, 0, NULL) != AMS_MEL_OK)
             LATE_FAIL();
         snapshot_closer.status = AMS_MEL_OK;
-    } else if (thrd_join(close_thread, NULL) != thrd_success) LATE_FAIL();
+    } else if (test_thread_join(close_thread, NULL) != TEST_THREAD_SUCCESS) LATE_FAIL();
     close_started = 0;
 verify_cleaned:
     if (producer.status != 1 ||
@@ -3315,8 +3315,8 @@ cleanup:
     if (nav_complete[0]) (void)create_marker(nav_complete);
     if (resume[0]) (void)create_marker(resume);
     if (release[0]) (void)create_marker(release);
-    if (callback_started) (void)thrd_join(callback_thread, NULL);
-    if (close_started) (void)thrd_join(close_thread, NULL);
+    if (callback_started) (void)test_thread_join(callback_thread, NULL);
+    if (close_started) (void)test_thread_join(close_thread, NULL);
     (void)unsetenv("AMS_MEL_TEST_SKIP_FINAL_SNAPSHOT_CLEANUP");
     if (child == 4) (void)ams_mel_test_lost_cleanup_rescue();
     (void)unsetenv("AMS_MEL_TEST_RELEASE_EXECUTOR_BARRIER");
@@ -3367,7 +3367,7 @@ static int test_repeated_generation_release_backpressure(void)
     const uint8_t *sibling_addresses[2] = {NULL, NULL};
     uint8_t sibling_bytes[2][12];
     struct handoff_closer closers[8];
-    thrd_t threads[8];
+    test_thread threads[8];
     int joined[8] = {0};
     size_t started = 0U;
     int result = EXIT_FAILURE;
@@ -3410,8 +3410,8 @@ static int test_repeated_generation_release_backpressure(void)
         closers[started].snapshot = current;
         closers[started].status = AMS_MEL_INTERNAL_ERROR;
         current = NULL;
-        if (thrd_create(&threads[started], handoff_close_thread,
-                        &closers[started]) != thrd_success) goto cleanup;
+        if (test_thread_create(&threads[started], handoff_close_thread,
+                        &closers[started]) != TEST_THREAD_SUCCESS) goto cleanup;
         ++started;
         if (generation != 0U) {
             /* The new closer is backpressured behind the one active provider
@@ -3419,7 +3419,7 @@ static int test_repeated_generation_release_backpressure(void)
             if (mock_handoff_reached_count() != (unsigned long)generation ||
                 ams_mel_mock_pool_available() != 0UL) goto cleanup;
             mock_handoff_release_count((unsigned long)generation);
-            if (thrd_join(threads[generation - 1U], NULL) != thrd_success)
+            if (test_thread_join(threads[generation - 1U], NULL) != TEST_THREAD_SUCCESS)
                 goto cleanup;
             joined[generation - 1U] = 1;
             if (closers[generation - 1U].status != AMS_MEL_OK ||
@@ -3444,7 +3444,7 @@ static int test_repeated_generation_release_backpressure(void)
     }
 
     mock_handoff_release_count(8UL);
-    if (thrd_join(threads[7], NULL) != thrd_success) goto cleanup;
+    if (test_thread_join(threads[7], NULL) != TEST_THREAD_SUCCESS) goto cleanup;
     joined[7] = 1;
     for (generation = 0U; generation < 8U; ++generation)
         if (closers[generation].status != AMS_MEL_OK ||
@@ -3469,7 +3469,7 @@ cleanup:
     mock_handoff_release_count(ULONG_MAX);
     mock_handoff_disarm();
     for (size_t i = 0; i < started; ++i)
-        if (!joined[i]) (void)thrd_join(threads[i], NULL);
+        if (!joined[i]) (void)test_thread_join(threads[i], NULL);
     if (current != NULL)
         (void)ams_mel_ir_frame_snapshot_close(&current, NULL, 0, NULL);
     for (size_t i = 0; i < 2U; ++i)
@@ -3539,7 +3539,7 @@ static int test_close_discard_release_backpressure(void)
     ams_mel_ir_stream *stream = NULL;
     ams_mel_ir_stream_config_v1 config = configuration();
     struct discard_close_args args;
-    thrd_t thread;
+    test_thread thread;
     char path[] = "/tmp/ams-mel-close-discard-XXXXXX";
     char log[8192];
     int descriptor = mkstemp(path);
@@ -3561,7 +3561,7 @@ static int test_close_discard_release_backpressure(void)
     mock_handoff_arm();
     args.stream = &stream;
     args.status = AMS_MEL_INTERNAL_ERROR;
-    CHECK(thrd_create(&thread, discard_close_entry, &args) == thrd_success);
+    CHECK(test_thread_create(&thread, discard_close_entry, &args) == TEST_THREAD_SUCCESS);
     CHECK(mock_handoff_wait_count(1UL));
     CHECK(mock_handoff_reached_count() == 1UL);
     file = fopen(path, "rb");
@@ -3574,7 +3574,7 @@ static int test_close_discard_release_backpressure(void)
         mock_handoff_release_count(ordinal);
         if (ordinal != 3UL) CHECK(mock_handoff_wait_count(ordinal + 1UL));
     }
-    CHECK(thrd_join(thread, NULL) == thrd_success);
+    CHECK(test_thread_join(thread, NULL) == TEST_THREAD_SUCCESS);
     mock_handoff_disarm();
     CHECK(args.status == AMS_MEL_OK && stream == NULL);
     CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
@@ -3732,7 +3732,7 @@ static int test_release_reuse_handoff_negative_mutation(void)
     ams_mel_ir_frame_snapshot *reused = NULL;
     ams_mel_ir_stream_counters_v1 counters;
     struct handoff_closer closer;
-    thrd_t closer_thread;
+    test_thread closer_thread;
     ams_mel_status_t reuse_status;
     size_t i;
 
@@ -3752,14 +3752,14 @@ static int test_release_reuse_handoff_negative_mutation(void)
     closer.snapshot = leases[0];
     closer.status = AMS_MEL_INTERNAL_ERROR;
     leases[0] = NULL;
-    CHECK(thrd_create(&closer_thread, handoff_close_thread, &closer) == thrd_success);
+    CHECK(test_thread_create(&closer_thread, handoff_close_thread, &closer) == TEST_THREAD_SUCCESS);
     CHECK(mock_handoff_wait_window() == 1);
     CHECK(ams_mel_mock_pool_available() == 1);
     /* The reusing callback arrives while the mutated build still holds the
        old hold slot. */
     CHECK(ams_mel_mock_pool_produce_once() == 1);
     mock_handoff_release_window();
-    CHECK(thrd_join(closer_thread, NULL) == thrd_success);
+    CHECK(test_thread_join(closer_thread, NULL) == TEST_THREAD_SUCCESS);
     mock_handoff_disarm();
 
     reuse_status = ams_mel_ir_stream_receive_snapshot(stream, 500, &reused,

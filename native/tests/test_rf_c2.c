@@ -96,6 +96,9 @@ int main(void)
         }
     }
     reset_log(); open_c2(&c2, "c2:shutdown-throw");
+    ams_mel_provider_version_v1 version = {0};
+    CHECK(ams_mel_rf_c2_get_provider_version(c2, &version, NULL, 0, NULL) ==
+          AMS_MEL_BUFFER_TOO_SMALL);
     CHECK(ams_mel_rf_c2_close(&c2, diag, sizeof diag, &required) == AMS_MEL_PROVIDER_EXCEPTION);
     CHECK(c2 == NULL && strstr(diag, "mock C2 shutdown exception") != NULL);
     CHECK(strstr(log_contents(), "rf_c2_shutdown\n") != NULL);

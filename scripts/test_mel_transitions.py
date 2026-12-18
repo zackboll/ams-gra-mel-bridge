@@ -9,6 +9,10 @@ import tempfile
 import unittest
 
 import check_mel_api_coverage as checker
+import mel_abi_migration as migration
+import mel_python_abi as python_abi
+import mel_python_migration as python_migration
+import mel_changes as changes
 import mel_delta as transition
 import mel_evidence as evidence
 import mel_facets as facets
@@ -125,6 +129,9 @@ class Integration(unittest.TestCase):
         (self.root / path).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / path, self.root / path)
         shutil.copyfile(ROOT / DOC / 'scopes.json', self.root / DOC / 'scopes.json')
+        for path in (migration.FILE, migration.PATH, python_migration.FILE, *python_abi.PATHS):
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / path, self.root / path)
         for lang in LANGS:
             relock(self.root, lang)  # Isolated adversarial v1 fixture, not a live review lock.
 
@@ -242,8 +249,13 @@ class Integration(unittest.TestCase):
     def test_native_changes_require_revalidation(self):
         path = self.root / 'native/src/ir_health.cpp'
         path.write_text(path.read_text().replace('bool valid_utf8(', 'bool invalid_utf8('))
-        with self.assertRaisesRegex(ir.Invalid, 'source requires review'):
-            evidence.classifications(self.root, self.records, self.legacy)
+        _, current = changes.resolve(changes.read(ROOT / changes.CHANGES), self.records, ROOT)
+        # Keep the live ctypes and export checkpoints in this isolated native
+        # mutation. Otherwise a valid additive lane fails for a missing
+        # Python review before reaching the mutated native scope.
+        checks = {key: value for key, value in current.items() if (self.root / key[0]).is_file()}
+        with self.assertRaisesRegex(ir.Invalid, r'(?s)source requires review:\n.*\bnative/src/ir_health\.cpp#'):
+            evidence.classifications(self.root, self.records, self.legacy, checkpoints=checks)
 
     def test_source_scope_and_regression_revalidation(self):
         path = self.root / 'python/ams_mel/unrelated_module.py'
