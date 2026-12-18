@@ -246,3 +246,247 @@ must pass intact, fail when mutated and pass again when restored. They cover:
 `docs/tests/test_python_api_reference.py` adds `ImageCheckoutReferenceTests`.
 It checks the canonical module, signatures, fields, anchors and
 cross-references, and that no raw handle names appear.
+
+## Coverage delta
+
+`MEL_BASE=origin/main make check-mel-api-coverage-delta` derives
+the same delta against initial main `19429bc` and incorporated main
+`2fc3ac6` from one task record,
+`docs/coverage/changes/python/ir/py-mel-046-image-checkout.json`:
+
+| Python IR metric | Incorporated main `2fc3ac6` | PY-MEL-046 |
+| --- | ---: | ---: |
+| IR complete operations | 64/84 | 64/84 |
+| IR mock-qualified operations | 74/84 | 75/84 |
+| IR inherited / interface / representation complete | 38/56, 1/12, 13/117 | unchanged |
+
+There is one transition. Python
+`ir:operation:ams::iface::irmel::Buffer::release()` moves from
+`raw_binding_only` (`not_established`) to `partial` (`mock_profile`). Its limit
+is "Opaque Image checkout lease only.", which matches the reviewed Rust
+decision.
+
+The delta reports zero regressions, denominator changes, exclusion changes and
+unverified promotions. It reports one qualification change and one limitation
+change. No declaration becomes `complete`.
+
+`ImageListener::onImage` keeps its existing Python decision: copied Mono8
+`Frame` only. The record does not broaden it. It makes no claim for:
+
+- pixel-bearing acquisition;
+- full-frame metadata or zero-copy access;
+- higher bit depths or Float32;
+- StackedImage acquisition;
+- GPU/RDMA Buffer access;
+- real-provider support.
+
+The record has 118 checkpoints:
+
+- every `_image_checkout.py` unit except one;
+- the `_image.py` context and `ImageStream.open_checkout_receiver`;
+- test, ABI-test and example units;
+- five canonical exports: the four new types and `ImageStream`;
+- eleven `decl:` checkpoints with complete dependency closures: the five
+  checkout functions, the three checkout ctypes types,
+  `common.AMS_MEL_OK`, `common.AMS_MEL_INVALID_ARGUMENT` and
+  `ir.AMS_MEL_IR_RETURN_SUCCESS`.
+
+The `decl:` checkpoints were derived with
+`mel_python_abi.Inventory.references` and `checkpoint`.
+
+Three units already had live tips: `export:ImageStream`,
+`decl:common.AMS_MEL_OK` and `decl:ir.AMS_MEL_IR_RETURN_SUCCESS`. Each names
+`py-mel-045-scheduling-buffer-registration` as predecessor, with the same
+digest and dependencies. All other units name `baseline`.
+
+`ImageCheckoutReceiver.close` is deliberately not attested for this ID. The
+validator resolves the claimed public method `close` to exactly one owned
+class in the module, so attesting a second `close` would make the claim
+ambiguous. The tests and mutations above still qualify receiver Close.
+
+No frozen mapping, crosswalk, historical baseline, layer lock or other task
+record changed.
+
+## Qualification ledger
+
+| Identity | Commit | Tree |
+| --- | --- | --- |
+| Starting `origin/main` (merge of #336) | `19429bc184d2025bda64da0eca4e5de24ec5683d` | `4f86d66f9ebfb286284ee34bc69098da34ad7d58` |
+| Qualified implementation | `23bfda89c4e0ec0f38a9d9581bd97cc8608addcb` | `406497081ee08fd4d0e798d9c7328feb4a23242d` |
+
+The PR records the delivered HEAD (this ledger commit) and the hosted
+integration identity. The native tree is
+`389d691c60727ff7d4297af50836ac0c90dab135` at both checkpoints and both main
+commits.
+
+### Production ABI
+
+Separate GCC Release CMake builds with `AMS_MEL_BUILD_TESTS=OFF` were made
+from `git archive` of `origin/main:native` and `HEAD:native`. Results:
+
+- The two libraries are **byte-identical**. Their SHA-256 is
+  `67bbd5c167ca8830aa814b0b8446ba05be364a34b8caa01e44fd7ca20e141bbe`, the same
+  hash recorded by PY-MEL-045.
+- `readelf --dyn-syms -W` reports 380 identical defined `ams_mel_*` rows.
+- SONAME is `libams_mel_c.so.0`, and the `NEEDED` entries are identical.
+- There is no RPATH/RUNPATH and no `ams_mel_test_` export.
+
+### Documentation
+
+The pinned `docs_ci.py build` ran on a detached worktree of `23bfda8` with:
+
+- the docs-toolchain Alire environment (GNAT 16.1.0 and GPRBUILD 26.0.0);
+- GNATdoc 26.0.0;
+- enhancer 0.1.8, installed by `docs/tools/install_enhancer.sh` into a fresh
+  virtual environment from the pinned, hash-verified wheel.
+
+The build exited 0 and produced 354 Python HTML pages. Standalone
+`docs_ci.py verify --manifest-sha
+68f940b931f90900b98fafcc01e89c5b4dbe3a6dc1db6548bd28f04af8db3a8d` also exited
+0.
+
+`scripts/qualify_python_reference.py --inventory <sealed python-reference.json>`
+ran against the production facade above. It returned `qualified`, with 288
+exports (+4), 274 methods, 45 properties and three public modules.
+
+The published pages include:
+
+- `python/api/{ImageStream,ImageCheckoutReceiver,ImageCheckoutLease,ImageCheckoutCounters,CheckoutReleaseError}.html`;
+- the `#open_checkout_receiver` anchor;
+- the `ir-workflows.html#image-checkout` guide section.
+
+No `IrImageCheckout` name appears in the published pages.
+
+Two earlier attempts are not counted as evidence. The source epoch rejected the
+first because it used system GNAT 14.2. The second used a stale local
+`.doc-tools` enhancer development build and failed the version check.
+`.doc-tools` was not modified.
+
+### Checkpoint commands and results
+
+The following completed on implementation commit `23bfda8`, before the Rust
+Track merge. Raw commands, exit codes and source identities are preserved in
+`/tmp/py-mel-046/q1/` and `/tmp/py-mel-046/q1b/`.
+
+| Command | Exit | Result |
+| --- | ---: | --- |
+| `python3 scripts/check_final_newlines.py`; `python3 scripts/check_doc_source_integrity.py`; `git diff --check origin/main HEAD` | 0 | Clean; 825 vendor files and 8 workflows checked |
+| `make test-policy` | 0 | 542 tests in 16 suites; intentional failing CTest fixtures checked failure propagation |
+| `make check-ir-api-coverage` | 0 | 103 tests |
+| `make check-mel-api-coverage` | 0 | 103 IR and 86 MEL tests |
+| `python3 scripts/check_mel_api_coverage.py`; `MEL_BASE=origin/main make check-mel-api-coverage-delta` | 0 | One scoped Python release decision changed |
+| `python3 -W error -m unittest -v test_ir_image_checkout test_checkout_abi` from `python/tests` with the test facade and mock | 0 | 44 tests |
+| `python3 -W error -m unittest -v test_ir_buffer test_buffer_abi test_ir_scheduling_buffer_registration test_image_stream test_ir_image_control test_ir_image_metadata test_common_channel test_public_modules test_package_layout test_import_identity test_abi_ir` with the same environment | 0 | 283 tests |
+| `python3 -W error scripts/test_image_checkout_python_mutations.py` | 0 | 18/18 intended mutations caught; intact and restored controls passed |
+| `AMS_MEL_CHECKOUT_REPEAT=12 python3 -W error -m unittest -v test_ir_image_checkout.CompiledMockTests` with the same test environment | 0 | 216 isolated scenario runs |
+| `make check` | 0 | Native 1,396/1,396; build isolation, Ada formatting and Ada qualification passed |
+| `make test-python` | 0 | Native 1,396/1,396; Python 1,434/1,434 |
+| `make test-rust` | 0 | 1,146 passed, 18 ignored, none failed before integration |
+| `make test-ada` | 0 | Ada qualification passed |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | 0 | Build and test run passed |
+| `make test-docs-ci` | 0 | 148 tests in 9 suites |
+
+The initial campaign incorrectly exported `AMS_MEL_TEST_PROVIDER_DIR` for
+Alire, which rejected the conflict with its crate-local setting. This caused
+`make check` (exit 2) and `alr -n -C ada/tests run` (exit 1) to stop before
+completing. The rerun cleared the Python-only variables and passed both gates
+on the same clean commit and tree. No other gate was restarted.
+
+### Main integration
+
+Ordinary merge `204c43e71a22dabd886d611cf0fd26f363eca497` (tree
+`21a56fb438a56dde0722a7b0e7944261530db9ce`) incorporates main
+`2fc3ac69f689487bdc2f69b3ae1bd24bf33d768a` (tree
+`26532b7979b7076a40d39187d7d2ee0d90c4800f`, PR #332). The only upstream
+delta was RUST-IR-045 (Rust Track and its task-owned evidence). Native, Ada,
+Python, their checkout tests, coverage tooling, and live Python predecessor
+records were byte-identical across the merge. The native export map is
+unchanged against both bases. The completion and sanitizer logs retain their
+original source identities; no new sanitizer run was needed.
+
+On the clean integrated tree, `/tmp/py-mel-046/integrated/` records:
+
+| Gate | Exit | Result |
+| --- | ---: | --- |
+| Final newline, documentation source integrity, and `git diff --check origin/main HEAD` | 0 | Clean |
+| `make check-mel-api-coverage` | 0 | 103 IR and 86 MEL tests |
+| `python3 scripts/check_mel_api_coverage.py` | 0 | Standalone validation passed |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | 0 | Same scoped delta against `2fc3ac6` |
+| `make test-rust` | 0 | 1,157 passed, 19 ignored, none failed |
+
+The pinned documentation build, standalone manifest verification, and runtime
+Python reference qualification all exited 0 on the same integrated commit
+(`/tmp/py-mel-046/docs-integrated/`). The integrated manifest SHA-256 is
+`3d9c4f45690e242fd156a55a865ba3079c98f25b4402398e3123643faa5de873`;
+the Python reference still has 288 exports, 274 methods and 45 properties.
+
+Python and native tests, ownership and lifetime controls, production ABI
+comparison, sanitizer results, Ada validation and Alire results carry forward
+from `23bfda8`. The merge did not change those sources, test harnesses,
+workflows, or native build inputs. The final task-note-only commit does not
+change those inputs; the documentation tests and both MEL validators are
+checked again on the delivery evidence.
+
+### Sanitizers
+
+The test facade and mock were built out of tree with Clang 19.1.7 Debug from
+native tree `389d691c60727ff7d4297af50836ac0c90dab135`, using:
+
+```text
+-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -shared-libasan
+```
+
+Python preloaded `libclang_rt.asan-x86_64.so` and used
+`UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`. Each process had a fresh,
+empty `PYTHONPYCACHEPREFIX` and `PYTHONDONTWRITEBYTECODE=1`.
+
+| Selection | Leak detection | Result |
+| --- | --- | --- |
+| All 44 focused tests (boundary and compiled mock) | `detect_leaks=0` | 44/44 |
+| 12 fully releasing compiled-mock cases, one process each | `detect_leaks=1` | 12/12 leak-clean |
+| 6 intentionally retaining uncertain cases (`fail`, `throw`, `not-supported`, `finalize-failure`, `explicit-then-gc`, `drain-provider-fail`) | `detect_leaks=0` | 6/6; no leak claim |
+| Native `image_checkout_*` CTest, releasing | `detect_leaks=1` | 17/17 |
+| Native retaining (`fail`, `throw`, `not-supported`, `drain-fail`, `drain-provider-fail`, `hold-exhaustion`) | `detect_leaks=0` | 6/6 |
+
+There were no ASan/UBSan reports, and no suppressions were added. In the
+retaining cases, an uncertain release keeps the callback wrapper, storage and
+provider graph for the process lifetime. The mock logs confirm that the
+provider is neither destroyed nor unloaded in those cases.
+
+The first sanitizer harness attempt did not set `AMS_MEL_TEST_LIFETIME_LOG`
+for direct scenario invocations. As a result, every case failed in `setUp`
+before making a native call. The corrected harness sets the variable before
+each process starts.
+
+### ThreadSanitizer (non-gating)
+
+The repository has no mandatory complete TSan gate. NATIVE-QA-004 records that
+the complete matrix is not qualified and lists pre-existing findings. A
+focused GCC 14.2 `-O0 -fsanitize=thread` build of the facade, IR mock and
+checkout test was run with `TSAN_OPTIONS=halt_on_error=1`.
+
+- **Native checkout CTest: 21/23 passed.**
+  - `image_checkout_wait-close` reproduced pre-existing finding F4 from
+    NATIVE-QA-004: `std::exchange` in receiver Close races the C test's read of
+    a global handle. NATIVE-QA-004 classifies this as test handle sharing, and
+    this task changes neither file.
+  - `image_checkout_allocation` did not run because it was not part of the
+    focused build targets.
+- **Python: 17/17 passed.** This is every compiled-mock scenario except the
+  example, with the TSan runtime preloaded.
+
+These results do not qualify the code under TSan.
+
+## Scope and limits
+
+- Qualification covers Linux x86-64, CPython 3.13.5 and the compiled mock only.
+  There is no claim for real providers, hardware, 32-bit platforms or other
+  platforms.
+- There is no claim of callback quiescence. Concurrent use of one Python
+  wrapper is not supported.
+- This task covers opaque checkout only. It excludes pixel-bearing FrameLease,
+  full-frame snapshot conversion, higher bit depths and StackedImage
+  acquisition.
+- Bridge-internal concurrency, fault-injection and reserve-exhaustion cases
+  remain native evidence; see the list above.
+- The `BufferFlag` and `Return` representations remain unverified in Python.
