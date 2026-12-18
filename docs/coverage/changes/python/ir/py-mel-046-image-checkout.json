@@ -2,7 +2,7 @@
   "task": "py-mel-046-image-checkout",
   "evidence": "docs/py-mel-046-image-checkout.md",
   "reason": "Expose the existing opaque control-only Image checkout ABI through unique Python receiver and lease owners with exact release reconciliation; no pixel, header or address access.",
-  "qualification": "Compiled IR mock: 18 isolated checkout021 scenarios (admission, FIFO, overflow, drain, teardown orders, parent collection, reentry, Fail/NotSupported/exception retention), injected hostile native outputs and 18 mutation controls; no real provider.",
+  "qualification": "Compiled IR mock: 18 isolated checkout021 scenarios (admission, FIFO, overflow, drain, teardown orders, parent collection, reentry, Fail/NotSupported/exception retention), injected hostile native outputs and 20 mutation controls (including both reentrant Close admission checks); no real provider.",
   "changes": [
     {
       "layer": "python",
@@ -27,7 +27,7 @@
     {
       "path": "python/ams_mel/_image_checkout.py",
       "unit": "@context",
-      "sha256": "963073933883fdd7808611e7a3371132920847e3b487f549d5f478808298aee3",
+      "sha256": "1304cb3d84e48d54e8b6e56b9bbf729d6d863286983aef21e0339ac76ee70702",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()"
       ],
@@ -159,7 +159,7 @@
     {
       "path": "python/ams_mel/_image_checkout.py",
       "unit": "ImageCheckoutLease.close",
-      "sha256": "b8b104f4def8b45983ac58f514c18e27ac228b94922fd20e5ae7ba8f1e31b654",
+      "sha256": "218ebe91ec468a4543146e6688e86873d6d9e7f178f906e09e0e51a4b02d97a0",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()"
       ],
@@ -1094,7 +1094,7 @@
     {
       "path": "python/tests/test_ir_image_checkout.py",
       "unit": "Scenario.receiver_last",
-      "sha256": "eccaf0268215fcd68eb17064ea170900106711ab9c405b4904e360da6b29cf12",
+      "sha256": "55f763df72783f4f1bd8e69c1086dde5743f8ab90e542d8d07cf39427715c1d8",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()"
       ],
@@ -1381,6 +1381,17 @@
       "path": "python/examples/image_checkout.py",
       "unit": "main",
       "sha256": "db7f1a37cb57efaa4369924a1f131beaf3c3e6f0e858184b7840ca390a347fa8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReleaseBoundaryTests.test_reentrant_close_preparation_rechecks_both_owners",
+      "sha256": "183cf746da3b509bd69fc0cd64091db87c9ebc914ade28121251f1ab39614f07",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()"
       ],

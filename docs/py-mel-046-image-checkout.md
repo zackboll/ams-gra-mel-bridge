@@ -90,8 +90,11 @@ starts at `UINT32_MAX`, which maps to `None`, including on a provider
 exception. Unknown values remain integers. `is_open` reports ownership after a
 failure.
 
-Each Close first marks its owner consumed and calls native code once. It then
-checks the handle slot before interpreting the status or diagnostic:
+Each Close checks ownership again after diagnostic preparation, which may
+reenter Close. If the nested call consumed or disarmed the owner, the outer
+Close returns without another native call. Otherwise Close marks the owner
+consumed and calls native code once. It then checks the handle slot before
+interpreting the status or diagnostic:
 
 | Slot after the call | Status / Return | Outcome |
 | --- | --- | --- |
@@ -116,8 +119,14 @@ Neither owner can be constructed directly, copied or pickled. Neither keeps a
 reference to the Python Image, Session, ChannelView or receiver. Instead, the
 native receiver and each lease retain the native graph they need. A lease
 therefore survives receiver Close, Session Close and collection of these
-Python objects. It also survives Image Close, which becomes possible after the
-Buffer is unregistered.
+Python objects. Native retention is not permission to close the Image early.
+A registered application Buffer causes Image Close to be refused with
+`PROVIDER_FAILED`; the Image still owns its handle. A queued or acquired
+checkout can prevent unregistering that Buffer. Release live leases, drain
+queued obligations, and unregister before closing the Image. By contrast, a
+successful Image Close leaves a separate receiver open; receive reports
+`STREAM_STOPPED` after its queue drains. This is not a claim that a live lease
+on a registered Buffer can accompany a successful Image Close.
 
 The context managers close on exit and preserve an exception raised in the
 `with` body. A finalizer makes one silent attempt only while its owner is
@@ -159,7 +168,9 @@ successful run prints `checkout released; application Buffer unregistered`.
 
 ## Tests
 
-`python/tests/test_ir_image_checkout.py` contains 42 tests.
+`python/tests/test_ir_image_checkout.py` contains 43 tests. The R1 Close
+admission regression exercises receiver and lease reentry, both after inner
+success and after an interrupted inner call that leaves a non-null slot.
 
 **Public surface (5 tests)**
 
@@ -227,8 +238,10 @@ These native cases exercise bridge internals and are not repeated in Python:
 For those cases, Python relies on the unchanged native result. The
 `STREAM_STOPPED` wakeup race in `wait-close` remains native-only evidence.
 
-`scripts/test_image_checkout_python_mutations.py` provides 18 controls. Each
+`scripts/test_image_checkout_python_mutations.py` provides 20 controls. Each
 must pass intact, fail when mutated and pass again when restored. They cover:
+
+- removing the post-preparation admission check, separately for each Close;
 
 - retrying an interrupted release;
 - a finalizer release after a consuming failure;
@@ -280,7 +293,7 @@ change. No declaration becomes `complete`.
 - GPU/RDMA Buffer access;
 - real-provider support.
 
-The record has 118 checkpoints:
+The original record had 118 checkpoints:
 
 - every `_image_checkout.py` unit except one;
 - the `_image.py` context and `ImageStream.open_checkout_receiver`;

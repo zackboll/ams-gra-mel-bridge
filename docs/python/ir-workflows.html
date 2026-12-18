@@ -72,9 +72,14 @@
     or layout. While it is outstanding, unregister is refused.
     {{api:ImageCheckoutLease.close}} releases it at most once and raises
     {{api:CheckoutReleaseError}} with the exact native status and provider Return.
-    A refused, failed or uncertain release is never retried. Leases and the
-    receiver survive closing their Python parents. Close leases, then the receiver
-    (which drains queued checkouts), then unregister the Buffer.
+    Never retry a consumed or uncertain release. Only an exact pre-admission
+    refusal leaves the lease open for a later Close.</p>
+    <p>A lease survives receiver or Session Close without retaining those Python
+    objects. A successful {{api:ImageStream.close}} leaves the receiver open,
+    but reception ends once its FIFO drains. With a registered application Buffer,
+    Image Close is refused and the Image stays open. Disable the channel, close
+    live leases and the receiver (which drains queued checkouts), and unregister
+    the Buffer before closing the Image.
     {{api:ImageCheckoutReceiver.counters}} returns {{api:ImageCheckoutCounters}}.</p>
   </section>
 

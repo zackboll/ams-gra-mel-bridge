@@ -196,9 +196,12 @@ class ImageCheckoutReceiver:
 
     Created by :meth:`ImageStream.open_checkout_receiver`. The native receiver
     retains the Image and Session graph it needs; this object references no
-    Python ImageStream, Session or ChannelView, so it stays usable after they
-    are closed or collected. A logical Image Stop still ends reception after
-    the FIFO drains. There is no Python queue, callback, worker or lock.
+    Python ImageStream, Session or ChannelView. A successful
+    :meth:`ImageStream.close` does not close the receiver, but ends reception
+    after the FIFO drains, as does Image Stop. With a registered application
+    Buffer, Image Close is refused and the Image stays open; an outstanding
+    checkout can prevent unregistering that Buffer. There is no Python queue,
+    callback, worker or lock.
 
     Serialize :meth:`receive`, :meth:`counters` and :meth:`close` on this
     owner, with at most one Receive at a time; the GIL is not a lifetime or
@@ -306,6 +309,9 @@ class ImageCheckoutReceiver:
         if not self.is_open:
             return
         diagnostic, required, required_pointer = _prepare_diagnostic("close")
+        # Preparation can reenter Close and consume or disarm this owner.
+        if not self.is_open:
+            return
         original = self._owner.value
         # Disarm before entry: only a proven refusal restores the owner.
         self._state = "consumed"
@@ -349,11 +355,13 @@ class ImageCheckoutLease:
     unregisters or closes it. It exposes no address, bytes, view, dimensions,
     header or layout: the opaque checkout contract establishes none of them.
 
-    The receiver and the public Image, Session and ChannelView are not
-    referenced; the native lease pins the graph it needs, so a lease survives
-    their Close. While it is open, unregistering the application Buffer is
-    refused. Serialize :meth:`close` on this owner. Copying and pickling are
-    rejected.
+    The lease has no Python parent references. Its native retention lets it
+    survive receiver or Session Close. This does not bypass Image Close
+    admission: an outstanding checkout can prevent unregistering its
+    application Buffer. While that Buffer is registered,
+    :meth:`ImageStream.close` is refused and the Image stays open. Release
+    the lease and resolve the registration before closing the Image.
+    Serialize :meth:`close` on this owner. Copying and pickling are rejected.
 
     Prefer an explicit :meth:`close` to observe the release result.
     Finalization is only one best-effort release attempt that cannot report a
@@ -410,6 +418,9 @@ class ImageCheckoutLease:
             diagnostic, required, required_pointer = _prepare_diagnostic("release")
         except MelError as error:
             raise CheckoutReleaseError(error.kind, error.diagnostic) from error
+        # Preparation can reenter Close and consume or disarm this owner.
+        if not self.is_open:
+            return
         original = self._owner.value
         self._result.value = _NO_PROVIDER_RETURN
         # Disarm before entry: only a proven refusal restores the owner.

@@ -483,9 +483,18 @@ class ImageCheckoutReferenceTests(unittest.TestCase):
         self.assertIn(b"ImageCheckoutReceiver.html", files["api/ImageStream.html"])
         self.assertIn(b"ImageCheckoutLease.html", files["api/ImageCheckoutReceiver.html"])
         self.assertIn(b"HostBuffer.html", files["api/ImageCheckoutLease.html"])
-        for page in ("api/ImageCheckoutReceiver.html", "api/ImageCheckoutLease.html"):
-            self.assertNotIn(b"IrImageCheckout", files[page])
+        receiver_page = files["api/ImageCheckoutReceiver.html"]
+        lease_page = files["api/ImageCheckoutLease.html"]
+        for page in (receiver_page, lease_page):
+            self.assertNotIn(b"IrImageCheckout", page)
+            self.assertIn(b"ImageStream.html#close", page)
+        self.assertIn(b"does not close the receiver", receiver_page)
+        self.assertIn(b"the Image stays open", receiver_page)
+        self.assertIn(b"the Image stays open", lease_page)
         guide = files["ir-workflows.html"]
+        self.assertIn(b"leaves the receiver open", guide)
+        self.assertIn(b"Image Close is refused and the Image stays open", guide)
+        self.assertIn(b"api/ImageStream.html#close", guide)
         self.assertIn(b'id="image-checkout"', guide)
         for anchor in (b"api/ImageStream.html#open_checkout_receiver", b"api/ImageCheckoutLease.html#close",
                        b"api/CheckoutReleaseError.html"):

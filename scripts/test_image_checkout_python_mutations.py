@@ -28,7 +28,21 @@ RECEIVER_EXIT = (CHECKOUT, '        """Close on exit without masking')
 SWAPPED = ("int(raw.queue_overflow),\n            int(raw.callbacks_rejected),",
            "int(raw.callbacks_rejected),\n            int(raw.queue_overflow),")
 # (name, (file, marker), old, new, test, expected failure text)
+_POST_PREPARATION_GUARD = (
+    "        # Preparation can reenter Close and consume or disarm this owner.\n"
+    "        if not self.is_open:\n"
+    "            return\n"
+    "        original = self._owner.value"
+)
+_REENTRANT_CLOSE_TEST = "ReleaseBoundaryTests.test_reentrant_close_preparation_rechecks_both_owners"
 MUTATIONS = (
+    # An inner Close already consumed or disarmed the outer Close's owner.
+    ("omit-receiver-close-recheck", RECEIVER_CLOSE, _POST_PREPARATION_GUARD,
+     "        original = self._owner.value", _REENTRANT_CLOSE_TEST,
+     "native Close dispatched after reentrant Close"),
+    ("omit-lease-close-recheck", LEASE_CLOSE, _POST_PREPARATION_GUARD,
+     "        original = self._owner.value", _REENTRANT_CLOSE_TEST,
+     "native Close dispatched after reentrant Close"),
     # Accidental duplicate release.
     ("retry-interrupted-release", LEASE_CLOSE, 'self._state = "consumed"\n', 'self._state = "live"\n',
      "ReleaseBoundaryTests.test_interrupted_close_is_uncertain_and_never_retried", "interrupted release retried"),

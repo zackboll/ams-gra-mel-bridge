@@ -447,6 +447,53 @@ class ReleaseBoundaryTests(unittest.TestCase):
                 owner.__del__()
                 self.assertEqual(owner._close_function.call_count, 1, "interrupted release retried")
 
+    def test_reentrant_close_preparation_rechecks_both_owners(self):
+        real_create = c.create_string_buffer
+        for make_owner, handle, has_return in ((fake_receiver, 0x2000, False), (fake_lease, 0x3000, True)):
+            for interrupted in (False, True):
+                with self.subTest(owner=make_owner.__name__, interrupted=interrupted):
+                    calls = []
+                    entered = False
+
+                    def dispatch(slot, *outputs):
+                        calls.append(slot.contents.value)
+                        if interrupted and len(calls) == 1:
+                            # Leave a non-null slot but no usable owner.
+                            raise KeyboardInterrupt
+                        slot.contents.value = None
+                        diagnostic, _, required = outputs[-3:]
+                        if has_return:
+                            outputs[0].contents.value = 0
+                        if diagnostic is not None:
+                            reply(diagnostic, required)
+                        # Even a duplicate dispatch returns a coherent result,
+                        # so the explicit call-count assertion detects it.
+                        return OK
+
+                    owner = make_owner(self, mock.Mock(side_effect=dispatch))
+
+                    def prepare(*args):
+                        nonlocal entered
+                        diagnostic = real_create(*args)
+                        if not entered:
+                            entered = True
+                            if interrupted:
+                                with self.assertRaises(KeyboardInterrupt):
+                                    owner.close()
+                            else:
+                                owner.close()
+                        return diagnostic
+
+                    with mock.patch.object(_image_checkout._ctypes, "create_string_buffer", side_effect=prepare):
+                        owner.close()
+                    self.assertEqual(calls, [handle], "native Close dispatched after reentrant Close")
+                    self.assertFalse(owner.is_open)
+                    if has_return:
+                        self.assertEqual(owner._result.value, ABSENT if interrupted else 0)
+                    owner.close()
+                    owner.__del__()
+                    self.assertEqual(calls, [handle], "closed owner dispatched again")
+
     def test_oversized_failure_diagnostic_is_never_replayed(self):
         lease = fake_lease(self)
         lease._close_function = mock.Mock(side_effect=self.native(CONSUMED, FAILED_STATUS, 2, b"prefix", 8192))
@@ -845,6 +892,7 @@ class Scenario(unittest.TestCase):
         session, image = self.open("receiver-last")
         receiver = image.open_checkout_receiver(1, 1)
         image.close()
+        self.assertFalse(image.is_open)
         session.close()
         self.assertTrue(receiver.is_open)
         self.assertEqual(self.count("library_unloaded"), 0)  # native receiver retains the graph
