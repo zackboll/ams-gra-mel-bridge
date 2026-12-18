@@ -3215,7 +3215,7 @@
     {
       "path": "python/examples/image_representation_snapshot.py",
       "unit": "@context",
-      "sha256": "93915ca251617752d9733b132374e224cec60b4ddd0a09d26e3fd7dbd113d9df",
+      "sha256": "d59cd67de4fcd23831812318b7e95da0ff973305d7de064413fc1a8f3dc471c7",
       "affected": [
         "ir:profile:Higher-bit-depth monochrome"
       ],
@@ -3278,7 +3278,7 @@
     {
       "path": "python/tests/test_ir_image_representation.py",
       "unit": "@context",
-      "sha256": "e158c4e9f198ccb464de650a46117bb985803cd1ed79104a518b864847785947",
+      "sha256": "09bcfd18c0433d844e665f47ee6164d0e78505457fd70b605a2a7289a9dcaca8",
       "affected": [
         "ir:profile:Higher-bit-depth monochrome"
       ],
