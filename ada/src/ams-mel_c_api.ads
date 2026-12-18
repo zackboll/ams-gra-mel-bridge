@@ -323,6 +323,9 @@ private package AMS.MEL_C_API is
      Track_Handle (System.Null_Address);
    --  IRMEL-ADA-016: opaque StackedImage foundation owner.
    type Stacked_Handle is new System.Address;
+   type Stack_Header_Handle is new System.Address;
+   Null_Stack_Header                       : constant Stack_Header_Handle :=
+     Stack_Header_Handle (System.Null_Address);
    Null_Stacked                            : constant Stacked_Handle :=
      Stacked_Handle (System.Null_Address);
    --  IRMEL-ADA-011: opaque SchedulingChannel foundation owner.
@@ -433,6 +436,13 @@ private package AMS.MEL_C_API is
    type UCI_ID_V1 is record
       UUID              : Byte_Array_16;
       Descriptive_Label : String_View_V1;
+   end record
+   with Convention => C;
+   type IR_Stack_Header_V1 is record
+      Capability_ID, Activity_ID                                   : UCI_ID_V1;
+      Stack_ID, Packed_Pixels_Size, Width, Height, Dead_Pixel_Mask : Interfaces.Unsigned_32;
+      Platform_ID, Stack_Depth                                     : Interfaces.Unsigned_16;
+      TXA_FOM, Bit_Depth, Pixel_Depth                              : Interfaces.Unsigned_8;
    end record
    with Convention => C;
    type Span_V1 is record
@@ -2562,6 +2572,28 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_stacked_open";
+   function IR_Stacked_Open_Listener
+     (Session             : Session_Handle;
+      Config              : access constant IR_Stacked_Config_V1;
+      Queue_Capacity      : Size_T;
+      Output              : access Stacked_Handle;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stacked_open_listener";
+   function IR_Stacked_Receive_Header
+     (Handle              : Stacked_Handle;
+      Timeout_MS          : Interfaces.Unsigned_32;
+      Output              : access Stack_Header_Handle;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stacked_receive_header";
+   function IR_Stack_Header_View
+     (Handle : Stack_Header_Handle; Output : access IR_Stack_Header_V1) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stack_header_view";
+   function IR_Stack_Header_Close (Handle : access Stack_Header_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stack_header_close";
    function IR_Stacked_Enable
      (Handle              : Stacked_Handle;
       Diagnostic          : System.Address;

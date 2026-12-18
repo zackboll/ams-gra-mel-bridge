@@ -2,6 +2,7 @@ with Ada.Strings.Unbounded;
 with Ada.Unchecked_Conversion;
 with AMS.MEL.IR.Capability_Conversion;
 with Interfaces.C;
+with Interfaces.C.Strings;
 with System;
 
 package body AMS.MEL.IR.Stacked_Image is
@@ -46,7 +47,9 @@ package body AMS.MEL.IR.Stacked_Image is
       return Stacked_Config
    is ((Channel_ID, Platform_ID, Sensor_Location));
 
-   function Open (Parent : Session; Config : Stacked_Config) return Stacked_Channel is
+   function Attach
+     (Parent : Session; Config : Stacked_Config; Depth : Natural) return Stacked_Channel
+   is
       Channel_Label  : aliased constant String := US.To_String (Config.Channel.Label);
       Platform_Label : aliased constant String := US.To_String (Config.Platform.Label);
       Key            : aliased constant String := US.To_String (Config.Location.Key_Value);
@@ -62,24 +65,119 @@ package body AMS.MEL.IR.Stacked_Image is
           String_View (System_Name)));
       D              : aliased Fixed_Diagnostic := [others => Interfaces.C.nul];
       Required       : aliased C.Size_T := 0;
+      Status         : Interfaces.Integer_32;
    begin
       if Parent.Handle = C.Null_Session then
          raise Provider_Error with "provider session is closed";
       end if;
       return Result : Stacked_Channel do
-         if C.IR_Stacked_Open
-              (Parent.Handle,
-               Raw'Access,
-               Result.Handle'Access,
-               D'Address,
-               D'Length,
-               Required'Access)
-           /= C.Success
-         then
+         if Depth = 0 then
+            Status :=
+              C.IR_Stacked_Open
+                (Parent.Handle,
+                 Raw'Access,
+                 Result.Handle'Access,
+                 D'Address,
+                 D'Length,
+                 Required'Access);
+         else
+            Status :=
+              C.IR_Stacked_Open_Listener
+                (Parent.Handle,
+                 Raw'Access,
+                 C.Size_T (Depth),
+                 Result.Handle'Access,
+                 D'Address,
+                 D'Length,
+                 Required'Access);
+         end if;
+         if Status /= C.Success then
             raise Provider_Error with Message (D);
          end if;
       end return;
+   end Attach;
+
+   function Open (Parent : Session; Config : Stacked_Config) return Stacked_Channel is
+   begin
+      return Attach (Parent, Config, 0);
    end Open;
+
+   function Open_With_Listener
+     (Parent : Session; Config : Stacked_Config; Queue_Capacity : Listener_Capacity := 16)
+      return Stacked_Channel is
+   begin
+      return Attach (Parent, Config, Queue_Capacity);
+   end Open_With_Listener;
+
+   function Receive_Header
+     (Channel : Stacked_Channel; Timeout_MS : Interfaces.Unsigned_32 := 0) return Stack_Header
+   is
+      Native : aliased C.Stack_Header_Handle := C.Null_Stack_Header;
+      Raw    : aliased C.IR_Stack_Header_V1;
+      D      : aliased Fixed_Diagnostic := [others => Interfaces.C.nul];
+      Status : Interfaces.Integer_32;
+
+      function Copy_ID (Value : C.UCI_ID_V1) return UCI_ID is
+         function To_Chars is new
+           Ada.Unchecked_Conversion (System.Address, Interfaces.C.Strings.chars_ptr);
+         use type C.Size_T;
+         Label : constant C.String_View_V1 := Value.Descriptive_Label;
+      begin
+         return
+           Create_UCI_ID
+             (UUID (Value.UUID),
+              (if Label.Size = 0
+               then ""
+               else Interfaces.C.Strings.Value (To_Chars (Label.Data), Label.Size)));
+      end Copy_ID;
+
+      procedure Release is
+         Ignored : constant Interfaces.Integer_32 := C.IR_Stack_Header_Close (Native'Access);
+      begin
+         null;
+      end Release;
+   begin
+      Status :=
+        C.IR_Stacked_Receive_Header
+          (Channel.Handle, Timeout_MS, Native'Access, D'Address, D'Length, null);
+      case Status is
+         when C.Success        =>
+            null;
+
+         when C.Timeout        =>
+            raise Timeout_Error;
+
+         when C.Stream_Stopped =>
+            raise Stream_Stopped;
+
+         when others           =>
+            raise Provider_Error with Message (D);
+      end case;
+      if C.IR_Stack_Header_View (Native, Raw'Access) /= C.Success then
+         raise Provider_Error with "invalid native stack header";
+      end if;
+      return
+         Result : constant Stack_Header :=
+           (Copy_ID (Raw.Capability_ID),
+            Copy_ID (Raw.Activity_ID),
+            Raw.Stack_ID,
+            Raw.Packed_Pixels_Size,
+            Raw.Width,
+            Raw.Height,
+            Raw.Dead_Pixel_Mask,
+            Raw.Platform_ID,
+            Raw.Stack_Depth,
+            Raw.TXA_FOM,
+            Raw.Bit_Depth,
+            Raw.Pixel_Depth)
+      do
+         Release;
+      end return;
+   exception
+      when others =>
+         Release;
+         raise;
+   end Receive_Header;
 
    function Is_Open (Channel : Stacked_Channel) return Boolean
    is (Channel.Handle /= C.Null_Stacked);

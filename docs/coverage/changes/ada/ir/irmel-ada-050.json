@@ -1,0 +1,1318 @@
+{
+  "task": "irmel-ada-050",
+  "evidence": "docs/irmel-ada-050-stacked-image-listener.md",
+  "reason": "Add opt-in bounded StackedImage header delivery and exact Buffer return without assuming a stack pixel storage contract.",
+  "qualification": "Compiled C11 and safe Ada synthetic mock profile only; Rust and Python declarations are raw ABI mirrors.",
+  "changes": [
+    {
+      "id": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+      "layer": "native",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Bounded copied stack headers and Buffer return only; no stack payload format or storage exposure.",
+        "abi": "ams_mel_ir_stacked_receive_header",
+        "public": "native/src/ir_stacked.cpp",
+        "symbol": "ams_mel_ir_stacked_receive_header",
+        "dispatch": "native/src/ir_stacked.cpp",
+        "test": "native/tests/test_ir_stack_listener.c"
+      }
+    },
+    {
+      "id": "ir:type:ams::iface::irmel::StackFrameHeader",
+      "layer": "native",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)"
+      },
+      "audit": {
+        "contract": "All twelve pinned header fields including both complete UCI IDs; getters and setter/constructor values represented as receive snapshots.",
+        "limitations": "No stack storage or format inferred from header values; label text must be valid UTF-8 without NUL.",
+        "operation": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "nested": [
+          "common:type:ams::iface::mel::UCI_ID"
+        ],
+        "public": "native/include/ams_mel/abi.h",
+        "symbol": "ams_mel_ir_stack_header_v1",
+        "conversion": "native/src/ir_stacked.cpp",
+        "test": "native/tests/test_ir_stack_listener.c",
+        "probe": "check_header",
+        "facets": {
+          "ff7292c4b7ba145d2b9f": {
+            "state": "represented",
+            "target": "ams_mel_ir_stack_header_v1"
+          },
+          "2981f14f1bf80a8c26b3": {
+            "state": "represented",
+            "target": "platform_id"
+          },
+          "9d0ec29490803bbaadc0": {
+            "state": "represented",
+            "target": "platform_id"
+          },
+          "2c38619a4afa8b71c063": {
+            "state": "represented",
+            "target": "txa_fom"
+          },
+          "2ed4755ffb600d52aa23": {
+            "state": "represented",
+            "target": "txa_fom"
+          },
+          "3169545e14aea7dc40ae": {
+            "state": "represented",
+            "target": "stack_depth"
+          },
+          "7e833ef9b098b5069108": {
+            "state": "represented",
+            "target": "stack_depth"
+          },
+          "ac45c7e11ac6e05e9c72": {
+            "state": "represented",
+            "target": "capability_id"
+          },
+          "cc1b7f9b2c6b9b2ca205": {
+            "state": "represented",
+            "target": "capability_id"
+          },
+          "bdbca2985a254d0eef65": {
+            "state": "represented",
+            "target": "activity_id"
+          },
+          "a92effcd31146e950b4b": {
+            "state": "represented",
+            "target": "activity_id"
+          },
+          "c4f1915aac39bfd93908": {
+            "state": "represented",
+            "target": "stack_id"
+          },
+          "00214958007a2ce9d639": {
+            "state": "represented",
+            "target": "stack_id"
+          },
+          "cf124bfdfd26159a12c3": {
+            "state": "represented",
+            "target": "packed_pixels_size"
+          },
+          "7b564df8d649fec301ea": {
+            "state": "represented",
+            "target": "packed_pixels_size"
+          },
+          "15865ad9cd673c8800c0": {
+            "state": "represented",
+            "target": "width"
+          },
+          "1fa5547aca04dc6be6ba": {
+            "state": "represented",
+            "target": "width"
+          },
+          "dfbb36128b33caa70990": {
+            "state": "represented",
+            "target": "height"
+          },
+          "f48c6c3f81309a1b22fc": {
+            "state": "represented",
+            "target": "height"
+          },
+          "ef498df94dd793e8d53e": {
+            "state": "represented",
+            "target": "bit_depth"
+          },
+          "ef93cc066c221a7f3a1a": {
+            "state": "represented",
+            "target": "bit_depth"
+          },
+          "bcab0ee48ced87f7d220": {
+            "state": "represented",
+            "target": "pixel_depth"
+          },
+          "7d4a1e6f6fa18ed164eb": {
+            "state": "represented",
+            "target": "pixel_depth"
+          },
+          "62129f3c60407bf90508": {
+            "state": "represented",
+            "target": "dead_pixel_mask"
+          },
+          "c7cdd40121c949bb6e02": {
+            "state": "represented",
+            "target": "dead_pixel_mask"
+          }
+        }
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+      "layer": "ada",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Bounded copied stack headers and Buffer return only; no stack payload format or storage exposure.",
+        "abi": "ams_mel_ir_stacked_receive_header",
+        "public": "ada/src/ams-mel-ir-stacked_image.ads",
+        "symbol": "Receive_Header",
+        "dispatch": "ada/src/ams-mel-ir-stacked_image.adb",
+        "test": "ada/tests/src/ams_mel_ir_stack_listener_example.adb"
+      }
+    },
+    {
+      "id": "ir:type:ams::iface::irmel::StackFrameHeader",
+      "layer": "ada",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)"
+      },
+      "audit": {
+        "contract": "All twelve pinned header fields including both complete UCI IDs; getters and setter/constructor values represented as receive snapshots.",
+        "limitations": "No stack storage or format inferred from header values; label text must be valid UTF-8 without NUL.",
+        "operation": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "nested": [
+          "common:type:ams::iface::mel::UCI_ID"
+        ],
+        "public": "ada/src/ams-mel-ir-stacked_image.ads",
+        "symbol": "Stack_Header",
+        "conversion": "ada/src/ams-mel-ir-stacked_image.adb",
+        "test": "ada/tests/src/ams_mel_ir_stack_listener_example.adb",
+        "probe": "AMS_MEL_IR_Stack_Listener_Example",
+        "facets": {
+          "ff7292c4b7ba145d2b9f": {
+            "state": "represented",
+            "target": "Stack_Header"
+          },
+          "2981f14f1bf80a8c26b3": {
+            "state": "represented",
+            "target": "platform_id"
+          },
+          "9d0ec29490803bbaadc0": {
+            "state": "represented",
+            "target": "platform_id"
+          },
+          "2c38619a4afa8b71c063": {
+            "state": "represented",
+            "target": "txa_fom"
+          },
+          "2ed4755ffb600d52aa23": {
+            "state": "represented",
+            "target": "txa_fom"
+          },
+          "3169545e14aea7dc40ae": {
+            "state": "represented",
+            "target": "stack_depth"
+          },
+          "7e833ef9b098b5069108": {
+            "state": "represented",
+            "target": "stack_depth"
+          },
+          "ac45c7e11ac6e05e9c72": {
+            "state": "represented",
+            "target": "capability_id"
+          },
+          "cc1b7f9b2c6b9b2ca205": {
+            "state": "represented",
+            "target": "capability_id"
+          },
+          "bdbca2985a254d0eef65": {
+            "state": "represented",
+            "target": "activity_id"
+          },
+          "a92effcd31146e950b4b": {
+            "state": "represented",
+            "target": "activity_id"
+          },
+          "c4f1915aac39bfd93908": {
+            "state": "represented",
+            "target": "stack_id"
+          },
+          "00214958007a2ce9d639": {
+            "state": "represented",
+            "target": "stack_id"
+          },
+          "cf124bfdfd26159a12c3": {
+            "state": "represented",
+            "target": "packed_pixels_size"
+          },
+          "7b564df8d649fec301ea": {
+            "state": "represented",
+            "target": "packed_pixels_size"
+          },
+          "15865ad9cd673c8800c0": {
+            "state": "represented",
+            "target": "width"
+          },
+          "1fa5547aca04dc6be6ba": {
+            "state": "represented",
+            "target": "width"
+          },
+          "dfbb36128b33caa70990": {
+            "state": "represented",
+            "target": "height"
+          },
+          "f48c6c3f81309a1b22fc": {
+            "state": "represented",
+            "target": "height"
+          },
+          "ef498df94dd793e8d53e": {
+            "state": "represented",
+            "target": "bit_depth"
+          },
+          "ef93cc066c221a7f3a1a": {
+            "state": "represented",
+            "target": "bit_depth"
+          },
+          "bcab0ee48ced87f7d220": {
+            "state": "represented",
+            "target": "pixel_depth"
+          },
+          "7d4a1e6f6fa18ed164eb": {
+            "state": "represented",
+            "target": "pixel_depth"
+          },
+          "62129f3c60407bf90508": {
+            "state": "represented",
+            "target": "dead_pixel_mask"
+          },
+          "c7cdd40121c949bb6e02": {
+            "state": "represented",
+            "target": "dead_pixel_mask"
+          }
+        }
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+      "layer": "rust",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "raw_binding_only",
+        "qualification": "not_established",
+        "abi": "ams_mel_ir_stacked_receive_header",
+        "raw": "rust/ams-mel-sys/src/lib.rs"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "raw_binding_only",
+        "qualification": "not_established",
+        "abi": "ams_mel_ir_stacked_receive_header",
+        "raw": "python/ams_mel/_native_ir.py"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "ada/src/ams-mel-ir-stacked_image.adb",
+      "unit": "@context",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "c1e074d3a59453ea9e13bb1745b5e71b3807522bcd463c8bac050900aed7dc4a"
+    },
+    {
+      "path": "ada/src/ams-mel-ir-stacked_image.adb",
+      "unit": "ams.mel.ir.stacked_image.attach",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "26b7a5824b0000c6883eb0eef2342e0c8912987da06184f16491afef05f6c857"
+    },
+    {
+      "path": "ada/src/ams-mel-ir-stacked_image.adb",
+      "unit": "ams.mel.ir.stacked_image.open",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "7ee860ffcf11b7dfd5b70f3bad5a8855acd071f3cd3386ae74d6f49e28e0ef0e"
+    },
+    {
+      "path": "ada/src/ams-mel-ir-stacked_image.adb",
+      "unit": "ams.mel.ir.stacked_image.open_with_listener",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "c837f59b2d58e302ad23c9bb0d30ffd41e858479ee70f44b73e71f214698f6b6"
+    },
+    {
+      "path": "ada/src/ams-mel-ir-stacked_image.adb",
+      "unit": "ams.mel.ir.stacked_image.receive_header",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "6ea6f2e258af0ae7099565818ebe7b569b0bf90718e3329076b34585968612cc"
+    },
+    {
+      "path": "ada/src/ams-mel-ir-stacked_image.ads",
+      "unit": "file",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "61b884dd72cff52d10f62c47dc1d8dd440d4d18b7decdde1fb440ac28c988e89"
+    },
+    {
+      "path": "ada/src/ams-mel_c_api.ads",
+      "unit": "file",
+      "predecessors": [
+        "irmel-ada-049"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "2ffcfdc55f5086a3612521a201437b32dfb59b0f473d7f44673ec9416cae95c0"
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_stack_listener_example.adb",
+      "unit": "@context",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "bbeb5ba433bc92112fd94dcee8bca1defcee5f4026729507f459abdd0ac149f9"
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_stack_listener_example.adb",
+      "unit": "ams_mel_ir_stack_listener_example",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "5de74b4395af47d758113e9fd85fff99a15a50941699168d45206039fee623e7"
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "file",
+      "predecessors": [
+        "irmel-ada-049"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "336d5f93cc308a63000c6bf81c1ba2d5f30bdc6b07dd04833d2454f363dc6dcd"
+    },
+    {
+      "path": "native/src/exports.map",
+      "unit": "file",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "9fc51bd65f0fc2d14fd9692e1466d2fb25134f0fa74974ce0ced9043856b18d5"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "@context",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "44110dba0fe46276801ea5ed3d4d5af540f115a8182d32c93eeb0a01577eaa24"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stack_header_close",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "7a627e86b7cdf62d7450fc5941984d3017108a1c9b30acfbd6736b8493a76681"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stack_header_view",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "91cea6d42325d50a4bf08cc1fb612859b7a21377ca35379bd857769e74f5e21b"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_close",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "5f1c8bc5f07ab29013aa0e16fbcb9dd0760f5420e6ba9db85c4069accbb35667"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_enable",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "882a49c6512c82350030ef04524a17525f47db77facc3969ce9ab7eeb1ee5bfb"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_get_capabilities",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "b5d3c28dd12d5a0c35a75d5b4020d371d8d67eeb93096fb14f48225673435717"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_los3d_open",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "5fd8be064040c51ee029ce8b8a24baa54a7771a56dc45ecef35f4187c7b4948b"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_open",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "edc35a97f68247aa8bf295a1a346ce11b6c12cf9a17b37efe9a99b81e9a0ff85"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_open_listener",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "3a2cbf2491365565a11ffb2e4f6d07dd29ae39a476d4246ab3d2edea8204c97e"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_receive_header",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "c258e64be7705557c20ae605cc1c2f547de925227927ecbfb6a3d8a5b60105a9"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace ams_mel_common.common_from_stacked",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "6842dabd6e3c7e831cb615edfd8c5e9ae7559c2345b3b9f0a2a30b82a2c55ae0"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.class StackListener final : public irmel::StackedImageListener.StackListener",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "f0b80bdbaab36efc73d685d128794ddb4bf06ebcf39cedd239c9ecb73d01f126"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.class StackListener final : public irmel::StackedImageListener.onImageStack",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "4b238cb3f5575bf2063bb468716ba38fdc0164ae4800d30678094c5755d7ad08"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.cleanup",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "26ef30afb859eae5d9f252b3ac9751272163278e5f91a6e2f8c211343f7dd384"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.copy_header",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "3d90005aed8c80f32030ee2f932f249d8039ab0af946e389f782e46b83486dd2"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.open_stacked",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "f27f7c46224de9e62cf8d6c7227d2b7a46ca836361db38496832a9ec1e2d57e4"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.reconcile_application_buffer",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "2b758481c5410d6e6879d1de786de5e78d8c9419d82fa33e8e0f49f40fb0b4f0"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.stack_buffers_idle",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "dd15a56b7b13cc619afda5b6ce5c37e5c9a65c4be69ec22410b0fd659d09aeb6"
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.struct StackInbox.StackInbox",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "18d0ae7d12ad72370390e0da5944147aae1740e21a3e27b95732886ac16144d3"
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "file",
+      "predecessors": [
+        "irmel-ada-049"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "284fbe308ea64e2b6667e6fe527a00d845494b0dbba82ea3803209a34f280d33"
+    },
+    {
+      "path": "native/tests/stack_listener_layout_probe.c",
+      "unit": "@context",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "d003fdcc1433b6c7b72fcd80fc623bfa090119e2b55c6a3b46e96028380dc850"
+    },
+    {
+      "path": "native/tests/stack_listener_layout_probe.c",
+      "unit": "main",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "70c66d2d7acba89de12b08a94048c386417bb06ded298f29d7db155cd60d14a8"
+    },
+    {
+      "path": "native/tests/test_ir_stack_listener.c",
+      "unit": "file",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "4469f9b6f66db0e45e836232937825e43a7d85d750cbaad4056ca0dc9bc6a0ce"
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrStackHeaderHandle",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "2f115bd7f94f61fa9607f9fdff5274a70423bc02e1a0fae9ffd04eadc61da3c1",
+      "dependencies": {
+        "ir.IrStackHeaderHandle": "c21c4d3150be9fe6ba9c9164d8b67a56d141fd24e707d8281138cf2960e6419e"
+      }
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrStackHeaderV1",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "5f53cbbe4bbbc6e25be92734c154cb9c2978fcbb6c5372f579f35c01c0318fd2",
+      "dependencies": {
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "ir.IrStackHeaderV1": "8d3887b43fa1f7d0fb8062cab29579a81a8ec9ec498c8fcfa5fed09b4f7ef28f"
+      }
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stack_header_close",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "f259de830d492ce42df91f608630ba508d024223411564e4d6271838fe71305c",
+      "dependencies": {
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackHeaderHandle": "c21c4d3150be9fe6ba9c9164d8b67a56d141fd24e707d8281138cf2960e6419e",
+        "ir.ams_mel_ir_stack_header_close": "fe5e81a38c77cd18b50684c9bd7f1ae9f09bbf139b5d90b25c3b8c332c494812"
+      }
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stack_header_view",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "393bf60c57fc2e1bc2b3adf3931d6dce0e20b33e72bb326121fd7b2221b99fc0",
+      "dependencies": {
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackHeaderHandle": "c21c4d3150be9fe6ba9c9164d8b67a56d141fd24e707d8281138cf2960e6419e",
+        "ir.IrStackHeaderV1": "8d3887b43fa1f7d0fb8062cab29579a81a8ec9ec498c8fcfa5fed09b4f7ef28f",
+        "ir.ams_mel_ir_stack_header_view": "0fc7a896f0887ad1a3deac61a727ca4ae2c1eab8376b74eaefb3816bca331a99"
+      }
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stacked_open_listener",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "9f0ddd71984fb34ab3e13bc95cd32ea09e49adb17590e5136337db73347afe31",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.SessionHandle": "4d0ebbbdf8cdcb6edf098c4416bc146770374fc5fb8169dc294ed6ef7011699f",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackedConfigV1": "20c02430367457cf8724b8dd2d6a410731a581c701bcd3f501b8f544b2ff4f18",
+        "ir.IrStackedHandle": "ba993173bdae2c244ddfdef9a0980eec8f73ccb38e449d6232db59fed9f39fb1",
+        "ir.ams_mel_ir_stacked_open_listener": "1b396c39bca9f60bee40e49dac690296f5071005c2a68d1920d924bc0b0b3697"
+      }
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stacked_receive_header",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "842b08cac2d247bb33729b266ad18eca37e5426f9f485edebde9e3650586405b",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackHeaderHandle": "c21c4d3150be9fe6ba9c9164d8b67a56d141fd24e707d8281138cf2960e6419e",
+        "ir.IrStackedHandle": "ba993173bdae2c244ddfdef9a0980eec8f73ccb38e449d6232db59fed9f39fb1",
+        "ir.ams_mel_ir_stacked_receive_header": "7695c3e3c24a6372c4674e87c273c92b199598e07523f661cce31968eb9b63d4"
+      }
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "@context",
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "82ea0901972eabb51e1da79b05d3fcff67424673245c1d87eab60b7544725749"
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "main",
+      "predecessors": [
+        "irmel-ada-049"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "f1bd5abb0be1411c71b62fad7adfb8bb77bce6e31fcd381577bb133445de984e"
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_ctypes_declarations_match_compiled_ir_header",
+      "predecessors": [
+        "irmel-ada-049"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "f7a9aba51df0e39e46d34da8f19c7bee9023d6554d28861589fc05143fa29769"
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_private_stack_listener_signatures",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "0a429eb6fdd65bfeb72a1f892f7b6f2bca180ab50b16fc45c94715ad26903c17"
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrStackHeader",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "7621a085bc52913ac7ed52b15284692e0702af540be6d76da21e6ffd5fcd0c91",
+      "dependencies": {
+        "AmsMelIrStackHeader": "a856dc504c55e72aa24573302f0694f470496862942b191881c4069818c20a45"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrStackHeaderV1",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "9d4c3f1e3b68f34a85c98e25f2eae8443dab5d4d61d8d08a78ed9903cf08cbcb",
+      "dependencies": {
+        "AmsMelIrStackHeaderV1": "0c3f4db82a9141d16c96628879b1bb2e9146512105b1f632bc8fa8b13364b3a6",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58",
+        "AmsMelUciIdV1": "7d33ef20bc4c6a676bb1cb07e89ea2c19a8a02a8b4f2cbc02166de8eb2bd846e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_stack_header_close",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "8665125e560833b3ff0bb1656f53583ef57d72a908886d5033b43542323605b5",
+      "dependencies": {
+        "AmsMelIrStackHeader": "a856dc504c55e72aa24573302f0694f470496862942b191881c4069818c20a45",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_stack_header_close": "079f391e6ad49d5821bdcdc826fb675b96f641cf6a5919a6ad1b77685f3e8fca"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_stack_header_view",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "4c511908506ebc300c237b8a9975135678bc640012f9ea2cf681bcbee8f13e0b",
+      "dependencies": {
+        "AmsMelIrStackHeader": "a856dc504c55e72aa24573302f0694f470496862942b191881c4069818c20a45",
+        "AmsMelIrStackHeaderV1": "0c3f4db82a9141d16c96628879b1bb2e9146512105b1f632bc8fa8b13364b3a6",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58",
+        "AmsMelUciIdV1": "7d33ef20bc4c6a676bb1cb07e89ea2c19a8a02a8b4f2cbc02166de8eb2bd846e",
+        "ams_mel_ir_stack_header_view": "ceaace641c4b5e421f53d8c7ff050c0e5b13a2f6e21859aa93298c83bdf05bb3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_stacked_open_listener",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "4c13cb468649d0468413ef20004d77426e5c7f1a61b7760cc7bcf5531a5cd9c1",
+      "dependencies": {
+        "AmsMelComponentLocationV1": "6fc7053b3e4284c9e3482d93968c342ea9601d8a89bf6eb389ece286e3e37b61",
+        "AmsMelIrStacked": "f3a2f29f1c5f7ffac08eef84849280604a2070852fa6751977e1808e8442d7ea",
+        "AmsMelIrStackedConfigV1": "bb8a7f847a5fa3bcf44f4f0cf8c813a91c47205fe3326b1169a30d2cb9387f64",
+        "AmsMelSession": "11b875fda80215dfc9e66560c65efbca14ad951790e44a3b4106119650891ff7",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58",
+        "AmsMelUciIdV1": "7d33ef20bc4c6a676bb1cb07e89ea2c19a8a02a8b4f2cbc02166de8eb2bd846e",
+        "ams_mel_ir_stacked_open_listener": "4ce03d09c5e1906c1594044e75be5c38c9aadbb4eaa83eb6066e72a0d8ec5272"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_stacked_receive_header",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "f91c9b9d8e363f2dae8e90d4d425e5f204153b91de5f827a3132608b58ca9320",
+      "dependencies": {
+        "AmsMelIrStackHeader": "a856dc504c55e72aa24573302f0694f470496862942b191881c4069818c20a45",
+        "AmsMelIrStacked": "f3a2f29f1c5f7ffac08eef84849280604a2070852fa6751977e1808e8442d7ea",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_stacked_receive_header": "9ee902519ec023caded7dc65c1c775e4876f9d840d02c62019f2a3239889817f"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/stacked_abi.rs",
+      "unit": "@context",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "4152e03baa5571ebbc09671adb00fd76e10f46f29a8b6e5444902a51d0f1940c"
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/stacked_abi.rs",
+      "unit": "stack_listener_abi",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "b8c67c29da16107dd6b60beb6693beb337876335eae924262fd40331d2b7c25a"
+    }
+  ]
+}

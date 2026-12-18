@@ -516,5 +516,18 @@ int main(void)
         (void)submit; (void)wait; (void)close; (void)open; (void)receive;
         (void)counters; (void)owner_close; (void)view; (void)event_close;
     }
+    {
+        typedef ams_mel_ir_stack_header_v1 stack;
+        ams_mel_status_t (*open)(const ams_mel_session *, const ams_mel_ir_stacked_config_v1 *, size_t, ams_mel_ir_stacked **, char *, size_t, size_t *) = ams_mel_ir_stacked_open_listener;
+        ams_mel_status_t (*receive)(ams_mel_ir_stacked *, uint32_t, ams_mel_ir_stack_header **, char *, size_t, size_t *) = ams_mel_ir_stacked_receive_header;
+        ams_mel_status_t (*view)(const ams_mel_ir_stack_header *, stack *) = ams_mel_ir_stack_header_view;
+        ams_mel_status_t (*close)(ams_mel_ir_stack_header **) = ams_mel_ir_stack_header_close;
+        (void)open; (void)receive; (void)view; (void)close;
+        RECORD(stack, FIELD(stack, capability_id); FIELD(stack, activity_id);
+               FIELD(stack, stack_id); FIELD(stack, packed_pixels_size); FIELD(stack, width);
+               FIELD(stack, height); FIELD(stack, dead_pixel_mask); FIELD(stack, platform_id);
+               FIELD(stack, stack_depth); FIELD(stack, txa_fom); FIELD(stack, bit_depth);
+               FIELD(stack, pixel_depth));
+    }
     return 0;
 }

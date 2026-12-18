@@ -30,6 +30,9 @@ export AMS_MEL_TEST_PROVIDER_DIR
 "$root/ada/tests/bin/ams_mel_ir_lf_status_tests" "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_los3d_example" "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_los3d_tests" "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
+LD_LIBRARY_PATH="$root/native/build/lib" \
+    "$root/ada/tests/bin/ams_mel_ir_stack_listener_example" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_image_candidate_example" \
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_image_candidate_preproc_example" \

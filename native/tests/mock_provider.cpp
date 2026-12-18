@@ -9,6 +9,7 @@
 #include <irmel/library/track/TrackChannel.h>
 #include <irmel/library/scheduling/SchedulingChannel.h>
 #include <irmel/library/stacked-image/StackedImageChannel.h>
+#include <irmel/library/stacked-image/StackedImageListener.h>
 #include <irmel/library/irmel-types/FrameHeader.h>
 #include <irmel/library/irmel-types/ImageListener.h>
 
@@ -7950,7 +7951,13 @@ class MockStackedImageChannel final : public irmel::StackedImageChannel {
     MockLos3d los3d_;
 ApplicationRegistration application_registration_;
 public:
-    explicit MockStackedImageChannel(std::string scenario) : scenario_{std::move(scenario)} {}
+    explicit MockStackedImageChannel(std::string scenario,
+        const std::shared_ptr<irmel::ImageListener>& listener)
+        : scenario_{std::move(scenario)},
+          listener_{std::dynamic_pointer_cast<irmel::StackedImageListener>(listener)}
+    {
+        if (listener && !listener_) throw std::runtime_error("expected StackedImageListener");
+    }
     ~MockStackedImageChannel() override
     {
         if (los3d_.callback) los3d_.publish(*this, 1); // also after partial registration
@@ -7981,15 +7988,31 @@ public:
             request.getCommandID(), request.getRequestID()), 14);
     }
     Return registerBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
+        if (listener_) {
+            if (stack_buffer_) return Return::Fail;
+            stack_buffer_ = std::dynamic_pointer_cast<MockBuffer>(buffer);
+            return stack_buffer_ ? Return::Success : Return::Fail;
+        }
         if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, false);
         record("stacked_forbidden_registration"); return Return::NotSupported; }
     Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
+        if (listener_) {
+            if (buffer != stack_buffer_) return Return::Fail;
+            stack_buffer_.reset();
+            return Return::Success;
+        }
         if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true);
         record("stacked_forbidden_registration"); return Return::NotSupported; }
     Return enable() override
     {
         record("stacked_enabled");
         los3d_.enabled(*this, scenario_);
+        if (listener_) {
+            if (scenario_.starts_with("stack-listener-thread")) {
+                std::thread producer{[this] { publish_stack(); }};
+                producer.join();
+            } else publish_stack();
+        }
         standalone_enable_hook();
         stacked_reenter(1U);
         if (scenario_ == "stacked-enable-throw")
@@ -8029,8 +8052,43 @@ public:
         return los3d_.install(*this, scenario_, callback);
     }
 private:
+    void publish_stack()
+    {
+        if (!stack_buffer_) std::abort();
+        const auto id = static_cast<std::uint32_t>(stack_buffer_->getContext());
+        const auto previous = buffer_releases.load();
+        listener_->onImage(*this, irmel::FrameHeader{}, stack_buffer_);
+        if (buffer_releases.load() != previous) std::abort();
+        irmel::StackFrameHeader header{0xfedcU, 9U, 0xabcdU,
+            mel::UCI_ID{{0x80, 0x7f}, "cap-\xce\xbc"}, mel::UCI_ID{{0, 0xff}, ""},
+            id, 0xfedcba98U, 0x8000U, 0xffffU, 24U, 17U, 0x80000001U};
+        if (listener_->onImageStack(*this, header, {}) != Return::Fail) std::abort();
+        const bool failing = scenario_.ends_with(":fail") || scenario_.ends_with(":throw");
+        if (scenario_.ends_with(":malformed"))
+            header.setActivityId(mel::UCI_ID{{}, std::string{"a\0b", 3}});
+        stack_buffer_->data()[0] = 0xa5;
+        stack_buffer_->begin_callback();
+        ++callback_buffers;
+        ++buffers_outstanding;
+        const auto received = listener_->onImageStack(*this, header, stack_buffer_);
+        if (received != (failing || scenario_.ends_with(":malformed") ? Return::Fail : Return::Success) ||
+            buffer_releases.load() != previous + 1U) std::abort();
+        if (failing || scenario_.ends_with(":malformed")) return;
+        // Capacity one in the overflow fixture: the second event still returns
+        // its Buffer, but cannot replace the first header.
+        if (scenario_.ends_with(":overflow")) {
+            header.setStackId(0U);
+            stack_buffer_->begin_callback();
+            ++callback_buffers;
+            ++buffers_outstanding;
+            if (listener_->onImageStack(*this, header, stack_buffer_) != Return::Fail ||
+                buffer_releases.load() != previous + 2U) std::abort();
+        }
+    }
     MockCommonComms common_comms_{6U};
     std::string scenario_;
+    std::shared_ptr<irmel::StackedImageListener> listener_;
+    std::shared_ptr<MockBuffer> stack_buffer_;
 };
 
 class MockControl final : public irmel::Control {
@@ -8058,7 +8116,7 @@ public:
             }
             return;
         }
-        if (instance_.rfind("stacked-", 0U) == 0U) {
+        if (instance_.starts_with("stacked-") || instance_.starts_with("stack-listener")) {
             if (instance_ != "stacked-empty") {
                 auto capability = stacked_capability(instance_);
                 if (instance_ == "stacked-not-advertised")
@@ -8242,7 +8300,8 @@ public:
                     throw std::runtime_error("mock Stacked configuration conversion mismatch");
                 record("stacked_config_verified");
             }
-            return std::make_shared<MockStackedImageChannel>(instance_);
+            if (instance_ == "stack-listener-refused" && config.getImgLstnr()) return {};
+            return std::make_shared<MockStackedImageChannel>(instance_, config.getImgLstnr());
         }
         if (config.getChannelType() == irmel::ChannelType::Scheduling) {
             record("scheduling_attach_requested");
@@ -8955,6 +9014,10 @@ std::shared_ptr<ams::iface::irmel::Buffer> getBuffer(
     std::string_view instance, std::shared_ptr<API_Manager> manager)
 {
     record("buffer_factory_called");
+    if (instance.starts_with("stack-listener") && instance.ends_with(":fail"))
+        return std::make_shared<MockBuffer>("release-fail", callback_barrier);
+    if (instance.starts_with("stack-listener") && instance.ends_with(":throw"))
+        return std::make_shared<MockBuffer>("release-throw", callback_barrier);
     if (instance.starts_with("foundation-") || application_registration(std::string{instance})) {
         const auto actual = std::dynamic_pointer_cast<MockManager>(manager);
         if (!actual || actual->instance != instance) std::abort();
