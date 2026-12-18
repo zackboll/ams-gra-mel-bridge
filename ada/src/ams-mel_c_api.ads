@@ -1507,6 +1507,9 @@ private package AMS.MEL_C_API is
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_stream_open";
 
+   IR_Tight_U8  : constant Interfaces.Unsigned_32 := 1;
+   IR_Tight_U16 : constant Interfaces.Unsigned_32 := 2;
+   IR_Tight_F32 : constant Interfaces.Unsigned_32 := 3;
    type IR_Acquisition_V1 is record
       Profile, Bit_Depth, Byte_Order, Alignment : Interfaces.Unsigned_32;
    end record

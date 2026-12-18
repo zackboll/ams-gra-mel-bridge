@@ -34,6 +34,8 @@ export AMS_MEL_TEST_PROVIDER_DIR
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_image_candidate_preproc_example" \
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
+"$root/ada/tests/bin/ams_mel_ir_float32_example" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_unpacked_example" \
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_image_buffer_example" \
