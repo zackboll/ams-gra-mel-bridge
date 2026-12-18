@@ -118,8 +118,10 @@ exists only when `AMS_MEL_BUILD_TESTS=ON` (`AMS_MEL_ENABLE_TEST_FAILPOINTS`)
 and is added only to the test-facade export map. It is absent from the
 production library (0 `ams_mel_test_*` symbols measured).
 
-**Mutation control.** Restoring the original Close in an otherwise identical
-copy of the tree (`build/qa005/mutant-src`) gave these results:
+**Mutation control.** The original Close was restored in a copy of the tree
+(`build/qa005/mutant-src`). That copy's test source predates only the
+serialized setup in `concurrent-graphs`; every other case is identical. It
+gave these results:
 
 - GCC Debug: 9/13 cases fail at `locked == 0U`. The four passing cases are
   those where the receiver is not the last owner (`close-before-c2`,
@@ -243,7 +245,30 @@ is empty.
 
 ### Repository and language gates
 
-RESULTS-REPO
+Run serially on the committed candidate (`ea75a1b…`, identical native, test
+and coverage content to the delivered HEAD). The shared `native/build*`
+trees were used by one command at a time:
+
+| Gate | Result |
+|---|---|
+| `make check-mel-api-coverage` | pass: IR audit **103** tests, MEL regression controls **86** tests, validator |
+| `make generate-mel-api-coverage` | pass |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | pass: regressions, denominator, exclusion, unverified-promotion, qualification and limitation changes all **0**; one task record |
+| `make test-policy` | pass |
+| `make check` | pass: build-tree isolation, native **1,409/1,409**, production shutdown **21/21**, Ada format check, Ada suite, final newlines, `git diff --check` |
+| `make test-python` | **1,392** tests OK, plus `compileall` |
+| `make test-rust` | **1,146 passed, 0 failed, 18 ignored** |
+| `alr -C ada build` / `alr -C ada/tests run` | pass / pass (58 `PASS` lines, no failure) |
+| Pinned documentation build (`docs/tools/install_docs_toolchain.sh`, then `docs_ci.py build` under `alr -C docs/toolchain exec`: GNAT 16.1.0, GNATdoc 26.0.0, enhancer 0.1.8, rustdoc 1.98.1) | pass; verified local-not-deployable bundle: 3,418 files, 5,636/5,648 documented, 125 warnings, manifest `9e5bf438fd6849e45dc5a5426ed00ab813332705d3c6493a5f02d2b37ab522d9` |
+| `make test-documentation-source` (pinned interpreter, `GNATDOC_PREFIX` set as in CI) | pass: **11/11** OK |
+
+An earlier `make check-mel-api-coverage` attempt on the uncommitted tree
+correctly failed. One control copies only tracked files into a temporary
+repository, which did not yet include the new task record, so the changed
+`ir_c2.cpp` units were unreviewed there. It passed once the record was
+committed. The first `make test-documentation-source` invocation omitted
+`GNATDOC_PREFIX` (`KeyError` in `setUpClass`, 0 tests run). That is an
+invocation error, not a result; the gate was rerun with the variable set.
 
 ## Coverage evidence
 
@@ -297,4 +322,20 @@ These belong to NATIVE-QA-006 through NATIVE-QA-011 and are not started here.
 
 ## Delivered identities
 
-RESULTS-IDENTITIES
+- Base: `origin/main` `19429bc184d2025bda64da0eca4e5de24ec5683d`, tree
+  `4f86d66f9ebfb286284ee34bc69098da34ad7d58` (merged PR #336). It contains
+  PR #337 merge `3c91edb870745cf4ec99bcfa540b558112147ba1`. Main was
+  re-fetched before delivery and had not advanced, so no integration merge
+  was needed.
+- Correction commit: `f94e83531ad06b6feb750ba5b4d0de3a5553ad0d`, tree
+  `16dcae0639f270778da92b78f1ade5ef639f3579`.
+- Qualified candidate: `ea75a1b20745dd600e3ff42f0ab77b6d0a836db6`, tree
+  `bf5d529f11c161a2b36fe47fce0eb21c3e11504d`. All repository gates and the
+  pinned documentation build ran on this commit. It has the same native,
+  test and coverage content as the delivered HEAD.
+- Delivered HEAD: the commit that adds this section. It changes only this
+  document. Its exact commit and tree identities are in the pull-request
+  review request, because a commit cannot contain its own hash.
+- Worktree `/home/zboll/git/ams-native-qa-005`, branch
+  `fix/native-qa-005-c2-metadata-lifetime`. No other agent's worktree or
+  branch, and not PR #333, was modified.
