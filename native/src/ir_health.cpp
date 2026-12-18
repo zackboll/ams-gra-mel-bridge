@@ -2,6 +2,7 @@
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
+#include "internal/ir_channel_return.hpp"
 #include "internal/common_channel_requests.hpp"
 #include "internal/channel_disable.hpp"
 #include "internal/channel_buffer_registration.hpp"
@@ -499,8 +500,10 @@ extern "C" ams_mel_status_t ams_mel_ir_health_enable(ams_mel_ir_health* health,c
             channel = state->channel;
         }
         ams_mel_status_t status = AMS_MEL_OK;
+        auto returned = irmel::Return::Success;
         try {
-            if (channel->enable() != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
+            returned = channel->enable();
+            if (returned != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
         } catch (...) { status = AMS_MEL_PROVIDER_EXCEPTION; }
         {
             std::lock_guard lock{state->mutex};
@@ -509,7 +512,11 @@ extern "C" ams_mel_status_t ams_mel_ir_health_enable(ams_mel_ir_health* health,c
         }
         channel.reset();
         if (!finish_health_request(state) && status == AMS_MEL_OK) status = AMS_MEL_PROVIDER_FAILED;
-        diagnostic(status == AMS_MEL_OK ? "" : "Health enable failed", out, capacity, required);
+        if (returned != irmel::Return::Success)
+            ams_mel::internal::write_ir_channel_return("Health enable failed; provider Return: ",
+                                                      returned, out, capacity, required);
+        else
+            diagnostic(status == AMS_MEL_OK ? "" : "Health enable failed", out, capacity, required);
         return status;
     } catch (...) {
         retain_failed(state);

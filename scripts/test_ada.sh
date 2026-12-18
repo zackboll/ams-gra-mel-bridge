@@ -23,6 +23,11 @@ export LD_LIBRARY_PATH
 AMS_MEL_TEST_PROVIDER_DIR="${AMS_MEL_TEST_PROVIDER_DIR:-$root/native/build-tests/test-providers}"
 export AMS_MEL_TEST_PROVIDER_DIR
 "$root/ada/tests/bin/ams_mel_smoke"
+"$root/ada/tests/bin/ams_mel_ir_channel_lifecycle_example" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
+LD_LIBRARY_PATH="$root/native/build/lib" \
+    "$root/ada/tests/bin/ams_mel_ir_buffer_address_example" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_minimal_negative"
 "$root/ada/tests/bin/ams_mel_ir_registration_example" \
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"

@@ -517,7 +517,10 @@ fn native_failure(scenario: &str) {
             match scenario {
                 "instr-enable-fail" | "instr-enable-throw" => {
                     let (kind, diagnostic) = if scenario == "instr-enable-fail" {
-                        (ErrorKind::ProviderFailed, "Instrumentation enable failed")
+                        (
+                            ErrorKind::ProviderFailed,
+                            "Instrumentation enable failed; provider Return: 2",
+                        )
                     } else {
                         (
                             ErrorKind::ProviderException,
