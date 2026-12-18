@@ -37,13 +37,14 @@
     {
       "path": "native/CMakeLists.txt",
       "unit": "file",
-      "sha256": "b5ee059fbce7a731e94ab442a6ce9ec3df8e5bd7cec06379b52b60d6fe0b7b71",
+      "sha256": "f3690c13fd81544c27fcdab7ba24647d5089e3aa0eaffdfc50e8a58e066c0781",
       "predecessors": [
-        "irmel-ada-052"
+        "irmel-ada-053"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
         "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
         "ir:operation:ams::iface::irmel::Channel::disable()",
         "ir:operation:ams::iface::irmel::Channel::enable()",
         "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
