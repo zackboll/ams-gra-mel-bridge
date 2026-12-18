@@ -5,6 +5,7 @@
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
+#include "internal/ir_channel_return.hpp"
 #include "internal/common_channel_requests.hpp"
 #include "internal/channel_disable.hpp"
 #include "internal/channel_buffer_registration.hpp"
@@ -655,9 +656,10 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_enable(
     /* Reserve an operation before leaving the lock: synchronous reentry may
      * logically close the owner, but cannot detach during this provider call. */
     ams_mel_status_t status = AMS_MEL_OK;
+    auto returned = irmel::Return::Success;
     try {
-        if (channel->enable() != irmel::Return::Success) {
-            diagnostic("Stacked enable failed", out, capacity, required);
+        returned = channel->enable();
+        if (returned != irmel::Return::Success) {
             status = AMS_MEL_PROVIDER_FAILED;
         }
     } catch (...) {
@@ -673,9 +675,17 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_enable(
     }
     channel.reset();
     if (!finish_request(state)) {
-        diagnostic("deferred Stacked cleanup failed", out, capacity, required);
+        if (returned != irmel::Return::Success)
+            ams_mel::internal::write_ir_channel_return(
+                "Stacked enable and deferred cleanup failed; provider Return: ",
+                returned, out, capacity, required);
+        else
+            diagnostic("deferred Stacked cleanup failed", out, capacity, required);
         return AMS_MEL_PROVIDER_FAILED;
     }
+    if (returned != irmel::Return::Success)
+        ams_mel::internal::write_ir_channel_return("Stacked enable failed; provider Return: ",
+                                                  returned, out, capacity, required);
     return status;
 }
 extern "C" ams_mel_status_t ams_mel_ir_stacked_get_capabilities(

@@ -444,7 +444,7 @@ fn enable_or_close_failure(scenario: &str, log: &Log) {
             Some(if exception {
                 "provider exception during Scheduling enable"
             } else {
-                "Scheduling enable failed"
+                "Scheduling enable failed; provider Return: 2"
             })
         );
         assert_eq!(

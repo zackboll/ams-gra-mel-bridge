@@ -158,7 +158,7 @@ fn lifecycle_failure(suffix: &str) {
     if enabling {
         let failure = owner.enable().unwrap_err();
         if suffix == "enable-fail" {
-            failed(failure, "Track enable failed");
+            failed(failure, "Track enable failed; provider Return: 2");
         } else {
             error(
                 failure,
