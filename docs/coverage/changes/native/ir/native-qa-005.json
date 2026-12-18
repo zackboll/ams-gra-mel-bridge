@@ -1,0 +1,55 @@
+{
+  "task": "native-qa-005",
+  "reason": "Production lifetime correction: ams_mel_ir_c2_metadata_close now releases the MetadataState mutex before deleting the public receiver, which can own the last MetadataState reference after C2 teardown. The test facade alone gains a MetadataState lifetime probe (last member; counts only fully constructed states; records destruction during an active metadata Close lock scope without touching the mutex) and a MetadataState construction-failure failpoint. No ABI, ownership, Close, callback, construction-exception, diagnostic or status semantics change.",
+  "qualification": "GCC 14.2 and Clang 19.1.7 Debug/Release, ASan, UBSan and focused TSan qualification of the R1 instrumentation recorded in docs/native-qa-005-c2-metadata-lifetime.md. No coverage status or qualification change. R3 reconciles the ir_c2.cpp @context checkpoint after integrating IRMEL-ADA-051 (#347): successor of irmel-ada-051, superset of its affected IDs, requalified on the merged tree; and the native/CMakeLists.txt file checkpoint as successor of irmel-ada-052 (this task adds only the test_c2_metadata_lifetime registrations), preserving its affected IDs.",
+  "evidence": "docs/native-qa-005-c2-metadata-lifetime.md",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/src/ir_c2.cpp",
+      "unit": "@context",
+      "sha256": "3192050119737bee0abe0ab2419a6e3c5cec50ee4a33a13b374c5d868b942b58",
+      "predecessors": [
+        "irmel-ada-051"
+      ],
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Configuration*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::enable()"
+      ]
+    },
+    {
+      "path": "native/src/ir_c2.cpp",
+      "unit": "ams_mel_ir_c2_metadata_close",
+      "sha256": "5960aea10710d87a2d9d7cd1548a971b0661cfdb7def44c453e45c3fffd7d575",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Configuration*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "file",
+      "sha256": "f3690c13fd81544c27fcdab7ba24647d5089e3aa0eaffdfc50e8a58e066c0781",
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    }
+  ]
+}
