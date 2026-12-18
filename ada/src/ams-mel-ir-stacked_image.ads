@@ -2,11 +2,11 @@ private with Ada.Finalization;
 private with AMS.MEL_C_API;
 with AMS.MEL.IR.Channel;
 
---  Required StackedImage channel ownership and common communications, including
+--  StackedImage channel ownership and common communications, including
 --  sensors with no stack acquisition capability. Open installs no listeners or
 --  metadata callbacks. Use Channel for standalone Disable and application Buffers,
 --  Channel.Metadata for communications, and LOS3D for optional owned metadata.
---  No stack delivery or frame-header conversion is provided.
+--  Open_With_Listener opts into bounded stack-header delivery only.
 --  Missing discovery is an expected Provider_Error and does not poison Session.
 
 package AMS.MEL.IR.Stacked_Image is
@@ -40,6 +40,56 @@ package AMS.MEL.IR.Stacked_Image is
    --  @param Parent Open Session whose native graph is retained by the child.
    --  @param Config Owned attachment values copied before provider use.
    --  @return Attached, not Enabled, Stacked owner.
+
+   subtype Listener_Capacity is Positive range 1 .. 64;
+   --  Maximum number of copied stack headers waiting to be received.
+
+   type Stack_Header is record
+      Capability_ID, Activity_ID                                   : UCI_ID;
+      Stack_ID, Packed_Pixels_Size, Width, Height, Dead_Pixel_Mask : Interfaces.Unsigned_32;
+      Platform_ID, Stack_Depth                                     : Interfaces.Unsigned_16;
+      TXA_FOM, Bit_Depth, Pixel_Depth                              : Byte;
+   end record;
+   --  Owned snapshot of all twelve pinned StackFrameHeader getters. The IDs
+   --  include UUIDs and labels. Packed_Pixels_Size is the unmodified upstream
+   --  value, not a verified payload length in bytes.
+   --  @field Capability_ID Capability identity of the stack.
+   --  @field Activity_ID Activity identity of the stack.
+   --  @field Stack_ID Stack identifier within the capability/activity context.
+   --  @field Packed_Pixels_Size Provider-reported packed pixels size.
+   --  @field Width Frame width in pixels, in the getter's unsigned 32-bit type.
+   --  @field Height Frame height in pixels, in the getter's unsigned 32-bit type.
+   --  @field Dead_Pixel_Mask Raw mask, without decoding or application.
+   --  @field Platform_ID Numeric platform ID, distinct from the UCI IDs.
+   --  @field Stack_Depth Provider-reported count of frames in the stack.
+   --  @field TXA_FOM Raw TXA figure of merit, including an upstream default of zero.
+   --  @field Bit_Depth Bits in a stored pixel field, not a negotiated format.
+   --  @field Pixel_Depth Logical bits of camera data in a pixel field.
+
+   function Open_With_Listener
+     (Parent : Session; Config : Stacked_Config; Queue_Capacity : Listener_Capacity := 16)
+      return Stacked_Channel;
+   --  Attach with a stack listener. Register 1 to 64 application Buffers on
+   --  the common view before Enable. Ordinary Image callbacks are not delivered here.
+   --  After Disable, unregister Buffers before Close. A failed Buffer return
+   --  retains the checkout and its provider graph and prevents normal cleanup.
+   --  @param Parent Open Session whose provider graph is retained by the owner.
+   --  @param Config Owned attachment identities and location.
+   --  @param Queue_Capacity Bounded drop-incoming queue depth.
+   --  @return Attached Stacked channel, not yet enabled.
+   --  @exception Provider_Error Attachment failed or StackedImage was not advertised.
+
+   function Receive_Header
+     (Channel : Stacked_Channel; Timeout_MS : Interfaces.Unsigned_32 := 0) return Stack_Header;
+   --  Receive the next copied header after its Buffer has been returned to the
+   --  provider. The result does not borrow storage and exposes no stack pixels.
+   --  @param Channel Listener-enabled owner, externally serialized with all owner operations.
+   --  @param Timeout_MS Maximum wait in milliseconds; zero polls.
+   --  @return Independent owned header, valid after Disable and Close.
+   --  @exception Timeout_Error The enabled channel delivered no queued header in time.
+   --  @exception Stream_Stopped The channel is not enabled and its queue is empty.
+   --  @exception Provider_Error No listener is installed, or a native operation failed.
+
    function Is_Open (Channel : Stacked_Channel) return Boolean;
    --  Test local handle presence, not lifecycle eligibility or provider support.
    --  @param Channel Stacked owner to inspect without provider access.

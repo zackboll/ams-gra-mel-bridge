@@ -226,6 +226,7 @@ typedef struct ams_mel_ir_instrumentation_metadata_event
 typedef struct ams_mel_ir_track ams_mel_ir_track;
 /* Required StackedImage channel ownership only, without stack acquisition. */
 typedef struct ams_mel_ir_stacked ams_mel_ir_stacked;
+typedef struct ams_mel_ir_stack_header ams_mel_ir_stack_header;
 /* IRMEL-ADA-011: conditionally required (@RequiredIfIRSTTrackTasking)
  * SchedulingChannel owner. This release implements the channel
  * ownership/lifecycle foundation (Open, Enable, ChannelCapability, Close), the
@@ -1248,6 +1249,15 @@ typedef struct ams_mel_ir_stacked_config_v1 {
     ams_mel_uci_id_v1 platform_id;
     ams_mel_component_location_v1 sensor_location;
 } ams_mel_ir_stacked_config_v1;
+
+/* A copy of the pinned StackFrameHeader getters, not a pixel layout. */
+typedef struct ams_mel_ir_stack_header_v1 {
+    ams_mel_uci_id_v1 capability_id;
+    ams_mel_uci_id_v1 activity_id;
+    uint32_t stack_id, packed_pixels_size, width, height, dead_pixel_mask;
+    uint16_t platform_id, stack_depth;
+    uint8_t txa_fom, bit_depth, pixel_depth;
+} ams_mel_ir_stack_header_v1;
 
 /* IRMEL-ADA-011 Scheduling channel configuration. Same field order and layout
  * convention as the Health, Instrumentation and Track configurations.
@@ -3510,6 +3520,35 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_get_capabilities(
 AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_close(
     ams_mel_ir_stacked **stacked, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
+/* Opt-in attachment with a pinned StackedImageListener. No standalone listener
+ * registration exists. The ordinary Image callback is the upstream no-op.
+ * Use existing Channel Buffer registration (1..64 buffers) before Enable.
+ * Queue depth: 1..64.
+ * Publishes only copied stack headers after successful Buffer return. Drops
+ * incoming on full, invalid input or reentrant return; no pixel access or size
+ * interpretation. A failed Buffer return poisons and retains the graph, never
+ * retries the checkout; Unregister and Close then fail. A provider exceeding
+ * the reserve of 64 simultaneously outstanding returns fails stop. Serialize consumer
+ * calls on the owner, including Receive and Close, even through Channel views. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_open_listener(
+    const ams_mel_session *session, const ams_mel_ir_stacked_config_v1 *config,
+    size_t queue_capacity, ams_mel_ir_stacked **out_stacked, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
+/* Zero timeout polls. Queued headers drain after Disable; an empty disabled
+ * queue returns STREAM_STOPPED. An ordinary (listener-free) owner is invalid.
+ * On error the initially NULL output is not modified. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_receive_header(
+    ams_mel_ir_stacked *stacked, uint32_t timeout_ms, ams_mel_ir_stack_header **out_header,
+    char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
+/* Borrow image-independent header fields and label spans until header Close.
+ * The header owns its label bytes independently of the channel and Session. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stack_header_view(
+    const ams_mel_ir_stack_header *header, ams_mel_ir_stack_header_v1 *out_view) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stack_header_close(
+    ams_mel_ir_stack_header **header) AMS_MEL_NOEXCEPT;
 
 AMS_MEL_API ams_mel_status_t ams_mel_ir_channel_from_stacked(
     const ams_mel_ir_stacked *source, ams_mel_ir_channel **out_channel,

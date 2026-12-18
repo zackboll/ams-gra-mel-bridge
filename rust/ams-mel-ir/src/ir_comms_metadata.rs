@@ -142,10 +142,12 @@ pub struct CommsMetadataStream {
 impl ChannelView {
     /// Registers common communications-test metadata exactly once on the typed channel.
     ///
-    /// Eligible: Health, Scheduling and Stacked while Attached or Enabled;
+    /// Eligible: Health, Instrumentation, Scheduling, Stacked and Track while
+    /// Attached or Enabled;
     /// Image while Attached or Running, including control-only zero-layout
     /// Image. No acquisition is configured. A successful standalone Disable
-    /// on Scheduling preserves this registration and its queue and counters.
+    /// on Instrumentation, Scheduling or Track preserves this registration,
+    /// queue and counters. It does not guarantee callback quiescence.
     /// A refused/throwing registration may consume the one-shot, even through
     /// another View. Never automatically retries a side-effecting Open.
     /// C2 preserves native rejection: use [`crate::ControlChannel::open_metadata`]
