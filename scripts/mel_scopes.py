@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 
 from mel_inventory import DOC, LANGS, ROOT, load, require, sha
+import mel_python_abi as python_abi
+import mel_python_exports as python_exports
 
 
 class Unsupported(ValueError):
@@ -240,8 +242,21 @@ def brace_units(text, rust):
     yield from walk(0, len(text), ())
 
 
-def split(path, text):
+def split(path, text, historical=False):
+    """``historical`` applies the pre-MEL-PARALLEL-002 rules (crosswalk freeze only)."""
     suffix = Path(path).suffix
+    if historical:
+        pass
+    elif path in python_exports.MODULES:
+        # One unit per domain export and the module documentation.
+        try:
+            return python_exports.blocks(text)
+        except python_exports.Unsupported as error:
+            raise Unsupported(str(error)) from error
+    elif path in python_abi.PATHS:
+        # Only closure-bound decl: checkpoints (mel_python_migration) review a
+        # ctypes partition; an isolated plain scope would omit dependencies.
+        raise Unsupported('declaration-scoped ctypes partition')
     if suffix in ('.py', '.adb'):
         offsets = [0, *(m.end() for m in re.finditer('\n', text)), len(text)]
         spans = ((name, offsets[start-1], offsets[end], context) for name, start, end, context in
@@ -267,9 +282,9 @@ def split(path, text):
     return blocks
 
 
-def parts(path, text):
+def parts(path, text, historical=False):
     try:
-        return split(path, text)
+        return split(path, text, historical)
     except (Unsupported, SyntaxError):
         return {'file': [((), text)]}
 
@@ -279,9 +294,9 @@ def fragments(path, text):
     return {name: '\n'.join(body for _, body in group) for name, group in parts(path, text).items()}
 
 
-def units(path, text):
+def units(path, text, historical=False):
     return {name: sha((group[0][1] if len(group) == 1 and not group[0][0]
-                       else json.dumps(group)).encode()) for name, group in parts(path, text).items()}
+                       else json.dumps(group)).encode()) for name, group in parts(path, text, historical).items()}
 
 
 def freeze(root):
@@ -293,8 +308,19 @@ def freeze(root):
     return result
 
 
-def validate(sources, expected, replacements):
+def validate(sources, expected, replacements, retired=None):
+    """``retired`` maps frozen (path, unit) identities to their pinned successors.
+
+    Only an exact pinned retirement may drop a frozen unit, and only when the
+    frozen digest is the one the crosswalk recorded. Its replacement units are
+    then checked like any other current checkpoint.
+    """
     expected = {path: dict(checks) for path, checks in expected.items()}
+    for (path, unit), (digest, successors) in (retired or {}).items():
+        require(expected.get(path, {}).get(unit) == digest, f'unpinned frozen scope retirement: {path}#{unit}')
+        del expected[path][unit]
+        for successor_path, successor_unit, successor_digest in successors:
+            expected.setdefault(successor_path, {}).setdefault(successor_unit, successor_digest)
     for (path, name), digest in replacements.items():
         expected.setdefault(path, {})[name] = digest
     stale = []
@@ -312,5 +338,23 @@ if __name__ == '__main__':
         print(json.dumps(freeze(ROOT), indent=2, sort_keys=True))
     else:
         for path in sys.argv[1:]:
+            if path in python_abi.PATHS:
+                import mel_python_migration as python_migration
+                index = python_abi.Inventory({p: (ROOT / p).read_text() for p in python_abi.PATHS})
+                print(json.dumps({python_abi.PREFIX+key: python_migration.checkpoint(index, key)
+                                  for key in sorted(index.local) if index.owner[key] == path}, indent=2))
+                continue
+            import mel_rust_abi as abi
+            if path == abi.PATH:
+                from mel_abi_migration import checkpoint
+                text = (ROOT / path).read_text()
+                try:
+                    index = abi.Inventory(text)
+                except abi.Unsupported as error:
+                    print(f'{path}#file: {sha(text.encode())} (declaration evidence unavailable: {error})')
+                    continue
+                print(json.dumps({abi.PREFIX+name: checkpoint(index, name)
+                                  for name in sorted(index.declarations)}, indent=2))
+                continue
             for name, digest in sorted(units(path, (ROOT / path).read_text()).items()):
                 print(f'{path}#{name}: {digest}')

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,11 +26,15 @@ class ResizePublicationTests(unittest.TestCase):
                                             ROOT / '.doc-tools/resize-qualified'))
         cls.site = cls.directory / 'pristine'
         cls.actual = p.files(cls.directory / 'published')
-        cls.report = measure(cls.site, ROOT)
-        cls.authority = Authority(ROOT, cls.site, ledger=cls.report['native'])
+        workspace = tempfile.TemporaryDirectory(prefix='mel-publication-test-')
+        cls.addClassCleanup(workspace.cleanup)
+        cls.root = Path(workspace.name) / 'source'
+        epoch.export_publication(ROOT, 'HEAD', cls.root)
+        cls.report = measure(cls.site, cls.root)
+        cls.authority = Authority(cls.root, cls.site, ledger=cls.report['native'])
 
     def test_reverse_feature_order_recovers_entire_native_index(self):
-        insertion, _ = search_audit.qualify(ROOT, self.site, self.report, self.authority, self.actual)
+        insertion, _ = search_audit.qualify(self.root, self.site, self.report, self.authority, self.actual)
         text = search_audit.restore(resize.qualify(self.actual), insertion)
         import symbol_audit
         text = p.restore_navigation(text, symbol_audit.inventory(self.authority, self.site))
@@ -93,9 +98,9 @@ class ResizePublicationTests(unittest.TestCase):
                         resize.qualify(actual)
 
     def test_complete_independent_reconstruction(self):
-        references = References(ROOT, self.site, ledger=self.report['native'])
+        references = References(self.root, self.site, ledger=self.report['native'])
         checked = {}
-        result = epoch.verify_presentation(self.site, ROOT, self.report, references,
+        result = epoch.verify_presentation(self.site, self.root, self.report, references,
                                            self.directory / 'published', deep=True, source_result=checked)
         self.assertEqual(result['files'], p.hashes(self.actual))
         self.assertTrue(graph(self.actual, source_pages=checked['pages']))

@@ -29,7 +29,7 @@ def qualify(root, candidate, output, baseline=None):
     epoch.require(record['candidate_commit'] == commit, 'candidate source epoch differs')
     with tempfile.TemporaryDirectory(prefix='mel-authored-qualification-') as temp:
         exported = Path(temp) / 'source'
-        epoch.export(root, commit, exported)
+        epoch.export_publication(root, commit, exported)
         site = candidate / 'pristine'
         report = measure(site, exported)
         epoch.require(report['native'] == record['native'], 'native source reconstruction differs')

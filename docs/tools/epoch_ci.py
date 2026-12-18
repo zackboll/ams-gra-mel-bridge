@@ -624,7 +624,7 @@ def verify_candidate(directory, record):
     directory = Path(directory)
     with tempfile.TemporaryDirectory(prefix='pol002-shard-candidate-') as temp:
         root = Path(temp) / 'source'
-        epoch.export(ROOT, record['identity']['source_sha'], root)
+        epoch.export_publication(ROOT, record['identity']['source_sha'], root)
         pristine = directory / 'candidate/pristine'
         report = measure(pristine, root)
         ratchet(report, (root / 'docs/gnatdoc-coverage-baseline.txt').read_text())
