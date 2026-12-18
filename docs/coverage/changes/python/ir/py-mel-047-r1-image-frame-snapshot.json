@@ -76,7 +76,7 @@
     {
       "path": "python/ams_mel/_image_snapshot.py",
       "unit": "@context",
-      "sha256": "17160f0bf84126a14fda5324e76ae5161fec0982653e9190a817825d3ded135b",
+      "sha256": "b4d80336237466daa6be1fd517785cbf17df6279d93376f753f7da07aed3fb16",
       "affected": [
         "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
         "ir:profile:Mono8 single-band"
@@ -88,7 +88,7 @@
     {
       "path": "python/ams_mel/_image_snapshot.py",
       "unit": "_receive_snapshot",
-      "sha256": "9a77fca076b2c88ff9e287f1f68df9aa22092e93a6c2c19e9c077ee59c5ed9e3",
+      "sha256": "f45b63574eb148ea653db5f1df24dd848e58202d58762da13c298d7e4d934f17",
       "affected": [
         "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
         "ir:profile:Mono8 single-band"

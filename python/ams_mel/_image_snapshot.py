@@ -5,7 +5,7 @@ from __future__ import annotations
 import ctypes as _ctypes
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import TYPE_CHECKING
+from typing import Any
 
 from . import _native
 from ._errors import (
@@ -18,9 +18,6 @@ from ._los_quaternion import Quaternion
 from ._track_convert import _directional, _inertial_state, _quaternion
 from ._track_types import Directional, SensorInertialState
 from ._types import ComponentLocation, CoordinateSystem, ImageFlip, PixelFormat
-
-if TYPE_CHECKING:
-    from ._image import ImageStream
 
 
 class SnapshotImageType(IntEnum):
@@ -254,7 +251,7 @@ def _close_snapshot(owner: _native.IrFrameSnapshotHandle, owner_pointer, diagnos
     diagnostic.check(status)
 
 
-def _receive_snapshot(image: ImageStream, timeout_ms: int) -> FrameSnapshot:
+def _receive_snapshot(image: Any, timeout_ms: int) -> FrameSnapshot:
     owner = _native.IrFrameSnapshotHandle()
     owner_pointer = _ctypes.byref(owner)
     view = _ctypes.POINTER(_native.IrFrameSnapshotV1)()
