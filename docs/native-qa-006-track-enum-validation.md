@@ -346,6 +346,45 @@ coverage, coverage delta, Ada docs and Python gates, plus the pinned
 documentation build and verification). Those results are reported in the PR,
 because recording them here would change the commit being verified.
 
+### R1: integration with #350 (IRMEL-ADA-053)
+
+After delivery of `2a504943`, `origin/main` advanced to
+`86e630d6687c8a51bd28354e15cfe3ff36507c53` (#350, IRMEL-ADA-053 structured
+Ada Image lease release outcomes). That change touches native implementation
+(`ir_stream.cpp`), adds two versioned ABI exports, and changes Rust sys,
+Python ctypes, Ada and the mock provider. It was incorporated by an ordinary
+merge without textual conflicts. The NATIVE-QA-006 HotRegion fixture
+correction and all IRMEL-ADA-053 functionality (for example the
+`release053-*` and `checkout021-*` mock scenarios) are both present in the
+merged files.
+
+**Evidence reconciliation.** `native/CMakeLists.txt` and
+`native/tests/mock_provider.cpp` are whole-file (`unit: file`) source
+checkpoints. Both `native-qa-006` and `irmel-ada-053` named `irmel-ada-052`
+as their predecessor with different digests. After the merge, that fork had
+two live tips for the same file, which `mel_changes.tip` correctly rejects as
+contradictory evidence. Only this task's record was changed:
+`docs/coverage/changes/native/ir/native-qa-006.json` now names
+`irmel-ada-053` as the predecessor of those two checkpoints and records the
+merged-file digests:
+
+| File | Previous native-qa-006 digest | Merged digest |
+|---|---|---|
+| `native/CMakeLists.txt` | `ac7da175…2d2127` | `1ff26333…67721` |
+| `native/tests/mock_provider.cpp` | `fc68f6fe…236c6d` | `be5f6f05…9115d` |
+
+The affected-ID lists, `changes: []` and every other checkpoint are
+unchanged. The merged `irmel-ada-052`/`irmel-ada-053` records and the
+validator are untouched. The predecessor chain for both files is now
+`irmel-ada-052 → irmel-ada-053 → native-qa-006`, so `native-qa-006` is the
+single tip whose digest equals the merged file. The fork is joined rather
+than bypassed.
+
+All native, mock, ABI and language inputs were requalified on the R1
+integration. The previous native results are not attributed to it. R1
+results are kept in separate `/tmp/native-qa-006/r1*` logs and posted to the
+PR, because recording them here would change the commit being verified.
+
 ## Gate results
 
 Run on integration commit `93cb05d4`, sequentially in one worktree, with no
