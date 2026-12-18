@@ -19,6 +19,31 @@ from ams_mel import _native, _native_ir
 
 
 class AbiTests(unittest.TestCase):
+    def test_release_result_abi(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            executable = Path(tmp) / "release_result_layout"
+            subprocess.run(
+                [os.environ.get("CC", "cc"), "-std=c11", "-pedantic-errors", "-Wall", "-Wextra",
+                 "-Werror", "-I" + str(root / "native/include"),
+                 str(root / "native/tests/release_result_layout_probe.c"), "-o", str(executable)],
+                check=True,
+            )
+            actual = list(map(int, subprocess.check_output([str(executable)], text=True).split()))
+        raw = _native_ir.IrReleaseResultV1
+        tags = [getattr(_native_ir, "AMS_MEL_IR_RELEASE_" + suffix) for suffix in (
+            "NO_OPERATION", "SUCCEEDED", "REFUSED", "EXCEPTION", "UNCERTAIN",
+            "CLEANUP_NOT_OBSERVED", "CLEANUP_DEFERRED", "CLEANUP_SUCCEEDED", "CLEANUP_FAILED")]
+        self.assertEqual(actual, [ctypes.sizeof(raw), ctypes.alignment(raw)] +
+                         [getattr(raw, field).offset for field, _ in raw._fields_] + tags)
+        for fn, handle in (
+            (_native_ir.ams_mel_ir_image_checkout_lease_close_v1, _native_ir.IrImageCheckoutLeaseHandle),
+            (_native_ir.ams_mel_ir_frame_snapshot_close_v1, _native_ir.IrFrameSnapshotHandle),
+        ):
+            self.assertEqual(fn.argtypes, [ctypes.POINTER(handle), ctypes.POINTER(raw),
+                                          _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
+            self.assertIs(fn.restype, ctypes.c_int32)
+
     def test_buffer_addresses_layout(self) -> None:
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:
@@ -1308,6 +1333,19 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
         )
         self.assertIsNone(channel.value)
 
+    def test_mono8_snapshot_signatures(self) -> None:
+        from ctypes import POINTER, c_char, c_int32, c_size_t, c_uint32
+
+        owner = _native.IrFrameSnapshotHandle
+        diagnostics = [POINTER(c_char), c_size_t, POINTER(c_size_t)]
+        for function, args in (
+            (_native.ams_mel_ir_stream_receive_snapshot, [_native.IrStreamHandle, c_uint32, POINTER(owner)]),
+            (_native.ams_mel_ir_frame_snapshot_view, [owner, POINTER(POINTER(_native.IrFrameSnapshotV1))]),
+            (_native.ams_mel_ir_frame_snapshot_close, [POINTER(owner)]),
+        ):
+            self.assertEqual(function.argtypes, args + diagnostics)
+            self.assertIs(function.restype, c_int32)
+
     def test_ctypes_declarations_match_compiled_ir_header(self) -> None:
         actual = abi_support.compiled_probe(self, "abi_probe_ir.c")
         expected = []
@@ -1334,6 +1372,13 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
             _native.AMS_MEL_IR_PIXEL_MONO,
             _native.AMS_MEL_IR_IMAGE_STARING,
             _native.AMS_MEL_IR_IMAGE_SCANNING,
+            _native.AMS_MEL_IR_IMAGE_RESERVED13,
+            _native.AMS_MEL_IR_IMAGE_FLAG_SCAN_FIRST,
+            _native.AMS_MEL_IR_IMAGE_FLAG_SCAN_LAST,
+            _native.AMS_MEL_IR_IMAGE_FLAG_STARE_SNAPSHOT,
+            _native.AMS_MEL_IR_IMAGE_FLAG_STARE_ROLLING,
+            _native.AMS_MEL_IR_ORIENTATION_EULER,
+            _native.AMS_MEL_IR_ORIENTATION_QUATERNION,
             _native.AMS_MEL_IR_FLIP_NONE,
             _native.AMS_MEL_IR_FLIP_VERTICAL,
             _native.AMS_MEL_IR_FLIP_HORIZONTAL,

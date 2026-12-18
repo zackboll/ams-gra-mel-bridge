@@ -120,13 +120,15 @@ private package AMS.MEL_C_API is
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_buffer_close";
 
-   Null_Session            : constant Session_Handle := Session_Handle (System.Null_Address);
+   Null_Session                    : constant Session_Handle :=
+     Session_Handle (System.Null_Address);
    type Stream_Handle is new System.Address;
-   Null_Stream             : constant Stream_Handle := Stream_Handle (System.Null_Address);
+   Null_Stream                     : constant Stream_Handle := Stream_Handle (System.Null_Address);
    type Checkout_Handle is new System.Address;
-   Null_Checkout           : constant Checkout_Handle := Checkout_Handle (System.Null_Address);
+   Null_Checkout                   : constant Checkout_Handle :=
+     Checkout_Handle (System.Null_Address);
    type Checkout_Lease_Handle is new System.Address;
-   Null_Checkout_Lease     : constant Checkout_Lease_Handle :=
+   Null_Checkout_Lease             : constant Checkout_Lease_Handle :=
      Checkout_Lease_Handle (System.Null_Address);
    type Checkout_Counters_V1 is record
       Callbacks_Received,
@@ -173,26 +175,47 @@ private package AMS.MEL_C_API is
       Bytes           : Size_T;
       Required        : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_image_checkout_lease_close";
+   IR_Release_No_Operation         : constant := 0;
+   IR_Release_Succeeded            : constant := 1;
+   IR_Release_Refused              : constant := 2;
+   IR_Release_Exception            : constant := 3;
+   IR_Release_Cleanup_Not_Observed : constant := 0;
+   IR_Release_Cleanup_Deferred     : constant := 1;
+   IR_Release_Cleanup_Succeeded    : constant := 2;
+   type IR_Release_Result_V1 is record
+      Release_Kind        : Interfaces.Unsigned_32;
+      Has_Provider_Return : Interfaces.Unsigned_32;
+      Provider_Return     : Interfaces.Unsigned_32;
+      Image_Cleanup       : Interfaces.Unsigned_32;
+   end record
+   with Convention => C;
+   function IR_Image_Checkout_Lease_Close_V1
+     (Lease      : access Checkout_Lease_Handle;
+      Output     : access IR_Release_Result_V1;
+      Diagnostic : System.Address;
+      Bytes      : Size_T;
+      Required   : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_image_checkout_lease_close_v1";
    type Frame_Snapshot_Handle is new System.Address;
-   Null_Frame_Snapshot     : constant Frame_Snapshot_Handle :=
+   Null_Frame_Snapshot             : constant Frame_Snapshot_Handle :=
      Frame_Snapshot_Handle (System.Null_Address);
    type C2_Handle is new System.Address;
-   Null_C2                 : constant C2_Handle := C2_Handle (System.Null_Address);
+   Null_C2                         : constant C2_Handle := C2_Handle (System.Null_Address);
    type Mode_Request_Handle is new System.Address;
-   Null_Mode_Request       : constant Mode_Request_Handle :=
+   Null_Mode_Request               : constant Mode_Request_Handle :=
      Mode_Request_Handle (System.Null_Address);
    type Return_Request_Handle is new System.Address;
-   Null_Return_Request     : constant Return_Request_Handle :=
+   Null_Return_Request             : constant Return_Request_Handle :=
      Return_Request_Handle (System.Null_Address);
    type Track_List_Request_Handle is new System.Address;
-   Null_Track_List_Request : constant Track_List_Request_Handle :=
+   Null_Track_List_Request         : constant Track_List_Request_Handle :=
      Track_List_Request_Handle (System.Null_Address);
    type Comms_Request_Handle is new System.Address;
-   Null_Comms_Request      : constant Comms_Request_Handle :=
+   Null_Comms_Request              : constant Comms_Request_Handle :=
      Comms_Request_Handle (System.Null_Address);
    type Capability_Handle is new System.Address;
    type Capability_List_Handle is new System.Address;
-   Null_Capability_List    : constant Capability_List_Handle :=
+   Null_Capability_List            : constant Capability_List_Handle :=
      Capability_List_Handle (System.Null_Address);
 
    function IR_Capability_List_Create
@@ -1691,6 +1714,13 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_frame_snapshot_close";
+   function IR_Frame_Snapshot_Close_V1
+     (Snapshot   : access Frame_Snapshot_Handle;
+      Output     : access IR_Release_Result_V1;
+      Diagnostic : System.Address;
+      Bytes      : Size_T;
+      Required   : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_frame_snapshot_close_v1";
    function IR_Stream_Stop
      (Stream              : Stream_Handle;
       Diagnostic          : System.Address;

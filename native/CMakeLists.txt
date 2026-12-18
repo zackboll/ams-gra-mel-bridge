@@ -979,6 +979,7 @@ if(AMS_MEL_BUILD_TESTS)
     ams_mel_warnings(test_ir_stream)
     add_test(NAME ir_stream_contract COMMAND test_ir_stream)
     add_test(NAME ir_float32_contract COMMAND test_ir_stream float32)
+    add_test(NAME ir_frame_release_result COMMAND test_ir_stream release-result)
     # NATIVE-QA-004: glibc C11 thrd_* bypass sanitizer thread interceptors.
     add_test(NAME native_tests_no_c11_threads COMMAND ${CMAKE_COMMAND}
         -DAMS_MEL_TEST_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests
@@ -1389,7 +1390,8 @@ if(AMS_MEL_BUILD_TESTS)
     foreach(case IN ITEMS normal overflow reentry reentry-bound registration-reentry concurrent-release
             wait-close enable-callback admission-failure fail throw not-supported no-registration no-receiver
             full-acquisition drain-fail drain-provider-fail hold-exhaustion unregister-reentry
-            disable-reentry destruction-reentry close-reentry)
+            disable-reentry destruction-reentry close-reentry
+            result-success result-refusal result-unknown result-throw result-uncertain)
         add_test(NAME image_checkout_${case} COMMAND test_image_checkout ${case})
         set_tests_properties(image_checkout_${case} PROPERTIES TIMEOUT 30)
     endforeach()

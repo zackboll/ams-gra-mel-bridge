@@ -10,8 +10,17 @@ ErrorKind, are available from ams_mel.common.
 Importing this namespace requires AMS_MEL_NATIVE_LIB and loads the native
 facade through the parent package. It does not open a provider or enable work.
 All existing ownership, external-serialization, timeout and cleanup contracts
-apply. Exports are the same objects available from ams_mel; their canonical
-introspection and pickle module remains ams_mel."""
+apply. Existing top-level compatibility exports remain available from ams_mel.
+New domain exports are available from this namespace."""
+
+from ._image_snapshot import (
+    ContributingSensor,
+    FrameSnapshot,
+    ImageFlag,
+    NavError,
+    SensorNavState,
+    SnapshotImageType,
+)
 
 from ._comms_metadata import (
     CommsMetadataCounters,
@@ -555,6 +564,12 @@ __all__ = [
     "ControlConfig",
     "CoordinateSystem",
     "Frame",
+    "FrameSnapshot",
+    "ContributingSensor",
+    "ImageFlag",
+    "NavError",
+    "SensorNavState",
+    "SnapshotImageType",
     "HealthConfig",
     "HealthStatusChannel",
     "StackedConfig",
