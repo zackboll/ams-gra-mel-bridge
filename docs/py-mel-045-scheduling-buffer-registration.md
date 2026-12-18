@@ -162,3 +162,202 @@ identity check. Final document qualification uses a fixed checkout and pinned
 tools, without modifying the documentation policy or its pins. Previously
 recorded intermittent Stacked KeepAlive and CameraProtect finalization findings
 are unrelated and are not cleared by this focused campaign.
+
+## PY-MEL-045-R1 — Reconciliation with declaration-scoped Python evidence
+
+PR #336 passed review and hosted CI at `dce6e979650057885c244dba170270340cbc2a2e`
+(tree `f3fad0b907d68cc1f375cc324eaa7386f7cd308f`) on main `1d1a34d`. Then
+MEL-PARALLEL-002 (#340) made Python ctypes partitions and domain export modules
+reviewable only through `decl:<domain>.<name>` and `export:<Name>` units (see
+the [methodology](coverage/methodology.md)). This record did not have those units.
+R1 merges current main into the existing branch with an ordinary merge, then
+adds only the missing task-owned checkpoints. No implementation, test, example,
+decision, status, qualification, limit or existing checkpoint changes.
+
+| Identity | Commit | Tree |
+|---|---|---|
+| Previously reviewed HEAD | `dce6e979650057885c244dba170270340cbc2a2e` | `f3fad0b907d68cc1f375cc324eaa7386f7cd308f` |
+| Original merge base | `1d1a34d8815a4b21c59ce50851cc10ab8b49f385` | `d28389195dd53a9242b725c6dfa7c7951e8430b8` |
+| Incorporated `origin/main` (#337 merge) | `3c91edb870745cf4ec99bcfa540b558112147ba1` | `fc5cac8b117083bc99f27838d30892fc4ff06ea0` |
+| R1 merge of `origin/main` (no conflicts) | `ef27f276a9db1fba41eaa293d3e95fc567866051` | `e33380e9a6d6bf14ba9d8878b73bf05fb4ba84bb` |
+| R1 evidence commit (before this ledger) | `6af8993e297e37be880bfdc88b9c71ede97f0e84` | `17b938235b602c6a7aa78bc19b6670bfa93a15c0` |
+
+### Original diagnostic
+
+A disposable worktree merged `dce6e97` into `3c91edb` with `git merge --no-ff`.
+The merge had no conflicts and produced tree `e33380e…`, the same tree as the
+R1 merge. With the record unchanged, `python3 scripts/check_mel_api_coverage.py`
+exited **1**, with and without `MEL_BASE=origin/main`:
+
+```text
+MEL coverage validation failed: missing Python ABI declaration scopes: common.AMS_MEL_OK,
+ir.AMS_MEL_IR_RETURN_SUCCESS, ir.IrChannelHandle, ir.ams_mel_ir_channel_close,
+ir.ams_mel_ir_channel_register_buffer, ir.ams_mel_ir_channel_unregister_buffer
+```
+
+The validator stops at the first failing decision. It therefore lists only the
+declarations reached through the shared `_common.py` scopes. The table below
+also includes the per-family owner roots and canonical exports.
+
+### Checkpoints added (22)
+
+The derivation repeats `replay336()` in `scripts/replay_mel_parallel_002.py`.
+For each implemented Python decision, it resolves the direct facade references
+in that decision's attested `public`/`dispatch` scopes (row and typed owner)
+with `mel_python_abi.Inventory.references`. When an attested public scope is a
+method, the derivation adds the canonical `export:` unit of its class. A
+checkpoint's `affected` set lists only the decisions whose own attested scopes
+reach it. Digests and complete dependency closures come from
+`mel_python_abi.checkpoint` and `mel_scopes.units`. They were also compared
+with the output of `python3 scripts/mel_scopes.py` for both partitions and `ir.py`.
+
+The result is **22** checkpoints (14 `decl:`, 8 `export:`), the same count as
+the #340 replay. Between the replay candidate `cbbc0c6` and current main, these
+files are byte-identical: `_native_common.py`, `_native_ir.py`, `_native_rf.py`,
+`ir.py`, `common.py`, `__init__.py`, `_native.py` and every consumer source
+attested by PY-MEL-045. The later main merges (#329, #337) changed other units
+only, so the required set did not change.
+
+| Unit | Digest | Affected | Predecessors | Reached from |
+|---|---|---:|---|---|
+| `_native_common.py#decl:common.AMS_MEL_OK` | `3d4700e11ec8…` | 16 | `mel-coverage-002-python-prioritized-audit` | `ChannelView._change_buffer_registration` |
+| `_native_common.py#decl:common.AMS_MEL_PROVIDER_FAILED` | `3e48ea80acc8…` | 6 | `baseline` | Scheduling, Track, Stacked `close` |
+| `_native_ir.py#decl:ir.AMS_MEL_IR_RETURN_SUCCESS` | `ca99aca02ed3…` | 16 | `baseline` | `ChannelView._change_buffer_registration` |
+| `_native_ir.py#decl:ir.IrChannelHandle` | `c4784da5aee9…` | 16 | `baseline` | `ChannelView._from_owner`, `_open_channel_view` |
+| `_native_ir.py#decl:ir.ams_mel_ir_channel_close` | `bbb1d4f27269…` | 16 | `baseline` | `ChannelView._from_owner`, `_open_channel_view` |
+| `_native_ir.py#decl:ir.ams_mel_ir_channel_register_buffer` | `1db8d51db0db…` | 16 | `baseline` | `ChannelView.register_buffer` |
+| `_native_ir.py#decl:ir.ams_mel_ir_channel_unregister_buffer` | `70a0d2fa756a…` | 16 | `baseline` | `ChannelView.unregister_buffer` |
+| `_native_ir.py#decl:ir.ams_mel_ir_channel_from_{c2,health,instrumentation,scheduling,stacked,stream,track}` (7) | per unit | 2 each | `baseline` | the family's `channel_view` |
+| `ir.py#export:ChannelView` | `09842dbf1813…` | 16 | `py-mel-044-buffer-foundation` | `ChannelView.register_buffer`, `unregister_buffer` |
+| `ir.py#export:{ControlChannel,HealthStatusChannel,ImageStream,InstrumentationChannel,StackedChannel,TrackChannel}` (6) | per unit | 2 each | `py-mel-044-buffer-foundation` | the family's `channel_view` |
+| `ir.py#export:SchedulingChannel` | `ec54b03beee4…` | 2 | `mel-coverage-002-python-prioritized-audit` | `SchedulingChannel.channel_view` |
+
+Scopes are narrow. `AMS_MEL_PROVIDER_FAILED` covers only the six Scheduling,
+Track and Stacked exposures whose typed Close scopes reach it. Each
+`channel_from_*` declaration and each family export covers only that family's
+two exposures.
+
+**Predecessors.** The #340 replay used `["baseline"]` everywhere. Here each
+unit instead names its live tips on the incorporated main, as the methodology
+requires. The tips were taken from the production resolver over every other
+merged record, including crosswalk projections. Every live tip attests the
+same digest, and for `decl:` units the same dependency map, so no earlier
+review is contradicted or superseded.
+
+### Implementation unchanged
+
+Each path PY-MEL-045 changed relative to `1d1a34d`, apart from this record and
+this note, has the same blob in `dce6e97` and in the R1 delivery: `_common.py`,
+`_errors.py`, `_scheduling.py`, `_stacked.py`, `_track.py`, the example,
+`test_ir_scheduling_buffer_registration.py`, `test_common_channel.py`,
+`docs/tests/test_python_api_reference.py` and the mutation script. Relative to
+`origin/main`, the delivered tree differs only in the 12 PR-owned paths. The
+`native/src`, `native/include`, `native/vendor`, `ada` and `rust` trees are the
+same at `1d1a34d`, `3c91edb` and the delivery. In between, main changed only
+native *tests* and their CMake wiring (NATIVE-QA-004 pthread harness), plus
+the Python ctypes/export/ABI-test partitioning (#340). The production facade,
+mock providers, ABI and PY-MEL-045 sources are untouched. The 61 original
+checkpoints, all 16 decisions, `reason`, `qualification` and `evidence` are
+unchanged. The record diff adds 477 lines and deletes none.
+
+### Coverage
+
+Relative to the incorporated main `3c91edb`,
+`MEL_BASE=origin/main make check-mel-api-coverage-delta` reports the same 16
+transitions and one derived Scheduling interface roll-up as the original
+qualification. It also reports 0 regressions, 0 denominator or exclusion
+changes, 0 unverified promotions, 4 qualification changes and 14 limitation
+changes.
+
+| Python IR metric | Incorporated main `3c91edb` | PY-MEL-045-R1 |
+| --- | ---: | ---: |
+| Scheduling-specific operations | 11/11 | 11/11 |
+| Scheduling inherited | 6/8 | 8/8 |
+| Scheduling combined | 17/19 | 19/19 |
+| IR complete operations | 64/84 | 64/84 |
+| IR mock-qualified operations | 72/84 | 74/84 |
+| IR inherited complete | 36/56 | 38/56 |
+| IR interface complete | 0/12 | 1/12 |
+| IR complete representations | 13/117 | 13/117 |
+
+The only main-side difference from the original table is in IR
+representations: 9/117 on `1d1a34d`, now 13/117 on `3c91edb`. #329 contributed
+those four mock-qualified representation audits. PY-MEL-045 changes no
+representation. Pooled complete operations (276/933) and three-language
+operation parity (47/311) are unchanged. The shared `Channel` declarations stay
+partial (qualified for Scheduling only). The other 12 family exposures stay
+partial without qualification credit.
+
+### Negative controls
+
+Each control edits only this record in a fresh detached worktree of `6af8993`
+and runs the production validator. It then restores the record and runs the
+validator again. Every restored run exited 0.
+
+| Control | Expected | Exit | Restored exit | Diagnostic |
+|---|---|---:|---:|---|
+| `drop-decl-register` | reject | 1 | 0 | missing Python ABI declaration scopes: ir.ams_mel_ir_channel_register_buffer |
+| `drop-decl-ok` | reject | 1 | 0 | missing Python ABI declaration scopes: common.AMS_MEL_OK |
+| `drop-decl-provider-failed` | reject | 1 | 0 | missing Python ABI declaration scopes: common.AMS_MEL_PROVIDER_FAILED |
+| `drop-decl-from-scheduling` | reject | 1 | 0 | missing Python ABI declaration scopes: ir.ams_mel_ir_channel_from_scheduling |
+| `drop-export-channelview` | reject | 1 | 0 | missing canonical Python export scope: python/ams_mel/ir.py#export:ChannelView |
+| `drop-export-scheduling` | reject | 1 | 0 | missing canonical Python export scope: python/ams_mel/ir.py#export:SchedulingChannel |
+| `stale-dependency-closure` | reject | 1 | 0 | Python ctypes declaration or dependencies require review: decl:ir.ams_mel_ir_channel_close |
+| `fork-export-predecessor-same-digest` | accept | 0 | 0 | validation succeeds (same digest and dependencies on an independent branch) |
+| `fork-decl-predecessor-same-digest` | accept | 0 | 0 | validation succeeds (same digest and dependencies on an independent branch) |
+| `predecessor-without-node-on-unit` | reject | 1 | 0 | invalid predecessors: ('python/ams_mel/ir.py', 'export:ChannelView') |
+| `predecessor-unknown-task` | reject | 1 | 0 | invalid predecessors: ('python/ams_mel/_native_common.py', 'decl:common.AMS_MEL_OK') |
+| `redundant-reconciliation` | reject | 1 | 0 | redundant reconciliation: py-mel-045-scheduling-buffer-registration |
+| `wrong-affected-only` | reject | 1 | 0 | missing Python ABI declaration scopes: ir.ams_mel_ir_channel_from_track |
+
+Result: **13/13** controls matched expectation.
+
+The two same-digest fork controls record existing validator behaviour:
+`mel_changes.tip` accepts identical evidence from independent consumers. They
+do not relax anything, and the delivered record names the live tips regardless.
+
+### Local qualification of the R1 delivery
+
+All gates ran serially on `6af8993e297e37be880bfdc88b9c71ede97f0e84`
+(tree `17b938235b602c6a7aa78bc19b6670bfa93a15c0`), with `origin/main` = `3c91edb`.
+
+| Gate | Command | Exit | Result |
+|---|---|---:|---|
+| test-policy | `make test-policy` | 0 | 541 tests in 16 suites, OK |
+| check-ir-api-coverage | `make check-ir-api-coverage` | 0 | 103 tests, OK |
+| check-mel-api-coverage | `make check-mel-api-coverage` | 0 | 103 + 86 tests, OK |
+| mel-check-standalone | `python3 scripts/check_mel_api_coverage.py` | 0 | Python IR inherited 38/56, operations 64/84, interface 1/12 |
+| mel-delta | `env MEL_BASE=origin/main make check-mel-api-coverage-delta` | 0 | 16 transitions + 1 derived roll-up; 0 regressions/denominator/exclusion/unverified |
+| check | `make check` | 0 | production shutdown 21/21; native 1396/1396; build isolation PASS; Ada format; IR coverage 103 tests |
+| test-python | `make test-python` | 0 | native 1396/1396; Python 1392 tests, OK |
+| focused-045 | focused `test_ir_scheduling_buffer_registration` (`-W error`, test build) | 0 | 38 tests, OK |
+| focused-revalidation | focused revalidation of 8 Python test modules (`-W error`) | 0 | 263 tests (8 modules), OK |
+| mutations | `python3 -W error scripts/test_scheduling_buffer_registration_python_mutations.py` | 0 | 10/10 mutants killed; intact and restored pass |
+| test-rust | `make test-rust` | 0 | 1146 passed, 0 failed, 18 ignored |
+| alr-build | `alr -n -C ada build` | 0 | build succeeded |
+| alr-tests | `alr -n -C ada/tests run` | 0 | Ada test build and run succeeded |
+| final-newlines | `python3 scripts/check_final_newlines.py` | 0 | clean |
+| source-integrity | `python3 scripts/check_doc_source_integrity.py` | 0 | clean |
+| diff-check | `git diff --check origin/main HEAD` | 0 | clean |
+| status-clean | `git status --porcelain --untracked-files=no` is empty | 0 | no tracked modifications |
+| api-docs | pinned `docs/tools/docs_ci.py build`, then separate `verify` on a fixed checkout | 0 | build and verify exit 0; manifest SHA-256 `da9973d2720319d12f956cc7f0a2a028b46dfe806e466c220e688a51693dda03` |
+| production facade | GCC Release CMake, `AMS_MEL_BUILD_TESTS=OFF` | 0 | SHA-256 `67bbd5c1…` byte-identical to original; 380 identical exported symbols |
+| Python reference | `scripts/qualify_python_reference.py` against that facade | 0 | 284 exports, 265 methods, 43 properties; both new `ChannelView` anchors present |
+
+In the `test-policy` log, two `0% tests passed` CTest blocks are intended
+failing fixtures inside `test_real_ctest_failure_propagation`, which itself passes.
+
+Sanitizer and ABI evidence from the original delivery is **reused, not
+rerun**. It still applies because these inputs are byte-identical: the
+production native sources, headers, vendor tree, mock providers and every
+PY-MEL-045 Python implementation and test source. NATIVE-QA-004 changed only
+native test threading and records its own focused TSan qualification. The
+ordinary native, Python, Rust and Ada suites were rerun on the R1 tree as
+listed above.
+
+### Remaining limitations
+
+All earlier limits stand: compiled mock only, Scheduling as the only qualified
+family, and no claim about real providers, hardware, callback quiescence or
+32-bit platforms. `BufferFlag` remains unverified. R1 claims no additional API
+completeness.
