@@ -224,3 +224,61 @@ The only qualification change is the one promoted Track declaration above.
 The PR handoff records the delivered commit, exact integration tree and
 documentation manifest identity. The documentation manifest includes its
 source commit, so its hash cannot be embedded in that commit itself.
+
+## Refreshed integration after PR #344
+
+The campaigns above cover the initial base. PR #344 merged while PR #346
+was open. The ordinary, conflict-free merge preserves the StackedImage
+listener and its four new exports. The final reference is
+`9835060dcab054c7edcb59c7207b10ae4b9d350c`, tree
+`e57800a8165df7b792d6530a22984130e99f1c9f`. Both sides of the final comparison
+have native tree `b52466b235bd1f5745f17afa0d712735ef54039c`, vendored IR subtree
+`6ebb2752755ee6acfd5abf5918d367d3961d85f0`, and Rust sys tree
+`621a60e537ae51314041e38984e0f9e671f9d704`. The task's diff against this base
+still changes no native, ABI, sys, Ada, Python, upstream or hosted CI input.
+
+Fresh results are in `/tmp/rust-ir-048-qualification/r2`. The four compiler
+profiles each passed **337/337** native contracts (the previous selector plus
+`ir_stack_listener`). All six profiles independently repeated all 23 Rust
+scenarios 25 times, **3,450** fresh isolated repetitions, including **150**
+intentional-retention children. The public Track, Instrumentation, common
+metadata, shared Channel, Buffer export and public shutdown regressions passed
+in each profile. Formatting, all-target check, Clippy and strict Rustdoc passed.
+
+The first refreshed native ASan/UBSan leak-checked run was **301/304**;
+the separate preselected retention/exit-order group was **33/33**. The
+three failures were reproduced on freshly built unchanged refreshed main:
+the same `ir_track_metadata_contract` invalid enum at `HotRegion.h:47:17`,
+and #344's `ir_stack_listener__fail` and `ir_stack_listener__throw`, each
+reporting `160 byte(s) leaked in 2 allocation(s)` from the intentionally
+outstanding Buffer wrapper/association. Both listener controls require
+shutdown `Timeout`; each passed the separate no-leak-check execution on both
+trees. The original failed leak-checked results are preserved, not suppressed
+or reclassified as clean retirement.
+
+On the initial base, a Python gate was still executing when the task worktree
+was advanced by the ordinary merge. That run reported 126 failures and two
+errors, including `undefined symbol: ams_mel_ir_stacked_open_listener` from
+mixing the old facade with the newly merged Python declarations. It is a
+failed mixed-input run, not a reproduction of the historical CameraProtect or
+Stacked subprocess failures. The separate, fixed initial-base and initial
+integration Python suites each passed 1,392 tests before the refresh.
+
+History-aware validation against refreshed main still shows exactly one
+promotion, without a denominator, exclusion, limitation or regression delta.
+The original declaration evidence is byte-identical after regeneration. The
+ten fresh reports match byte-for-byte across two runs and the first refreshed
+GitHub integration. Updated sorted report manifest SHA-256:
+`f2e09c661007dc6637ffe4941d44a72a89519b3efe40416c0f35a7a22254d0d5`;
+updated ledger SHA-256:
+`17f879ddbf80607cb2d2af65f09411f74718c19c1086f9d19faa3c7c0584dbe8`.
+
+Fresh separate GCC Release production builds passed 22/22 public shutdown
+regressions each and were byte-identical, with matching version definitions,
+SONAME `libams_mel_c.so.0` and **384** versioned exports. The four exports
+above the initial baseline are #344's `ams_mel_ir_stacked_open_listener`,
+`ams_mel_ir_stacked_receive_header`, `ams_mel_ir_stack_header_view` and
+`ams_mel_ir_stack_header_close`; RUST-IR-048 adds none. The production ELF
+SHA-256 is `5d104cea01a745e21a42d6b76a52aa181dc890810735d716ddcae5312e721980`;
+the sorted dynamic type/name list is
+`ed15da1cb4b3fc0d8acdb408911ee15560681380da472cc261ed818ba022534b`.
