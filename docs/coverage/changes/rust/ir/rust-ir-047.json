@@ -1,0 +1,2946 @@
+{
+  "task": "rust-ir-047",
+  "reason": "Qualify the existing inherited Track Buffer operations on the safe Rust weak view.",
+  "qualification": "Compiled mock-backed public Rust and native contracts for exact ownership and error fidelity, disabled-only registration, explicit reconciliation, request independence and retirement; intentionally retained controls run separately.",
+  "evidence": "docs/rust-ir-047-track-buffer-registration.md",
+  "changes": [
+    {
+      "layer": "rust",
+      "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+        "symbol": "register_buffer",
+        "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+        "abi": "ams_mel_ir_channel_register_buffer",
+        "test": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+        "owner": {
+          "status": "complete",
+          "public": "rust/ams-mel-ir/src/ir_track.rs",
+          "symbol": "channel_view",
+          "dispatch": "rust/ams-mel-ir/src/ir_track.rs",
+          "abi": "ams_mel_ir_channel_from_track",
+          "test": "rust/ams-mel/tests/ir_track/buffer_registration.rs"
+        },
+        "qualification": "mock_profile",
+        "task": "docs/rust-ir-047-track-buffer-registration.md"
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "public": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+        "symbol": "unregister_buffer",
+        "dispatch": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+        "abi": "ams_mel_ir_channel_unregister_buffer",
+        "test": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+        "owner": {
+          "status": "complete",
+          "public": "rust/ams-mel-ir/src/ir_track.rs",
+          "symbol": "channel_view",
+          "dispatch": "rust/ams-mel-ir/src/ir_track.rs",
+          "abi": "ams_mel_ir_channel_from_track",
+          "test": "rust/ams-mel/tests/ir_track/buffer_registration.rs"
+        },
+        "qualification": "mock_profile",
+        "task": "docs/rust-ir-047-track-buffer-registration.md"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+      "unit": "@context",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "bcf458bc943850221aa43ca3c2d51df6f96282dd1e53bb7822d05e9b49d94bc3"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+      "unit": "channel_operation",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "bf0d522d361ab169cb02e743735c3b7f8f82f7e6f9788f06acd984bd6234cd9b"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+      "unit": "impl ChannelOperationError.local",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "00b3b3a000e879c7880f3c2386cc185ddc5ee165bce73896b0243eb1642e2a23"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+      "unit": "impl ChannelView.buffer_operation",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "7fac62858d4acb2ecffc10e3bfc02c0ed574279c9b28741f3455584abbb28823"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+      "unit": "impl ChannelView.disable",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "f398c4fab63c8b84c40ff90f45b2f9295c70e05cc0a44ad6f8be179cca8f30d2"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+      "unit": "impl ChannelView.register_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5834963170d2c80b2414cae551e1ef9f000c3102f0f5703d525d318a2fff305e"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer/channel_operations.rs",
+      "unit": "impl ChannelView.unregister_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "68341dee5d7594b8a750761530762508e3f4174f62a26ec2d98d112f1227ea6c"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "@context",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "380e4e70ecb1d19466be2486c33eb4e89b92b0a682523fb9cba2724e460ab143"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "allocated",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "55c6a5475e451f520d4c5beebcf6c0c5ed2c40cb52b8dc47995d518067ad716e"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "close_with",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "a657a6c5ebc48934f83afa9615cfb5eb283f3860517e09407594a77f78f08a04"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "flags_with",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "4ced9ad03e4896cca202b45ae13515710c989a53f9d86563c9b2b859c039ffa2"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl Drop for HostBuffer.drop",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "583a10cf0f0a7b1ddb33e63b32305f906cb082051003ec38ad35098f4d6064ee"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl HostBuffer.add_flag",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "785456232de1ea9273267ecbdb5d2566739ad9d35dc04472eea669a735bae915"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl HostBuffer.close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b6a600b578f09c797972984c7993fca4db0c6a3606145b091b4dc26b3919e1b5"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl HostBuffer.flags",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "f32299711f4b90404dabff07b29c17b5c1a8018c81127ebeaef0ac7bda0e5917"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl HostBuffer.info",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "08b9e9e6f03297b80894871df67097f5957bf2e7657e906c043e9c2b2f7adc76"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl HostBuffer.is_open",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "67997f2fdbd8ae1e37c670a7b04a0f74b8517760d96ce0f8d0d0340d6b9f40cf"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl HostBuffer.live",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "a1ad1902ec8c810e127adb61108967b39065430532780d7e27e2f650da537cfd"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl HostBuffer.read_storage",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "3c5d5825ee2dab2de449e9ad062255a56a92f67ab181105af2de5c4397b256d3"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl HostBuffer.set_flags",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "ba2c997e2f12fc696bb69b3104febd81f4398863d7ea2722b85425f3dd16c186"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl HostBuffer.span",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "aa3c01ab762a002dc9ec28cb450491d61bf50be7e80be5ef9588d45923601ace"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl HostBuffer.write_storage",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "aea72face916a253f3ae073877a08a915dae6614497c20a775767c3b2e52df6c"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "impl Session.open_host_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b59116e95305c8405929053bbc68f18477a97b648b2226f2ed7f8a89ada5a092"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "info_from_raw",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "1e3882ee5bb49c2c5ae2c4b44f18d65ea8fb0f27454042d5e08b68dc1a0ff3f6"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "native_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "0917e2a9b80c552e1dae2f36ff46e84f36aa8e8781c4c47a0aeb2fa24803f732"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "open_with",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "66e027ee5433e06e055217c678ca304fdc0c2882c51fc043978817b3b6a32356"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "read_with",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "9e9c8703381a3b6445d9170a783461cc12c4eb7111f60c6e27d3ebb096b780d8"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_buffer.rs",
+      "unit": "returned",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "4db853c047890a59de7f16ad2924044d116b54033d5c2df273a2715222fd57de"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "@context",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "bbbccda0f337205c08d5d7903a49fed4c2edc0f5584b8c4ebbd2c1d693d90415"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "best_effort_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "4874c791eafba1fe4e4a0f1f7923fb1e81057b685c8deb48dcc9c52b66bbd956"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "close_with",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "699c8fbc824bda28f3a46cc885c44377e9177bbe77950b9c968e3eccd18c7922"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl Drop for TrackChannel.drop",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "f086ad43613ecdef6530a5261e775af11a8831eb6bd9dd8ee1b2c1b8f451ff8d"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl Session.open_track_channel",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "f14501bbcb6fa786646f3aa7e19f7b09dae096aac69e65a52d9b577a2d0386ab"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.channel_view",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "454e83f9ecba556000e3d87aa0f50ee0dd7dc221a4463a3bcc38b0745bac6673"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "f28752b2906db65a89d3a6c5727abc8e325cf4f2a0deb3306e5a9b9e984bd5a1"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.enable",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "6b047a6b3e7d19a0f965677c13401158d13b23922340fc1996b877945ba8dc87"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.live",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "5594b4fba1c9a60cfed6141c6bae5c5ec9a8454f3bc9d72ba2b9aa0b22f3a764"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "open_with",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "a9c0901861489a2fce7ef4493b66c3aa4591e1864759921ce55f9c658fd8b753"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "@context",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "7957742238c85001ed87884df0c559e6d1c57fbdfd74d8fbaf94e783a5bccee7"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "best_effort_close_channel_view",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "5e752268358b2d46baca8adcfc5b0ca5db8273a0fc6f9eb61b7954f0f129ae27"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "call_with_diagnostic",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "c0d22cbea068ee9daac9703bda21b8b249a0629c706156e972fc24156b8e970a"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "channel_view_from",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "d72662635ce44f0be3c0f39b8ba24d6191b78df4bfa2823f6c7ddba4fb9079be"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "decode_c_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "d212905647fd966c925ee43b2d5b4a12baa68a3dd9bf9079a40d22e11ccf14e1"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "decode_diagnostic",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "a97f2748fdf5bf41dee58a64eecd6e0e5fabbfd1becbde42c2855c793106c10d"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "error_from_status",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "c8a04c4e9a2a41d4ddcb3aaa1e14722c85753df330703604fcc955ea48b7cc79"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ChannelView.close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "7e530847c129b214c89fcc5a9d8c3a4f37d85564d816fb22a6b1f53cab4a7a90"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ChannelView.live",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "5552c702709d32008f959431444f82440dfd945e28b1516ad40cca1abb989d7a"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ChannelView.send_keepalive",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "4671e7a0357e32f3d3186f8e33fa9af29ee0924e9237519191c9d45f48bef9c0"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ChannelView.submit_comms_test",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "0ce84e12602d1eb246a924b25fb3923bbce16b2b31b059cb7b44c678df1c2eda"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl CommsRequest.close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "a654da792d8966e3e65ad662360d491ee7c483bf210d2931fe917dbf261ad200"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl CommsRequest.wait",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "8086ef54b71c4116bfdf26408504bf76efe606b90c4beeaa1d319906710ba5dd"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Drop for ChannelView.drop",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "fd56e59bbe5464e80ed71e20fb146da6477348ba40b2bab5c3e407b45c6fdb47"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Drop for Session.drop",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "86cf8346eb8988f36260f3f0bfd243bf48fd553ccd1ea1d35a81abf91d630963"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ReturnRequest.close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "e2667aa2ec93baf0becd67004bd7808fcd071cf356653c045f1f73c28ddb28e2"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ReturnRequest.wait",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "47253b2f9246713ae297bcecee14db813aa36c4e19199edef264ee78f490751e"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Session.close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "448a760326d2c0642bb083d1161a5ccec7724ac6a027a94e0bb3bb46f550ee6e"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Session.close_inner",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "a072cd9851151d08d1a00cb67051aaff71d40aec9ce8a87935043fcbbc32b94a"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Session.open",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "ef1508088e389b1f988c86ff9b1cdcd097f7331c0daabe260c71bf0b523a7d6b"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl Session.open_with_options",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "6d593bb996d477fd09bee992fec34f3d135968a3f7c922260743c2b1809a3989"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "shutdown",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "244410c95e900cd70031fc8d32605914bf155023d3748857cdd24e3c246640a8"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_health.rs",
+      "unit": "best_effort_close_health",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "fe2e2c77126a99b946f57238714ef041f73045556ffd3a6722fc70106da85627"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_health.rs",
+      "unit": "impl HealthStatusChannel.channel_view",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "59b99c861b2e68947dcfa8a9569bd52b8310d06e343f917eae33d458d49ea5d8"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_health.rs",
+      "unit": "impl HealthStatusChannel.close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "795933f13454290f3fd2227740b62c9d14499d7d49913f31da66bb21ac058a3e"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_health.rs",
+      "unit": "impl Session.open_health_channel",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "2b0e259721ef337fc9f2bbc11cde69dfa15f04378593d0e9b5964140e72af12c"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_health.rs",
+      "unit": "raw_health_config",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "d0d2aa48ac62fc99b61b6d6d582763f66ec4350aedcf46cfebd49c259dea13c9"
+    },
+    {
+      "path": "rust/ams-mel/src/lib.rs",
+      "unit": "@context",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "ef9a0cd20c5019d2617f580df4e3e7bf9616089fac390f8168e5b19e57bce54b"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "@context",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "a66dee9be97a2a06920171c0d4ca4fa7e52ea24b79a5ad71ba20d1a2845e6cd4"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "check_child",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "0aa68171d0e346afea9f2bdc8702139f587ec37251dcd15fd6aebebc3fade90d"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "child",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "62e7cd0430b5306999cf9be5c78cb9a545290c3004c73655e7ae9d7ae32a0f57"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "config",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "2a95b062119f07a2f33365a197eed70ca5fe6ffe575ada3bf45aaa283f567f25"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "count",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "151f8b24fc865dce58946123d6cd504555c63ac19ccea52bab06b23b24955bee"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "error",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "d979a96e2c57cac430424fe9e2021ef7eeb4fa37533955191bd211ff292947ed"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "impl Drop for Pin.drop",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "d76b25513a48de35d3d7765847d846985f74f65ec4db6ecf1b1ffa49d90b4f88"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "impl Pin.loaded",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "aada6505188e3683a469465dc6a8e1fa2b0404ede8859013839536979c7b22de"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "impl Pin.release",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "1dd1a72948172885ff1b4d6fe6bb8b3fecbef9828d81d9cf098b78d27529cb3f"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "open",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "145ffa9babdebc0b65990d770b604f9e639b4d8e4246d80169ad4b5aa0615464"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "provider",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "85c5fe978ffb1610d256f3cd92a5b7139d182274e3850880433bf1a171ce6cbb"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "@context",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "d6a7f12d898f282843310f64acbebbc9c3be5a44299e2a7bed6f6625010b899b"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "admission",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "87303ed8103881e08c1263f382075d4c816b66f7225da0ea6d10328917cb66f3"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "attached_lifecycle_and_identity",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "a8c136a20310087700adc7dc63bf690d166a746fb5b8dc44b6d0aa01c15cfc0a"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "both_refused",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "360329cd00f0ae0bb779a0483b23523e8b80387301483ab8ea667f1178d6fb42"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "buffer_blocked",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "10f923bf95d62378380606aa8fc23ad78d97a786650ad72848b204f398893065"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "calls",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "4d353f84025fbf8481eac27ba14ad53cabb4215c17b5d7fea6392516fae97373"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "check_reentry",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "805c216060c93a505a7e1d7a0a44f89a8f9e0106e6ac51a99e9d0822c5ffbc31"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "close_blocked",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "52cf03b96e25a8a8de04ab0c72eaf7ba3eb0c2e5da0754c74c9b66de1016b3fd"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "enable_blocked",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "bf0d02691a4442773b133e2342ff8a10ddfe950dd3810a57221aa9dfa1de521e"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "fixture",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "811b93ec57015c08568d445688f2f42bb04134efdc4cc9d047b98f9487f43355"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "intentionally_retained",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "471b2a8a69622c41447bb732506fd8846d30186b76ef024eb1547c682ff66dff"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "lifecycle",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "695617e53bfc6c491a5718fd95a5ebcd22f911633b743964d59e4c99d1ffecfc"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "logical_removal",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "17c5d4dfa35758b7e8c1b3ca8b87313fe0d6f83e5a65d5e6f9b020f9ccc98874"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "logical_removal_and_provider_release",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "09cd42c1d3416060074d3739f230fadb6bcb68d4ecb9d63cf3fc3321ce2cf526"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "multiple",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e8c4cf9c804ddae2e72f9c654715eccc8ccaa574d373b63b804f6a1724d5af24"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "open_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "cd7a0206cc1c99b13d2209ca4b1ed66c4d4d859d61be74d82eed17ea213f4e60"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "operation_error",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "0d6aaa118059591095c7c7b3593ffc462130dc9184575a4391495c0817be66ed"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "pending_requests",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "f91b73ed197ec06df8f634cee7865af88b6331f222fc3ecf0bca93c9ec5df43d"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "permanently_retained",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "23508f707945d14f573e97880ef94df163669666d5853f5d186920b0a31b8c91"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "probe",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "25b3565d9aa5d7b1251e12680acc0dd69a13b361500dd699fa520135efa8356b"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "provider_failure",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "37cf78b0320d44007c49fc4d5f878cdd94cd57acea18c43fec677b17c740b9f7"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "reentry",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "267656c8e477d0faafba7532793250865c8635e4a7a7eda839156ee1690cc93f"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "refused",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "35e90ad82d266d58e92a566b34258fde701d03fe9d753f7fc4d7a2d6bd0189c5"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "register_error_fidelity_and_reconciliation",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "dae54e7bc587f877052f0225f9423ac9f3e050dfbaaadaef3505bf2123cf0f42"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "request_independence_and_reentry",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "8985e5a598f4504d6a375f476920e945d4528cb8cb395a4eee1f24127dfa2866"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "restored",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "6df63ea43dd6144be732a0bda4642f6c60a83265ee3f88c9f9c25b91ba8157b7"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "retired",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "ae549ee9a3bd2a6a6651d6602004b104e50b95731cb5318ac3415f9d91aae3db"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "run",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e92f2a301384660240a3deee5eac88a5ddf792c139ad0df5d9247343a0ad4e22"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/buffer_registration.rs",
+      "unit": "unregister_error_fidelity_and_retry",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "d22b0f6530a7fb07dbe0e8a4a40e48b3703cc033e8fdb86ed380aa04ff987dd9"
+    },
+    {
+      "path": "rust/ams-mel-ir/examples/track_buffer_registration.rs",
+      "unit": "file",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5a7b95edb9331c3976e2324d1a73e527868132bb45869f3d2172c18f69ead9ad"
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_channel_from_track",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "ff25499760fe342456ff030aca9617dca187084b0181bb4502f560f5a9bd86d3"
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_channel_register_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "54a0d2c82b56e9b6ad0051bfa818827780e2e2afcdfef558dd7b229300c87188"
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "ams_mel_ir_channel_unregister_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "7013678ef0206441741cc7d44dac931432b97d7dad6930568cec4a0b5ab586ae"
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "namespace.channel_buffer_operation",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "3c248814950cb8b3eb35d9246e4d9c9c50ed6586b427d51490bf58d4b86d7b4b"
+    },
+    {
+      "path": "native/src/common_channel_requests.cpp",
+      "unit": "namespace.channel_from",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "6c355ef8b36c233eefb809188e1a4bd01b39b1aa343900725cce6cb366d312c0"
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "343d60a427a048d780bcfdb4658c4b8ab0c854931475369723b28b9bdbdcc485"
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_enable",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "ff68d1c9c2441a4c918af7a5f64c2a84ef1f07aabc444a9ac58b249dfd29078f"
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace ams_mel_common.common_from_track",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "37216881e0faee4be5bf2b6b39e93d271adb3dd4d5bfc2f6be60335276add6d8"
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.cleanup",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "bf76485e43d76f1b11f2179f49e5ee0e2c82b11044dbe9f585b002accf67a965"
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.finish_request",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "350f32e6051e04ac4c600147489222cdea0f88123077ce2bb0939a8730c04ada"
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.reconcile_application_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "34eea5a145e35454afbba8dd0809133d46320d744f37c4edfedb05c1aec668e9"
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.retain_failed",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "f7339ccc97c1bb5325897e17d6e00620358a6de0b33706bf79c5a702022a1861"
+    },
+    {
+      "path": "native/src/internal/channel_buffer_registration.hpp",
+      "unit": "@context",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "73992d4c6547eb0ba17eaf335b2d332bb0d490213fb691554fd5992b3b2b8610"
+    },
+    {
+      "path": "native/src/internal/channel_buffer_registration.hpp",
+      "unit": "namespace ams_mel_common.buffer_registration",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "aed224f71c8ced7df2fd8a6f5d23c274a2c7ba354910d7d3b3239a9e8282dd39"
+    },
+    {
+      "path": "native/src/internal/channel_buffer_registration.hpp",
+      "unit": "namespace ams_mel_common.reconcile_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "7ade583f0ada75c77ce9184db1a247a65bb648b761d9ba84f24898a374cebb63"
+    },
+    {
+      "path": "native/src/internal/common_channel_requests.hpp",
+      "unit": "namespace ams_mel_common.class CommonChannelAccess.buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e690eb7d9fd493f03f1d19df8ba8c95132582ec219320612963932a8219b7ea1"
+    },
+    {
+      "path": "native/src/internal/common_channel_requests.hpp",
+      "unit": "namespace ams_mel_common.class CommonChannelAccess.lock",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "496a999a89e2c8c99527662e037a5dfba9e2e8c84b352cdd818bc688c55ef347"
+    },
+    {
+      "path": "native/src/internal/ir_buffer.hpp",
+      "unit": "@context",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "8912ab4e203c3497d709f27726fa047703cd5813892fbc29e5749063f6ea292d"
+    },
+    {
+      "path": "native/src/internal/ir_buffer.hpp",
+      "unit": "buffer_accessible",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "b05b3c6453e0d039e1bf4d2c1cb9b84bd904da20044289e409c5725aa071c15b"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "@context",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "fdac5d4502ec8819d65e97e36d38be953ab819c3f4f9a73473293c2114d93df4"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_add_flag",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "1a5fbed9cc8673b963ab5708fa27df4997beae93feeb022ea24caf36c61943f7"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "1908cc75f63ac84127163189aec4083ff53461626325e0f3e2c59a7bedcf54e7"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_get_flags",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "2b70045e6aca12c94150c44b523951b48d41ecc78e6edf4cdee002b6399dfcc2"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_get_info",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "d2322c9d348f8693c4c74d6abb765bf15c118afdd35c86bf33fbdcee39439b19"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_open",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "6514537592bb780562727c5c952a7d9f4c2f23259f96f85776db093c767acac4"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_read_storage",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "70c7b09ab06e253320a08b4848ff1d69c41db2e24412ef7262f577723d61520e"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_set_flags",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "9db01dffbcf393ce890fb769d00ef373140c0868391c9cfbf6ae92361c497887"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_write_storage",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "af6f5e74425e7e98dd0f36b086025ee4634bddb1ec45298ca3f75ec05cc28a61"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "namespace.boundary",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "1bd3bca733e1914c005c62d1ff68711cfe3328f1c83a7407f4ec2612ace8fc25"
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "namespace.span",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "01817dfd4708cb3eb0163ca0ac8d6959da00ba3047b1abfa8b23ec5c4cabb2e9"
+    },
+    {
+      "path": "native/tests/test_channel_buffer_registration.c",
+      "unit": "file",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "sha256": "919dd147e1e5f1935715af427dc3227bf48df95b816ee01af84c1997e109227a"
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_BUFFER_TOO_SMALL",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "58ec78e9f28558f92526ae267f77de7c5b19c401dd1bf2d19d7ce8d95d445067",
+      "dependencies": {
+        "AMS_MEL_BUFFER_TOO_SMALL": "ec262b1857bc03a56879d3b0f684698dfaf0955ed8ced0becc7c88006e49e994",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_FACTORY_FAILED",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "77b107487e81d53193c8e156cd9be1001911950f1e02bc7c7df544b649a17bc5",
+      "dependencies": {
+        "AMS_MEL_FACTORY_FAILED": "1f867f61e872c887fc8cae43b88516d886355f6981d9d4ee071c98a1e903955a",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_INITIALIZATION_FAILED",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "dffc61b2aa3f1ed3a22c1834715d9a827b51f45e522f5d1cb8bf44b74e9eb00e",
+      "dependencies": {
+        "AMS_MEL_INITIALIZATION_FAILED": "4f129cba553fa517319a804400fa78c784f27edc85f088ffa8ac45ef2b4ca2be",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_INTERNAL_ERROR",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "9e5a5367bf48430675105ad7e27497e3543e2a3a6cdb99f45b9451825bf4acf6",
+      "dependencies": {
+        "AMS_MEL_INTERNAL_ERROR": "b326757d64deb831740c404e23e92110bcdb48fffd0f2195741cc25f514e313c",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_INVALID_ARGUMENT",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "9dc8963b8e1004e62b258a7eecd38d93d02d440d934d92e0b3a314eba52fb3a8",
+      "dependencies": {
+        "AMS_MEL_INVALID_ARGUMENT": "12964c1494d944544277f306c01af0c3c57ba93e5fd8f5ac2f8d2777ac902b5f",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_BUFFER_GPU",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "8cafa2c2277f984a64c0bb55935dce0a91498dacc8fcb27d64caa6aac45bf176",
+      "dependencies": {
+        "AMS_MEL_IR_BUFFER_GPU": "052733805060537386d1681c31a39840c2a037b330b4704c26e394d0e923e04a"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_BUFFER_HOST",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "f0bd8af396eaa9670f72890425ecbcc63e9b32fc3459bd30ff6707c25532bae0",
+      "dependencies": {
+        "AMS_MEL_IR_BUFFER_HOST": "d6e495cfb2578cb0c1a784fad57f52fe363f547846cdcb373d3b66aecd74afe6"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_BUFFER_IMAGE_IN_STORAGE",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e2dbb3a25f07a8154a3591a2b4d3c48aeee76fed17ca7ad5fd9d3d90d086d886",
+      "dependencies": {
+        "AMS_MEL_IR_BUFFER_IMAGE_IN_STORAGE": "c025de9e94d5c8d8c3a108ae728c3b46da4a9f24e6da748d3c52acef9e105e37"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_BUFFER_IMAGE_NULL",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "861b910866b99969d73cef32aefe78555dfa44bcece335c1784489bba42d57c1",
+      "dependencies": {
+        "AMS_MEL_IR_BUFFER_IMAGE_NULL": "3f8fda549946e128ce6ba316ad0909fba36d41d8730ea942ce2849e09e135512"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_BUFFER_IMAGE_OUTSIDE_STORAGE",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e6762b6b6ed07fce047652955007c30ed3ea0992a3874e364cffc974bbfb20f4",
+      "dependencies": {
+        "AMS_MEL_IR_BUFFER_IMAGE_OUTSIDE_STORAGE": "bd35127c7551ac5ef200c51a10013f2b7f40d4afd13830b97c48f6d4c5f86a5f"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_BUFFER_RDMA",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5eb9c8d281aeb184cd11b62c4ccfd030c310f84aa1ba8e8efa571592984b8839",
+      "dependencies": {
+        "AMS_MEL_IR_BUFFER_RDMA": "73b40fb46668c11a25d567109ad80afa816d53252004f20d58a2fc52cb209283"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_CHANNEL_HEALTH_AND_STATUS",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "bb3fd1438b1855ccb0d17731391c7f4c5a550542accb217865c2c1274e128383",
+      "dependencies": {
+        "AMS_MEL_IR_CHANNEL_HEALTH_AND_STATUS": "8bbf2c7b42fec24bac63ce7d1cc2245bb4a9759a76578ee85c45627e7c4aadd7"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_CHANNEL_IRST_IMAGE",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "2485f7abc9075221c71feb53a851d2c2ea8c956d7aec0872089783c6223f0af2",
+      "dependencies": {
+        "AMS_MEL_IR_CHANNEL_IRST_IMAGE": "1880adc00498815fd488375fe18b1333e22d147450ce108a9072410f45a08bec"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_CHANNEL_IRST_TRACK",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "b5946676da90cd2d01a69fc067fc9cfe732e73fe0ef93c0ffa7d17c2383e3f72",
+      "dependencies": {
+        "AMS_MEL_IR_CHANNEL_IRST_TRACK": "bdf9833133830f9738dc2e64bcf78304bad1b16eb4246c7fdf3f50a5b8428fe8"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_COORDINATE_LLA",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "fca6c1fbb920e20758001fb736c84374d096d37d77f4787143d31bb328bc58a8",
+      "dependencies": {
+        "AMS_MEL_IR_COORDINATE_LLA": "3e331fd99660d3e319f0a933932b2af838727327ec0a084b81e6ed682796e12f"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_METADATA_RESERVED_10",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "2e20431b07e99e9fe9824d11815562554bfbed9e99185b4572cccef6e89401dd",
+      "dependencies": {
+        "AMS_MEL_IR_METADATA_RESERVED_10": "39ebc4b94c62b81feab18b378516cd2fbae3512a146a2a04959f58c3c394f00d"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RETURN_BAD_POINTER",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "6e951b01373f006cee1d5694f4ee566320aa1c49c4761fffe6b4417e446979b1",
+      "dependencies": {
+        "AMS_MEL_IR_RETURN_BAD_POINTER": "507641493198648974833765eca5092bc04dd4a4307863b301269907be83219b",
+        "AmsMelIrReturn": "7b980ad6042c76ae2dd57ae9a10dec25bdfd3e3f2c555a0145b57ae907bb66d6"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RETURN_FAIL",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "92c2a85c54139f136a367f7bc7eb75a7776e2ffe7f4a1bd2dfc594c1ed2b5c70",
+      "dependencies": {
+        "AMS_MEL_IR_RETURN_FAIL": "004d5b6620c62395f8cf6bc03e4f1c559a5f26540e8cd94b7c96728990bf09d8",
+        "AmsMelIrReturn": "7b980ad6042c76ae2dd57ae9a10dec25bdfd3e3f2c555a0145b57ae907bb66d6"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RETURN_NOT_IMPLEMENTED",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "3a89c79ab7171652809a3b44941113bfc686a70c846b19ab9e7a59be157e258a",
+      "dependencies": {
+        "AMS_MEL_IR_RETURN_NOT_IMPLEMENTED": "51ddedbb91b0a298218c82eeae917d276b9394ef145ff2f1d13f7f0c838d3f85",
+        "AmsMelIrReturn": "7b980ad6042c76ae2dd57ae9a10dec25bdfd3e3f2c555a0145b57ae907bb66d6"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RETURN_NOT_SUPPORTED",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "40aa7ced2553415fec36de532acf23722b2f06fe8368692daf2d46135123cdc3",
+      "dependencies": {
+        "AMS_MEL_IR_RETURN_NOT_SUPPORTED": "647a728390458b68a1a3076e041376b7f76a9b149e7cca3d3b6ca0188e52b1ac",
+        "AmsMelIrReturn": "7b980ad6042c76ae2dd57ae9a10dec25bdfd3e3f2c555a0145b57ae907bb66d6"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RETURN_SUCCESS",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "6852a53999e2a1764b2cc3335fc0ac1c4ab28f3e0108717b353e996061f99956",
+      "dependencies": {
+        "AMS_MEL_IR_RETURN_SUCCESS": "f6d9fbabae5153c9913fef37d94825bbd666dc1846dc8963220c47874744a1fd",
+        "AmsMelIrReturn": "7b980ad6042c76ae2dd57ae9a10dec25bdfd3e3f2c555a0145b57ae907bb66d6"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_SENSOR_STEP_STARE",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "5aa810cedd18163d4fd148c0e829c9b76d52c6f39b63fef4fd8abf27bc4edbb4",
+      "dependencies": {
+        "AMS_MEL_IR_SENSOR_STEP_STARE": "415956e53131a4ba295630a73c4e135d9aaaa2d79a63f418e0ff27b0feb0f8cd"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_LIBRARY_LOAD_FAILED",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "09e90f0abcb4446e2ad135115ab1c1553e7b21f5f24a19bb65809d47edd5c537",
+      "dependencies": {
+        "AMS_MEL_LIBRARY_LOAD_FAILED": "7b720e14877fb3801f37f21407c62e64c5b7c0fc03a1e328a5db281798de91e1",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_OK",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "598c4cd81db4e4901da76caeb27592ced2e0f44ca5296bda4fbc6cfa0afdc412",
+      "dependencies": {
+        "AMS_MEL_OK": "be8fe8029ab416baaf3b2a80e2fc1395a8c43901974b5162b58efe71f0491f23",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_PROVIDER_EXCEPTION",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "7f2d348a5e22c422b391469199e18a530cb7b78521c88c3ff72014f01982d9c8",
+      "dependencies": {
+        "AMS_MEL_PROVIDER_EXCEPTION": "bf4f35efb07d4db67d23a3c9e02da5fc0a0d00ae87528cbd9f643d43f98c5b91",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_PROVIDER_FAILED",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "1145e2f2eaa51a7fde2bfa4852805a394cda9b616f6f0658eb162391e896d294",
+      "dependencies": {
+        "AMS_MEL_PROVIDER_FAILED": "d252b4207d51d5b63643f30c1697d9c42dd19ad3ad879dd2ea3bed2e26294350",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_RESOURCE_EXHAUSTED",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "cabc6464842481fb10413b9588299919cdf6148a999eda477b304ec9d79b4c6c",
+      "dependencies": {
+        "AMS_MEL_RESOURCE_EXHAUSTED": "3afe96185cc0fb3aee133e6323dfd8e345ebde2a345d27ea8c477793b8286282",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_STREAM_STOPPED",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "56ea5612a1ab249ea94dd41d67bdb6c2dfe5152d76fe61b1f3df05152357b889",
+      "dependencies": {
+        "AMS_MEL_STREAM_STOPPED": "5f86a7f74b1e97e0ab6be1a018e985147d5391b07b1eb9078ab5e758e92ab141",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_SYMBOL_NOT_FOUND",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "2881d0c0fa83f7a67516fff897930da38e9df5fe715f7d3bf3f628fd8b25ae77",
+      "dependencies": {
+        "AMS_MEL_SYMBOL_NOT_FOUND": "f444f68550de742dceae25002bb3431986605c10b54eee168611be9265def8f8",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_TIMEOUT",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "e6e41f6ff60a541dd57419d3a4f7a1ff6b4d8f2c21ce67b83066af394eadbdd1",
+      "dependencies": {
+        "AMS_MEL_TIMEOUT": "8f28bd71744756c56f74ac08afca135a67047e3e3da37a7d09500159b55529e9",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelComponentLocationV1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "f06b5baf5000b1e814d0a8d0de90cd4fbf25f26325ae55394be45ca9b0a487d4",
+      "dependencies": {
+        "AmsMelComponentLocationV1": "6fc7053b3e4284c9e3482d93968c342ea9601d8a89bf6eb389ece286e3e37b61",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrBandInfoV1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "4491de37107b46e940dae6febcd877f207cd11eeb4e4d2bcc050e53a8dea96f9",
+      "dependencies": {
+        "AmsMelIrBandInfoV1": "0061617d5feecb974b1ad74ff32a2db90772b8fea3333006983ee8ca0c07c732"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrBuffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "ce1148dbc1ab436756b3bd65feda1b2e1f2657b67266fad479e16659950ce01e",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrBufferInfoV1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "95417a81e5dcb8fe23f2645fddb614c5e08157b62d3518f422e723b1e4bdc3fc",
+      "dependencies": {
+        "AmsMelIrBufferInfoV1": "e03f89ed21e4b55ab124060020314e7dd2e365c7d15efd08c6acd97488c6c998"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrC2",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "3080a36fb9353149e0cb334f4f640e9215ed296532a61aac6ac043b04b7fb8aa",
+      "dependencies": {
+        "AmsMelIrC2": "6a6287a63599a555767fac4a124a732958d0f9a5d882909408527dbdf24a78f9"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrChannel",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "388083a45dc71a885f8b6eaf222a7de9ed9f9e983580ff1abea40562de9dbff2",
+      "dependencies": {
+        "AmsMelIrChannel": "3f6e28d29eb7358df094a9fe085ebe9744db1d116ade007e41c735f59b549acb"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrChannelCapability",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "61c0f1e7e9255c1e8f16e1f9bedab5f2314a44bcaf8d123f9e4438d5395a2443",
+      "dependencies": {
+        "AmsMelIrChannelCapability": "9d270db207a843a7db392d4517821532a580c4f2f3a31e70e590ed4426abec34"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrChannelCapabilityV1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "12694d7c536b5b4e5ceb64abca9c5a6605bb94e0bb444fd991c72a3ccf81b27e",
+      "dependencies": {
+        "AmsMelComponentLocationV1": "6fc7053b3e4284c9e3482d93968c342ea9601d8a89bf6eb389ece286e3e37b61",
+        "AmsMelIrBandInfoSpanV1": "d34abfd6b8de4d3024e327fefd1d816c792347778d3c71b8071b03650c7e70e3",
+        "AmsMelIrBandInfoV1": "0061617d5feecb974b1ad74ff32a2db90772b8fea3333006983ee8ca0c07c732",
+        "AmsMelIrChannelCapabilityV1": "4433fc667bfa8eca6ae7b612fde702fb5a7ab0e5dee8b6cdbb083d6dd04ac215",
+        "AmsMelIrImageBandSpanV1": "f01fee49516da4a75fd8c0f3ed965abd34e2a3ff7624074a5c2a71f330a46c8d",
+        "AmsMelIrImageBandV1": "34082dbd5951e63010ce16770b70dc2e2bc2dcbe68127f02feac031650ee9872",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58",
+        "AmsMelU32SpanV1": "8da22d6c32182a184f2c5ab1f672c993c4be6ddd4040ec1acbd87434bc712921",
+        "AmsMelUciIdV1": "7d33ef20bc4c6a676bb1cb07e89ea2c19a8a02a8b4f2cbc02166de8eb2bd846e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrChannelCommsRequest",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "2b653f0047ca2d9b1717084e5da0f7df395b33b669a4a6de429524ca97339ca5",
+      "dependencies": {
+        "AmsMelIrChannelCommsRequest": "5a0deb1c8703eacef7cd08c4a89941ae2972b75c1bbfcd730200a35196094b50"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrChannelCommsTestRequestV1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "7529b8d5d864236518da654aa433d36aa89d23d4ac37e7b71a16e38c9676d7d6",
+      "dependencies": {
+        "AmsMelIrChannelCommsTestRequestV1": "4a636b1483e190d5cc62a79d776df9d53f9564e2f5175649800c5c5302755f3b"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrHealth",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "1768e19876a10e545ca90ddb6c914850842198dbc3ddfd29622ab3b58145b427",
+      "dependencies": {
+        "AmsMelIrHealth": "f7406e75a95b0b6748c91bcc1ba59cd9ddadfedc4c914fdb8b15afbdac932584"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrHealthConfigV1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5f81ecc9133ca4cea78875725c9c219d4b5cf3c6a248652ec862eda45344b1a7",
+      "dependencies": {
+        "AmsMelComponentLocationV1": "6fc7053b3e4284c9e3482d93968c342ea9601d8a89bf6eb389ece286e3e37b61",
+        "AmsMelIrHealthConfigV1": "44396cfe3b4aa1f6dc1001b59a10364d2afe47da923af201d56793280e96ab22",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58",
+        "AmsMelUciIdV1": "7d33ef20bc4c6a676bb1cb07e89ea2c19a8a02a8b4f2cbc02166de8eb2bd846e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrModeRequest",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "62f7737ce474c16ac9032384282cd5e8cc9fa73f54604673aed57c3bd3dc857a",
+      "dependencies": {
+        "AmsMelIrModeRequest": "16e21954ad2af7b365ee23cd70631d7c908fa09207c3c58f986fba4b942a84b4"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrReturnRequest",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "8a7aecda42388caa1ed111a6e6e17e4ddc34404df55e856737e7dee9f50c92f9",
+      "dependencies": {
+        "AmsMelIrReturnRequest": "ccfe7a59720e84a4481b723782fc2275be0a430fbb1660f4e4a65fec7f83ccfe"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrStream",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "8fac383b30dd22c7aac52fc3283a9d4d035bd3ee794ffa3bebe55f6fb7f999d7",
+      "dependencies": {
+        "AmsMelIrStream": "40ddd102d7e80748cf51a1564c95af6fdfffd96ff6b017038ff5679dfac25374"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrack",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "e44f405ef70714ed978c7bd26a7328068ffafafd10f3944236f08592dbab467a",
+      "dependencies": {
+        "AmsMelIrTrack": "620b3fe7fa43e3f562d87b76f865efa4e8d53c92094b90a1f76a3af1c7f53919"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackConfigV1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "d156259f995e14fded6b0550a1d4f701d733ef54dd0b920bf7a923e5d8c69d0d",
+      "dependencies": {
+        "AmsMelComponentLocationV1": "6fc7053b3e4284c9e3482d93968c342ea9601d8a89bf6eb389ece286e3e37b61",
+        "AmsMelIrTrackConfigV1": "d990e9c05cb435be3a0d7fa9b0d942a5a2d1787c7c624d2089e36f70c756d766",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58",
+        "AmsMelUciIdV1": "7d33ef20bc4c6a676bb1cb07e89ea2c19a8a02a8b4f2cbc02166de8eb2bd846e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelSession",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "fc8e0ec31612d58511b5e472e5d0566417e8b2355f4c3a382b4ab176e74c8361",
+      "dependencies": {
+        "AmsMelSession": "11b875fda80215dfc9e66560c65efbca14ad951790e44a3b4106119650891ff7"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelSessionOptionsV1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "46d0ea4b97ea8e4ffe3b880584d1e1455f1bc9a44a6ba4633d797bdc46d2d937",
+      "dependencies": {
+        "AmsMelSessionOptionsV1": "efd9e197bd35e883489dff2be6d0a18d82ac693356564e80feb85bac895017aa"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_buffer_add_flag",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e7942a34397351948fcf0f9925e6c71e86760d61bd87065d5e63ed968f07b4c0",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_buffer_add_flag": "126a645025213750f7131e5c8338cdd2819c569f767539ab5719b758f551b5fc"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_buffer_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "9d029af386dcccacf11e4cc97c9540c767a6e148ab1b54f137e9d32a19d8b505",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_buffer_close": "4e9f1ea2b2dd469d52882229dc214a8ac89f100f6fd7217c8db3042116828145"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_buffer_get_flags",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5cb4560da0d74c1a3393f545d123a941dec757025e3fb0bb085e083b5e9c948d",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_buffer_get_flags": "4e3f7dacc9dd66b2e4deb07ea4772359a18e0b85559d4cd1685cae53ded71e5e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_buffer_get_info",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "f7334cd1e7c97ee8d61e7f6dac2d09ac2c80dd1e0a944e9c0937bc58b6df9f02",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelIrBufferInfoV1": "e03f89ed21e4b55ab124060020314e7dd2e365c7d15efd08c6acd97488c6c998",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_buffer_get_info": "d593d64934b02622a30f924e4fa67b9f48b90416571e16752af5a13c92fa028e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_buffer_open",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "770d06f4958ece95aeaba90ca2fdaffa23d285dac976c21f11807663d58423b3",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelSession": "11b875fda80215dfc9e66560c65efbca14ad951790e44a3b4106119650891ff7",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_buffer_open": "b6e10379d97bdd469872d2693127e8ea5716a6a4bc98149ce2d733112899dfa1"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_buffer_read_storage",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "3225d49162c589fc42de9bda72c384ee924bc84d297910a835da262ff128c3b8",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_buffer_read_storage": "4897b1f9e5776274a007043c9894672ad35707696d4f33bff3251b89bd4e83fb"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_buffer_set_flags",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "48296fd33f074a01baf04a854fc019d36e293a562582e7ed198b93d70666e2e7",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_buffer_set_flags": "0521f6e396148a70e80b9c5576153f0de9441efed0048282ae2bb1ddb510a9bf"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_buffer_write_storage",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "4d466efe2651c4a598bafbef97e8215687898bec9443deb4f5fd4011ea4b8b35",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_buffer_write_storage": "8118d6085906a423b8e06d10d59bf4b2ec45e2062f80c50057db017d379b43a5"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_channel_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "707751a9a97ec469683fdf442d93ebf771c2544388575fd75ec3ca0fe5a12076",
+      "dependencies": {
+        "AmsMelIrChannel": "3f6e28d29eb7358df094a9fe085ebe9744db1d116ade007e41c735f59b549acb",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_channel_close": "0935b73746b90a9592624a2a03c7797cd2a348cf2e91af9b02dc232d5978310f"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_channel_comms_request_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "4aee0cb8d16c158de05ed9af850c77c7d378ddc53d4c5820c981b49208ebeacc",
+      "dependencies": {
+        "AmsMelIrChannelCommsRequest": "5a0deb1c8703eacef7cd08c4a89941ae2972b75c1bbfcd730200a35196094b50",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_channel_comms_request_close": "00482b0ec7b677497ddb8e567a7472bfebe3c4756a4c06449e3199c78d78bff9"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_channel_disable",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "4c35d7e9fbe4a2c0c2b0998ab2b461b8bbc70d26dd751a02b3f8c0829d1989cb",
+      "dependencies": {
+        "AmsMelIrChannel": "3f6e28d29eb7358df094a9fe085ebe9744db1d116ade007e41c735f59b549acb",
+        "AmsMelIrReturn": "7b980ad6042c76ae2dd57ae9a10dec25bdfd3e3f2c555a0145b57ae907bb66d6",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_channel_disable": "a76a5a7bcf29d90fe2364d0c5bf2d60921994c1b3760292e76657e75356491d1"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_channel_from_health",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "fd67ffd94ebceb43b6a8d3a2ace00f70ab38f0554066e6bfb1e2dfb51331b4a0",
+      "dependencies": {
+        "AmsMelIrChannel": "3f6e28d29eb7358df094a9fe085ebe9744db1d116ade007e41c735f59b549acb",
+        "AmsMelIrHealth": "f7406e75a95b0b6748c91bcc1ba59cd9ddadfedc4c914fdb8b15afbdac932584",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_channel_from_health": "a23ca6fa2b5a358d9d7844964d502898af759904e397f84bdd627ab1933c2617"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_channel_from_track",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "7cd5c667e3b97144ac8bf28039b87f6c48d1ade8fb83608f9147cd83ae5c9494",
+      "dependencies": {
+        "AmsMelIrChannel": "3f6e28d29eb7358df094a9fe085ebe9744db1d116ade007e41c735f59b549acb",
+        "AmsMelIrTrack": "620b3fe7fa43e3f562d87b76f865efa4e8d53c92094b90a1f76a3af1c7f53919",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_channel_from_track": "502fcb7ff509ba164afbddc9d64c49c8db1eda9cd70c755c25f23637f345df78"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_channel_register_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "c39d0978f06c15b5085f27cd34a8e266db2f28cef98363b0af0f4a00b2a9fbd9",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelIrChannel": "3f6e28d29eb7358df094a9fe085ebe9744db1d116ade007e41c735f59b549acb",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_channel_register_buffer": "d3b33dcbcb5d237811cb103dcd4e0967760f1068f31b3aea5044336c2dbd4305"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_channel_send_keepalive",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "6ff3c1d734f0a256eda79bb9a89373bdacdd4a2923f6675498e6bd39e9553cf9",
+      "dependencies": {
+        "AmsMelIrChannel": "3f6e28d29eb7358df094a9fe085ebe9744db1d116ade007e41c735f59b549acb",
+        "AmsMelIrReturnRequest": "ccfe7a59720e84a4481b723782fc2275be0a430fbb1660f4e4a65fec7f83ccfe",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_channel_send_keepalive": "6470c6a52bb8e096349c626b08e53a18759eec51c01ea6b31657083b7dd6e759"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_channel_submit_comms_test",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "0c4aa85e392de792c3d676e94ffc87b647bd0f0f4ea65fa488966c0ba841199b",
+      "dependencies": {
+        "AmsMelIrChannel": "3f6e28d29eb7358df094a9fe085ebe9744db1d116ade007e41c735f59b549acb",
+        "AmsMelIrChannelCommsRequest": "5a0deb1c8703eacef7cd08c4a89941ae2972b75c1bbfcd730200a35196094b50",
+        "AmsMelIrChannelCommsTestRequestV1": "4a636b1483e190d5cc62a79d776df9d53f9564e2f5175649800c5c5302755f3b",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_channel_submit_comms_test": "f8840034c2944a5d8ee8b1b4228574bf0adc6896e0bdefda09e7e0c9be6c9759"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_channel_unregister_buffer",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "949e7f3e783595be168c5f9866ceffb83d21ddd37a5724c3af734ff8e5bade49",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelIrChannel": "3f6e28d29eb7358df094a9fe085ebe9744db1d116ade007e41c735f59b549acb",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_channel_unregister_buffer": "e6958809431e2b6b31b70d028e2b2011c6a257c3e1eef6858cf14fce7cf1c3c5"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_health_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "2a63acd9134cc72eab3fe3b8e8513f4440da7904d35f2d9a67760d38c2d7c93c",
+      "dependencies": {
+        "AmsMelIrHealth": "f7406e75a95b0b6748c91bcc1ba59cd9ddadfedc4c914fdb8b15afbdac932584",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_health_close": "6348b2f0436137e012a9feab4a83114ab5e5090e4ffbc7737c285a4823e8cdea"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_health_open",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "3dc13b9acfa27a42a525e1c7e1883e86416d1822b0965fb6c9bb90008dbe050b",
+      "dependencies": {
+        "AmsMelComponentLocationV1": "6fc7053b3e4284c9e3482d93968c342ea9601d8a89bf6eb389ece286e3e37b61",
+        "AmsMelIrHealth": "f7406e75a95b0b6748c91bcc1ba59cd9ddadfedc4c914fdb8b15afbdac932584",
+        "AmsMelIrHealthConfigV1": "44396cfe3b4aa1f6dc1001b59a10364d2afe47da923af201d56793280e96ab22",
+        "AmsMelSession": "11b875fda80215dfc9e66560c65efbca14ad951790e44a3b4106119650891ff7",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58",
+        "AmsMelUciIdV1": "7d33ef20bc4c6a676bb1cb07e89ea2c19a8a02a8b4f2cbc02166de8eb2bd846e",
+        "ams_mel_ir_health_open": "350fd687b082f348fd15b5fd14dc3dd9e309cdfe6f9ef9b2b27ccb9a2e7ee381"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_return_request_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "b61b1bcd8bd753a7daa149ee8e309d0ee5ab9743f55f0ef4c104a68ef9b249d0",
+      "dependencies": {
+        "AmsMelIrReturnRequest": "ccfe7a59720e84a4481b723782fc2275be0a430fbb1660f4e4a65fec7f83ccfe",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_return_request_close": "9c3545a246b02e04195085ef45009b0d634d347a6c4ff4c606ff4ba433ffcead"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "d11325659ee4a85888a7410e3b72bb19eaebe738a1e2ad10356254a0007439e4",
+      "dependencies": {
+        "AmsMelIrTrack": "620b3fe7fa43e3f562d87b76f865efa4e8d53c92094b90a1f76a3af1c7f53919",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_close": "11643d7a7a536e69ed98928ae637851076674fb8b9a3a9108510589deb9b3cec"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_enable",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "ffe3b967237b17faac180869432824ed207dfd01b6fa66a65fd4a71b6b2a44c6",
+      "dependencies": {
+        "AmsMelIrTrack": "620b3fe7fa43e3f562d87b76f865efa4e8d53c92094b90a1f76a3af1c7f53919",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_enable": "3f1648e398e8458d97e93ac823a2de80816c7cdcd151ae871a31d65dea4a2016"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_open",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "f957d3597b9c2946e3af2f57726763c6ea0f32ae6817b131aec7b0ce0a967944",
+      "dependencies": {
+        "AmsMelComponentLocationV1": "6fc7053b3e4284c9e3482d93968c342ea9601d8a89bf6eb389ece286e3e37b61",
+        "AmsMelIrTrack": "620b3fe7fa43e3f562d87b76f865efa4e8d53c92094b90a1f76a3af1c7f53919",
+        "AmsMelIrTrackConfigV1": "d990e9c05cb435be3a0d7fa9b0d942a5a2d1787c7c624d2089e36f70c756d766",
+        "AmsMelSession": "11b875fda80215dfc9e66560c65efbca14ad951790e44a3b4106119650891ff7",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "AmsMelStringViewV1": "3e3e30e6e3aabebb96beaa8832c2c4aaaa72f338ad2df3e17a602fcc0e3ceb58",
+        "AmsMelUciIdV1": "7d33ef20bc4c6a676bb1cb07e89ea2c19a8a02a8b4f2cbc02166de8eb2bd846e",
+        "ams_mel_ir_track_open": "4367ad952a482a4a3034d3fe150cc3ef4786b07cb890f4233fef478c1648004c"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_session_close",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "aa38e4e7281cac0b556deb30de14be8d9d217fedd09110e30346c6fed89edd3d",
+      "dependencies": {
+        "AmsMelSession": "11b875fda80215dfc9e66560c65efbca14ad951790e44a3b4106119650891ff7",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_session_close": "af8dea477cf930f6811f6d0bc0839835cfc96db9f58dd97aee5a1a2d1907a96f"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_session_open_with_options",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-045"
+      ],
+      "sha256": "db910722912f8f583d99e6f3935e9f2c999f63b542ff21670a6c49b751f3cc3e",
+      "dependencies": {
+        "AmsMelSession": "11b875fda80215dfc9e66560c65efbca14ad951790e44a3b4106119650891ff7",
+        "AmsMelSessionOptionsV1": "efd9e197bd35e883489dff2be6d0a18d82ac693356564e80feb85bac895017aa",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_session_open_with_options": "e1946f6289bf7418cf2b1936600a063731878b7bbe7f8e0ddc09c8e18dad6b87"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_shutdown",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "rust-ir-046"
+      ],
+      "sha256": "85efbdfad8716a8535f61375d1db73bb8474571473fb8fdf73fee4bbea4877c4",
+      "dependencies": {
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_shutdown": "679188bdf5e542c9928f48cb27ff74aee7fb2d55d1bafad51ad0242ac11af095"
+      }
+    }
+  ]
+}

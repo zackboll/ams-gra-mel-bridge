@@ -11,6 +11,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[path = "ir_track/buffer_registration.rs"]
+mod buffer_registration;
 #[path = "ir_track/disable.rs"]
 mod disable;
 #[path = "../../ams-mel-ir/examples/track_foundation.rs"]
@@ -606,6 +608,9 @@ fn child() {
         "rejections" => provider_rejections(),
         "retained-rollback" => retained_attach_rollback(),
         "retained-deferred" => retained_deferred_detach(),
+        _ if case.starts_with("buffer-") || case.starts_with("retained-buffer-") => {
+            buffer_registration::run(&case)
+        }
         _ if case.starts_with("disable-") || case.starts_with("retained-disable-") => {
             disable::run(&case)
         }
