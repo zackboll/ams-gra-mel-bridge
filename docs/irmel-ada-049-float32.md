@@ -542,3 +542,164 @@ review threads at the start of R2. That review does not cover R2. Final
 readiness remains pending while the R2 comparison, gates and independent
 review are verified; the PR ledger records the disposition for the exact
 delivered HEAD. Nothing in this exception authorizes merging this PR.
+
+## IRMEL-ADA-049-R3 — P1 sanitizer evidence reconciliation
+
+This section answers the R2 review finding
+([P1, `r4972034117`](https://github.com/zackboll/ams-gra-mel-bridge/pull/333#discussion_r4972034117)).
+It covers two diagnostics only: the Clang TSan exit-callback race in
+`channel_disable_instrumentation_comms-close-reports`, and the per-compiler
+F1 classification of `ir_track_update_timeout-then-success`. The original, R1
+and R2 records above are unchanged. No source, test, suppression, sanitizer
+option, exception or coverage decision changed.
+
+### Identity
+
+Main is unchanged at `19429bc184d2025bda64da0eca4e5de24ec5683d` (tree
+`4f86d66f…`), and the reviewed R2 HEAD
+`60e61523bf2c7af1896b86910778d1d313cdbd59` (tree
+`b33f33428d03dcf1c91cd904c08c7585e34d124b`) already contains it. GitHub's
+synthetic merge `1d0e08dfd322372e21cf5f9164186c90991a6c18` has exactly that
+tree. The candidate and main `native/` trees are
+`12c2d8c0…` and `389d691c…`. Both are byte-identical to the R1 candidate
+(`39d7d2bd`) and R1 main (`3c91edb`) native trees from which the retained
+sanitizer builds were made. `native/src` differs only in
+`ir_stream.cpp` and `internal/ir_image_layout.hpp`.
+`test_channel_disable_instrumentation.c`, `test_ir_track_update.c`,
+`ir_track.cpp`, `ir_instrumentation.cpp`, `shutdown.cpp` and
+`unload_quiescence.c` are identical on both revisions. The mock's
+`MockCommonComms`, `common_comms_routes` and `MockInstrumentationChannel`
+are unchanged. The only mock edits are Image-only fixtures, which shift the
+later line numbers by 32: 4934/4946 on main and 4966/4978 on the
+candidate are the same destructor.
+
+### Method
+
+The same four retained Debug TSan trees were used for every run:
+`/tmp/q049/trees/{main,cand}-{gcc,clang}-tsan`. GCC 14.2.0 uses `-O0`, and
+Clang 19.1.7 uses `-O1` with `--driver-mode=g++`. Both use
+`-g1 -fno-omit-frame-pointer -fno-sanitize-recover=all -fsanitize=thread`,
+`TSAN_OPTIONS=halt_on_error=1` and no suppressions. Each CTest name maps to the
+same registered command (`test_channel_disable_instrumentation
+comms-close-reports`, `test_ir_track_update timeout-then-success`) and working
+directory in every tree. Runs alternate main and candidate in each round.
+The [classifier](#classification-keys) uses only the first TSan report of the
+named test. Each observation is keyed by **compiler configuration, revision
+and CTest name**. It reads the revision and compiler from the CTest
+`Test project` path, not a log name. Aggregate and other-test counts are not
+used. Commands
+(driver `/tmp/q049-r3/run-p1.sh`, SHA-256 `d658a1ea…`):
+
+| Set | Command (per tree, per round) |
+|---|---|
+| isolated | `ctest --test-dir $t --no-tests=error --output-on-failure -j1 -R '^<test>$'`, 100 rounds |
+| track | same, Track test only; GCC 100 rounds, Clang 500 + 4 × 400 concurrent streams |
+| subset | the R2 78-test subset: `-j16 -R '^(admission_|completion_|channel_disable_instrumentation_|ir_track_update_|ir_track_metadata_contract$)'`, 60 rounds |
+| full / full-j16 | complete suite `-j8 --timeout 600` (Clang ×2) and `-j16` (Clang ×6, GCC ×3) |
+| comms-load / comms-pinned | registered command in its working directory, 16 concurrent processes ×40 (Clang), and 8 concurrent processes on one CPU (`taskset -c 7`) |
+
+R2's `load-{gcc,clang}-*.log` files were executed against the
+**main** trees (each log names its `Test project`), and are counted as main.
+
+### Finding 1: `channel_disable_instrumentation_comms-close-reports`
+
+The R1 candidate Clang report (`run-cand-clang-tsan-full.log`, SHA-256
+`7573d8ea…`) is a data race on the mock global
+`(anonymous namespace)::common_comms_routes`. Its first stack is:
+
+- **Read (main thread):** a re-run of the mock DSO's static initialization
+  (`__cxx_global_var_init` → `cxa_at_exit_callback_installed_at` → map
+  destructor). This comes from the test's `release_request`
+  (`test_channel_disable_instrumentation.c:175`, `dlopen`/`dlclose` pin) in
+  `combined_streams:607`.
+- **Previous write (completion worker):** `~MockCommonComms` →
+  `common_comms_routes.erase` (`mock_provider.cpp:2136`) ←
+  `~MockInstrumentationChannel` ← `cleanup` (`ir_instrumentation.cpp:333`) ←
+  `run_worker:478` ← `submit_level:885`.
+
+Same-test, same-configuration main evidence:
+
+| Configuration | Revision | First report in this CTest | Evidence |
+|---|---|---|---|
+| Clang TSan `-O1` | candidate | race (above) 1; F1 1,109 | R1 full log |
+| Clang TSan `-O1` | **main** | **same race, same stack 1**; F1 1,131 | `subset/clang-tsan/main/47.log` (`c4e19404…`), `Test project …/main-clang-tsan`, test #542 |
+| GCC TSan `-O0` | main | same race, same stack 1; F1 459 | R2 `load-gcc-3.log` (`930f66c2…`), `main-gcc-tsan` |
+| GCC TSan `-O0` | candidate | F1 437; race not observed | — |
+
+In the Clang main report, the read is again `release_request:175` ←
+`combined_streams:607`. The static initialization is `__cxx_global_var_init.16`
+in `mock_provider.cpp`, and the write is `~MockCommonComms:2136` ←
+`~MockInstrumentationChannel:4946` ← `cleanup:333` ← `run_worker:478` ←
+`submit_level:885`. The location is the same global. All other first reports
+of this test on both revisions and both compilers are F1 `launch_completion`
+(`shutdown.cpp:132`) leaks. **Classification:** a pre-existing test-mock
+race, independent of Float32. It occurs only when a completion worker
+destroys the last mock channel concurrently with the test's
+`dlopen`/`dlclose` pin, and the race window is rare (1 in about 1,100 per revision).
+It is a newly identified baseline finding, **F10**, separate from F3
+(mock `bind`), F4 and F9 (`completion_probe` environment). The baseline
+match is for Clang TSan, where it was reported; GCC main evidence is also
+recorded. The lack of a GCC candidate reproduction is not evidence that the
+candidate is free of the race.
+
+### Finding 2: `ir_track_update_timeout-then-success`
+
+Every failure of this test, on both revisions and both compilers, has the
+same first report: a `thread leak` whose thread was created at
+`launch_completion` (`shutdown.cpp:132`) ← `start_completion_worker` ←
+`ams_mel_ir_track_submit_update` (`ir_track.cpp:2021`) ←
+`test_timeout_then_success` (`test_ir_track_update.c:468`). No other class
+appears.
+
+| Configuration | Revision | F1 leak at `:468` / pass | Main example |
+|---|---|---|---|
+| GCC TSan `-O0` | candidate | 4 / 291 | — |
+| GCC TSan `-O0` | **main** | **7 / 312** | `isolated/gcc-tsan/main/84.log` (`dfd44f75…`), `track/gcc-tsan/main/24.log` (`798cb478…`) |
+| Clang TSan `-O1` | candidate | 54 / 2,244 | — |
+| Clang TSan `-O1` | **main** | **57 / 2,263** | `track/clang-tsan/main/p1-12.log` (`f755f039…`), plus 4 in the 78-test subset |
+
+Both configurations reproduce it on main at comparable rates. It is the
+known F1 class (NATIVE-QA-004: `pthread_clockjoin_np` thread leak after a
+successful timed join). Whether this test's leak is purely F1, or a worker
+not yet joined at exit, remains under that backlog's open per-test
+follow-up. That follow-up is not resolved here.
+
+### Classification keys
+
+`/tmp/q049-r3/classify.py` (SHA-256 `0ac866d3…`) writes
+`/tmp/q049-r3/p1-classification.json` (`1b516816…`). The R1 `/tmp/q049` and R2
+`/tmp/q049-r2` logs are read in place, unmodified. Ten pinned process logs
+interrupted when that run was stopped have no exit code; they were moved to
+`/tmp/q049-r3/interrupted` and are not counted. Pinning (comms-pinned) and the
+16-process comms-load produced only F1 on both revisions.
+
+### Gates
+
+The tested native, Ada, Rust, Python and coverage sources are unchanged
+since R2 (`git diff bc65924a 60e61523` touches only this file). R2 results
+therefore stay valid, including focused Float32 100/100 under GCC TSan, Clang
+TSan, Clang ASan, Clang ASan+UBSan and standalone UBSan, plus pinned GNATdoc.
+R3 reran the gates that R2 left unverified on the integrated tree
+`bc65924a`, all rc 0:
+
+- `make check`: build isolation, 22/22 production shutdown, native
+  1,397/1,397, Ada format, smoke and examples, and final-newline and
+  whitespace checks.
+- `make test-python`: 1,392 tests, OK.
+- `make check-mel-api-coverage` and
+  `MEL_BASE=origin/main make check-mel-api-coverage-delta`: four limitation
+  changes only.
+- `make check-ada-docs-changed`, with 13 inspected and 0 invalid.
+- `python3 scripts/check_doc_source_integrity.py`.
+
+### Disposition
+
+Both P1 diagnostics now have independently verifiable baseline evidence with
+the same test identity, configuration and first-report class. They therefore
+fall within the authorized baseline-only exception. This does not qualify the
+full native TSan matrix: F1–F10 remain open on both revisions. F10 requires a
+separate native QA test-mock corrective to serialize or remove the
+`release_request` mock pin relative to the final worker-driven channel
+destruction (mock `common_comms_routes` lifetime). This PR does not fix it.
+Hosted checks and independent re-review of the exact delivered HEAD are
+recorded on PR #333. No merge is authorized.
