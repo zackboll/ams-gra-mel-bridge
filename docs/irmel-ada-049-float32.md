@@ -252,3 +252,184 @@ passed all 1,395 tests in each of the four dedicated GCC/Clang Debug/Release
 trees (69,750 executions each, 279,000 total). These are non-sanitized runs;
 they do not resolve the TSan blocker. **BLOCKED** pending sanitizer resolution
 and independent review. No merge or waiver.
+
+## IRMEL-ADA-049-R1 — main reconciliation and qualification
+
+The sections above are the original record and are not rewritten. This
+section covers R1 only. The final delivered HEAD, hosted results and review
+request are recorded in the pull request, because a commit cannot name itself.
+
+### Identities
+
+| Item | Value |
+|---|---|
+| Incorporated main | `3c91edb870745cf4ec99bcfa540b558112147ba1` (merge of #337), tree `fc5cac8b117083bc99f27838d30892fc4ff06ea0` |
+| Previous PR HEAD | `b2fc6647a94bc5a2edc3497bb45c40b03a98a4f8` (base `ee17e96`) |
+| Merge commit | `39c189713ea9698c8dd922170e92fbf917a52c20` (parents `b2fc664`, `3c91edb`) |
+| Evidence port, qualified candidate | `39d7d2bd12f5afa7edba50412ac75fd45dbc3e7c`, tree `83a2b4336b87f396b40c97993f6bfaec26ee5794` |
+
+Main has advanced through #327, #334, #335, #338, #339, #340, #329 and #337.
+#337 (NATIVE-QA-004) is an ancestor, including `133e5b4a` and `f85fc824`.
+`test_thread.h`, `check_no_c11_threads.cmake`, `test_ir_image_metadata.c`, the
+TSan probes and that task's note and coverage record are byte-identical to main.
+`git merge-tree --write-tree origin/main 39d7d2bd` equals the candidate
+tree, because the branch already contains main.
+
+### Conflict resolution (ordinary Git merge, no custom resolver)
+
+- `native/CMakeLists.txt`: both sides added a test after
+  `ir_stream_contract`. Kept both `ir_float32_contract` and
+  `native_tests_no_c11_threads`.
+- `python/ams_mel/_native.py`: #340 (MEL-PARALLEL-002) replaced the monolith
+  with a composition facade. Main's file is taken unchanged. As that design
+  note prescribes for #333, the one raw constant is ported to its partition.
+- Auto-merged: `test_ir_stream.c` uses #337's `test_thread` helper
+  throughout; the Float32 scenario starts no threads. `abi.h`,
+  `ams-mel_c_api.ads` and `lib.rs` combine #327's RF additions with this
+  constant. Apart from the port below, only this task's files differ from main.
+
+### Evidence port (`39d7d2bd`, separately reviewable)
+
+- `python/ams_mel/_native_ir.py` gains `AMS_MEL_IR_TIGHT_F32 = 3`. The C11
+  probe `python/tests/abi_probe_ir.c` prints the header macro and
+  `test_abi_ir.py` compares the ctypes value against it. There is no other
+  Python change and no safe API.
+- `irmel-ada-049.json`: decisions, limits and qualification text are
+  unchanged. The retired whole-file `rust/ams-mel-sys/src/lib.rs#file` and
+  `_native.py#@context` checkpoints become `abi:AMS_MEL_IR_TIGHT_F32` and
+  `decl:ir.AMS_MEL_IR_TIGHT_F32`, each with its dependency map and
+  predecessor `baseline`, as in `scripts/qualify_mel_parallel_001.py::ada_ir`.
+  `abi.h#file` and `ams-mel_c_api.ads#file` now succeed
+  `rfmel-ada-001-provider-version`, and `test_ir_stream.c#file` succeeds
+  `native-qa-004`. Added `abi_probe_ir.c#main` (predecessor
+  `mel-coverage-002-python-prioritized-audit`) and
+  `test_abi_ir.py#AbiTests.test_ctypes_declarations_match_compiled_ir_header`.
+  No `--freeze` was used, and no other task record, history file or lock was edited.
+
+### Implementation review against IRMEL-ADA-049
+
+Re-read on the integrated tree; integration changes no Float32 logic. The
+external per-product agreement (channel UUID and label, plus order) is
+checked before attach in Ada. The native v2 Open compares the capability
+channel ID for `TIGHT_F32` only. There is no PixelFormat, bpp or content
+inference. `valid_explicit` requires depth 32, FULL and LITTLE/BIG. Every
+callback rechecks Mono, one band, 32 bpp, tight actual-width pitch and the
+checked span. `Float32_Bits` assembles four octets by explicit order without
+aligned overlays. `Float32_Value` rejects all-ones exponents before the bit
+cast. The FIFO, snapshot/lease ownership, shutdown path and non-consuming
+legacy refusal are the same. Ada C imports remain private; there are no new
+exports, signatures or layouts.
+
+### Repository gates on the candidate
+
+Local Linux x86-64 with the separate mock only, in a clean detached worktree
+at `39d7d2bd`. GCC 14.2.0, Clang 19.1.7, GNAT and GPRbuild on PATH. The host
+was shared with unrelated jobs (load average 40–90).
+
+| Gate | Command | Result |
+|---|---|---|
+| Repository check | `make check` | First run **failed** in Ada smoke (below). Rerun **rc 0**: isolation, 22/22 shutdown, native **1,397/1,397**, Ada format, smoke, examples, newline and whitespace |
+| Main baseline check | `make check` at `3c91edb` | rc 0: 21/21 shutdown, native 1,396/1,396 |
+| Ada format / docs | `make check-ada-format`; `make check-ada-docs-changed` | rc 0; rc 0 |
+| Alire | `alr -n -C ada build`; `alr -n -C ada/tests run` | rc 0; rc 0 (58 PASS lines) |
+| External consumer | `GPR_PROJECT_PATH=$PWD/native:$PWD/ada gprbuild -p -j5 -P client.gpr` (`-gnat2022 -gnata -gnatVa -gnatwa -gnatwe`); Float32 example with production facade and mock ×20 | build rc 0; **20/20** exit 0 |
+| Rust | `make test-rust`; `cargo fmt … --check`; `cargo clippy … --all-targets -- -D warnings` | **1,146 passed, 0 failed, 18 ignored**; rc 0; rc 0 |
+| Python | `make test-python` | First run 5 failures, all `OSError: … libams_mel_c.so.0: file too short` while my concurrent `make check` relinked that tree. Isolated rerun **1,354 OK**, `compileall` rc 0 |
+| Policy / coverage | `make test-policy` (includes `check-mel-api-coverage`) | rc 0 |
+| Coverage delta | `MEL_BASE=origin/main make check-mel-api-coverage-delta`; `make generate-mel-api-coverage` | rc 0: regressions, denominator, exclusion, promotion and qualification changes all 0; **limitation changes 4** (same cells as before R1) |
+| Source integrity | `python3 scripts/check_doc_source_integrity.py` | rc 0 |
+| ABI vs main | tests-OFF GCC Release; `readelf --dyn-syms --wide`, defined `ams_mel_*` (type/binding/visibility/name) sorted; `readelf -d` | **380 → 380 identical**, SHA-256 `4d88c7a3da57df16e34b7723f7171432e5b7d1401bf2d4ca8699add866344b48`; SONAME `libams_mel_c.so.0` |
+| Pinned docs | `docs_ci.py build`, then `verify --manifest-sha …` (GNATdoc 26.0.0, enhancer 0.1.8) | rc 0 / rc 0; 5,665/5,677 documented, 125 informational warnings |
+
+**Ada smoke intermittency.** The first candidate `make check` stopped in
+`ams_mel_smoke` after 14 PASS lines with `AMS.MEL.RESOURCE_EXHAUSTED : async
+request limit reached`. That message is the admission refusal in the
+unmodified `Calibration_Configuration_Tests` (`Max_Async_Requests => 1`).
+The identical failure, after the same 14 PASS lines, reproduced on
+**unmodified main** `3c91edb`: 1 of 10 isolated reruns of
+`ada/tests/bin/ams_mel_smoke`, against 10/10 candidate reruns passing, all
+under the same load. It is a baseline intermittent failure, not a pass, and is
+not fixed here. Runs that failed with `file too short` or exit 127
+while an Alire pre-build relinked the same facade are not counted either way.
+
+### Focused Float32 sanitizer qualification
+
+Separate Debug CMake trees per revision with
+`-g1 -fno-omit-frame-pointer -fno-sanitize-recover=all -fsanitize=…`. Clang
+also uses `-DCMAKE_EXE_LINKER_FLAGS=--driver-mode=g++`. Runtime options:
+`ASAN_OPTIONS=detect_leaks=0:halt_on_error=1`,
+`UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`,
+`TSAN_OPTIONS=halt_on_error=1`. The focus filter is the one above plus
+`native_tests_no_c11_threads`: 73 tests on the candidate, 72 on main (no
+`ir_float32_contract`). No suppressions.
+
+| Configuration | Candidate | Main `3c91edb` |
+|---|---|---|
+| Clang ASan `-O1`, focus `--repeat until-fail:3` | **73/73** | 72/72 |
+| Clang ASan+UBSan `-O1`, focus ×3 | **73/73** | 72/72 |
+| GCC TSan `-O0`, `test_ir_stream float32`, 100 processes | **exit 0 in 100/100**; zero SEGV, race, use-after-free or leak reports | n/a |
+| Clang TSan `-O1`, same | **exit 0 in 100/100**; zero reports | n/a |
+| GCC / Clang TSan, focus ctest ×3 | 72/73 each: `ir_float32_contract` passed, `ir_stream_contract` failed | 71/72 each: `ir_stream_contract` failed |
+
+Focused Float32 TSan is clean on both compilers, and the #337 SEGV is gone.
+`ir_stream_contract` (the full pre-existing stream sequence) is still not
+TSan-clean on **either** revision:
+
+| `test_ir_stream` (no argument), 30 processes | Candidate | Main |
+|---|---|---|
+| GCC TSan: exit 66 / SEGV / contract PASS | 30 / 0 / 24 | 30 / 0 / 22 |
+| GCC: F1 thread leak / data race | 24 / 6 | 22 / 8 |
+| Clang TSan: exit 66 / SEGV / contract PASS | 30 / 0 / 27 | 30 / 0 / 27 |
+| Clang: F1 thread leak / data race | 27 / 3 | 27 / 3 |
+
+All race reports have the same stack on both revisions. A navigation
+completion worker's `ams_mel_test_completion::event` reads
+`AMS_MEL_TEST_LIFETIME_LOG` via `getenv`/`fopen`
+(`native/src/internal/completion_probe.hpp:71`). Meanwhile `main` calls
+`setenv` right after `test_late_callback_close(2)` returns, with the worker
+still running. The race is outside the Float32 path. It is **not** in
+NATIVE-QA-004's F1–F8 backlog, which recorded no races for this executable,
+so this records it as a newly observed baseline finding, **F9**. It is not
+fixed or suppressed here.
+
+### Broader native sanitizer qualification (full suites)
+
+| Configuration | Candidate (1,397) | Main (1,396) | Difference |
+|---|---|---|---|
+| Clang ASan | **1,392**; the 5 F5 RF guard-page cases fail | 1,391; same 5 | none |
+| Clang ASan+UBSan | **1,390**; 5 F5 + `ir_image_candidate_preproc-malformed` and `ir_track_metadata_contract` (vendored `HotRegion.h:47`) | 1,389; same 7 | none |
+| GCC TSan `-O0` | 802 passed, **595 failed** | 800 passed, 596 failed | Only `ir_track_update_parent-first-close` (main-only); ×5 rerun fails on both (F1 leak), so intermittent |
+| Clang TSan `-O1` | build rc 2 (F6 link clash, `test_ir_buffer_allocation.cpp`); 797 passed, **600 failed** | build rc 2 (same F6); 796 passed, 600 failed | `ir_track_update_timeout-then-success` (candidate-only) and `ir_lf_status_deferred` (main-only); both fail on both revisions in ×5 reruns (F1) |
+
+`ir_float32_contract` failed in no sanitizer configuration, and no sanitizer
+failure is attributable to this task. That does **not** turn the baseline
+failures into passes.
+
+### Disposition: BLOCKED
+
+The candidate passes the repository gates that Bootstrap and
+`CONTRIBUTING.md` make mandatory, except the baseline Ada smoke intermittency
+described above. It also passes focused Float32 sanitizer qualification.
+The complete native TSan matrix remains **unqualified** on both the candidate
+and current main:
+
+- F1: `pthread_clockjoin_np` false leak (runtime limitation).
+- F2: production `ams_mel_ir_c2_metadata_close` use-after-free.
+- F3/F4: races.
+- F5: RF guard pages.
+- F6: Clang TSan link failure.
+- F7: GCC `-O1` warning.
+- F8: TSan out-of-memory.
+- F9: newly observed race.
+
+Current hosted CI and `CONTRIBUTING.md` neither run nor require a full TSan
+matrix, so under that policy alone it would not block merge. However, this
+PR's own qualification record (above, and the earlier PR description) made
+complete TSan qualification its gate, and NATIVE-QA-004 explicitly left that
+gate blocked. No waiver is requested or implied.
+
+Outstanding gates:
+1. Full native TSan qualification (F1–F9), led by the F2 production corrective.
+2. Independent re-review of the delivered HEAD.
+
+No merge.
