@@ -1368,6 +1368,7 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
         expected.extend(self._layout(_native.IrSensorNavStateSpanV1, 'data', 'size'))
         expected.extend(self._layout(_native.IrAcquisitionV1, 'profile', 'bit_depth', 'byte_order', 'alignment'))
         expected.extend(self._layout(_native.IrRepresentationV1, 'admitted', 'row_pitch_bytes'))
+        expected.append(_native.AMS_MEL_IR_TIGHT_F32)
         expected.extend(self._layout(_native.IrFrameSnapshotV1, 'system_time_ns', 'integration_time_ns', 'width', 'height', 'bits_per_pixel', 'number_of_bands', 'horizontal_fov_rad', 'vertical_fov_rad', 'contributing_sensor', 'pixel_format', 'frame_id', 'subframe_id', 'subframe_total', 'image_type', 'image_flip', 'image_flags', 'dither_row', 'dither_column', 'row_offset', 'column_offset', 'sensor_inertial_states', 'sensor_nav_states', 'band_index', 'pixels'))
         expected.extend([
             ctypes.sizeof(_native.IrFrameSnapshotHandle),

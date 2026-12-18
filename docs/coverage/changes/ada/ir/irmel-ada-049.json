@@ -355,9 +355,9 @@
     {
       "path": "ada/src/ams-mel_c_api.ads",
       "unit": "file",
-      "sha256": "0f99dbe07bdd380a809fe81ddffccf16ecb76f6766fb2c405404b1caddbf1656",
+      "sha256": "ecbea85dcba62d0691630624879d1b96bd58b8e1611a1f4cfea9d3a88beeea11",
       "predecessors": [
-        "irmel-ada-048"
+        "rfmel-ada-001-provider-version"
       ],
       "affected": [
         "ir:profile:Higher-bit-depth monochrome",
@@ -391,9 +391,9 @@
     {
       "path": "native/include/ams_mel/abi.h",
       "unit": "file",
-      "sha256": "377cc6c8b8bcae8191e5737760440ed0a8fab7829a4e5369d9fafccac9e9f9f0",
+      "sha256": "33b01b5dffd7032ee1ea67aa6da874d91352408c947afb08c55db2fb08ee99fa",
       "predecessors": [
-        "irmel-ada-048"
+        "rfmel-ada-001-provider-version"
       ],
       "affected": [
         "ir:profile:Higher-bit-depth monochrome",
@@ -673,9 +673,9 @@
     {
       "path": "native/tests/test_ir_stream.c",
       "unit": "file",
-      "sha256": "7b176af976190d2af8bddde79b68e27d299592f40f060cd7e13ab1cebfe4531b",
+      "sha256": "bfea878b56148d679e1cd5755f8d8f0c82384875270f887d745af746d784ff70",
       "predecessors": [
-        "irmel-ada-048"
+        "native-qa-004"
       ],
       "affected": [
         "ir:profile:Higher-bit-depth monochrome",
@@ -683,11 +683,14 @@
       ]
     },
     {
-      "path": "python/ams_mel/_native.py",
-      "unit": "@context",
-      "sha256": "f4a8c7133619d45b8bc3c91265d648f7d342ade8dee06aca3b76cb8276f96e7d",
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TIGHT_F32",
+      "sha256": "1ae5eb5ca7ca3560003d7335723bc3fe502887a5640e3b001df50a6530d7a95c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TIGHT_F32": "6e99a3e93bebb6598e88cec20ec91d492ecd39f816582eb81428fb2f76ee6d61"
+      },
       "predecessors": [
-        "irmel-ada-048"
+        "baseline"
       ],
       "affected": [
         "ir:profile:Higher-bit-depth monochrome"
@@ -695,10 +698,35 @@
     },
     {
       "path": "rust/ams-mel-sys/src/lib.rs",
-      "unit": "file",
-      "sha256": "15bca79674e55e66ac54a469587fa6bcefc9f62621ee7a827846744b3fc78d79",
+      "unit": "abi:AMS_MEL_IR_TIGHT_F32",
+      "sha256": "73f74cf4963118b0ead36df847af6f04d7609d78c654082229bf24a0ad0baa46",
+      "dependencies": {
+        "AMS_MEL_IR_TIGHT_F32": "87457dd7d5a163d46a032a1c41c8693a51b633d91dae109138ea5c76910dd6d2"
+      },
       "predecessors": [
-        "irmel-ada-048"
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "main",
+      "sha256": "331d3d80206f4d8829727fb2adada532222e8d61d5f736d186b2d2d733aa8763",
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_ctypes_declarations_match_compiled_ir_header",
+      "sha256": "6289072b0193673503155013be1306dae86b33a5b65293ac85c7e20f8264e3f6",
+      "predecessors": [
+        "baseline"
       ],
       "affected": [
         "ir:profile:Higher-bit-depth monochrome"
