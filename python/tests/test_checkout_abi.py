@@ -1,4 +1,4 @@
-"""IRMEL-ADA-021 private ABI mirrors; no safe Python checkout API."""
+"""IRMEL-ADA-021 private ABI mirrors; the safe API (PY-MEL-046) is in _image_checkout."""
 import ctypes as c
 from pathlib import Path
 import subprocess

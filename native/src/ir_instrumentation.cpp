@@ -2,6 +2,7 @@
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
+#include "internal/ir_channel_return.hpp"
 #include "internal/completion_probe.hpp"
 #include "internal/channel_buffer_registration.hpp"
 #include "internal/channel_disable.hpp"
@@ -753,8 +754,10 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_enable(
             ++state->requests;
         }
         ams_mel_status_t status = AMS_MEL_OK;
+        auto returned = irmel::Return::Success;
         try {
-            if (channel->enable() != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
+            returned = channel->enable();
+            if (returned != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
         } catch (const std::bad_alloc&) { status = AMS_MEL_INTERNAL_ERROR; }
         catch (...) { status = AMS_MEL_PROVIDER_EXCEPTION; }
         {
@@ -767,7 +770,10 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_enable(
             diagnostic("deferred Instrumentation cleanup failed", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
         }
-        if (status == AMS_MEL_PROVIDER_FAILED)
+        if (returned != irmel::Return::Success)
+            ams_mel::internal::write_ir_channel_return("Instrumentation enable failed; provider Return: ",
+                                                      returned, out, capacity, required);
+        else if (status == AMS_MEL_PROVIDER_FAILED)
             diagnostic("Instrumentation enable failed", out, capacity, required);
         else if (status == AMS_MEL_PROVIDER_EXCEPTION)
             diagnostic("provider exception during Instrumentation enable", out, capacity, required);

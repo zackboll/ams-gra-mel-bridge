@@ -555,7 +555,8 @@ class MockScenario(SchedulingCase):
     def enable_failure(self, scenario):
         with self.open(scenario) as session, session.open_scheduling_channel(config()) as scheduling:
             if scenario == "sched-enable-fail":
-                self.error(FAILED, scheduling.enable, n.AMS_MEL_PROVIDER_FAILED, "Scheduling enable failed")
+                self.error(FAILED, scheduling.enable, n.AMS_MEL_PROVIDER_FAILED,
+                           "Scheduling enable failed; provider Return: 2")
             else:
                 self.error(m.ErrorKind.PROVIDER_EXCEPTION, scheduling.enable, n.AMS_MEL_PROVIDER_EXCEPTION,
                            "provider exception during Scheduling enable")

@@ -636,6 +636,21 @@ void record(const char *event)
     }
 }
 
+bool channel_lifecycle_fixture(std::string_view scenario)
+{ return scenario.starts_with("lifecycle051:"); }
+
+Return lifecycle_enable(std::string_view scenario)
+{
+    const auto mode = scenario.substr(scenario.rfind(':') + 1U);
+    if (mode == "bad-pointer") return Return::BadPointer;
+    if (mode == "fail") return Return::Fail;
+    if (mode == "unsupported") return Return::NotSupported;
+    if (mode == "unimplemented") return Return::NotImplemented;
+    if (mode == "unknown") return static_cast<Return>(UINT32_MAX);
+    if (mode == "throw") throw std::runtime_error("mock lifecycle Enable exception");
+    return Return::Success;
+}
+
 bool file_exists(const std::string& path)
 {
     return std::ifstream{path}.good();
@@ -2889,6 +2904,7 @@ public:
     Return enable() override
     {
         record("channel_enabled");
+        if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         los3d_.enabled(*this, scenario_);
         standalone_enable_hook();
         if (acquisition_test()) {
@@ -2981,6 +2997,10 @@ public:
     }
     Return disable() override
     {
+        if (channel_lifecycle_fixture(scenario_)) {
+            record("channel_disabled");
+            return Return::Success;
+        }
         if (acquisition_test()) {
             if (!std::exchange(acquisition_enabled_, false)) std::abort();
             record("channel_disabled");
@@ -3063,6 +3083,10 @@ public:
                              irmel::PixelFormat::RGB : irmel::PixelFormat::Mono);
         capability.setBitDepth(scenario_ == "capability-depth" ? 16U : 8U);
         capability.setNumberOfBands(scenario_ == "capability-bands" ? 2U : 1U);
+        if (channel_lifecycle_fixture(scenario_)) {
+            capability.setChannelTypes({irmel::ChannelType::IRSTImage});
+            capability.setChanID(channel_id_);
+        }
         if (binary32()) {
             capability.setChanID(mode() == "pixel-wrong-id" ? metadata_id(9, "other") : channel_id_);
             capability.setBitDepth(32);
@@ -4569,6 +4593,7 @@ public:
     Return enable() override
     {
         record("c2_enabled");
+        if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         standalone_enable_hook();
         if (scenario_ == "c2-enable-fail") return Return::Fail;
         enabled_ = true;
@@ -4875,7 +4900,7 @@ public:
     Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
         if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true);
         return Return::NotSupported; }
-    Return enable() override { enabled_=true;record("health_enabled");standalone_enable_hook();if(lf_)publish_lf(++lf_enables_);return scenario_=="health-enable-fail"?Return::Fail:Return::Success; }
+    Return enable() override { enabled_=true;record("health_enabled");if(channel_lifecycle_fixture(scenario_))return lifecycle_enable(scenario_);standalone_enable_hook();if(lf_)publish_lf(++lf_enables_);return scenario_=="health-enable-fail"?Return::Fail:Return::Success; }
     Return disable() override { enabled_=false;record("health_disabled");if(standalone_disable_scenario(scenario_))return standalone_disable(scenario_,4U);if(scenario_=="health-metadata-nonquiescing-disable"){const char* base=std::getenv("AMS_MEL_TEST_HEALTH_CALLBACK_BARRIER");if(!base)std::abort();wait_for_file(std::string{base}+".entered");record("disable_returned_with_health_callback_active");}return scenario_ == "common-meta-disable-fail" ? Return::Fail : Return::Success; }
     irmel::ChannelCapability getCapabilities() const override
     {
@@ -5015,6 +5040,7 @@ public:
     Return enable() override
     {
         record("instrumentation_enabled");
+        if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         if (scenario_ == "registration020-enable-failed") return Return::Fail;
         if (scenario_ == "registration020-transient") standalone_enable_hook();
         if (scenario_ == "instr-enable-throw" || scenario_ == "instr-disable035-enable-throw-before")
@@ -5752,6 +5778,7 @@ public:
     Return enable() override
     {
         record("track_enabled");
+        if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         if (scenario_ == "track-enable-throw" || scenario_ == "track-disable038-enable-throw-before")
             throw std::runtime_error("mock Track enable exception");
         if (scenario_ == "track-enable-fail" || scenario_ == "track-disable038-enable-fail" ||
@@ -7326,6 +7353,7 @@ public:
     Return enable() override
     {
         record("scheduling_enabled");
+        if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         if (complete_consumer()) complete_metadata();
         if (scenario_.starts_with("registration020-")) {
             if (registration_metadata()) lifecycle_metadata(71U, 1U);
@@ -8048,6 +8076,7 @@ public:
     Return enable() override
     {
         record("stacked_enabled");
+        if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         los3d_.enabled(*this, scenario_);
         if (listener_) {
             if (scenario_.starts_with("stack-listener-thread")) {
@@ -8186,6 +8215,15 @@ class MockControl final : public irmel::Control {
 public:
     explicit MockControl(std::string instance) : instance_{std::move(instance)}
     {
+        if (channel_lifecycle_fixture(instance_)) {
+            auto capability = rich_channel_capability();
+            capability.setChannelTypes({irmel::ChannelType::IRSTTrack, irmel::ChannelType::IRSTImage,
+                irmel::ChannelType::CommandAndControl, irmel::ChannelType::Scheduling,
+                irmel::ChannelType::HealthAndStatus, irmel::ChannelType::Instrumentation,
+                irmel::ChannelType::StackedImage});
+            capabilities_.push_back(std::move(capability));
+            return;
+        }
         if (application_registration(instance_) || common_metadata_scenario(instance_)) {
             for (auto type : {irmel::ChannelType::CommandAndControl, irmel::ChannelType::HealthAndStatus, irmel::ChannelType::IRSTImage, irmel::ChannelType::StackedImage}) {
                 irmel::ChannelCapability value; value.setChannelTypes({type}); capabilities_.push_back(std::move(value));
@@ -8331,6 +8369,40 @@ public:
                 "Mock IR Provider \xC2\xB5", "Deterministic task 001 provider"};
     }
     std::shared_ptr<irmel::Channel> attachChannel(const irmel::Config& config) override
+    {
+        if (!channel_lifecycle_fixture(instance_)) return attach(config);
+        if (!lifecycle_channel_.expired()) std::abort();
+        constexpr std::string_view prefix = "lifecycle051:";
+        const auto profile = std::string_view{instance_}.substr(prefix.size(),
+            instance_.find(':', prefix.size()) - prefix.size());
+        using Type = irmel::ChannelType;
+        const auto expected = profile == "track" ? Type::IRSTTrack :
+            profile == "image" || profile == "image-control" ? Type::IRSTImage :
+            profile == "c2" ? Type::CommandAndControl : profile == "scheduling" ? Type::Scheduling :
+            profile == "health" ? Type::HealthAndStatus : profile == "instrumentation" ? Type::Instrumentation :
+            profile == "stacked" || profile == "stacked-listener" ? Type::StackedImage : Type::Reserved1;
+        const auto& id = config.getChanID();
+        const auto& platform = config.getPlatform();
+        const auto& location = config.getSensorLocation();
+        const auto& listener = config.getImgLstnr();
+        if (expected == Type::Reserved1 || config.getChannelType() != expected ||
+            id.getDescriptiveLabel() != "consumer channel" || platform.getDescriptiveLabel() != "consumer platform" ||
+            location.getOffsetX() != 1.25 || location.getOffsetY() != -2.5 || location.getOffsetZ() != 3.75 ||
+            location.getLocationId().getKey() != "station" || location.getLocationId().getSystemName() != "platform" ||
+            static_cast<bool>(listener) != (expected == Type::IRSTImage || profile == "stacked-listener") ||
+            static_cast<bool>(std::dynamic_pointer_cast<irmel::StackedImageListener>(listener)) !=
+                (profile == "stacked-listener") ||
+            config.getSupportsSystemTrackData() || config.getSupportsTrackDataUpdates()) std::abort();
+        for (std::size_t i = 0; i < mel::UUID_SIZE; ++i)
+            if (id.getUUID()[i] != 0xa0U + i || platform.getUUID()[i] != 0xf0U + i) std::abort();
+        record("lifecycle_config_verified");
+        auto channel = attach(config);
+        lifecycle_channel_ = channel;
+        return channel;
+    }
+
+private:
+    std::shared_ptr<irmel::Channel> attach(const irmel::Config& config)
     {
         // Discovery scenarios must never mutate channel or callback state.
         if (instance_.rfind("discovery-", 0U) == 0U) std::abort();
@@ -8518,8 +8590,14 @@ public:
         }
         return image;
     }
+public:
     Return detachChannel(std::shared_ptr<irmel::Channel> channel) override
     {
+        if (channel_lifecycle_fixture(instance_)) {
+            const auto attached = lifecycle_channel_.lock();
+            if (!attached || attached != channel || attached.owner_before(channel) ||
+                channel.owner_before(attached)) std::abort();
+        }
         if (instance_ == "instr-disable035-handoff" || instance_ == "common-meta-instrumentation-handoff")
             std::dynamic_pointer_cast<MockInstrumentationChannel>(channel)->retire_detach_payload();
         if (instance_.starts_with("track-disable038-handoff-") || instance_ == "track-disable038-admitted-copy" ||
@@ -8626,6 +8704,7 @@ private:
     bool initialized_{};
     bool detach_failed_{};
     std::shared_ptr<irmel::Channel> retained_image_;
+    std::weak_ptr<irmel::Channel> lifecycle_channel_;
     std::vector<irmel::ChannelCapability> capabilities_;
 };
 struct UnloadRecorder {

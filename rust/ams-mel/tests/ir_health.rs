@@ -411,7 +411,10 @@ fn enable_failure_is_reported_and_owner_remains_closable() {
     let mut health = open_health(&session);
     let error = health.enable().expect_err("provider rejects enable");
     assert_eq!(error.kind(), &ErrorKind::ProviderFailed);
-    assert_eq!(error.diagnostic(), Some("Health enable failed"));
+    assert_eq!(
+        error.diagnostic(),
+        Some("Health enable failed; provider Return: 2")
+    );
     assert!(health.is_open());
     assert_eq!(
         health.enable().expect_err("enable after failure").kind(),

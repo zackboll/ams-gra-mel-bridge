@@ -307,7 +307,7 @@ def _lifetime_case(test, case):
     with mock.patch.object(n, CLOSE, wraps=getattr(n, CLOSE)) as close:
         track = session.open_track_channel(config())
         if case.startswith("track-enable-"):
-            kind, status, text = ((FAILED, n.AMS_MEL_PROVIDER_FAILED, "Track enable failed")
+            kind, status, text = ((FAILED, n.AMS_MEL_PROVIDER_FAILED, "Track enable failed; provider Return: 2")
                                   if case.endswith("fail") else
                                   (EXCEPTION, n.AMS_MEL_PROVIDER_EXCEPTION, "provider exception during Track enable"))
             error(test, kind, track.enable, status, text)
