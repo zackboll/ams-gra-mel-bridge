@@ -234,6 +234,23 @@ class Records(unittest.TestCase):
             with self.assertRaisesRegex(ir.Invalid, 'does not dispatch the pinned operation'):
                 verify(unrelated, owned | {(secondary['dispatch'], wrong)})
 
+    def test_additional_abi_dispatch_chain_requires_each_scoped_hop(self):
+        name = 'irmel-ada-053'
+        record = load(ROOT / DOC / 'changes/ada/ir' / (name+'.json'))
+        change = next(row for row in record['changes'] if row['layer'] == 'native')
+        key, row = change['id'], change['proposed']
+        owned = {(s['path'], s['unit']) for s in record['sources'] if key in s['affected']}
+        sources = evidence.Sources(ROOT)
+        evidence.check_change('native', key, row, self.records, sources, None, name, owned)
+        first = row['additional_abis'][0]
+        helper = first['dispatch_chain'][0]
+        for candidate, checkpoints in (
+            (row, owned - {(first['dispatch'], helper)}),
+            (dict(row, additional_abis=[dict(first, dispatch_chain=first['dispatch_chain'][1:])]), owned),
+        ):
+            with self.assertRaisesRegex(ir.Invalid, 'does not dispatch the pinned operation'):
+                evidence.check_change('native', key, candidate, self.records, sources, None, name, checkpoints)
+
 
     def test_prioritized_representation_audit_controls(self):
         # Exercise the live facet validator against the reviewed, task-owned

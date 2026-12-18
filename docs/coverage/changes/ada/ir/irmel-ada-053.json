@@ -1,0 +1,976 @@
+{
+  "task": "irmel-ada-053",
+  "evidence": "docs/irmel-ada-053-buffer-release-outcomes.md",
+  "reason": "Observe individual explicit Image lease release and separate subsequent Image cleanup without changing checkout ownership.",
+  "qualification": "Synthetic mock explicit close, lifecycle and compatibility regressions, strict C11 and raw ABI layouts; no physical provider qualification.",
+  "changes": [
+    {
+      "layer": "native",
+      "id": "ir:operation:ams::iface::irmel::Buffer::release()",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Explicit frame and opaque checkout v1 close report exact individual Return presence/value; frame close also reports Image cleanup separately, not Session shutdown. Legacy ABI behavior is unchanged. Automatic Image copy, callback rejection/drain, and header-only StackedImage returns do not expose individual results; no generic checkout or unsupported acquisition/storage profiles.",
+        "abi": "ams_mel_ir_frame_snapshot_close_v1",
+        "public": "native/src/ir_stream.cpp",
+        "symbol": "ams_mel_ir_frame_snapshot_close_v1",
+        "dispatch": "native/src/ir_stream.cpp",
+        "test": "native/tests/test_ir_stream.c",
+        "additional_abis": [
+          {
+            "abi": "ams_mel_ir_image_checkout_lease_close_v1",
+            "public": "native/src/ir_stream.cpp",
+            "symbol": "ams_mel_ir_image_checkout_lease_close_v1",
+            "dispatch": "native/src/ir_stream.cpp",
+            "test": "native/tests/test_image_checkout.c",
+            "dispatch_chain": [
+              "namespace.close_checkout_lease",
+              "CallbackState.release_buffer"
+            ]
+          },
+          {
+            "abi": "ams_mel_ir_frame_snapshot_close",
+            "public": "native/src/ir_stream.cpp",
+            "symbol": "ams_mel_ir_frame_snapshot_close",
+            "dispatch": "native/src/ir_stream.cpp",
+            "test": "native/tests/test_ir_stream.c",
+            "dispatch_chain": [
+              "namespace.close_frame_snapshot",
+              "namespace.release_retained_buffer",
+              "CallbackState.release_buffer"
+            ]
+          },
+          {
+            "abi": "ams_mel_ir_image_checkout_lease_close",
+            "public": "native/src/ir_stream.cpp",
+            "symbol": "ams_mel_ir_image_checkout_lease_close",
+            "dispatch": "native/src/ir_stream.cpp",
+            "test": "native/tests/test_image_checkout.c",
+            "dispatch_chain": [
+              "namespace.close_checkout_lease",
+              "CallbackState.release_buffer"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "layer": "ada",
+      "id": "ir:operation:ams::iface::irmel::Buffer::release()",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Close_With_Result on Frame_Lease and Checkout_Lease returns an independent typed release observation without retry; only the frame path separately observes Image cleanup, not Session shutdown. Automatic Image copy, callback rejection/drain, and header-only StackedImage returns do not expose individual results; no generic checkout or unsupported acquisition/storage profiles.",
+        "abi": "ams_mel_ir_frame_snapshot_close_v1",
+        "public": "ada/src/ams-mel-ir-image.ads",
+        "symbol": "Close_With_Result",
+        "dispatch": "ada/src/ams-mel-ir-image.adb",
+        "test": "ada/tests/src/ams_mel_ir_checkout_tests.adb"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "ada/src/ams-mel-ir-image-checkouts.adb",
+      "unit": "ams.mel.ir.image.checkouts.close_with_result",
+      "sha256": "3a2072ae49be0c3f2a123b2f5f5d2a9c9ce136af994e1fa0986547a05fa1ca39",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image-checkouts.ads",
+      "unit": "file",
+      "sha256": "053ad6f3a33b40a598bee90b7a7ff4d63605efebf0c5e51b89cd65a5f364aafa",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "@context",
+      "sha256": "b450e1c717364aba3c60cf016af15b018065d626e0f6f10510b6633181a8819c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ],
+      "predecessors": [
+        "irmel-ada-049"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.close_with_result",
+      "sha256": "def14ccb9140aeb54e32976327f77641a1536e4912fb393a278efb0638c52b4b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.decode_release",
+      "sha256": "d3a589e93a32d3814023759c21bcfcf07c7e477070b2005b72b5b20191fad4b8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.provider_return",
+      "sha256": "e94cf00b55d6bb383dc774654141578d41a32737eb39c9340ab653dbbda2a9b0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.ads",
+      "unit": "file",
+      "sha256": "c4937dc7b0a672612fad4de9bc5585bf10454bfaa6a6aa160c8552b22ddbb670",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ],
+      "predecessors": [
+        "irmel-ada-049"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel_c_api.ads",
+      "unit": "file",
+      "sha256": "b685f664ff58cc955da9b9f89b2021d5a0cfb35e28dda2de5c22ad79ecb238b0",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-052"
+      ]
+    },
+    {
+      "path": "ada/tests/ams_mel_tests.gpr",
+      "unit": "file",
+      "sha256": "8111a5ab3235240b6d7e9281e9403499316e98f8a05472d5bdf4144f3dfd77f2",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-052"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_checkout_tests.adb",
+      "unit": "@context",
+      "sha256": "00a6b14202186a0b75c7ce1987d000f626cd7c5509d1ec160045463db09e4305",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_checkout_tests.adb",
+      "unit": "ams_mel_ir_checkout_tests.exercise",
+      "sha256": "665788fdded034d1c31ce4c99c82e3bb081730ff01225f5f72428fb1bdf28d6d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_checkout_tests.adb",
+      "unit": "ams_mel_ir_checkout_tests.frame_outcome",
+      "sha256": "4099e198f9b9909c09929f5da4854a0b660ec2adbad625277097a3fb6a5d81b2",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_checkout_tests.adb",
+      "unit": "ams_mel_ir_checkout_tests.run",
+      "sha256": "6ca99a55382e7f5e43c20758d50501134f62b635a7269b8e5cd6800c34335358",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_release_result_example.adb",
+      "unit": "@context",
+      "sha256": "f7cd7e755a0a9deae8744fedf8c2fd1e6c082e9fb8fde4f689b7bbe2406597e7",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_release_result_example.adb",
+      "unit": "ams_mel_ir_release_result_example",
+      "sha256": "e7a9e145f0d7fad9a5491780a68ad062505ab2b99a2318ccdd7b6640887e1e88",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "file",
+      "sha256": "68068d09099e76bf3699063ffddaa22fedb93d81191e0d09e69815d629dc248c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-052"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "file",
+      "sha256": "a8bd532f4682e1ec7577a115a3377ef2222ab8183f4b328551d8851496097650",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-052"
+      ]
+    },
+    {
+      "path": "native/src/exports.map",
+      "unit": "file",
+      "sha256": "518000839c9c65f038a03e7461a9ff36bb24b81c46da38cf49a07e4aebb84747",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-052"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_stream.hpp",
+      "unit": "@context",
+      "sha256": "90ee5b8f09eda67bc91b717f854073db16211686a847593771e22ea2846a3ff4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "@context",
+      "sha256": "effdd7f20d7aa9bc0753aaf7a26e4cb32e11fc8275fc816c5b79de8614f216c7",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ],
+      "predecessors": [
+        "irmel-ada-051"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "CallbackState.release_buffer",
+      "sha256": "58387b0860c011898253680ddd001d2c96e2e4f8d5c5a4ddbd38ff4cce89276e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_frame_snapshot_close",
+      "sha256": "87e788ec529ed0476d12f31849afa10dd8c7b6f23c985639ec6f393b873adf60",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_frame_snapshot_close_v1",
+      "sha256": "ea506898894f939c1d4c4a889acf3c6a79b9e38217575db26af8d882a48828dd",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_image_checkout_lease_close",
+      "sha256": "94666be43d4759efc459bd08c27b39a7d51706527b1047dee1d4b01d92d466e6",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_image_checkout_lease_close_v1",
+      "sha256": "5e20168d1315233049ddcfc838c7b45bc327588cf42adfd057d7a52bf64cd0af",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "finish_deferred_cleanup_from_external_owner",
+      "sha256": "cd159c3623c12e5d18e67a27da970201dadfbdcf8de8adcfcd4c2e946c292bfa",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "namespace.close_checkout_lease",
+      "sha256": "a3af2aed3c69f8dc6843a4b4dd6664730b5eb8bb2b07eb224b219e9d6a9ef60a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "namespace.close_frame_snapshot",
+      "sha256": "082e954962aeb5fa6e4e91592672931b2dc2727e8f7e2a9c34b6f1ccbb30ebc3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "namespace.release_retained_buffer",
+      "sha256": "031ddd3e0a066889c15bfad11e6d4e580716e9e892293cfd049d5404c23860d1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "file",
+      "sha256": "0840a70162d189c01e84c968ee57648aa908f4e67fe8717e448e56ad5ad95e03",
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-052"
+      ]
+    },
+    {
+      "path": "native/tests/release_result_layout_probe.c",
+      "unit": "@context",
+      "sha256": "81f03e892abc15a72e280c272e12875818bbb15411b60d7a590897c799fb9d24",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/tests/release_result_layout_probe.c",
+      "unit": "main",
+      "sha256": "fd3a2544f740e22f4cb015752c541b5cf308da0518da5c0f3848a9b482f5bafa",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/tests/test_image_checkout.c",
+      "unit": "file",
+      "sha256": "6ac8ae17abaddb298933ea3d01bb22a43390d8e48d2848cdb1ef705013df55e9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_stream.c",
+      "unit": "file",
+      "sha256": "42b98c2edd80721f3ca8024e608dde1e71e571096113df2db601c26b617faf14",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ],
+      "predecessors": [
+        "irmel-ada-049"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_release_result_abi",
+      "sha256": "dca8c60f6f10381140538d7f9f291aef31c3b94973155c38c041b4123a3a2f2a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi.rs",
+      "unit": "file",
+      "sha256": "d0c900af3ee2db248ba708ae72f7cb96446221b6b07f4fa2074e4a588a37f7af",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ],
+      "predecessors": [
+        "irmel-ada-052"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/checkout_abi.rs",
+      "unit": "release_result_abi",
+      "sha256": "be352536724103fc0c74c7f3f8b341109c3763491662406db93977763deb9d0c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_frame_snapshot_close_v1",
+      "sha256": "e50eb56bc888d18d50725ee13867cf9c651f93b286ffbaccb7def143f56431e0",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f",
+        "ir.IrReleaseResultV1": "22404ae945ef6dca5a0d598c100de3b5ee24449214cc602da55ad3d71cfc085c",
+        "ir.ams_mel_ir_frame_snapshot_close_v1": "df491eef133aa31e1827f4a1b06201e651679155bdb84cae839dea92e05c4c28"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_checkout_lease_close_v1",
+      "sha256": "8a4d5787dde1c456ab89e222af12cfd98df5753a0f7cce79f521cc4f8bf4604f",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrImageCheckoutLeaseHandle": "08236740444fcb71f0a7883dfffeede220aa7b164b0c73a64b4f31444e68634f",
+        "ir.IrReleaseResultV1": "22404ae945ef6dca5a0d598c100de3b5ee24449214cc602da55ad3d71cfc085c",
+        "ir.ams_mel_ir_image_checkout_lease_close_v1": "b49c74034388819b49486f304328aef5185c165a6e04696949a1d4c5de1a2900"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrReleaseResultV1",
+      "sha256": "c2b19f38058c4b0e979f693e01a7fbd8ba52ac28ebfb8073b6107fac5058be40",
+      "dependencies": {
+        "ir.IrReleaseResultV1": "22404ae945ef6dca5a0d598c100de3b5ee24449214cc602da55ad3d71cfc085c"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RELEASE_NO_OPERATION",
+      "sha256": "58f585165896c7d72d88e5110683014ff26168db5546e80e8cf6fc1442003b0c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RELEASE_NO_OPERATION": "65a790e5f79aa77e555bcfa61f3f6fcfe40da97ae85928af8dd2a0f917a85b2a"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RELEASE_SUCCEEDED",
+      "sha256": "7ecc0d6d04ece239a2bd7d93f954cb44245b06cc8f55199595fffa3be0ba72a1",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RELEASE_SUCCEEDED": "ab9b13f124ccafc64ce73a8a85cf41bad24f31c0a2f08366d0e69661d8f60ad4"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RELEASE_REFUSED",
+      "sha256": "5b17b96415c215cd7a2a4419d246824680fc7a1907d1041e02618a93403b172a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RELEASE_REFUSED": "d2f0f16fc9cff6cdbf3c1968ca026cf64b11a944fa83dc699661ed877bb6e3dd"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RELEASE_EXCEPTION",
+      "sha256": "da88bbcc68625a7e5ccfabc0ac9f9ff8e61b45317765fed6e8ffead5a97559d1",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RELEASE_EXCEPTION": "72fbe2ced5473276b001bb835097de4945d8c713583926151a320f45ed81d5b9"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RELEASE_UNCERTAIN",
+      "sha256": "943837648fde40984863a011abf95e5bfce1fd06cc4178e344c45e802ea945c6",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RELEASE_UNCERTAIN": "6a8d8a488c071e7b7effa331c74930720fb8669121f1cb2a62d2f8560c7b5f30"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED",
+      "sha256": "9c7a9772eb896409a0f1fe9dfd7a7350a49ec6a49d090a0cb273084c3be0d383",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED": "9cc274182a01d1a4b8070e774f12a94a02532531e97274e073f4143090745dff"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED",
+      "sha256": "7c835120a51a24578bbafcbc23675f3ccc3133d9dd223674c3e1cc128596e652",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED": "8365e827fe95bf37c43db0f84836146005690b56ebf7500eab36f71fc3b2aa64"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED",
+      "sha256": "37f46ab2aae5f4cb518f07f9e230b27ef8dae74c8aed98d0ccd776f002f0a193",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED": "4bdd3c4254ce4ccabf7458eaa6f38483f75bebbd4dc93033ccdf405fdc97c85a"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RELEASE_CLEANUP_FAILED",
+      "sha256": "31d1bbfa3b48f9a9a1353b8278f694936b469c54ba992d970569effc1ad60b85",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RELEASE_CLEANUP_FAILED": "48a01fff9fb019e877a01251fbd3c18e013c0f21fb909aee24b180f41bc1d4da"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_frame_snapshot_close_v1",
+      "sha256": "1833de80aa996ad11c12c49d563618e8f0de92e424e35145ad0e1d844736b81c",
+      "dependencies": {
+        "AmsMelIrFrameSnapshot": "0cceae4c2a0df0b6f74d6e8ee5eca67a095a8dbcd5b3595200b6bf5f703468d1",
+        "AmsMelIrReleaseResultV1": "ed7f875f9b4bf8fac10ff19ae74756b267b8600b148bc7725b5e91a91cf446b5",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_frame_snapshot_close_v1": "991d5b3be9b6e586c3e9dcaa72ee053d6375e46e9893e2c33a9edeae917522d3"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_image_checkout_lease_close_v1",
+      "sha256": "79d5eeac2bca62239fae525b6231d2750036460070c7dca7fab870dd64910c6d",
+      "dependencies": {
+        "AmsMelIrImageCheckoutLease": "d1a276d2dd31b960336b427ff13a9ca6092aae253e901572105f5cec680ca59a",
+        "AmsMelIrReleaseResultV1": "ed7f875f9b4bf8fac10ff19ae74756b267b8600b148bc7725b5e91a91cf446b5",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_image_checkout_lease_close_v1": "0ba0b48578842be24b8f3347829ebe4a883badab47f37935447a418b7b78a967"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrReleaseResultV1",
+      "sha256": "14158824ac29a87eb841ef8a7b21a70ce2e1347cfbb8d58de48742e6438710b8",
+      "dependencies": {
+        "AmsMelIrReleaseResultV1": "ed7f875f9b4bf8fac10ff19ae74756b267b8600b148bc7725b5e91a91cf446b5"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_NO_OPERATION",
+      "sha256": "ff65a450c915432996baf9b06a03f0784a5590a76b1a598f8a5b50dfb64786a3",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_NO_OPERATION": "b1acd8fa5749f2a88241aebd313136d99a1973a584cb9fc8ac704831d21b3088"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_SUCCEEDED",
+      "sha256": "961acd50181016c3424e4649d54ea742b55609853b1b95a59087016d689189dd",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_SUCCEEDED": "a8e09ee55d42b28701ad0103f5ba5cc4c3dc63318a0e4cdc5c27b41114069e43"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_REFUSED",
+      "sha256": "efe6a071f81dd9549efd60a6cd3d52734e1407e492131696cd00e58e8145dd17",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_REFUSED": "9624a5294df4e19c4d50a54e901493ea297a352f7ffcc591511b460b199f1553"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_EXCEPTION",
+      "sha256": "0dbfa85a8fc4a796b2a0cbb4a7b1b0d551d866894e0663122a3718600e1f260d",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_EXCEPTION": "4d3753a70e133cf729fc463645cd3201cf5ed5085072f6e7a8c5d175f3eab678"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_UNCERTAIN",
+      "sha256": "f8ba88c3a5a104751ec759ffa508dccc8b1824ef84ab0449a13b49672dcabcf8",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_UNCERTAIN": "c52044e5c0968b659ff6b4f6f299b0240133ef91c5b7bf0f907c23efa26f5d44"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED",
+      "sha256": "c7b732242d191e65f02a17c5cd6f420fd19829e12ecb61fe1c6c8d4be2d8edb4",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED": "b91890bd192f06f952cedc681b67bab859e9eb3ef24e6347c5ce7fc6882fe938"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED",
+      "sha256": "17990ff707e3c0aac6b1b75ea7e382974488d277775029c58045ca2e787b6976",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED": "d9acd0ce7e451b0bf9fed86b95bfe176858934061d5c44c053c2fe0a7947e759"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED",
+      "sha256": "90d88c797ddace6d7765d4cd0c779803e25ac78e63b1f16eba4d15d0ea7b91d1",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED": "9fe6e10523e7cb3ccc227e3594e27a58ff0b5d5c4e6aa170e1e000d837e5d93f"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_CLEANUP_FAILED",
+      "sha256": "38f2189514d546095e737ff2e55a46d207f6689be67a269c72fd0dfe51871efe",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_CLEANUP_FAILED": "70aca72a6198d9d8c4a9791e3f77293976b8e3710e6ea13a4e8c74f915296903"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    }
+  ]
+}

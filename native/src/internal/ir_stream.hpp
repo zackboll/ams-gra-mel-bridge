@@ -281,7 +281,8 @@ ImageCleanupOutcome image_stream_cleanup(const std::shared_ptr<ImageStreamState>
  *   callbacks only: the external joiner must remain, never callback teardown;
  *   uncertain ownership: permanent graph retention, no release retry. */
 ImageCleanupOutcome finish_deferred_cleanup_from_external_owner(
-    std::shared_ptr<ImageStreamState> state, bool close_public_owner = false) noexcept;
+    std::shared_ptr<ImageStreamState> state, bool close_public_owner = false,
+    bool *deferred = nullptr) noexcept;
 void image_stream_retain_failed(const std::shared_ptr<ImageStreamState>& state) noexcept;
 
 /* Validates the stream is logically Attached or Running, retrieves a copy of

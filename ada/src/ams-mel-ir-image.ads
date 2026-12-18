@@ -497,6 +497,53 @@ package AMS.MEL.IR.Image is
    --  @param Frame Lease consumed by this operation; its payload count becomes zero.
    --  @exception Provider_Error Native buffer release or deferred cleanup did not complete safely.
 
+   type Release_Kind is
+     (No_Operation, Released, Provider_Refused, Provider_Exception, Uncertain, Local_Rejection);
+   --  Outcome for one explicit lease close, independent of Image teardown.
+   --  @enum No_Operation No checkout required release, including an already-closed lease.
+   --  @enum Released The provider returned Success for this checkout.
+   --  @enum Provider_Refused The provider returned a non-Success value; ownership is uncertain.
+   --  @enum Provider_Exception The provider threw during release; ownership is uncertain.
+   --  @enum Uncertain The bridge could not establish hand-back and obtained no provider return.
+   --  @enum Local_Rejection The facade rejected the close without consuming the lease.
+
+   type Image_Cleanup_Kind is (Not_Observed, Deferred, Succeeded, Failed);
+   --  Observation of the Image channel cleanup path, not of Session shutdown.
+   --  @enum Not_Observed No Image teardown result was observed; does not imply completion.
+   --  @enum Deferred Outstanding obligations prevented cleanup; it may never complete.
+   --  @enum Succeeded The Image cleanup path completed successfully.
+   --  @enum Failed The Image cleanup path reported failure or uncertain teardown.
+
+   type Release_Return_Code is new Interfaces.Unsigned_32;
+   --  Exact numeric value of the pinned upstream Return, including unknown values.
+
+   type Release_Result is private;
+   --  Independently copyable result, holding no provider storage or native handle.
+
+   function Outcome (Result : Release_Result) return Release_Kind;
+   --  @param Result Observation to inspect.
+   --  @return Outcome of releasing this checkout only.
+
+   function Has_Provider_Return (Result : Release_Result) return Boolean;
+   --  @param Result Observation to inspect.
+   --  @return True if the provider returned a value for this release.
+
+   function Provider_Return (Result : Release_Result) return Release_Return_Code;
+   --  @param Result Observation to inspect.
+   --  @return Verbatim upstream Return of this release, including any unknown value.
+   --  @exception Constraint_Error No provider Return is present.
+
+   function Image_Cleanup (Result : Release_Result) return Image_Cleanup_Kind;
+   --  @param Result Observation to inspect.
+   --  @return Separate Image cleanup observation; never a Session shutdown result.
+
+   procedure Close_With_Result (Frame : in out Frame_Lease; Result : out Release_Result);
+   --  Uses the same ownership and final-child cleanup path as Close. Provider and cleanup
+   --  outcomes are returned as values; uncertain operations are never retried. Do not race
+   --  with any operation on the same lease.
+   --  @param Frame Lease consumed and payload invalidated, except on local rejection.
+   --  @param Result Independent observation of this call, not an asynchronous completion token.
+
    function Pixel_Count (Frame : Frame_Lease) return Natural;
    --  Returns the borrowable payload byte count in constant time, not a generic decoded sample
    --  count. Explicit Close resets it to zero.
@@ -1059,6 +1106,17 @@ private
    type Frame_Lease is limited record
       Owner : Frame_Lease_Owner;
    end record;
+
+   type Release_Result is record
+      Kind    : Release_Kind := No_Operation;
+      Present : Boolean := False;
+      Code    : Release_Return_Code := 0;
+      Cleanup : Image_Cleanup_Kind := Not_Observed;
+   end record;
+
+   function Decode_Release
+     (Status : Interfaces.Integer_32; Raw : AMS.MEL_C_API.IR_Release_Result_V1)
+      return Release_Result;
 
    package US renames Ada.Strings.Unbounded;
    type Navigation_Result is record

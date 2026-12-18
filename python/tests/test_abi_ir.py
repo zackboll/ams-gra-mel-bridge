@@ -19,6 +19,31 @@ from ams_mel import _native, _native_ir
 
 
 class AbiTests(unittest.TestCase):
+    def test_release_result_abi(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            executable = Path(tmp) / "release_result_layout"
+            subprocess.run(
+                [os.environ.get("CC", "cc"), "-std=c11", "-pedantic-errors", "-Wall", "-Wextra",
+                 "-Werror", "-I" + str(root / "native/include"),
+                 str(root / "native/tests/release_result_layout_probe.c"), "-o", str(executable)],
+                check=True,
+            )
+            actual = list(map(int, subprocess.check_output([str(executable)], text=True).split()))
+        raw = _native_ir.IrReleaseResultV1
+        tags = [getattr(_native_ir, "AMS_MEL_IR_RELEASE_" + suffix) for suffix in (
+            "NO_OPERATION", "SUCCEEDED", "REFUSED", "EXCEPTION", "UNCERTAIN",
+            "CLEANUP_NOT_OBSERVED", "CLEANUP_DEFERRED", "CLEANUP_SUCCEEDED", "CLEANUP_FAILED")]
+        self.assertEqual(actual, [ctypes.sizeof(raw), ctypes.alignment(raw)] +
+                         [getattr(raw, field).offset for field, _ in raw._fields_] + tags)
+        for fn, handle in (
+            (_native_ir.ams_mel_ir_image_checkout_lease_close_v1, _native_ir.IrImageCheckoutLeaseHandle),
+            (_native_ir.ams_mel_ir_frame_snapshot_close_v1, _native_ir.IrFrameSnapshotHandle),
+        ):
+            self.assertEqual(fn.argtypes, [ctypes.POINTER(handle), ctypes.POINTER(raw),
+                                          _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
+            self.assertIs(fn.restype, ctypes.c_int32)
+
     def test_buffer_addresses_layout(self) -> None:
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:

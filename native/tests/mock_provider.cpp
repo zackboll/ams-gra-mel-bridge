@@ -1194,12 +1194,14 @@ public:
              scenario_ == "destructor-close-gap") && ordinal_ == 1U &&
             reentrant_producer_) reentrant_producer_();
         const bool fails = force_fail_ ||
+                           scenario_ == "release053-frame-unknown" ||
                            (scenario_ == "executor-race-fail" && ordinal_ == 1U) ||
                            scenario_ == "release-fail-park-alloc" ||
                            scenario_ == "release-fail-observed" ||
                            scenario_ == "close-discard-fail" ||
                            scenario_ == "ada-close-discard-fail";
         const bool throws = scenario_ == "release-throw-park-alloc" ||
+                            scenario_ == "release053-frame-throw" ||
                             scenario_ == "close-discard-throw" ||
                             scenario_ == "ada-close-discard-throw" ||
                             (scenario_ == "executor-race-throw" && ordinal_ == 1U);
@@ -1222,6 +1224,7 @@ public:
             throw std::runtime_error("mock release exception");
         }
         record("release_failed_uncertain_ownership");
+        if (scenario_ == "release053-frame-unknown") return static_cast<Return>(UINT32_MAX);
         return Return::Fail;
     }
     Return getFlags(std::vector<irmel::BufferFlag>& out) const override
@@ -2651,15 +2654,18 @@ public:
             auto release_result = Return::Success;
             if (scenario_ == "checkout021-fail" || scenario_ == "checkout021-drain-provider-fail")
                 release_result = Return::Fail;
-            else if (scenario_ == "checkout021-not-supported")
+            else if (scenario_ == "checkout021-not-supported" || scenario_ == "checkout021-result-refusal")
                 release_result = Return::NotSupported;
+            else if (scenario_ == "checkout021-result-unknown")
+                release_result = static_cast<Return>(UINT32_MAX);
             checkout_delivery_ = std::make_shared<CheckoutDelivery>([this, release_result](unsigned count, bool null_buffer) {
                 for (unsigned i = 0; i < count; ++i) {
                     irmel::FrameHeader header; // deliberately unconfigured; never inspected
                     std::shared_ptr<irmel::Buffer> checkout;
                     if (!null_buffer) checkout = std::make_shared<ApplicationCheckout>(
                         application_registration_.original(), release_result,
-                        scenario_ == "checkout021-throw", ++checkout_identity_);
+                        scenario_ == "checkout021-throw" || scenario_ == "checkout021-result-throw",
+                        ++checkout_identity_);
                     record("application_checkout_delivered");
                     listener_->onImage(*this, header, std::move(checkout));
                     record("application_checkout_returned");
@@ -3015,6 +3021,14 @@ public:
         }
         if (scenario_ == "enable-fail") return Return::Fail;
         stopping_ = false;
+        if (scenario_.starts_with("release053-frame-")) {
+            // Deliver a fixed batch on the enabling thread. Retention tests
+            // must not strand a test-producer thread on intentional failure.
+            const unsigned count = scenario_ == "release053-frame-deferred" ? 2U : 1U;
+            for (unsigned i = 0; i < count; ++i)
+                if (!drive_one_callback()) std::abort();
+            return Return::Success;
+        }
         producer_ = std::thread([this] { produce(); });
         if (scenario_ == "callback-close-obligation" &&
             std::getenv("AMS_MEL_TEST_PROVIDER_RELEASE_BARRIER") != nullptr) {
@@ -3446,6 +3460,7 @@ private:
                scenario_ == "executor-race-fail" ||
                scenario_ == "executor-race-throw" ||
                scenario_ == "release-fail-observed" ||
+               scenario_.starts_with("release053-frame-") ||
                scenario_ == "close-discard-fail" ||
                scenario_ == "close-discard-throw" ||
                scenario_ == "release-fail-park-alloc" ||
@@ -8638,7 +8653,8 @@ public:
              instance_ == "stacked-open-detach-fail" ||
              instance_ == "stacked-capability-throw-detach-fail" ||
              instance_ == "stacked-deferred-detach-fail" ||
-             instance_ == "detach-fail" || instance_ == "image-disable041-deferred-detach" ||
+             instance_ == "detach-fail" || instance_ == "release053-frame-detach" ||
+             instance_ == "image-disable041-deferred-detach" ||
              (instance_ == "registration020-acquisition-pixel-detach" &&
               std::dynamic_pointer_cast<MockImageChannel>(channel)->delivered_cycle()) ||
              instance_ == "image-control-detach-fail" ||

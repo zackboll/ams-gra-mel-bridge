@@ -1765,6 +1765,30 @@ ams_mel_ir_image_checkout_lease_close.argtypes = [ctypes.POINTER(IrImageCheckout
 ams_mel_ir_image_checkout_lease_close.restype = ctypes.c_int32
 
 
+AMS_MEL_IR_RELEASE_NO_OPERATION = 0
+AMS_MEL_IR_RELEASE_SUCCEEDED = 1
+AMS_MEL_IR_RELEASE_REFUSED = 2
+AMS_MEL_IR_RELEASE_EXCEPTION = 3
+AMS_MEL_IR_RELEASE_UNCERTAIN = 4
+AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED = 0
+AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED = 1
+AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED = 2
+AMS_MEL_IR_RELEASE_CLEANUP_FAILED = 3
+
+
+class IrReleaseResultV1(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_uint32) for name in (
+        "release_kind", "has_provider_return", "provider_return", "image_cleanup")]
+
+
+ams_mel_ir_image_checkout_lease_close_v1 = _LIBRARY.ams_mel_ir_image_checkout_lease_close_v1
+ams_mel_ir_image_checkout_lease_close_v1.argtypes = [ctypes.POINTER(IrImageCheckoutLeaseHandle), ctypes.POINTER(IrReleaseResultV1), *_CHANNEL_DIAGNOSTIC]
+ams_mel_ir_image_checkout_lease_close_v1.restype = ctypes.c_int32
+ams_mel_ir_frame_snapshot_close_v1 = _LIBRARY.ams_mel_ir_frame_snapshot_close_v1
+ams_mel_ir_frame_snapshot_close_v1.argtypes = [ctypes.POINTER(IrFrameSnapshotHandle), ctypes.POINTER(IrReleaseResultV1), *_CHANNEL_DIAGNOSTIC]
+ams_mel_ir_frame_snapshot_close_v1.restype = ctypes.c_int32
+
+
 # Domain-owned ABI inventory: exactly the functions bound by this partition.
 BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_image_checkout_open",
@@ -1772,6 +1796,8 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_image_checkout_get_counters",
     "ams_mel_ir_image_checkout_close",
     "ams_mel_ir_image_checkout_lease_close",
+    "ams_mel_ir_image_checkout_lease_close_v1",
+    "ams_mel_ir_frame_snapshot_close_v1",
     "ams_mel_ir_buffer_open",
     "ams_mel_ir_buffer_get_info",
     "ams_mel_ir_buffer_observe_addresses_v1",
