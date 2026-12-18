@@ -501,6 +501,49 @@ class ImageCheckoutReferenceTests(unittest.TestCase):
             self.assertIn(anchor, guide)
 
 
+class ImageFrameSnapshotReferenceTests(unittest.TestCase):
+    def test_snapshot_exports_fields_signatures_and_links(self):
+        model = reference.inventory(ROOT)
+        exports = {item["name"]: item for item in model["exports"]}
+        declarations = {
+            "FrameSnapshot": (
+                "system_time_ns:int integration_time_ns:int width:int height:int bits_per_pixel:int number_of_bands:int "
+                "horizontal_fov_rad:float vertical_fov_rad:float contributing_sensor:ContributingSensor "
+                "pixel_format:PixelFormat frame_id:int subframe_id:int subframe_total:int image_type:SnapshotImageType "
+                "image_flip:ImageFlip image_flags:tuple[ImageFlag,...] dither_row:float dither_column:float "
+                "row_offset:int column_offset:int sensor_inertial_states:tuple[SensorInertialState,...] "
+                "sensor_nav_states:tuple[SensorNavState,...] band_index:int pixels:bytes"
+            ),
+            "ContributingSensor": "location:ComponentLocation sensor_id:int",
+            "NavError": "x:float y:float z:float w:float",
+            "SensorNavState": (
+                "position:Directional position_error:NavError velocity:Directional velocity_error:NavError "
+                "acceleration:Directional acceleration_error:NavError orientation:Euler|Quaternion "
+                "orientation_error:NavError orientation_velocity:Euler|Quaternion orientation_velocity_error:NavError "
+                "orientation_acceleration:Euler|Quaternion orientation_acceleration_error:NavError "
+                "coordinate_system:CoordinateSystem"
+            ),
+        }
+        for name in (*declarations, "ImageFlag", "SnapshotImageType"):
+            self.assertEqual([module["name"] for module in model["public_modules"] if name in module["exports"]],
+                             ["ams_mel.ir"])
+            self.assertEqual(exports[name]["definition_module"], "ams_mel._image_snapshot")
+        for name, expected in declarations.items():
+            self.assertEqual([field["name"] + ":" + field["annotation"].replace(" ", "")
+                              for field in exports[name]["fields"]], expected.split())
+        methods = {member["name"]: member["signature"] for member in exports["ImageStream"]["members"]}
+        self.assertEqual(methods["receive"], "receive(self, timeout_ms: int) -> Frame")
+        self.assertEqual(methods["receive_snapshot"], "receive_snapshot(self, timeout_ms: int) -> FrameSnapshot")
+        pages, _ = reference.generate(ROOT)
+        self.assertIn(b'id="receive_snapshot"', pages["api/ImageStream.html"])
+        self.assertIn(b"FrameSnapshot.html", pages["api/ImageStream.html"])
+        self.assertIn(b"ImageCheckoutLease.html", pages["api/FrameSnapshot.html"])
+        self.assertIn(b"SensorNavState.html", pages["api/FrameSnapshot.html"])
+        self.assertNotIn(b"IrFrameSnapshot", pages["api/FrameSnapshot.html"])
+        self.assertIn(b'id="image-frame-snapshot"', pages["ir-workflows.html"])
+        self.assertIn(b"api/ImageStream.html#receive_snapshot", pages["ir-workflows.html"])
+
+
 class ChannelBufferRegistrationReferenceTests(unittest.TestCase):
     def test_channel_view_documents_both_operations_without_typed_duplicates(self):
         model = reference.inventory(ROOT)
