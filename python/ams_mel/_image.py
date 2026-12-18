@@ -13,6 +13,7 @@ from ._optical_distortion_map import OpticalDistortionMapStream, _open_optical_d
 from ._los_quaternion import LineOfSightQuaternionStream, _open_line_of_sight_quaternion
 from ._nuc import NucStream, _open_nuc
 from ._image_checkout import ImageCheckoutReceiver, _open_checkout_receiver
+from ._image_snapshot import FrameSnapshot, _receive_snapshot
 from ._errors import (
     ErrorKind,
     MelError,
@@ -194,6 +195,26 @@ class ImageStream:
             )
         pixels = bytes(pixel_storage)
         return _frame_from_raw(raw, pixels, pixel_required)
+
+    def receive_snapshot(self, timeout_ms: int) -> FrameSnapshot:
+        """Dequeue one owned :class:`FrameSnapshot` from the same Mono8 FIFO as :meth:`receive`.
+
+        Call :meth:`start` explicitly on an acquisition Image. Externally
+        serialize Image operations, including both receive methods. Zero
+        polls; a finite timeout is a queue wait in milliseconds, not a stop
+        or cancellation. Queued frames drain after Stop. Control-only and
+        closed Images cannot acquire pixels.
+
+        Native failures raise ``MelError`` with the native status and available
+        diagnostic. The private snapshot is closed before returning; a Close
+        failure raises rather than returning a value and is never retried. If
+        both copying and Close fail, the copy exception remains primary and the
+        Close exception is its cause.
+        """
+
+        self._require_open()
+        _validate_timeout(timeout_ms)
+        return _receive_snapshot(self._owner, timeout_ms)
 
     def counters(self) -> StreamCounters:
         """Snapshot cumulative frame-callback counts without resetting them or consuming a frame."""

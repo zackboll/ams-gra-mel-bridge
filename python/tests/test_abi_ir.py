@@ -1287,6 +1287,19 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
         )
         self.assertIsNone(channel.value)
 
+    def test_mono8_snapshot_signatures(self) -> None:
+        from ctypes import POINTER, c_char, c_int32, c_size_t, c_uint32
+
+        owner = _native.IrFrameSnapshotHandle
+        diagnostics = [POINTER(c_char), c_size_t, POINTER(c_size_t)]
+        for function, args in (
+            (_native.ams_mel_ir_stream_receive_snapshot, [_native.IrStreamHandle, c_uint32, POINTER(owner)]),
+            (_native.ams_mel_ir_frame_snapshot_view, [owner, POINTER(POINTER(_native.IrFrameSnapshotV1))]),
+            (_native.ams_mel_ir_frame_snapshot_close, [POINTER(owner)]),
+        ):
+            self.assertEqual(function.argtypes, args + diagnostics)
+            self.assertIs(function.restype, c_int32)
+
     def test_ctypes_declarations_match_compiled_ir_header(self) -> None:
         actual = abi_support.compiled_probe(self, "abi_probe_ir.c")
         expected = []
@@ -1313,6 +1326,13 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
             _native.AMS_MEL_IR_PIXEL_MONO,
             _native.AMS_MEL_IR_IMAGE_STARING,
             _native.AMS_MEL_IR_IMAGE_SCANNING,
+            _native.AMS_MEL_IR_IMAGE_RESERVED13,
+            _native.AMS_MEL_IR_IMAGE_FLAG_SCAN_FIRST,
+            _native.AMS_MEL_IR_IMAGE_FLAG_SCAN_LAST,
+            _native.AMS_MEL_IR_IMAGE_FLAG_STARE_SNAPSHOT,
+            _native.AMS_MEL_IR_IMAGE_FLAG_STARE_ROLLING,
+            _native.AMS_MEL_IR_ORIENTATION_EULER,
+            _native.AMS_MEL_IR_ORIENTATION_QUATERNION,
             _native.AMS_MEL_IR_FLIP_NONE,
             _native.AMS_MEL_IR_FLIP_VERTICAL,
             _native.AMS_MEL_IR_FLIP_HORIZONTAL,
