@@ -25,7 +25,7 @@ class AbiTests(unittest.TestCase):
             executable = Path(tmp) / "buffer_layout"
             subprocess.run(
                 [os.environ.get("CC", "cc"), "-std=c11", "-pedantic-errors", "-Wall", "-Wextra",
-                 "-Werror", "-I" + str(root / "native/include"),
+                 "-Werror", "-DAMS_MEL_PROBE_BUFFER_ADDRESSES", "-I" + str(root / "native/include"),
                  str(root / "native/tests/buffer_layout_probe.c"), "-o", str(executable)], check=True,
             )
             _, addresses = subprocess.check_output([str(executable)], text=True).splitlines()

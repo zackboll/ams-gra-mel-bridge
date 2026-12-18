@@ -285,7 +285,7 @@
     {
       "path": "native/tests/buffer_layout_probe.c",
       "unit": "main",
-      "sha256": "7f8075d94f1d0a3e65cd9fddad36372232c79973c820f1b6856d4291c212fcc9",
+      "sha256": "4602cf62e4036acb9c403ef48b0eca7874ccaed11f8bbb2f80bd68d9bdd54828",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
         "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
@@ -571,7 +571,7 @@
     {
       "path": "python/tests/test_abi_ir.py",
       "unit": "AbiTests.test_buffer_addresses_layout",
-      "sha256": "febc31e771d717b837864e6e798edc4507c5a9e2f85dd8cf1c94fd11a8d97c3d",
+      "sha256": "4acc4db736fe39321991cf99aa3baed7288317721e39d097646a7e61f304eee0",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
         "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
@@ -583,7 +583,7 @@
     {
       "path": "rust/ams-mel-sys/tests/buffer_abi.rs",
       "unit": "buffer_abi",
-      "sha256": "931ddd88dde5ec2c30020085fc6d9057714840191a4d9af89b509c7da7f1a995",
+      "sha256": "9300bda61cc8a2cfa7dbfeaafaf6ad7e936e50bfce86e8e2ae4e6daec2c6588e",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
         "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"

@@ -38,11 +38,13 @@ int main(void)
         offsetof(S, provider_context), offsetof(S, buffer_address_matches),
         offsetof(S, image_location), AMS_MEL_IR_BUFFER_HOST,
         AMS_MEL_IR_BUFFER_GPU, AMS_MEL_IR_BUFFER_RDMA);
+#ifdef AMS_MEL_PROBE_BUFFER_ADDRESSES
     typedef ams_mel_ir_buffer_addresses_v1 A;
     printf("%zu %zu %zu %zu %zu %zu %u %u %u\n",
         sizeof(A), _Alignof(A), offsetof(A, buffer_offset), offsetof(A, image_offset),
         offsetof(A, buffer_location), offsetof(A, image_location),
         AMS_MEL_IR_BUFFER_ADDRESS_NULL, AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE,
         AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE);
+#endif
     return 0;
 }

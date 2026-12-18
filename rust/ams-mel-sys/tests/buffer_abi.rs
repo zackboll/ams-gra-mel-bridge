@@ -81,6 +81,7 @@ fn buffer_abi() {
             "-Wextra",
             "-Werror"
         ])
+        .arg("-DAMS_MEL_PROBE_BUFFER_ADDRESSES")
         .arg(format!("-I{}", root.join("native/include").display()))
         .arg(root.join("native/tests/buffer_layout_probe.c"))
         .arg("-o")
