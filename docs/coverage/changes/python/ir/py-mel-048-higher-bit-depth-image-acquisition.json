@@ -27,34 +27,34 @@
     {
       "path": "native/include/ams_mel/abi.h",
       "unit": "file",
-      "sha256": "dcd0e8676109554b7b7069a3bd93e4573ef39583d87201db4e3a47bc85196cfe",
+      "sha256": "a8bd532f4682e1ec7577a115a3377ef2222ab8183f4b328551d8851496097650",
       "affected": [
         "ir:profile:Higher-bit-depth monochrome"
       ],
       "predecessors": [
-        "py-mel-047-r1-image-frame-snapshot"
+        "irmel-ada-053-r1"
       ]
     },
     {
       "path": "native/src/exports.map",
       "unit": "file",
-      "sha256": "1829de861e1adc598c73d3fcf20aaea72883381b6e5816151346580fbb8d38d2",
+      "sha256": "518000839c9c65f038a03e7461a9ff36bb24b81c46da38cf49a07e4aebb84747",
       "affected": [
         "ir:profile:Higher-bit-depth monochrome"
       ],
       "predecessors": [
-        "py-mel-047-r1-image-frame-snapshot"
+        "irmel-ada-053-r1"
       ]
     },
     {
       "path": "native/src/ir_stream.cpp",
       "unit": "ams_mel_ir_frame_snapshot_close",
-      "sha256": "47a43ddf1e65bcfb6b836397b777c5d53e0e4ef4673ed2acc4c29c131541e4da",
+      "sha256": "87e788ec529ed0476d12f31849afa10dd8c7b6f23c985639ec6f393b873adf60",
       "affected": [
         "ir:profile:Higher-bit-depth monochrome"
       ],
       "predecessors": [
-        "py-mel-047-image-frame-snapshot"
+        "irmel-ada-053-r1"
       ]
     },
     {
@@ -88,6 +88,17 @@
       ],
       "predecessors": [
         "irmel-ada-049"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "namespace.close_frame_snapshot",
+      "sha256": "082e954962aeb5fa6e4e91592672931b2dc2727e8f7e2a9c34b6f1ccbb30ebc3",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "irmel-ada-053"
       ]
     },
     {
@@ -126,23 +137,23 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "file",
-      "sha256": "9d27caa138906487e82cb7ea72154e599f801ecad6dc771c1b7a3c0fe449a643",
+      "sha256": "0840a70162d189c01e84c968ee57648aa908f4e67fe8717e448e56ad5ad95e03",
       "affected": [
         "ir:profile:Higher-bit-depth monochrome"
       ],
       "predecessors": [
-        "irmel-ada-052"
+        "irmel-ada-053"
       ]
     },
     {
       "path": "native/tests/test_ir_stream.c",
       "unit": "file",
-      "sha256": "bfea878b56148d679e1cd5755f8d8f0c82384875270f887d745af746d784ff70",
+      "sha256": "42b98c2edd80721f3ca8024e608dde1e71e571096113df2db601c26b617faf14",
       "affected": [
         "ir:profile:Higher-bit-depth monochrome"
       ],
       "predecessors": [
-        "py-mel-047-image-frame-snapshot"
+        "irmel-ada-053-r1"
       ]
     },
     {
