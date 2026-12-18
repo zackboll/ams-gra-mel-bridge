@@ -101,6 +101,7 @@ target or implementation. No changes were made to either PR's branch.
 | Python `python3 -W error -m unittest discover -s python/tests -v` and `compileall` | 1,437 run on the final native fixture snapshot, two failures in existing suites. Both Buffer ABI tests pass, and compileall passes. `stacked-keepalive-throw` aborted in 8/12 focused main runs and 12/12 candidate runs; `finalize-observer` CameraProtect segfaulted in 1/12 in each. Both reproduce with main's unchanged native/provider sources and are not counted as passes. |
 | `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed` | Passed; five public declarations inspected, zero annotation gaps. Standalone production-linked example printed `Image start byte offset: 7`. |
 | `python3 scripts/check_mel_api_coverage.py`, `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed. Four limitation changes; no regressions, denominator, exclusion, promotion or qualification changes. |
+| Pinned GNAT 16.1.0, GNATdoc 26.0.0, enhancer 0.1.8: `docs_ci.py build` and `verify --manifest-sha` | Both passed on detached implementation `97953db081e6bd7c65eacf137e8128e1cfae9568`. Manifest `680f2cc9eac541e3e294092b38db4f1b260916f48e913c69fb6c4eee7505941b`; 3,446 files, 5,703/5,715 documented elements, 125 informational warnings. |
 | `make test-docs-ci`, source integrity, final newlines, `git diff --check` | Passed; 827 vendor files and eight workflows verified. Vendor tree unchanged. |
 
 First-attempt results were retained: the interactive tool time budget expired
@@ -114,7 +115,13 @@ Python run failed the legacy layout probe output contract and the existing
 StackedImage subprocess; legacy probe output is now unchanged by default.
 Early coverage checks rejected unreviewed declarations, stale shared scopes and
 the unrecognized second native ABI before the corresponding evidence was added.
+The first full coverage/policy runs also crossed an Ada specification edit and
+correctly reported a stale checkpoint; the three affected controls passed when
+rerun against the stable tree. The first `make check` and overlapping Alire
+test run failed at link while the shared native build directory was being
+recreated. A separate direct smoke invocation exercised the Buffer regression
+but could not run its later Scheduling subprocess until all Ada mains were built.
 The first docs wrapper selected a development enhancer rather than pinned 0.1.8;
 the second was invalidated by a concurrent HEAD change. The next run used a
-detached source tree and the pinned tools. No test, coverage or sanitizer
+detached source tree and the pinned tools and passed. No test, coverage or sanitizer
 exception was introduced to accept the feature.
