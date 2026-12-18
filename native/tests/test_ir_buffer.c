@@ -1,5 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include <ams_mel/abi.h>
+#include <dlfcn.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -218,8 +220,109 @@ static void acquisition_independence(void)
     CHECK(ams_mel_ir_stream_close(&stream, D) == AMS_MEL_OK);
     CHECK(ams_mel_session_close(&s, D) == AMS_MEL_OK);
 }
-int main(void)
+static void check_address(uintptr_t start, uintptr_t address, uint32_t location, uint64_t offset)
 {
+    if (address == 0) {
+        CHECK(location == AMS_MEL_IR_BUFFER_ADDRESS_NULL && offset == 0);
+    } else if (address >= start && address < start + 32) {
+        CHECK(location == AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE && offset == address - start);
+    } else {
+        CHECK(location == AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE && offset == 0);
+    }
+}
+
+static void address_observation(const char *scenario)
+{
+    char path[] = "/tmp/irmel-buffer-address-XXXXXX";
+    const int fd = mkstemp(path);
+    CHECK(fd >= 0 && close(fd) == 0);
+    CHECK(setenv("AMS_MEL_TEST_BUFFER_ADDRESS_LOG", path, 1) == 0);
+    ams_mel_session *s = session(scenario);
+    ams_mel_ir_buffer *b = NULL;
+    uint32_t result;
+    const ams_mel_ir_buffer_addresses_v1 sentinel = {UINT64_MAX, 101, 102, 103};
+    ams_mel_ir_buffer_addresses_v1 addresses = sentinel;
+    const int throws = !strcmp(scenario, "foundation-address052-throw") ||
+                       !strcmp(scenario, "foundation-info-throw");
+    const int retained = !strcmp(scenario, "foundation-address052-retained");
+    CHECK(ams_mel_ir_buffer_open(s, 32, -7, &b, &result, D) == AMS_MEL_OK && result == 0);
+    CHECK(ams_mel_ir_buffer_observe_addresses_v1(b, NULL, D) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(ams_mel_ir_buffer_observe_addresses_v1(b, &addresses, D) ==
+          (throws ? AMS_MEL_PROVIDER_EXCEPTION : retained ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK));
+    if (throws || retained) {
+        CHECK(memcmp(&addresses, &sentinel, sizeof addresses) == 0);
+        if (!strcmp(scenario, "foundation-address052-throw")) {
+            /* The first getter really returned before the second threw. */
+            CHECK(event_count(path, "buffer ") == 1 && event_count(path, "image ") == 0);
+        }
+    } else {
+        uintptr_t start, buffer, image;
+        FILE *log = fopen(path, "r");
+        CHECK(log);
+        CHECK(fscanf(log, "storage %" SCNxPTR " buffer %" SCNxPTR " image %" SCNxPTR,
+                     &start, &buffer, &image) == 3);
+        CHECK(fgetc(log) == '\n' && fgetc(log) == EOF && !ferror(log));
+        CHECK(fclose(log) == 0);
+        CHECK(start != 0 && start <= UINTPTR_MAX - 32);
+        check_address(start, buffer, addresses.buffer_location, addresses.buffer_offset);
+        check_address(start, image, addresses.image_location, addresses.image_offset);
+
+        ams_mel_ir_buffer_info_v1 info;
+        CHECK(ams_mel_ir_buffer_get_info(b, &info, D) == AMS_MEL_OK);
+        CHECK(info.storage_size == 32 && info.initialized_context == -7);
+        CHECK(info.buffer_address_matches == (buffer == start));
+        CHECK(info.image_location == addresses.image_location);
+        if (!strcmp(scenario, "foundation-address052-interior")) {
+            CHECK(buffer == start + 2 && image == start + 7);
+            CHECK(info.provider_size == -42 && info.provider_context == INT64_MIN);
+        } else if (!strcmp(scenario, "foundation-address052-boundary")) {
+            CHECK(buffer == start + 32 && image == start + 32);
+            CHECK(info.provider_size == INT64_MAX && info.provider_context == INT64_MAX);
+        } else if (!strcmp(scenario, "foundation-address052-base")) {
+            CHECK(buffer == start && image == start);
+        } else if (!strcmp(scenario, "foundation-address052-last")) {
+            CHECK(buffer == start && image == start + 31);
+        } else if (!strcmp(scenario, "foundation-address052-null")) {
+            CHECK(!buffer && !image);
+        } else {
+            CHECK(image != 0 && (image < start || image >= start + 32));
+        }
+        const uint8_t written = 0x5a;
+        uint8_t read = 0;
+        CHECK(ams_mel_ir_buffer_write_storage(b, 31, &written, 1, D) == AMS_MEL_OK);
+        CHECK(ams_mel_ir_buffer_read_storage(b, 31, &read, 1, D) == AMS_MEL_OK && read == written);
+        CHECK(ams_mel_ir_buffer_read_storage(b, 32, &read, 1, D) == AMS_MEL_INVALID_ARGUMENT);
+    }
+    if (retained) {
+        CHECK(ams_mel_ir_buffer_close(&b, D) == AMS_MEL_PROVIDER_FAILED && b);
+        CHECK(event_count(path, "buffer ") == 0 && event_count(path, "image ") == 0);
+        void *pin = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_LOCAL);
+        CHECK(pin);
+        void *symbol = dlsym(pin, "mock_registration_drop_retained");
+        CHECK(symbol);
+        void (*drop)(void);
+        memcpy(&drop, &symbol, sizeof drop);
+        drop();
+        CHECK(dlclose(pin) == 0);
+        CHECK(ams_mel_ir_buffer_observe_addresses_v1(b, &addresses, D) == AMS_MEL_OK);
+        CHECK(addresses.buffer_location == AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE &&
+              addresses.buffer_offset == 0);
+    }
+    const ams_mel_ir_buffer_addresses_v1 saved = addresses;
+    CHECK(ams_mel_ir_buffer_close(&b, D) == AMS_MEL_OK && !b);
+    CHECK(ams_mel_ir_buffer_observe_addresses_v1(b, &addresses, D) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(memcmp(&addresses, &saved, sizeof addresses) == 0);
+    CHECK(ams_mel_session_close(&s, D) == AMS_MEL_OK && !s);
+    CHECK(unsetenv("AMS_MEL_TEST_BUFFER_ADDRESS_LOG") == 0 && unlink(path) == 0);
+}
+
+int main(int argc, char **argv)
+{
+    if (argc == 2) {
+        address_observation(argv[1]);
+        return 0;
+    }
+    CHECK(argc == 1);
     char path[] = "/tmp/irmel-buffer-XXXXXX";
     const int fd = mkstemp(path);
     CHECK(fd >= 0 && close(fd) == 0);

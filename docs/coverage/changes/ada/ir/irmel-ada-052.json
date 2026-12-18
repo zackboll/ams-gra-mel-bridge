@@ -1,0 +1,775 @@
+{
+  "task": "irmel-ada-052",
+  "evidence": "docs/irmel-ada-052-buffer-address-observation.md",
+  "reason": "Bounded host-address observations preserve independent classifications and exact interior offsets without exposing provider pointers or changing acquisition.",
+  "qualification": "Synthetic mock computed getter results; compiled C and Ada regressions and ABI layout checks. Shared checkpoints revalidate additive edits only; see the task ledger.",
+  "changes": [
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+      "layer": "native",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "abi": "ams_mel_ir_buffer_observe_addresses_v1",
+        "public": "native/src/ir_buffer.cpp",
+        "symbol": "ams_mel_ir_buffer_observe_addresses_v1",
+        "dispatch": "native/src/ir_buffer.cpp",
+        "test": "native/tests/test_ir_buffer.c",
+        "limit": "Actual Buffer start is null, outside or an exact byte offset in the original host allocation; no generic native pointer identity or storage access. Only standalone Host_Buffer with no active or unresolved registration or extra provider owner; no checkout or GPU/RDMA.",
+        "additional_abis": [
+          {
+            "abi": "ams_mel_ir_buffer_get_info",
+            "public": "native/src/ir_buffer.cpp",
+            "symbol": "ams_mel_ir_buffer_get_info",
+            "dispatch": "native/src/ir_buffer.cpp",
+            "test": "native/tests/test_ir_buffer.c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+      "layer": "ada",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "abi": "ams_mel_ir_buffer_observe_addresses_v1",
+        "public": "ada/src/ams-mel-ir-buffer.ads",
+        "symbol": "Observe_Addresses",
+        "dispatch": "ada/src/ams-mel-ir-buffer.adb",
+        "test": "ada/tests/src/ams_mel_ir_buffer_tests.adb",
+        "limit": "Actual Buffer start is null, outside or an exact byte offset in the original host allocation; no generic native pointer identity or storage access. Only standalone Host_Buffer with no active or unresolved registration or extra provider owner; no checkout or GPU/RDMA."
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+      "layer": "native",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "abi": "ams_mel_ir_buffer_observe_addresses_v1",
+        "public": "native/src/ir_buffer.cpp",
+        "symbol": "ams_mel_ir_buffer_observe_addresses_v1",
+        "dispatch": "native/src/ir_buffer.cpp",
+        "test": "native/tests/test_ir_buffer.c",
+        "limit": "Actual image start is null, outside or an exact byte offset in the original host allocation; no image extent, layout, alignment or storage access. Only standalone Host_Buffer with no active or unresolved registration or extra provider owner; no checkout or GPU/RDMA.",
+        "additional_abis": [
+          {
+            "abi": "ams_mel_ir_buffer_get_info",
+            "public": "native/src/ir_buffer.cpp",
+            "symbol": "ams_mel_ir_buffer_get_info",
+            "dispatch": "native/src/ir_buffer.cpp",
+            "test": "native/tests/test_ir_buffer.c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+      "layer": "ada",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "abi": "ams_mel_ir_buffer_observe_addresses_v1",
+        "public": "ada/src/ams-mel-ir-buffer.ads",
+        "symbol": "Observe_Addresses",
+        "dispatch": "ada/src/ams-mel-ir-buffer.adb",
+        "test": "ada/tests/src/ams_mel_ir_buffer_tests.adb",
+        "limit": "Actual image start is null, outside or an exact byte offset in the original host allocation; no image extent, layout, alignment or storage access. Only standalone Host_Buffer with no active or unresolved registration or extra provider owner; no checkout or GPU/RDMA."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "ada/tests/ams_mel_tests.gpr",
+      "unit": "file",
+      "sha256": "16e2b6377ab91f0dd76271335f3b55a2eec844be4d9f7867d5b2ebf9088b3de9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-051"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "file",
+      "sha256": "17069f11d8a644b2af8a6d11ea412a9fe0f1a4358300de882dfae71e18167ccc",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-051"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "file",
+      "sha256": "dcd0e8676109554b7b7069a3bd93e4573ef39583d87201db4e3a47bc85196cfe",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "native/src/exports.map",
+      "unit": "file",
+      "sha256": "1829de861e1adc598c73d3fcf20aaea72883381b6e5816151346580fbb8d38d2",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_buffer.hpp",
+      "unit": "@context",
+      "sha256": "8912ab4e203c3497d709f27726fa047703cd5813892fbc29e5749063f6ea292d",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "rust-ir-047"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_buffer.hpp",
+      "unit": "buffer_accessible",
+      "sha256": "b05b3c6453e0d039e1bf4d2c1cb9b84bd904da20044289e409c5725aa071c15b",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "rust-ir-047"
+      ]
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "@context",
+      "sha256": "fdac5d4502ec8819d65e97e36d38be953ab819c3f4f9a73473293c2114d93df4",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "rust-ir-047"
+      ]
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_observe_addresses_v1",
+      "sha256": "dc282513bab7de6f3172b29119f9d5eb6da11a74dbcb51b9d344e387b51049c1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "namespace.boundary",
+      "sha256": "1bd3bca733e1914c005c62d1ff68711cfe3328f1c83a7407f4ec2612ace8fc25",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "rust-ir-047"
+      ]
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "namespace.observe_start",
+      "sha256": "032149abb208adc36fbf6fad7c4336f81e41795a970b23465e741370f15a1b20",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_get_info",
+      "sha256": "d2322c9d348f8693c4c74d6abb765bf15c118afdd35c86bf33fbdcee39439b19",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "rust-ir-047"
+      ]
+    },
+    {
+      "path": "native/tests/buffer_layout_probe.c",
+      "unit": "@context",
+      "sha256": "08eb45d5372ae176fe20ef4272b7b63b4910e2afaaec475b80fe730285d44113",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/tests/buffer_layout_probe.c",
+      "unit": "main",
+      "sha256": "4602cf62e4036acb9c403ef48b0eca7874ccaed11f8bbb2f80bd68d9bdd54828",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "file",
+      "sha256": "9d27caa138906487e82cb7ea72154e599f801ecad6dc771c1b7a3c0fe449a643",
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-051"
+      ]
+    },
+    {
+      "path": "native/tests/test_channel_buffer_registration.c",
+      "unit": "file",
+      "sha256": "ba80b28fd6293499d2fc4b8e969b68e60dfc370a7459d8455ec6cfb01f3b6229",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ],
+      "predecessors": [
+        "rust-ir-047"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_buffer.c",
+      "unit": "file",
+      "sha256": "f203f322bae334ca00ce2617b91d8c2c009c4491914bcc9260ce43b53c32f00c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel_c_api.ads",
+      "unit": "file",
+      "sha256": "da6aaf4a337c1e4048675a571578faa24569d68a3fe76bcc8c8f4ca0de28f7ce",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-buffer.ads",
+      "unit": "file",
+      "sha256": "cfea67a57466f999c854a0d187bcd5b58e848e6654db0716f0765ee218d569f9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ],
+      "predecessors": [
+        "irmel-ada-048"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-buffer.adb",
+      "unit": "@context",
+      "sha256": "6c32cd5d968d3d627533f4c81dacb822cae17f57c044bbb8b6b5593aeeba7272",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-buffer.adb",
+      "unit": "ams.mel.ir.buffer.observe_addresses",
+      "sha256": "484eb802ec07211fa7b58a3a5c65f039de63325ef39ca135ae722a0edb4d40f9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-buffer.adb",
+      "unit": "ams.mel.ir.buffer.byte_offset",
+      "sha256": "0061bdb373d2a722ab0f4b54c9e7336f7fcc8c0047f80f33a7d0a20b4d418c3a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-buffer.adb",
+      "unit": "ams.mel.ir.buffer.check",
+      "sha256": "9aa9f3617f554b624914392a85e05e6729888f3fd9038d5acd49dd1f50d29446",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-buffer.adb",
+      "unit": "ams.mel.ir.buffer.require_open",
+      "sha256": "0378965492e78c3ea9809d8141108564622decd14ff4c083a5c041c175de2d23",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-buffer.adb",
+      "unit": "ams.mel.ir.buffer.properties",
+      "sha256": "7f34a80367a3a629542af08209490b7a7ac10d3136f0b9c534fec611287dadc4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_buffer_tests.adb",
+      "unit": "@context",
+      "sha256": "dedfb1f44496a879f2cae12204eb9211dc3dd6f449ad0e8ab1683b2ec87ab3cf",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_buffer_tests.adb",
+      "unit": "ams_mel_ir_buffer_tests.addresses",
+      "sha256": "d6447a74c08ff655b46dc6e9f42fc2e9521178059c2f55c6ef21fef479734cad",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_buffer_tests.adb",
+      "unit": "ams_mel_ir_buffer_tests.run",
+      "sha256": "4d95c5f71653abe11f255f8baeb5ddd85d0af34b4c1c478bbfedb2993647195c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_buffer_tests.adb",
+      "unit": "ams_mel_ir_buffer_tests.require",
+      "sha256": "abbf70d68c4884504b61e26eb995d5d67f1bf9fcfcc78a5c58a2aa8ddd0506e5",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_registration_tests.adb",
+      "unit": "ams_mel_ir_registration_tests.exercise",
+      "sha256": "b9e3942c40b5f76ff70d6440afd2df7228d7202c54c76dec597633ba38b102b7",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_buffer_address_example.adb",
+      "unit": "@context",
+      "sha256": "0c5f74419ea311ff05d69ede562470fab0ed4e3c29d93764860beb72a69707c3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_buffer_address_example.adb",
+      "unit": "ams_mel_ir_buffer_address_example",
+      "sha256": "60b68420a5a2cb94587442ac1a4885b66945555a46b201ac6e6e49f8223a06bb",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_buffer_addresses_layout",
+      "sha256": "4acc4db736fe39321991cf99aa3baed7288317721e39d097646a7e61f304eee0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/buffer_abi.rs",
+      "unit": "buffer_abi",
+      "sha256": "9300bda61cc8a2cfa7dbfeaafaf6ad7e936e50bfce86e8e2ae4e6daec2c6588e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi.rs",
+      "unit": "file",
+      "sha256": "1af4992e1d21085afe2bede652a6f05dbdc28ce0bb8a0a92b83361f453ce7b04",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ],
+      "predecessors": [
+        "irmel-ada-050-r1"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BUFFER_ADDRESS_NULL",
+      "sha256": "5df169b38663697b3bef57bbe6cbaf3a5ebec3fcda3cc8d185a0f74aeea74eee",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BUFFER_ADDRESS_NULL": "839b4333f4b51d121e84ac31bdbbdb54e84c12c8e6fe85ff705297d2dedc7333"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE",
+      "sha256": "69204d12d9c8f1f168036af3b4bf07719148022d0afac30b99032ce06042807d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE": "05153ec3cf2b5e75864e586b9ded6c3b768910d7b0346bd6dafbc4a8a47148fa"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE",
+      "sha256": "0258676c01edc427cc0caf9de5dc655583972ca38577bf7b2ad9f5a46a7d672a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE": "1b416c6fe7b774cc0677d98e46a9553fa00c5cd3274959f22588065ec533c258"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_buffer_observe_addresses_v1",
+      "sha256": "65af3515ebe0900d1525831221b48cf981b5e58868bf78dfdd76b4f731af720b",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrBufferAddressesV1": "7926f9d8804a973895a558785031470068e11586b2f0d03cea255b30a86feef4",
+        "ir.IrBufferHandle": "cb0767c36261d52d233d34bc9ab4874a7e9c20649af30a876ffd6fbf0e074d79",
+        "ir.ams_mel_ir_buffer_observe_addresses_v1": "d95f4a07f1230c002b6ff8c2e503d888a6c1a433c1ab148c064cf735460101b8"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrBufferAddressesV1",
+      "sha256": "b554f5da78560d4b6272305b48dcdd8350579c4030fc3c75ee2d6c45e6e5362b",
+      "dependencies": {
+        "ir.IrBufferAddressesV1": "7926f9d8804a973895a558785031470068e11586b2f0d03cea255b30a86feef4"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_BUFFER_ADDRESS_NULL",
+      "sha256": "3f3e2cc869335932357a58f632cf139268214e5b1515840574c13e1f187db4f3",
+      "dependencies": {
+        "AMS_MEL_IR_BUFFER_ADDRESS_NULL": "9147f50377e515a86b03051d249a1bdcf69a2641dffcfb139b1dfc33d6f2a747"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE",
+      "sha256": "323d790229837cbe79f58c1a7df4d5603905d0b358e9864a05f178029b5d3288",
+      "dependencies": {
+        "AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE": "41a0274e3f2cdfc207b02f7fcda7acb23973ed7bf1d57ad1c863a0855806b786"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE",
+      "sha256": "821cba0d923668fdc1ffff35624b1e4bd878ef40b8e3abb199376052e56498be",
+      "dependencies": {
+        "AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE": "1a3aff60b4408cea0e7bedaf93f15a6abf6f2bf686f63926bc93c6bc5a2a62cd"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_buffer_observe_addresses_v1",
+      "sha256": "843319df0b6fbe017dc067d0a276cd06e469ccdd0970771e17f379786dad2b38",
+      "dependencies": {
+        "AmsMelIrBuffer": "a437dd32a4102e67603d34cf826e8b23a0a5418ffa765ffde056ef395147f53d",
+        "AmsMelIrBufferAddressesV1": "aa18813663f7f0c45663ce43f27179725c47b7e20e65aafee728ae858e1a89d4",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_buffer_observe_addresses_v1": "16739195bd10ac8325c6fdf73eac3323e5f891e964f6327610b08e1b90651f43"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrBufferAddressesV1",
+      "sha256": "21e8b5f6cf1255b4e70b77fbab18058c2da5d60b7eb9bd12ca04b3f719e98127",
+      "dependencies": {
+        "AmsMelIrBufferAddressesV1": "aa18813663f7f0c45663ce43f27179725c47b7e20e65aafee728ae858e1a89d4"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    }
+  ]
+}
