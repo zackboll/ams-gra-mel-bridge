@@ -1,0 +1,112 @@
+{
+  "task": "py-mel-047-r1-image-frame-snapshot",
+  "reason": "Reconcile the native ABI header and map checkpoint tips and seal the final Image ownership check immediately before snapshot receive.",
+  "qualification": "Final local admission check and a regression closing the Image during preparation; refreshed compiled-mock ownership and lifecycle checks without expanding the Mono8 profile.",
+  "evidence": "docs/py-mel-047-image-frame-snapshot.md",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "file",
+      "sha256": "dcd0e8676109554b7b7069a3bd93e4573ef39583d87201db4e3a47bc85196cfe",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-052",
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "native/src/exports.map",
+      "unit": "file",
+      "sha256": "1829de861e1adc598c73d3fcf20aaea72883381b6e5816151346580fbb8d38d2",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-052",
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.receive_snapshot",
+      "sha256": "9ce2ba8aed954e45f8e61e16cb01d972ac6ed135bfb3c81e60917a1d541d64e1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "@context",
+      "sha256": "b4d80336237466daa6be1fd517785cbf17df6279d93376f753f7da07aed3fb16",
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_receive_snapshot",
+      "sha256": "f45b63574eb148ea653db5f1df24dd848e58202d58762da13c298d7e4d934f17",
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_snapshot.py",
+      "unit": "SnapshotBoundaryTests.test_close_during_preparation_prevents_receive_dispatch",
+      "sha256": "a8c3c24f9d28333c709b1c48d1dc1131d96dbf1d0c43dd3bcd4899c251bdce41",
+      "affected": [
+        "ir:profile:Mono8 single-band"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    }
+  ]
+}
