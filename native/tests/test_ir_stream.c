@@ -71,6 +71,75 @@ static int close_all(ams_mel_session **session, ams_mel_ir_stream **stream)
     return EXIT_SUCCESS;
 }
 
+static int test_float32(void)
+{
+    ams_mel_ir_stream_config_v1 config = configuration();
+    config.buffer_count = 1;
+    config.buffer_size = 49;
+    ams_mel_session *session = NULL;
+    ams_mel_ir_stream *stream = NULL;
+    ams_mel_ir_acquisition_v1 a = {AMS_MEL_IR_TIGHT_F32, 32, AMS_MEL_IR_ORDER_LITTLE, AMS_MEL_IR_ALIGN_FULL};
+    enum outcome { incompatible, failed_start, malformed, little, big };
+    const struct { const char *scenario; enum outcome expected; } cases[] = {
+        {"pixel-padded", incompatible}, {"pixel-narrow", incompatible},
+        {"pixel-cap-bands", incompatible}, {"pixel-wrong-id", incompatible},
+        {"partial-enable", failed_start},
+        {"pixel-short", malformed}, {"pixel-bands", malformed},
+        {"pixel-integer", malformed}, {"pixel-overflow", malformed},
+        {"pixel-binary32", little}, {"pixel-big", big}};
+    for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
+        char scenario[96];
+        snprintf(scenario, sizeof scenario, "registration020-acquisition-f32-%s", cases[i].scenario);
+        CHECK(ams_mel_session_open(AMS_MEL_TEST_MOCK_PROVIDER, scenario, "", &session, NULL, 0, NULL) == AMS_MEL_OK);
+        a.byte_order = cases[i].expected == big ? AMS_MEL_IR_ORDER_BIG : AMS_MEL_IR_ORDER_LITTLE;
+        const ams_mel_ir_acquisition_v1 bad[] = {
+            {AMS_MEL_IR_TIGHT_F32, 16, 1, 0}, {AMS_MEL_IR_TIGHT_F32, 64, 1, 0},
+            {AMS_MEL_IR_TIGHT_F32, 32, 0, 0}, {AMS_MEL_IR_TIGHT_F32, 32, 3, 0},
+            {AMS_MEL_IR_TIGHT_F32, 32, 1, 1}, {AMS_MEL_IR_TIGHT_U16, 32, 1, 0}, {99, 32, 1, 0}};
+        for (size_t j = 0; j < sizeof bad / sizeof *bad; ++j)
+            CHECK(ams_mel_ir_stream_open_v2(session, &config, &bad[j], &stream, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT && !stream);
+        CHECK(ams_mel_ir_stream_open(session, &config, &stream, NULL, 0, NULL) == AMS_MEL_INITIALIZATION_FAILED && !stream);
+        const ams_mel_ir_acquisition_v1 u16 = {AMS_MEL_IR_TIGHT_U16, 16, 1, 0};
+        CHECK(ams_mel_ir_stream_open_v2(session, &config, &u16, &stream, NULL, 0, NULL) == AMS_MEL_INITIALIZATION_FAILED && !stream);
+        const ams_mel_status_t status = ams_mel_ir_stream_open_v2(session, &config, &a, &stream, NULL, 0, NULL);
+        if (cases[i].expected == incompatible) {
+            CHECK(status == AMS_MEL_INITIALIZATION_FAILED && !stream);
+        } else if (cases[i].expected == failed_start) {
+            CHECK(status == AMS_MEL_OK);
+            CHECK(ams_mel_ir_stream_start(stream, NULL, 0, NULL) == AMS_MEL_PROVIDER_FAILED);
+            CHECK(ams_mel_ir_stream_start(stream, NULL, 0, NULL) == AMS_MEL_PROVIDER_FAILED);
+            CHECK(ams_mel_ir_stream_close(&stream, NULL, 0, NULL) == AMS_MEL_PROVIDER_FAILED && !stream);
+        } else {
+            CHECK(status == AMS_MEL_OK);
+            CHECK(ams_mel_ir_stream_start(stream, NULL, 0, NULL) == AMS_MEL_OK);
+            ams_mel_ir_frame_snapshot *owner = NULL;
+            ams_mel_ir_representation_v1 r;
+            ams_mel_ir_stream_counters_v1 counters;
+            CHECK(ams_mel_ir_stream_get_counters(stream, &counters, NULL, 0, NULL) == AMS_MEL_OK);
+            if (cases[i].expected == malformed) {
+                CHECK(counters.malformed_or_unsupported_frames == 1);
+                CHECK(ams_mel_ir_stream_receive_snapshot_v2(stream, 0, &owner, &r, NULL, 0, NULL) == AMS_MEL_TIMEOUT && !owner);
+            } else {
+                const ams_mel_ir_frame_snapshot_v1 *raw = NULL;
+                ams_mel_ir_frame_v1 legacy = {0};
+                CHECK(ams_mel_ir_stream_receive(stream, 0, &legacy, NULL, 0, NULL) == AMS_MEL_INITIALIZATION_FAILED);
+                CHECK(ams_mel_ir_stream_receive_snapshot(stream, 0, &owner, NULL, 0, NULL) == AMS_MEL_INITIALIZATION_FAILED && !owner);
+                CHECK(ams_mel_ir_stream_receive_snapshot_v2(stream, 0, &owner, &r, NULL, 0, NULL) == AMS_MEL_OK);
+                CHECK(ams_mel_ir_stream_close(&stream, NULL, 0, NULL) == AMS_MEL_OK);
+                CHECK(ams_mel_ir_frame_snapshot_view(owner, &raw, NULL, 0, NULL) == AMS_MEL_OK);
+                CHECK(r.admitted.profile == AMS_MEL_IR_TIGHT_F32 && r.admitted.bit_depth == 32 &&
+                      r.admitted.byte_order == a.byte_order && r.admitted.alignment == 0 && r.row_pitch_bytes == 16);
+                CHECK(raw->frame_id == 32 && raw->pixels.size == 48 && (uintptr_t)raw->pixels.data % 4 != 0);
+                const uint8_t nan_le[] = {0x45, 0x23, 0xc1, 0x7f}, nan_be[] = {0x7f, 0xc1, 0x23, 0x45};
+                CHECK(!memcmp(raw->pixels.data + 40, a.byte_order == AMS_MEL_IR_ORDER_BIG ? nan_be : nan_le, 4));
+                CHECK(ams_mel_ir_frame_snapshot_close(&owner, NULL, 0, NULL) == AMS_MEL_OK);
+            }
+        }
+        CHECK(close_all(&session, &stream) == EXIT_SUCCESS);
+    }
+    return EXIT_SUCCESS;
+}
+
 static int test_unpacked(void)
 {
     ams_mel_ir_stream_config_v1 config = configuration();
@@ -3766,8 +3835,10 @@ static int test_release_slot_admission_control(void)
     return EXIT_SUCCESS;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (argc == 2 && !strcmp(argv[1], "float32")) return test_float32();
+    CHECK(argc == 1);
     if (getenv("AMS_MEL_TEST_F24_LATE_NAV_ONLY"))
         return test_late_callback_close(2);
     static const char *malformed[] = {"null-buffer", "null-image", "image-before",
@@ -3775,6 +3846,7 @@ int main(void)
         "unsupported-bpp", "unsupported-bands", "unsupported-format",
         "ambiguous-mono12", "ambiguous-mono32", "unsupported-bayer"};
     CHECK(test_arguments() == EXIT_SUCCESS);
+    CHECK(test_float32() == EXIT_SUCCESS);
     CHECK(test_unpacked() == EXIT_SUCCESS);
     CHECK(test_success() == EXIT_SUCCESS);
     CHECK(test_capability_snapshot_lifetime() == EXIT_SUCCESS);

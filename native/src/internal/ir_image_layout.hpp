@@ -53,7 +53,8 @@ inline std::optional<Representation> checked_layout(Report report, Agreement agr
     case Sample::signed_integer:
         break;
     case Sample::ieee_float:
-        if (bits != 32 || report.bit_depth != 32) return std::nullopt;
+        if (bits != 32 || report.bit_depth != 32 || agreement.alignment != Alignment::full)
+            return std::nullopt;
         break;
     default:
         return std::nullopt;
@@ -84,30 +85,43 @@ inline std::optional<Representation> legacy_layout(Report report) noexcept
                                    Order::unspecified, 8, report.width});
 }
 
-// The profile fixes bpp, unsigned interpretation and tight row policy.
+// The explicit profile fixes sample interpretation, bpp and tight row policy.
 // Do not require subframes to use the nominal capability's row pitch.
 struct Acquisition {
     std::uint32_t depth{8};
     Order order{};
     Alignment alignment{};
+    Sample sample{Sample::unsigned_integer};
 
     bool valid_u16() const noexcept
     {
-        return (order == Order::little || order == Order::big) &&
+        return sample == Sample::unsigned_integer && (order == Order::little || order == Order::big) &&
             (depth == 16 ? alignment == Alignment::full :
              (depth == 10 || depth == 12 || depth == 14) &&
              (alignment == Alignment::lsb || alignment == Alignment::msb));
     }
 
+    bool valid_explicit() const noexcept
+    {
+        return valid_u16() || (sample == Sample::ieee_float && depth == 32 &&
+            alignment == Alignment::full && (order == Order::little || order == Order::big));
+    }
+
+    std::uint32_t storage_bits() const noexcept
+    {
+        return sample == Sample::ieee_float ? 32U : depth == 8 ? 8U : 16U;
+    }
+
     std::optional<Representation> admit(Report report) const noexcept
     {
         if (report.bit_depth != depth) return std::nullopt;
-        if (depth == 8) return legacy_layout(report);
+        if (depth == 8 && sample == Sample::unsigned_integer) return legacy_layout(report);
         const std::size_t width = report.width;
-        if (!valid_u16() || width > std::numeric_limits<std::size_t>::max() / 2)
+        const auto bytes = storage_bits() / 8;
+        if (!valid_explicit() || width > std::numeric_limits<std::size_t>::max() / bytes)
             return std::nullopt;
-        return checked_layout(report, {Storage::byte_aligned, Sample::unsigned_integer,
-            order, 16, std::size_t{report.width} * 2, alignment});
+        return checked_layout(report, {Storage::byte_aligned, sample,
+            order, storage_bits(), width * bytes, alignment});
     }
 };
 
