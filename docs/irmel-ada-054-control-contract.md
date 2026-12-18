@@ -123,6 +123,11 @@ the channel still admits operations or whether the MFA has detached it.
 | StackedImage without listener | `Stacked_Image.Close` / `stacked_close` | Registration/reconciliation guard; logical Close stops admission; last admitted common request can run deferred `cleanup`. | Immediate refusal/throw preserves the owner for retry; deferred failure retains; successful detach can consume the owner but report failed Disable. |
 | StackedImage with header listener | Same `Stacked_Image.Close` / `stacked_close` | Also requires the listener's Buffer obligations to be reconciled. Unregister application Buffers while disabled; Close itself is not unregister or a checkout return. | Same detach path; uncertain Buffer ownership may prevent a detach attempt. No assurance about physical listener quiescence. |
 
+Image `Stop` (`stream_stop`) can itself run physical teardown without consuming
+the Ada owner. A later Close can adopt that cleanup result without a new
+provider call, or retry cleanup if it still owns the attached channel. This
+is different from reversible `Channel.Disable`.
+
 **Consequences observable at the public boundary:**
 
 - A local guard can reject with no detach call and a still-owned handle.
@@ -276,14 +281,27 @@ or sanitizer suppressions were used.
 | --- | --- |
 | `make test-native` | Passed: 1,476/1,476, including the C11 tests. |
 | `ctest --test-dir native/build-tests --output-on-failure -R '^(ir_channel_lifecycle_\|ir_stacked_foundation_(enabled-detach-fail\|detach-throw\|disable-fail)$)'` | Passed: 60/60 (57 existing lifecycle matrix cases and the three paired Stacked foundation fixtures). |
+| Build-tree isolation and production shutdown (the isolation stage of `make check`) | Passed: distinct production and test trees, 1,476/1,476 tests after production rebuild, and 22/22 shutdown cases against a test-disabled facade. |
+| `make test-ada` (first attempt); direct compiled Ada runs | Build passed. The first smoke run stopped in the existing C2 calibration configuration section with `AMS.MEL.RESOURCE_EXHAUSTED: async request limit reached`, before reaching the example. The public-only example passed against both the test and production facades with the synthetic provider, and four direct smoke reruns against the immutable test fixture set passed. |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | Both passed with GNAT 16.1.0 and GPRbuild 26.0.1. The Alire test run executes the smoke suite, not the standalone example. |
 | `make native`; `nm -D --defined-only`, `readelf -d`, `readelf -V` on the production library | Built successfully; all 387 `AMS_MEL_0.1` exports match the version script exactly, SONAME `libams_mel_c.so.0`. Native headers, native implementation and public Ada declarations match integrated main. |
 | `python3 -W error -m unittest discover -s python/tests -v`; `python3 -W error -m compileall -q python/ams_mel` | Passed on the first run: 1,451 tests, no exceptions or skips applied to prior failures; package compilation passed. |
 | `cargo test --locked --offline --manifest-path rust/Cargo.toml --workspace` | Passed: 1,177 tests, 19 ignored, zero failures. |
 | `make format-ada`; `make check-ada-format`; `make check-ada-docs-changed` | Passed. GNATformat/GPR reported the existing imported C project has no C sources; no public Ada declarations changed. |
 | `python3 scripts/check_doc_source_integrity.py` | Passed: 827 vendor files and eight workflows checked. Relative evidence links resolve. |
+| `make test-policy`; `make check-mel-api-coverage` | Both passed, including documentation policy/security, ABI evidence and integrated coverage controls. No public documentation extraction inputs changed. |
 | `make generate-mel-api-coverage` (baseline); `MEL_BASE=origin/main make check-mel-api-coverage-delta` (candidate) | Passed. No changed declarations, denominator/exclusion changes, regressions, promotions, qualification changes or limitation changes. Integrated ledger SHA-256: `ee529afb8172467e62dd7a6fbe7c81d708e1122590d3213207be2d948fc022e3`. |
 | Focused sanitizer qualification | Not applicable to this delta: no native behavior, test translation unit, or mock changes. Prior sanitizer evidence is scoped to the profiles tested by 051 and 053. |
 
 The first standalone final-newline check found that the two new evidence files
 lacked terminal newlines. Both were fixed and the check passed. A shell wait
 used to read in-progress logs timed out without interrupting the tests.
+
+The first Ada failure is preserved separately from reruns. The existing
+calibration test submits again with a one-request quota immediately after
+`Wait` and observer Close; the worker publishes the result before it drops
+its admission permit, so result visibility alone does not establish that the
+quota is free. This is consistent with the diagnostic, not proof of the exact
+schedule in the failed run. The smoke executable, calibration test and
+production code are unchanged from main; the new assertions run in a separate
+executable. No tests were suppressed and no calibration behavior was changed.
