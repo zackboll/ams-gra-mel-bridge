@@ -349,8 +349,143 @@ unchanged. The test facade additionally exports 76 `ams_mel_test_*` hooks. No
 ABI, export, version or layout change is attributable to this task.
 
 Not repeated in R1: the separate Release/Clang/sanitizer profiles and the
-Rust ASan run in the original ledger. Their inputs (native sources and Track
-Rust sources) are byte-identical to that run. Current-Git documentation results
+Rust ASan run in the original ledger. ~~Their inputs (native sources and Track
+Rust sources) are byte-identical to that run.~~ **Corrected in R2:** that
+statement was wrong. The Track-specific sources were unchanged, but the shared
+build inputs of those profiles were not: `native/CMakeLists.txt`,
+`native/include/ams_mel/abi.h`, `native/src/exports.map`, the RF
+implementation and `rust/ams-mel-sys/src/lib.rs` all changed (see the R2 input
+comparison). Every profile was re-executed in R2; see below. Current-Git documentation results
 and hosted CI identities are recorded on the pull request for the delivery
 commit, to avoid self-referential identities here. This is local
 qualification only, not hosted authorization or independent review.
+
+## R2 — qualification provenance correction and requalification
+
+The independent review of `2918385bbfac82a67884206ce55a7a421430147e` found no
+implementation or coverage-evidence defect. It raised one P2 finding: the R1
+claim that the original profiles' inputs were byte-identical was false. R2
+corrects that claim (struck through above; the historical ledger is otherwise
+unedited) and re-executes every original profile. Historical results stay in
+their own sections. **Every result in this section was newly executed in R2.**
+
+### Merge
+
+Fetched `origin/main` `3c91edb870745cf4ec99bcfa540b558112147ba1`, tree
+`fc5cac8b117083bc99f27838d30892fc4ff06ea0`. It adds #337 (NATIVE-QA-004:
+native test threads via pthreads, a no-C11-threads CTest check and its task
+record). An ordinary `git merge --no-ff` produced merge
+`505e122442edf867ae722b7f11911d65fbee909e`, tree
+`b6a87d64eff72f1b6a5a38381e497ab208b4902f`, with no conflicts, rebase or
+force-push. The merges of #335 (`ce4631d7`), #340 (`e7d3760b`) and #337
+(`3c91edb8`) are ancestors of the candidate. Relative to main the PR still
+changes only its eight task files. `rust-ir-045.json` is unchanged since R1,
+and no other task or history record differs from main.
+
+### Input comparison: original qualification vs candidate
+
+Original qualified head `76275c7bb389a93893836dc9fdedc5ca8d02c312` vs merge
+`505e1224` (Git object IDs, 12-hex prefix):
+
+| Input | Original | Candidate | Status |
+|---|---|---|---|
+| `native/src/ir_track.cpp` | `1b15c8c31d3c` | same | unchanged |
+| `native/src/common_channel_requests.cpp` | `d39b8c276924` | same | unchanged |
+| `native/tests/test_ir_track_foundation.c` | `015696a8cfc6` | same | unchanged |
+| `native/tests/test_common_channel_instrumentation_track.c` | `c6d117ffd847` | same | unchanged |
+| `native/tests/test_common_channel_view.c` | `0ed01211ae9b` | same | unchanged |
+| `native/tests/manual/native_qa_003_shutdown.c` | `9d2cbc8369d6` | same | unchanged |
+| `native/tests/mock_provider.cpp`, other `native/src` units | — | same | unchanged |
+| `native/vendor` | `47a16b10c138` | same | unchanged |
+| `rust/ams-mel-ir`, `rust/ams-mel`, `rust/ams-mel-common` | `d7dca9d86a5e`, `1e330d2937b0`, `f9aedba288aa` | same | unchanged |
+| `rust/Cargo.lock` | `123de6463756` | same | unchanged |
+| `native/CMakeLists.txt` | `393a6a7f4c24` | `cd3841318cbd` | **changed** (#327 RF version test; #337 Threads links, no-C11 check) |
+| `native/include/ams_mel/abi.h` | `c290749ef418` | `fd7843e52ccf` | **changed** (#327 two RF declarations) |
+| `native/src/exports.map` | `01e57e6b23e8` | `23970603ac81` | **changed** (#327, 378 → 380) |
+| `native/src/rf_admin.cpp`, `rf_c2.cpp` | — | — | **changed** (#327) |
+| `native/tests/` RF mock/tests, `test_ir_stream.c`, `test_ir_image_metadata.c`, `test_thread.h`, TSan probes | — | — | **changed/added** (#327, #337) |
+| `rust/ams-mel-sys` (`src/lib.rs`) | `63b878b607fc` (`b919cdfee150`) | `d6ff7d93cc8c` (`91dfbd1f7f3b`) | **changed** (#327 two RF imports, ABI tests) |
+
+The original artifacts are therefore not evidence for the candidate. All of
+the profiles below were rebuilt from the candidate.
+
+### Environment and fresh trees
+
+Linux x86_64; GCC/G++ 14.2.0 (Debian 14.2.0-19); Clang 19.1.7; CMake 3.31.6;
+Ninja 1.12.1; Rust/Cargo 1.98.1; Python 3.13.5. Ledger directory
+`R=/tmp/rust-ir-045-r2.Z4swwi`: new trees only, with no reuse of `native/build*`,
+`rust/target` or the original ledger. Clean worktree at `505e1224`. Steps
+ran strictly sequentially. Each step's exit status is recorded in `$R/status`
+(39 steps, all `rc=0`), and each tree has a `.manifest` with its CMake cache
+and artifact hashes. The machine was heavily loaded by unrelated jobs, which
+slowed the steps but did not fail any.
+
+| Tree | Facade SHA-256 | IR mock SHA-256 |
+|---|---|---|
+| GCC Debug (all targets) | `513bab5667af4305b27e26cebeda9bf89a91d39808a0f572ad4aac7432d39ab7` | `3dc97d2d39e1df929a3cc84ab43a7c053a394831ec70fbbea94ec76bc02510f0` |
+| GCC Release | `3f77462b846161b560ad0ec6dbe5859311147f836e6b30360ab3368deb05f5ad` | `af54879ae661d37a40cd45d8cece6aeb4b65658922e92978bc05d8fdab30a2ac` |
+| Clang Debug | `2005894d6efdd13380934e5ec87fff1a6b6fdf437a47970b7d5ac0d984995409` | `d96970c2885202789ce47c98447426bd4efa6eee6166254a6b198bcb2bf379df` |
+| Clang Release | `fd6c19a722c542de25c1efc4f6ade5c53b5894af313c1334a426e010e8b7d6b7` | `4949a435cbde343e6d1bb9ed52be910c27ffe61e84b47ce0bce2d60c7407352c` |
+| Clang ASan/UBSan | `451ab418aab630a45b3b8b594613f8ebc74e70095737a782ccac54328ec34e91` | `1b294a58bd4b37764452eb4a795b85390cb8bc85cda87cdc8f0126929262ec7c` |
+| GCC Release production (candidate) | `67bbd5c167ca8830aa814b0b8446ba05be364a34b8caa01e44fd7ca20e141bbe` | separate GCC Debug mock |
+| GCC Release production (`git archive origin/main native`) | `67bbd5c167ca8830aa814b0b8446ba05be364a34b8caa01e44fd7ca20e141bbe` | — |
+
+The facades of all test trees differ from the original hashes, as expected
+from the changed shared inputs. The GCC Release and Clang Release IR mocks are
+byte-identical to the original ones, because their inputs did not change and
+optimized builds carry no build-path debug information.
+
+### Native profiles (original commands, selections and criteria)
+
+| Profile | Command | Result |
+|---|---|---|
+| GCC Debug | `cmake -G Ninja -DCMAKE_BUILD_TYPE=Debug -DAMS_MEL_BUILD_TESTS=ON -DAMS_MEL_SANITIZED_BUILD_ENVIRONMENT=ON`, full build; `ctest -R 'track_foundation\|common_.*track\|common_.*instr\|track_.*deferred\|common_.*held'` | **52/52**; names identical to original |
+| GCC Release, Clang Debug, Clang Release | original four targets; `ctest -R '^(ir_track_foundation_contract\|common_(track\|instrumentation)[_-])'` | **48/48** each; names identical to original |
+| Clang Debug ASan/UBSan, leak-checked | C and C++ `-fsanitize=address,undefined -fno-omit-frame-pointer -shared-libasan`; `LD_LIBRARY_PATH` = Clang runtime dir; `ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1`; 48-selection `-E '_detach$\|post-.*(allocation\|launch)$'` | **38/38**; names identical; no ASan, LSan or UBSan report |
+| Clang Debug ASan/UBSan, intentionally retained | same build, `detect_leaks=0`; the 10 `common_{track,instrumentation}_{detach,post-*-allocation,post-*-worker-launch}` | **10/10**; names identical; no leak claim |
+| Production shutdown | GCC Release `-DAMS_MEL_BUILD_TESTS=OFF -DAMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`, IR/RF mocks from the fresh GCC Debug tree; `ctest -R '^production_shutdown_'` | **21/21** |
+
+No suppression, sanitizer relaxation beyond the original retained-case lane,
+or test edit was introduced. The retained lane remains separate, and it is not
+evidence of retirement or of leak-clean shutdown.
+
+### Rust profiles
+
+Run with `cargo +1.98.1 … --offline --locked`, isolated `CARGO_TARGET_DIR` under `$R`.
+
+| Profile | Result |
+|---|---|
+| `test -p ams-mel-ir --lib ir_track` (GCC Debug facade) | 2 passed |
+| `test -p ams-mel --test ir_track` | 5 passed; child entry ignored (spawned by parents) |
+| same, `timeout 90` ×20 | 20/20 |
+| `track_foundation` example ×20 with the GCC Debug test facade, then ×20 with the **fresh candidate production facade** (`ldd` confirmed), fresh IR mock | 20/20 and 20/20 |
+| `RUSTC_BOOTSTRAP=1 RUSTFLAGS=-Zsanitizer=address --target x86_64-unknown-linux-gnu`, GCC Release test tree, `ASAN_OPTIONS=detect_leaks=1`: `-p ams-mel-ir --lib ir_track` | 2 passed |
+| same: `-p ams-mel --test ir_track -- --skip intentionally_retained` | 4 passed (leak-checked) |
+| same with `detect_leaks=0`: `-p ams-mel --test ir_track intentionally_retained` | 1 passed (retained; no leak claim) |
+
+Both ASan test binaries contain `__asan_report*` instrumentation, and no
+sanitizer report was emitted. The standard library was not rebuilt with ASan
+(same limitation as the original).
+
+### Coverage, ABI and evidence preservation
+
+- `make check-mel-api-coverage` passed.
+- `MEL_BASE=origin/main make check-mel-api-coverage-delta` passed. The integration base is `3c91edb8`. Of 56 metric rows, only Rust IR inherited changes: **45/56 → 49/56** (qualified 48 → 52), so main had not advanced it. There are exactly four promotions: Track `enable()`, `getCapabilities() const`, `sendKeepAliveRep()` and `send(ChannelCommsTestReq)` go raw → `complete / mock_profile`, and the derived Track interface roll-up goes raw → partial. Regressions, denominator, exclusion, unverified-promotion and limitation changes are all 0.
+- Two clean `make generate-mel-api-coverage` runs: all ten reports byte-identical (`sha256sum --check`). Ledger SHA-256 `71c3e72d32af01e163ec3836cf8734febbb2f165302775ebdc5d72a33b6348bc` is the same as in R1.
+- All 263 task checkpoints (135 `abi:` declarations, 128 scoped units) still match current source.
+- `mel-parallel-001-rust-sys.json` still matches its `PIN` (`148c7435…04ed9`), and `mel-parallel-002-python.json` still matches its `PIN` (`7c25c315…9182`). Both are byte-identical to main.
+- The fresh candidate production facade has 380 `AMS_MEL_0.1` exports (list SHA-256 `429c0f42645a9da75cb98ca35f48fc6fc5d69b1e94fd4da5626a29a6c1c543d4`). They are identical to `exports.map` and to a facade built from `git archive origin/main`. SONAME `libams_mel_c.so.0` is identical, and the two facade binaries are byte-identical.
+- `cargo +1.98.1 fmt --all -- --check`, `clippy --workspace --all-targets -- -D warnings` and `RUSTDOCFLAGS='-D warnings -D missing-docs' doc --no-deps -p ams-mel-ir -p ams-mel` passed.
+
+The repository regression gates (`make test-policy`, `make check`, `make
+test-rust`, `make test-python` and the pinned documentation build/verify) are
+run on the final committed candidate. Their identities and results are
+recorded on the pull request, to avoid self-referential identities here.
+
+### Limitations
+
+Mock provider and synthetic values only; no real provider or Squall. The
+sanitizer lanes are Clang ASan/UBSan and Rust ASan; there is no TSan or MSan
+claim for this task. Retained lifecycle cases prove deliberate retention
+under Timeout, not retirement. Hosted CI and independent review are separate
+from this local qualification.
