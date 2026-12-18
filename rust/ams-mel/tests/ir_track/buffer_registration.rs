@@ -395,7 +395,7 @@ fn permanently_retained(case: &str) {
             "enable-failed" => error(
                 owner.enable().unwrap_err(),
                 ErrorKind::ProviderFailed,
-                "Track enable failed",
+                "Track enable failed; provider Return: 2",
             ),
             "disable-failed" => {
                 owner.enable().unwrap();

@@ -2,6 +2,7 @@
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
+#include "internal/ir_channel_return.hpp"
 #include "internal/ir_stream.hpp"
 #include "internal/ir_image_layout.hpp"
 #include "internal/common_channel_requests.hpp"
@@ -2813,8 +2814,10 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
                 channel = state->channel;
             }
             ams_mel_status_t status = AMS_MEL_OK;
+            auto returned = irmel::Return::Success;
             try {
-                if (channel->enable() != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
+                returned = channel->enable();
+                if (returned != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
             } catch (...) { status = AMS_MEL_PROVIDER_EXCEPTION; }
             {
                 std::lock_guard lock{state->callback->mutex};
@@ -2824,7 +2827,11 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
             }
             channel.reset();
             if (!finish_image_request(state) && status == AMS_MEL_OK) status = AMS_MEL_PROVIDER_FAILED;
-            diagnostic(status == AMS_MEL_OK ? "" : "control-only Image enable failed", out, capacity, required);
+            if (returned != irmel::Return::Success)
+                ams_mel::internal::write_ir_channel_return(
+                    "control-only Image enable failed; provider Return: ", returned, out, capacity, required);
+            else
+                diagnostic(status == AMS_MEL_OK ? "" : "control-only Image enable failed", out, capacity, required);
             return status;
         } catch (...) {
             image_stream_retain_failed(state);
@@ -2884,6 +2891,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
         return AMS_MEL_INTERNAL_ERROR;
     }
     auto status = AMS_MEL_OK;
+    auto returned = irmel::Return::Success;
     try {
         /* Register once. Re-enable can race an older callback or lease release:
          * never rebuild its slot arrays, byte ranges or registered buffers. */
@@ -2924,8 +2932,10 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
                     ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_STREAM_STOPPED;
             }
         }
-        if (enable && channel->enable() != irmel::Return::Success)
-            status = AMS_MEL_PROVIDER_FAILED;
+        if (enable) {
+            returned = channel->enable();
+            if (returned != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
+        }
     } catch (const std::bad_alloc&) {
         status = AMS_MEL_INTERNAL_ERROR;
     } catch (...) {
@@ -2947,8 +2957,12 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
         if (!finish_acquisition_transition(state_ptr) &&
             (status == AMS_MEL_OK || status == AMS_MEL_STREAM_STOPPED))
             status = AMS_MEL_PROVIDER_FAILED;
-        diagnostic(status == AMS_MEL_OK ? "" : "acquisition Image Start failed or was stopped",
-                   out, capacity, required);
+        if (returned != irmel::Return::Success)
+            ams_mel::internal::write_ir_channel_return(
+                "acquisition Image enable failed; provider Return: ", returned, out, capacity, required);
+        else
+            diagnostic(status == AMS_MEL_OK ? "" : "acquisition Image Start failed or was stopped",
+                       out, capacity, required);
         return status;
     } catch (...) {
         image_stream_retain_failed(state_ptr);

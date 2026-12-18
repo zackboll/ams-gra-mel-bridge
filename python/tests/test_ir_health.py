@@ -256,7 +256,7 @@ class HealthTests(_HealthTestCase):
         view = channel.channel_view()
         self.addCleanup(view.close)
         self.error(mel.ErrorKind.PROVIDER_FAILED, channel.enable, _native.AMS_MEL_PROVIDER_FAILED,
-                   "Health enable failed")
+                   "Health enable failed; provider Return: 2")
         self.assertTrue(channel.is_open)
         for operation in (channel.enable, channel.capabilities):
             self.error(mel.ErrorKind.PROVIDER_FAILED, operation, _native.AMS_MEL_PROVIDER_FAILED)

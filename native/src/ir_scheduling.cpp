@@ -25,6 +25,7 @@
 #include <ams_mel/abi.h>
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
+#include "internal/ir_channel_return.hpp"
 #include "internal/common_channel_requests.hpp"
 #include "internal/channel_buffer_registration.hpp"
 #include "internal/channel_disable.hpp"
@@ -852,8 +853,10 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_enable(
             ++state->requests;
         }
         ams_mel_status_t status = AMS_MEL_OK;
+        auto returned = irmel::Return::Success;
         try {
-            if (channel->enable() != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
+            returned = channel->enable();
+            if (returned != irmel::Return::Success) status = AMS_MEL_PROVIDER_FAILED;
         } catch (...) { status = AMS_MEL_PROVIDER_EXCEPTION; }
         {
             std::lock_guard lock{state->mutex};
@@ -865,7 +868,10 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_enable(
             diagnostic("deferred Scheduling cleanup failed", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
         }
-        if (status != AMS_MEL_OK)
+        if (returned != irmel::Return::Success)
+            ams_mel::internal::write_ir_channel_return("Scheduling enable failed; provider Return: ",
+                                                      returned, out, capacity, required);
+        else if (status != AMS_MEL_OK)
             diagnostic(status == AMS_MEL_PROVIDER_EXCEPTION ? "provider exception during Scheduling enable" :
                        "Scheduling enable failed", out, capacity, required);
         return status;

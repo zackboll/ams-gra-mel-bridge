@@ -507,7 +507,10 @@ fn lifecycle_failure(case: &str) {
     match case {
         "track-enable-fail" | "track-enable-throw" => {
             let (kind, diagnostic) = if case == "track-enable-fail" {
-                (ErrorKind::ProviderFailed, "Track enable failed")
+                (
+                    ErrorKind::ProviderFailed,
+                    "Track enable failed; provider Return: 2",
+                )
             } else {
                 (
                     ErrorKind::ProviderException,

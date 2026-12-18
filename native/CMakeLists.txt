@@ -1500,6 +1500,25 @@ if(AMS_MEL_BUILD_TESTS)
     add_test(NAME comms_metadata_image_zero COMMAND test_channel_comms_metadata image zero)
 
     # IRMEL-ADA-016 StackedImageChannel foundation; one process per scenario.
+    add_executable(test_ir_channel_lifecycle tests/test_ir_channel_lifecycle.c)
+    target_compile_features(test_ir_channel_lifecycle PRIVATE c_std_11)
+    set_target_properties(test_ir_channel_lifecycle PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_ir_channel_lifecycle PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_ir_channel_lifecycle PRIVATE ams_mel::ams_mel_c)
+    add_dependencies(test_ir_channel_lifecycle mock_ir_provider)
+    ams_mel_warnings(test_ir_channel_lifecycle)
+    foreach(profile IN ITEMS c2 health instrumentation scheduling track image image-control stacked)
+        foreach(mode IN ITEMS cycle bad-pointer fail unsupported unimplemented unknown throw)
+            add_test(NAME ir_channel_lifecycle_${profile}_${mode}
+                COMMAND test_ir_channel_lifecycle ${profile} ${mode})
+            set_tests_properties(ir_channel_lifecycle_${profile}_${mode} PROPERTIES TIMEOUT 25)
+        endforeach()
+    endforeach()
+    add_test(NAME ir_channel_lifecycle_stacked-listener_cycle
+        COMMAND test_ir_channel_lifecycle stacked-listener cycle)
+    set_tests_properties(ir_channel_lifecycle_stacked-listener_cycle PROPERTIES TIMEOUT 25)
+
     add_executable(test_ir_stacked_foundation tests/test_ir_stacked_foundation.c)
     target_compile_features(test_ir_stacked_foundation PRIVATE c_std_11)
     set_target_properties(test_ir_stacked_foundation PROPERTIES C_EXTENSIONS OFF)
