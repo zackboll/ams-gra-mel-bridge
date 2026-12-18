@@ -1,6 +1,6 @@
 //! Safe Rust provider sessions, IR Mono8 frames, IR C2, IR HealthAndStatus
 //! lifecycle, and the common Channel façade for C2, Image, Health,
-//! Instrumentation, Scheduling and Stacked through `ams_mel_c`.
+//! Instrumentation, Scheduling, Stacked and Track through `ams_mel_c`.
 //!
 //! [`Session`], [`ImageStream`], [`ControlChannel`], [`HealthStatusChannel`],
 //! [`ModeRequest`], [`ReturnRequest`], [`ChannelView`], and [`CommsRequest`]
@@ -29,11 +29,13 @@
 //! Common Channel coverage (Task 032B3, RUST-IR-001):
 //!
 //! ```text
-//! safe Rust common Channel:      C2 + Image + Health + Instrumentation + Scheduling + Stacked
+//! safe Rust common Channel:      C2 + Image + Health + Instrumentation + Scheduling + Stacked + Track
 //! native C / safe Ada common:    C2/Image/Health/Instrumentation/Track/Scheduling/Stacked
 //! ```
 //!
-//! Safe Rust has no typed Track owner or common Channel view of Track.
+//! [`Session::open_track_channel`] attaches a [`TrackChannel`] without enabling it.
+//! Use its weak [`ChannelView`] for KeepAlive and CommsTest. This foundation
+//! does not submit Track commands or receive Track reports.
 //!
 //! IR Instrumentation: [`Session::open_instrumentation_channel`]
 //! attaches using an owned [`InstrumentationConfig`]. [`InstrumentationChannel`]
@@ -174,6 +176,7 @@ mod ir_los_quaternion;
 mod ir_navigation;
 mod ir_scheduling;
 mod ir_stacked;
+mod ir_track;
 pub use ir_navigation::{
     AttitudeRate, NavigationReport, NavigationRequest, NavigationResult, NorthEastDown,
     PositionSolutionState, PositionVelocityCovariance,
@@ -243,6 +246,7 @@ pub use ir_scheduling::{
     SCHEDULING_TRACK_TARGET_CAPACITY,
 };
 pub use ir_stacked::{StackedChannel, StackedConfig};
+pub use ir_track::{TrackChannel, TrackConfig};
 
 const DIAGNOSTIC_CAPACITY: usize = 4096;
 const WAIT_DIAGNOSTIC_CAPACITY: usize = 512;
@@ -587,7 +591,7 @@ pub enum SensorType {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum ChannelType {
-    /// IRST track channel (no safe Rust typed owner here).
+    /// IRST track channel (see [`TrackChannel`]).
     IrstTrack,
     /// IRST image channel, represented by [`ImageStream`].
     IrstImage,
@@ -1821,7 +1825,7 @@ impl Drop for ReturnRequest {
 
 /// Weak common Channel view of one safe typed owner ([`ControlChannel`],
 /// [`ImageStream`], [`HealthStatusChannel`], [`InstrumentationChannel`],
-/// [`StackedChannel`] or [`SchedulingChannel`]).
+/// [`StackedChannel`], [`SchedulingChannel`] or [`TrackChannel`]).
 ///
 /// Ownership model:
 ///
