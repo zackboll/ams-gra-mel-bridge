@@ -46,8 +46,8 @@ TSan qualification, and PR #333 is not unblocked by it.**
   and TSan builds alike.
 - **ABI preserved.** At each base the candidate exports exactly the same
   `AMS_MEL_0.1` symbols as `origin/main`, byte-identically, in Debug and
-  Release: 380 at R0 and the first R1 integration, 384 at the delivered
-  integration. SONAME is `libams_mel_c.so.0`. This PR changes no public
+  Release: 380 at R0 and the first R1 integration, 384 at the R1/R2
+  integrations, 385 at R3. SONAME is `libams_mel_c.so.0`. This PR changes no public
   header, export map, Ada, Python or Rust file.
 - **Delivery status: BLOCKED_PENDING_INDEPENDENT_REVIEW.** F-R1-1, F-R1-2,
   F-R1-3 and the unattributed TSan thread-leak (exit 66) reports remain open.
@@ -59,6 +59,11 @@ TSan qualification, and PR #333 is not unblocked by it.**
   (`ir_c2_contract`, not this test) is unchanged. The delivered candidate is
   integrated with `origin/main` `88f98fe`; main has since advanced, with a
   change to `ir_c2.cpp`. See R2 identities.)*
+  *(R3: the R2 review passed. R3 integrates `origin/main` `6bbbfe0`,
+  including the #347 `ir_c2.cpp` change, and reconciles the coverage
+  checkpoints. It changes no production or test source. The outstanding
+  findings remain open, now including the pre-existing full-ASan leak
+  reports surfaced with `detect_leaks=1`. See R3.)*
 
 ## Ownership and synchronization invariants
 
@@ -882,6 +887,29 @@ change, under `build/qa005/mutant-src` and `mutant2-src`):
 | 1 | GCC TSan | `close-after-c2`: **`heap-use-after-free`** (2 reports, same frames; exit 8) |
 | 2: R0 `MetadataState() noexcept {}` reintroduced | GCC Debug | **2/15 fail**: exactly `construction-allocation-failure` and `construction-system-error` |
 
+*(R3 classification check of the GCC ASan row.)* The R2 aggregate line in
+`log/r3/run.out` reads `mutant asan close-after-c2 exit=8 uaf=0`. The `uaf`
+count there is **a logging artifact, not the classification**. That
+`ctest` call ran without `--output-on-failure`, so the console log it
+counted (`log/r3/mutant-asan.log`, 695 bytes) contains only CTest's
+`***Failed` summary and no sanitizer text. The raw test output is in the
+same run's `mutant-gcc-asan/Testing/Temporary/LastTest.log`. It was
+preserved before any later run as `log/r3/mutant-asan-LastTest.log`
+(SHA-256 `e6e1f33f76d6a2b67aec7584766c1cc0e7cc5f7abe3223a2d8630811ea13ea5a`).
+It contains exactly one
+`ERROR: AddressSanitizer: heap-use-after-free`:
+- **Access:** `#0 std::__atomic_base<unsigned long>::fetch_sub`,
+  `#1 ~MetadataCloseScope` (`ir_c2.cpp:308`), `#2
+  ams_mel_ir_c2_metadata_close` (`ir_c2.cpp:1878`),
+  `#3 close_metadata`, `#4 case_close_after_c2`.
+- **Memory:** freed by T0 via the `MetadataState` `shared_ptr` control
+  block, and previously allocated by T0 in `__allocate_guarded<…MetadataState…>`.
+- **Summary line:** `SUMMARY: AddressSanitizer: heap-use-after-free`.
+
+The row above is therefore correct: an actual use-after-free of the
+`MetadataState`, detected by ASan. The R3 script runs this step with
+`--output-on-failure` and reports both the console and raw counts.
+
 R1's mutant 1 failed 9/15; R2's failed 8/15 in this run. The difference is
 `concurrent-close`. When C2 Close wins the race, metadata Close is not the
 last owner and the defect does not occur, so that case is timing-dependent
@@ -918,13 +946,192 @@ sanitizer evidence for the other C2 tests (`ir_c2_contract`,
 `c2_finish*`, `ir_c2_system_response`) was not re-run: neither those tests
 nor the code they exercise changed.
 
+## R3 — final integration qualification
+
+The R2 independent technical review of
+`41247e547f4bd62fa55e104486574e7ea960c948` passed with no further
+implementation corrections requested. R3 integrates current `origin/main`,
+reconciles the coverage checkpoints and requalifies the merged tree. The
+production Close correction, both P2 corrections, the R2 test
+infrastructure and all 15 regression scenarios are unchanged.
+`native/tests/test_c2_metadata_lifetime.c` and
+`ams_mel_ir_c2_metadata_close` are byte-identical to R2.
+
+### R3 integration
+
+- Normal merge of `origin/main` `6bbbfe030344ed1af2f07c4d4864215df4c84881`
+  (PRs #347 IRMEL-ADA-051, #343 PY-MEL-046 and #349 IRMEL-ADA-052) into
+  R2 HEAD `41247e5`, giving `97b728813c6782f3c9fdefaf5673788a8595aa81`,
+  tree `7bf51d033dc4df91043c173e181d75a2de5f562e`. No conflicts.
+- #347 edits `native/src/ir_c2.cpp`: the `ams_mel_ir_c2_enable` Return
+  diagnostic and a new include. #349 adds the public export
+  `ams_mel_ir_buffer_observe_addresses_v1`. Both also edit
+  `native/CMakeLists.txt` and `native/tests/mock_provider.cpp`.
+
+### Coverage checkpoint reconciliation
+
+After the merge, `MEL_BASE=origin/main make
+check-mel-api-coverage-delta` failed with
+`contradictory evidence for ('native/src/ir_c2.cpp', '@context'):
+['irmel-ada-051', 'native-qa-005']`. Both task records had checkpointed
+that unit as independent successors of `baseline`, with different
+fingerprints. Under the predecessor rule in `scripts/mel_changes.py`, a
+later change must explicitly join the live tip. Only this task's
+record was changed (commit `b8ba61d`):
+
+| Unit | Before | R3 |
+|---|---|---|
+| `native/src/ir_c2.cpp` `@context` | `c21adcc0…41c7`, predecessor `baseline`, 4 affected IDs | `3192050119737bee0abe0ab2419a6e3c5cec50ee4a33a13b374c5d868b942b58`, predecessor **`irmel-ada-051`**, 5 affected IDs (this task's 4 plus `Channel::enable()` from IRMEL-ADA-051; a superset) |
+| `native/src/ir_c2.cpp` `ams_mel_ir_c2_metadata_close` | `5960aea1…d575`, `baseline` | unchanged |
+| `native/CMakeLists.txt` `file` | not checkpointed | `b5ee059fbce7a731e94ab442a6ce9ec3df8e5bd7cec06379b52b60d6fe0b7b71`, predecessor **`irmel-ada-052`** (the live tip, itself a successor of `irmel-ada-051`), its 6 affected IDs unchanged |
+
+The `CMakeLists.txt` checkpoint was required once the `@context`
+contradiction was resolved. The delta check then reported `source requires
+review: native/CMakeLists.txt#file`, because this task adds the
+`test_c2_metadata_lifetime` registrations to a file that IRMEL-ADA-052
+last reviewed. The IRMEL-ADA-051/052 records are not modified. No
+coverage status, qualification, denominator, exclusion or historical
+evidence changes. The resulting delta reports regressions, denominator,
+exclusion, unverified-promotion, qualification and limitation changes all
+**0**.
+
+### R3 qualification
+
+All rows are for commit `b8ba61da84f4a1ccd330c74974afeb395e41bb38`, tree
+`51861b7fffd60f5fb6fb78510a75d2cbb279f1aa`. Logs are in
+`build/qa005/log/r4/` (ignored). Every build tree was rebuilt from this
+tree. The two mutant trees were regenerated from it, each differing from
+it by exactly the one documented line.
+
+**Focused C2 and Enable behaviour.** The "other C2" set is `ir_c2_contract`,
+`channel_disable_c2_*`, `c2_comms_registration_*`, `c2_submission*`,
+`c2_finish*`, `ir_c2_system_response` and #347's new
+`ir_channel_lifecycle_c2_*` Enable/lifecycle tests (50 cases).
+
+| Lane | Result |
+|---|---|
+| Builds: GCC/Clang Debug, Release, ASan, UBSan, GCC TSan, and the 3 mutant trees | exit 0, **0 warnings** (`-Werror`) |
+| Clang TSan full-tree build | **exit 1**: the known F6 link failure, now in `test_ir_discovery_allocation` and `test_image_checkout_allocation`. `test_c2_metadata_lifetime` and the library linked. `test_ir_channel_lifecycle` was not reached and was built separately (exit 0, 0 warnings); see below. |
+| Environment guard: failpoint unset / left set | exits **1** each, as intended |
+| `test_c2_metadata_lifetime`, GCC/Clang Debug and Release, ×20 | **15/15** each |
+| Same, GCC/Clang ASan (`detect_leaks=1:halt_on_error=1`) and UBSan, ×20 | **15/15** each |
+| Other C2 + Enable set, all 8 of those configurations, ×5 | **50/50** each |
+
+**Focused TSan** (`halt_on_error=1`), one process per run, 5 runs per case.
+The cases are the 15 lifetime cases plus the 7 `ir_channel_lifecycle_c2_*`
+cases (110 runs per compiler):
+
+| | GCC 14.2 | Clang 19.1.7 |
+|---|---|---|
+| Runs | 110 | 110 |
+| Exit 0 | **100** | **65** lifetime + **35/35** lifecycle (separate rerun after building the missing executable) |
+| Exit 66, `thread leak` | 10 (`pending-request`, `pending-request-metadata-last`) | 10 (same two cases) |
+| `heap-use-after-free` | **0** | **0** |
+| `data race` | **0** | **0** |
+
+In the main Clang run, the 35 `ir_channel_lifecycle_c2_*` results were
+CTest `Not Run` (exit 8, executable missing, because of the F6 build stop).
+They are recorded as **not run**, not as failures and not as passes. The
+rerun after building `test_ir_channel_lifecycle` alone produced the 35/35
+clean exits shown. The 10 exit-66 thread-leak results per compiler are
+again **not counted as passes** and remain unattributed.
+
+**Mutation controls on the merged tree:**
+
+| Mutant | Build | Result |
+|---|---|---|
+| 1: main's Close ordering | GCC Debug | **8/15 fail**, the same 8 cases as R2 |
+| 1 | GCC ASan, `close-after-c2`, now with `--output-on-failure` | exit 8; console **1** and raw `LastTest.log` **1** `ERROR: AddressSanitizer: heap-use-after-free`, with `ams_mel_ir_c2_metadata_close` in the stacks. Raw log preserved as `log/r4/mutant-asan-LastTest.log`, SHA-256 `f6901c53ae97de69c65ca76523ecae45199855cac78b2e0a0592cc25dc268d3d` |
+| 1 | GCC TSan, `close-after-c2` | exit 8; **1** `heap-use-after-free` in `ams_mel_ir_c2_metadata_close` |
+| 2: R0 `noexcept` constructor | GCC Debug | **2/15 fail**: exactly the two construction cases |
+
+**Full native, sanitizer, ABI and repository gates:**
+
+| Gate | Result |
+|---|---|
+| Full native, GCC/Clang Debug and Release | **1,485/1,485** each |
+| Production shutdown, Debug / Release | **22/22** each |
+| Full GCC UBSan | **1,483/1,485**: the 2 pre-existing vendored `HotRegion.h` cases (`ir_image_candidate_preproc-malformed`, `ir_track_metadata_contract`) |
+| Full Clang UBSan | **1,478/1,485**: the 5 F5 RF ProductRx cases plus the same 2 `HotRegion.h` cases |
+| Full GCC / Clang ASan, `detect_leaks=1` | **1,398/1,485** each: 82 pre-existing LeakSanitizer failures plus the 5 F5 cases. See *Full ASan leak results* below. |
+| Full GCC ASan, `detect_leaks=0` (the earlier lanes' setting) | **1,480/1,485**: only the 5 F5 cases |
+| ABI vs `origin/main` `6bbbfe0`, tests OFF, GCC Debug and Release | **385 → 385 identical** (`cmp`), SHA-256 `72700fb8849f509ed71a4a08cfb77e8f6e97d4bca2b3315a2ab8f12b547eed18`; SONAME `libams_mel_c.so.0`; 0 `ams_mel_test_*`. The +1 from 384 is #349's `ams_mel_ir_buffer_observe_addresses_v1`, present on both sides. |
+| `make check-mel-api-coverage` | pass |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | pass, all change counts **0** |
+| `make test-policy`, `make check` | pass |
+| `make test-python` (re-run; #343 changed Python) | **Ran 1,437 tests, OK** |
+| `make test-rust` | **1,176 passed, 0 failed, 19 ignored** |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` (re-run; #347/#349 changed Ada) | pass; **58 PASS, 0 FAIL** |
+| Pinned documentation build | pass: 3,447 files, coverage 5,703/5,715; `manifest.json` SHA-256 `be3a6c73d507b57533480509290cc881cc08ab7e547a901e452f277cf12abcd6` |
+| `make test-documentation-source` (`GNATDOC_PREFIX` set) | **Ran 11 tests in 1374.573s, OK** |
+| Working tree after all gates | clean |
+
+**Full ASan leak results.** Earlier full-ASan lanes ran with
+`detect_leaks=0`. R3 ran the full trees with `detect_leaks=1`, a stricter
+setting than any earlier full run, so these counts are not comparable with
+R0–R2:
+
+- **87 failures per compiler:** 82 are LeakSanitizer reports. The other 5
+  are the F5 RF ProductRx guard-page `SEGV` cases. No test reports
+  `heap-use-after-free` or another ASan memory error.
+- **The four C2-named leak failures** are `common_c2-weak`,
+  `common_c2-close-first`, `common_c2-cross` and `rf-c2-lifecycle`. None
+  of them is a `c2_metadata_lifetime_*` or C2 metadata test.
+- **Leak origins:** the leaked objects are dominated by
+  `unload_quiescence.c`, `rf_product_rx.cpp` and `provider.cpp`
+  allocations. The `ir_c2.cpp` frames that do appear are public
+  `ams_mel_ir_c2` owners opened by `test_completion_cross_family.c`
+  (`open_all`, `ams_mel_ir_c2_open`), not `MetadataState`.
+- **Comparison with main:** a GCC ASan tree built from unmodified
+  `origin/main` `6bbbfe0` with identical flags (`build/qa005/base-gcc-asan`,
+  0 warnings) ran exactly these 82 tests with `detect_leaks=1`: **82/82
+  fail with LeakSanitizer reports** (82 reports). They are pre-existing on
+  main and not introduced by this PR. Their root causes are **not**
+  established here.
+- **Comparable setting:** with `detect_leaks=0`, matching earlier full-ASan
+  lanes, the candidate's full GCC ASan tree is **1,480/1,485**. The only
+  failures are the 5 F5 RF ProductRx cases.
+
+These leak reports are **outstanding sanitizer findings** for the
+sanitizer campaign. They are not suppressed, waived or counted as passes.
+
+### Reused evidence in R3
+
+Nothing was reused for the native, ABI, Python, Ada, coverage, policy or
+documentation gates; each was re-run on `b8ba61d`. The only evidence
+carried forward without re-running is:
+- the R1 qualitative investigation of F-R1-1, F-R1-2 and F-R1-3;
+- the 200-run `concurrent-graphs` GCC ASan lane from R2. Its test source
+  and `ir_c2.cpp`'s Close unit are unchanged, and the ×20 GCC ASan focused
+  lane above re-ran that case on the merged tree.
+
+### Outstanding findings after R3
+
+Unchanged, unsuppressed and not waived:
+- **F-R1-1:** mock provider static-destructor race on concurrent unload.
+  It is isolated from `concurrent-graphs`, not fixed.
+- **F-R1-2:** the single R1 GCC ASan `SEGFAULT` in `concurrent-graphs`.
+  Its cause is unknown; later passing runs are not evidence of a cause.
+- **F-R1-3:** the `setenv`/`getenv` race in `ir_c2_contract`'s test-only
+  completion probe.
+- **TSan exit 66:** the `thread leak` reports in `pending-request` and
+  `pending-request-metadata-last` remain unattributed.
+- **Full-ASan leak reports:** the 82 LeakSanitizer failures above, pre-existing on main and newly surfaced by `detect_leaks=1`. Their attribution is not established.
+- **F5, F6 (now also `test_ir_discovery_allocation` and
+  `test_image_checkout_allocation`), F7, F8 and the vendored `HotRegion.h`
+  UBSan cases:** as previously recorded.
+
+All of these belong to the NATIVE-QA-006 to NATIVE-QA-011 sanitizer
+campaign. None was started here.
+
 ## Scope and limitations
 
 - Mock-provider, single-host evidence only. There is no real provider,
   Squall, hardware or hosted-CI qualification claim.
 - Only the C2 metadata receiver lifetime is corrected. No callback
   unregistration, quiescence promise or Close semantics change.
-- The focused TSan scope is the C2 suite: 56 cases in R0 and 58 in R1.
+- The focused TSan scope is the C2 suite: 56 cases in R0 and 58 in R1;
+  in R3, the 15 lifetime cases and the 7 `ir_channel_lifecycle_c2_*` cases.
   Full-repository TSan was not run, because of F6 and F8, and is not claimed.
 - The construction-failure failpoint throws from the probe, the last
   member. It therefore models a failure after the other members were built.
@@ -935,7 +1142,30 @@ nor the code they exercise changed.
 
 ## Delivered identities
 
-### R2 (current)
+### R3 (current)
+
+- R3 integration: merge of `origin/main`
+  `6bbbfe030344ed1af2f07c4d4864215df4c84881` into R2 HEAD
+  `41247e547f4bd62fa55e104486574e7ea960c948`, giving
+  `97b728813c6782f3c9fdefaf5673788a8595aa81`, tree
+  `7bf51d033dc4df91043c173e181d75a2de5f562e`.
+- R3 coverage reconciliation (qualified candidate):
+  `b8ba61da84f4a1ccd330c74974afeb395e41bb38`, tree
+  `51861b7fffd60f5fb6fb78510a75d2cbb279f1aa`. All R3 results above ran on
+  this commit.
+- Delivered HEAD: the commit that adds this R3 ledger on top of `b8ba61d`.
+  It changes only this document. Its exact commit and tree identities are
+  reported in the PR, because a commit cannot contain its own hash.
+- The R2 integration gap recorded below is closed by the R3 merge.
+- **Integration status at delivery:** one PR behind. Just before delivery,
+  `origin/main` advanced to `09daacd239f44d1e3ca101dcc4cac7ca234dcaca`
+  (#348 PY-MEL-047). That change touches only Python sources, Python tests,
+  Python docs and its own Python coverage records. It changes no
+  `native/`, Ada, Rust or `docs/coverage/changes/native` file, and a trial
+  `git merge-tree` is conflict-free. It was deliberately not merged here,
+  so that the delivered candidate is exactly the qualified tree.
+
+### R2 (superseded by R3)
 
 - R2 integration: merge of `origin/main`
   `88f98fe88ea63c55827cad5ff1d185506cf9e25d` into R1 HEAD `a16661f`, giving
