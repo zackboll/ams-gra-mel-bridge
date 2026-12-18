@@ -56,6 +56,20 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_buffer_get_info";
+   type IR_Buffer_Addresses_V1 is record
+      Buffer_Offset   : Interfaces.Unsigned_64;
+      Image_Offset    : Interfaces.Unsigned_64;
+      Buffer_Location : Interfaces.Unsigned_32;
+      Image_Location  : Interfaces.Unsigned_32;
+   end record
+   with Convention => C;
+   function IR_Buffer_Observe_Addresses
+     (Handle              : Buffer_Handle;
+      Output              : access IR_Buffer_Addresses_V1;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_buffer_observe_addresses_v1";
    function IR_Buffer_Get_Flags
      (Handle              : Buffer_Handle;
       Flags               : System.Address;

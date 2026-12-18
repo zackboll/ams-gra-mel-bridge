@@ -8,6 +8,7 @@ package body AMS.MEL.IR.Buffer is
    use type C.Session_Handle;
    use type C.Size_T;
    use type Interfaces.Unsigned_32;
+   use type Interfaces.Unsigned_64;
 
    procedure Check (Code : Interfaces.Integer_32; Result : Interfaces.Unsigned_32 := 16#FFFF_FFFF#)
    is
@@ -96,6 +97,47 @@ package body AMS.MEL.IR.Buffer is
          Raw.Buffer_Address_Matches = 1,
          Image_Address_Kind'Val (Raw.Image_Location));
    end Properties;
+
+   function Byte_Offset (Observation : Address_Observation) return Natural is
+   begin
+      if Observation.Location /= In_Owned_Storage then
+         raise Constraint_Error with "Buffer address is not in owned storage";
+      end if;
+      return Observation.Offset;
+   end Byte_Offset;
+
+   function Observe_Addresses (Object : Host_Buffer) return Buffer_Addresses is
+      Raw : aliased C.IR_Buffer_Addresses_V1;
+
+      function To_Observation
+        (Location : Interfaces.Unsigned_32; Offset : Interfaces.Unsigned_64)
+         return Address_Observation is
+      begin
+         case Location is
+            when 0      =>
+               return (Location => Null_Address);
+
+            when 1      =>
+               if Offset <= Interfaces.Unsigned_64 (Natural'Last) then
+                  return (Location => In_Owned_Storage, Offset => Natural (Offset));
+               end if;
+
+            when 2      =>
+               return (Location => Outside_Owned_Storage);
+
+            when others =>
+               null;
+         end case;
+         raise Provider_Error with "Invalid Buffer address observation";
+      end To_Observation;
+   begin
+      Require_Open (Object);
+      Check
+        (C.IR_Buffer_Observe_Addresses (Object.Handle, Raw'Access, System.Null_Address, 0, null));
+      return
+        (Buffer_Start => To_Observation (Raw.Buffer_Location, Raw.Buffer_Offset),
+         Image_Start  => To_Observation (Raw.Image_Location, Raw.Image_Offset));
+   end Observe_Addresses;
 
    function Size_Bytes (Object : Host_Buffer) return Natural
    is (Properties (Object).Capacity_Bytes);

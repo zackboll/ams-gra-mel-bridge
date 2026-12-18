@@ -41,6 +41,22 @@ bool span(const ams_mel_ir_buffer& b, std::uint64_t offset,
     return (bytes || !count) && offset <= b.storage.size() &&
            count <= b.storage.size() - static_cast<std::size_t>(offset);
 }
+
+std::uint32_t observe_start(const ams_mel_ir_buffer& b, const void *address,
+                            std::uint64_t& offset) noexcept
+{
+    offset = 0;
+    if (!address) return AMS_MEL_IR_BUFFER_ADDRESS_NULL;
+    // Compare numeric addresses on the supported host ABI, not unrelated
+    // pointers. Subtract only after the lower bound check; never form an end
+    // address or use the provider's reported size as the allocation extent.
+    const auto start = reinterpret_cast<std::uintptr_t>(b.storage.data());
+    const auto point = reinterpret_cast<std::uintptr_t>(address);
+    if (point < start || point - start >= b.storage.size())
+        return AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE;
+    offset = static_cast<std::uint64_t>(point - start);
+    return AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE;
+}
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_buffer_open(
@@ -101,6 +117,24 @@ extern "C" ams_mel_status_t ams_mel_ir_buffer_get_info(
         const ams_mel_ir_buffer_info_v1 value{b->storage.size(), b->context,
             b->provider->getSize(), b->provider->getContext(),
             address == b->storage.data() ? 1U : 0U, location};
+        *output = value;
+        return AMS_MEL_OK;
+    });
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_buffer_observe_addresses_v1(
+    ams_mel_ir_buffer *b, ams_mel_ir_buffer_addresses_v1 *output,
+    char *d, std::size_t cap, std::size_t *required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return boundary(d, cap, required, [&]() -> ams_mel_status_t {
+        if (!b || !output) return AMS_MEL_INVALID_ARGUMENT;
+        std::lock_guard lock{b->mutex};
+        if (!buffer_accessible(*b) || b->provider.use_count() != 1)
+            return AMS_MEL_PROVIDER_FAILED;
+        ams_mel_ir_buffer_addresses_v1 value{};
+        value.buffer_location = observe_start(*b, b->provider->getBufferAddress(), value.buffer_offset);
+        value.image_location = observe_start(*b, b->provider->getImageAddress(), value.image_offset);
         *output = value;
         return AMS_MEL_OK;
     });

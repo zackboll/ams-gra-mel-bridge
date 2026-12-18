@@ -19,6 +19,27 @@ from ams_mel import _native, _native_ir
 
 
 class AbiTests(unittest.TestCase):
+    def test_buffer_addresses_layout(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            executable = Path(tmp) / "buffer_layout"
+            subprocess.run(
+                [os.environ.get("CC", "cc"), "-std=c11", "-pedantic-errors", "-Wall", "-Wextra",
+                 "-Werror", "-DAMS_MEL_PROBE_BUFFER_ADDRESSES", "-I" + str(root / "native/include"),
+                 str(root / "native/tests/buffer_layout_probe.c"), "-o", str(executable)], check=True,
+            )
+            _, addresses = subprocess.check_output([str(executable)], text=True).splitlines()
+        raw = _native_ir.IrBufferAddressesV1
+        self.assertEqual(list(map(int, addresses.split())), [
+            ctypes.sizeof(raw), ctypes.alignment(raw), raw.buffer_offset.offset, raw.image_offset.offset,
+            raw.buffer_location.offset, raw.image_location.offset, _native_ir.AMS_MEL_IR_BUFFER_ADDRESS_NULL,
+            _native_ir.AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE, _native_ir.AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE,
+        ])
+        fn = _native_ir.ams_mel_ir_buffer_observe_addresses_v1
+        self.assertEqual(fn.argtypes, [_native_ir.IrBufferHandle, ctypes.POINTER(raw),
+                                      _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
+        self.assertIs(fn.restype, ctypes.c_int32)
+
     def test_private_stack_listener_signatures(self) -> None:
         ptr = ctypes.POINTER
         hdr = _native.IrStackHeaderHandle

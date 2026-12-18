@@ -75,6 +75,20 @@ typedef struct ams_mel_ir_buffer_info_v1 {
     uint32_t buffer_address_matches;
     uint32_t image_location;
 } ams_mel_ir_buffer_info_v1;
+
+#define AMS_MEL_IR_BUFFER_ADDRESS_NULL UINT32_C(0)
+#define AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE UINT32_C(1)
+#define AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE UINT32_C(2)
+/* Independent, pointer-free observations of the two provider starting
+ * addresses. Offsets are zero-based bytes from the original host allocation,
+ * strictly less than its size when IN_STORAGE, and zero otherwise. A one-past
+ * address is OUTSIDE_STORAGE. No span, alignment or access is established. */
+typedef struct ams_mel_ir_buffer_addresses_v1 {
+    uint64_t buffer_offset;
+    uint64_t image_offset;
+    uint32_t buffer_location;
+    uint32_t image_location;
+} ams_mel_ir_buffer_addresses_v1;
 /* init/getFlags publish the exact upstream Return in provider_return; UINT32_MAX
  * means no Return was obtained (including exception). Void setters have only
  * bridge status. All outputs are committed only on success except Return/count.
@@ -90,6 +104,11 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_buffer_open(
     char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 AMS_MEL_API ams_mel_status_t ams_mel_ir_buffer_get_info(
     ams_mel_ir_buffer *buffer, ams_mel_ir_buffer_info_v1 *output,
+    char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Refuses active or unresolved registration or outstanding provider shared
+ * ownership. Does not touch output on failure; the value survives Close. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_buffer_observe_addresses_v1(
+    ams_mel_ir_buffer *buffer, ams_mel_ir_buffer_addresses_v1 *output,
     char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 AMS_MEL_API ams_mel_status_t ams_mel_ir_buffer_get_flags(
     ams_mel_ir_buffer *buffer, ams_mel_ir_buffer_flag_t *flags, size_t capacity,

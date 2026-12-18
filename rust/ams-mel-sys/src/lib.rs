@@ -6840,6 +6840,18 @@ pub struct AmsMelIrBufferInfoV1 {
     pub buffer_address_matches: u32,
     pub image_location: u32,
 }
+pub const AMS_MEL_IR_BUFFER_ADDRESS_NULL: u32 = 0;
+pub const AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE: u32 = 1;
+pub const AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE: u32 = 2;
+/// Pointer-free starting address locations, with byte offsets only for in-storage starts.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct AmsMelIrBufferAddressesV1 {
+    pub buffer_offset: u64,
+    pub image_offset: u64,
+    pub buffer_location: u32,
+    pub image_location: u32,
+}
 extern "C" {
     pub fn ams_mel_ir_buffer_open(
         session: *mut AmsMelSession,
@@ -6854,6 +6866,13 @@ extern "C" {
     pub fn ams_mel_ir_buffer_get_info(
         handle: *mut AmsMelIrBuffer,
         output: *mut AmsMelIrBufferInfoV1,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_buffer_observe_addresses_v1(
+        handle: *mut AmsMelIrBuffer,
+        output: *mut AmsMelIrBufferAddressesV1,
         diagnostic: *mut c_char,
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
