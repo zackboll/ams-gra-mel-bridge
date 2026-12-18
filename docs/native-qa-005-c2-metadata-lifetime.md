@@ -64,6 +64,9 @@ TSan qualification, and PR #333 is not unblocked by it.**
   checkpoints. It changes no production or test source. The outstanding
   findings remain open, now including the pre-existing full-ASan leak
   reports surfaced with `detect_leaks=1`. See R3.)*
+  *(R5: hosted policy CI rejected R3 with `wrong integration parents`.
+  R5 merges `origin/main` `86e630d` and joins IRMEL-ADA-053's
+  `CMakeLists.txt` checkpoint. No production or test source changes. See R5.)*
 
 ## Ownership and synchronization invariants
 
@@ -1124,6 +1127,74 @@ Unchanged, unsuppressed and not waived:
 All of these belong to the NATIVE-QA-006 to NATIVE-QA-011 sanitizer
 campaign. None was started here.
 
+## R5 — hosted CI integration refresh
+
+Hosted policy CI for R3 HEAD `826194c` failed in *Check coverage
+transitions on the integration tree* with `MEL transition check failed:
+wrong integration parents`. The workflow passed PR base
+`MEL_BASE=6bbbfe0`, but GitHub's synthetic merge (`0da11e3`) was built on
+a newer main (`09daacd`, #348), so its parents were not `[MEL_BASE,
+MEL_HEAD]`. Main then advanced again to `86e630d` (#350 IRMEL-ADA-053). The
+identity validator in `scripts/mel_delta.py` is unchanged; the branch
+was brought up to date instead.
+
+### Integration and coverage reconciliation
+
+- Normal merge of `origin/main` `86e630d6687c8a51bd28354e15cfe3ff36507c53`
+  (#348 PY-MEL-047 and #350 IRMEL-ADA-053) into R3 HEAD `826194c`, giving
+  `4f800ebcdf74c13924af7c2b541620f97c2e519a`. No conflicts.
+- `native/src/ir_c2.cpp` and `native/tests/test_c2_metadata_lifetime.c`
+  are byte-identical to `826194c`, and so to the reviewed R2 correction and
+  its 15 cases.
+- #350 changes, in shared native files: `native/CMakeLists.txt` (new
+  `ir_frame_release_result` and `image_checkout_result-*` tests),
+  `abi.h`, `exports.map`, `ir_stream.cpp`/`.hpp`, `mock_provider.cpp`,
+  `test_ir_stream.c`, `test_image_checkout.c` and a new release-result
+  layout probe. None of them is a C2 source.
+- The delta check then reported `contradictory evidence for
+  ('native/CMakeLists.txt', 'file'): ['irmel-ada-053', 'native-qa-005']`.
+  Both records named `irmel-ada-052` as predecessor. Commit `507b3b7`
+  changes only this task's record: the `CMakeLists.txt` checkpoint is now
+  `f3690c13fd81544c27fcdab7ba24647d5089e3aa0eaffdfc50e8a58e066c0781`
+  with predecessor **`irmel-ada-053`**. Its affected IDs are IRMEL-ADA-053's
+  7 (adding `Buffer::release()` to the previous 6), a superset. The two
+  `ir_c2.cpp` checkpoints are unchanged.
+
+### R5 qualification (newly affected inputs only)
+
+All rows are for `507b3b7672eb990493cd8dbd4e71ff501a449062`, tree
+`2e980a7f842c8fb4faad54b4fbd483099bfed1b1`. Logs are in
+`build/qa005/log/r5/` (ignored). Each of the 8 trees was rebuilt
+incrementally from this tree.
+
+| Gate | Result |
+|---|---|
+| Builds: GCC/Clang Debug, Release, ASan, UBSan | exit 0, **0 warnings** |
+| `test_c2_metadata_lifetime` ×20, all 8 configurations | **15/15** each |
+| Other C2 and Enable tests ×5, all 8 configurations (R4 set) | **46/46** plus the 4 `ir_c2_system_response_*` cases **4/4** each (50 total, as in R4) |
+| #350's new and changed stream/checkout tests (`ir_stream_contract`, `ir_float32_contract`, `ir_frame_release_result`, `image_checkout_result-{success,refusal,unknown,throw,uncertain}`), all 8 configurations | **8/8** each |
+| Full native, GCC/Clang Debug and Release | **1,491/1,491** each |
+| ABI vs `origin/main` `86e630d`, tests OFF, GCC Debug and Release | **387 → 387 identical**, SHA-256 `23adceeaf198f554f9f2d3e6b8731b5fe553d17c9a065b5b79af6dd39793d1cf`; SONAME `libams_mel_c.so.0`; 0 `ams_mel_test_*` |
+| `make check-mel-api-coverage` | pass |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | pass |
+| Hosted-identity simulation: synthetic merge of `507b3b7` into `86e630d` (parents `[86e630d, 507b3b7]`, tree equal to `507b3b7`'s), with `GITHUB_EVENT_NAME=pull_request`, `MEL_BASE`/`MEL_HEAD`/`MEL_BUILD`/`MEL_PR` set as in CI | **pass** (exit 0) |
+| `make test-policy` | pass |
+| `make check` | pass: native **1,491/1,491**, production shutdown **22/22**, Ada format, Ada suite, final newlines, `git diff --check` |
+| Working tree after all gates | clean |
+
+**Not re-run, with reasons.** This PR's diff against main is still only
+`ir_c2.cpp`, `test_c2_metadata_lifetime.c`, the test registrations in
+`native/CMakeLists.txt`, its coverage record and this ledger. The
+following evidence is therefore carried forward from R3 (`b8ba61d`), and
+main's own CI qualifies main's changes:
+- TSan, the mutation controls and the full ASan/UBSan suites. No C2
+  source, C2 test or sanitizer configuration changed.
+- Production shutdown, Python, Rust, Alire tests and the documentation
+  builds. This PR changes none of their inputs. `make check` still builds
+  the Ada suite against the merged tree.
+
+All R3 outstanding findings are unchanged and remain open.
+
 ## Scope and limitations
 
 - Mock-provider, single-host evidence only. There is no real provider,
@@ -1142,7 +1213,19 @@ campaign. None was started here.
 
 ## Delivered identities
 
-### R3 (current)
+### R5 (current)
+
+- R5 integration: merge of `origin/main`
+  `86e630d6687c8a51bd28354e15cfe3ff36507c53` into R3 HEAD
+  `826194cc2fe01954f6a8bf14467012a64cb615ab`, giving
+  `4f800ebcdf74c13924af7c2b541620f97c2e519a`.
+- R5 coverage reconciliation (qualified candidate):
+  `507b3b7672eb990493cd8dbd4e71ff501a449062`, tree
+  `2e980a7f842c8fb4faad54b4fbd483099bfed1b1`.
+- Delivered HEAD: the commit that adds this R5 ledger on top of `507b3b7`.
+  It changes only this document. Its identities are reported in the PR.
+
+### R3 (superseded by R5)
 
 - R3 integration: merge of `origin/main`
   `6bbbfe030344ed1af2f07c4d4864215df4c84881` into R2 HEAD
