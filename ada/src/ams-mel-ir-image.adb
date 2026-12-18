@@ -151,7 +151,7 @@ package body AMS.MEL.IR.Image is
       return Image_Stream
    is
       Raw : aliased constant C.IR_Acquisition_V1 :=
-        (Profile    => 2,
+        (Profile    => C.IR_Tight_U16,
          Bit_Depth  =>
            (case Agreement.Depth is
               when Mono10 => 10,
@@ -163,6 +163,24 @@ package body AMS.MEL.IR.Image is
    begin
       if (Agreement.Depth = Mono16) /= (Agreement.Alignment = Full_Width) then
          raise Constraint_Error with "invalid significant-bit alignment";
+      end if;
+      return Attach_Image (Parent, Config, Raw'Access);
+   end Open;
+
+   function Open
+     (Parent         : Session;
+      Config         : Image_Config;
+      Agreement      : Float32_Agreement;
+      Expected_Order : Explicit_Order) return Image_Stream
+   is
+      Raw : aliased constant C.IR_Acquisition_V1 :=
+        (Profile    => C.IR_Tight_F32,
+         Bit_Depth  => 32,
+         Byte_Order => Byte_Order'Pos (Agreement.Order),
+         Alignment  => 0);
+   begin
+      if Config.Channel /= Agreement.Channel_ID or else Expected_Order /= Agreement.Order then
+         raise Constraint_Error with "channel or order differs from Float32 agreement";
       end if;
       return Attach_Image (Parent, Config, Raw'Access);
    end Open;
@@ -322,22 +340,30 @@ package body AMS.MEL.IR.Image is
          raise Provider_Error with "native pixel span has a null pointer with a nonzero size";
       end if;
       --  Check the returned contract and byte bounds before creating an Ada view.
-      --  Division avoids forming width * height * 2 in a narrower type.
+      --  Division avoids forming width * height * sample bytes in a narrower type.
       if Raw.Pixel_Format /= 0
         or else Raw.Number_Of_Bands /= 1
         or else Raw.Width = 0
         or else Raw.Height = 0
         or else Pitch = 0
         or else Pitch > C.Size_T (Natural'Last)
-        or else (if A.Profile = 1
+        or else (if A.Profile = C.IR_Tight_U8
                  then
                    A.Bit_Depth /= 8
                    or else Raw.Bits_Per_Pixel /= 8
                    or else A.Byte_Order /= 0
                    or else A.Alignment /= 0
                    or else Pitch /= C.Size_T (Raw.Width)
+                 elsif A.Profile = C.IR_Tight_F32
+                 then
+                   A.Bit_Depth /= 32
+                   or else Raw.Bits_Per_Pixel /= 32
+                   or else A.Byte_Order not in 1 .. 2
+                   or else A.Alignment /= 0
+                   or else Pitch mod 4 /= 0
+                   or else Pitch / 4 /= C.Size_T (Raw.Width)
                  else
-                   A.Profile /= 2
+                   A.Profile /= C.IR_Tight_U16
                    or else A.Bit_Depth not in 10 | 12 | 14 | 16
                    or else Raw.Bits_Per_Pixel /= 16
                    or else A.Byte_Order not in 1 .. 2
@@ -346,13 +372,13 @@ package body AMS.MEL.IR.Image is
                             else A.Alignment not in 1 .. 2)
                    or else Pitch mod 2 /= 0
                    or else Pitch / 2 /= C.Size_T (Raw.Width))
-        or else ((Raw.Pixels.Size /= 0 or else A.Profile /= 1)
+        or else ((Raw.Pixels.Size /= 0 or else A.Profile /= C.IR_Tight_U8)
                  and then (Raw.Pixels.Size mod Pitch /= 0
                            or else Raw.Pixels.Size / Pitch /= C.Size_T (Raw.Height)))
       then
          raise Provider_Error with "invalid native image representation";
       end if;
-      if A.Profile = 1 and then Result.Payload_Size /= 0 then
+      if A.Profile = C.IR_Tight_U8 and then Result.Payload_Size /= 0 then
          Result.Layout :=
            Mono8_Representation
              (Result.Format,
@@ -372,7 +398,8 @@ package body AMS.MEL.IR.Image is
             Number_Of_Bands    => Result.Bands,
             Band_Index         => Result.Band,
             Storage            => Byte_Aligned,
-            Sample             => Unsigned_Integer,
+            Sample             =>
+              (if A.Profile = C.IR_Tight_F32 then IEEE_Float else Unsigned_Integer),
             Order              => Byte_Order'Val (A.Byte_Order),
             Storage_Bits       => Result.BPP,
             Row_Pitch_Bytes    => Natural (Pitch),
@@ -558,7 +585,7 @@ package body AMS.MEL.IR.Image is
    function Payload_Byte_Count (Value : Full_Frame) return Natural
    is (Pixel_Count (Value));
 
-   --  Both acquisition contracts fix capability depth at Open. Do not
+   --  All acquisition contracts fix capability depth at Open. Do not
    --  infer it from frame bpp or query a possibly closed or changed channel.
    function Representation (Value : Full_Frame) return Image_Representation is
    begin
@@ -919,6 +946,79 @@ package body AMS.MEL.IR.Image is
       end if;
       Borrow_Pixels (Frame.Owner.Data.Payload, Frame.Owner.Data.Payload_Size, Process);
    end With_Pixels;
+
+   function First_Byte (Layout : Image_Representation; Row, Column : Positive) return Positive is
+   begin
+      if Layout.Sample /= IEEE_Float
+        or else Layout.Storage_Bits /= 32
+        or else Row > Natural (Layout.Height)
+        or else Column > Natural (Layout.Width)
+      then
+         raise Constraint_Error with "not a Float32 pixel";
+      end if;
+      --  The complete span already fits Natural; both indices are in that span.
+      return (Row - 1) * Layout.Row_Pitch_Bytes + (Column - 1) * 4 + 1;
+   end First_Byte;
+
+   function Assemble (Bytes : Pixel_Array; Order : Explicit_Order) return Interfaces.Unsigned_32 is
+      Word : Interfaces.Unsigned_32 := 0;
+   begin
+      for I in 0 .. 3 loop
+         Word :=
+           Interfaces.Shift_Left (Word, 8)
+           or Interfaces.Unsigned_32
+                (Bytes (if Order = Big_Endian then Bytes'First + I else Bytes'Last - I));
+      end loop;
+      return Word;
+   end Assemble;
+
+   function Float32_Bits (Frame : Full_Frame; Row, Column : Positive) return Interfaces.Unsigned_32
+   is
+      Layout : constant Image_Representation := Representation (Frame);
+      First  : constant Positive := First_Byte (Layout, Row, Column);
+      Bytes  : Pixel_Array (0 .. 3);
+   begin
+      for I in Bytes'Range loop
+         Bytes (I) := Frame.Data.Element (First + I);
+      end loop;
+      return Assemble (Bytes, Layout.Order);
+   end Float32_Bits;
+
+   function Float32_Bits (Frame : Frame_Lease; Row, Column : Positive) return Interfaces.Unsigned_32
+   is
+      Layout : constant Image_Representation := Representation (Frame);
+      First  : constant Positive := First_Byte (Layout, Row, Column);
+      Result : Interfaces.Unsigned_32;
+      procedure Read (Pixels : Pixel_Array) is
+      begin
+         Result := Assemble (Pixels (First .. First + 3), Layout.Order);
+      end Read;
+   begin
+      With_Pixels (Frame, Read'Access);
+      return Result;
+   end Float32_Bits;
+
+   function Finite_Value (Bits : Interfaces.Unsigned_32) return Interfaces.IEEE_Float_32 is
+      function To_Float is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Interfaces.IEEE_Float_32);
+   begin
+      if (Bits and 16#7F80_0000#) = 16#7F80_0000# then
+         raise Constraint_Error with "nonfinite Float32 sample; use Float32_Bits";
+      end if;
+      return To_Float (Bits);
+   end Finite_Value;
+
+   function Float32_Value
+     (Frame : Full_Frame; Row, Column : Positive) return Interfaces.IEEE_Float_32 is
+   begin
+      return Finite_Value (Float32_Bits (Frame, Row, Column));
+   end Float32_Value;
+
+   function Float32_Value
+     (Frame : Frame_Lease; Row, Column : Positive) return Interfaces.IEEE_Float_32 is
+   begin
+      return Finite_Value (Float32_Bits (Frame, Row, Column));
+   end Float32_Value;
 
    function Copy_Pixels (Frame : Frame_Lease) return AMS.MEL.IR.Pixel_Array is
       Result : AMS.MEL.IR.Pixel_Array (1 .. Pixel_Count (Frame)) := [others => 0];
