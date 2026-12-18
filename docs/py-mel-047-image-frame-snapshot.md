@@ -126,15 +126,21 @@ are under `/tmp/py-mel-047`, not tracked source paths.
 | Command / gate | Exit and result |
 | --- | --- |
 | `python3 -W error -m unittest -v test_ir_image_snapshot test_abi_ir test_image_stream test_ir_image_control test_ir_image_metadata test_ir_image_checkout test_checkout_abi` (test facade/mock) | 0; 180 tests |
+| `python3 -W error -m unittest discover -s python/tests -v` | 0; 1,448 tests, both on the ordinary and frozen test facade/mock |
 | `python3 -W error -m compileall -q python` | 0 |
 | `make check` | 0; both build-isolation orders, 22 production shutdown tests, 1,461 native contracts, Ada format check and Ada regressions (including IR coverage controls) |
 | `ctest --test-dir native/build-tests --output-on-failure -j 4` | 0; 1,461/1,461 |
 | `cargo test --manifest-path rust/Cargo.toml --workspace` (stable test facade) | 0; 1,176 passed, 19 ignored on repeat |
-| `alr -n -C ada build` | 0 |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | 0 each |
 | Clang ASan/UBSan focused Python (`test_ir_image_snapshot test_ir_image_checkout test_checkout_abi`) | 0; 56 tests |
 | Same instrumentation with `ASAN_OPTIONS=detect_leaks=1:halt_on_error=1` and fresh subprocess caches | Each exit 0: rich, stopped FIFO drain, idle timeout, metadata coexistence, control-only, malformed-view cleanup, checkout coexistence and executable example |
 | Instrumented native CTest | `ir_stream_contract` exit 0 with leak checking off for its intentional retention fixtures; `ir_image_layout` and `image_checkout_normal` exit 0 with leak checking on |
 | `MEL_BASE=origin/main make check-mel-api-coverage-delta` | 0; one reviewed limitation update, no status or qualification change |
+| `python3 scripts/check_mel_api_coverage.py` | 0; standalone inventory validation |
+| `make test-policy` (includes `make check-mel-api-coverage`) | 0; 103 IR audit and 86 MEL controls, source integrity, repository and documentation policy tests |
+| `docs/tools/docs_ci.py build` and separate `docs/tools/docs_ci.py verify` (pinned toolchain, detached candidate) | 0 each; 361 generated Python HTML pages; manifest SHA-256 `264ccd3198bb08fd516eebe88da6dafaedb3713dc4676681348b043ffd04f813` |
+| `python3 scripts/qualify_python_reference.py --root <candidate> --inventory <bundle>/python-reference.json` (production facade) | 0; 294 exports reflected, including 168 dataclasses and 275 methods |
+| `python3 -W error -m unittest discover -s docs/tests -p test_python_api_reference.py -v` | 0; 29 tests |
 | `python3 scripts/check_final_newlines.py`; `python3 scripts/check_doc_source_integrity.py`; `git diff --check origin/main HEAD` | 0 each on the corrected candidate |
 
 Toolchain: Python 3.13.5, GCC 14.2.0, Clang 19.1.7, CMake 3.31.6,
