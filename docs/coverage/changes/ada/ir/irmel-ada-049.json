@@ -1,0 +1,736 @@
+{
+  "task": "irmel-ada-049",
+  "reason": "Explicit binary32 agreement extends the ordinary single-band Mono acquisition carrier, not the set of upstream operations or complete type facets.",
+  "qualification": "C11 and safe Ada separate mock, two orders, raw bit and finite value oracles, admission refusals and retained lifetime. No real-provider, wire negotiation or public Python/Rust qualification.",
+  "evidence": "docs/irmel-ada-049-float32.md",
+  "changes": [
+    {
+      "id": "ir:profile:Higher-bit-depth monochrome",
+      "layer": "native",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Tight single-band host Mono8, externally agreed unsigned 10/12/14/16 in 16-bit containers or explicitly agreed IEEE binary32 only. MEL cannot attest encoding or order. No packed, multiband, RGB, Bayer or stacked delivery.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "public": "native/src/ir_stream.cpp",
+        "symbol": "ams_mel_ir_stream_receive_snapshot_v2",
+        "dispatch": "native/src/ir_stream.cpp",
+        "test": "native/tests/test_ir_stream.c"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+      "layer": "native",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Tight single-band host Mono8, externally agreed unsigned 10/12/14/16 in 16-bit containers or explicitly agreed IEEE binary32 only. MEL cannot attest encoding or order. No packed, multiband, RGB, Bayer or stacked delivery.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "public": "native/src/ir_stream.cpp",
+        "symbol": "ams_mel_ir_stream_receive_snapshot_v2",
+        "dispatch": "native/src/ir_stream.cpp",
+        "test": "native/tests/test_ir_stream.c"
+      }
+    },
+    {
+      "id": "ir:profile:Higher-bit-depth monochrome",
+      "layer": "ada",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Tight single-band host Mono8, externally agreed unsigned 10/12/14/16 in 16-bit containers or explicitly agreed IEEE binary32 only. MEL cannot attest encoding or order. No packed, multiband, RGB, Bayer or stacked delivery.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "public": "ada/src/ams-mel-ir-image.ads",
+        "symbol": "Acquire_Frame",
+        "dispatch": "ada/src/ams-mel-ir-image.adb",
+        "test": "ada/tests/src/ams_mel_ir_float32_example.adb"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+      "layer": "ada",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Tight single-band host Mono8, externally agreed unsigned 10/12/14/16 in 16-bit containers or explicitly agreed IEEE binary32 only. MEL cannot attest encoding or order. No packed, multiband, RGB, Bayer or stacked delivery.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "public": "ada/src/ams-mel-ir-image.ads",
+        "symbol": "Acquire_Frame",
+        "dispatch": "ada/src/ams-mel-ir-image.adb",
+        "test": "ada/tests/src/ams_mel_ir_float32_example.adb"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "@context",
+      "sha256": "11ed6b3fedb3026be3b2885e165809d39e5e7ce8128569852d24c45acd87e4ea",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.acquire_frame",
+      "sha256": "ab0e844f4f81399e6770daac9af68b28c046c27ca38ac043bd29fb9ab6cd265c",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.acquire_snapshot",
+      "sha256": "fa5f6042f853e1e3c5fe85bd9bdf90983d72902210d1760e424f830f7b6aadcd",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.alignment",
+      "sha256": "19407be4541c7451289dc8bc79a916973471c5448e369816b1f418fc87bcd3ee",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.assemble",
+      "sha256": "a2d360a4bf035061761b8507b6e70e822611d368ea840df369af6b0f6dc83941",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.borrow_pixels",
+      "sha256": "8ca381294fbc8ed477e70a915c7287b3408cd4f7a5b76a9f90ecee0d7642c1a1",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.close",
+      "sha256": "28e3e21d80caf859bb782852d558e2cdc86cee323b69a3112321ff236c0d086d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.copy_pixels",
+      "sha256": "6cce043187367bc0505c18502384a038c3f1accb558e0eccba4fe812a6268fcb",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.finite_value",
+      "sha256": "702fa7d1aa3ecede726395e040d287f3af1f9a83d9df7b4a555a2881495f4acf",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.first_byte",
+      "sha256": "c8b7a8938a873e5b1113842d00b178ae8b3dfa1c52ed749aa632fa84fe38d43e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.float32_bits",
+      "sha256": "464e7ceec672d09c60eaee39103a06a0d01bdb98211c0539df9239da66012eab",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.float32_value",
+      "sha256": "11e13347a19e8a963d139ca646fbd788f10783d66138e7ab8f2cb2bce83b1513",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.open",
+      "sha256": "ed377a04eecda29a8b54a72cd147035bfcc49b8894fdeabe195c147efff00555",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.pixels",
+      "sha256": "107aabcb3c749ea109954a8cc4ae234c4eaa7ed09b7a59056aef6807690f082d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.receive",
+      "sha256": "ad60fc7f249b5a38ff4a21170c305d492c79b66b7116c48b20f9692165a47ff4",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.representation",
+      "sha256": "9418ea710863fee660a3db1f8e91bd84b19d7e067cc7c05e91b393f3a54592ec",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.to_lease_metadata",
+      "sha256": "2170d2794b3556fbf763aa5f58f06b2773192b03ede1e1892ee58c782bedfeb0",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.view_metadata",
+      "sha256": "9879f1f1df449980b877b88a73664d40a6ea9ab0e8ccddf02e00c718bfacda89",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.with_pixels",
+      "sha256": "33aae141413c82551d4fbf43fae942c5a0fdca2e30919c3531b82e94c595737e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.ads",
+      "unit": "file",
+      "sha256": "261b43b8293b52660793e9a88979d21db0331eef814eae92dabe6824c19b1530",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir.adb",
+      "unit": "ams.mel.ir.attach_image",
+      "sha256": "98c41fb202f123c603db2bb43cccb576bfe418d57b2f8f7a1524010578ea1a19",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir.adb",
+      "unit": "ams.mel.ir.close",
+      "sha256": "82275e607b7e525bfb041c4cec1e638819b48b3fef12d544cc1544811c440c2d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel_c_api.ads",
+      "unit": "file",
+      "sha256": "ecbea85dcba62d0691630624879d1b96bd58b8e1611a1f4cfea9d3a88beeea11",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_float32_example.adb",
+      "unit": "@context",
+      "sha256": "b5f8954d7ca2fb13fe709d135cfecdf76da8d594fc3b7540ba323655e6301c2c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_float32_example.adb",
+      "unit": "ams_mel_ir_float32_example",
+      "sha256": "0e8b68f6ad862de9ca50c319103ead5d675c6d2b45d88d2c04ebbec33af7d6b0",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "file",
+      "sha256": "33b01b5dffd7032ee1ea67aa6da874d91352408c947afb08c55db2fb08ee99fa",
+      "predecessors": [
+        "rfmel-ada-001-provider-version"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "@context",
+      "sha256": "44f64a019dad198935219111421abf60328d07f4be45a0c3ce828ba24d93a5bc",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "namespace ams_mel::internal::image.checked_layout",
+      "sha256": "ee545f31f2e25810f77a42e847c3cb1544c8e92f3370a22c0cbd49dd543c8221",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "namespace ams_mel::internal::image.contains",
+      "sha256": "c7d05cc93f83c39a4af3b427a7f9772153f4d696ec2152b24de644847fd9475a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "namespace ams_mel::internal::image.struct Acquisition.admit",
+      "sha256": "5f94808088b9b480f9d267cacd6fa5c9235d047bf44c9cb8c72db2e37246b727",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "namespace ams_mel::internal::image.struct Acquisition.storage_bits",
+      "sha256": "70cd6531dd6cc954eb796a4976bf51b257c71bb31889e494d3dfe036c8941440",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "namespace ams_mel::internal::image.struct Acquisition.valid_explicit",
+      "sha256": "9794141ee1695fcff30ac15bfcfc94d7bbf99339d29862060d7d9df93893a7a3",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "namespace ams_mel::internal::image.struct Acquisition.valid_u16",
+      "sha256": "f9feef5977289b1f006f51bc2ef5835891d120dc25a8410086c51255fd3c2210",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "@context",
+      "sha256": "fe95cf76fd5f5e287ecf5ce884eb704a3cca4aca362565f3beb5e1231756e134",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_stream_open_v2",
+      "sha256": "9cd67924cd08cb781d950b828a0d322e193e4599cc2729040866909079a02a89",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_stream_receive",
+      "sha256": "3b7cdc10189f1fb704a1fe1c8a3374688aaef6cd3ac3a0ba3ada81bc0e84db60",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_stream_receive_snapshot",
+      "sha256": "8bab4b0ff73a1257f2afc0e5995458bedd8ae7cefe64347a05f7e7c2877955f2",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_stream_receive_snapshot_v2",
+      "sha256": "f11d6f66a2dfde2404edba04d5b18014f61925eb0822fc3e51496865ad462f78",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "namespace.snapshot_frame",
+      "sha256": "8b4ba3a101b3bee1eb3b34d0f16ca8b7aa69e61778768d821bc1b960a81cbaca",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "namespace.supported",
+      "sha256": "1ba3f7ce8c0d0b00de6812dc42c916c82921a20cadf62b4fdb2119e97b183c96",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "open_image",
+      "sha256": "49f03af605066a90613c0d60a60ce09c97c18f547a70b93a93f3efc4b243548c",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "receive_snapshot",
+      "sha256": "55b8ccf02fc54cb40cfd33e5752d3bdbd102a279d2cc13a99a1db621ce610d98",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "struct CallbackState.CallbackState",
+      "sha256": "739c42914e5919dc80e749b9bd26652714c81daa6041c810f320e4c41f609afd",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "struct CallbackState.image",
+      "sha256": "96d01513b163509d3efcf951a61bbd8f072098a5f4c1b6857edc6bba019e8045",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "native/tests/manual/native_qa_003_shutdown.c",
+      "unit": "file",
+      "sha256": "b24c5a83b412e69e6355f6f75d5d09ebcc1ec78974221f6782154aae7af8ac1c",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "file",
+      "sha256": "29d16241af5c92877cca154f9c4431f3d2c028aaaeedec025110269d8d04d567",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_layout.cpp",
+      "unit": "file",
+      "sha256": "67764fb7818933d3f184b551b9941f561e2969cff0588ece0d1f0c0e619acd62",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_stream.c",
+      "unit": "file",
+      "sha256": "bfea878b56148d679e1cd5755f8d8f0c82384875270f887d745af746d784ff70",
+      "predecessors": [
+        "native-qa-004"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TIGHT_F32",
+      "sha256": "1ae5eb5ca7ca3560003d7335723bc3fe502887a5640e3b001df50a6530d7a95c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TIGHT_F32": "6e99a3e93bebb6598e88cec20ec91d492ecd39f816582eb81428fb2f76ee6d61"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TIGHT_F32",
+      "sha256": "73f74cf4963118b0ead36df847af6f04d7609d78c654082229bf24a0ad0baa46",
+      "dependencies": {
+        "AMS_MEL_IR_TIGHT_F32": "87457dd7d5a163d46a032a1c41c8693a51b633d91dae109138ea5c76910dd6d2"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "main",
+      "sha256": "331d3d80206f4d8829727fb2adada532222e8d61d5f736d186b2d2d733aa8763",
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_ctypes_declarations_match_compiled_ir_header",
+      "sha256": "6289072b0193673503155013be1306dae86b33a5b65293ac85c7e20f8264e3f6",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    }
+  ]
+}

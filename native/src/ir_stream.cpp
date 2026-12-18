@@ -526,7 +526,9 @@ QueuedFrame snapshot_frame(const irmel::FrameHeader& header, const std::uint8_t 
     frame.view.integration_time_ns = header.getIntegrationTime().count();
     const auto& reported = representation.reported;
     const auto& agreed = representation.agreed;
-    frame.representation = {{agreed.storage_bits == 8 ? AMS_MEL_IR_TIGHT_U8 : AMS_MEL_IR_TIGHT_U16,
+    const auto profile = agreed.sample == layout::Sample::ieee_float ? AMS_MEL_IR_TIGHT_F32 :
+        agreed.storage_bits == 8 ? AMS_MEL_IR_TIGHT_U8 : AMS_MEL_IR_TIGHT_U16;
+    frame.representation = {{profile,
         reported.bit_depth, static_cast<std::uint32_t>(agreed.order),
         static_cast<std::uint32_t>(agreed.alignment)}, agreed.row_pitch_bytes};
     frame.view.width = reported.width; frame.view.height = reported.height;
@@ -2084,7 +2086,7 @@ bool supported(const irmel::ChannelCapability& capability, layout::Acquisition p
     if (profile.depth == 8)
         return layout::mono8(capability.getFormat(), capability.getBitDepth(),
                              capability.getNumberOfBands());
-    const auto nominal = profile.admit({capability.getFormat(), capability.getBitDepth(), 16,
+    const auto nominal = profile.admit({capability.getFormat(), capability.getBitDepth(), profile.storage_bits(),
         capability.getWidth(), capability.getHeight(), capability.getNumberOfBands(), 0});
     return nominal && capability.getRowPitch() == nominal->agreed.row_pitch_bytes &&
         nominal->payload_bytes <= capacity && capability.getBufferSize() <= capacity &&
@@ -2690,7 +2692,12 @@ static ams_mel_status_t open_image(
                     types.contains(irmel::ChannelMetadataCapabilityType::CandidateObjectMessage);
                 state->image_candidates[ImageStreamState::preproc].advertised =
                     types.contains(irmel::ChannelMetadataCapabilityType::CandidateObjectPreProcMessage);
-                compatible = control_only || supported(capability, profile, config->buffer_size);
+                // Only the agreed product has binary32 semantics. Another channel
+                // may report exactly the same Mono geometry for integer imagery.
+                compatible = control_only ||
+                    ((profile.sample != layout::Sample::ieee_float ||
+                      capability.getChanID() == upstream.getChanID()) &&
+                     supported(capability, profile, config->buffer_size));
             }
         } catch (...) {
             bool detached = false;
@@ -2722,7 +2729,7 @@ static ams_mel_status_t open_image(
             }
             diagnostic(detached ? (profile.depth == 8 ?
                        "provider does not advertise Mono8 single-band capability" :
-                       "incompatible monochrome capability, pitch or buffer size") :
+                       "incompatible monochrome channel, capability, pitch or buffer size") :
                        "incompatible channel and detach failed", out, capacity, required);
             return detached ? AMS_MEL_INITIALIZATION_FAILED : AMS_MEL_PROVIDER_FAILED;
         }
@@ -2753,13 +2760,16 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_open_v2(
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
-    if (!agreement || agreement->profile != AMS_MEL_IR_TIGHT_U16 ||
+    if (!agreement || (agreement->profile != AMS_MEL_IR_TIGHT_U16 &&
+                       agreement->profile != AMS_MEL_IR_TIGHT_F32) ||
         agreement->byte_order > AMS_MEL_IR_ORDER_BIG || agreement->alignment > AMS_MEL_IR_ALIGN_MSB)
         return AMS_MEL_INVALID_ARGUMENT;
     const layout::Acquisition profile{agreement->bit_depth,
         static_cast<layout::Order>(agreement->byte_order),
-        static_cast<layout::Alignment>(agreement->alignment)};
-    if (!profile.valid_u16()) return AMS_MEL_INVALID_ARGUMENT;
+        static_cast<layout::Alignment>(agreement->alignment),
+        agreement->profile == AMS_MEL_IR_TIGHT_F32 ? layout::Sample::ieee_float :
+                                                     layout::Sample::unsigned_integer};
+    if (!profile.valid_explicit()) return AMS_MEL_INVALID_ARGUMENT;
     return open_image(session, config, output, out, capacity, required, false, profile);
 }
 

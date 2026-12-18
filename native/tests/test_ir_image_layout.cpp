@@ -79,6 +79,20 @@ int main()
     agreement.sample = Sample::ieee_float;
     const auto floating = checked_layout(report, agreement);
     CHECK(floating && floating->payload_bytes == 48);
+    const Acquisition binary32{32, Order::big, Alignment::full, Sample::ieee_float};
+    CHECK(binary32.admit(report) && !binary32.valid_u16());
+    CHECK(!Acquisition{}.admit(report));
+    const Acquisition integer{32, Order::big, Alignment::full};
+    CHECK(!integer.admit(report));
+    auto huge_float = report;
+    huge_float.width = huge_float.height = UINT32_MAX;
+    CHECK(!binary32.admit(huge_float));
+    agreement.row_pitch_bytes = 19;
+    const auto pitched = checked_layout(report, agreement);
+    CHECK(pitched && pitched->payload_bytes == 54);
+    agreement.row_pitch_bytes = 15;
+    CHECK(!checked_layout(report, agreement));
+    agreement.row_pitch_bytes = 16;
     agreement.sample = Sample::unsigned_integer;
     CHECK(checked_layout(report, agreement)); // same bytes, different interpretation
 
