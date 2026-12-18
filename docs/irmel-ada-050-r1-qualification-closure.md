@@ -28,6 +28,10 @@ This corrects PR #344 at reviewed HEAD `1e35b1e595fba5e90385c17a9f23d04fad8f6136
   384 imports. The two counts now include the four previously declared
   listener symbols; sorted export identity, uniqueness and function-signature
   checks are unchanged. No new exports or bindings in R1.
+- **Vendor inventory gate:** the documentation integrity test still expected
+  825 files after the two byte-exact pinned headers landed in the PR. The
+  live expectation is 827; checksum verification and mutation controls are
+  unchanged.
 
 ## Boundaries and accounting
 
@@ -54,3 +58,19 @@ baseline-only full TSan findings in the
 [IRMEL-ADA-049 qualification ledger](irmel-ada-049-float32.md) remain open;
 no baseline suppressions or full native TSan requirement are added. Measured
 R1 results and exact commit/tree identities are recorded on PR #344.
+
+## Measured local results
+
+| Gate | Result |
+| --- | --- |
+| `alr -C ada/tests exec -- make check` (using the worktree root as the make directory) | Passed: 1,404 native tests, build-tree isolation, formatting, Ada suite and compiled FIFO/LOS3D example. |
+| Focused Clang 19 ASan / ASan+UBSan / TSan | Each passed five normal cases and two intentional-retention cases, three runs per case. ASan and ASan+UBSan used leak detection on the normal cases; only the retention group ran without it. |
+| `make check-mel-api-coverage` and `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed; no R1 classification changes. |
+| `make check-ada-format check-ada-docs-changed` | Passed; all four declarations have valid annotations. |
+| GNATdoc 26.0.0: `alr -C ada exec -- gnatdoc -P ada/ams_mel.gpr --style=trailing --generate=public --backend=html` (absolute project path used) | Generated public HTML; verified all four declarations on the Stacked_Image page. Output files use hashed names; an initial filename filter did not find the page, and the HTML content check did. |
+
+The first R1 `make test-policy` invocation passed its coverage prerequisite
+and stopped at the stale vendor count. The corrected vendor integrity suite
+and the remaining, previously unexecuted policy steps were started separately
+without rerunning the passed coverage campaign. The PR ledger records their
+disposition and the Python/Rust/Alire gate results at delivery.
