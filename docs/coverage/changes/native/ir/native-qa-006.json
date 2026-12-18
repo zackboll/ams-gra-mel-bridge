@@ -1,0 +1,125 @@
+{
+  "task": "native-qa-006",
+  "reason": "Test-only correction: three mock fixtures constructed HotRegionTypeEnum value 4 with static_cast, which is undefined behavior because the pinned unscoped enum has no fixed underlying type (values 0..3 only). The fixtures now deliver every published alternative through the published setter and the C, Ada and Python regressions assert exact conversion. Production conversion, C ABI and public interfaces are unchanged.",
+  "qualification": "GCC 14.2 and Clang 19.1.7 Debug/Release native selections, Clang ASan+UBSan with enum checks, leak checking and halt_on_error, and 100 sanitizer repetitions recorded in docs/native-qa-006-track-enum-validation.md. No coverage status or qualification change.",
+  "evidence": "docs/native-qa-006-track-enum-validation.md",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "file",
+      "sha256": "63ab48dacbaac073304358521beffcc4f49b3e43c31c616e38a9bfaf7fb92e8b",
+      "predecessors": [
+        "irmel-ada-050-r1"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_track_metadata.c",
+      "unit": "file",
+      "sha256": "d081aff0162f9c9e3074196f912770e1457250352b2a61417006169224e8fcda",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_candidate.c",
+      "unit": "file",
+      "sha256": "df3b20e3dc3bec58d05dcc71adb7c30e8c147bf2b856ae5609329b96bbafb247",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_track_metadata_tests.adb",
+      "unit": "@context",
+      "sha256": "48587e6e42d8995758ed30655861b520323e1482fdfd4e85589a547dea3fc30f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_track_metadata_tests.adb",
+      "unit": "ams_mel_ir_track_metadata_tests.run",
+      "sha256": "ee23af007eefc55a246a8da66af8e8fc7a36bf4eeeff007755c090e3a4d2fe6e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_image_candidate_tests.adb",
+      "unit": "ams_mel_ir_image_candidate_tests.check_image_preproc",
+      "sha256": "5994b37e45f35fbef0260c22ce8bc718dcc0f33255ae5c6f748e2279f1402c5a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_track_metadata.py",
+      "unit": "TrackMetadataTests.test_empty_and_malformed_callbacks",
+      "sha256": "35ff3b476a6557ff68357326821454a1993423fd646dde7b8818f1506a4579ba",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    }
+  ]
+}

@@ -41,6 +41,7 @@
 #include <string_view>
 #include <deque>
 #include <thread>
+#include <type_traits>
 #include <vector>
 #include <sys/mman.h>
 #include <unistd.h>
@@ -2437,6 +2438,7 @@ public:
 
 irmel::CandidateObjectMessage rich_candidate_object_message();
 irmel::CandidateObjectPreProcMessage rich_candidate_preproc_message();
+std::vector<irmel::HotRegion> hot_region_domain();
 using ImagePreProcCallback =
     std::function<void(irmel::Channel&, const irmel::CandidateObjectPreProcMessage*)>;
 using ImageCandidateCallback =
@@ -3327,11 +3329,11 @@ public:
             message.setCandidateObjectPreProcs({});
             preproc_(*this, &message); // overflow: must not replace the first message
         }
-        if (scenario_ == "preproc44-bad-region") {
+        if (scenario_ == "preproc44-hot-region-domain") {
+            /* Every well-defined HotRegionTypeEnum value, after the rich
+             * message; see hot_region_domain. */
             auto header = message.getCandidateObjectHeader();
-            auto regions = header.getHotRegions();
-            regions.at(1).setType(static_cast<irmel::HotRegionTypeEnum>(4U));
-            header.setHotRegions(regions);
+            header.setHotRegions(hot_region_domain());
             message.setCandidateObjectHeader(header);
             preproc_(*this, &message);
         }
@@ -5475,6 +5477,45 @@ irmel::RequestSystemTrackData rich_request_system_track_data()
     return request;
 }
 
+/* NATIVE-QA-006. The pinned HotRegionTypeEnum is an unscoped enumeration
+ * WITHOUT a fixed underlying type. Its values are therefore exactly the
+ * smallest bit-field range holding its enumerators, 0..3 ([dcl.enum]/8), and a
+ * static_cast of any integer outside that range is undefined behavior
+ * ([expr.static.cast]/10). A well-defined provider cannot deliver a fifth
+ * value, so no fixture may construct one. These assertions fail to compile if
+ * the pinned type ever gains a fixed underlying type or different values, at
+ * which point an out-of-domain fixture would become well-defined again. */
+template <typename Enum>
+concept fixed_underlying_type = requires { Enum{std::underlying_type_t<Enum>{}}; };
+static_assert(std::is_enum_v<irmel::HotRegionTypeEnum> &&
+              !fixed_underlying_type<irmel::HotRegionTypeEnum>);
+static_assert(irmel::HOTREGIONTYPE_INVALID == 0 && irmel::HOTREGIONTYPE_FLARE == 1 &&
+              irmel::HOTREGIONTYPE_SOLAR == 2 && irmel::HOTREGIONTYPE_MASK == 3);
+
+/* Every published HotRegionTypeEnum alternative, INVALID included, in
+ * declaration order. Each type is written through the published setType
+ * setter. Entry i carries geometry 0xF000 + 0x100 * i + 1 .. + 5 (size, top,
+ * left, right, bottom): all distinct and above INT16_MAX, so a type/position
+ * mix-up, a field swap or a signed 16-bit narrowing cannot pass. */
+std::vector<irmel::HotRegion> hot_region_domain()
+{
+    constexpr std::array kinds{irmel::HOTREGIONTYPE_INVALID, irmel::HOTREGIONTYPE_FLARE,
+                               irmel::HOTREGIONTYPE_SOLAR, irmel::HOTREGIONTYPE_MASK};
+    std::vector<irmel::HotRegion> regions;
+    for (std::size_t index = 0; index < kinds.size(); ++index) {
+        const auto base = static_cast<std::uint16_t>(0xF000U + 0x100U * index);
+        irmel::HotRegion region;
+        region.setType(kinds[index]);
+        region.setSize(static_cast<std::uint16_t>(base + 1U));
+        region.setTop(static_cast<std::uint16_t>(base + 2U));
+        region.setLeft(static_cast<std::uint16_t>(base + 3U));
+        region.setRight(static_cast<std::uint16_t>(base + 4U));
+        region.setBottom(static_cast<std::uint16_t>(base + 5U));
+        regions.push_back(region);
+    }
+    return regions;
+}
+
 /* Distinctive rich CandidateObjectMessage, built through published setters
  * only. Every scalar is unique so a swapped field, a narrowed width, a lost
  * sign, or a float/double confusion cannot pass.
@@ -6405,15 +6446,14 @@ public:
             candidate_callback_(*this, &message);
             return;
         }
-        if (scenario_ == "track-candidate-bad-region") {
-            /* One past MASK: upstream declares no MaxExclusive value. */
+        if (scenario_ == "track-candidate-hot-region-domain") {
+            /* Every well-defined HotRegionTypeEnum value; see
+             * hot_region_domain. */
             auto message = rich_candidate_object_message();
             auto header = message.getHeader();
-            std::vector<irmel::HotRegion> regions = header.getHotRegions();
-            regions[1].setType(static_cast<irmel::HotRegionTypeEnum>(4U));
-            header.setHotRegions(regions);
+            header.setHotRegions(hot_region_domain());
             message.setHeader(header);
-            record("track_candidate_emitted_bad_region");
+            record("track_candidate_emitted_hot_region_domain");
             candidate_callback_(*this, &message);
             return;
         }
@@ -6504,15 +6544,14 @@ public:
             preproc_callback_(*this, nullptr);
             return;
         }
-        if (scenario_ == "track-preproc-bad-region") {
-            /* One past MASK: upstream declares no MaxExclusive value. */
+        if (scenario_ == "track-preproc-hot-region-domain") {
+            /* Every well-defined HotRegionTypeEnum value; see
+             * hot_region_domain. */
             auto message = rich_candidate_preproc_message();
             auto header = message.getCandidateObjectHeader();
-            std::vector<irmel::HotRegion> regions = header.getHotRegions();
-            regions[1].setType(static_cast<irmel::HotRegionTypeEnum>(4U));
-            header.setHotRegions(regions);
+            header.setHotRegions(hot_region_domain());
             message.setCandidateObjectHeader(header);
-            record("track_preproc_emitted_bad_region");
+            record("track_preproc_emitted_hot_region_domain");
             preproc_callback_(*this, &message);
             return;
         }

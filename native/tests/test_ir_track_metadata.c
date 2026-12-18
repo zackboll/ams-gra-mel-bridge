@@ -711,15 +711,68 @@ static int test_candidate_registration_failures(void)
 
 /* Each malformed CandidateObjectMessage is counted once, enqueues nothing, and
  * leaves the subscription usable. Reuses the shared malformed harness, which
- * asserts exactly received=1, dropped=0, malformed=1. */
+ * asserts exactly received=1, dropped=0, malformed=1.
+ *
+ * NATIVE-QA-006: no HotRegionTypeEnum value outside 0..3 is constructed here.
+ * The pinned enum has no fixed underlying type, so such a value cannot exist in
+ * a well-defined provider; the former "bad-region" fixture was itself
+ * undefined behavior. The defensive native range check stays in production
+ * unchanged, but no well-defined fixture can reach it. */
 static int test_candidate_malformed(void)
 {
     /* Null payload. */
     CHECK(malformed_scenario("track-candidate-null") == EXIT_SUCCESS);
     /* numberOfCOs = 901 > MAX_CANDIDATE_OBJECTS. */
     CHECK(malformed_scenario("track-candidate-too-many") == EXIT_SUCCESS);
-    /* HotRegion enum one past MASK. */
-    CHECK(malformed_scenario("track-candidate-bad-region") == EXIT_SUCCESS);
+    return EXIT_SUCCESS;
+}
+
+#include "check_hot_region_domain.h"
+
+/* NATIVE-QA-006: every published HotRegionTypeEnum alternative, INVALID
+ * included, is accepted, counted as an ordinary event and converted to its
+ * exact upstream value and geometry. Every non-HotRegion field of the rich
+ * message is unchanged, so only the region vector differs from the rich
+ * fixture. */
+static int test_candidate_hot_region_domain(void)
+{
+    ams_mel_session *session = NULL;
+    ams_mel_ir_track *track = NULL;
+    ams_mel_ir_track_metadata *metadata = NULL;
+    ams_mel_ir_track_metadata_event *event = NULL;
+    const ams_mel_ir_track_metadata_event_v2 *view = NULL;
+    const ams_mel_ir_candidate_object_message_v1 *message;
+    CHECK(open_track("track-candidate-hot-region-domain", &session, &track) ==
+          EXIT_SUCCESS);
+    CHECK(ams_mel_ir_track_metadata_open(track, 4U, &metadata, NULL, 0, NULL) ==
+          AMS_MEL_OK);
+    CHECK(counters_are(metadata, 1U, 0U, 0U) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_track_metadata_receive(metadata, 0U, &event, NULL, 0, NULL) ==
+          AMS_MEL_OK);
+    CHECK(ams_mel_ir_track_metadata_event_view_v2(event, &view, NULL, 0, NULL) ==
+          AMS_MEL_OK);
+    CHECK(view->base.kind == AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE);
+    message = &view->candidate_object_message;
+    CHECK(check_hot_region_domain(&message->hot_regions) == EXIT_SUCCESS);
+    CHECK(message->header.number_of_cos == 3U);
+    CHECK(message->header.stack_frame_index == 0xBEEFU);
+    CHECK(message->header.cfar == 1.5309e-7F);
+    CHECK(message->header.validity_flag_bitfield == 0xA5C3U);
+    CHECK(message->header.tov_utc_ns == INT64_C(-4433221100998877));
+    CHECK(message->inertial_state.system_time_ns == INT64_C(-1122334455667788));
+    CHECK(message->inertial_state.uncertainties.platform_uncertainties == 0xDEADBE02U);
+    CHECK(message->candidate_objects.size == 3U);
+    CHECK(message->candidate_objects.data != NULL);
+    CHECK(message->candidate_objects.data[2].sensor_index == 0x22220002U);
+    CHECK(ams_mel_ir_track_metadata_event_close(&event, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(event == NULL);
+    CHECK(ams_mel_ir_track_metadata_receive(metadata, 0U, &event, NULL, 0, NULL) ==
+          AMS_MEL_TIMEOUT);
+    CHECK(event == NULL);
+    CHECK(counters_are(metadata, 1U, 0U, 0U) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_track_metadata_close(&metadata, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_track_close(&track, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
     return EXIT_SUCCESS;
 }
 
@@ -1261,13 +1314,62 @@ static int test_preproc_registration_failures(void)
 
 /* Each malformed PreProc message is counted once, enqueues nothing, and leaves
  * the subscription usable. Reuses the shared malformed harness, which asserts
- * exactly received=1, dropped=0, malformed=1. */
+ * exactly received=1, dropped=0, malformed=1. No out-of-domain
+ * HotRegionTypeEnum is constructed; see test_candidate_malformed. */
 static int test_preproc_malformed(void)
 {
     /* Null payload. */
     CHECK(malformed_scenario("track-preproc-null") == EXIT_SUCCESS);
-    /* HotRegion enum one past MASK. */
-    CHECK(malformed_scenario("track-preproc-bad-region") == EXIT_SUCCESS);
+    return EXIT_SUCCESS;
+}
+
+/* NATIVE-QA-006: the PreProc kind shares the HotRegion copy, and accepts and
+ * converts every published HotRegionTypeEnum alternative exactly like the
+ * candidate kind. The header count/vector size independence and every
+ * PreProc entry are unchanged from the rich fixture. */
+static int test_preproc_hot_region_domain(void)
+{
+    ams_mel_session *session = NULL;
+    ams_mel_ir_track *track = NULL;
+    ams_mel_ir_track_metadata *metadata = NULL;
+    ams_mel_ir_track_metadata_event *event = NULL;
+    const ams_mel_ir_track_metadata_event_v3 *view = NULL;
+    const ams_mel_ir_candidate_object_preproc_message_v1 *message;
+    size_t index;
+    CHECK(open_track("track-preproc-hot-region-domain", &session, &track) ==
+          EXIT_SUCCESS);
+    CHECK(ams_mel_ir_track_metadata_open(track, 4U, &metadata, NULL, 0, NULL) ==
+          AMS_MEL_OK);
+    CHECK(counters_are(metadata, 1U, 0U, 0U) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_track_metadata_receive(metadata, 0U, &event, NULL, 0, NULL) ==
+          AMS_MEL_OK);
+    CHECK(ams_mel_ir_track_metadata_event_view_v3(event, &view, NULL, 0, NULL) ==
+          AMS_MEL_OK);
+    CHECK(view->base.base.kind ==
+          AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_PREPROC_MESSAGE);
+    message = &view->candidate_object_preproc_message;
+    CHECK(check_hot_region_domain(&message->hot_regions) == EXIT_SUCCESS);
+    CHECK(message->header.number_of_cos == 3U);
+    CHECK(message->header.stack_frame_index == 0xC0DEU);
+    CHECK(message->header.cfar == 2.7183e-6F);
+    CHECK(message->header.validity_flag_bitfield == 0x5A3CU);
+    CHECK(message->header.tov_utc_ns == INT64_C(-9988776655443322));
+    CHECK(message->inertial_state.system_time_ns == INT64_C(-5544332211009988));
+    CHECK(message->inertial_state.uncertainties.platform_uncertainties == 0xFEEDBEE2U);
+    CHECK(message->candidate_object_preprocs.size == 2U);
+    CHECK(message->candidate_object_preprocs.data != NULL);
+    for (index = 0; index < 2U; ++index)
+        CHECK(check_preproc_tail(&message->candidate_object_preprocs.data[index], index) ==
+              EXIT_SUCCESS);
+    CHECK(ams_mel_ir_track_metadata_event_close(&event, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(event == NULL);
+    CHECK(ams_mel_ir_track_metadata_receive(metadata, 0U, &event, NULL, 0, NULL) ==
+          AMS_MEL_TIMEOUT);
+    CHECK(event == NULL);
+    CHECK(counters_are(metadata, 1U, 0U, 0U) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_track_metadata_close(&metadata, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_track_close(&track, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
     return EXIT_SUCCESS;
 }
 
@@ -1593,6 +1695,7 @@ int main(void)
     CHECK(test_candidate_async() == EXIT_SUCCESS);
     CHECK(test_candidate_registration_failures() == EXIT_SUCCESS);
     CHECK(test_candidate_malformed() == EXIT_SUCCESS);
+    CHECK(test_candidate_hot_region_domain() == EXIT_SUCCESS);
     CHECK(test_candidate_overflow() == EXIT_SUCCESS);
     CHECK(test_candidate_mixed_fifo() == EXIT_SUCCESS);
     /* @Optional CandidateObjectPreProcMessage. */
@@ -1602,6 +1705,7 @@ int main(void)
     CHECK(test_preproc_async() == EXIT_SUCCESS);
     CHECK(test_preproc_registration_failures() == EXIT_SUCCESS);
     CHECK(test_preproc_malformed() == EXIT_SUCCESS);
+    CHECK(test_preproc_hot_region_domain() == EXIT_SUCCESS);
     CHECK(test_preproc_overflow() == EXIT_SUCCESS);
     CHECK(test_preproc_mixed_fifo() == EXIT_SUCCESS);
     /* Task 029F ABI versioning: v1 is frozen, v2 is additive. */
