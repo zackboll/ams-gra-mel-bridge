@@ -126,7 +126,8 @@ run in the full suite, with no new acquisition coverage here.
 
 The compiled, public-only
 [Ada lifecycle example](../ada/tests/src/ams_mel_ir_channel_lifecycle_example.adb)
-is part of `/ada/tests/ams_mel_tests.gpr` and run by `/scripts/test_ada.sh`. It
+is part of [the Ada test project](../ada/tests/ams_mel_tests.gpr) and run by
+[the Ada regression script](../scripts/test_ada.sh). It
 takes the mock provider library path, demonstrates parent-first ownership,
 typed attach/enable, common Disable, re-enable and explicit Close in all nine
 profiles, and verifies Ada receives the native refusal diagnostic.
@@ -157,3 +158,25 @@ sanitizer execution passed without a flags or source exemption.
 | Release C11 `ctest -R '^ir_channel_lifecycle_' --output-on-failure` | 57/57 passed. |
 | Clang 19 ASan, ASan+UBSan and TSan, `ctest --repeat until-fail:3` focused on `ir_channel_lifecycle_`, `ir_stacked_foundation_(open-enable-close\|close-before-enable)`, `channel_disable_acquisition_cycles`, `ir_stack_listener_thread_fifo` | 61 cases × 3 executions per build, all passed. `-O1 -g1 -fno-omit-frame-pointer -fno-sanitize-recover=all -fsanitize=…`; leak checks enabled on both ASan builds. Full native TSan is a separate QA campaign. |
 | Baseline and candidate Debug production `nm -D --defined-only`, ignoring addresses and comparing name, type and version; checked native headers, export map and Ada public sources against main | Identical 384 `AMS_MEL_0.1` symbols, unchanged public declarations/layout sources. |
+| `make test-native` | 1,461/1,461 passed (Debug). |
+| Production CMake `AMS_MEL_BUILD_TESTS=OFF`, `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`, then `ctest --output-on-failure` | 22/22 passed against test providers, with no facade test hooks. |
+| `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`; `alr -C ada/tests exec -- gprbuild -p -j8 -P <Ada test project> ams_mel_ir_channel_lifecycle_example.adb` | Formatting and annotations passed (zero changed public Ada declarations). The linked Ada example passed all nine profiles against the production facade. |
+| `alr -C ada build`; `alr -C ada/tests run` | Both passed. The Alire run covers `ams_mel_smoke`; the compiled standalone matrix is separately exercised as above and by `make test-ada`. |
+| `python3 -W error -m unittest discover -s python/tests -v` and `python3 -W error -m compileall -q python/ams_mel` | 1,393 tests passed, with a fixed copy of the test facade and mock libraries. |
+| `cargo test --manifest-path rust/Cargo.toml --workspace --offline`; `cargo fmt --manifest-path rust/Cargo.toml --all -- --check` | 1,176 passed, 19 ignored, no failures; formatting passed. Same fixed fixture set as Python. |
+| `make test-policy`, `make check-mel-api-coverage`, `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed. The delta contains just the Enable promotion, partial-limit clarifications and the consequent native Channel interface roll-up. |
+| Pinned GNATdoc 26.0.0 and GNAT 16.1.0: `docs/tools/docs_ci.py build` and `verify --manifest-sha …` under the pinned Alire documentation toolchain | Generation and independent artifact verification passed at implementation commit `297407c499e8626be36e97500d6efc3a8b22b304`. Manifest `d2b8ba940ae6899d0bc8e0a21435866998724e72af8438abe410ca2f2c58cb7c`; 3,434 files, 5,688/5,700 documented elements, 125 informational warnings. No public spec changed. |
+
+First-attempt language and link failures are retained locally. An Ada link was
+started while the production facade was being rebuilt; completing that build
+before linking resolved it. Python and Rust attempts overlapping native build
+tree reconfiguration saw missing/truncated libraries and binaries; serial or
+immutable-fixture runs eliminated those errors. The first Python run also
+failed two existing Buffer and CameraProtect cases during rebuild overlap;
+both passed in the independently built refreshed baseline and in the complete
+isolated candidate run. That does not establish a baseline defect or turn the
+initial failures into passes. The first `make check` wrapper omitted `make -C`
+after entering the Alire crate and did not execute the target. The first
+integrated coverage check on edited sources correctly refused stale evidence
+before the task record was added. No policy exceptions or test suppressions
+were added.
