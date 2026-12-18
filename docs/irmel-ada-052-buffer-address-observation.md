@@ -71,6 +71,13 @@ updates are limit and evidence revisions only. No coverage credit changes for
 release, generic Config attachment, Control detachment, ordinary or stacked
 image delivery, GPU/RDMA storage, or the Rust/Python safe surfaces.
 
+The integrated evidence resolver now accepts a separately scoped secondary ABI
+for a direct partial native operation. Here it verifies that the frozen
+`get_info` definition still calls each exact pinned getter, alongside the
+new primary ABI. This keeps already-reviewed Python `info()` evidence valid
+without claiming that Python exposes offsets. Missing scopes, duplicate paths,
+and a compiled but unrelated storage ABI are rejected by negative controls.
+
 ## Qualification ledger
 
 All Buffer address fixtures are deterministic and synthetic. The C regression
@@ -78,3 +85,36 @@ compares the observation to test-provider logs of the actual getter returns;
 the bridge contains no fixture dispatch. Ada tests exercise value conversion,
 inactive-offset rejection, existing storage operations and ownership restrictions.
 No hardware, Squall, real provider, or whole-repository TSan qualification is claimed.
+
+Base: `245ee83e695e2aa531852f734a5e771d6baf8ba4`, including #347 at
+`b302f259b73dbacbcb29e21670a5c4831878fad3` and Python checkout #343. Open
+native QA #341 touches C2 metadata and shares the CMake file, not the Buffer
+target or implementation. No changes were made to either PR's branch.
+
+| Command or gate | Result |
+| --- | --- |
+| `make test-native` | 1,470/1,470, including nine new address cases. |
+| Clang 19 ASan, ASan+UBSan and TSan, `ctest --repeat until-fail:3` | 18/18 cases × 3 per build, focused on `ir_buffer_addresses_` and registration retain/reentry callbacks. Both ASan builds used `detect_leaks=1`; no suppression. |
+| Production Release: `AMS_MEL_BUILD_TESTS=OFF`, `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`; `ctest --output-on-failure` | 22/22 shutdown cases. Separately linked strict C11 `-O2 -DNDEBUG` regression against that facade: 9/9 address cases. |
+| `nm -D --defined-only`, `readelf -d`, strict C11 `_Generic` and record layout probes | 384 → 385 versioned exports, exactly one addition; `libams_mel_c.so.0` unchanged. Old and new Buffer layouts verified by C, ctypes and Rust sys. |
+| Rust workspace `cargo test --locked --offline --manifest-path rust/Cargo.toml --workspace`, rustfmt, and Clippy with `-D warnings` | 1,176 passed, 19 ignored, zero failures; formatting and lint passed. |
+| Python `python3 -W error -m unittest discover -s python/tests -v` and `compileall` | 1,437 run on the final native fixture snapshot, two failures in existing suites. Both Buffer ABI tests pass, and compileall passes. `stacked-keepalive-throw` aborted in 8/12 focused main runs and 12/12 candidate runs; `finalize-observer` CameraProtect segfaulted in 1/12 in each. Both reproduce with main's unchanged native/provider sources and are not counted as passes. |
+| `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed` | Passed; five public declarations inspected, zero annotation gaps. Standalone production-linked example printed `Image start byte offset: 7`. |
+| `python3 scripts/check_mel_api_coverage.py`, `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed. Four limitation changes; no regressions, denominator, exclusion, promotion or qualification changes. |
+| `make test-docs-ci`, source integrity, final newlines, `git diff --check` | Passed; 827 vendor files and eight workflows verified. Vendor tree unchanged. |
+
+First-attempt results were retained: the interactive tool time budget expired
+during the first formatter launch; a logged formatter run succeeded. Initial
+annotation checks rejected the public variant, then required a field tag for
+the private discriminant. The first ASan and ASan+UBSan runs flagged the
+permanently retained fixture's graph; the final test verifies refusal, explicitly
+drops the test-provider reference, and verifies ordinary closure without disabling
+leak detection. Rust initially failed the stale 384-export assertions. The first
+Python run failed the legacy layout probe output contract and the existing
+StackedImage subprocess; legacy probe output is now unchanged by default.
+Early coverage checks rejected unreviewed declarations, stale shared scopes and
+the unrecognized second native ABI before the corresponding evidence was added.
+The first docs wrapper selected a development enhancer rather than pinned 0.1.8;
+the second was invalidated by a concurrent HEAD change. The next run used a
+detached source tree and the pinned tools. No test, coverage or sanitizer
+exception was introduced to accept the feature.
