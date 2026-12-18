@@ -3835,9 +3835,64 @@ static int test_release_slot_admission_control(void)
     return EXIT_SUCCESS;
 }
 
+static int test_frame_release_result(const char *scenario, uint32_t release,
+                                     uint32_t cleanup)
+{
+    ams_mel_session *session = NULL;
+    ams_mel_ir_stream *stream = NULL;
+    ams_mel_ir_frame_snapshot *first = NULL, *second = NULL;
+    ams_mel_ir_release_result_v1 observed = {99, 99, 99, 99};
+    ams_mel_ir_stream_config_v1 config = configuration();
+    const int sibling = !strcmp(scenario, "release053-frame-deferred");
+    config.buffer_count = 2;
+    config.queue_capacity = 2;
+    CHECK(open_stream(scenario, &session, &stream, &config) == EXIT_SUCCESS);
+    const unsigned long before = mock_pool_releases();
+    CHECK(ams_mel_ir_stream_start(stream, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_stream_receive_snapshot(stream, 1000, &first, NULL, 0, NULL) == AMS_MEL_OK);
+    if (sibling)
+        CHECK(ams_mel_ir_stream_receive_snapshot(stream, 1000, &second, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_frame_snapshot_close_v1(&first, NULL, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(ams_mel_ir_frame_snapshot_close_v1(&first, &observed, NULL, 1, NULL) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(first && observed.release_kind == 99);
+    CHECK(ams_mel_ir_stream_close(&stream, NULL, 0, NULL) == AMS_MEL_OK && !stream);
+    CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_frame_snapshot_close_v1(&first, &observed, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(!first && observed.release_kind == release && observed.image_cleanup == cleanup);
+    CHECK(observed.has_provider_return == (uint32_t)(release != AMS_MEL_IR_RELEASE_EXCEPTION));
+    CHECK(observed.provider_return == (release == AMS_MEL_IR_RELEASE_REFUSED ? UINT32_MAX : 0));
+    const ams_mel_ir_release_result_v1 saved = observed;
+    CHECK(ams_mel_ir_frame_snapshot_close_v1(&first, &observed, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(observed.release_kind == AMS_MEL_IR_RELEASE_NO_OPERATION && !observed.has_provider_return);
+    CHECK(observed.image_cleanup == AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED);
+    if (release == AMS_MEL_IR_RELEASE_SUCCEEDED && cleanup != AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED)
+        CHECK(mock_pool_releases() == before + 1UL);
+    if (release != AMS_MEL_IR_RELEASE_SUCCEEDED) {
+        CHECK(mock_failed_buffer_alive() == 1 && mock_failed_release_attempts() == 1UL);
+        mock_failed_release_reset();
+    }
+    if (sibling) {
+        CHECK(ams_mel_ir_frame_snapshot_close_v1(&second, &observed, NULL, 0, NULL) == AMS_MEL_OK);
+        CHECK(!second && observed.release_kind == AMS_MEL_IR_RELEASE_SUCCEEDED);
+        CHECK(observed.image_cleanup == AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED);
+        CHECK(saved.image_cleanup == AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED);
+    }
+    return EXIT_SUCCESS;
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 2 && !strcmp(argv[1], "float32")) return test_float32();
+    if (argc == 2 && !strcmp(argv[1], "release-result")) {
+        CHECK(test_frame_release_result("release053-frame-deferred", AMS_MEL_IR_RELEASE_SUCCEEDED,
+            AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED) == EXIT_SUCCESS);
+        CHECK(test_frame_release_result("release053-frame-detach", AMS_MEL_IR_RELEASE_SUCCEEDED,
+            AMS_MEL_IR_RELEASE_CLEANUP_FAILED) == EXIT_SUCCESS);
+        CHECK(test_frame_release_result("release053-frame-unknown", AMS_MEL_IR_RELEASE_REFUSED,
+            AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED) == EXIT_SUCCESS);
+        return test_frame_release_result("release053-frame-throw", AMS_MEL_IR_RELEASE_EXCEPTION,
+            AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED);
+    }
     CHECK(argc == 1);
     if (getenv("AMS_MEL_TEST_F24_LATE_NAV_ONLY"))
         return test_late_callback_close(2);

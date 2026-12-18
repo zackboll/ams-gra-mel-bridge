@@ -74,6 +74,12 @@ package AMS.MEL.IR.Image.Checkouts is
    --  @exception Provider_Error Release failed or threw; actual Return is reported
    --  when available, otherwise the explicit no-Return sentinel is reported.
 
+   procedure Close_With_Result (Lease : in out Checkout_Lease; Result : out Release_Result);
+   --  Uses the same one-shot release and conservative retention as Close. This lease
+   --  close does not run Image cleanup. Do not race operations on the same lease.
+   --  @param Lease Owner consumed except on local rejection.
+   --  @param Result Independent observation of this release, with Image cleanup Not_Observed.
+
    procedure Close (Receiver : in out Checkout_Receiver);
    --  Stop admission, wake waiters and drain queued wrappers through the same
    --  release engine. Live leases survive. No Disable, unregister or detach.

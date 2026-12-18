@@ -8,9 +8,9 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "file",
-      "sha256": "fc68f6fe26c69b1101c3d14f817d83de8c78e02afbff831d677a92793f236c6d",
+      "sha256": "be5f6f0542379dec89428045ddd142af34400a80af1e8216fb2f1a1f8769115d",
       "predecessors": [
-        "irmel-ada-052"
+        "irmel-ada-053"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
@@ -124,9 +124,9 @@
     {
       "path": "native/CMakeLists.txt",
       "unit": "file",
-      "sha256": "ac7da1758eea845226522a127710372b3dc2357108f37d83204c0d7ef12d2127",
+      "sha256": "1ff2633371e33fd85e2185df4bfb652f87124b133a6593bd6f533618d9d67721",
       "predecessors": [
-        "irmel-ada-052"
+        "irmel-ada-053"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",

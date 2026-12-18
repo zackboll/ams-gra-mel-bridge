@@ -77,6 +77,16 @@ package body AMS.MEL.IR.Image.Checkouts is
       Check (Code, Result);
    end Close;
 
+   procedure Close_With_Result (Lease : in out Checkout_Lease; Result : out Release_Result) is
+      Raw  : aliased C.IR_Release_Result_V1 := (others => 0);
+      Code : Interfaces.Integer_32;
+   begin
+      Code :=
+        C.IR_Image_Checkout_Lease_Close_V1
+          (Lease.Owner.Handle'Access, Raw'Access, System.Null_Address, 0, null);
+      Result := Decode_Release (Code, Raw);
+   end Close_With_Result;
+
    procedure Close (Receiver : in out Checkout_Receiver) is
    begin
       Check (C.IR_Image_Checkout_Close (Receiver.Handle'Access, System.Null_Address, 0, null));

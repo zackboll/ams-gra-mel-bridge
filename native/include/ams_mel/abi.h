@@ -181,6 +181,31 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_image_checkout_close(
 AMS_MEL_API ams_mel_status_t ams_mel_ir_image_checkout_lease_close(
     ams_mel_ir_image_checkout_lease **lease, uint32_t *provider_return,
     char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Observations of this close only. Refusal/exception does not establish that
+ * the provider took back ownership. UNCERTAIN means no provider result was
+ * obtained and a hand-back could not be established. */
+#define AMS_MEL_IR_RELEASE_NO_OPERATION UINT32_C(0)
+#define AMS_MEL_IR_RELEASE_SUCCEEDED UINT32_C(1)
+#define AMS_MEL_IR_RELEASE_REFUSED UINT32_C(2)
+#define AMS_MEL_IR_RELEASE_EXCEPTION UINT32_C(3)
+#define AMS_MEL_IR_RELEASE_UNCERTAIN UINT32_C(4)
+#define AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED UINT32_C(0)
+#define AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED UINT32_C(1)
+#define AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED UINT32_C(2)
+#define AMS_MEL_IR_RELEASE_CLEANUP_FAILED UINT32_C(3)
+typedef struct ams_mel_ir_release_result_v1 {
+    uint32_t release_kind;
+    uint32_t has_provider_return; /* exactly 0 or 1 */
+    uint32_t provider_return;     /* exact Return when present; otherwise zero */
+    uint32_t image_cleanup;       /* not a Session shutdown status */
+} ams_mel_ir_release_result_v1;
+/* Non-OK reports local ABI rejection, leaving the lease and result unchanged.
+ * OK publishes an observation and consumes a non-null lease even on provider
+ * failure; a null lease gives NO_OPERATION. Checkout lease closure does not
+ * run Image cleanup (always NOT_OBSERVED). No retry or delayed notification. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_image_checkout_lease_close_v1(
+    ams_mel_ir_image_checkout_lease **lease, ams_mel_ir_release_result_v1 *result,
+    char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 typedef struct ams_mel_ir_frame_snapshot ams_mel_ir_frame_snapshot;
 typedef struct ams_mel_ir_image_metadata ams_mel_ir_image_metadata;
 typedef struct ams_mel_ir_image_metadata_event ams_mel_ir_image_metadata_event;
@@ -2467,6 +2492,14 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_frame_snapshot_view(
 AMS_MEL_API ams_mel_status_t ams_mel_ir_frame_snapshot_close(
     ams_mel_ir_frame_snapshot **snapshot, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Same result/consumption rules as checkout_lease_close_v1. Report the
+ * individual release separately from the existing final-child Image cleanup
+ * path. NOT_OBSERVED does not mean teardown completed or was required;
+ * DEFERRED means outstanding obligations blocked this cleanup attempt (which
+ * may remain blocked indefinitely). This never observes Session shutdown. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_frame_snapshot_close_v1(
+    ams_mel_ir_frame_snapshot **snapshot, ams_mel_ir_release_result_v1 *result,
+    char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
 AMS_MEL_API ams_mel_status_t ams_mel_ir_stream_get_counters(
     const ams_mel_ir_stream *stream,
