@@ -433,3 +433,112 @@ Outstanding gates:
 2. Independent re-review of the delivered HEAD.
 
 No merge.
+
+## IRMEL-ADA-049-R2 — qualification scope reconciliation
+
+The repository owner authorized a limited exception for PR #333: the original
+task-specific requirement for a completely passing native TSan matrix no longer
+blocks on independently established pre-existing baseline failures. A result is
+eligible only when the failure can be attributed to main, using the test or
+build target identity and the failure classification. This does not waive any
+repository-mandated local or hosted gate, focused Float32 TSan/ASan/UBSan, a new
+or not-yet-reconciled candidate finding, or independent review. The full native
+TSan matrix is still **not qualified**. No sanitizer or production test policy
+was changed, no suppressions were added, and failed or unbuilt tests are not
+passes. The records above retain their original results and dispositions.
+
+### Source identity and evidence reuse
+
+The ordinary, conflict-free merge `bc65924a100bc863f7589a481397345ea63e905b`
+has parents `ffa093fc99f4273d379e6e666deb0ec957b3fb25` (R1) and
+`19429bc184d2025bda64da0eca4e5de24ec5683d` (main, including #336), with tree
+`ae73102c4e1a770900f62d85eec198f17972cde7`. The main tree is
+`4f86d66f9ebfb286284ee34bc69098da34ad7d58`. The previous GitHub synthetic merge
+`858a3e6a2d69297733f9ea7bba911d416dc34806` uses the previous main and is not
+R2 qualification evidence. Exact delivered HEAD, GitHub's refreshed merge ref,
+hosted checks and final review are recorded on PR #333.
+
+The R1 candidate and the R2 integration have byte-identical `native/`, `ada/`
+and `rust/` trees, as do the respective R1 and R2 main revisions. The Float32
+private ctypes declaration, C/Python ABI probe and coverage record are also
+unchanged by R2. The main update is confined to Python implementation, tests
+and corresponding documentation/evidence. The native ABI and separate mock
+results can therefore be audited using the retained, revision-specific R1
+builds and logs; this is evidence reuse, not a claim of a fresh full rebuild of
+every sanitizer lane. `/tmp/q049` is preserved, and R2 logs and per-test
+classification tables are kept separately in `/tmp/q049-r2`.
+
+### Sanitizer evidence
+
+Using the unchanged R1 candidate native binaries, R2 ran
+`ctest --no-tests=error -R '^ir_float32_contract$' --repeat until-fail:100
+--output-on-failure` in each of four separate sanitizer trees. GCC `-O0` TSan,
+Clang `-O1` TSan, Clang ASan and Clang ASan+UBSan each passed **100/100** with
+zero reports. TSan, ASan and UBSan errors were fatal; the focused ASan lanes
+also had leak detection enabled. The historical full ASan lanes above are
+address/undefined-behavior checks, not a leak qualification for graphs that
+those tests deliberately retain. A fresh Clang `-O1 -fsanitize=undefined`
+Debug build of `test_ir_stream` and `mock_ir_provider` from the integrated R2
+tree also passed the same **100/100** focused runs with fatal UBSan.
+
+The broader comparison keys reports by **compiler/configuration, CTest name,
+and diagnostic class**, not exit code or total. The old logs retain the exact
+failure output. Missing executables and timeouts are separate classes, and a
+TSan exit after a C contract prints `PASS` is a failed test.
+
+- Full ASan reports on both revisions: the same five F5 ProductRx cases
+  (`rf-product-rx-{large,extra-large}-{registration-throw-active,mid-callback-close}`
+  and `rf-product-rx-extra-large-pages`), with `require_inaccessible` SEGVs.
+  Full combined ASan/UBSan adds the same two enum diagnostics on both:
+  `ir_image_candidate_preproc-malformed` and `ir_track_metadata_contract`,
+  `HotRegion.h:47`, `HotRegionTypeEnum` value 4.
+- Clang TSan F6 is a link failure, not an executed CTest failure. The retained
+  `cmake --build … -- -k` logs on both revisions identify all four allocation
+  binaries with duplicate allocation operators in `libclang_rt.tsan_cxx`:
+  `test_ir_discovery_allocation`, `test_image_checkout_allocation`,
+  `test_diagnostic_allocation` and `test_ir_buffer_allocation`. Their CTests
+  are **Not Run** on both. Fresh GCC `-O1` TSan builds of `mock_ir_provider`
+  stopped on both revisions with `-Werror=stringop-overread`, from the
+  existing malformed-image-flag fixture through `FrameHeader::setFlags` (F7).
+- The initial full TSan logs agree on the F2 C2-close use-after-free (19
+  named tests), F3 mock `bind` races (four named tests), F4
+  `image_checkout_wait-close`, F5 guard-page probes, and the F8 timeout in
+  `rf-job-interval-event-controls`. They also show first-report differences,
+  including reports of thread leaks on one revision and races on the other.
+  Such differences require classification and baseline evidence; matching
+  aggregate counts or matching the same test name is not sufficient.
+- The same `completion_probe.hpp:71`/`setenv` race in
+  `ir_track_system_response_contract` was observed on the candidate and
+  reproduced by direct invocation on the unmodified main native build under
+  Clang TSan. The separate mock Track thread leak is retained as a thread leak,
+  not relabelled as the environment race.
+- At this checkpoint, the Clang TSan exit-callback race in
+  `channel_disable_instrumentation_comms-close-reports` is not reconciled.
+  An exit-callback race in a different test, or a thread leak in the same
+  test, is not a baseline match. The first-report F1 difference for
+  `ir_track_update_timeout-then-success` is also subject to confirmation in
+  each compiler configuration; a subsequent clean run alone is insufficient.
+- Outstanding findings remain tracked in the
+  [NATIVE-QA-004 backlog](native-qa-004-tsan-c11-threads.md#remaining-tsan-findings-corrective-backlog)
+  (F1–F8), the [R1 Float32 ledger](#focused-float32-sanitizer-qualification)
+  (F9), and the [NATIVE-QA-002 ledger](native-qa-002-track-teardown.md) (the
+  invalid `HotRegionTypeEnum` diagnostics). F2 is a real production
+  use-after-free, not a TSan runtime limitation. The R2 comparison is not a
+  resolution of any of these findings.
+
+### Local checks and disposition
+
+On `bc65924a`, `make test-policy`, `MEL_BASE=origin/main make
+check-mel-api-coverage-delta` and `make check-ada-docs-changed` exited 0. The
+delta still has four limitation changes and no regressions, exclusions,
+denominator changes, promotions or qualification changes. The pinned
+GNATdoc current-source build and independent manifest verification exited 0
+(5,665/5,677 documented, 125 informational warnings; manifest SHA-256
+`e8492048c79cc20d21b72b182b4d6b10dd463aced83b53faccbe46ea56719de5`). This is
+local qualification only; it cannot authorize deployment.
+
+The R1 exact-HEAD Codex review completed with no findings; there were no open
+review threads at the start of R2. That review does not cover R2. Final
+readiness remains pending while the R2 comparison, gates and independent
+review are verified; the PR ledger records the disposition for the exact
+delivered HEAD. Nothing in this exception authorizes merging this PR.
