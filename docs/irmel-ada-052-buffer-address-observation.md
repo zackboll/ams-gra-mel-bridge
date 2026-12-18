@@ -94,6 +94,8 @@ target or implementation. No changes were made to either PR's branch.
 | Command or gate | Result |
 | --- | --- |
 | `make test-native` | 1,470/1,470, including nine new address cases. |
+| `make check` | Passed in an isolated checkout: build-tree isolation, native suite, formatting, full Ada smoke and public example, and final newlines. |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | Both passed after serializing native builds. Alire smoke includes the Buffer regression. |
 | Clang 19 ASan, ASan+UBSan and TSan, `ctest --repeat until-fail:3` | 18/18 cases × 3 per build, focused on `ir_buffer_addresses_` and registration retain/reentry callbacks. Both ASan builds used `detect_leaks=1`; no suppression. |
 | Production Release: `AMS_MEL_BUILD_TESTS=OFF`, `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`; `ctest --output-on-failure` | 22/22 shutdown cases. Separately linked strict C11 `-O2 -DNDEBUG` regression against that facade: 9/9 address cases. |
 | `nm -D --defined-only`, `readelf -d`, strict C11 `_Generic` and record layout probes | 384 → 385 versioned exports, exactly one addition; `libams_mel_c.so.0` unchanged. Old and new Buffer layouts verified by C, ctypes and Rust sys. |
@@ -101,6 +103,7 @@ target or implementation. No changes were made to either PR's branch.
 | Python `python3 -W error -m unittest discover -s python/tests -v` and `compileall` | 1,437 run on the final native fixture snapshot, two failures in existing suites. Both Buffer ABI tests pass, and compileall passes. `stacked-keepalive-throw` aborted in 8/12 focused main runs and 12/12 candidate runs; `finalize-observer` CameraProtect segfaulted in 1/12 in each. Both reproduce with main's unchanged native/provider sources and are not counted as passes. |
 | `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed` | Passed; five public declarations inspected, zero annotation gaps. Standalone production-linked example printed `Image start byte offset: 7`. |
 | `python3 scripts/check_mel_api_coverage.py`, `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed. Four limitation changes; no regressions, denominator, exclusion, promotion or qualification changes. |
+| `make check-mel-api-coverage`; `make test-policy` | Passed on stable sources; integrated coverage included 103 historical IR controls and 87 MEL controls. |
 | Pinned GNAT 16.1.0, GNATdoc 26.0.0, enhancer 0.1.8: `docs_ci.py build` and `verify --manifest-sha` | Both passed on detached implementation `97953db081e6bd7c65eacf137e8128e1cfae9568`. Manifest `680f2cc9eac541e3e294092b38db4f1b260916f48e913c69fb6c4eee7505941b`; 3,446 files, 5,703/5,715 documented elements, 125 informational warnings. |
 | `make test-docs-ci`, source integrity, final newlines, `git diff --check` | Passed; 827 vendor files and eight workflows verified. Vendor tree unchanged. |
 
