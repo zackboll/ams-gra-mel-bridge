@@ -712,3 +712,58 @@ policy does not make the optional full TSan matrix a gate here. These are
 recorded limitations, not passes or waived new failures; TSan qualification
 is not claimed, and no suppression or policy change was made. Logs, matching
 stacks and comparison-log hashes are in `/tmp/py-mel-046/r1/tsan/`.
+
+### Final integration of the StackedImage and Track changes
+
+The previous note-only candidate `7aa81de502fab3be5ae160a9974f063aefa951a4`
+(tree `23d9d8be6e585f1e09ba425431cef548a750b865`) passed its final checks
+against `a6c2035`. The next main refresh brought in IRMEL-ADA-050 and
+RUST-IR-048 (PRs #344 and #346). Ordinary merge
+`a46479e82e591536224dff26f658298098341298` (tree
+`ac7936a55cd0d67a60196390a390cf8d98c208a0`) incorporates main
+`88f98fe88ea63c55827cad5ff1d185506cf9e25d` (tree
+`5dd566adb92212246bb1807ec6fb9d9ed71b07f9`). The resulting native tree
+`b52466b235bd1f5745f17afa0d712735ef54039c` equals main's, as do the Ada,
+Rust, and raw Python IR FFI sources.
+
+Main added four StackedImage header listener exports and changed shared
+mock-provider and native test inputs. The Python FFI declarations bind the
+new symbols at import. The checkout implementation, both P2 corrections,
+checkout scenarios, and 119 scope checkpoints are unchanged. The previous
+results stand for their exact source identities; the changed binaries,
+compiled-mock and sanitizer dependencies, language interfaces, and docs
+bundle were qualified afresh. No Python StackedImage or Float32 acquisition
+was added. No optional TSan rerun was used to replace the earlier exit 8.
+
+| Gate on `a46479e` | Exit | Result |
+| --- | ---: | --- |
+| `make check` | 0 | Build-tree isolation, 22 production shutdown tests, 1,404 native contracts, Ada formatting and Ada suite |
+| Focused Python checkout and ABI | 0 | 45 tests |
+| Mutation runner | 0 | 20/20 caught, including separate receiver and lease recheck removal; intact and restored controls passed |
+| Compiled-mock lifetime repetitions | 0 | 18 scenarios, 216 isolated runs |
+| Full Python discovery and bytecode check | 0 | 1,436/1,436 tests; bytecode check passed |
+| Rust workspace | 0 | 1,176 passed, 19 ignored |
+| `alr -n -C ada build` and `alr -n -C ada/tests run` | 0 | Both passed |
+| Fresh Clang ASan/UBSan | 0 | 45 focused Python tests, 12 separately releasing Python scenarios with leak detection, six intentionally retaining scenarios; native checkout releasing and retaining groups and Image layout/Float32 tests passed |
+| Independent GCC Release production ABI | 0 | Byte-identical libraries, 384 versioned exports, SONAME `libams_mel_c.so.0`, identical dependencies, no RPATH/RUNPATH or test exports |
+| `make test-policy` and history-aware MEL delta | 0 | Includes IR and MEL coverage checks and docs tests; intended task decision only |
+| Pinned docs build, standalone manifest verification and Python runtime reference | 0 | All three passed |
+| Newline, source integrity, and `git diff --check` | 0 | Clean |
+
+Library SHA-256: `5d104cea01a745e21a42d6b76a52aa181dc890810735d716ddcae5312e721980`.
+Documentation manifest SHA-256:
+`67ede9f5ec326c31ca7c874f5ec45177a4f77c916e922d87d53c694a2f262107`.
+Commands, exit codes, hashes and logs: `/tmp/py-mel-046/r1/live-346/`.
+
+`test_stacked_keepalive_throw` passed in this full refreshed Python run as
+well. The original child abort remains unexplained and non-reproduced; this
+pass does not retroactively qualify that run. The earlier relink collision
+and private binary checksums are retained separately as described above.
+
+Against refreshed main, Python IR operation coverage remains 64/84 complete
+and rises from 74/84 to 75/84 mock-qualified. Only Python `Buffer::release()`
+changes from raw binding to partial (`mock_profile`) for opaque checkout.
+There are no unrelated regressions, denominator or exclusion changes, or
+unverified promotions. The delivery commit adds only this qualification note
+to the refreshed qualified tree; the PR records the delivery and synthetic
+merge identities. No real provider was tested.
