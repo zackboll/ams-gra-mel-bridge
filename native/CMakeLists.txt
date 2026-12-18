@@ -969,10 +969,16 @@ if(AMS_MEL_BUILD_TESTS)
         AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
     # Task 030B resolves the mock provider's deterministic backpressure probes
     # with dlsym/RTLD_NOLOAD against the already-loaded provider image.
-    target_link_libraries(test_ir_stream PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS})
+    # NATIVE-QA-004: threads come from tests/test_thread.h (public pthreads).
+    target_link_libraries(test_ir_stream PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS}
+        Threads::Threads)
     add_dependencies(test_ir_stream mock_ir_provider)
     ams_mel_warnings(test_ir_stream)
     add_test(NAME ir_stream_contract COMMAND test_ir_stream)
+    # NATIVE-QA-004: glibc C11 thrd_* bypass sanitizer thread interceptors.
+    add_test(NAME native_tests_no_c11_threads COMMAND ${CMAKE_COMMAND}
+        -DAMS_MEL_TEST_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_no_c11_threads.cmake)
 
     add_executable(test_ir_image_control tests/test_ir_image_control.c)
     target_compile_features(test_ir_image_control PRIVATE c_std_11)
@@ -989,7 +995,7 @@ if(AMS_MEL_BUILD_TESTS)
     set_target_properties(test_ir_image_metadata PROPERTIES C_EXTENSIONS OFF)
     target_compile_definitions(test_ir_image_metadata PRIVATE
         AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
-    target_link_libraries(test_ir_image_metadata PRIVATE ams_mel::ams_mel_c)
+    target_link_libraries(test_ir_image_metadata PRIVATE ams_mel::ams_mel_c Threads::Threads)
     add_dependencies(test_ir_image_metadata mock_ir_provider)
     ams_mel_warnings(test_ir_image_metadata)
     add_test(NAME ir_image_metadata_contract COMMAND test_ir_image_metadata)
