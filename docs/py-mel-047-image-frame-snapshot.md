@@ -114,3 +114,69 @@ python3 -W error python/examples/image_frame_snapshot.py
 
 The example reads and prints the owned value **after** Image Close, Session
 Close and the final native shutdown fence.
+
+## Qualification evidence
+
+The implementation candidate is `fbaf512221b2a3e1f1a44f5c975aa4dab4d7db7c`
+(tree `4c8b3a97465edb768187fa20fc0e71d35dc1c5ba`). Later qualification-note-only
+changes do not change the test or production source. The PR records the delivery
+and synthetic merge identities. Logs, separate source checkouts and binaries
+are under `/tmp/py-mel-047`, not tracked source paths.
+
+| Command / gate | Exit and result |
+| --- | --- |
+| `python3 -W error -m unittest -v test_ir_image_snapshot test_abi_ir test_image_stream test_ir_image_control test_ir_image_metadata test_ir_image_checkout test_checkout_abi` (test facade/mock) | 0; 180 tests |
+| `python3 -W error -m compileall -q python` | 0 |
+| `make check` | 0; both build-isolation orders, 22 production shutdown tests, 1,461 native contracts, Ada format check and Ada regressions (including IR coverage controls) |
+| `ctest --test-dir native/build-tests --output-on-failure -j 4` | 0; 1,461/1,461 |
+| `cargo test --manifest-path rust/Cargo.toml --workspace` (stable test facade) | 0; 1,176 passed, 19 ignored on repeat |
+| `alr -n -C ada build` | 0 |
+| Clang ASan/UBSan focused Python (`test_ir_image_snapshot test_ir_image_checkout test_checkout_abi`) | 0; 56 tests |
+| Same instrumentation with `ASAN_OPTIONS=detect_leaks=1:halt_on_error=1` and fresh subprocess caches | Each exit 0: rich, stopped FIFO drain, idle timeout, metadata coexistence, control-only, malformed-view cleanup, checkout coexistence and executable example |
+| Instrumented native CTest | `ir_stream_contract` exit 0 with leak checking off for its intentional retention fixtures; `ir_image_layout` and `image_checkout_normal` exit 0 with leak checking on |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | 0; one reviewed limitation update, no status or qualification change |
+| `python3 scripts/check_final_newlines.py`; `python3 scripts/check_doc_source_integrity.py`; `git diff --check origin/main HEAD` | 0 each on the corrected candidate |
+
+Toolchain: Python 3.13.5, GCC 14.2.0, Clang 19.1.7, CMake 3.31.6,
+Rust 1.98.1, Alire 2.1.1; pinned documentation GNAT 16.1.0, GPRbuild 26.0.0,
+GNATdoc 26.0.0 and Ada GNATdoc Enhancer 0.1.8.
+
+Independently built source archives of main and the feature using
+`cmake -DCMAKE_BUILD_TYPE=Release -DAMS_MEL_BUILD_TESTS=OFF` followed by
+`cmake --build <build-dir> --parallel 2`. Native tree
+`98fab43ea5e985e6ec1cd7a026949dcb642a1c99` is identical, as are Ada and Rust
+trees. The two production binaries have SHA-256
+`1561eb59005631e29a49d245182386eee110dedd92c2de142d6c520587b2959f`.
+The `readelf` comparison found 384 identical `AMS_MEL_0.1` exports, the same
+`libams_mel_c.so.0` SONAME and dependencies, and no test exports, RPATH or
+RUNPATH. Native headers, export maps, vendor sources and dependency pins are
+unchanged. The sanitizer test facade and mock hashes are respectively
+`4a6398260add3a36a3b224221e3ea54978ce820ac8547ccedb4f0e129523161e` and
+`3f6137dcc63c32dae6d9954f1672c38539e897ce1b05de3e0fe5346340fedfed`.
+
+Coverage before → after: Python IR operations 64/84 → 64/84 (mock-qualified
+75 → 75), representations 13/117 → 13/117 (17 → 17), acquisition 2/10 → 2/10
+(3 → 3); pooled Python operations 66/311 → 66/311 and representations
+18/320 → 18/320. There were zero regressions, denominator changes, exclusion
+changes, or unverified promotions. The scoped record preserves the live
+predecessors including the checkout `ImageStream` export, native transport
+contracts and shared compiled ctypes layout tests.
+
+Earlier attempts remain in the logs. A Rust link failed (exit 101) while the
+contract facade was being relinked. A subsequent Rust run (exit 101) saw an
+unrelated `multiple_c2_views_are_independent_and_weak` log-order assertion:
+`completion_owner_destroyed_2` was appended after the required unload event.
+The stable rerun passed without source or assertion changes. Initial full
+Python discovery (exit 1, 1,447 tests, 14 failures) overlapped relinking and
+source edits; the affected ABI-link and import failures are invalid evidence.
+Two independent teardown failures were investigated with identical frozen
+native artifacts on both trees: the camera `finalize-observer` child segfaulted
+in 2/8 unchanged-main runs and 0/8 feature runs; StackedImage
+`stacked-keepalive-throw` aborted in 1/32 unchanged-main runs and 0/32 feature
+runs, after passing 8/8 in the initial retry on each tree. The failure modes
+exist on the baseline; no unrelated teardown changes were made. An early
+sanitizer invocation that modified the environment during process lifetime
+reported a Python allocator leak (741 bytes); the established fixed-lifetime
+log/fresh-cache runner reported no leaks in the fully releasing cases above.
+The standalone first newline check failed before the missing terminators were
+added; the corrected full `make check` and standalone check passed.
