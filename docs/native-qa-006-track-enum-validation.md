@@ -274,5 +274,86 @@ checkpoint. `native-qa-006.json` attests each one, with `affected` limited to
 the Track/Image candidate registrations and the `CandidateObjectHeader`,
 `CandidateObjectMessage`, `CandidateObjectPreProcMessage`, `HotRegion` and
 `HotRegionTypeEnum` representations they exercise.
-`native/tests/mock_provider.cpp#file` succeeds its current tip,
-`irmel-ada-050-r1`; every other unit succeeds `baseline`.
+After integration with main `245ee83e` (#343 PY-MEL-046, #347 IRMEL-ADA-051),
+`native/tests/mock_provider.cpp#file` succeeds the current tip
+`irmel-ada-051`. `native/CMakeLists.txt#file`, also changed by #347, gains
+its own checkpoint succeeding `irmel-ada-051`. Every other unit succeeds
+`baseline`. The first post-merge checker run failed with `contradictory
+evidence for ('native/tests/mock_provider.cpp', 'file')` and the second with
+`native/CMakeLists.txt#file` requiring review; both logs are kept. The
+integrated summary table is byte-identical to refreshed main's (SHA-256
+`817b9f2bd90b368587e2e9db0ba866ce3a759f271730ea7b1082a63a16a166a5`), with
+the same Track 8/8, Track-specific Rust 0/6 and Rust IR inherited 53/56.
+
+## Integration
+
+`origin/main` advanced during qualification from `88f98fe8` to
+`245ee83e695e2aa531852f734a5e771d6baf8ba4`. It was incorporated by an
+ordinary `git merge` without conflicts. The merge shares two files with this
+task: `native/CMakeLists.txt` and `native/tests/mock_provider.cpp`, changed
+in disjoint hunks. Neither #341 (NATIVE-QA-005, still open) nor the merged
+PRs touch the HotRegion fixtures or tests. A `make test-policy` run that had
+started on the pre-merge commit was stopped when main moved. Its partial log
+is preserved; it was not completed and is not counted. All gates, the
+profile matrix, the sanitizer campaign and the ABI comparison were rerun on
+the integrated tree against refreshed main.
+
+### Integrated requalification
+
+Integration commit `73e77dc5c9cdf80920d765db22021c2008d308c5` (tree
+`630526645c85c470158ba9b6e201c8385df12c78`) against refreshed main
+`245ee83e`, all in fresh build trees. The native sources built are an exact
+`git archive` of that commit.
+
+| Check | Refreshed main `245ee83e` | Integration |
+|---|---|---|
+| GCC/Clang × Debug/Release selection (346) | — | **346/346** in each of the four profiles |
+| ASan+UBSan leak-checked retirement (311), `detect_leaks=1`, `halt_on_error=1` | **309/311**: the same two `HotRegion.h:47:17 … value 4` failures | **311/311**, 0 runtime errors |
+| Retention/exit-order controls (35), `detect_leaks=0` | 35/35 | **35/35** |
+| Focused pair `--repeat until-fail:100` | — | **200/200**, 0 runtime errors |
+| GCC Release `libams_mel_c.so.0.1.0` | SHA-256 `1561eb59…587b2959f` | **byte-identical**; same 384 `AMS_MEL_0.1` exports (list SHA-256 `d64aaada…27f8e4`), version definitions and SONAME |
+
+## Gate results
+
+Run on the integration commit, sequentially in one worktree, with no gate
+sharing a build directory concurrently. Logs are retained in
+`/tmp/native-qa-006/gates/`.
+
+| Gate | Result |
+|---|---|
+| `make test-policy` | rc 0 |
+| `make check-mel-api-coverage` | rc 0 |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | rc 0; all 56 rows `+0`; regressions, denominator, exclusion, unverified-promotion, qualification and limitation changes all 0 |
+| `make check-ada-docs-changed` | rc 0; 0 public declarations inspected (test-only Ada changes) |
+| `make check` | rc 0: build-tree isolation 22/22; native **1461/1461**; Ada format clean; Ada suite including `PASS: Ada IR Track metadata contract for all four inbound kinds`; final newlines; `git diff --check` |
+| `make test-rust` | rc 0: native 1461/1461; Rust 1176 passed, 0 failed, 19 ignored across 66 test binaries |
+| `make test-python` | rc 0: **1437 tests OK**, including `test_every_hot_region_type_is_converted` and the raw-view `kind = 4` rejection |
+| `make format-ada` / `make check-ada-format` | rc 0 / rc 0 (implementation commit; no Ada source changed by the merge) |
+
+The intermittent Python CameraProtect and Stacked subprocess failures did
+**not** occur in this run. No failure was suppressed or discarded.
+
+The pinned documentation build and its separate verification run on the
+final delivered commit. Their results are recorded in the PR, because
+recording them here would change the commit being verified.
+
+## Remaining unrelated baseline exceptions
+
+- RF ProductRx guard-page cases (F5) under ASan and the NATIVE-QA-004 TSan
+  backlog: outside this selection and not addressed.
+- Python CameraProtect/Stacked subprocess intermittency: separate corrective
+  work. Not observed in this task's run.
+- #341 (NATIVE-QA-005) remains open and touches none of these files.
+
+## Limitations
+
+- Mock-provider qualification only. No hardware, real provider or Squall.
+- The sanitizer campaign covers the 346-test Track/common Channel/metadata
+  selection, not the complete native suite under sanitizers. The complete
+  suite ran without sanitizers in `make check`.
+- The production `> MASK` branch is no longer exercised by any native
+  fixture, because only undefined behavior can reach it. It stays unchanged
+  as defense against a non-conforming provider. The Python and Ada converters'
+  equivalent checks on the `uint32_t` ABI field remain tested (Python
+  raw-view test).
+- Hosted CI status is reported in the PR, not here.
