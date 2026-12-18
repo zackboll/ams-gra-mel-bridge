@@ -1,0 +1,59 @@
+{
+  "task": "native-qa-004",
+  "reason": "Test-only thread-launch revalidation: the C11 thrd_create/thrd_join calls in two compiled-C contract tests are replaced by an equivalent public-pthread helper because glibc C11 threads bypass every installed ThreadSanitizer runtime. Assertions, synchronization, scenarios and status expectations are unchanged.",
+  "qualification": "GCC 14.2 and Clang 19.1.7 Debug/Release native suites; focused TSan, ASan and ASan+UBSan repetitions recorded in docs/native-qa-004-tsan-c11-threads.md. No coverage status or qualification change.",
+  "evidence": "docs/native-qa-004-tsan-c11-threads.md",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/tests/test_ir_stream.c",
+      "unit": "file",
+      "sha256": "54817354ea3a33a438270ae28c3cc890e1d230b4b58024e7fa5548335804ccd0",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "@context",
+      "sha256": "54b83fb6f8c2e93efc97c17a085807bbec9f5147d758c3c5d904aeb54b220175",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "test_concurrent_open_one_shot",
+      "sha256": "f20d4ef6989e1f878c286b942c8842af20927ff4d2f7d470c84f6748a062a762",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    }
+  ]
+}
