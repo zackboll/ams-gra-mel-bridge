@@ -274,22 +274,25 @@ checkpoint. `native-qa-006.json` attests each one, with `affected` limited to
 the Track/Image candidate registrations and the `CandidateObjectHeader`,
 `CandidateObjectMessage`, `CandidateObjectPreProcMessage`, `HotRegion` and
 `HotRegionTypeEnum` representations they exercise.
-After integration with main `245ee83e` (#343 PY-MEL-046, #347 IRMEL-ADA-051),
-`native/tests/mock_provider.cpp#file` succeeds the current tip
-`irmel-ada-051`. `native/CMakeLists.txt#file`, also changed by #347, gains
-its own checkpoint succeeding `irmel-ada-051`. Every other unit succeeds
+After integration with main `6bbbfe03` (#343 PY-MEL-046, #347
+IRMEL-ADA-051, #349 IRMEL-ADA-052), `native/tests/mock_provider.cpp#file` and
+`native/CMakeLists.txt#file` (the latter also changed by #347 and #349) each
+succeed the current tip, `irmel-ada-052`. Every other unit succeeds
 `baseline`. The first post-merge checker run failed with `contradictory
 evidence for ('native/tests/mock_provider.cpp', 'file')` and the second with
-`native/CMakeLists.txt#file` requiring review; both logs are kept. The
+`native/CMakeLists.txt#file` requiring review. After the second merge, the
+next run failed with `contradictory evidence for ('native/CMakeLists.txt',
+'file'): ['irmel-ada-052', 'native-qa-006']`. All of these logs are kept. The
 integrated summary table is byte-identical to refreshed main's (SHA-256
 `817b9f2bd90b368587e2e9db0ba866ce3a759f271730ea7b1082a63a16a166a5`), with
 the same Track 8/8, Track-specific Rust 0/6 and Rust IR inherited 53/56.
 
 ## Integration
 
-`origin/main` advanced during qualification from `88f98fe8` to
-`245ee83e695e2aa531852f734a5e771d6baf8ba4`. It was incorporated by an
-ordinary `git merge` without conflicts. The merge shares two files with this
+`origin/main` advanced twice during qualification: from `88f98fe8` to
+`245ee83e695e2aa531852f734a5e771d6baf8ba4` (#343, #347), then to
+`6bbbfe030344ed1af2f07c4d4864215df4c84881` (#349, which adds Buffer address
+exports). Each was incorporated by an ordinary `git merge` without conflicts. The merge shares two files with this
 task: `native/CMakeLists.txt` and `native/tests/mock_provider.cpp`, changed
 in disjoint hunks. Neither #341 (NATIVE-QA-005, still open) nor the merged
 PRs touch the HotRegion fixtures or tests. A `make test-policy` run that had
