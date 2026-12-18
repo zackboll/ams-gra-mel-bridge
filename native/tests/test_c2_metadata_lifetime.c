@@ -7,9 +7,10 @@
  * AddressSanitizer does not check it; only ThreadSanitizer reported it.
  *
  * The private test-facade probe ams_mel_test_c2_metadata_states reports the
- * number of live states and the number of states destroyed while their mutex
- * was still held. The second count makes the defect deterministic in ordinary
- * Debug and Release builds as well as under every sanitizer. */
+ * number of live states and the number of states destroyed while a metadata
+ * Close lock scope was still active. The probe never touches the mutex; the
+ * second count makes the defect deterministic in ordinary Debug and Release
+ * builds as well as under every sanitizer. */
 #define _POSIX_C_SOURCE 200809L
 #include <ams_mel/abi.h>
 
@@ -168,6 +169,40 @@ static void case_registration_failure(void)
     CHECK(ams_mel_ir_c2_metadata_open(c2, 4, &metadata, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(metadata == NULL);
     CHECK(live_states() == 1U);
+    close_c2(&c2);
+    CHECK(live_states() == 0U);
+    CALL(ams_mel_session_close, &session);
+}
+
+/* NATIVE-QA-005-R1: a throwing MetadataState construction keeps the original
+ * Open exception mapping (bad_alloc -> INTERNAL_ERROR, other std::exception
+ * -> PROVIDER_FAILED with its message), publishes nothing, never counts as a
+ * live state, keeps the one-shot attempt and leaves C2 Close unaffected. */
+static void case_construction_failure(const char *failure, ams_mel_status_t expected,
+                                      const char *expected_diagnostic, int enable)
+{
+    ams_mel_session *session = NULL; ams_mel_ir_c2 *c2 = NULL;
+    ams_mel_ir_c2_metadata *metadata = NULL;
+    ams_mel_ir_c2_config_v1 config;
+    char text[128];
+    size_t required = 0U;
+    memset(&config, 0, sizeof config);
+    config.channel_type = AMS_MEL_IR_CHANNEL_COMMAND_AND_CONTROL;
+    CALL(ams_mel_session_open, AMS_MEL_TEST_MOCK_PROVIDER, "qa005-c2-metadata", "", &session);
+    CALL(ams_mel_ir_c2_open, session, &config, &c2);
+    if (enable) CALL(ams_mel_ir_c2_enable, c2);
+    CHECK(setenv("AMS_MEL_TEST_C2_METADATA_STATE_FAILURE", failure, 1) == 0);
+    CHECK(ams_mel_ir_c2_metadata_open(c2, 4, &metadata, text, sizeof text, &required) == expected);
+    CHECK(unsetenv("AMS_MEL_TEST_C2_METADATA_STATE_FAILURE") == 0);
+    CHECK(metadata == NULL);
+    /* std::system_error::what() appends an implementation-defined category
+     * message, so only the adapter-visible prefix is asserted. */
+    CHECK(strncmp(text, expected_diagnostic, strlen(expected_diagnostic)) == 0);
+    CHECK(required == strlen(text) + 1U || required > sizeof text);
+    CHECK(live_states() == 0U);
+    /* The attempt is one-shot, exactly as for any other Open failure. */
+    CHECK(ams_mel_ir_c2_metadata_open(c2, 4, &metadata, ARGS) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(metadata == NULL && live_states() == 0U);
     close_c2(&c2);
     CHECK(live_states() == 0U);
     CALL(ams_mel_session_close, &session);
@@ -358,6 +393,11 @@ int main(int argc, char **argv)
     else if (!strcmp(which, "repeated")) case_repeated();
     else if (!strcmp(which, "concurrent-close")) case_concurrent_close();
     else if (!strcmp(which, "concurrent-graphs")) case_concurrent_graphs();
+    else if (!strcmp(which, "construction-allocation-failure"))
+        case_construction_failure("allocation", AMS_MEL_INTERNAL_ERROR, "metadata allocation failed", 0);
+    else if (!strcmp(which, "construction-system-error"))
+        case_construction_failure("system-error", AMS_MEL_PROVIDER_FAILED,
+                                  "C2 metadata state construction failed", 1);
     else {
         fprintf(stderr, "unknown case %s\n", which);
         return EXIT_FAILURE;

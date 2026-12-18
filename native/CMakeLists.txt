@@ -1485,7 +1485,8 @@ if(AMS_MEL_BUILD_TESTS)
     foreach(case IN ITEMS close-after-c2 close-after-c2-enabled close-after-c2-comms
                           close-before-c2 queued-events registration-failure detach-retry
                           detach-retry-metadata-last pending-request pending-request-metadata-last
-                          repeated concurrent-close concurrent-graphs)
+                          repeated concurrent-close concurrent-graphs
+                          construction-allocation-failure construction-system-error)
         add_test(NAME c2_metadata_lifetime_${case} COMMAND test_c2_metadata_lifetime ${case})
         set_tests_properties(c2_metadata_lifetime_${case} PROPERTIES TIMEOUT 60)
     endforeach()

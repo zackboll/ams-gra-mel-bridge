@@ -259,9 +259,58 @@ std::unique_ptr<EventData> copy_comms_test(const irmel::ChannelCommsTestRep *val
 enum class MetadataLifecycle { Active, Inactive, Stopped, Failed };
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
 /* NATIVE-QA-005 test-facade observation: live C2 MetadataState objects and
- * states whose mutex was still held when destruction began. */
+ * states destroyed while a metadata Close lock scope was still active. */
 std::atomic<std::size_t> live_metadata_states{};
 std::atomic<std::size_t> metadata_states_destroyed_locked{};
+
+/* Counts one fully constructed MetadataState, or throws first when
+ * AMS_MEL_TEST_C2_METADATA_STATE_FAILURE=allocation|system-error is set, to
+ * exercise MetadataState construction failure. */
+bool admit_metadata_state()
+{
+    if (const char *failure = std::getenv("AMS_MEL_TEST_C2_METADATA_STATE_FAILURE")) {
+        if (std::strcmp(failure, "allocation") == 0) throw std::bad_alloc{};
+        if (std::strcmp(failure, "system-error") == 0)
+            throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again),
+                                    "C2 metadata state construction failed"};
+    }
+    live_metadata_states.fetch_add(1U, std::memory_order_acq_rel);
+    return true;
+}
+
+/* Test-only lifetime probe. It is the LAST MetadataState member, so it is
+ * constructed only after every other member succeeded (a failed construction
+ * never counts as live, and the exception propagates unchanged) and it is
+ * destroyed first, while the rest of the state still exists. It never touches
+ * the mutex. close_scopes is an ordinary atomic raised by MetadataCloseScope
+ * only inside ams_mel_ir_c2_metadata_close's lock scope, so the destructor's
+ * observation is defined and independent of the mutex implementation. */
+struct MetadataLifetimeProbe {
+    std::atomic<std::size_t> close_scopes{};
+    bool admitted{admit_metadata_state()};
+    MetadataLifetimeProbe() = default;
+    ~MetadataLifetimeProbe()
+    {
+        if (close_scopes.load(std::memory_order_acquire) != 0U)
+            metadata_states_destroyed_locked.fetch_add(1U, std::memory_order_acq_rel);
+        live_metadata_states.fetch_sub(1U, std::memory_order_acq_rel);
+    }
+    MetadataLifetimeProbe(const MetadataLifetimeProbe&) = delete;
+    MetadataLifetimeProbe& operator=(const MetadataLifetimeProbe&) = delete;
+};
+
+/* Marks an active metadata Close lock scope. Declared after the lock guard,
+ * so it ends before the mutex is released. */
+class MetadataCloseScope {
+public:
+    explicit MetadataCloseScope(MetadataLifetimeProbe& probe) noexcept : probe_(probe)
+    { probe_.close_scopes.fetch_add(1U, std::memory_order_acq_rel); }
+    ~MetadataCloseScope() { probe_.close_scopes.fetch_sub(1U, std::memory_order_acq_rel); }
+    MetadataCloseScope(const MetadataCloseScope&) = delete;
+    MetadataCloseScope& operator=(const MetadataCloseScope&) = delete;
+private:
+    MetadataLifetimeProbe& probe_;
+};
 #endif
 struct MetadataState {
     std::mutex mutex; std::condition_variable ready, callbacks_done;
@@ -269,21 +318,7 @@ struct MetadataState {
     ams_mel_ir_c2_metadata_counters_v1 counters{}; MetadataLifecycle lifecycle{MetadataLifecycle::Active};
     std::atomic<std::uint64_t> callbacks{};
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
-    MetadataState() noexcept { live_metadata_states.fetch_add(1U, std::memory_order_acq_rel); }
-    ~MetadataState()
-    {
-        /* Test facade only. A correct release destroys an unlocked mutex, so
-         * this try_lock is well-defined. The NATIVE-QA-005 defect destroyed
-         * the state while Close still held the mutex; on glibc that try_lock
-         * deterministically reports busy and the regression fails. That
-         * defective case is already undefined behaviour in the production
-         * sense, which is why ordinary and ASan builds could not see it. */
-        if (mutex.try_lock()) mutex.unlock();
-        else metadata_states_destroyed_locked.fetch_add(1U, std::memory_order_acq_rel);
-        live_metadata_states.fetch_sub(1U, std::memory_order_acq_rel);
-    }
-    MetadataState(const MetadataState&) = delete;
-    MetadataState& operator=(const MetadataState&) = delete;
+    MetadataLifetimeProbe lifetime; /* must remain the last member */
 #endif
 
     void fail() noexcept
@@ -1833,6 +1868,9 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_close(
             /* After C2 teardown this receiver can be the last MetadataState
              * owner. Unlock before delete destroys the state and its mutex. */
             std::lock_guard lock{owner->state->mutex};
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+            const MetadataCloseScope close_scope{owner->state->lifetime};
+#endif
             if (owner->state->lifecycle == MetadataLifecycle::Active)
                 owner->state->lifecycle = MetadataLifecycle::Inactive;
             owner->state->ready.notify_all();

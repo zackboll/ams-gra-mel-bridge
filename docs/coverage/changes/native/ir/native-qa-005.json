@@ -1,14 +1,14 @@
 {
   "task": "native-qa-005",
-  "reason": "Production lifetime correction: ams_mel_ir_c2_metadata_close now releases the MetadataState mutex before deleting the public receiver, which can own the last MetadataState reference after C2 teardown. The test facade alone gains a live/destroyed-while-locked MetadataState probe. No ABI, ownership, Close, callback, diagnostic or status semantics change.",
-  "qualification": "GCC 14.2 and Clang 19.1.7 Debug/Release, ASan, UBSan and focused TSan qualification recorded in docs/native-qa-005-c2-metadata-lifetime.md. No coverage status or qualification change.",
+  "reason": "Production lifetime correction: ams_mel_ir_c2_metadata_close now releases the MetadataState mutex before deleting the public receiver, which can own the last MetadataState reference after C2 teardown. The test facade alone gains a MetadataState lifetime probe (last member; counts only fully constructed states; records destruction during an active metadata Close lock scope without touching the mutex) and a MetadataState construction-failure failpoint. No ABI, ownership, Close, callback, construction-exception, diagnostic or status semantics change.",
+  "qualification": "GCC 14.2 and Clang 19.1.7 Debug/Release, ASan, UBSan and focused TSan qualification of the R1 instrumentation recorded in docs/native-qa-005-c2-metadata-lifetime.md. No coverage status or qualification change.",
   "evidence": "docs/native-qa-005-c2-metadata-lifetime.md",
   "changes": [],
   "sources": [
     {
       "path": "native/src/ir_c2.cpp",
       "unit": "@context",
-      "sha256": "0cff859a19d9b41a2f477fa578fda4bd6444059e6484ccad39c6b1659fb1900d",
+      "sha256": "c21adcc0053aa18329e59a2565d9e94c55be5b9bbedc3e4903d90021acfd41c7",
       "predecessors": [
         "baseline"
       ],
@@ -22,7 +22,7 @@
     {
       "path": "native/src/ir_c2.cpp",
       "unit": "ams_mel_ir_c2_metadata_close",
-      "sha256": "7c47ddffc643cd6b620edfd722d453992cd06e4e0f91b944963028167ad1d3fb",
+      "sha256": "5960aea10710d87a2d9d7cd1548a971b0661cfdb7def44c453e45c3fffd7d575",
       "predecessors": [
         "baseline"
       ],
