@@ -10,7 +10,13 @@
  * number of live states and the number of states destroyed while a metadata
  * Close lock scope was still active. The probe never touches the mutex; the
  * second count makes the defect deterministic in ordinary Debug and Release
- * builds as well as under every sanitizer. */
+ * builds as well as under every sanitizer.
+ *
+ * The MetadataState construction failpoint is read with getenv by the
+ * opening thread. This test never calls setenv/unsetenv: CTest supplies
+ * AMS_MEL_TEST_C2_METADATA_STATE_FAILURE in the process environment before
+ * main runs, so it is immutable for the whole process, and main verifies it
+ * matches the selected case (and is absent for every other case). */
 #define _POSIX_C_SOURCE 200809L
 #include <ams_mel/abi.h>
 
@@ -36,6 +42,7 @@ extern int ams_mel_test_c2_metadata_states(size_t *live, size_t *destroyed_locke
     } \
 } while (0)
 #define ARGS NULL, 0, NULL
+#define STATE_FAILURE_VARIABLE "AMS_MEL_TEST_C2_METADATA_STATE_FAILURE"
 #define CALL(fn, ...) CHECK(fn(__VA_ARGS__, ARGS) == AMS_MEL_OK)
 
 struct graph {
@@ -177,8 +184,9 @@ static void case_registration_failure(void)
 /* NATIVE-QA-005-R1: a throwing MetadataState construction keeps the original
  * Open exception mapping (bad_alloc -> INTERNAL_ERROR, other std::exception
  * -> PROVIDER_FAILED with its message), publishes nothing, never counts as a
- * live state, keeps the one-shot attempt and leaves C2 Close unaffected. */
-static void case_construction_failure(const char *failure, ams_mel_status_t expected,
+ * live state, keeps the one-shot attempt and leaves C2 Close unaffected.
+ * The failpoint is already armed by the process environment (see top). */
+static void case_construction_failure(ams_mel_status_t expected,
                                       const char *expected_diagnostic, int enable)
 {
     ams_mel_session *session = NULL; ams_mel_ir_c2 *c2 = NULL;
@@ -191,9 +199,7 @@ static void case_construction_failure(const char *failure, ams_mel_status_t expe
     CALL(ams_mel_session_open, AMS_MEL_TEST_MOCK_PROVIDER, "qa005-c2-metadata", "", &session);
     CALL(ams_mel_ir_c2_open, session, &config, &c2);
     if (enable) CALL(ams_mel_ir_c2_enable, c2);
-    CHECK(setenv("AMS_MEL_TEST_C2_METADATA_STATE_FAILURE", failure, 1) == 0);
     CHECK(ams_mel_ir_c2_metadata_open(c2, 4, &metadata, text, sizeof text, &required) == expected);
-    CHECK(unsetenv("AMS_MEL_TEST_C2_METADATA_STATE_FAILURE") == 0);
     CHECK(metadata == NULL);
     /* std::system_error::what() appends an implementation-defined category
      * message, so only the adapter-visible prefix is asserted. */
@@ -335,7 +341,14 @@ static void case_concurrent_close(void)
 /* Independent graphs closed concurrently, alternating Close order. The mock
  * provider's Enable/attachment re-entry hooks are unsynchronized process
  * globals (see mock_provider.cpp: "Tests keep attachment/registration
- * serialized"), so setup is serialized; the teardown under test is not. */
+ * serialized"), so setup is serialized; the teardown under test is not.
+ *
+ * NATIVE-QA-005 final correction: main holds an anchor Session for the whole
+ * case, so every worker Session Close only drops a loader reference and the
+ * mock provider DSO is never unloaded or reloaded while workers run. This
+ * isolates the C2/metadata lifetime under test from the separate concurrent
+ * provider-unload finding (F-R1-1). C2 Close, metadata Close and Session
+ * Close still run concurrently on the four workers. */
 static pthread_mutex_t setup_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 static int graph_worker(void *raw)
@@ -361,6 +374,8 @@ static int graph_worker(void *raw)
 static void case_concurrent_graphs(void)
 {
     test_thread threads[4];
+    ams_mel_session *anchor = NULL;
+    CALL(ams_mel_session_open, AMS_MEL_TEST_MOCK_PROVIDER, "qa005-c2-metadata", "", &anchor);
     for (unsigned i = 0; i < 4U; ++i)
         CHECK(test_thread_create(&threads[i], graph_worker, (void *)(uintptr_t)i) ==
               TEST_THREAD_SUCCESS);
@@ -369,14 +384,27 @@ static void case_concurrent_graphs(void)
         CHECK(test_thread_join(threads[i], &result) == TEST_THREAD_SUCCESS && result == 0);
     }
     CHECK(live_states() == 0U);
+    /* Only now, single-threaded, may the provider library be released. */
+    CALL(ams_mel_session_close, &anchor);
+    CHECK(anchor == NULL);
 }
 
 int main(int argc, char **argv)
 {
-    const char *which;
+    const char *which, *failure, *expected_failure = NULL;
     size_t live = SIZE_MAX, locked = SIZE_MAX;
     CHECK(argc == 2);
     which = argv[1];
+    if (!strcmp(which, "construction-allocation-failure")) expected_failure = "allocation";
+    else if (!strcmp(which, "construction-system-error")) expected_failure = "system-error";
+    /* Verified before any library call; never modified afterwards. */
+    failure = getenv(STATE_FAILURE_VARIABLE);
+    if (expected_failure ? (!failure || strcmp(failure, expected_failure) != 0) : failure != NULL) {
+        fprintf(stderr, "%s must be %s%s for case %s\n", STATE_FAILURE_VARIABLE,
+                expected_failure ? "set to " : "unset", expected_failure ? expected_failure : "",
+                which);
+        return EXIT_FAILURE;
+    }
     CHECK(ams_mel_test_c2_metadata_states(NULL, &locked) == 0);
     CHECK(ams_mel_test_c2_metadata_states(&live, NULL) == 0);
     CHECK(live_states() == 0U);
@@ -394,9 +422,9 @@ int main(int argc, char **argv)
     else if (!strcmp(which, "concurrent-close")) case_concurrent_close();
     else if (!strcmp(which, "concurrent-graphs")) case_concurrent_graphs();
     else if (!strcmp(which, "construction-allocation-failure"))
-        case_construction_failure("allocation", AMS_MEL_INTERNAL_ERROR, "metadata allocation failed", 0);
+        case_construction_failure(AMS_MEL_INTERNAL_ERROR, "metadata allocation failed", 0);
     else if (!strcmp(which, "construction-system-error"))
-        case_construction_failure("system-error", AMS_MEL_PROVIDER_FAILED,
+        case_construction_failure(AMS_MEL_PROVIDER_FAILED,
                                   "C2 metadata state construction failed", 1);
     else {
         fprintf(stderr, "unknown case %s\n", which);

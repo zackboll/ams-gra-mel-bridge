@@ -1491,6 +1491,12 @@ if(AMS_MEL_BUILD_TESTS)
         add_test(NAME c2_metadata_lifetime_${case} COMMAND test_c2_metadata_lifetime ${case})
         set_tests_properties(c2_metadata_lifetime_${case} PROPERTIES TIMEOUT 60)
     endforeach()
+    # The construction failpoint is fixed in the process environment before
+    # main runs; the test never calls setenv/unsetenv (no getenv race).
+    set_tests_properties(c2_metadata_lifetime_construction-allocation-failure PROPERTIES
+        ENVIRONMENT "AMS_MEL_TEST_C2_METADATA_STATE_FAILURE=allocation")
+    set_tests_properties(c2_metadata_lifetime_construction-system-error PROPERTIES
+        ENVIRONMENT "AMS_MEL_TEST_C2_METADATA_STATE_FAILURE=system-error")
 
     add_executable(test_channel_comms_metadata tests/test_channel_comms_metadata.c)
     target_compile_features(test_channel_comms_metadata PRIVATE c_std_11)
