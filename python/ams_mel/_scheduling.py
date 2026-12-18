@@ -254,6 +254,7 @@ class SchedulingChannel:
     def close(self) -> None:
         """Close, or explicitly retry only a proven retained detach failure.
 
+        Outstanding Buffer obligations refuse Close without closing the owner.
         A consumed owner stays closed even when Disable failed. Uncertain
         consumption bars retry. Preparation failures leave ownership unchanged.
         """
@@ -262,6 +263,7 @@ class SchedulingChannel:
                                "Scheduling ownership unresolved after Close")
         if self._close_state == "consumed":
             return
+        was_live = self._close_state == "live"
         original = self._owner.value
         status = None
 
@@ -286,6 +288,9 @@ class SchedulingChannel:
                 elif (original and self._owner.value == original
                       and error.diagnostic == "Scheduling detach failed; provider state retained"):
                     self._close_state = "retry"
+                elif (was_live and original and self._owner.value == original
+                      and error.diagnostic == "Scheduling Close requires explicit Buffer unregister and reconciliation"):
+                    self._close_state = "live"
             raise
         if self._owner.value:
             raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,

@@ -6,6 +6,7 @@ import ctypes as _ctypes
 from typing import Any
 
 from . import _native
+from ._buffer import HostBuffer
 from ._comms_metadata import CommsMetadataStream
 from ._validation import _validate_size_t
 from ._errors import (
@@ -224,6 +225,82 @@ class ChannelView:
         # This is a lifecycle operation, not a cached read: never repeat the
         # call to obtain an oversized diagnostic.
         raise ChannelOperationError(_kind_from_status(status), message or None, size, status, provider_return)
+
+    def register_buffer(self, buffer: HostBuffer) -> None:
+        """Register an application-owned :class:`HostBuffer` on this attachment.
+
+        Native code checks exact Session and attachment identity and lifecycle
+        eligibility. Scheduling permits registration before Enable or after
+        successful Disable. This call does not transfer the Python owner.
+        A provider refusal or exception can leave a Buffer obligation requiring
+        explicit unregister on the same attachment. Raises
+        :class:`ChannelOperationError` on a local or native failure.
+        Serialize operations and Close on both wrappers.
+        """
+        self._change_buffer_registration(_native.ams_mel_ir_channel_register_buffer, buffer)
+
+    def unregister_buffer(self, buffer: HostBuffer) -> None:
+        """Explicitly unregister a :class:`HostBuffer` on its original attachment.
+
+        Logical success does not imply provider release or callback quiescence.
+        Buffer access and Close can remain blocked until provider ownership ends
+        and the native bridge reconciles it. Raises :class:`ChannelOperationError`
+        on a local or native failure; the operation is never retried implicitly.
+        Serialize operations and Close on both wrappers.
+        """
+        self._change_buffer_registration(_native.ams_mel_ir_channel_unregister_buffer, buffer)
+
+    def _change_buffer_registration(self, call: Any, buffer: HostBuffer) -> None:
+        if type(buffer) is not HostBuffer:
+            raise ChannelOperationError(ErrorKind.INVALID_ARGUMENT, "buffer must be a HostBuffer")
+        try:
+            result = _ctypes.c_uint32(_NO_PROVIDER_RETURN)
+            result_pointer = _ctypes.byref(result)
+            capacity = _DIAGNOSTIC_CAPACITY
+            diagnostic = _ctypes.create_string_buffer(capacity)
+            _ctypes.memset(diagnostic, 0xFF, capacity)
+            required = _ctypes.c_size_t()
+            required_pointer = _ctypes.byref(required)
+        except MemoryError as error:
+            raise ChannelOperationError(
+                ErrorKind.INTERNAL_ERROR, "unable to prepare channel Buffer operation storage",
+            ) from error
+
+        # Neither handle is borrowed until preparation is complete. Buffer._live
+        # checks wrapper ownership only; registered Buffers must reach native
+        # unregister without a property or storage access check.
+        try:
+            buffer_owner = buffer._live()
+            self._require_open()
+        except MelError as error:
+            raise ChannelOperationError(error.kind, error.diagnostic) from error
+        status = int(call(self._owner, buffer_owner, result_pointer, diagnostic, capacity, required_pointer))
+        size = required.value
+        raw_return = result.value
+        provider_return = None if raw_return == _NO_PROVIDER_RETURN else raw_return
+        message = None
+        if size == 0:
+            raise ChannelOperationError(
+                ErrorKind.PROTOCOL_INCONSISTENCY, "native diagnostic requires invalid capacity 0",
+                size, status, provider_return,
+            )
+        if size <= capacity:
+            try:
+                message = _decode_complete_buffer(diagnostic[:size], "diagnostic")
+            except MelError as error:
+                raise ChannelOperationError(
+                    error.kind, error.diagnostic, size, status, provider_return,
+                ) from error
+        if status == _native.AMS_MEL_OK:
+            if size != 1 or provider_return != _native.AMS_MEL_IR_RETURN_SUCCESS:
+                raise ChannelOperationError(
+                    ErrorKind.PROTOCOL_INCONSISTENCY, message or "contradictory native Buffer operation success",
+                    size, status, provider_return,
+                )
+            return
+        # A lifecycle call cannot be replayed to retrieve an oversized message.
+        kind = _kind_from_status(status)
+        raise ChannelOperationError(kind, message or None, size, status, provider_return)
 
     def send_keepalive(self) -> ReturnRequest:
         """Submit the inherited KeepAlive; returns the existing ReturnRequest.
