@@ -186,3 +186,116 @@ reported a Python allocator leak (741 bytes); the established fixed-lifetime
 log/fresh-cache runner reported no leaks in the fully releasing cases above.
 The standalone first newline check failed before the missing terminators were
 added; the corrected full `make check` and standalone check passed.
+
+## PY-MEL-047-R1 — main reconciliation and final receive admission
+
+Independent review passed the original `2519d594e56eea62c9358e2de49fba0c42da12d1`
+implementation delivery with one P3 consistency recommendation. All ten
+applicable hosted checks passed on that delivery ([Bootstrap][r1-old-ci],
+[API Documentation][r1-old-docs]); those results do not qualify this merge.
+The previously running opt-in documentation-source campaign completed with
+exit 0 and 11 tests in 1085.549 s. Its original log and exit file under
+`/tmp/py-mel-047/logs/` were retained; the campaign was not restarted.
+
+[r1-old-ci]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/50357858866
+[r1-old-docs]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/50357859017
+
+Refreshed `main` was `6bbbfe030344ed1af2f07c4d4864215df4c84881`, tree
+`465dd37df2e731c20291aaead0026b208ee2e136`, the merge of IRMEL-ADA-052
+(PR #349). The 27 changed paths since `245ee83` were the Buffer observation
+ABI, compiled mock and language changes, their tests and evidence, and
+coverage support for multiple native paths to one partial operation. Git
+merged `_native_ir.py` and `test_abi_ir.py` cleanly. The merged file retains
+both the Buffer-address C11 layout/signature test and the snapshot tests;
+`abi_probe_ir.c` retains the original snapshot additions unchanged. No
+production native, Ada, Rust, vendor or dependency-pin difference from
+refreshed `main` was introduced. PY-MEL-046 was not changed.
+
+### Admission correction and source identity
+
+The public method still checks ownership and validates the timeout at entry.
+The private helper receives the Image owner instead of its raw handle, prepares
+all outputs and diagnostics, and rechecks the live owner immediately before
+dispatch, following the checkout pattern. No locking or change to serialization,
+native status/diagnostics, snapshot cleanup or exception precedence was added.
+The deterministic regression calls Image Close during diagnostic preparation;
+it asserts the exact local closed-Image error and zero native snapshot receive,
+view and Close calls. It fails with exit 1 against the original receive code
+because it dispatches with the now-empty handle, and passes on R1. This is a
+consistency improvement, not evidence of a previously observed production failure.
+
+Qualified implementation: `31b1aca7617f80542c089bc52d3da97095964ed6`, tree
+`9e30ebf94dac59433cedf5d86668b00a2fe31156`; integration merge `3b97a2b62fa01d44b2def5d978bb046623171fff`.
+Git blobs for `_image.py`, `_image_snapshot.py` and `test_ir_image_snapshot.py`
+are `25ccec175460ef4ecb8361295500124ad471d433`,
+`4e643be774c6290f6dfa9e7af2ae74d4ecae93fc` and
+`2f3374573ae9e80d51068f53129eb27db61464af`. Complete input identities,
+logs and tool outputs are in `/tmp/py-mel-047/r1/logs/`.
+
+The first integrated Python discovery (`3b97a2b`, exit 1, 1,450 tests) failed
+only the import-graph test because even a `TYPE_CHECKING` import counts as a
+cycle in this repository. Using the existing checkout helper's private
+annotation convention fixed it without changing the public annotation.
+The first policy run was started before the annotation/checkpoint edit and
+reported stale `_image_snapshot.py` units (exit 2; three failures, one error).
+The targeted controls passed on the stable candidate and on refreshed main;
+no validator, fixture assertion or acceptance policy was changed. Earlier
+PY-MEL-047 failed and passing campaigns above remain historical evidence.
+
+### Refreshed qualification
+
+Native ABI/mock input changes required fresh binaries and language/sanitizer
+qualification. Immutable external Ninja test trees separated the Python and
+Rust consumers from `make check` and Alire relinks. The native, Ada and Rust
+source trees are exactly the refreshed-main trees (`8d23c812ce46709bdde8f7c7d3a4e48367cd4d08`,
+`7065cdc66eff3983eb7ed5670e5e93d75d52eebe`, `496efd7be76aba21de74fd4ace4980973ddf248e`);
+these binaries were reused across the private annotation correction. Public
+exports, snapshot values/conversion, workflow docs and the mock example
+are unchanged from the reviewed delivery. The documentation build itself
+was refreshed because the manifest is tied to the source tree.
+
+| Command / gate | Result |
+| --- | --- |
+| `python3 -W error -m unittest -v test_ir_image_snapshot test_abi_ir test_image_stream test_ir_image_control test_ir_image_metadata test_ir_image_checkout test_checkout_abi` | Exit 0; 182 tests, including the admission regression and the inherited Buffer ABI check. |
+| `python3 -W error -m unittest discover -s python/tests -v`; `python3 -W error -m compileall -q python` | Exit 0 each; 1,450 Python tests. |
+| `ctest --test-dir <R1>/contract -j 4 --output-on-failure` | Exit 0; 1,470 native contracts. |
+| `make check`; `alr -n -C ada build`; `alr -n -C ada/tests run` | Exit 0 each; both build isolation orders, 22 production shutdown checks and Ada regressions. |
+| `cargo test --manifest-path rust/Cargo.toml --workspace` | Exit 0; 1,176 passed, 19 ignored. |
+| Clang ASan/UBSan focused Python (`test_ir_image_snapshot test_ir_image_checkout test_checkout_abi`) | Exit 0; 57 tests. |
+| Same sanitizer builds, leak detection enabled with fresh per-case caches and fixed lifetime logs | Exit 0 each for rich, drain, idle, metadata, control, malformed, checkout and example. |
+| Instrumented native CTest | Exit 0; `ir_stream_contract` with leak checking off for the same intentional retention cases as before; `ir_image_layout` and `image_checkout_normal` with leak checking on. |
+| `python3 scripts/check_ir_api_coverage.py`; `python3 scripts/check_mel_api_coverage.py`; `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Exit 0 each; scope and counts below. |
+| `make test-policy` (includes `make check-mel-api-coverage`) | Exit 0; 103 IR coverage and 87 MEL controls plus repository and documentation policy tests. |
+| Pinned `docs_ci.py build`, independent `docs_ci.py verify`, runtime `qualify_python_reference.py` | Exit 0 each; 361 Python HTML pages; 294 exports, 168 dataclasses and 275 methods verified. Manifest SHA-256 `ab2475cb853acd15be39a2fd91de9895d97b52823db43a069583360e916d6a4e`. |
+| `python3 -W error -m unittest discover -s docs/tests -p test_python_api_reference.py -v` | Exit 0; 29 tests. |
+| Final newline, source integrity and `git diff --check origin/main HEAD` | Exit 0 each. |
+
+Toolchain: Python 3.13.5, GCC 14.2.0, Clang 19.1.7, CMake 3.31.6,
+Rust 1.98.1, Alire 2.1.1; pinned documentation GNAT 16.1.0, GPRbuild 26.0.0,
+GNATdoc 26.0.0 and Ada GNATdoc Enhancer 0.1.8.
+
+### Production ABI and coverage
+
+Separate `git archive` source trees were configured with CMake/Ninja
+`-DCMAKE_BUILD_TYPE=Release -DAMS_MEL_BUILD_TESTS=OFF` and built with
+`cmake --build <dir> --parallel 2`. `readelf` and `cmp` checks exited 0.
+Both production files have SHA-256
+`f661844ba86edfc462de62e43e26aca189dd400442986ac242166575f4176b5d`,
+385 identical versioned exports, identical export maps and public headers,
+SONAME `libams_mel_c.so.0`, identical dynamic dependencies, and no test exports,
+RPATH or RUNPATH. The sole increase from the previous 384-export baseline is
+main's `ams_mel_ir_buffer_observe_addresses_v1@@AMS_MEL_0.1`.
+
+The original 123-checkpoint coverage record is byte-identical. A six-checkpoint
+R1 record supersedes the two competing header and export-map tips from
+IRMEL-ADA-052 and PY-MEL-047, keeps the three affected Python admission scopes
+current, and attests the new regression. Unchanged declaration and canonical
+export checkpoints are reused, not refreshed indiscriminately. There is no
+R1 coverage decision. Against refreshed `main`, the sole difference is the
+original Mono8 `complete` / `mock_profile` limitation refinement. Python IR
+complete/mock-qualified operations are 64/84 and 75/84 before and after;
+representations 13/117 and 17/117; acquisition 2/10 and 3/10. The delta reports
+zero regressions, denominator changes, exclusion changes, unverified promotions
+or qualification changes; one limitation change. Nothing expands the scope
+beyond copied Mono8 bytes and native v1 metadata with the compiled mock. No
+other format, zero-copy, ImageStack or real provider was qualified.
