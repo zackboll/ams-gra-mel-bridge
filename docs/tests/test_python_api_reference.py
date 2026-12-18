@@ -457,6 +457,41 @@ class HostBufferReferenceTests(unittest.TestCase):
         self.assertNotIn(b"IrBufferHandle", files["api/HostBuffer.html"])
 
 
+class ImageCheckoutReferenceTests(unittest.TestCase):
+    def test_opaque_checkout_is_documented_under_the_ir_namespace(self):
+        model = reference.inventory(ROOT)
+        modules = {module["name"]: module["exports"] for module in model["public_modules"]}
+        exports = {item["name"]: item for item in model["exports"]}
+        for name in ("ImageCheckoutReceiver", "ImageCheckoutLease", "ImageCheckoutCounters", "CheckoutReleaseError"):
+            self.assertEqual([module for module, values in modules.items() if name in values], ["ams_mel.ir"])
+            self.assertEqual(exports[name]["definition_module"], "ams_mel._image_checkout")
+        members = lambda name: {item["name"]: item for item in exports[name]["members"]}
+        self.assertEqual(set(members("ImageCheckoutReceiver")) - {"__enter__", "__exit__"},
+                         {"receive", "counters", "close", "is_open"})
+        self.assertEqual(set(members("ImageCheckoutLease")) - {"__enter__", "__exit__"}, {"close", "is_open"})
+        self.assertEqual(members("ImageCheckoutReceiver")["receive"]["signature"],
+                         "receive(self, timeout_ms: int=0) -> ImageCheckoutLease")
+        factory = members("ImageStream")["open_checkout_receiver"]
+        self.assertEqual(factory["signature"],
+                         "open_checkout_receiver(self, queue_capacity: int, max_checkouts: int) -> ImageCheckoutReceiver")
+        self.assertEqual([field["name"] for field in exports["ImageCheckoutCounters"]["fields"]],
+                         ["callbacks_received", "checkouts_accepted", "queue_overflow", "callbacks_rejected",
+                          "releases_succeeded", "releases_uncertain"])
+        self.assertIn("provider_return", exports["CheckoutReleaseError"]["doc"])
+        files, _ = reference.generate(ROOT)
+        self.assertIn(b'id="open_checkout_receiver"', files["api/ImageStream.html"])
+        self.assertIn(b"ImageCheckoutReceiver.html", files["api/ImageStream.html"])
+        self.assertIn(b"ImageCheckoutLease.html", files["api/ImageCheckoutReceiver.html"])
+        self.assertIn(b"HostBuffer.html", files["api/ImageCheckoutLease.html"])
+        for page in ("api/ImageCheckoutReceiver.html", "api/ImageCheckoutLease.html"):
+            self.assertNotIn(b"IrImageCheckout", files[page])
+        guide = files["ir-workflows.html"]
+        self.assertIn(b'id="image-checkout"', guide)
+        for anchor in (b"api/ImageStream.html#open_checkout_receiver", b"api/ImageCheckoutLease.html#close",
+                       b"api/CheckoutReleaseError.html"):
+            self.assertIn(anchor, guide)
+
+
 class ChannelBufferRegistrationReferenceTests(unittest.TestCase):
     def test_channel_view_documents_both_operations_without_typed_duplicates(self):
         model = reference.inventory(ROOT)

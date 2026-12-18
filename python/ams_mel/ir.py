@@ -43,6 +43,13 @@ from ._image_metadata import (
     ImageMetadataStream,
 )
 
+from ._image_checkout import (
+    CheckoutReleaseError,
+    ImageCheckoutCounters,
+    ImageCheckoutLease,
+    ImageCheckoutReceiver,
+)
+
 from ._los_quaternion import (
     Quaternion,
     LineOfSightQuaternion,
@@ -458,6 +465,10 @@ __all__ = [
     "ImageMetadataEvent",
     "ImageMetadataKind",
     "ImageMetadataStream",
+    "CheckoutReleaseError",
+    "ImageCheckoutCounters",
+    "ImageCheckoutLease",
+    "ImageCheckoutReceiver",
     "LineOfSightEuler",
     "LineOfSightReport",
     "NavigationResponse",
