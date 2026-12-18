@@ -709,6 +709,7 @@ public:
         size_ = size;
         context_ = context;
         record("foundation_buffer_initialized");
+        record_address("storage", address_);
         if (scenario_ == "foundation-init-throw") throw std::runtime_error{"init exception"};
         if (scenario_ == "foundation-init-refuse") return Return::NotSupported;
         return Return::Success;
@@ -716,19 +717,44 @@ public:
     void *getBufferAddress() const override
     {
         if (scenario_ == "foundation-info-throw") throw std::runtime_error{"getter exception"};
-        return scenario_ == "foundation-address-mismatch" ? nullptr : address_;
+        void *start = address_;
+        if (scenario_ == "foundation-address-mismatch" || scenario_ == "foundation-address052-null")
+            start = nullptr;
+        if (scenario_ == "foundation-address052-interior") start = address_ + 2;
+        if (scenario_ == "foundation-address052-boundary") start = address_ + size_;
+        record_address("buffer", start);
+        return start;
     }
     void *getImageAddress() const override
     {
+        if (scenario_ == "foundation-address052-throw") throw std::runtime_error{"image getter exception"};
+        if (scenario_.starts_with("foundation-address052-")) {
+            void *start = address_;
+            if (scenario_ == "foundation-address052-interior") start = address_ + 7;
+            if (scenario_ == "foundation-address052-last") start = address_ + size_ - 1;
+            if (scenario_ == "foundation-address052-null") start = nullptr;
+            if (scenario_ == "foundation-address052-boundary") start = address_ + size_;
+            if (scenario_ == "foundation-address052-outside") start = &outside_;
+            record_address("image", start);
+            return start;
+        }
         if (scenario_ == "foundation-image-null") return nullptr;
         if (scenario_ == "foundation-image-outside")
             return reinterpret_cast<void *>(reinterpret_cast<std::uintptr_t>(address_) - 1U);
         return address_ + size_ - 1U;
     }
     std::int64_t getSize() const override
-    { return scenario_ == "foundation-properties" ? -42 : static_cast<std::int64_t>(size_); }
+    {
+        if (scenario_ == "foundation-address052-interior") return -42;
+        if (scenario_ == "foundation-address052-boundary") return INT64_MAX;
+        return scenario_ == "foundation-properties" ? -42 : static_cast<std::int64_t>(size_);
+    }
     std::int64_t getContext() const override
-    { return scenario_ == "foundation-properties" ? INT64_MIN : context_; }
+    {
+        if (scenario_ == "foundation-address052-interior") return INT64_MIN;
+        if (scenario_ == "foundation-address052-boundary") return INT64_MAX;
+        return scenario_ == "foundation-properties" ? INT64_MIN : context_;
+    }
     Return release() override { std::abort(); }
     Return getFlags(std::vector<irmel::BufferFlag>& values) const override
     {
@@ -750,7 +776,17 @@ public:
         flags_ = values;
     }
 private:
+    void record_address(const char *kind, const void *start) const
+    {
+        if (!scenario_.starts_with("foundation-address052-")) return;
+        if (const char *path = std::getenv("AMS_MEL_TEST_BUFFER_ADDRESS_LOG")) {
+            std::ofstream stream(path, std::ios::app);
+            stream << kind << ' ' << std::hex << (start ? reinterpret_cast<std::uintptr_t>(start) : 0U) << '\n';
+        }
+    }
+
     std::string scenario_;
+    mutable std::uint8_t outside_{};
     std::uint8_t *address_{};
     std::size_t size_{};
     std::int64_t context_{};
@@ -9158,6 +9194,7 @@ std::shared_ptr<ams::iface::irmel::Buffer> getBuffer(
         if (instance == "foundation-factory-allocation") throw std::bad_alloc{};
         auto buffer = std::make_shared<FoundationBuffer>(std::string{instance});
         if (instance == "foundation-retained") actual->retained_buffer = buffer;
+        if (instance == "foundation-address052-retained") application_retained = buffer;
         return buffer;
     }
     if (instance == "buffer-factory-null") return {};

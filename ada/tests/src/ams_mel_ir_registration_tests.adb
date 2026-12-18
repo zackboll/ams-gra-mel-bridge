@@ -155,7 +155,7 @@ package body AMS_MEL_IR_Registration_Tests is
          else
             V.Register_Buffer (View, Object);
          end if;
-         for Operation in 1 .. 6 loop
+         for Operation in 1 .. 7 loop
             begin
                case Operation is
                   when 1      =>
@@ -173,8 +173,18 @@ package body AMS_MEL_IR_Registration_Tests is
                   when 5      =>
                      Close_Typed;
 
-                  when others =>
+                  when 6      =>
                      B.Write_Storage (Object, 0, Pattern);
+
+                  when others =>
+                     declare
+                        Unexpected : constant B.Buffer_Addresses := B.Observe_Addresses (Object);
+                     begin
+                        raise Program_Error
+                          with
+                            "observation escaped registration: "
+                            & Unexpected.Buffer_Start.Location'Image;
+                     end;
                end case;
                raise Program_Error with "unsafe registration operation accepted";
             exception

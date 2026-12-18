@@ -7,6 +7,8 @@ package body AMS_MEL_IR_Buffer_Tests is
    use type AMS.MEL.IR.Pixel_Array;
    use type B.Flag_Array;
    use type B.Image_Address_Kind;
+   use type B.Buffer_Addresses;
+   use type B.Address_Location;
 
    procedure Require (Condition : Boolean; Message : String) is
    begin
@@ -162,6 +164,100 @@ package body AMS_MEL_IR_Buffer_Tests is
       AMS.MEL.Close (Parent);
    end Failure;
 
+   procedure Addresses (Provider_Path : String) is
+      procedure Check_Start
+        (Actual : B.Address_Observation; Location : B.Address_Location; Offset : Natural) is
+      begin
+         Require (Actual.Location = Location, "starting address location");
+         if Location = B.In_Owned_Storage then
+            Require (B.Byte_Offset (Actual) = Offset, "exact starting address byte offset");
+         else
+            declare
+               Unexpected : constant Natural := B.Byte_Offset (Actual);
+            begin
+               raise Program_Error
+                 with "offset published for absent/outside address" & Unexpected'Image;
+            end;
+         end if;
+      exception
+         when Constraint_Error =>
+            Require (Location /= B.In_Owned_Storage, "in-storage offset unavailable");
+      end Check_Start;
+
+      procedure Verify
+        (Scenario                        : String;
+         Buffer_Location, Image_Location : B.Address_Location;
+         Buffer_Offset, Image_Offset     : Natural := 0;
+         Provider_Size                   : Long_Long_Integer := 32;
+         Provider_Context                : Long_Long_Integer := -7)
+      is
+         Parent   : AMS.MEL.Session :=
+           AMS.MEL.Open (Provider_Path, "foundation-address052-" & Scenario, "");
+         Object   : B.Host_Buffer := B.Open (Parent, 32, -7);
+         Info     : constant B.Buffer_Properties := B.Properties (Object);
+         Expected : constant B.Buffer_Addresses := B.Observe_Addresses (Object);
+         Saved    : B.Buffer_Addresses := Expected;
+      begin
+         Check_Start (Saved.Buffer_Start, Buffer_Location, Buffer_Offset);
+         Check_Start (Saved.Image_Start, Image_Location, Image_Offset);
+         Require
+           (Info.Capacity_Bytes = 32
+            and Info.Initialized_Context = -7
+            and Info.Provider_Size = Provider_Size
+            and Info.Provider_Context = Provider_Context,
+            "independent capacity, context and provider values: " & Scenario);
+         B.Write_Storage (Object, 31, [16#AB#]);
+         Require
+           (B.Read_Storage (Object, 31, 1) = [16#AB#], "original allocation still bounds copies");
+         B.Close (Object);
+         AMS.MEL.Close (Parent);
+         begin
+            Saved := B.Observe_Addresses (Object);
+            raise Program_Error with "closed Buffer observation was published";
+         exception
+            when AMS.MEL.Provider_Error =>
+               Require (Saved = Expected, "observation survives Close and a failed replacement");
+         end;
+      end Verify;
+
+      procedure Unavailable (Scenario : String; Retained : Boolean := False) is
+         Parent   : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, Scenario, "");
+         Object   : B.Host_Buffer := B.Open (Parent, 32, -7);
+         Previous : constant B.Buffer_Addresses := (others => <>);
+         Saved    : B.Buffer_Addresses := Previous;
+      begin
+         begin
+            Saved := B.Observe_Addresses (Object);
+            raise Program_Error with "unavailable observation published: " & Scenario;
+         exception
+            when AMS.MEL.Provider_Error =>
+               Require
+                 (Saved = Previous and B.Is_Open (Object),
+                  "failed observation altered owner or value");
+         end;
+         if not Retained then
+            B.Close (Object);
+         end if;
+         AMS.MEL.Close (Parent);
+      end Unavailable;
+   begin
+      Verify ("base", B.In_Owned_Storage, B.In_Owned_Storage);
+      Verify
+        ("interior", B.In_Owned_Storage, B.In_Owned_Storage, 2, 7, -42, Long_Long_Integer'First);
+      Verify ("last", B.In_Owned_Storage, B.In_Owned_Storage, Image_Offset => 31);
+      Verify ("null", B.Null_Address, B.Null_Address);
+      Verify
+        ("boundary",
+         B.Outside_Owned_Storage,
+         B.Outside_Owned_Storage,
+         Provider_Size    => Long_Long_Integer'Last,
+         Provider_Context => Long_Long_Integer'Last);
+      Verify ("outside", B.In_Owned_Storage, B.Outside_Owned_Storage);
+      Unavailable ("foundation-info-throw");
+      Unavailable ("foundation-address052-throw");
+      Unavailable ("foundation-retained", Retained => True);
+   end Addresses;
+
    procedure Run (Provider_Path : String) is
    begin
       Normal (Provider_Path, 0);
@@ -195,6 +291,7 @@ package body AMS_MEL_IR_Buffer_Tests is
       end;
       Failure (Provider_Path, "foundation-init-throw", 0);
       Failure (Provider_Path, "foundation-retained", 5);
+      Addresses (Provider_Path);
       --  Scope completion above also proves non-raising uncertain finalization.
       Ada.Text_IO.Put_Line ("PASS: Ada standalone host Buffer foundation");
    end Run;

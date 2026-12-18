@@ -25,6 +25,13 @@ fn buffer_abi() {
     ) -> AmsMelStatus = ams_mel_ir_buffer_get_info;
     let _: unsafe extern "C" fn(
         *mut AmsMelIrBuffer,
+        *mut AmsMelIrBufferAddressesV1,
+        Text,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_buffer_observe_addresses_v1;
+    let _: unsafe extern "C" fn(
+        *mut AmsMelIrBuffer,
         *mut u32,
         usize,
         *mut usize,
@@ -90,6 +97,7 @@ fn buffer_abi() {
         .map(|s| s.parse().unwrap())
         .collect();
     type S = AmsMelIrBufferInfoV1;
+    type A = AmsMelIrBufferAddressesV1;
     assert_eq!(
         actual,
         vec![
@@ -103,7 +111,16 @@ fn buffer_abi() {
             offset_of!(S, image_location),
             AMS_MEL_IR_BUFFER_HOST as usize,
             AMS_MEL_IR_BUFFER_GPU as usize,
-            AMS_MEL_IR_BUFFER_RDMA as usize
+            AMS_MEL_IR_BUFFER_RDMA as usize,
+            size_of::<A>(),
+            align_of::<A>(),
+            offset_of!(A, buffer_offset),
+            offset_of!(A, image_offset),
+            offset_of!(A, buffer_location),
+            offset_of!(A, image_location),
+            AMS_MEL_IR_BUFFER_ADDRESS_NULL as usize,
+            AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE as usize,
+            AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE as usize,
         ]
     );
 }

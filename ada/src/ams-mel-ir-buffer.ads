@@ -43,6 +43,30 @@ package AMS.MEL.IR.Buffer is
    --  @field Buffer_Address_Matches Whether getBufferAddress equals owned storage.
    --  @field Image_Address Classification of getImageAddress, without layout inference.
 
+   type Address_Location is (Null_Address, In_Owned_Storage, Outside_Owned_Storage);
+   --  Classification relative to the original bridge-owned host allocation.
+   --  @enum Null_Address The provider returned null.
+   --  @enum In_Owned_Storage The start lies within the original allocation.
+   --  @enum Outside_Owned_Storage A non-null start outside it, including one-past.
+
+   type Address_Observation (Location : Address_Location := Null_Address) is private;
+   --  A pointer-free starting-address observation.
+   --  @field Location Classification of the start; defaults to Null_Address.
+
+   function Byte_Offset (Observation : Address_Observation) return Natural;
+   --  Observe location only; this does not provide an extent or storage access.
+   --  @param Observation Starting address classified as In_Owned_Storage.
+   --  @return Exact zero-based byte offset from the original allocation's start.
+   --  @exception Constraint_Error Location is not In_Owned_Storage.
+
+   type Buffer_Addresses is record
+      Buffer_Start : Address_Observation;
+      Image_Start  : Address_Observation;
+   end record;
+   --  An independent value that remains valid after ordinary Buffer closure.
+   --  @field Buffer_Start Observation of the actual getBufferAddress result.
+   --  @field Image_Start Observation of the actual getImageAddress result.
+
    type Host_Buffer is limited private;
    --  Limited owner retaining the provider and Session graph independently of
    --  the public Session. Prefer explicit Close; finalization never raises.
@@ -67,6 +91,15 @@ package AMS.MEL.IR.Buffer is
    --  @param Object Open owner.
    --  @return Independent property snapshot, including signed provider values.
    --  @exception Provider_Error Closed owner or provider exception.
+
+   function Observe_Addresses (Object : Host_Buffer) return Buffer_Addresses;
+   --  Observe both actual provider starts without reading memory through them.
+   --  Offsets use the original allocation, never the reported provider size.
+   --  An offset describes location only, not extent, stride, format, alignment
+   --  or permission to access storage. Serialize with other uses and closure.
+   --  @param Object Open owner with no active or unresolved registration or extra provider owner.
+   --  @return Two independent, pointer-free start observations, published together on success.
+   --  @exception Provider_Error Closed owner, unresolved ownership or provider exception.
 
    function Size_Bytes (Object : Host_Buffer) return Natural;
    --  Read original allocation capacity, not a potentially different provider size.
@@ -146,6 +179,16 @@ package AMS.MEL.IR.Buffer is
    --  ownership may retain the native graph until process exit; no release call.
 
 private
+   type Address_Observation (Location : Address_Location := Null_Address) is record
+      case Location is
+         when In_Owned_Storage =>
+            Offset : Natural;
+
+         when others =>
+            null;
+      end case;
+   end record;
+
    type Host_Buffer is new Ada.Finalization.Limited_Controlled with record
       Handle : aliased AMS.MEL_C_API.Buffer_Handle := AMS.MEL_C_API.Null_Buffer;
    end record;
