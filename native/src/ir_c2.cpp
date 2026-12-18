@@ -257,11 +257,34 @@ std::unique_ptr<EventData> copy_comms_test(const irmel::ChannelCommsTestRep *val
 }
 
 enum class MetadataLifecycle { Active, Inactive, Stopped, Failed };
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+/* NATIVE-QA-005 test-facade observation: live C2 MetadataState objects and
+ * states whose mutex was still held when destruction began. */
+std::atomic<std::size_t> live_metadata_states{};
+std::atomic<std::size_t> metadata_states_destroyed_locked{};
+#endif
 struct MetadataState {
     std::mutex mutex; std::condition_variable ready, callbacks_done;
     std::deque<std::unique_ptr<EventData>> queue; std::size_t capacity{};
     ams_mel_ir_c2_metadata_counters_v1 counters{}; MetadataLifecycle lifecycle{MetadataLifecycle::Active};
     std::atomic<std::uint64_t> callbacks{};
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+    MetadataState() noexcept { live_metadata_states.fetch_add(1U, std::memory_order_acq_rel); }
+    ~MetadataState()
+    {
+        /* Test facade only. A correct release destroys an unlocked mutex, so
+         * this try_lock is well-defined. The NATIVE-QA-005 defect destroyed
+         * the state while Close still held the mutex; on glibc that try_lock
+         * deterministically reports busy and the regression fails. That
+         * defective case is already undefined behaviour in the production
+         * sense, which is why ordinary and ASan builds could not see it. */
+        if (mutex.try_lock()) mutex.unlock();
+        else metadata_states_destroyed_locked.fetch_add(1U, std::memory_order_acq_rel);
+        live_metadata_states.fetch_sub(1U, std::memory_order_acq_rel);
+    }
+    MetadataState(const MetadataState&) = delete;
+    MetadataState& operator=(const MetadataState&) = delete;
+#endif
 
     void fail() noexcept
     {
@@ -803,6 +826,15 @@ extern "C" __attribute__((visibility("default"))) int ams_mel_test_c2_requests(
         *requests = owner->state->requests;
         return 1;
     } catch (...) { return 0; }
+}
+
+extern "C" __attribute__((visibility("default"))) int ams_mel_test_c2_metadata_states(
+    std::size_t *live, std::size_t *destroyed_locked) noexcept
+{
+    if (!live || !destroyed_locked) return 0;
+    *live = live_metadata_states.load(std::memory_order_acquire);
+    *destroyed_locked = metadata_states_destroyed_locked.load(std::memory_order_acquire);
+    return 1;
 }
 #endif
 
@@ -1788,9 +1820,29 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_receive(ams_mel_ir_c2_metadat
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_get_counters(const ams_mel_ir_c2_metadata *metadata,ams_mel_ir_c2_metadata_counters_v1 *output,char *out,std::size_t capacity,std::size_t *required) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!metadata||!metadata->state||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{std::lock_guard lock{metadata->state->mutex};*output=metadata->state->counters;return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
-extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_close(ams_mel_ir_c2_metadata **metadata,char *out,std::size_t capacity,std::size_t *required) noexcept
+extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_close(
+    ams_mel_ir_c2_metadata **metadata, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
 {
-    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!metadata||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{auto owner=std::exchange(*metadata,nullptr);if(owner){std::lock_guard lock{owner->state->mutex};if(owner->state->lifecycle==MetadataLifecycle::Active)owner->state->lifecycle=MetadataLifecycle::Inactive;owner->state->ready.notify_all();delete owner;}return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    diagnostic("", out, capacity, required);
+    if (!metadata || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
+    try {
+        auto *owner = std::exchange(*metadata, nullptr);
+        if (owner) {
+            /* After C2 teardown this receiver can be the last MetadataState
+             * owner. Unlock before delete destroys the state and its mutex. */
+            std::lock_guard lock{owner->state->mutex};
+            if (owner->state->lifecycle == MetadataLifecycle::Active)
+                owner->state->lifecycle = MetadataLifecycle::Inactive;
+            owner->state->ready.notify_all();
+        }
+        delete owner;
+        return AMS_MEL_OK;
+    } catch (...) {
+        return AMS_MEL_INTERNAL_ERROR;
+    }
+}
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_event_view(const ams_mel_ir_c2_metadata_event *event,const ams_mel_ir_c2_metadata_event_v1 **output,char *out,std::size_t capacity,std::size_t *required) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!event||!event->data||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;*output=&event->data->view;return AMS_MEL_OK;}

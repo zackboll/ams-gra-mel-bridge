@@ -55,6 +55,9 @@ if(UNIX AND NOT APPLE)
         file(READ "${ams_mel_export_map}" ams_mel_test_exports)
         string(REPLACE "    global:" "    global:\n        ams_mel_test_comms_metadata_probe;"
             ams_mel_test_exports "${ams_mel_test_exports}")
+        # NATIVE-QA-005: C2 MetadataState lifetime observation.
+        string(REPLACE "    global:" "    global:\n        ams_mel_test_c2_metadata_states;"
+            ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_schedule_created_probe;\n        ams_mel_test_update_track_list_probe;\n        ams_mel_test_task_events_probe;\n        ams_mel_test_scan_performance_probe;"
             ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_va_signal_hold;\n        ams_mel_test_va_signal_waiters;\n        ams_mel_test_va_signal_preset;\n        ams_mel_test_va_signal_last;"
@@ -1467,6 +1470,24 @@ if(AMS_MEL_BUILD_TESTS)
                           close-detach-refuse close-detach-throw close-detach-unknown-throw)
         add_test(NAME c2_comms_registration_${case} COMMAND test_c2_comms_registration ${case})
         set_tests_properties(c2_comms_registration_${case} PROPERTIES TIMEOUT 10)
+    endforeach()
+
+    # NATIVE-QA-005: C2 metadata receiver/state lifetime through Close,
+    # deferred cleanup, failed detach and concurrent distinct-handle Close.
+    add_executable(test_c2_metadata_lifetime tests/test_c2_metadata_lifetime.c)
+    set_target_properties(test_c2_metadata_lifetime PROPERTIES
+        C_EXTENSIONS OFF C_STANDARD 11 C_STANDARD_REQUIRED YES)
+    target_compile_definitions(test_c2_metadata_lifetime PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_c2_metadata_lifetime PRIVATE ams_mel::ams_mel_c Threads::Threads)
+    add_dependencies(test_c2_metadata_lifetime mock_ir_provider)
+    ams_mel_warnings(test_c2_metadata_lifetime)
+    foreach(case IN ITEMS close-after-c2 close-after-c2-enabled close-after-c2-comms
+                          close-before-c2 queued-events registration-failure detach-retry
+                          detach-retry-metadata-last pending-request pending-request-metadata-last
+                          repeated concurrent-close concurrent-graphs)
+        add_test(NAME c2_metadata_lifetime_${case} COMMAND test_c2_metadata_lifetime ${case})
+        set_tests_properties(c2_metadata_lifetime_${case} PROPERTIES TIMEOUT 60)
     endforeach()
 
     add_executable(test_channel_comms_metadata tests/test_channel_comms_metadata.c)
