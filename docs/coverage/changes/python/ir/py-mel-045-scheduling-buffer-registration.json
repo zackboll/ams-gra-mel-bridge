@@ -1100,6 +1100,373 @@
       ]
     },
     {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_OK",
+      "sha256": "3d4700e11ec8620b9567d18af9fdca344d7afd6a58f112410839d5a4b1121fcb",
+      "dependencies": {
+        "common.AMS_MEL_OK": "cee1ea20244a8e714eaffd90fccfeb03032488256bc10894dfb714cb6326a41b"
+      },
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_PROVIDER_FAILED",
+      "sha256": "3e48ea80acc84ecf4f5cbfbe5feac3ce09d77ff5851f88ba915ed5464409265d",
+      "dependencies": {
+        "common.AMS_MEL_PROVIDER_FAILED": "4b7440cbfe9e62d3e13eb40b9ba7a94e19bf094bac9dbfe05d916006528fdb09"
+      },
+      "affected": [
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RETURN_SUCCESS",
+      "sha256": "ca99aca02ed3c60d426bc16db997ef748a413f7f88d564caff86739a99acb6b7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RETURN_SUCCESS": "6775ab7490f611b33837424755c14c166bf8fe3f35335629f543cad8245afa6e"
+      },
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrChannelHandle",
+      "sha256": "c4784da5aee9a92a0dfb4104298defe87f0dace368baa56056b437175295223a",
+      "dependencies": {
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9"
+      },
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_close",
+      "sha256": "bbb1d4f27269b0cb87ce9a832bf72d5226d0536dd8014497bc7b03aae38373cb",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.ams_mel_ir_channel_close": "000cf6ef4b15ab5400898bb41bb9e36960e6f9eea4777cd0149c6c6bf71304d8"
+      },
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_from_c2",
+      "sha256": "59a2dd23ecfb39cb8d962b1e5362a092acdbe80016a6445d30e56cfcc8481618",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrC2Handle": "ff38ec845c8e5213b915596132ca8c2eaaa9bf481aa3131ab2d8fcf9631e8210",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.ams_mel_ir_channel_from_c2": "fe219d464a8911b30ae983f000a09dd6f0a09aff1da2870f265c2deb3fee8386"
+      },
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_from_health",
+      "sha256": "3082b4a7a6eadc984ee23954f0e9c650d131415424a13ff3e6c59d742ac794b4",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.IrHealthHandle": "08e0ef79df65634e7a0cb29b03a171bf1b653cf5a633cd6652e83a304a07ee41",
+        "ir.ams_mel_ir_channel_from_health": "6be269dfa8b83bb77da90b0aa5375c0517b128fdf2941e7c0666b6cc323ec1e0"
+      },
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_from_instrumentation",
+      "sha256": "e439cd33b5e758edeebae63f60821483d91b50dd8317b2443945b499cee1c746",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.IrInstrumentationHandle": "c6b403a178ccf34381885e8c28b34758eca7dc9e1d00e3360d4a182839425da5",
+        "ir.ams_mel_ir_channel_from_instrumentation": "09fa2dde3f3de1377160a61f26eac73f41cc29d364aa6381ea0707c51d8e120a"
+      },
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_from_scheduling",
+      "sha256": "0b664e5831a69608a5fdf4e6ee80c68073ba0c96dcb11b4973b32ecdbfa99fc2",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.IrSchedulingHandle": "ce4fe0792d988684f058a2c1ade4a8752f72a41c1ca34cd51d07c2f52d49642f",
+        "ir.ams_mel_ir_channel_from_scheduling": "d4be29ef3d8601b8fac67cecb047dbe28563a170f9ed899881698039c9fde7c9"
+      },
+      "affected": [
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_from_stacked",
+      "sha256": "c99cf6afe728f350d845b7a0f2701d3d690024c6cbeedb428f993e4688b16d85",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.IrStackedHandle": "ba993173bdae2c244ddfdef9a0980eec8f73ccb38e449d6232db59fed9f39fb1",
+        "ir.ams_mel_ir_channel_from_stacked": "fb4eb87cba9502427bb74803040e1f188d1ff24be6dab2dca39a562ecdec692b"
+      },
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_from_stream",
+      "sha256": "beda75be3f1a8c665aaaa194a0e9889d74018061f2f3a98680d3df21836345b1",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_channel_from_stream": "fddf0c825434b60d3a200777b8b8ffaa091b38a21c471b3866e40c87acff40b2"
+      },
+      "affected": [
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_from_track",
+      "sha256": "18a0533a9e5f7a7afd5865cea63e1a50f3c9818576c5ee0a4b93a624fafa09d2",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.IrTrackHandle": "4d5b5c06e7e939fcd90a7bf45a07cb763b5d9fd0d2801cdea2e63ecb3b692623",
+        "ir.ams_mel_ir_channel_from_track": "e5efb97bf339d462d9b1ebdfd990728f2dda5beb75b9843ddbafe396616636d4"
+      },
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_register_buffer",
+      "sha256": "1db8d51db0dbb03bc756af87cff6c6a82b3e67cfe3a3ec0b36c2f76babc32a96",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrBufferHandle": "cb0767c36261d52d233d34bc9ab4874a7e9c20649af30a876ffd6fbf0e074d79",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.ams_mel_ir_channel_register_buffer": "cdae549c1182623c4139217dbbc2def8f3211ab70188c564f63cc9da00cf8f02"
+      },
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_unregister_buffer",
+      "sha256": "70a0d2fa756a6d58f3521d29daf7c5cc5579e7801948e656811b6844e5741afa",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrBufferHandle": "cb0767c36261d52d233d34bc9ab4874a7e9c20649af30a876ffd6fbf0e074d79",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.ams_mel_ir_channel_unregister_buffer": "b8707055b52c443d0ea0cb102e06392fac5a8e5f9b3429eb26cb87cd0d2e967d"
+      },
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
       "path": "python/ams_mel/_scheduling.py",
       "unit": "SchedulingChannel.channel_view",
       "sha256": "58f37b23f461342cbf8a71c29528c5349bd62fd78c5393af1219c16de12abcb9",
@@ -1207,6 +1574,116 @@
       ],
       "predecessors": [
         "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ChannelView",
+      "sha256": "09842dbf18131f13533118c1e6ddf133a554b180607a5ca3793fbbc7c2d54ba2",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ControlChannel",
+      "sha256": "c34357fb044e112b3dbac6c44ba953a06cbe13387dfe5a526fc429b51186c04e",
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:HealthStatusChannel",
+      "sha256": "20dc24b64f32b204763f9138346bb6c298216c83da574025ec21e29619fa50c9",
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageStream",
+      "sha256": "27d34ce86c4ee08930b0cf455fe510a2e80ee3d0e10cb50df369b587f21ed5ba",
+      "affected": [
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:InstrumentationChannel",
+      "sha256": "8010e74d3febe29203cda023d0cb37666ce27e2d63fde5a8a385127c1cdfd7bb",
+      "affected": [
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:SchedulingChannel",
+      "sha256": "ec54b03beee421fbd9f30d7945a5ae548dd28374c0723c86a64eb7e4b0a47607",
+      "affected": [
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:StackedChannel",
+      "sha256": "3ff7ab9eee4a656ba168e3f60c7449268ee49f31b3126e692d20e92d2aa4a13e",
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:TrackChannel",
+      "sha256": "8b917d21d607b9bd21a622593f1e144a3b29fd71571fcd0cef841e43941f6308",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
       ]
     },
     {
