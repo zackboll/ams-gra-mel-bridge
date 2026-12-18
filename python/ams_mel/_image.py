@@ -12,6 +12,7 @@ from ._image_metadata import ImageMetadataStream, _open_metadata
 from ._optical_distortion_map import OpticalDistortionMapStream, _open_optical_distortion_map
 from ._los_quaternion import LineOfSightQuaternionStream, _open_line_of_sight_quaternion
 from ._nuc import NucStream, _open_nuc
+from ._image_checkout import ImageCheckoutReceiver, _open_checkout_receiver
 from ._errors import (
     ErrorKind,
     MelError,
@@ -85,6 +86,23 @@ class ImageStream:
         Externally serialize registration against parent operations.
         """
         return _open_line_of_sight_quaternion(self, queue_capacity)
+
+    def open_checkout_receiver(self, queue_capacity: int, max_checkouts: int) -> ImageCheckoutReceiver:
+        """Install the one-shot opaque checkout FIFO and return its :class:`ImageCheckoutReceiver`.
+
+        Requires an Attached control-only owner before its first Start; a
+        Mono8 acquisition owner, a started or stopped Image, or a second
+        installation (even after the receiver is closed) raises
+        ``PROVIDER_FAILED``. Both capacities are exact positive ints, with
+        ``queue_capacity <= max_checkouts <= SIZE_MAX - 2``. ``queue_capacity``
+        bounds queued callbacks; ``max_checkouts`` bounds queued plus leased
+        checkouts. Excess callbacks are rejected and released natively.
+
+        This neither starts the Image, allocates image buffers nor installs
+        another provider listener. The receiver retains no Python parent.
+        Serialize this call with other operations on this owner.
+        """
+        return _open_checkout_receiver(self, queue_capacity, max_checkouts)
 
     def start(self) -> None:
         """Explicitly start acquisition or enable a control-only Image attachment.

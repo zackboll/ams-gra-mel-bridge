@@ -1,0 +1,1403 @@
+{
+  "task": "py-mel-046-image-checkout",
+  "evidence": "docs/py-mel-046-image-checkout.md",
+  "reason": "Expose the existing opaque control-only Image checkout ABI through unique Python receiver and lease owners with exact release reconciliation; no pixel, header or address access.",
+  "qualification": "Compiled IR mock: 18 isolated checkout021 scenarios (admission, FIFO, overflow, drain, teardown orders, parent collection, reentry, Fail/NotSupported/exception retention), injected hostile native outputs and 20 mutation controls (including both reentrant Close admission checks); no real provider.",
+  "changes": [
+    {
+      "layer": "python",
+      "id": "ir:operation:ams::iface::irmel::Buffer::release()",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_image_checkout_lease_close",
+        "dispatch": "python/ams_mel/_image_checkout.py",
+        "limit": "Opaque Image checkout lease only.",
+        "public": "python/ams_mel/_image_checkout.py",
+        "qualification": "mock_profile",
+        "status": "partial",
+        "symbol": "close",
+        "task": "docs/py-mel-046-image-checkout.md",
+        "test": "python/tests/test_ir_image_checkout.py"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "@context",
+      "sha256": "1304cb3d84e48d54e8b6e56b9bbf729d6d863286983aef21e0339ac76ee70702",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "CheckoutReleaseError.__init__",
+      "sha256": "c4e3da2d259ef76efb43b2c74a187a5b4b5d56079aa46946883b0d97f3fc0716",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "CheckoutReleaseError.__reduce__",
+      "sha256": "94722e2a69b0dc4a75ad9dc5d48f44d6d13e5651dc80af5fce5848786a564e80",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutCounters.__post_init__",
+      "sha256": "8e13edf9154841ff488ceecb2ce995f15e8c42fc5a629026cff57b5fb64191f1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutLease.__copy__",
+      "sha256": "1f4529e4995ab90c2a4deb62f309fe4fe8bc1af7939c8d4cfa82ae52635fb1e3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutLease.__deepcopy__",
+      "sha256": "ac1f8a242b42da9cf441f97b27fd59a745a5aee034f04a9a7a60f923295d7fb2",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutLease.__del__",
+      "sha256": "bcef57f86da4d06b1c5a1e856c98600626d6b6498ff4791bf82bf81b5c2e0143",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutLease.__enter__",
+      "sha256": "f64729dee5bcd31b759dc60a5f10286c3151496dd3d97f01fda59e6143a5bec7",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutLease.__exit__",
+      "sha256": "79dcad139b6e7c02b70048bf7999dd2354e96b4e882f18fbeb4e75e4416406d9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutLease.__init__",
+      "sha256": "37580c7d38aae561b3aefb97bfa6565c9c0e7ab7eb4699005432844bdc35aac3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutLease.__reduce_ex__",
+      "sha256": "ade4e3761a7870595bd5d28eb671d89e43eb5ee51d888a1132e2332906334283",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutLease._prepare",
+      "sha256": "8954eebbae38d74ff01b40c0d1a2b41e755c24951373f2bd67abed0c98f283b6",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutLease.close",
+      "sha256": "218ebe91ec468a4543146e6688e86873d6d9e7f178f906e09e0e51a4b02d97a0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutLease.is_open",
+      "sha256": "6ffb621fcc78af05c9d4ee3cb9736dd1cac51d18b3e62276a0f4c79ea8a1875b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver.__copy__",
+      "sha256": "a28ab9e6367655d730ca2a758405429a04e7ad2ec8f0d0ddef238879f137e9b8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver.__deepcopy__",
+      "sha256": "32f2081cf94cd2a98b908a7957b0813fe1fa8e2e17ebd8485331ce8625534156",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver.__del__",
+      "sha256": "3efe8e4ab60b652b57da86622ab93f4b3da2ce6fd7ca23f2471708f1b1c83a2b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver.__enter__",
+      "sha256": "5a43105193931fda6463194f150f43e5623d64f6d387de27661e96067a31666a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver.__exit__",
+      "sha256": "0f14b546e1f36d33a3ed711203e2fe4f5aaa63b2c491600db76bb034daa97771",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver.__init__",
+      "sha256": "8201942f22d2b1625166f9945283fc7bee1991590132979a1f99e229b517dedb",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver.__reduce_ex__",
+      "sha256": "93b78c357389437df98c35bba8923464090a2e76fad3077b749662e2b2543337",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver._live",
+      "sha256": "d4c89483c1601be80e7f412012bf53a5fbb3b25b2108b8a87032eb05d37b9a21",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver._prepare",
+      "sha256": "d2ea83603d57c07e32b2b9d044b9539368c6db0d601944e4e7630a88af5cddfb",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver.counters",
+      "sha256": "28b7960c56f0012bcc9d01aa2445e935e22f947f50450c3196fdce3096bf19d9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver.is_open",
+      "sha256": "2601f4da39ba9ca0e1de752bfc09da912cb57aa4e81903e3684bc1f8cf85ca88",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "ImageCheckoutReceiver.receive",
+      "sha256": "1303766bd8b04110d3c5d0952823c477ddb07b35d2b881aecc23864bf483b6fa",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "_check_int",
+      "sha256": "e0aa69ff395e13475136c95a748eb0bec0d3e604a9625079e0ddef055c0454e9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "_diagnostic",
+      "sha256": "d6b1457c2252438571587fe5e1a6319f0ab88c7838b53597c7df26f95173e3cc",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "_open_checkout_receiver",
+      "sha256": "5b8eda03ccea7a224dcda1a0b1a4abc39cc1dfe865be81d1e224ab8dcbd68592",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "_prepare_diagnostic",
+      "sha256": "cf4589336a6739bfda7de46528508d5d163cdd7957bc80d0439c692c7805c67e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "_publish",
+      "sha256": "1a03168c24d3a7b0a699fa0e2435d82dfed3e87d067d522f46a7c8aafb2a6f03",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_checkout.py",
+      "unit": "_reconcile",
+      "sha256": "bc770ce40750b0d40b2819ca97d63177ee9554ac1d1086e5fd020861328696d9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "@context",
+      "sha256": "1d60209b9f220a6db20508ca0406cd976a5575881ef45926f9db008c16e46495",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.open_checkout_receiver",
+      "sha256": "4f0add7728552cc063bb1e7af9efb5e33f429b2efeba288615ef28f00de95034",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:CheckoutReleaseError",
+      "sha256": "12e1bd43efde57de906b82603412899bbe7d4c3ffc5c845b21c2b2310016f171",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageCheckoutCounters",
+      "sha256": "f8db0c4310c53a4bfb20667109467aa7f45228ea749f81407000d3d73ed41472",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageCheckoutLease",
+      "sha256": "577902756a97f7f718524a25def49541dea1535f20a0c2a7eb269d53aeca5b72",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageCheckoutReceiver",
+      "sha256": "57fa09b9f6f67b62dd3b61b18a868897b3e048f683ac0edd85a19f0751a3ea28",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageStream",
+      "sha256": "27d34ce86c4ee08930b0cf455fe510a2e80ee3d0e10cb50df369b587f21ed5ba",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "py-mel-045-scheduling-buffer-registration"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_INVALID_ARGUMENT",
+      "sha256": "e2ea91038837f78f98755a498dd1d803309c2aaa0205c19d46ad04e6b76e74b0",
+      "dependencies": {
+        "common.AMS_MEL_INVALID_ARGUMENT": "a73077be34088684d234781529602d2f38732067dfa7124d04802277969389b2"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_OK",
+      "sha256": "3d4700e11ec8620b9567d18af9fdca344d7afd6a58f112410839d5a4b1121fcb",
+      "dependencies": {
+        "common.AMS_MEL_OK": "cee1ea20244a8e714eaffd90fccfeb03032488256bc10894dfb714cb6326a41b"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "py-mel-045-scheduling-buffer-registration"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RETURN_SUCCESS",
+      "sha256": "ca99aca02ed3c60d426bc16db997ef748a413f7f88d564caff86739a99acb6b7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RETURN_SUCCESS": "6775ab7490f611b33837424755c14c166bf8fe3f35335629f543cad8245afa6e"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "py-mel-045-scheduling-buffer-registration"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrImageCheckoutCountersV1",
+      "sha256": "cc7617b55743ff37f3157d0d611bad80e46ef69b898754f4f894bd037b6d8f0f",
+      "dependencies": {
+        "ir.IrImageCheckoutCountersV1": "7f02c7ede7da4cb20795d08e974313f088e3466d9f89abee9ed9e6df7164be62"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrImageCheckoutHandle",
+      "sha256": "47f9d6aef29f1de24a5fa090d9f66ef7834080ba97bbddcf75f9083a74388d4a",
+      "dependencies": {
+        "ir.IrImageCheckoutHandle": "05e27264c4e125f894756321cb2bb6a3ad9a9a5dd0d51991a8f800b2efcee57f"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrImageCheckoutLeaseHandle",
+      "sha256": "1f12a4d9468a1247f53776ca10eb940e34968eaeca4c6b9b48f080ef029badac",
+      "dependencies": {
+        "ir.IrImageCheckoutLeaseHandle": "08236740444fcb71f0a7883dfffeede220aa7b164b0c73a64b4f31444e68634f"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_checkout_close",
+      "sha256": "3bc0c36632a97bfcbf02f218a4b0699f187b114821cc22c6da2156892796008d",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrImageCheckoutHandle": "05e27264c4e125f894756321cb2bb6a3ad9a9a5dd0d51991a8f800b2efcee57f",
+        "ir.ams_mel_ir_image_checkout_close": "5d038bd02ce4e2eaaa11bcde4955290fe0d18a6b688dba53299c39a3232e8ee0"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_checkout_get_counters",
+      "sha256": "a6e48a0c43c0fbd00eb4c4e3af677f1989362ee45100ba502b8ab164752afa74",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrImageCheckoutCountersV1": "7f02c7ede7da4cb20795d08e974313f088e3466d9f89abee9ed9e6df7164be62",
+        "ir.IrImageCheckoutHandle": "05e27264c4e125f894756321cb2bb6a3ad9a9a5dd0d51991a8f800b2efcee57f",
+        "ir.ams_mel_ir_image_checkout_get_counters": "f86531edbe604e062771117c76ddcf56e0cc0210606d23eb362dc9e11ac07a21"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_checkout_lease_close",
+      "sha256": "af2ac2aaab30eef9ca8486e2b0b0b2a09899e884210b58a0f971c18b00fcdb2d",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrImageCheckoutLeaseHandle": "08236740444fcb71f0a7883dfffeede220aa7b164b0c73a64b4f31444e68634f",
+        "ir.ams_mel_ir_image_checkout_lease_close": "fd79747543f2d96141eab5009ac3424e660a5367e8add6241e02f98636b9314e"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_checkout_open",
+      "sha256": "9832ccce83494c94255c5e95d3a577a9e8ed67c7dee7ec7ea62de246e3f321f3",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrImageCheckoutHandle": "05e27264c4e125f894756321cb2bb6a3ad9a9a5dd0d51991a8f800b2efcee57f",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_image_checkout_open": "97574bde5198d78ba6b2b6829a0b8b87cea0c7debaa1de1150582e350c7e829a"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_checkout_receive",
+      "sha256": "9e8a5469d9a4b6e178cf2a715ea6bfe3c15e40765b5e0098b84260619f554b69",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrImageCheckoutHandle": "05e27264c4e125f894756321cb2bb6a3ad9a9a5dd0d51991a8f800b2efcee57f",
+        "ir.IrImageCheckoutLeaseHandle": "08236740444fcb71f0a7883dfffeede220aa7b164b0c73a64b4f31444e68634f",
+        "ir.ams_mel_ir_image_checkout_receive": "a6004a5e45d66bf403b37244459cd329cb0f4f171adbd5ef6a54418a1f0d938e"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "@context",
+      "sha256": "54f29f44a06537c5585c993b2ae4c8109fd322e06d92bb1b96c4b76d72d15650",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "AcquisitionBoundaryTests.outputs",
+      "sha256": "82ec98a901842775a0f1b4957d956020e67199608646fd7463b101d25d006788",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "AcquisitionBoundaryTests.test_capacity_boundaries_reach_native_without_narrowing",
+      "sha256": "a2de9db490b23250c538515baa034919dafda14318cde3817a79dcf2ed3a5af4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "AcquisitionBoundaryTests.test_capacity_validation_precedes_dispatch",
+      "sha256": "9880fc503d272f4e460efb8ebe6720c280437be9f07d8cbad758e75d64fc2a14",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "AcquisitionBoundaryTests.test_closed_receiver_rejects_operations_without_dispatch",
+      "sha256": "b320f1ce2511dd2b82a0efc1e1c2441d022ea9d2f866cfbe234c75156b14948f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "AcquisitionBoundaryTests.test_open_outputs",
+      "sha256": "535b826d297b2abeb8f4ef5be3865763f60a6e7c609b173375b996755bf024fc",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "AcquisitionBoundaryTests.test_preparation_failure_is_local",
+      "sha256": "b06b218911215d9d3bada5f72ce384c3c41d98f4cf53e1af4391bd5795d7455f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "AcquisitionBoundaryTests.test_receive_outputs",
+      "sha256": "4ed1757abc5282d4f8585c23953e6425c838ac9c4016380cfdab0ce8cae3e2fc",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "AcquisitionBoundaryTests.test_reentrant_preparation_rechecks_owners_before_dispatch",
+      "sha256": "ce6bc8daef0d17a33fa7bcde3d40833fbd7d48b062cddb1e9593b4b86ecc4f46",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "AcquisitionBoundaryTests.test_timeout_validation_and_full_uint32_range",
+      "sha256": "bc4518fec654cfdfee3271b10ef83ae772b475b10aebbcefe445aa75866338e9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "AcquisitionBoundaryTests.test_untrusted_output_is_never_closed_or_finalized",
+      "sha256": "fd99fbeaece0cb6a35f0b39883e9e41d590a123c476e3efb19112a44006b4976",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "PublicSurfaceTests.test_canonical_identity_and_pickle",
+      "sha256": "ad92184b1e82d377e9e90fed4385075bca78e932b3d2da7ef1cb5aec835677c9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "PublicSurfaceTests.test_counters_value_preserves_uint64_and_rejects_invalid",
+      "sha256": "e9da54e3107ffb216f0ad88d46af7e9a96d0fcb78291f2db720fa4a093063bbe",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "PublicSurfaceTests.test_error_preserves_independent_evidence_through_pickle",
+      "sha256": "c29369c71358761d0da0faaecd0b8408694dcb62172bec03f29ece475e777f4a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "PublicSurfaceTests.test_owners_cannot_be_constructed_copied_or_pickled",
+      "sha256": "74b4ff601e76a24d486db6850e16c40dbd0690ccddc17de374f9dc78f11ce3bc",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "PublicSurfaceTests.test_safe_owners_hide_raw_mirrors_and_pixel_access",
+      "sha256": "9f112ddf07f6b60f94aab0e65d2a8513742d8fd6ff174469184c95833fcc06fe",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReceiverCloseBoundaryTests.test_counters_preserve_uint64_and_do_not_invent_values",
+      "sha256": "569b33cbb78c152dcbe74b098ee39d73533282b12d267ad8a0083c792192cf48",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReceiverCloseBoundaryTests.test_finalization_and_context_manager",
+      "sha256": "0b4262b3980d69ef1b7313d9cfffb952141e5c2864ede08cb5aeac14a372e26e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReceiverCloseBoundaryTests.test_reconciliation_matrix",
+      "sha256": "4f6887402976f59739b3c6e5afbc085c95f5603cbe232036ee82036421b03f26",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReleaseBoundaryTests.native",
+      "sha256": "792158a62f20727259d804cf99458a65d665b0dc150a73eb1cfb88cf598f1bd0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReleaseBoundaryTests.test_context_manager_preserves_body_exception_and_surfaces_clean_failure",
+      "sha256": "0d485e424d1e0c55c176cfa42491636865b799987e3398848fc8dbf16750e3cc",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReleaseBoundaryTests.test_finalizer_attempts_one_silent_release",
+      "sha256": "9bc5dc23fa3675c8fb98bea345c5ee6a19300fba95bbca80bc073f1889c2882a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReleaseBoundaryTests.test_finalizer_cannot_release_after_a_consuming_failure",
+      "sha256": "0a5c0dc7311d5fccb0494d583600d6bbf5f5b01efed780bd30af8c4ecc6884e3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReleaseBoundaryTests.test_interrupted_close_is_uncertain_and_never_retried",
+      "sha256": "2e363c8b29dce81009124d8f4af3c4197251deba6f96c74e23794656bbc383b3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReleaseBoundaryTests.test_oversized_failure_diagnostic_is_never_replayed",
+      "sha256": "1ff740c9ecaabf6eb45a275aff4f1fd4057afeecc0b5a1bc30c0e73b63cf409b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReleaseBoundaryTests.test_reconciliation_matrix",
+      "sha256": "5eb64ffd48663876f2986838e18dff636f69dac5052a738138386aaf8866a97d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReleaseBoundaryTests.test_success_consumes_exactly_once",
+      "sha256": "c3125ff6b3430bdee6824697a69e2926900f5cd9a3d763c2bfc580ba86f5b143",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.blocked",
+      "sha256": "efcc5bd17d1d83d664757589ba5d0a6e70b9b5827ba31c5e2d5d87d542464d18",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.closure_order",
+      "sha256": "83f7f1405b55f82d335cf62e8a2ea791697d2dffeaa0da2814c187f18339a035",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.coexistence",
+      "sha256": "4e7abbc6ac5540c3e3aa30b4f53b9c8ea5be80bdff5ea2f334a4ffd41fcdde64",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.context_exit",
+      "sha256": "b11cd7d092f4e3127f3b16db5bbd898ea0f74cbe4b0a5796d200cf1f2464ac97",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.count",
+      "sha256": "d5b5f921c9768d4e5a0a4bdc907d7d98e0374df44f97e8db3089716e8d5063c4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.deliver",
+      "sha256": "11b7aa464d8af96b4905fc0092465b9ecfb685579cb1873daeeb484f5a407005",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.error",
+      "sha256": "fbfd0b1b8880b1194a6c05ff407f41107adb14cacc19b4e88585fe89fcb44d64",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.events",
+      "sha256": "256b5c1e1b4a973dac8e4d260f9be9a2490fea57135b889df7a44cc68eee9992",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.example",
+      "sha256": "b2cb2142af1935975ddc97076c220a318f424a1d20444301784790223402f0e8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.fifo",
+      "sha256": "e4c3c5c41dd98105684c27aaad915a14825a52d5674a63d7c4b30fe8b4de9cdd",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.installation",
+      "sha256": "fdeb0da7f898a18414e5429afa0b81d1ecca828536f7f47cfd65dc7073c44a82",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.open",
+      "sha256": "8a9a69a905c23ef78c56df0454c81a23fef52eb9d7ea825cec6f0a64177ffcc0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.ordered",
+      "sha256": "89ce42c5077d8ef63dfa2f4e95ef92ef01e76e844085053788ab0173cc61b5d0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.pin",
+      "sha256": "52403b48fe124c870dccf4794d2eb3f7f9c46aa9e6613e0eca855b1fc5d1ddbb",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.receiver_last",
+      "sha256": "55f763df72783f4f1bd8e69c1086dde5743f8ab90e542d8d07cf39427715c1d8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.reentry",
+      "sha256": "822ad24864db2ff36a2f0be2435816e656e3428d051e99ec7a8f49218c34441c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.registered",
+      "sha256": "52e979ffdbfa89e181eea50ce8cdf9bc8a277ada3af41fc92fc8b9c0dffe2f5e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.retained",
+      "sha256": "eaebfc3039603e8bfbdb2daea8df6fc267efd7b82cd72aac93b138e6285bf5b9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.retired",
+      "sha256": "810ecb781701b920f48865684db9670706fa3558da45e5761a9af46c85205bf8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.setUp",
+      "sha256": "b9f42f504ecbb5e6384afbc0c1d7e6928c29617e1aee307f5d331e809d09f1ac",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.snapshot",
+      "sha256": "4d909d7aded053ea13f7b3e695e05536f3e3c4518abf9b819b8190d7ec6de30f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.stop_drain",
+      "sha256": "a2049e3bb20f4fd872d34385fe718856425a924837108da36661a3ccbf3ed3b4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.tearDown",
+      "sha256": "d9bd3ad9446a7a3bfc7eb635af405d0f1522575a39855f8be3cbff2716b1c152",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.uncertain",
+      "sha256": "1517daf936814a7126028936fe6392899276372a1d3fcae26304b41dc50f7263",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "Scenario.unpin",
+      "sha256": "044f81303c8803a0d632b7436ee0e2cbfbc1ea0b8c0c18ce81f73d2c8e79584a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "_add",
+      "sha256": "b5262e5cb38eea292992d0d03dba63dd1fdcaa072223a4e7da11ba11e9f891ce",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "_run",
+      "sha256": "33f6c69814c7338cc89338a84765e7bc7e8e909e629c72ee80fada72b5c1e25d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "bind",
+      "sha256": "b197a62bcb0b00c7dfbe68d915b16b30f98299e77cddda13f1f128ca4960da0c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "captured",
+      "sha256": "5c20947e89d0d6a284c94638565a852d7f71d0c9587f0a09d5764999fda61309",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "config",
+      "sha256": "3055016fd6cfed2ca6edde0640bc887285668e9b04e71b588a25590f1e9a33f4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "fake_image",
+      "sha256": "c2987259d1e68cfdddd30df75104dbcdd56bbd851e1fd8e9efdf76d9a9846d3f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "fake_lease",
+      "sha256": "992bb526f3701d730f7414076b43b0ef73b1e6b790fad9d82d17f7da58de7e6d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "fake_receiver",
+      "sha256": "7b20ff0886ee7a01599313ebb821230914c16f2fb2832e2246dab203577ce0c3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "isolated",
+      "sha256": "fc0ec483d053bdf82f40ce75d468d1330e9a328e3227e4d18e707e105886302f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "provider",
+      "sha256": "e2ca778452debf3c9cf3bbdbb78bddd9ad60873607fa50ba4b9589f766621d2b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "reply",
+      "sha256": "88c32f427e9764fc01789a0a0b12b084e93436a4a76a11fb1e67a6bb62d67940",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_checkout_abi.py",
+      "unit": "@context",
+      "sha256": "17e0fea61888f6748d911ecfcd8f64d684b0183543e7e89fc4af14bb704dc916",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_checkout_abi.py",
+      "unit": "CheckoutABI.test_layout",
+      "sha256": "92c0417574f7f4b761dd2fba6a34bccb6fbc0a839a8bef6e85e166c2d95c1644",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_checkout_abi.py",
+      "unit": "CheckoutABI.test_signatures",
+      "sha256": "1360234b7ec5ef3bb1374a3d5ed91679ca5978e6ae18f6042e04a5e2322afd8a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/examples/image_checkout.py",
+      "unit": "@context",
+      "sha256": "ab900ef4a4ee4529b20fe1c7adc36e0d82eb42bc81948485f50e08a5016132a7",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/examples/image_checkout.py",
+      "unit": "main",
+      "sha256": "db7f1a37cb57efaa4369924a1f131beaf3c3e6f0e858184b7840ca390a347fa8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_checkout.py",
+      "unit": "ReleaseBoundaryTests.test_reentrant_close_preparation_rechecks_both_owners",
+      "sha256": "183cf746da3b509bd69fc0cd64091db87c9ebc914ade28121251f1ab39614f07",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    }
+  ]
+}
