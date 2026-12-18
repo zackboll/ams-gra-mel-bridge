@@ -210,3 +210,17 @@ agree on **380** versioned `AMS_MEL_0.1` exports, version definitions and SONAME
 `libams_mel_c.so.0`. Sorted dynamic type/name list SHA-256:
 `22f2fe6da372caf691365186a78ff0d6d3df4f30b3f6e6b7383f174716e8578b`.
 There are no Ada, Python, upstream input or hosted CI policy changes.
+
+### Coverage artifacts
+
+Two consecutive `make generate-mel-api-coverage` runs produced ten
+byte-identical files. The sorted SHA-256 file manifest is
+`80fc1ae974e041bcec9464231eb3468080939a3bd9166608d989e6eff8fea4b8`;
+`ledger.json` is `0e29cc24c776f87c1dc44d5e909452240bc5319913d47c1327b589ebf853c424`.
+`MEL_BASE=origin/main make check-mel-api-coverage-delta` found zero regressions,
+denominator, exclusion or limitation changes, and zero unverified promotions.
+The only qualification change is the one promoted Track declaration above.
+
+The PR handoff records the delivered commit, exact integration tree and
+documentation manifest identity. The documentation manifest includes its
+source commit, so its hash cannot be embedded in that commit itself.
