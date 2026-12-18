@@ -316,11 +316,74 @@ Integration commit `73e77dc5c9cdf80920d765db22021c2008d308c5` (tree
 | Focused pair `--repeat until-fail:100` | — | **200/200**, 0 runtime errors |
 | GCC Release `libams_mel_c.so.0.1.0` | SHA-256 `1561eb59…587b2959f` | **byte-identical**; same 384 `AMS_MEL_0.1` exports (list SHA-256 `d64aaada…27f8e4`), version definitions and SONAME |
 
+### Second integrated requalification (#349)
+
+Integration commit `93cb05d42f740fa7796bf378ecee3f1300981ddb` (tree
+`8b1b65d27df31b5f486978c09b2968cf2ddad6b5`) against refreshed main
+`6bbbfe03`, all in fresh build trees. The native sources built are an exact
+`git archive` of that commit. Logs: `/tmp/native-qa-006/int3*`, `main3*`,
+`prod-int3`, `prod-main3`, `abi-int3.*`, `abi-main3.*`.
+
+| Check | Refreshed main `6bbbfe03` | Integration `93cb05d4` |
+|---|---|---|
+| GCC/Clang × Debug/Release selection (346) | — | **346/346** in each of the four profiles |
+| ASan+UBSan leak-checked retirement (311), `detect_leaks=1`, `halt_on_error=1` | **309/311**: the same two `HotRegion.h:47:17 … value 4` failures | **311/311**, 0 runtime errors |
+| Retention/exit-order controls (35), `detect_leaks=0` | 35/35 | **35/35** |
+| Focused pair `--repeat until-fail:100` | — | **200/200**, 0 runtime errors |
+| GCC Release `libams_mel_c.so.0.1.0` | SHA-256 `f661844b…4f176b5d` | **byte-identical**; same 385 `AMS_MEL_0.1` exports (384 + one Buffer export from #349; list SHA-256 `a5c2c6c8…3f891`), version definitions and SONAME |
+| Coverage summary table | SHA-256 `817b9f2b…16a166a5` | **byte-identical** |
+
+### Final integration (#348)
+
+`origin/main` then advanced to `09daacd239f44d1e3ca101dcc4cac7ca234dcaca`
+(#348, PY-MEL-047 Python Image frame snapshot). It was incorporated by an
+ordinary merge without conflicts. #348 touches no file this task changes and
+no file under `native/`, `ada/`, `rust/`, `Makefile` or `.github/`, so
+`git diff 93cb05d4 <final> -- native ada rust Makefile .github` is empty and
+the native profile, sanitizer, repetition and ABI evidence above applies
+unchanged. Only the affected inputs were rerun on the final commit (policy,
+coverage, coverage delta, Ada docs and Python gates, plus the pinned
+documentation build and verification). Those results are reported in the PR,
+because recording them here would change the commit being verified.
+
 ## Gate results
 
-Run on the integration commit, sequentially in one worktree, with no gate
-sharing a build directory concurrently. Logs are retained in
-`/tmp/native-qa-006/gates/`.
+Run on integration commit `93cb05d4`, sequentially in one worktree, with no
+gate sharing a build directory concurrently. Logs are retained in
+`/tmp/native-qa-006/gates/`. The earlier run on `73e77dc5` is kept in
+`/tmp/native-qa-006/gates-int1-245ee83e/`; its results are listed below.
+The test counts differ between the runs because #349 added tests.
+
+| Gate | Result on `93cb05d4` |
+|---|---|
+| `make test-policy` | rc 0 |
+| `make check-mel-api-coverage` | rc 0 |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | rc 0; regressions, denominator, exclusion, unverified-promotion, qualification and limitation changes all 0 |
+| `make check-ada-docs-changed` | rc 0; 0 public declarations inspected |
+| `make check` | rc 0: build-tree isolation 22/22; native **1470/1470**; Ada suite including `PASS: Ada IR Track metadata contract for all four inbound kinds`; final newlines; `git diff --check` |
+| `make test-rust` | rc 0: native 1470/1470; Rust 1176 passed, 0 failed, 19 ignored across 66 test binaries |
+| `make test-python` | **rc 2: 1437/1438**. The one failure is `test_ir_stacked_foundation.StackedIsolatedTests.test_stacked_keepalive_throw` (`AssertionError: -6 != 0`). All Track metadata tests passed, including `test_every_hot_region_type_is_converted` and the raw-view `kind = 4` rejection |
+
+### StackedImage `stacked-keepalive-throw` baseline comparison
+
+The isolated child process aborts with SIGABRT (return code -6) and produces
+no stdout or stderr. This task changes no StackedImage code; its only Python
+change is `python/tests/test_ir_track_metadata.py`. To compare with the
+baseline, the single test was repeated 30 times in isolation on each tree,
+with the same command and environment
+(`python3 -W error -m unittest test_ir_stacked_foundation.StackedIsolatedTests.test_stacked_keepalive_throw`):
+
+| Tree | Passed | Failed | Failure signature | Log |
+|---|---|---|---|---|
+| Unchanged main `6bbbfe03` (fresh Debug test build) | 28 | 2 | `AssertionError: -6 != 0 : stacked-keepalive-throw`, empty child output | `/tmp/native-qa-006/stacked-keepalive.main3.log` |
+| Candidate `93cb05d4` (gate build tree) | 27 | 3 | identical | `/tmp/native-qa-006/stacked-keepalive.cand.log` |
+
+The failure reproduces on unchanged main with the identical signature, at a
+comparable rate. It is the known intermittent Python Stacked subprocess
+failure, outside this task's scope. It was not suppressed, retried away or
+excluded, and the failed gate log is kept.
+
+### Earlier gate run on `73e77dc5`
 
 | Gate | Result |
 |---|---|
@@ -334,7 +397,7 @@ sharing a build directory concurrently. Logs are retained in
 | `make format-ada` / `make check-ada-format` | rc 0 / rc 0 (implementation commit; no Ada source changed by the merge) |
 
 The intermittent Python CameraProtect and Stacked subprocess failures did
-**not** occur in this run. No failure was suppressed or discarded.
+**not** occur in that earlier run. No failure was suppressed or discarded.
 
 The pinned documentation build and its separate verification run on the
 final delivered commit. Their results are recorded in the PR, because
@@ -345,7 +408,10 @@ recording them here would change the commit being verified.
 - RF ProductRx guard-page cases (F5) under ASan and the NATIVE-QA-004 TSan
   backlog: outside this selection and not addressed.
 - Python CameraProtect/Stacked subprocess intermittency: separate corrective
-  work. Not observed in this task's run.
+  work. `stacked-keepalive-throw` failed once in the `93cb05d4` gate run, and
+  failed 3/30 on the candidate and 2/30 on unchanged main `6bbbfe03`, each
+  time with the identical SIGABRT signature (see the baseline comparison
+  above). CameraProtect was not observed failing.
 - #341 (NATIVE-QA-005) remains open and touches none of these files.
 
 ## Limitations
