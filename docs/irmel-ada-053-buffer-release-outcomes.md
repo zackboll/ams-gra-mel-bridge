@@ -154,3 +154,70 @@ using the suite's `--child gc-parents` entry point, both trees reproduced
 SIGSEGV 5/64 times with six subprocesses in parallel.
 This identifies existing failures, not statistical equivalence or a waiver;
 the task does not change those safe Python paths or their native operations.
+
+## R1 — Integration with PY-MEL-047
+
+- Reviewed release HEAD: `82f16d7e4ef5fd87e925969ba6de38f2fec5dcdd`.
+- Incorporated `origin/main`: `09daacd239f44d1e3ca101dcc4cac7ca234dcaca`, the merge of PR #348.
+- Integration merge: `ebadd8a507f3d127b5488a018e4c57115338aed1`, tree
+  `8ad2c596451c8f251456677cd32f375c3ad10c9c`, with the reviewed HEAD first
+  and refreshed `main` second. The delivery commit adds the qualification
+  ledger; its exact HEAD, tree, GitHub synthetic merge identity, and hosted
+  status are recorded in [PR #350](https://github.com/zackboll/ams-gra-mel-bridge/pull/350).
+
+Git combined the raw Python declarations and both ABI test additions without
+manual source changes. The Python owned snapshot code matches refreshed main.
+The `native/`, `ada/`, and `rust/` trees match the reviewed release HEAD
+byte for byte, including ownership, finalization, C declarations, and Ada
+public API. The export set on main was unchanged by #348; the combined facade
+still exports exactly 387 `AMS_MEL_0.1` symbols under `libams_mel_c.so.0`.
+
+The first integrated coverage run rejected competing checkpoints for
+`abi.h`; the same overlap affected `exports.map`, the legacy
+`ams_mel_ir_frame_snapshot_close` definition, and `test_ir_stream.c`.
+The [R1 source-only record](coverage/changes/ada/ir/irmel-ada-053-r1.json)
+names both live predecessors and preserves their affected IDs for each unit.
+Neither the original IRMEL-ADA-053 record nor either PY-MEL-047 record was
+rewritten. Relative to refreshed main, the combined ledger changes only the
+two native/Ada limitations for `Buffer::release()`; the Python single-band
+Mono8 snapshot coverage and qualification are unchanged. Ada IR remains
+76/84 complete (90.48%), 7 partial, 1 missing, and 114/117 representations
+complete. No real-provider or repository-wide TSan claim is made.
+
+R1 logs, including first attempts, are separate from the original ledger's
+logs at `/tmp/irmel-ada-053-r1-qa/`.
+
+| R1 gate | Result |
+|---|---|
+| `make check` | Passed: build-tree isolation, native 1,476/1,476, Ada formatting, direct Ada regression, and compiled public examples. |
+| `alr -n -C ada build` and `alr -n -C ada/tests run` | Passed in the isolated Alire checkout with the byte-identical native and Ada trees. |
+| Pinned documentation | `docs_ci.py build` and `verify --manifest-sha` passed on the integration merge using GNATdoc 26.0.0. Manifest `ba2d17ae33f96dd26147bc1e7a1d11ae8483198a05b3a5b7d6e0505f9061108d`; 5,735/5,747 documented elements, 125 informational warnings. The first verify (after the successful build) rejected an in-progress ledger edit; it was rerun on a clean detached checkout of the manifest commit. |
+| Full integrated Python discovery (`python3 -W error -m unittest discover -s python/tests -v`) and `compileall` | Passed: 1,451 tests, including both layout probes. First complete candidate run, with immutable test facade and mock DSOs. |
+| Focused Python ABI, snapshot and package layout | 61/61; the compiled-mock public snapshot example also printed `4x3 Mono8 after cleanup: a0a1a2a3a4a5a6a7a8a9aaab`. |
+| Focused Python snapshot, checkout and ABI under Clang 19 ASan+UBSan | 57/57; leak detection disabled for the Python interpreter run. |
+| Rust workspace (`cargo test --locked --offline --manifest-path rust/Cargo.toml --workspace`), formatting and all-targets Clippy | Passed: 1,177 tests, 19 ignored; formatting and lint clean. |
+| ABI inventory and layout | Exact comparison of the production ELF export set to `exports.map`, unchanged SONAME, strict C11/Python/Rust layout and signatures, and raw declaration inventory checks passed. Reviewed binaries were reused only where the compiled source and build definitions were byte-identical. |
+| Focused native ASan, ASan+UBSan and TSan; production shutdown | Re-executed byte-identical instrumented native cases: 12/12 in each profile, three runs per case; production shutdown 22/22. |
+| Coverage report and integration delta | `make generate-mel-api-coverage` on refreshed main, integrated report, and `MEL_BASE=origin/main make check-mel-api-coverage-delta` passed. Combined ledger SHA-256 `ee529afb8172467e62dd7a6fbe7c81d708e1122590d3213207be2d948fc022e3`. |
+| `make test-policy` | Passed on the integrated source, including `make check-mel-api-coverage` (103 historical IR and 88 integrated MEL controls) and documentation/source policy. |
+
+The first refreshed-main Python discovery ran 1,450 tests with one harness
+failure: the `missing_symbol_rf_provider` fixture had not been built, so the
+test got `LIBRARY_LOAD_FAILED` instead of `SYMBOL_NOT_FOUND`. The corrected
+baseline run passed 1,450/1,450 after building the missing fixture. Both logs
+are preserved. The prior release's
+Python failures above are not erased or waived by the successful R1 candidate
+run.
+
+In independent R1 comparisons with immutable DSOs and six workers, 24 child
+processes per case per tree reproduced these failures:
+
+| Child case | Refreshed main | Integrated candidate |
+|---|---:|---:|
+| `stacked-keepalive-throw` | 17 SIGABRT | 16 SIGABRT; 1 temporary-directory cleanup error (`ENOTEMPTY`) |
+| CameraProtect `finalize-observer` | 5 SIGSEGV | 2 SIGSEGV |
+| CameraProtect `gc-parents` | 2 SIGSEGV | 6 SIGSEGV |
+
+The remaining children in each row exited normally. These counts show that
+the crashes persist despite the passing full candidate run, not that their
+rates are equivalent. The one cleanup error was candidate-only in these runs.
