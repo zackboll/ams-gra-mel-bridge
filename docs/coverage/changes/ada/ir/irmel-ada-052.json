@@ -393,7 +393,7 @@
     {
       "path": "ada/src/ams-mel-ir-buffer.ads",
       "unit": "file",
-      "sha256": "3fbb413ba3f483fdb04793e460655133b613fa6660685921cd4c874088de4e75",
+      "sha256": "cfea67a57466f999c854a0d187bcd5b58e848e6654db0716f0765ee218d569f9",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
         "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",

@@ -182,7 +182,7 @@ private
    type Address_Observation (Location : Address_Location := Null_Address) is record
       case Location is
          when In_Owned_Storage =>
-            Offset : Natural;
+            Offset : Natural := 0;
 
          when others =>
             null;
