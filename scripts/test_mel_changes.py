@@ -209,6 +209,31 @@ class Records(unittest.TestCase):
         with self.assertRaisesRegex(ir.Invalid, 'unrelated native'):
             self.project({'python':borrowed})
 
+    def test_additional_abi_requires_scoped_same_operation_dispatch(self):
+        name = 'irmel-ada-052'
+        record = load(ROOT / DOC / 'changes/ada/ir' / (name+'.json'))
+        for change in record['changes']:
+            if change['layer'] != 'native':
+                continue
+            key, row = change['id'], change['proposed']
+            owned = {(s['path'], s['unit']) for s in record['sources'] if key in s['affected']}
+            sources = evidence.Sources(ROOT)
+            verify = lambda r, scopes: evidence.check_change('native', key, r, self.records, sources,
+                                                             None, name, scopes)
+            verify(row, owned)
+            secondary = row['additional_abis'][0]
+            with self.assertRaisesRegex(ir.Invalid, 'does not dispatch the pinned operation'):
+                verify(row, owned - {(secondary['dispatch'], secondary['abi'])})
+            duplicate = dict(row, additional_abis=[secondary, secondary])
+            with self.assertRaisesRegex(ir.Invalid, 'duplicate additional ABI path'):
+                verify(duplicate, owned)
+            # The unrelated storage call is a real compiled/tested ABI and is
+            # in the same source file. It cannot support an address getter.
+            wrong = 'ams_mel_ir_buffer_read_storage'
+            unrelated = dict(row, additional_abis=[dict(secondary, abi=wrong, symbol=wrong)])
+            with self.assertRaisesRegex(ir.Invalid, 'does not dispatch the pinned operation'):
+                verify(unrelated, owned | {(secondary['dispatch'], wrong)})
+
 
     def test_prioritized_representation_audit_controls(self):
         # Exercise the live facet validator against the reviewed, task-owned

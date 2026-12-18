@@ -191,7 +191,13 @@ partial/unverified. A direct implementation names `abi`, `public`, `symbol`,
 `dispatch`, `test` as in the frozen mappings; include `owner` for typed IR
 exposures. Native needs the production symbol, definition, header, map and
 compiled C regression. Safe layers need the same native contract, a public
-body, dispatch and language test. Raw mirrors name `abi` and `raw` only.
+   body, dispatch and language test. A direct partial native operation may
+   have `additional_abis` when an additive ABI leaves older consumers on a
+   still-supported path. Each entry needs `abi`, `public`, `symbol`, `dispatch`
+   and `test`, distinct from the primary ABI, with a checkpoint for the
+   exact native definition calling the same pinned operation. This preserves
+   existing language evidence without granting new safe-layer credit.
+   Raw mirrors name `abi` and `raw` only.
 For complete values use `via` to the carrying operation and a sibling `audit`
 shaped like `facets.json`: `contract`, `limitations`, `operation`, `nested`,
 `public`, `symbol`, `conversion`, `test`, `probe` and every stable `facets`

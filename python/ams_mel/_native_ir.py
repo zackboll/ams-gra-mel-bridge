@@ -1695,6 +1695,20 @@ ams_mel_ir_buffer_get_info = _LIBRARY.ams_mel_ir_buffer_get_info
 ams_mel_ir_buffer_get_info.argtypes = [IrBufferHandle, ctypes.POINTER(IrBufferInfoV1), *_CHANNEL_DIAGNOSTIC]
 ams_mel_ir_buffer_get_info.restype = ctypes.c_int32
 
+AMS_MEL_IR_BUFFER_ADDRESS_NULL, AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE, AMS_MEL_IR_BUFFER_ADDRESS_OUTSIDE_STORAGE = range(3)
+
+class IrBufferAddressesV1(ctypes.Structure):
+    _fields_ = [
+        ("buffer_offset", ctypes.c_uint64),
+        ("image_offset", ctypes.c_uint64),
+        ("buffer_location", ctypes.c_uint32),
+        ("image_location", ctypes.c_uint32),
+    ]
+
+ams_mel_ir_buffer_observe_addresses_v1 = _LIBRARY.ams_mel_ir_buffer_observe_addresses_v1
+ams_mel_ir_buffer_observe_addresses_v1.argtypes = [IrBufferHandle, ctypes.POINTER(IrBufferAddressesV1), *_CHANNEL_DIAGNOSTIC]
+ams_mel_ir_buffer_observe_addresses_v1.restype = ctypes.c_int32
+
 ams_mel_ir_buffer_get_flags = _LIBRARY.ams_mel_ir_buffer_get_flags
 ams_mel_ir_buffer_get_flags.argtypes = [IrBufferHandle, ctypes.POINTER(ctypes.c_uint32), ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(ctypes.c_uint32), *_CHANNEL_DIAGNOSTIC]
 ams_mel_ir_buffer_get_flags.restype = ctypes.c_int32
@@ -1763,6 +1777,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_image_checkout_lease_close",
     "ams_mel_ir_buffer_open",
     "ams_mel_ir_buffer_get_info",
+    "ams_mel_ir_buffer_observe_addresses_v1",
     "ams_mel_ir_buffer_get_flags",
     "ams_mel_ir_buffer_set_flags",
     "ams_mel_ir_buffer_add_flag",

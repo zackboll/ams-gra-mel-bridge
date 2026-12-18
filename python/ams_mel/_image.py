@@ -214,7 +214,7 @@ class ImageStream:
 
         self._require_open()
         _validate_timeout(timeout_ms)
-        return _receive_snapshot(self._owner, timeout_ms)
+        return _receive_snapshot(self, timeout_ms)
 
     def counters(self) -> StreamCounters:
         """Snapshot cumulative frame-callback counts without resetting them or consuming a frame."""

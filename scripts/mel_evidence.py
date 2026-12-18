@@ -323,7 +323,7 @@ def classifications(root, records, legacy, decisions=None, checkpoints=None, *, 
                     elif 'via' in contract:
                         allowed = {layers['native'][contract['via']]['abi']}
                     else:
-                        allowed = {contract.get('abi')}
+                        allowed = {contract.get('abi'), *(path['abi'] for path in contract.get('additional_abis', []))}
                     require(item['abi'] in allowed, 'unrelated native evidence: '+key)
             if record['metric'] == 'operation' and item['status'] == 'complete':
                 require(all(rows[k]['status'] == 'complete' for k, o in records.items() if o.get('parent') == key),
@@ -441,6 +441,22 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints, *, 
                 and audit and audit.get('pure') and 'via' not in row, 'invalid pure value')
     else:
         sources.check(lang, row, key)
+    additional = row.get('additional_abis', [])
+    if 'additional_abis' in row:
+        require(lang == 'native' and record['metric'] == 'operation' and row['status'] == 'partial' and
+                isinstance(additional, list) and additional and 'via' not in row,
+                'additional ABI paths require a direct partial native operation: '+key)
+        seen = {row['abi']}
+        method = record['symbol'].split('::')[-1]
+        for path in additional:
+            require(set(path) == {'abi', 'public', 'symbol', 'dispatch', 'test'} and path['abi'] not in seen,
+                    'invalid or duplicate additional ABI path: '+key)
+            seen.add(path['abi'])
+            sources.check(lang, {**path, 'status': row['status']}, key)
+            fragment = sources.fragments(path['dispatch']).get(path['abi'], '')
+            require((path['dispatch'], path['abi']) in checkpoints and
+                    re.search(r'\b'+re.escape(method)+r'\s*\(', ir.uncomment(fragment)),
+                    'additional ABI path does not dispatch the pinned operation: '+key)
     if row['status'] not in IMPLEMENTED:
         return
     if 'via' in row:
@@ -451,7 +467,7 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints, *, 
         require(audit and audit.get('review') != 'irmel', 'new value requires direct facet audit: '+key)
     if lang == 'native' and 'dispatch' in row and record['metric'] in ('operation', 'inherited'):
         sources.provider_call(row, record)
-    for entry in (row, row.get('owner', {}), audit or {}):
+    for entry in (row, *additional, row.get('owner', {}), audit or {}):
         if lang == 'rust' and 'abi' in entry:
             require_rust_roots(entry, sources, checkpoints, key)
         for field in ('public', 'dispatch', 'conversion', 'test'):

@@ -5,6 +5,7 @@ from __future__ import annotations
 import ctypes as _ctypes
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import TYPE_CHECKING
 
 from . import _native
 from ._errors import (
@@ -17,6 +18,9 @@ from ._los_quaternion import Quaternion
 from ._track_convert import _directional, _inertial_state, _quaternion
 from ._track_types import Directional, SensorInertialState
 from ._types import ComponentLocation, CoordinateSystem, ImageFlip, PixelFormat
+
+if TYPE_CHECKING:
+    from ._image import ImageStream
 
 
 class SnapshotImageType(IntEnum):
@@ -250,16 +254,19 @@ def _close_snapshot(owner: _native.IrFrameSnapshotHandle, owner_pointer, diagnos
     diagnostic.check(status)
 
 
-def _receive_snapshot(stream: _native.IrStreamHandle, timeout_ms: int) -> FrameSnapshot:
+def _receive_snapshot(image: ImageStream, timeout_ms: int) -> FrameSnapshot:
     owner = _native.IrFrameSnapshotHandle()
     owner_pointer = _ctypes.byref(owner)
     view = _ctypes.POINTER(_native.IrFrameSnapshotV1)()
     view_pointer = _ctypes.byref(view)
     receive_diagnostic, view_diagnostic, close_diagnostic = (_SnapshotDiagnostic() for _ in range(3))
+    receive_native = _native.ams_mel_ir_stream_receive_snapshot
     status = None
     primary = None
+    # Preparation can run Python code; check the live Image at dispatch.
+    image._require_open()
     try:
-        status = _native.ams_mel_ir_stream_receive_snapshot(stream, timeout_ms, owner_pointer, *receive_diagnostic.args)
+        status = receive_native(image._owner, timeout_ms, owner_pointer, *receive_diagnostic.args)
         if (status == _native.AMS_MEL_OK) != bool(owner):
             # Contradictory ownership: no trustworthy transfer, do not Close.
             raise receive_diagnostic.ownership_error(status, "snapshot receive status and handle disagree")

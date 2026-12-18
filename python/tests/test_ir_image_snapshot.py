@@ -269,6 +269,31 @@ class SnapshotBoundaryTests(unittest.TestCase):
         assert_owned(self, value)
         self.assertFalse(hasattr(value, "close"))
 
+    def test_close_during_preparation_prevents_receive_dispatch(self):
+        def close_image(owner, diagnostic, capacity, required):
+            self.assertEqual(owner.contents.value, 0x1234)
+            owner.contents.value = None
+            return reply((diagnostic, capacity, required))
+
+        prepare = impl._SnapshotDiagnostic
+
+        def prepare_diagnostic():
+            value = prepare()
+            self.image.close()
+            return value
+
+        with (self.abi() as (receive, view, close),
+              mock.patch.object(self.image, "_close_function", side_effect=close_image) as image_close,
+              mock.patch.object(impl, "_SnapshotDiagnostic", side_effect=prepare_diagnostic)):
+            error = expect_error(self, common.ErrorKind.INVALID_ARGUMENT, lambda: self.image.receive_snapshot(0),
+                                 diagnostic="ImageStream is closed")
+            self.assertIsNone(error.native_status)
+            self.assertFalse(self.image.is_open)
+            image_close.assert_called_once()
+            receive.assert_not_called()
+            view.assert_not_called()
+            close.assert_not_called()
+
     def test_receive_diagnostic_and_contradictory_outputs(self):
         for status, text, required, handle, expected, detail in (
             (n.AMS_MEL_PROVIDER_FAILED, "échec".encode(), 7, None, common.ErrorKind.PROVIDER_FAILED, "échec"),

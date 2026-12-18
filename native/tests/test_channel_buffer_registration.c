@@ -86,6 +86,8 @@ static void inaccessible(void)
     uint8_t bytes[16] = {0}; uint32_t flags = 0, result;
     size_t n;
     ams_mel_ir_buffer_info_v1 info;
+    const ams_mel_ir_buffer_addresses_v1 untouched = {97, 98, 99, 100};
+    ams_mel_ir_buffer_addresses_v1 addresses = untouched;
     CHECK(ams_mel_ir_buffer_read_storage(buffer, 0, bytes, sizeof bytes, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_buffer_write_storage(buffer, 0, bytes, sizeof bytes, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(ams_mel_ir_buffer_set_flags(buffer, &flags, 1, ARGS) == AMS_MEL_PROVIDER_FAILED);
@@ -93,6 +95,8 @@ static void inaccessible(void)
     CHECK(ams_mel_ir_buffer_get_flags(buffer, &flags, 1, &n, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
     CHECK(ams_mel_ir_buffer_get_info(buffer, &info, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(ams_mel_ir_buffer_observe_addresses_v1(buffer, &addresses, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(memcmp(&addresses, &untouched, sizeof addresses) == 0);
     CHECK(ams_mel_ir_buffer_close(&buffer, ARGS) == AMS_MEL_PROVIDER_FAILED && buffer);
     CHECK(close_typed() == AMS_MEL_PROVIDER_FAILED);
     CHECK(c2 || health || stacked || scheduling || instrumentation || track || image);
@@ -596,6 +600,12 @@ int main(int argc, char **argv)
         refused_buffer_operations();
         drop();
         CHECK(close_typed() == AMS_MEL_PROVIDER_FAILED); // still requires Buffer reconciliation
+    }
+    {
+        ams_mel_ir_buffer_addresses_v1 addresses;
+        CALL(ams_mel_ir_buffer_observe_addresses_v1, buffer, &addresses);
+        CHECK(addresses.buffer_location == AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE &&
+              addresses.buffer_offset == 0);
     }
     CALL(ams_mel_ir_buffer_read_storage, buffer, 0, bytes, sizeof bytes);
     CHECK(!memcmp(bytes, pattern, sizeof pattern));
