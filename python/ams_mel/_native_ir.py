@@ -1168,6 +1168,26 @@ ams_mel_ir_stacked_get_capabilities.restype = ctypes.c_int32
 ams_mel_ir_stacked_close = _LIBRARY.ams_mel_ir_stacked_close
 ams_mel_ir_stacked_close.argtypes = [ctypes.POINTER(IrStackedHandle), CharPointer, ctypes.c_size_t, SizePointer]
 ams_mel_ir_stacked_close.restype = ctypes.c_int32
+class IrStackHeaderV1(ctypes.Structure):
+    _fields_ = [("capability_id", UciIdV1), ("activity_id", UciIdV1),
+                ("stack_id", ctypes.c_uint32), ("packed_pixels_size", ctypes.c_uint32),
+                ("width", ctypes.c_uint32), ("height", ctypes.c_uint32),
+                ("dead_pixel_mask", ctypes.c_uint32), ("platform_id", ctypes.c_uint16),
+                ("stack_depth", ctypes.c_uint16), ("txa_fom", ctypes.c_uint8),
+                ("bit_depth", ctypes.c_uint8), ("pixel_depth", ctypes.c_uint8)]
+IrStackHeaderHandle = ctypes.c_void_p
+ams_mel_ir_stacked_open_listener = _LIBRARY.ams_mel_ir_stacked_open_listener
+ams_mel_ir_stacked_open_listener.argtypes = [SessionHandle, ctypes.POINTER(IrStackedConfigV1), ctypes.c_size_t, ctypes.POINTER(IrStackedHandle), *_CHANNEL_DIAGNOSTIC]
+ams_mel_ir_stacked_open_listener.restype = ctypes.c_int32
+ams_mel_ir_stacked_receive_header = _LIBRARY.ams_mel_ir_stacked_receive_header
+ams_mel_ir_stacked_receive_header.argtypes = [IrStackedHandle, ctypes.c_uint32, ctypes.POINTER(IrStackHeaderHandle), *_CHANNEL_DIAGNOSTIC]
+ams_mel_ir_stacked_receive_header.restype = ctypes.c_int32
+ams_mel_ir_stack_header_view = _LIBRARY.ams_mel_ir_stack_header_view
+ams_mel_ir_stack_header_view.argtypes = [IrStackHeaderHandle, ctypes.POINTER(IrStackHeaderV1)]
+ams_mel_ir_stack_header_view.restype = ctypes.c_int32
+ams_mel_ir_stack_header_close = _LIBRARY.ams_mel_ir_stack_header_close
+ams_mel_ir_stack_header_close.argtypes = [ctypes.POINTER(IrStackHeaderHandle)]
+ams_mel_ir_stack_header_close.restype = ctypes.c_int32
 # IRMEL-ADA-011 private raw mirror of the SchedulingChannel foundation only;
 # deliberately no safe Python Scheduling API; task execution mirrors are raw only.
 class IrTaskInfoV1(ctypes.Structure):
@@ -1936,6 +1956,10 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_stacked_get_capabilities",
     "ams_mel_ir_scheduling_get_capabilities",
     "ams_mel_ir_stacked_close",
+    "ams_mel_ir_stacked_open_listener",
+    "ams_mel_ir_stacked_receive_header",
+    "ams_mel_ir_stack_header_view",
+    "ams_mel_ir_stack_header_close",
     "ams_mel_ir_scheduling_exec_abort",
     "ams_mel_ir_scheduling_exec_stare",
     "ams_mel_ir_scheduling_exec_scan",

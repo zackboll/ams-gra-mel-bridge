@@ -55,8 +55,9 @@ type BufferOperation = unsafe extern "C" fn(
 impl ChannelView {
     /// Registers the existing host Buffer with this attached, disabled channel.
     ///
-    /// Supported for C2, HealthAndStatus, Scheduling, StackedImage and **control-only** Image,
-    /// before Enable/Start or after successful [`Self::disable`]. The channel
+    /// Supported for C2, HealthAndStatus, Instrumentation, Scheduling, Track,
+    /// StackedImage and **control-only** Image, before Enable/Start or after
+    /// successful [`Self::disable`]. The channel
     /// and Buffer must belong to the exact same native Session. The View stays
     /// weak and the caller retains the unique public Buffer owner. Native code
     /// retains the association and guards the storage; this does not enable the
@@ -82,6 +83,7 @@ impl ChannelView {
     /// Unregisters from the same attached, disabled channel, possibly through
     /// a different view of that channel. Disable explicitly if enabled/running;
     /// terminal [`crate::ImageStream::stop`] is not a substitute.
+    /// The supported families are the same as for [`Self::register_buffer`].
     ///
     /// # Errors
     /// Wrong channel, invalid lifecycle, closed/expired handles, unsupported
