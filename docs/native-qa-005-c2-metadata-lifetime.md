@@ -13,6 +13,11 @@ TSan qualification, and PR #333 is not unblocked by it.**
 > qualification. The production correction is byte-for-byte unchanged.
 > Sections marked *(R0)* record the original delivery and are kept as
 > history, not as current evidence.
+>
+> **R2 status.** Independent review of `a16661f` asked for two corrections
+> in the *test infrastructure* only. Both are made in R2; see
+> [R2 — final test-infrastructure correction](#r2--final-test-infrastructure-correction).
+> The production correction and both P2 fixes are unchanged.
 
 ## Outcome
 
@@ -33,7 +38,8 @@ TSan qualification, and PR #333 is not unblocked by it.**
   `ready.notify_all()` wake-up, idempotence, the nonblocking contract, the
   `AMS_MEL_INTERNAL_ERROR` catch and the diagnostics are all the same.
 - **Regression.** A new compiled-C11 test, `test_c2_metadata_lifetime` (15
-  CTest cases since R1), and a private test-facade lifetime probe. The probe
+  CTest cases since R1; same 15 in R2), and a private test-facade lifetime
+  probe. The probe
   counts fully constructed `MetadataState` objects and states destroyed
   during an active metadata Close lock scope, without touching the mutex.
   The defect fails deterministically in ordinary Debug/Release, ASan, UBSan
@@ -47,6 +53,12 @@ TSan qualification, and PR #333 is not unblocked by it.**
   F-R1-3 and the unattributed TSan thread-leak (exit 66) reports remain open.
   None is counted as a pass, suppressed or waived. The independent review
   decides whether more corrective work is needed in this PR.
+  *(R2: still blocked pending independent re-review. R2 removes this test's
+  own `setenv` and isolates `concurrent-graphs` from provider unloading.
+  It does not establish the root cause of F-R1-1 or F-R1-2, and F-R1-3
+  (`ir_c2_contract`, not this test) is unchanged. The delivered candidate is
+  integrated with `origin/main` `88f98fe`; main has since advanced, with a
+  change to `ir_c2.cpp`. See R2 identities.)*
 
 ## Ownership and synchronization invariants
 
@@ -497,7 +509,7 @@ locked and that exactly zero remain live at the end:
 | `pending-request`, `pending-request-metadata-last` | Deferred C2 cleanup runs on KeepAlive completion. The receiver stays Active until retirement and is then STOPPED |
 | `repeated` | 32 attach/teardown cycles over Attached/Enabled, CommsTest on/off and both Close orders |
 | `concurrent-close` | 64 cycles of C2 Close racing metadata Close on two pthreads behind a barrier |
-| `concurrent-graphs` | Four threads, each with 16 independent graphs closed in alternating order. Setup is serialized because the mock's re-entry hooks are documented as unsynchronized |
+| `concurrent-graphs` | Four threads, each with 16 independent graphs closed in alternating order. Setup is serialized because the mock's re-entry hooks are documented as unsynchronized. *(R2)* An anchor Session held by `main` keeps the provider DSO loaded until every worker has joined |
 | `construction-allocation-failure`, `construction-system-error` | *(R1)* A throwing `MetadataState` construction keeps the original Open status mapping and diagnostics, publishes nothing, is never counted as live, keeps the one-shot attempt and leaves Close unaffected |
 
 The probe `ams_mel_test_c2_metadata_states(size_t *live, size_t *destroyed_locked)`
@@ -739,6 +751,173 @@ named helper) until the splitter again produced per-declaration units.
 These belong to NATIVE-QA-006 through NATIVE-QA-011 (F-R1-1 to F-R1-3 to be assigned)
 and are not started here.
 
+## R2 — final test-infrastructure correction
+
+### Review findings and corrections
+
+Independent review of `a16661f9041c12bb54ef348087294d669b2377c9` found two
+problems, both in this PR's own test infrastructure. The production Close
+correction, the P2-1 probe (atomic Close-scope marker, no mutex access during
+destruction) and the P2-2 construction semantics (no user-declared
+constructor, probe as last member) are **unchanged**:
+`native/src/ir_c2.cpp` is byte-identical to R1 (`sha256`
+`93e9bfa6dafb…`), so the task-owned coverage fingerprints are unchanged.
+
+1. **Construction-failure failpoint environment.** R1's
+   `case_construction_failure` called `setenv` after Session, C2 and (for
+   the system-error case) Enable had started, and `unsetenv` after Open. The
+   library reads the failpoint with `getenv` from the opening thread, while
+   provider/completion threads may already exist. That is the same unsafe
+   `setenv`/`getenv` pattern as F-R1-3.
+
+   *Correction:* the test no longer calls `setenv` or `unsetenv`. CTest
+   provides `AMS_MEL_TEST_C2_METADATA_STATE_FAILURE` through the test's
+   `ENVIRONMENT` property, so it is in the process environment before `main`
+   runs and stays the same for the whole process. Before any library call,
+   `main` checks that the variable equals the selected case's value
+   (`allocation` or `system-error`). It must be absent for the other 13
+   cases, and a mismatch exits with a diagnostic. A failpoint that is
+   missing or left set by mistake therefore cannot turn into a silent pass
+   or a misattributed failure.
+2. **`concurrent-graphs` coupled to provider-library unloading.** Each
+   worker's `ams_mel_session_close` could release the last loader reference
+   and `dlclose`/re-`dlopen` the mock DSO while other workers were running.
+   That is the F-R1-1 mechanism and the leading (unproven) hypothesis for
+   F-R1-2, neither of which is under test here.
+
+   *Correction:* `main` opens an anchor Session on the same mock before
+   starting the workers and closes it only after all four have joined and
+   `live_states() == 0`. Worker Session Close then only drops a reference,
+   so the DSO stays loaded throughout. Everything under test still runs
+   concurrently on four threads: C2 Close, metadata Close in both orders,
+   Session Close and the ownership assertions. Setup stays serialized as
+   before.
+
+The 15 case names, their CTest registration and all assertions are
+otherwise unchanged; no case was removed, weakened or skipped.
+
+### What R2 does not establish
+
+- **F-R1-1** (mock static-destructor race during concurrent provider
+  unload) is *avoided* in `concurrent-graphs`, not fixed. It stays open for
+  the sanitizer campaign.
+- **F-R1-2** (the single GCC ASan `SEGFAULT`, no report, no core) is
+  unchanged as a record. Its root cause is **not** established. That R2
+  removes concurrent unloading from that case is not evidence that unloading
+  caused it, and R2 runs without the failure are not counted as a
+  resolution.
+- **F-R1-3** (`ir_c2_contract`'s `setenv`/`getenv`) is in `test_ir_c2.c`,
+  which R2 does not change.
+- Unattributed TSan exit-66 thread-leak reports are not counted as passes.
+
+### R2 integration
+
+`origin/main` advanced to `88f98fe88ea63c55827cad5ff1d185506cf9e25d`
+(RUST-IR-048) and was merged normally once: merge
+`e8ffdc4c7d0e955f1602c4aab8e56e97d3547bbd`, tree
+`039de917098f3644a4ff67e7d77e0e5fdb599117`, no conflicts. It brings Rust
+sources, tests and the task's coverage record and document only. No native,
+Ada or Python file changed relative to `0d46610`.
+
+### Reused evidence
+
+Reused unchanged, because neither their sources nor their dependencies
+changed (production `native/src/**`, `native/include/**`, `exports.map`,
+`mock_provider.cpp`, Ada and Python are byte-identical to `0d46610`; the
+R2 `CMakeLists.txt` edit is inside `if(AMS_MEL_BUILD_TESTS)`):
+
+- the production ABI comparison: 384 → 384 identical, SHA-256
+  `f784a454…7487`, SONAME `libams_mel_c.so.0`, 0 `ams_mel_test_*`;
+- `make test-python` (1,393 OK) and `alr -n -C ada/tests run`;
+- the R1 sanitizer evidence for every C2 test other than
+  `test_c2_metadata_lifetime`.
+
+### R2 qualification
+
+All rows are for R2 commit `067ee5dff640347b2661d1da7e100b6483715c28`,
+tree `b711f6675817adc28248b9c1fa5ed3c32f1d1007`. Logs are in
+`build/qa005/log/r3/` (ignored).
+
+**Focused `test_c2_metadata_lifetime` (15 cases).**
+
+| Lane | Result |
+|---|---|
+| Builds: GCC/Clang Debug, Release, ASan, UBSan, TSan, and the 3 mutant trees | 14 builds, exit 0, **0 warnings** (`-Werror`) |
+| Environment guard: `construction-system-error` with the variable unset | exits **1** with a diagnostic before any library call (expected) |
+| Environment guard: `repeated` with `…=allocation` left set | exits **1** with a diagnostic (expected) |
+| GCC/Clang Debug and Release, `--repeat until-fail:20` | **15/15** each |
+| GCC/Clang ASan (`detect_leaks=1:halt_on_error=1`), ×20 | **15/15** each |
+| GCC/Clang UBSan (`halt_on_error=1`), ×20 | **15/15** each |
+| `concurrent-graphs`, GCC ASan, `--repeat until-fail:200` | **200/200** passed (the R1 case for F-R1-2; see the caveat below) |
+
+**Focused TSan** (`halt_on_error=1`), one process per run, 5 runs per case
+(75 per compiler):
+
+| | GCC 14.2 | Clang 19.1.7 |
+|---|---|---|
+| Exit 0 | **65** | **65** |
+| Exit 66 | 10 | 10 |
+| `heap-use-after-free` | **0** | **0** |
+| `data race` | **0** | **0** |
+| `thread leak` | 10 | 10 |
+
+All 10 non-zero exits per compiler are `pending-request` and
+`pending-request-metadata-last` (5 each). Each printed its `PASS:` line and
+was then reported as a `thread leak` at exit (exit 66). That is the
+completion-worker pattern of F1, but for these cases the attribution is
+**not** independently established. They are **not counted as passes**.
+
+In R1, the GCC and Clang TSan data races in `concurrent-graphs` (F-R1-1)
+came from concurrent provider unloading. That case had 0 races here, as
+expected once unloading is excluded. It is an isolation result, not a fix
+of F-R1-1.
+
+**Mutation controls** (copies of the R2 tree, each with exactly one
+change, under `build/qa005/mutant-src` and `mutant2-src`):
+
+| Mutant | Build | Result |
+|---|---|---|
+| 1: main's Close ordering (`delete owner` back inside the lock scope) | GCC Debug | **8/15 fail** at `locked == 0U`: `close-after-c2`, `-enabled`, `-comms`, `queued-events`, `detach-retry-metadata-last`, `pending-request-metadata-last`, `repeated`, `concurrent-graphs` |
+| 1 | GCC ASan | `close-after-c2`: **`heap-use-after-free`** in `~MetadataCloseScope` ← `ams_mel_ir_c2_metadata_close` (exit 8) |
+| 1 | GCC TSan | `close-after-c2`: **`heap-use-after-free`** (2 reports, same frames; exit 8) |
+| 2: R0 `MetadataState() noexcept {}` reintroduced | GCC Debug | **2/15 fail**: exactly `construction-allocation-failure` and `construction-system-error` |
+
+R1's mutant 1 failed 9/15; R2's failed 8/15 in this run. The difference is
+`concurrent-close`. When C2 Close wins the race, metadata Close is not the
+last owner and the defect does not occur, so that case is timing-dependent
+under the mutant. Its test source is byte-identical between R1 and R2.
+As a check, I ran that case directly 20 more times against the same
+mutant binary: **7/20 failed** at `locked == 0U` (diagnostic only; no
+qualification campaign was repeated). The deterministic cases all still
+detect the defect, including `concurrent-graphs` with the anchor Session in
+place.
+
+**F-R1-2 caveat.** The 200 passing GCC ASan runs of `concurrent-graphs`
+(and the R1 reruns) show only that the failure is not observed in the
+isolated configuration. They do not establish what caused the original
+R1 `SEGFAULT`, which remains unclassified.
+
+**Native, repository and documentation gates on `067ee5d`:**
+
+| Gate | Result |
+|---|---|
+| Full native, GCC/Clang Debug and Release | **1,419/1,419** each |
+| Production shutdown (`AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`), Debug / Release | **22/22** each |
+| `make check-mel-api-coverage` | pass |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | pass; regressions, denominator, exclusion, unverified-promotion, qualification and limitation changes all **0** |
+| `make test-policy`, `make check` | pass |
+| `make test-rust` (re-run because RUST-IR-048 was merged) | **1,176 passed, 0 failed, 19 ignored** |
+| Pinned documentation build (`docs_ci.py build` under `alr -C docs/toolchain exec`) | pass: 3,435 files, coverage 5,688/5,700; `manifest.json` SHA-256 `6c191b6768426707af7c38fc4d370e4d83fd792b232e0584f9ff34121dbb4280` |
+| `make test-documentation-source` (same environment, `GNATDOC_PREFIX` set) | **Ran 11 tests in 2621.314s, OK** |
+| Working tree after all gates | clean (0 changed files) |
+
+Python, the Alire tests and the production ABI comparison were reused
+from `0d46610` under the conditions listed in *Reused evidence*. The R1
+sanitizer evidence for the other C2 tests (`ir_c2_contract`,
+`channel_disable_c2_*`, `c2_comms_registration_*`, `c2_submission*`,
+`c2_finish*`, `ir_c2_system_response`) was not re-run: neither those tests
+nor the code they exercise changed.
+
 ## Scope and limitations
 
 - Mock-provider, single-host evidence only. There is no real provider,
@@ -756,7 +935,34 @@ and are not started here.
 
 ## Delivered identities
 
-### R1 (current)
+### R2 (current)
+
+- R2 integration: merge of `origin/main`
+  `88f98fe88ea63c55827cad5ff1d185506cf9e25d` into R1 HEAD `a16661f`, giving
+  `e8ffdc4c7d0e955f1602c4aab8e56e97d3547bbd`, tree
+  `039de917098f3644a4ff67e7d77e0e5fdb599117`.
+- R2 correction (qualified candidate):
+  `067ee5dff640347b2661d1da7e100b6483715c28`, tree
+  `b711f6675817adc28248b9c1fa5ed3c32f1d1007`. All R2 results above ran on
+  this commit.
+- Delivered HEAD: the commit that adds this R2 ledger on top of `067ee5d`.
+  It changes only this document. Its exact commit and tree identities are
+  reported in the PR, because a commit cannot contain its own hash.
+- **Integration status at delivery: behind current main.** Just before
+  delivery, `origin/main` had advanced to
+  `245ee83e695e2aa531852f734a5e771d6baf8ba4` (PRs #343 PY-MEL-046 and #347
+  IRMEL-ADA-051). A trial `git merge-tree` is conflict-free, but the
+  incoming IRMEL-ADA-051 change edits `native/src/ir_c2.cpp` (the
+  `ams_mel_ir_c2_enable` Return diagnostic and a new include). It also
+  edits `mock_provider.cpp`, `CMakeLists.txt` and other channel families.
+  Merging it changes this task's `@context` coverage fingerprint, because
+  the include sits outside any declaration; `ams_mel_ir_c2_metadata_close`
+  keeps its fingerprint. That merge therefore needs a coverage-record
+  refresh and native requalification. It was deliberately not done in R2,
+  so that the delivered candidate matches exactly what was qualified. It
+  remains an outstanding integration step before any merge.
+
+### R1 (superseded by R2)
 
 - R1 correction commit: `ece0471` (review findings P2-1 and P2-2), on top of
   R0 HEAD `90d7769aeef536c508dd802abf6d2302e090ad0d`.
