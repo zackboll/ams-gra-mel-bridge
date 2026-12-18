@@ -619,7 +619,10 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_open_listener(
     const ams_mel_session *session, const ams_mel_ir_stacked_config_v1 *config, std::size_t depth,
     ams_mel_ir_stacked **output, char *out, std::size_t capacity, std::size_t *required) noexcept
 {
-    if (!depth) return AMS_MEL_INVALID_ARGUMENT;
+    if (!depth) {
+        diagnostic("invalid Stacked configuration", out, capacity, required);
+        return AMS_MEL_INVALID_ARGUMENT;
+    }
     return open_stacked(session, config, depth, output, out, capacity, required);
 }
 

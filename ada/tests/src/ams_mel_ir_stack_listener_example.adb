@@ -26,6 +26,7 @@ procedure AMS_MEL_IR_Stack_Listener_Example is
    First_View   : C.View := S.As_Channel (First);
    Other_View   : C.View := S.As_Channel (Other);
    First_Buffer : B.Host_Buffer := B.Open (Parent, 32, 16#FFFF_FFFF#);
+   Next_Buffer  : B.Host_Buffer := B.Open (Parent, 32, 7);
    Other_Buffer : B.Host_Buffer := B.Open (Parent, 32, 11);
    Metadata     : L.Receiver := L.Open (First, 3);
 
@@ -54,12 +55,14 @@ procedure AMS_MEL_IR_Stack_Listener_Example is
    end Require;
 begin
    C.Register_Buffer (First_View, First_Buffer);
+   C.Register_Buffer (First_View, Next_Buffer);
    C.Register_Buffer (Other_View, Other_Buffer);
    S.Enable (First);
    S.Enable (Other);
    declare
       Saved       : constant S.Stack_Header := S.Receive_Header (First, 1_000);
       Independent : constant S.Stack_Header := S.Receive_Header (Other, 1_000);
+      Next        : constant S.Stack_Header := S.Receive_Header (First, 1_000);
       LOS         : constant L.Message := L.Receive (Metadata, 1_000);
    begin
       Require (Independent.Stack_ID = 11, "listener queues must be independent");
@@ -77,9 +80,12 @@ begin
       C.Disable (First_View);
       C.Disable (Other_View);
       C.Unregister_Buffer (First_View, First_Buffer);
+      C.Unregister_Buffer (First_View, Next_Buffer);
       C.Unregister_Buffer (Other_View, Other_Buffer);
       Require (B.Read_Storage (First_Buffer, 0, 1) (1) = 16#A5#, "synthetic Buffer returned");
+      Require (B.Read_Storage (Next_Buffer, 0, 1) (1) = 16#A6#, "second Buffer returned");
       B.Close (First_Buffer);
+      B.Close (Next_Buffer);
       B.Close (Other_Buffer);
       L.Close (Metadata);
       C.Close (First_View);
@@ -89,6 +95,7 @@ begin
       AMS.MEL.Close (Parent);
       Require (AMS.MEL.Shutdown (10_000), "provider must drain after normal cleanup");
       Require (Saved = Expected, "owned stack header changed or lost data");
+      Require (Next = (Expected with delta Stack_ID => 7), "second owned FIFO header");
       Ada.Text_IO.Put_Line ("PASS: synthetic StackedImage listener, independent queues and LOS3D");
    end;
 end AMS_MEL_IR_Stack_Listener_Example;

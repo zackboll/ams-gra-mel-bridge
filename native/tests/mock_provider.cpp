@@ -7989,16 +7989,19 @@ public:
     }
     Return registerBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
         if (listener_) {
-            if (stack_buffer_) return Return::Fail;
-            stack_buffer_ = std::dynamic_pointer_cast<MockBuffer>(buffer);
-            return stack_buffer_ ? Return::Success : Return::Fail;
+            auto host = std::dynamic_pointer_cast<MockBuffer>(buffer);
+            if (!host || std::find(stack_buffers_.begin(), stack_buffers_.end(), host) != stack_buffers_.end())
+                return Return::Fail;
+            stack_buffers_.push_back(std::move(host));
+            return Return::Success;
         }
         if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, false);
         record("stacked_forbidden_registration"); return Return::NotSupported; }
     Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
         if (listener_) {
-            if (buffer != stack_buffer_) return Return::Fail;
-            stack_buffer_.reset();
+            const auto found = std::find(stack_buffers_.begin(), stack_buffers_.end(), buffer);
+            if (found == stack_buffers_.end()) return Return::Fail;
+            stack_buffers_.erase(found);
             return Return::Success;
         }
         if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true);
@@ -8054,10 +8057,16 @@ public:
 private:
     void publish_stack()
     {
-        if (!stack_buffer_) std::abort();
-        const auto id = static_cast<std::uint32_t>(stack_buffer_->getContext());
+        if (stack_buffers_.empty()) std::abort();
+        for (std::size_t i = 0; i < stack_buffers_.size(); ++i)
+            publish_stack_buffer(stack_buffers_[i], i);
+    }
+
+    void publish_stack_buffer(const std::shared_ptr<MockBuffer>& host, std::size_t ordinal)
+    {
+        const auto id = static_cast<std::uint32_t>(host->getContext());
         const auto previous = buffer_releases.load();
-        listener_->onImage(*this, irmel::FrameHeader{}, stack_buffer_);
+        listener_->onImage(*this, irmel::FrameHeader{}, host);
         if (buffer_releases.load() != previous) std::abort();
         irmel::StackFrameHeader header{0xfedcU, 9U, 0xabcdU,
             mel::UCI_ID{{0x80, 0x7f}, "cap-\xce\xbc"}, mel::UCI_ID{{0, 0xff}, ""},
@@ -8070,33 +8079,34 @@ private:
             // Each release reenters once, moving the exact next wrapper to
             // the executor. Total delivery exceeds its bounded live reserve.
             auto publish = [&](auto&& next, unsigned left) -> void {
-                auto buffer = std::make_shared<StackReturnBuffer>(stack_buffer_,
+                auto buffer = std::make_shared<StackReturnBuffer>(host,
                     left ? std::function<void()>{[&, left] { next(next, left - 1U); }} : nullptr);
                 const auto result = listener_->onImageStack(*this, header, buffer);
                 if (result != (left == 70U ? Return::Success : Return::Fail)) std::abort();
             };
-            stack_buffer_->data()[0] = 0xa5;
+            host->data()[0] = 0xa5;
             stack_returns_ = 0U;
             publish(publish, 70U);
             if (stack_returns_.exchange(0U) != 71U) std::abort();
             return;
         }
-        stack_buffer_->data()[0] = 0xa5;
-        stack_buffer_->begin_callback();
+        host->data()[0] = static_cast<unsigned char>(0xa5U + ordinal);
+        host->begin_callback();
         ++callback_buffers;
         ++buffers_outstanding;
-        const auto received = listener_->onImageStack(*this, header, stack_buffer_);
-        if (received != (failing || scenario_.ends_with(":malformed") ? Return::Fail : Return::Success) ||
+        const auto received = listener_->onImageStack(*this, header, host);
+        const bool full = scenario_.ends_with(":fifo") && ordinal >= 2U;
+        if (received != (failing || full || scenario_.ends_with(":malformed") ? Return::Fail : Return::Success) ||
             buffer_releases.load() != previous + 1U) std::abort();
         if (failing || scenario_.ends_with(":malformed")) return;
         // Capacity one in the overflow fixture: the second event still returns
         // its Buffer, but cannot replace the first header.
         if (scenario_.ends_with(":overflow")) {
             header.setStackId(0U);
-            stack_buffer_->begin_callback();
+            host->begin_callback();
             ++callback_buffers;
             ++buffers_outstanding;
-            if (listener_->onImageStack(*this, header, stack_buffer_) != Return::Fail ||
+            if (listener_->onImageStack(*this, header, host) != Return::Fail ||
                 buffer_releases.load() != previous + 2U) std::abort();
         }
     }
@@ -8130,7 +8140,7 @@ private:
     MockCommonComms common_comms_{6U};
     std::string scenario_;
     std::shared_ptr<irmel::StackedImageListener> listener_;
-    std::shared_ptr<MockBuffer> stack_buffer_;
+    std::vector<std::shared_ptr<MockBuffer>> stack_buffers_;
 };
 
 class MockControl final : public irmel::Control {
