@@ -3575,6 +3575,14 @@ extern "C" {
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
 
+    pub fn ams_mel_ir_frame_snapshot_close_v1(
+        snapshot: *mut *mut AmsMelIrFrameSnapshot,
+        result: *mut AmsMelIrReleaseResultV1,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+
     pub fn ams_mel_ir_stream_get_counters(
         stream: *const AmsMelIrStream,
         out_counters: *mut AmsMelIrStreamCountersV1,
@@ -6778,6 +6786,24 @@ pub struct AmsMelIrImageCheckoutCountersV1 {
     pub releases_succeeded: u64,
     pub releases_uncertain: u64,
 }
+pub const AMS_MEL_IR_RELEASE_NO_OPERATION: u32 = 0;
+pub const AMS_MEL_IR_RELEASE_SUCCEEDED: u32 = 1;
+pub const AMS_MEL_IR_RELEASE_REFUSED: u32 = 2;
+pub const AMS_MEL_IR_RELEASE_EXCEPTION: u32 = 3;
+pub const AMS_MEL_IR_RELEASE_UNCERTAIN: u32 = 4;
+pub const AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED: u32 = 0;
+pub const AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED: u32 = 1;
+pub const AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED: u32 = 2;
+pub const AMS_MEL_IR_RELEASE_CLEANUP_FAILED: u32 = 3;
+/// Copied observation of one release and, independently, Image cleanup.
+#[repr(C)]
+#[derive(Debug, Default, Clone, Copy)]
+pub struct AmsMelIrReleaseResultV1 {
+    pub release_kind: u32,
+    pub has_provider_return: u32,
+    pub provider_return: u32,
+    pub image_cleanup: u32,
+}
 extern "C" {
     pub fn ams_mel_ir_image_checkout_open(
         image: *mut AmsMelIrStream,
@@ -6815,6 +6841,13 @@ extern "C" {
         diagnostic: *mut c_char,
         bytes: usize,
         required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_image_checkout_lease_close_v1(
+        lease: *mut *mut AmsMelIrImageCheckoutLease,
+        result: *mut AmsMelIrReleaseResultV1,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
 }
 

@@ -449,13 +449,20 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints, *, 
         seen = {row['abi']}
         method = record['symbol'].split('::')[-1]
         for path in additional:
-            require(set(path) == {'abi', 'public', 'symbol', 'dispatch', 'test'} and path['abi'] not in seen,
+            fields = {'abi', 'public', 'symbol', 'dispatch', 'test'}
+            require(set(path) in (fields, fields | {'dispatch_chain'}) and path['abi'] not in seen,
                     'invalid or duplicate additional ABI path: '+key)
             seen.add(path['abi'])
             sources.check(lang, {**path, 'status': row['status']}, key)
-            fragment = sources.fragments(path['dispatch']).get(path['abi'], '')
-            require((path['dispatch'], path['abi']) in checkpoints and
-                    re.search(r'\b'+re.escape(method)+r'\s*\(', ir.uncomment(fragment)),
+            chain = path.get('dispatch_chain', [])
+            require(isinstance(chain, list) and all(isinstance(unit, str) for unit in chain),
+                    'invalid additional ABI dispatch chain: '+key)
+            units = [path['abi'], *chain]
+            fragments = sources.fragments(path['dispatch'])
+            require(len(set(units)) == len(units) and
+                    all((path['dispatch'], unit) in checkpoints and unit in fragments for unit in units) and
+                    all(re.search(r'\b'+re.escape(callee)+r'\s*\(', ir.uncomment(fragments[unit]))
+                        for unit, callee in zip(units, [u.split('.')[-1] for u in chain] + [method])),
                     'additional ABI path does not dispatch the pinned operation: '+key)
     if row['status'] not in IMPLEMENTED:
         return

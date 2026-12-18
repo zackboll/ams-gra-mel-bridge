@@ -198,6 +198,45 @@ int main(int argc, char **argv)
         CHECK(ams_mel_ir_image_checkout_receive(receiver, 0, &first, ARGS) == AMS_MEL_INVALID_ARGUMENT);
         blocked();
         CALL(ams_mel_session_close, &session);
+        if (!strncmp(which, "result-", 7)) {
+            const int uncertain = !strcmp(which, "result-uncertain");
+            const int throws = !strcmp(which, "result-throw");
+            const int unknown = !strcmp(which, "result-unknown");
+            const int refuses = !strcmp(which, "result-refusal");
+            const uint32_t expected = uncertain ? AMS_MEL_IR_RELEASE_UNCERTAIN :
+                throws ? AMS_MEL_IR_RELEASE_EXCEPTION : unknown || refuses ?
+                AMS_MEL_IR_RELEASE_REFUSED : AMS_MEL_IR_RELEASE_SUCCEEDED;
+            const unsigned released = events("application_checkout_released\n");
+            ams_mel_ir_release_result_v1 observed = {99, 99, 99, 99};
+            CHECK(ams_mel_ir_image_checkout_lease_close_v1(&first, NULL, ARGS) == AMS_MEL_INVALID_ARGUMENT);
+            CHECK(ams_mel_ir_image_checkout_lease_close_v1(NULL, &observed, ARGS) == AMS_MEL_INVALID_ARGUMENT);
+            CHECK(first && observed.release_kind == 99);
+            if (uncertain) CHECK(!setenv("AMS_MEL_TEST_RELEASE_SLOTS", "exhaust", 1));
+            CALL(ams_mel_ir_image_checkout_lease_close_v1, &first, &observed);
+            if (uncertain) CHECK(!unsetenv("AMS_MEL_TEST_RELEASE_SLOTS"));
+            CHECK(!first && observed.release_kind == expected);
+            CHECK(observed.has_provider_return == (uint32_t)(!uncertain && !throws));
+            CHECK(observed.provider_return == (unknown ? UINT32_MAX : refuses ? AMS_MEL_IR_RETURN_NOT_SUPPORTED : 0));
+            CHECK(observed.image_cleanup == AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED);
+            CALL(ams_mel_ir_image_checkout_lease_close_v1, &first, &observed);
+            CHECK(observed.release_kind == AMS_MEL_IR_RELEASE_NO_OPERATION && !observed.has_provider_return);
+            CHECK(events("application_checkout_released\n") == released + !uncertain);
+            if (expected == AMS_MEL_IR_RELEASE_SUCCEEDED) {
+                CALL(ams_mel_ir_channel_disable, view, &result);
+                CALL(ams_mel_ir_channel_unregister_buffer, view, buffer, &result);
+                CALL(ams_mel_ir_buffer_close, &buffer);
+                CALL(ams_mel_ir_image_checkout_close, &receiver);
+                CALL(ams_mel_ir_stream_close, &image);
+            } else {
+                blocked();
+                CALL(ams_mel_ir_image_checkout_close, &receiver);
+                CHECK(events("application_checkout_destroyed\n") == 1);
+            }
+            CALL(ams_mel_ir_channel_close, &view);
+            CHECK(!dlclose(pin));
+            CHECK((events("library_unloaded\n") != 0) == (expected == AMS_MEL_IR_RELEASE_SUCCEEDED));
+            CHECK(!unlink(log_path)); return 0;
+        }
         if (!strcmp(which, "drain-provider-fail")) {
             deliver(2, 0);
             CHECK(ams_mel_ir_image_checkout_close(&receiver, ARGS) == AMS_MEL_PROVIDER_FAILED && !receiver);
