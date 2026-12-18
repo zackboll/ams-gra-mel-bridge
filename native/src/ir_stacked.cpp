@@ -105,7 +105,7 @@ struct StackInbox {
     // Own the exact checkout before any provider release attempt. Reentrant or
     // concurrent deliveries transfer ownership to the running return executor.
     std::array<std::shared_ptr<irmel::Buffer>, max_stack_headers> returns;
-    std::size_t obligations{};
+    std::size_t return_head{}, obligations{};
     bool uncertain{};
 };
 
@@ -194,9 +194,9 @@ public:
         // The finite emergency storage cannot safely surrender an unreturned
         // checkout on overflow. Fail-stop, as in the opaque Image checkout path.
         if (inbox.obligations == inbox.returns.size()) std::abort();
-        const auto index = inbox.obligations++;
+        const auto index = (inbox.return_head + inbox.obligations) % inbox.returns.size();
         inbox.returns[index] = std::move(buffer);
-        if (index || inbox.uncertain) return irmel::Return::Fail;
+        if (inbox.obligations++ || inbox.uncertain) return irmel::Return::Fail;
         if (state->cleanup_started || state->application_buffers.operation ||
             !state->application_buffers.count) {
             // An out-of-contract checkout around attachment/unregistration
@@ -221,12 +221,13 @@ public:
             catch (...) { /* Reject the entire header but still return the Buffer. */ }
         }
 
-        for (std::size_t i = 0;; ++i) {
+        auto slot = index;
+        for (;;) {
             bool returned = false;
-            try { returned = inbox.returns[i]->release() == irmel::Return::Success; }
+            try { returned = inbox.returns[slot]->release() == irmel::Return::Success; }
             catch (...) { /* A throwing release is also ownership-uncertain. */ }
             // Neither provider release nor wrapper destruction runs under a lock.
-            if (returned) inbox.returns[i].reset();
+            if (returned) inbox.returns[slot].reset();
             lock.lock();
             if (!returned) {
                 inbox.uncertain = true;
@@ -234,10 +235,11 @@ public:
                 inbox.changed.notify_all();
                 return irmel::Return::Fail;
             }
-            if (i + 1U == inbox.obligations) break;
+            inbox.return_head = (slot + 1U) % inbox.returns.size();
+            if (!--inbox.obligations) break;
+            slot = inbox.return_head;
             lock.unlock();
         }
-        inbox.obligations = 0U;
         if (!value || !eligible()) return irmel::Return::Fail;
         inbox.queue[(inbox.head + inbox.size) % inbox.queue.size()] = std::move(value);
         ++inbox.size;

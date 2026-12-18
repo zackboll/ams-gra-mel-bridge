@@ -550,7 +550,7 @@
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
-      "sha256": "44110dba0fe46276801ea5ed3d4d5af540f115a8182d32c93eeb0a01577eaa24"
+      "sha256": "6c39de7533a2f4d7c91f1bf205b7f59e93d5ba2613920b780e14b43e25d65b6d"
     },
     {
       "path": "native/src/ir_stacked.cpp",
@@ -814,7 +814,7 @@
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
-      "sha256": "4b238cb3f5575bf2063bb468716ba38fdc0164ae4800d30678094c5755d7ad08"
+      "sha256": "99da3e6f715e82849731ff9809df946953fc654612e462f23dac3d20d4306930"
     },
     {
       "path": "native/src/ir_stacked.cpp",
@@ -973,7 +973,7 @@
         "ir:profile:Higher-bit-depth monochrome",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
-      "sha256": "284fbe308ea64e2b6667e6fe527a00d845494b0dbba82ea3803209a34f280d33"
+      "sha256": "6ed7a71de68be30b4c3442cb3ddece29f5b9da5be482a5126e375995f4d8aa17"
     },
     {
       "path": "native/tests/stack_listener_layout_probe.c",

@@ -8066,6 +8066,21 @@ private:
         const bool failing = scenario_.ends_with(":fail") || scenario_.ends_with(":throw");
         if (scenario_.ends_with(":malformed"))
             header.setActivityId(mel::UCI_ID{{}, std::string{"a\0b", 3}});
+        if (scenario_.ends_with(":reentrant")) {
+            // Each release reenters once, moving the exact next wrapper to
+            // the executor. Total delivery exceeds its bounded live reserve.
+            auto publish = [&](auto&& next, unsigned left) -> void {
+                auto buffer = std::make_shared<StackReturnBuffer>(stack_buffer_,
+                    left ? std::function<void()>{[&, left] { next(next, left - 1U); }} : nullptr);
+                const auto result = listener_->onImageStack(*this, header, buffer);
+                if (result != (left == 70U ? Return::Success : Return::Fail)) std::abort();
+            };
+            stack_buffer_->data()[0] = 0xa5;
+            stack_returns_ = 0U;
+            publish(publish, 70U);
+            if (stack_returns_.exchange(0U) != 71U) std::abort();
+            return;
+        }
         stack_buffer_->data()[0] = 0xa5;
         stack_buffer_->begin_callback();
         ++callback_buffers;
@@ -8085,6 +8100,33 @@ private:
                 buffer_releases.load() != previous + 2U) std::abort();
         }
     }
+    inline static std::atomic<unsigned> stack_returns_{};
+
+    class StackReturnBuffer final : public irmel::Buffer {
+    public:
+        StackReturnBuffer(std::shared_ptr<MockBuffer> original, std::function<void()> callback)
+            : original_{std::move(original)}, callback_{std::move(callback)} {}
+        ~StackReturnBuffer() override { if (!returned_) std::abort(); }
+        Return init(void *, std::size_t, std::int64_t) override { std::abort(); }
+        void *getBufferAddress() const override { std::abort(); }
+        void *getImageAddress() const override { std::abort(); }
+        std::int64_t getSize() const override { std::abort(); }
+        std::int64_t getContext() const override { std::abort(); }
+        Return getFlags(std::vector<irmel::BufferFlag>&) const override { std::abort(); }
+        void addFlag(irmel::BufferFlag) override { std::abort(); }
+        void setFlags(const std::vector<irmel::BufferFlag>&) override { std::abort(); }
+        Return release() override
+        {
+            if (std::exchange(returned_, true)) std::abort();
+            ++stack_returns_;
+            if (callback_) callback_();
+            return Return::Success;
+        }
+    private:
+        std::shared_ptr<MockBuffer> original_;
+        std::function<void()> callback_;
+        bool returned_{};
+    };
     MockCommonComms common_comms_{6U};
     std::string scenario_;
     std::shared_ptr<irmel::StackedImageListener> listener_;
