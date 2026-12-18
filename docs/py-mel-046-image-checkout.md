@@ -503,3 +503,212 @@ These results do not qualify the code under TSan.
 - Bridge-internal concurrency, fault-injection and reserve-exhaustion cases
   remain native evidence; see the list above.
 - The `BufferFlag` and `Return` representations remain unverified in Python.
+
+## PY-MEL-046-R1 — reconciliation with IRMEL-ADA-049
+
+Ordinary merge `f82ab325d7ec0b2f4d168fb05be4d0de6e4b2a21` (tree
+`534b3e63eb810b043692a885b4534c592008f8c3`) incorporates main
+`97552e0afdca8b4d7ff0e7798a8db0b17a2b2c9a` (tree
+`1c392ee73e4cc139964fa26660142d422e85d4b5`, PR #333) into the original PR #343
+head `d6484db374defe5d36e7b4b5f3f737c6c6e08356`. The earlier ledgers record
+historical results; their native build, compiled-mock lifetime, and sanitizer
+results are not carried forward as qualification of these binaries. The new
+native tree is `12c2d8c060aa07e7ef0460945ab570475cb63a80`, identical on
+incorporated main and the merge candidate.
+
+- **Image core.** The shared `open_image` now checks the agreed channel identity
+  for explicitly requested binary32 acquisition, and the shared layout/snapshot
+  path carries binary32 storage width, pitch, sample kind, and profile. The
+  control-only admission arm still bypasses acquisition capability checks. Its
+  callback retains opaque Buffers rather than entering pixel layout or snapshot
+  conversion. The five checkout entry points and their release, queue, and
+  native retention logic were not changed by the merge.
+- **Mock provider.** Main changed the common Image attach path to pass the channel
+  ID, added `mixed-float32` dispatch and binary32 capability and payload cases,
+  and extended registration/enable handling for acquisition. The checkout
+  fixture still uses the `checkout021-*` scenarios. Rebuilding the mock and
+  repeating those scenarios is necessary even though their dedicated fixtures did
+  not change.
+- **ABI and Python.** The public C header adds `AMS_MEL_IR_TIGHT_F32` and documents
+  the additional explicit acquisition agreement without a new export or a
+  checkout signature or layout change. Main mirrors the constant privately in
+  `_native_ir.py` and checks it in the C11/Python ABI probe. R1 does not change
+  either file, add a Python Float32 export, or extend Mono8 `ImageStream.receive`
+  or the opaque checkout lease with pixel access.
+- **Coverage dependencies.** IRMEL-ADA-049 adds native/Ada decisions for the
+  higher-bit-depth profile and `ImageListener::onImage`, and evidence for
+  `decl:ir.AMS_MEL_IR_TIGHT_F32`. It neither replaces the Python release decision
+  nor changes the checkout declaration/export dependency closure. The 118
+  PY-MEL-046 checkpoints and their predecessor references are unchanged. No
+  historical map or unrelated task record was rewritten.
+
+
+### R1 corrective scope and second integration
+
+Main advanced again to `51e8755f77025d5df3a5e64789675ec39d24e7ae` (tree
+`87d2e78aefeee32521302c0b90b8361d05568aae`, PR #342). Ordinary merge
+`6b56d62b411a0a8f6df4273c7211e6f989755c99` (tree
+`b1d600ceac11b70560a6a3bea9949eaca26844df`) preserved the Rust-only Track
+Disable implementation, tests, and task-owned evidence. Native, Ada, and
+Python FFI inputs were unchanged. The corrected source is
+`6737c72b82f71d99cfa7509263442ef4c629f986` (tree
+`21e348ddce44eb7a84886ab983e2fbe73de48568`).
+
+- **P2-1:** Both Close methods recheck `is_open` after diagnostic preparation,
+  before reading the original handle, resetting the Return slot, or dispatching.
+  A nested Close that consumed or disarmed the owner cannot be followed by a
+  second native call. This does not make the owners safe for concurrent use.
+  The deterministic seam exercises both owner types after a successful inner
+  Close and after an interruption that leaves a non-null slot. All four
+  cases failed at the duplicate-dispatch assertion on baseline Python and
+  passed in the corrected preflight. The two guard-removal mutations are
+  independent and exercise the exact target assertions.
+- **P2-2:** The generated receiver/lease reference, the workflow guide, and
+  this note distinguish a successful Image Close from refusal while an
+  application Buffer remains registered. `image-first` verifies refusal
+  leaves the Image open and unregister remains blocked with a live lease;
+  `receiver-last` now also explicitly verifies the Image is closed while
+  the separate receiver remains open and reports `STREAM_STOPPED` on receive.
+
+The unmerged coverage record now has 119 checkpoints. Official scope digests
+changed for `_image_checkout.py#@context`, `ImageCheckoutLease.close`, and
+`Scenario.receiver_last`. `ReleaseBoundaryTests.test_reentrant_close_preparation_rechecks_both_owners`
+is new. The receiver Close method still cannot be separately claimed under the
+same bare `close` symbol without making the validator's lease export resolution
+ambiguous; its behavior is covered by that test and a separate mutation. The
+mutation runner and documentation tests are outside the record's permitted
+language-source directories. The existing ABI declaration closures, canonical
+export attestations, and predecessors are unchanged. There is no Float32
+Python API or new decision.
+
+### Integrated baseline gates on `f82ab32`
+
+- `make test-native`: 1,397/1,397. The compiled Python suite passed 44 focused
+  tests and 283 selected regressions; 216 isolated lifetime cases and all 18
+  original mutations passed.
+- `make test-python`: native prerequisite passed; Python ran 1,434 tests,
+  with one failure (`test_stacked_keepalive_throw`, child exit `-6`, no
+  child diagnostic). `make` exited 2. The ordinary runner stopped there,
+  before Rust, `make check`, or either Alire gate. An isolated invocation of
+  the same test on exported current-main Python with the identical test
+  binaries exited 0. This alone does not identify the cause of the original
+  abort. The full corrected Python gate is logged separately.
+- Standalone and history-aware MEL checks and `make test-policy` exited 0.
+  The production ABI comparison, pinned docs build, standalone manifest
+  verification, and runtime Python reference exited 0. Baseline manifest
+  SHA-256: `116a1d2e8a8c0d663cbacd056eca687bfad905bea3db10105c4fcf6c148311d4`.
+- The fresh R1 Clang ASan/UBSan gates exited 0, including 17 fully releasing
+  and six retaining native checkout cases, native layout and Float32, and
+  the baseline focused Python, releasing, and intentionally retaining cases.
+
+### Reused binaries and outstanding gate evidence
+
+The independent GCC Release, tests-off libraries from the R1 production
+comparison are byte-identical, SHA-256
+`0c3b252001ef2044ddfa08cb66ed88928f5d2cd6ec3391a9e45c65633c287433`.
+Both have 380 defined `ams_mel_*` exports, SONAME `libams_mel_c.so.0`, identical
+versioned exports and dependencies, no runtime search path, and no test
+exports. The export map is unchanged. Both later commits retain the exact R1
+native tree, so the production comparison and native ASan/UBSan results are
+reused, not rerun. Corrected Python uses matching checksums for the R1 test and
+sanitized binaries. The Rust workspace and Ada/Alire gates that the baseline
+runner did not reach are executed separately on the corrected revision.
+
+### Corrective campaign handoff
+
+The first corrective Python lane passed 45 focused tests and both new
+mutations. A later restoration check failed loading the test facade with
+`file too short` while `make check` was relinking the shared build-tree
+library. The original log remains in `p2-python/mutations.log`. The resumed
+Python lane runs only the unfinished mutation, lifetime, full Python and
+bytecode gates against the private `p2-stable-binaries/` copy; its facade and
+IR mock hashes equal the R1 baseline's. No native or sanitizer result was
+restarted because of this harness collision.
+
+### Corrective results on `6737c72`
+
+| Gate | Exit | Result |
+| --- | ---: | --- |
+| Focused checkout and C11 ABI probes | 0 | 45 tests |
+| Mutation runner (isolated binaries) | 0 | 20/20 caught; both guard removals failed at the duplicate-dispatch assertion; intact and restored controls passed |
+| Compiled mock lifetime repetitions (`AMS_MEL_CHECKOUT_REPEAT=12`) | 0 | 18 scenarios, 216 isolated runs |
+| Full `python3 -W error -m unittest discover -s python/tests -v` and `compileall` | 0 | 1,435/1,435, including the Stacked scenario that aborted in the baseline run; bytecode check passed |
+| Clang ASan/UBSan, fatal reports | 0 | All 45 focused tests; 12 separately releasing scenarios with leak detection; six deliberately retaining scenarios without leak detection |
+| `make check-mel-api-coverage` and standalone/history-aware validation | 0 | 103 IR and 86 MEL tests; one unchanged scoped Python decision against `51e8755` |
+| `make test-docs-ci` | 0 | 148 tests |
+| Pinned `docs_ci.py build`, independent `docs_ci.py verify`, and `qualify_python_reference.py` | 0 | Manifest SHA-256 `37bb857fc033f69644cd3304d71d31d23a5a28921abfdb4e0a02ebe45760594b`; 288 exports, 274 methods and 45 properties |
+| Rust workspace against rebuilt test facade/mock | 0 | 1,163 passed, 19 ignored |
+| `make check` | 0 | Build isolation, 22 production shutdown tests, 1,397 native contracts, Ada formatting and Ada suite; Float32 contracts passed |
+| `alr -n -C ada build` and `alr -n -C ada/tests run` | 0 | Both passed |
+| Final newline, source integrity, and `git diff --check` | 0 | Clean |
+
+The Stacked abort remains an unresolved, non-reproduced observation from the
+integrated baseline run (`ordinary/python.log`). The isolated main pass does not
+prove a baseline defect or a cause. The corrected full run did not omit the
+failing test, and passed on its first complete attempt. No Stacked code or test
+was changed. The corrected gate is a pass; neither this disposition nor the
+passing isolated invocation converts the original failure to a pass.
+
+The resumed ordinary Python lane verified all five private binaries against
+`p2-stable-binaries/sha256.txt` before running and used only those binaries
+through `AMS_MEL_NATIVE_LIB` and `AMS_MEL_TEST_PROVIDER_DIR`. Its facade hash
+is `c27824129b25449ad7404cc577a30a05043619f007f8d009fe97230f910d3ba4` and its IR
+mock hash is `c258d595a1fd21485889ddc80b7c3eb5b188445d12e5f312abf1f252d9a7e1f0`.
+Fresh sanitizer build artifacts were not overwritten; the corrected sanitizer
+lane checked those hashes separately. Logs, commands, source identities and
+binary manifests are under `/tmp/py-mel-046/r1/`. No real provider was run.
+
+### Refresh to PR #345
+
+Main `a6c20358736242fad7d1093eff59a6682454ea05` (tree
+`3997c097defdfbd886fb5698b0406a8021a4ec44`) was incorporated by ordinary merge
+`49dc6ee63d8966e23ad2d5d758f6674723f22011` (tree
+`e2c07039e401465251c8a6c2d7954447c7a09b1b`). The incoming changes are confined
+to Rust Track Buffer registration, its tests and its task-owned evidence.
+The native, Python and Ada trees, test and build inputs, and Python
+predecessors did not change. Their qualification carries forward. The Rust
+workspace, coverage against the refreshed base, and pinned documentation
+bundle are verified separately because their inputs changed.
+
+The refreshed Rust workspace passed 1,169 tests with 19 ignored against
+all five checksum-verified private binaries. The first refreshed attempt
+exited 101: its build-tree `libmissing_symbol_rf_provider.so` was absent, so
+the RF Admin test reported `LibraryLoadFailed` instead of `SymbolNotFound`.
+The passing workspace run used the preserved missing-symbol provider and did
+not skip or change that test. Both logs are retained under `final-integration/`.
+Standalone and history-aware MEL checks on the refreshed tree exited 0.
+Complete Python IR operation coverage remains 64/84; mock qualification
+increases 74/84 → 75/84 only for the opaque `Buffer::release()` decision.
+There are no unrelated regressions, denominator or exclusion changes, or
+unverified promotions. The refreshed pinned docs build, standalone manifest
+verification, and runtime Python reference qualification all exited 0;
+manifest SHA-256 `0db071dcee1a7706a3e6b651edd87b6ce537fa24e04d12de5614cb1da95b0095`.
+The delivered commit differs from this refreshed tree only in this ledger.
+The PR records the delivered and GitHub synthetic merge identities.
+
+### Optional ThreadSanitizer observation (unchanged native inputs)
+
+The baseline R1 GCC `-O0 -fsanitize=thread` wrapper returned 0, but native
+CTest returned **8: 22/24 passed** (including `ir_float32_contract`). The
+separate Python observations were 17/17; the executable example was not in
+that selection. The native failures are:
+
+- `image_checkout_allocation`: a **thread-leak report**, with the finished
+  completion worker created at `native/src/shutdown.cpp:132`, through
+  `ams_mel_ir_channel_send_keepalive` from the allocation test. This is
+  consistent with NATIVE-QA-004 F1. The same test and stack were reported in
+  the preserved GCC TSan full logs for main `3c91edb870745cf4ec99bcfa540b558112147ba1`
+  and Float32 candidate `39d7d2bd12f5afa7edba50412ac75fd45dbc3e7c` under
+  `/tmp/q049/logs/`. This comparison establishes prior occurrence, not that
+  this worker was proven joined or that the report can be suppressed.
+- `image_checkout_wait-close`: the receiver Close's `std::exchange` writes
+  the shared handle while `wait_receive` reads it in the native C test.
+  This reproduces NATIVE-QA-004 F4 (shared test handle) and matches both
+  prior logs. It remains a race, not a TSan runtime limitation.
+
+The baseline R1 native sources, tests and build inputs equal incorporated
+main. The P2 changes do not alter them. Existing repository local and hosted
+policy does not make the optional full TSan matrix a gate here. These are
+recorded limitations, not passes or waived new failures; TSan qualification
+is not claimed, and no suppression or policy change was made. Logs, matching
+stacks and comparison-log hashes are in `/tmp/py-mel-046/r1/tsan/`.
