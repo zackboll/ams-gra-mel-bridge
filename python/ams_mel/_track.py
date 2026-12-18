@@ -115,6 +115,7 @@ class TrackChannel:
     def close(self) -> None:
         """Close the owner, or explicitly retry a documented retained detach failure.
 
+        Outstanding Buffer obligations refuse Close without closing the owner.
         A consumed owner stays closed even when disable failed. Uncertain native
         ownership is disarmed and cannot be retried. Failures preparing the
         call, before invocation, leave ownership unchanged.
@@ -124,6 +125,7 @@ class TrackChannel:
                                "Track ownership unresolved after Close")
         if self._close_state == "consumed":
             return
+        was_live = self._close_state == "live"
         original = self._owner.value
         status = None
 
@@ -146,9 +148,11 @@ class TrackChannel:
                 elif (self._owner.value == original
                       and status == _native.AMS_MEL_PROVIDER_FAILED
                       and error.native_status == status
-                      and error.kind is ErrorKind.PROVIDER_FAILED
-                      and error.diagnostic == "Track detach failed; provider state retained"):
-                    self._close_state = "retry"
+                      and error.kind is ErrorKind.PROVIDER_FAILED):
+                    if error.diagnostic == "Track detach failed; provider state retained":
+                        self._close_state = "retry"
+                    elif was_live and error.diagnostic == "Track Buffer registrations outstanding":
+                        self._close_state = "live"
             raise
         if self._owner.value:
             raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY,
