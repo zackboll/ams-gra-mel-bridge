@@ -894,6 +894,61 @@ package body AMS.MEL.IR.Image is
       end if;
    end Close;
 
+   function Outcome (Result : Release_Result) return Release_Kind
+   is (Result.Kind);
+
+   function Has_Provider_Return (Result : Release_Result) return Boolean
+   is (Result.Present);
+
+   function Provider_Return (Result : Release_Result) return Release_Return_Code is
+   begin
+      if not Result.Present then
+         raise Constraint_Error with "No provider Return for this release";
+      end if;
+      return Result.Code;
+   end Provider_Return;
+
+   function Image_Cleanup (Result : Release_Result) return Image_Cleanup_Kind
+   is (Result.Cleanup);
+
+   function Decode_Release
+     (Status : Interfaces.Integer_32; Raw : C.IR_Release_Result_V1) return Release_Result is
+   begin
+      if Status /= C.Success then
+         return (Kind => Local_Rejection, others => <>);
+      end if;
+      return
+        (Kind    =>
+           (case Raw.Release_Kind is
+              when C.IR_Release_No_Operation => No_Operation,
+              when C.IR_Release_Succeeded    => Released,
+              when C.IR_Release_Refused      => Provider_Refused,
+              when C.IR_Release_Exception    => Provider_Exception,
+              when others                    => Uncertain),
+         Present => Raw.Has_Provider_Return = 1,
+         Code    => Release_Return_Code (Raw.Provider_Return),
+         Cleanup =>
+           (case Raw.Image_Cleanup is
+              when C.IR_Release_Cleanup_Not_Observed => Not_Observed,
+              when C.IR_Release_Cleanup_Deferred     => Deferred,
+              when C.IR_Release_Cleanup_Succeeded    => Succeeded,
+              when others                            => Failed));
+   end Decode_Release;
+
+   procedure Close_With_Result (Frame : in out Frame_Lease; Result : out Release_Result) is
+      Raw  : aliased C.IR_Release_Result_V1 := (others => 0);
+      Code : Interfaces.Integer_32;
+   begin
+      Code :=
+        C.IR_Frame_Snapshot_Close_V1
+          (Frame.Owner.Handle'Access, Raw'Access, System.Null_Address, 0, null);
+      if Code = C.Success then
+         Frame.Owner.Data.Payload := System.Null_Address;
+         Frame.Owner.Data.Payload_Size := 0;
+      end if;
+      Result := Decode_Release (Code, Raw);
+   end Close_With_Result;
+
    overriding
    procedure Finalize (Frame : in out Frame_Lease_Owner) is
       Ignored : Interfaces.Integer_32;

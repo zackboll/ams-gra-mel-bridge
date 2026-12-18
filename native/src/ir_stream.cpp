@@ -826,8 +826,8 @@ struct CallbackState {
 
     bool release_buffer(std::shared_ptr<irmel::Buffer> buffer,
                         std::size_t hold_slot, bool already_counted,
-                        bool callback_side, std::uint32_t *provider_return = nullptr,
-                        ams_mel_status_t *provider_status = nullptr) noexcept;
+                        bool callback_side,
+                        ams_mel_ir_release_result_v1 *observation = nullptr) noexcept;
 
     /* Set as soon as any Buffer belonging to this stream reaches uncertain
      * ownership, from ANY path including a callback-side rejection. It is an
@@ -1147,10 +1147,11 @@ struct CallbackState {
 
 bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
                                    std::size_t hold_slot, bool already_counted,
-                                   bool callback_side, std::uint32_t *provider_return,
-                                   ams_mel_status_t *provider_status) noexcept
+                                   bool callback_side,
+                                   ams_mel_ir_release_result_v1 *observation) noexcept
 {
     if (!buffer) return true;
+    if (observation) observation->release_kind = AMS_MEL_IR_RELEASE_UNCERTAIN;
     bool original_result = true;
     bool original = true;
     try {
@@ -1199,12 +1200,15 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
             bool ok = false;
             try {
                 const auto returned = operation->release();
-                if (original && provider_return) *provider_return = static_cast<std::uint32_t>(returned);
                 ok = returned == irmel::Return::Success;
-                if (original && provider_status) *provider_status = ok ? AMS_MEL_OK : AMS_MEL_PROVIDER_FAILED;
+                if (original && observation) {
+                    observation->has_provider_return = 1;
+                    observation->provider_return = static_cast<std::uint32_t>(returned);
+                    observation->release_kind = ok ? AMS_MEL_IR_RELEASE_SUCCEEDED : AMS_MEL_IR_RELEASE_REFUSED;
+                }
             } catch (...) {
                 ok = false;
-                if (original && provider_status) *provider_status = AMS_MEL_PROVIDER_EXCEPTION;
+                if (original && observation) observation->release_kind = AMS_MEL_IR_RELEASE_EXCEPTION;
             }
             if (!ok) {
                 if (original) original_result = false;
@@ -1711,13 +1715,14 @@ namespace {
  * Returns true when the provider accepted the release. */
 bool release_retained_buffer(const std::shared_ptr<ImageStreamState>& state,
                              std::shared_ptr<irmel::Buffer> buffer,
-                             std::size_t retention) noexcept
+                             std::size_t retention,
+                             ams_mel_ir_release_result_v1 *observation = nullptr) noexcept
 {
     /* Transfer the caller's owner, rather than keeping an outer copy that
      * could perform final destruction after release_buffer retires its permit.
      * Failed exact wrappers remain in their reserved uncertain slots. */
     return state->callback->release_buffer(
-        std::move(buffer), retention, true, false);
+        std::move(buffer), retention, true, false, observation);
 }
 
 /* Drains and releases every still-queued frame. Ownership is moved out under
@@ -1742,7 +1747,7 @@ bool discard_queued_frames(const std::shared_ptr<ImageStreamState>& state) noexc
 } // namespace
 
 ImageCleanupOutcome finish_deferred_cleanup_from_external_owner(
-    std::shared_ptr<ImageStreamState> state, bool close_public_owner) noexcept
+    std::shared_ptr<ImageStreamState> state, bool close_public_owner, bool *deferred) noexcept
 {
     if (!state) return ImageCleanupOutcome::NotRequired;
     try {
@@ -1767,6 +1772,7 @@ ImageCleanupOutcome finish_deferred_cleanup_from_external_owner(
                  * child's completion cannot fall between observation and handoff.
                  * Callback work is NEVER an independent cleanup owner. */
                 if (state->requests != 0U || callback.retained_frames != 0U) {
+                    if (deferred) *deferred = true;
                     if (close_public_owner) state->public_owner_closed = true;
                     return ImageCleanupOutcome::NotRequired;
                 }
@@ -2036,6 +2042,20 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_get_counters(
     });
 }
 
+namespace {
+ams_mel_status_t close_checkout_lease(ams_mel_ir_image_checkout_lease **handle,
+                                      ams_mel_ir_release_result_v1& observation) noexcept
+{
+    if (!*handle) return AMS_MEL_OK;
+    std::unique_ptr<ams_mel_ir_image_checkout_lease> lease{std::exchange(*handle, nullptr)};
+    const bool ok = lease->state->callback->release_buffer(std::move(lease->item.buffer),
+        lease->item.retention, true, false, &observation);
+    if (ok || observation.release_kind == AMS_MEL_IR_RELEASE_SUCCEEDED) return AMS_MEL_OK;
+    return observation.release_kind == AMS_MEL_IR_RELEASE_EXCEPTION
+        ? AMS_MEL_PROVIDER_EXCEPTION : AMS_MEL_PROVIDER_FAILED;
+}
+}
+
 extern "C" ams_mel_status_t ams_mel_ir_image_checkout_lease_close(
     ams_mel_ir_image_checkout_lease **handle, std::uint32_t *result,
     char *out, std::size_t bytes, std::size_t *required) noexcept
@@ -2044,12 +2064,24 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_lease_close(
     if (result) *result = UINT32_MAX;
     return checkout_boundary(out, bytes, required, [&]() -> ams_mel_status_t {
         if (!handle || !result) return AMS_MEL_INVALID_ARGUMENT;
-        if (!*handle) return AMS_MEL_OK;
-        std::unique_ptr<ams_mel_ir_image_checkout_lease> lease{std::exchange(*handle, nullptr)};
-        auto status = AMS_MEL_PROVIDER_FAILED;
-        const bool ok = lease->state->callback->release_buffer(std::move(lease->item.buffer),
-            lease->item.retention, true, false, result, &status);
-        return ok ? AMS_MEL_OK : status;
+        ams_mel_ir_release_result_v1 observation{};
+        const auto status = close_checkout_lease(handle, observation);
+        if (observation.has_provider_return) *result = observation.provider_return;
+        return status;
+    });
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_image_checkout_lease_close_v1(
+    ams_mel_ir_image_checkout_lease **handle, ams_mel_ir_release_result_v1 *result,
+    char *out, std::size_t bytes, std::size_t *required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    return checkout_boundary(out, bytes, required, [&]() -> ams_mel_status_t {
+        if (!handle || !result) return AMS_MEL_INVALID_ARGUMENT;
+        ams_mel_ir_release_result_v1 observation{};
+        (void)close_checkout_lease(handle, observation);
+        *result = observation;
+        return AMS_MEL_OK;
     });
 }
 
@@ -3195,15 +3227,12 @@ extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_view(
     return AMS_MEL_OK;
 }
 
-extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_close(
-    ams_mel_ir_frame_snapshot **snapshot, char *out, std::size_t capacity,
-    std::size_t *required) noexcept
+namespace {
+bool close_frame_snapshot(ams_mel_ir_frame_snapshot **snapshot,
+                          ams_mel_ir_release_result_v1 *observation) noexcept
 {
-    const ams_mel::internal::ProviderCallScope provider_scope;
-    diagnostic("", out, capacity, required);
-    if (!snapshot || (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;
     /* Closing a null handle succeeds, so explicit Close stays idempotent. */
-    if (!*snapshot) return AMS_MEL_OK;
+    if (!*snapshot) return true;
     /* Take ownership of the owner and of the checked-out provider buffer
      * before any provider call, so the snapshot cannot be closed twice and
      * release() cannot be invoked twice for the same buffer. */
@@ -3220,12 +3249,12 @@ extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_close(
     owner->frame.payload_size = 0U;
     owner->frame.view.pixels = {nullptr, 0U};
     owner.reset();
-    if (!state) return AMS_MEL_OK;
+    if (!state) return true;
     /* Task 030B: closing a lease now performs a provider call and can fail.
      * A failed release leaves ownership uncertain, so the graph is retained
      * rather than freed and the caller is told the truth. */
     const bool released = release_retained_buffer(state, std::move(buffer),
-                                                  retention);
+                                                  retention, observation);
     image_cleanup_barrier("snapshot-completion");
 #ifdef AMS_MEL_ENABLE_TEST_FAILPOINTS
     if (released && std::getenv("AMS_MEL_TEST_SKIP_FINAL_SNAPSHOT_CLEANUP")) {
@@ -3233,16 +3262,50 @@ extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_close(
          * The pin prevents unsafe destruction while the test proves cleanup
          * is owed. Rescue on the application test thread uses the real helper. */
         lost_cleanup_observer = state;
-        return AMS_MEL_OK;
+        return true;
     }
 #endif
     /* This may have been the final outstanding obligation. */
-    const auto cleanup = finish_deferred_cleanup_from_external_owner(state);
-    if (!released || cleanup == ImageCleanupOutcome::Failed) {
+    bool deferred = false;
+    const auto cleanup = finish_deferred_cleanup_from_external_owner(
+        state, false, observation ? &deferred : nullptr);
+    if (observation) {
+        if (cleanup == ImageCleanupOutcome::Succeeded)
+            observation->image_cleanup = AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED;
+        else if (cleanup == ImageCleanupOutcome::Failed)
+            observation->image_cleanup = AMS_MEL_IR_RELEASE_CLEANUP_FAILED;
+        else if (deferred)
+            observation->image_cleanup = AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED;
+    }
+    return released && cleanup != ImageCleanupOutcome::Failed;
+}
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_close(
+    ams_mel_ir_frame_snapshot **snapshot, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    diagnostic("", out, capacity, required);
+    if (!snapshot || (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;
+    if (!close_frame_snapshot(snapshot, nullptr)) {
         diagnostic("provider buffer release failed; provider graph retained",
                    out, capacity, required);
         return AMS_MEL_PROVIDER_FAILED;
     }
+    return AMS_MEL_OK;
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_close_v1(
+    ams_mel_ir_frame_snapshot **snapshot, ams_mel_ir_release_result_v1 *result,
+    char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    diagnostic("", out, capacity, required);
+    if (!snapshot || !result || (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;
+    ams_mel_ir_release_result_v1 observation{};
+    (void)close_frame_snapshot(snapshot, &observation);
+    *result = observation;
     return AMS_MEL_OK;
 }
 
