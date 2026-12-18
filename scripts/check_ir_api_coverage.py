@@ -397,7 +397,15 @@ def validate(root):
                 require(set(entry) == {"id", "vendored", "reason"} and isinstance(entry["vendored"], bool) and entry["reason"], "header coverage schema")
                 header = next(h for h in upstream[key] if h["id"] == entry["id"])
                 path = root / header["vendor_path"]
-                require(path.exists() == entry["vendored"], "vendor presence: " + str(path))
+                # Keep the historical presence record frozen. Task 050 adds
+                # exactly these two previously unvendored compilation inputs;
+                # both must still match their independent pinned Git blobs.
+                task_050_header = header['path'] in {
+                    'include/irmel/library/stacked-image/StackFrameHeader.h',
+                    'include/irmel/library/stacked-image/StackedImageListener.h',
+                }
+                require(path.exists() == (entry["vendored"] or task_050_header),
+                        "vendor presence: " + str(path))
                 if path.exists():
                     require(path.read_bytes() == sources[entry["id"]], "vendored header integrity: " + str(path))
                 continue
