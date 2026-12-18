@@ -544,6 +544,51 @@ class ImageFrameSnapshotReferenceTests(unittest.TestCase):
         self.assertIn(b"api/ImageStream.html#receive_snapshot", pages["ir-workflows.html"])
 
 
+class ImageRepresentationReferenceTests(unittest.TestCase):
+    def test_representation_exports_fields_signatures_and_links(self):
+        model = reference.inventory(ROOT)
+        exports = {item["name"]: item for item in model["exports"]}
+        modules = {module["name"]: module["exports"] for module in model["public_modules"]}
+        for name, expected in {
+            "ImageAcquisitionAgreement": ["profile", "bit_depth", "byte_order", "alignment"],
+            "ImageRepresentation": ["admitted", "row_pitch_bytes"],
+            "RepresentationFrameSnapshot": [field["name"] for field in exports["FrameSnapshot"]["fields"]]
+            + ["representation"],
+        }.items():
+            item = exports[name]
+            self.assertEqual(item["kind"], "dataclass")
+            self.assertTrue(item["frozen"])
+            self.assertEqual([field["name"] for field in item["fields"]], expected)
+            self.assertEqual([module for module, values in modules.items() if name in values], ["ams_mel.ir"])
+        for name, values in {
+            "PixelStorageProfile": {"TIGHT_U8": 1, "TIGHT_U16": 2},
+            "PixelByteOrder": {"NOT_APPLICABLE": 0, "LITTLE": 1, "BIG": 2},
+            "PixelBitAlignment": {"FULL": 0, "LSB": 1, "MSB": 2},
+        }.items():
+            item = exports[name]
+            self.assertEqual([module for module, values in modules.items() if name in values], ["ams_mel.ir"])
+            self.assertEqual({member["name"]: member["value"] for member in item["enum_members"]}, values)
+        for owner, name, signature in (
+            ("Session", "open_image_stream_with_agreement",
+             "open_image_stream_with_agreement(self, config: ImageConfig, agreement: ImageAcquisitionAgreement) -> ImageStream"),
+            ("ImageStream", "receive_representation_snapshot",
+             "receive_representation_snapshot(self, timeout_ms: int) -> RepresentationFrameSnapshot"),
+        ):
+            members = {member["name"]: member for member in exports[owner]["members"]}
+            self.assertEqual(members[name]["signature"], signature)
+        pages, _ = reference.generate(ROOT)
+        agreement = pages["api/ImageAcquisitionAgreement.html"]
+        self.assertIn(b"not proof", agreement)
+        self.assertIn(b"PixelByteOrder.html", agreement)
+        self.assertIn(b"PixelBitAlignment.html", agreement)
+        snapshot = pages["api/RepresentationFrameSnapshot.html"]
+        for link in (b"ImageRepresentation.html", b"FrameSnapshot.html", b"ImageCheckoutLease.html"):
+            self.assertIn(link, snapshot)
+        for anchor in (b"api/Session.html#open_image_stream_with_agreement",
+                       b"api/ImageStream.html#receive_representation_snapshot"):
+            self.assertIn(anchor, pages["ir-workflows.html"])
+
+
 class ChannelBufferRegistrationReferenceTests(unittest.TestCase):
     def test_channel_view_documents_both_operations_without_typed_duplicates(self):
         model = reference.inventory(ROOT)

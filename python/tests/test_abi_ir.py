@@ -1321,6 +1321,21 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
             self.assertEqual(function.argtypes, args + diagnostics)
             self.assertIs(function.restype, c_int32)
 
+    def test_versioned_image_acquisition_signatures(self) -> None:
+        from ctypes import POINTER, c_char, c_int32, c_size_t, c_uint32
+
+        diagnostics = [POINTER(c_char), c_size_t, POINTER(c_size_t)]
+        for function, args in (
+            (_native.ams_mel_ir_stream_open_v2, [_native.SessionHandle, POINTER(_native.IrStreamConfigV1),
+                                               POINTER(_native.IrAcquisitionV1), POINTER(_native.IrStreamHandle)]),
+            (_native.ams_mel_ir_stream_receive_snapshot_v2, [
+                _native.IrStreamHandle, c_uint32, POINTER(_native.IrFrameSnapshotHandle),
+                POINTER(_native.IrRepresentationV1),
+            ]),
+        ):
+            self.assertEqual(function.argtypes, args + diagnostics)
+            self.assertIs(function.restype, c_int32)
+
     def test_ctypes_declarations_match_compiled_ir_header(self) -> None:
         actual = abi_support.compiled_probe(self, "abi_probe_ir.c")
         expected = []
@@ -1426,6 +1441,11 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
         expected.extend(self._layout(_native.IrAcquisitionV1, 'profile', 'bit_depth', 'byte_order', 'alignment'))
         expected.extend(self._layout(_native.IrRepresentationV1, 'admitted', 'row_pitch_bytes'))
         expected.append(_native.AMS_MEL_IR_TIGHT_F32)
+        expected.extend([
+            _native.AMS_MEL_IR_TIGHT_U8, _native.AMS_MEL_IR_TIGHT_U16,
+            _native.AMS_MEL_IR_ORDER_LITTLE, _native.AMS_MEL_IR_ORDER_BIG,
+            _native.AMS_MEL_IR_ALIGN_FULL, _native.AMS_MEL_IR_ALIGN_LSB, _native.AMS_MEL_IR_ALIGN_MSB,
+        ])
         expected.extend(self._layout(_native.IrFrameSnapshotV1, 'system_time_ns', 'integration_time_ns', 'width', 'height', 'bits_per_pixel', 'number_of_bands', 'horizontal_fov_rad', 'vertical_fov_rad', 'contributing_sensor', 'pixel_format', 'frame_id', 'subframe_id', 'subframe_total', 'image_type', 'image_flip', 'image_flags', 'dither_row', 'dither_column', 'row_offset', 'column_offset', 'sensor_inertial_states', 'sensor_nav_states', 'band_index', 'pixels'))
         expected.extend([
             ctypes.sizeof(_native.IrFrameSnapshotHandle),
