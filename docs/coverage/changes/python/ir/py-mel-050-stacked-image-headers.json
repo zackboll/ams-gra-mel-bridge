@@ -30,21 +30,26 @@
       ],
       "audit": {
         "contract": "All twelve pinned getters and constructor/setter data are copied as immutable Python values. Both UciId labels and UUID byte arrays are copied independently.",
+        "limitations": "No stack pixel storage contract. Complete representation credit is withheld because the broader Python Common UCI_ID declaration has no complete nested audit.",
+        "operation": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "nested": [
+          "common:type:ams::iface::mel::UCI_ID"
+        ],
+        "public": "python/ams_mel/_stacked.py",
+        "symbol": "StackFrameHeader",
         "conversion": "python/ams_mel/_stacked.py",
+        "test": "python/tests/test_ir_stacked_headers.py",
+        "probe": "test_complete_copied_headers_and_common_metadata",
         "facets": {
-          "00214958007a2ce9d639": {
+          "ff7292c4b7ba145d2b9f": {
             "state": "represented",
-            "target": "stack_id"
-          },
-          "15865ad9cd673c8800c0": {
-            "state": "represented",
-            "target": "width"
-          },
-          "1fa5547aca04dc6be6ba": {
-            "state": "represented",
-            "target": "width"
+            "target": "StackFrameHeader"
           },
           "2981f14f1bf80a8c26b3": {
+            "state": "represented",
+            "target": "platform_id"
+          },
+          "9d0ec29490803bbaadc0": {
             "state": "represented",
             "target": "platform_id"
           },
@@ -60,39 +65,23 @@
             "state": "represented",
             "target": "stack_depth"
           },
-          "62129f3c60407bf90508": {
-            "state": "represented",
-            "target": "dead_pixel_mask"
-          },
-          "7b564df8d649fec301ea": {
-            "state": "represented",
-            "target": "packed_pixels_size"
-          },
-          "7d4a1e6f6fa18ed164eb": {
-            "state": "represented",
-            "target": "pixel_depth"
-          },
           "7e833ef9b098b5069108": {
             "state": "represented",
             "target": "stack_depth"
-          },
-          "9d0ec29490803bbaadc0": {
-            "state": "represented",
-            "target": "platform_id"
-          },
-          "a92effcd31146e950b4b": {
-            "state": "represented",
-            "target": "activity_id"
           },
           "ac45c7e11ac6e05e9c72": {
             "state": "represented",
             "target": "capability_id"
           },
-          "bcab0ee48ced87f7d220": {
+          "cc1b7f9b2c6b9b2ca205": {
             "state": "represented",
-            "target": "pixel_depth"
+            "target": "capability_id"
           },
           "bdbca2985a254d0eef65": {
+            "state": "represented",
+            "target": "activity_id"
+          },
+          "a92effcd31146e950b4b": {
             "state": "represented",
             "target": "activity_id"
           },
@@ -100,19 +89,31 @@
             "state": "represented",
             "target": "stack_id"
           },
-          "c7cdd40121c949bb6e02": {
+          "00214958007a2ce9d639": {
             "state": "represented",
-            "target": "dead_pixel_mask"
-          },
-          "cc1b7f9b2c6b9b2ca205": {
-            "state": "represented",
-            "target": "capability_id"
+            "target": "stack_id"
           },
           "cf124bfdfd26159a12c3": {
             "state": "represented",
             "target": "packed_pixels_size"
           },
+          "7b564df8d649fec301ea": {
+            "state": "represented",
+            "target": "packed_pixels_size"
+          },
+          "15865ad9cd673c8800c0": {
+            "state": "represented",
+            "target": "width"
+          },
+          "1fa5547aca04dc6be6ba": {
+            "state": "represented",
+            "target": "width"
+          },
           "dfbb36128b33caa70990": {
+            "state": "represented",
+            "target": "height"
+          },
+          "f48c6c3f81309a1b22fc": {
             "state": "represented",
             "target": "height"
           },
@@ -124,24 +125,23 @@
             "state": "represented",
             "target": "bit_depth"
           },
-          "f48c6c3f81309a1b22fc": {
+          "bcab0ee48ced87f7d220": {
             "state": "represented",
-            "target": "height"
+            "target": "pixel_depth"
           },
-          "ff7292c4b7ba145d2b9f": {
+          "7d4a1e6f6fa18ed164eb": {
             "state": "represented",
-            "target": "StackFrameHeader"
+            "target": "pixel_depth"
+          },
+          "62129f3c60407bf90508": {
+            "state": "represented",
+            "target": "dead_pixel_mask"
+          },
+          "c7cdd40121c949bb6e02": {
+            "state": "represented",
+            "target": "dead_pixel_mask"
           }
-        },
-        "limitations": "No stack pixel storage contract. Complete representation credit is withheld because the broader Python Common UCI_ID declaration has no complete nested audit.",
-        "nested": [
-          "common:type:ams::iface::mel::UCI_ID"
-        ],
-        "operation": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
-        "probe": "test_complete_copied_headers_and_common_metadata",
-        "public": "python/ams_mel/_stacked.py",
-        "symbol": "StackFrameHeader",
-        "test": "python/tests/test_ir_stacked_headers.py"
+        }
       },
       "proposed": {
         "status": "partial",
@@ -264,15 +264,16 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "file",
-      "sha256": "b12bbf18020780c769642938e0e650405fba79c8af8b45f10c100b67ae1ff872",
+      "sha256": "cfca69fb95179b0645e959ccb45cc0716e22de7649a6125c9a50b5e38c5ca043",
       "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:profile:Higher-bit-depth monochrome",
         "ir:profile:StackedImage",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
       "predecessors": [
-        "py-mel-049-float32-image-acquisition"
+        "irmel-ada-056"
       ]
     },
     {
@@ -1056,7 +1057,7 @@
     {
       "path": "python/examples/stacked_image_headers.py",
       "unit": "@context",
-      "sha256": "033d5de0d0090c6cf762c64f7b7232cf123542f598bb4c0e133155fbb6a5c689",
+      "sha256": "9515bf2d6bc0338bed0848e693dec39f30253a9bf772f2d66596fdb6a0bd83e4",
       "affected": [
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:profile:StackedImage",
@@ -1134,7 +1135,7 @@
     {
       "path": "python/tests/test_ir_stacked_headers.py",
       "unit": "@context",
-      "sha256": "9c106adfe74c704738c506b1cbb9b754f8ba5d2a0389077856ff68f15ef66f6b",
+      "sha256": "7f61e67e7b335303bbfdb5ab2e0597e367587a9f2e2d1fe4636735c16eae06d3",
       "affected": [
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:profile:StackedImage",
