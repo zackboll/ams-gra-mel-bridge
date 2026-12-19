@@ -1,0 +1,317 @@
+with Ada.Command_Line;
+with Ada.Text_IO;
+with AMS.MEL;
+with AMS.MEL.IR;
+with AMS.MEL.IR.Buffer;
+with AMS.MEL.IR.C2;
+with AMS.MEL.IR.C2.Common;
+with AMS.MEL.IR.C2.Metadata;
+with AMS.MEL.IR.Channel;
+with AMS.MEL.IR.Stacked_Image;
+with Interfaces;
+
+procedure AMS_MEL_IR_Detach_Result_Example is
+   package IR renames AMS.MEL.IR;
+   package S renames IR.Stacked_Image;
+   package C renames IR.Channel;
+   package B renames IR.Buffer;
+   package K renames IR.C2;
+   use type IR.Close_Disposition, IR.Detach_State, IR.Detach_Cleanup, IR.Detach_Result;
+   use type C.Outcome;
+   use type Interfaces.Unsigned_32;
+
+   Provider : constant String := Ada.Command_Line.Argument (1);
+   ID       : constant IR.UCI_ID := IR.Create_UCI_ID ([others => 0], "detach example");
+   Config   : constant S.Stacked_Config :=
+     S.Create_Config (ID, ID, IR.Create_Component_Location (0.0, 0.0, 0.0, "", ""));
+
+   procedure Require (Condition : Boolean; Message : String) is
+   begin
+      if not Condition then
+         raise Program_Error with Message;
+      end if;
+   end Require;
+
+   procedure Check_Immediate
+     (Scenario       : String;
+      Code           : Interfaces.Unsigned_32 := 0;
+      Threw          : Boolean := False;
+      Disable_Failed : Boolean := False)
+   is
+      use type IR.Detach_Attempt;
+      Parent : AMS.MEL.Session := AMS.MEL.Open (Provider, Scenario);
+      Owner  : S.Stacked_Channel := S.Open (Parent, Config);
+      Ticket : IR.Detach_Observation;
+      Result : IR.Detach_Result;
+      Saved  : IR.Detach_Attempt;
+   begin
+      if Disable_Failed then
+         S.Enable (Owner);
+      end if;
+      AMS.MEL.Close (Parent);
+      S.Close_With_Result (Owner, Result, Ticket);
+      Require
+        (IR.State (Result.Attempt) = (if Threw then IR.Provider_Exception else IR.Returned)
+         and Result.Disable_Failed = Disable_Failed,
+         "wrong immediate detach outcome: " & Scenario);
+      Require (IR.State (IR.Poll (Ticket).Attempt) = IR.Unavailable, "unexpected ticket");
+      if not Threw then
+         Require (IR.Provider_Return (Result.Attempt) = Code, "detach code changed");
+      else
+         begin
+            raise Program_Error
+              with "throw unexpectedly returned" & IR.Provider_Return (Result.Attempt)'Image;
+         exception
+            when Constraint_Error =>
+               null;
+         end;
+      end if;
+      if not Threw and Code = 0 then
+         Require
+           (not S.Is_Open (Owner)
+            and Result.Disposition = IR.Owner_Consumed
+            and Result.Cleanup
+                = (if Disable_Failed then IR.Cleanup_Failed else IR.Cleanup_Succeeded),
+            "successful detach must consume the owner independently of Disable");
+      else
+         Require
+           (S.Is_Open (Owner)
+            and Result.Disposition = IR.Owner_Retained
+            and Result.Cleanup = IR.Cleanup_Retained,
+            "failed detach must retain the owner");
+         Saved := Result.Attempt;
+         S.Close (Owner); -- The original Close can still explicitly retry the detach.
+         Require (Result.Attempt = Saved, "retry changed a previously returned value");
+      end if;
+      S.Close_With_Result (Owner, Result, Ticket);
+      Require
+        (Result.Disposition = IR.Owner_Absent
+         and IR.State (Result.Attempt) = IR.Not_Attempted
+         and Result.Cleanup = IR.Not_Observed,
+         "closed owner replayed a detach result");
+   end Check_Immediate;
+
+   procedure Check_Deferred (Discard : Boolean) is
+      Parent  : AMS.MEL.Session := AMS.MEL.Open (Provider, "stacked-detach056-example");
+      Owner   : S.Stacked_Channel := S.Open (Parent, Config);
+      Trigger : S.Stacked_Channel := S.Open (Parent, Config);
+      View    : C.View := S.As_Channel (Owner);
+      Request : C.Return_Request := C.Send_Keep_Alive (View);
+      Result  : IR.Detach_Result;
+      Saved   : IR.Detach_Result;
+   begin
+      C.Close (View);
+      declare
+         Ticket : IR.Detach_Observation;
+      begin
+         S.Close_With_Result (Owner, Result, Ticket);
+         Require
+           (not S.Is_Open (Owner)
+            and Result.Disposition = IR.Owner_Consumed
+            and IR.State (Result.Attempt) = IR.Pending,
+            "expected a deferred Close");
+         Require
+           (IR.Poll (Ticket) = Result and IR.Wait (Ticket, 2) = Result,
+            "poll or timeout changed a still-pending attempt");
+         AMS.MEL.Close (Parent);
+         if not Discard then
+            S.Enable (Trigger); -- Synthetic fixture releases the held KeepAlive here.
+            Saved := IR.Wait (Ticket, 10_000);
+            Require
+              (IR.State (Saved.Attempt) = IR.Returned
+               and then IR.Provider_Return (Saved.Attempt) = 0,
+               "deferred provider detach did not return zero");
+            Require
+              (Saved.Cleanup = IR.Cleanup_Succeeded and IR.Poll (Ticket) = Saved,
+               "terminal observation not stable");
+            IR.Close (Ticket);
+            Require
+              (IR.State (IR.Poll (Ticket).Attempt) = IR.Unavailable, "closed ticket not empty");
+         end if;
+      end; -- Finalization of a pending ticket must not affect cleanup.
+      if Discard then
+         S.Enable (Trigger);
+      end if;
+      declare
+         Completion : constant C.Return_Result := C.Wait (Request, 10_000);
+      begin
+         Require (C.Status (Completion) = C.Success, "deferred cleanup failed");
+      end;
+      C.Close (Request);
+      S.Close (Trigger);
+      if not Discard then
+         Require
+           (Saved.Cleanup = IR.Cleanup_Succeeded and IR.State (Result.Attempt) = IR.Pending,
+            "owned snapshots lost their original values");
+      end if;
+   end Check_Deferred;
+
+   procedure Check_Listener_Guard is
+      Parent : AMS.MEL.Session := AMS.MEL.Open (Provider, "stack-listener");
+      Owner  : S.Stacked_Channel := S.Open_With_Listener (Parent, Config);
+      View   : C.View := S.As_Channel (Owner);
+      Buffer : B.Host_Buffer := B.Open (Parent, 32, 1);
+      Ticket : IR.Detach_Observation;
+      Result : IR.Detach_Result;
+   begin
+      C.Register_Buffer (View, Buffer);
+      S.Close_With_Result (Owner, Result, Ticket);
+      Require
+        (S.Is_Open (Owner)
+         and Result.Disposition = IR.Owner_Rejected
+         and IR.State (Result.Attempt) = IR.Not_Attempted
+         and Result.Cleanup = IR.Not_Observed,
+         "Close must not detach with a registered Buffer");
+      C.Unregister_Buffer (View, Buffer);
+      B.Close (Buffer);
+      C.Close (View);
+      S.Close_With_Result (Owner, Result, Ticket);
+      Require
+        (not S.Is_Open (Owner)
+         and then IR.State (Result.Attempt) = IR.Returned
+         and then IR.Provider_Return (Result.Attempt) = 0,
+         "listener detach did not succeed");
+      AMS.MEL.Close (Parent);
+   end Check_Listener_Guard;
+
+   --  IRMEL-ADA-056B: the same record and observation for the typed C2 owner.
+   C2_Config : constant K.Control_Config :=
+     K.Create_Config (ID, ID, IR.Create_Component_Location (0.0, 0.0, 0.0, "", ""));
+
+   procedure Check_C2_Immediate
+     (Scenario       : String;
+      Code           : Interfaces.Unsigned_32 := 0;
+      Threw          : Boolean := False;
+      Disable_Failed : Boolean := False)
+   is
+      use type IR.Detach_Attempt;
+      Parent : AMS.MEL.Session := AMS.MEL.Open (Provider, Scenario);
+      Owner  : K.Control_Channel := K.Open (Parent, C2_Config);
+      Ticket : IR.Detach_Observation;
+      Result : IR.Detach_Result;
+      Saved  : IR.Detach_Attempt;
+   begin
+      if Disable_Failed then
+         K.Enable (Owner);
+      end if;
+      AMS.MEL.Close (Parent); -- Parent-first closure.
+      K.Close_With_Result (Owner, Result, Ticket);
+      Require
+        (IR.State (Result.Attempt) = (if Threw then IR.Provider_Exception else IR.Returned)
+         and Result.Disable_Failed = Disable_Failed,
+         "wrong immediate C2 detach outcome: " & Scenario);
+      Require (IR.State (IR.Poll (Ticket).Attempt) = IR.Unavailable, "unexpected C2 ticket");
+      if not Threw then
+         Require (IR.Provider_Return (Result.Attempt) = Code, "C2 detach code changed");
+      end if;
+      if not Threw and Code = 0 then
+         Require
+           (not K.Is_Open (Owner)
+            and Result.Disposition = IR.Owner_Consumed
+            and Result.Cleanup
+                = (if Disable_Failed then IR.Cleanup_Failed else IR.Cleanup_Succeeded),
+            "successful C2 detach must consume the owner independently of Disable");
+      else
+         Require
+           (K.Is_Open (Owner)
+            and Result.Disposition = IR.Owner_Retained
+            and Result.Cleanup = IR.Cleanup_Retained,
+            "failed C2 detach must retain the owner");
+         Saved := Result.Attempt;
+         K.Close (Owner); -- The legacy Close can still explicitly retry the detach.
+         Require (Result.Attempt = Saved, "C2 retry changed a previously returned value");
+      end if;
+      K.Close_With_Result (Owner, Result, Ticket);
+      Require
+        (Result.Disposition = IR.Owner_Absent
+         and IR.State (Result.Attempt) = IR.Not_Attempted
+         and Result.Cleanup = IR.Not_Observed,
+         "closed C2 owner replayed a detach result");
+   end Check_C2_Immediate;
+
+   procedure Check_C2_Deferred (Discard : Boolean) is
+      use type K.Outcome;
+      Parent   : AMS.MEL.Session := AMS.MEL.Open (Provider, "c2-detach056b-example");
+      Owner    : K.Control_Channel := K.Open (Parent, C2_Config);
+      Trigger  : K.Control_Channel := K.Open (Parent, C2_Config);
+      Metadata : K.Metadata.Metadata_Stream := K.Metadata.Open (Owner);
+      Request  : K.Return_Request := K.Common.Send_Keep_Alive (Owner);
+      Result   : IR.Detach_Result;
+      Saved    : IR.Detach_Result;
+   begin
+      declare
+         Ticket : IR.Detach_Observation;
+      begin
+         K.Close_With_Result (Owner, Result, Ticket);
+         Require
+           (not K.Is_Open (Owner)
+            and Result.Disposition = IR.Owner_Consumed
+            and IR.State (Result.Attempt) = IR.Pending,
+            "expected a deferred C2 Close");
+         Require
+           (IR.Poll (Ticket) = Result and IR.Wait (Ticket, 2) = Result,
+            "poll or timeout changed a still-pending C2 attempt");
+         AMS.MEL.Close (Parent);
+         if not Discard then
+            K.Enable (Trigger); -- Synthetic fixture releases the held KeepAlive here.
+            Saved := IR.Wait (Ticket, 10_000);
+            Require
+              (IR.State (Saved.Attempt) = IR.Returned
+               and then IR.Provider_Return (Saved.Attempt) = 0,
+               "deferred C2 provider detach did not return zero");
+            Require
+              (Saved.Cleanup = IR.Cleanup_Succeeded and IR.Poll (Ticket) = Saved,
+               "terminal C2 observation not stable");
+            IR.Close (Ticket);
+            Require
+              (IR.State (IR.Poll (Ticket).Attempt) = IR.Unavailable, "closed C2 ticket not empty");
+         end if;
+      end; -- Finalization of a pending ticket must not affect cleanup.
+      if Discard then
+         K.Enable (Trigger);
+      end if;
+      Require (K.Status (K.Wait (Request, 10_000)) = K.Success, "deferred C2 cleanup failed");
+      K.Close (Request);
+      begin
+         declare
+            Ignored : constant K.Metadata.Metadata_Event := K.Metadata.Receive (Metadata, 10_000);
+         begin
+            raise Program_Error with "metadata survived C2 teardown";
+         end;
+      exception
+         when IR.Stream_Stopped =>
+            null; -- The existing receiver stops with the channel, as before.
+      end;
+      K.Metadata.Close (Metadata);
+      K.Close (Trigger);
+      if not Discard then
+         Require
+           (Saved.Cleanup = IR.Cleanup_Succeeded and IR.State (Result.Attempt) = IR.Pending,
+            "owned C2 snapshots lost their original values");
+      end if;
+   end Check_C2_Deferred;
+begin
+   Check_Immediate ("stacked-basic");
+   Check_Immediate ("stacked-disable-fail", Disable_Failed => True);
+   Check_Immediate ("stacked-detach056-return-bad-pointer", 1);
+   Check_Immediate ("stacked-detach-fail", 2);
+   Check_Immediate ("stacked-detach056-return-not-supported", 3);
+   Check_Immediate ("stacked-detach056-return-not-implemented", 4);
+   Check_Immediate ("stacked-detach056-return-unknown", Interfaces.Unsigned_32'Last);
+   Check_Immediate ("stacked-detach-throw", Threw => True);
+   Check_Listener_Guard;
+   Check_Deferred (Discard => False);
+   Check_Deferred (Discard => True);
+   Check_C2_Immediate ("c2-detach056b-basic");
+   Check_C2_Immediate ("c2-disable-fail", Disable_Failed => True);
+   Check_C2_Immediate ("c2-detach056b-return-bad-pointer", 1);
+   Check_C2_Immediate ("c2-detach-fail", 2);
+   Check_C2_Immediate ("c2-detach056b-return-not-supported", 3);
+   Check_C2_Immediate ("c2-detach056b-return-not-implemented", 4);
+   Check_C2_Immediate ("c2-detach056b-return-unknown", Interfaces.Unsigned_32'Last);
+   Check_C2_Immediate ("c2-detach056b-throw", Threw => True);
+   Check_C2_Deferred (Discard => False);
+   Check_C2_Deferred (Discard => True);
+   Require (AMS.MEL.Shutdown (10_000), "fixture did not shut down");
+   Ada.Text_IO.Put_Line ("Observed immediate and deferred StackedImage and C2 detach outcomes.");
+end AMS_MEL_IR_Detach_Result_Example;

@@ -81,7 +81,8 @@ class StackedTests(_HealthTestCase):
         with self.assertRaises(TypeError):
             m.StackedChannel()
         self.assertEqual({name for name in dir(m.StackedChannel) if not name.startswith("_")},
-                         {"is_open", "enable", "capabilities", "channel_view", "close"})
+                         {"is_open", "enable", "capabilities", "channel_view", "close",
+                          "receive_header"})
         self.assertEqual(str(inspect.signature(m.Session.open_stacked_channel)),
                          "(self, config: 'StackedConfig') -> 'StackedChannel'")
         with mock.patch.object(n, OPEN) as opened:

@@ -13,6 +13,7 @@ import mel_abi_migration as migration
 import mel_python_migration as python_migration
 import mel_evidence as evidence
 import mel_reports as reports
+import mel_reconciliation as reconciliation
 from mel_inventory import ROOT, DOC, LANGS, load, require, sha
 
 LEDGER = DOC / 'ledger.json'
@@ -20,7 +21,7 @@ REVIEWS = tasks.CHANGES
 
 
 def git(*args, root=ROOT):
-    return subprocess.check_output(['git', '-C', root, *args], text=True).strip()
+    return subprocess.check_output(['git', '--no-replace-objects', '-C', root, *args], text=True).strip()
 
 
 def preserve_proposal(root, base, head, current):
@@ -90,9 +91,13 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
         if git('ls-tree', base, '--', python_migration.FILE, root=root):
             require(not git('diff', '--name-only', base, '--', python_migration.FILE, root=root),
                     'immutable Python evidence migration replacement')
-        prior = {name: current_tasks[name] for name in reviews(base, root)}
-        decisions, _ = tasks.resolve(prior, records, root)
-        rows = reports.ledger(records, evidence.classifications(root, records, legacy, decisions, historical=True))
+        prior_names = set(reviews(base, root))
+        if base == reconciliation.BASE:
+            rows = reconciliation.baseline_rows(root, base, current, current_tasks, prior_names)
+        else:
+            prior = {name: current_tasks[name] for name in prior_names}
+            decisions, _ = tasks.resolve(prior, records, root)
+            rows = reports.ledger(records, evidence.classifications(root, records, legacy, decisions, historical=True))
     return base, base, rows
 
 
@@ -216,6 +221,9 @@ def run():
     added = {name: current[name] for name in sorted(current.keys() - set(reviews(base)))}
     result = dict(base=base, reference=reference, proposed_ledger_sha256=checker.digest(new),
                   tasks=added, **delta(old, new))
+    if base == reconciliation.BASE:
+        require(not result['changes'] and old == new,
+                'exact-base reconciliation must not change coverage decisions')
     out = ROOT / 'build'
     out.mkdir(exist_ok=True)
     (out / 'mel-delta.json').write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')

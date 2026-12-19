@@ -1243,6 +1243,23 @@ if(AMS_MEL_BUILD_TESTS)
     ams_mel_warnings(test_ir_c2)
     add_test(NAME ir_c2_contract COMMAND test_ir_c2)
 
+    # IRMEL-ADA-056B typed C2 detach results; one process per scenario.
+    add_executable(test_ir_c2_detach_result tests/test_ir_c2_detach_result.c)
+    target_compile_features(test_ir_c2_detach_result PRIVATE c_std_11)
+    set_target_properties(test_ir_c2_detach_result PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_ir_c2_detach_result PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_ir_c2_detach_result PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS})
+    add_dependencies(test_ir_c2_detach_result mock_ir_provider)
+    ams_mel_warnings(test_ir_c2_detach_result)
+    foreach(case IN ITEMS result-success result-disable-fail result-throw result-fail
+            result-bad-pointer result-not-supported result-not-implemented result-unknown guard
+            ticket-success ticket-fail ticket-discard ticket-boundaries ticket-mode
+            ticket-disable-fail ticket-metadata)
+        add_test(NAME ir_c2_detach_result_${case} COMMAND test_ir_c2_detach_result ${case})
+        set_tests_properties(ir_c2_detach_result_${case} PROPERTIES TIMEOUT 60)
+    endforeach()
+
     add_executable(test_ir_navigation tests/test_ir_navigation.c)
     target_compile_features(test_ir_navigation PRIVATE c_std_11)
     set_target_properties(test_ir_navigation PROPERTIES C_EXTENSIONS OFF)
@@ -1560,7 +1577,10 @@ if(AMS_MEL_BUILD_TESTS)
     foreach(case IN ITEMS enable-reentry capability-reentry discovery-zero pending-both deferred-detach-fail return-fail empty discovery-throw open-enable-close close-before-enable depth-zero depth-max
             parent-first detach-throw enable-fail enable-throw disable-fail disable-throw detach-fail
             enabled-detach-fail open-failures open-detach-fail open-exception-detach-fail
-            invalid common pending accounting send-exception)
+            invalid common pending accounting send-exception
+            result-success result-disable-fail result-throw result-fail result-bad-pointer
+            result-not-supported result-not-implemented result-unknown ticket-success ticket-fail ticket-discard
+            ticket-boundaries ticket-listener)
         add_test(NAME ir_stacked_foundation_${case}
             COMMAND test_ir_stacked_foundation ${case})
         set_tests_properties(ir_stacked_foundation_${case} PROPERTIES TIMEOUT 60)
@@ -1573,7 +1593,7 @@ if(AMS_MEL_BUILD_TESTS)
     target_link_libraries(test_ir_stack_listener PRIVATE ams_mel::ams_mel_c)
     add_dependencies(test_ir_stack_listener mock_ir_provider)
     ams_mel_warnings(test_ir_stack_listener)
-    foreach(case IN ITEMS thread:overflow thread:fifo :malformed :fail :throw -refused :reentrant)
+    foreach(case IN ITEMS thread:overflow thread:fifo :malformed :fail :throw -refused :reentrant :detach-result)
         string(REPLACE ":" "_" name "${case}")
         add_test(NAME ir_stack_listener_${name} COMMAND test_ir_stack_listener "stack-listener${case}")
         set_tests_properties(ir_stack_listener_${name} PROPERTIES TIMEOUT 20)
@@ -1585,6 +1605,13 @@ if(AMS_MEL_BUILD_TESTS)
     target_link_libraries(test_ir_stacked_layout PRIVATE ams_mel::ams_mel_c)
     ams_mel_warnings(test_ir_stacked_layout)
     add_test(NAME ir_stacked_layout COMMAND test_ir_stacked_layout)
+
+    add_executable(test_ir_detach_result_layout tests/detach_result_layout_probe.c)
+    target_compile_features(test_ir_detach_result_layout PRIVATE c_std_11)
+    set_target_properties(test_ir_detach_result_layout PROPERTIES C_EXTENSIONS OFF)
+    target_link_libraries(test_ir_detach_result_layout PRIVATE ams_mel::ams_mel_c)
+    ams_mel_warnings(test_ir_detach_result_layout)
+    add_test(NAME ir_detach_result_layout COMMAND test_ir_detach_result_layout)
 
     # IRMEL-ADA-011 SchedulingChannel foundation; one process per scenario.
     add_executable(test_ir_scheduling_track tests/test_ir_scheduling_track.c)

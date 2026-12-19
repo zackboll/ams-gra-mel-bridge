@@ -128,6 +128,19 @@ package AMS.MEL.IR.Stacked_Image is
    --  for retry; a disable failure after a successful detach still raises.
    --  @param Channel Stacked owner to close; serialize against its public operations.
 
+   procedure Close_With_Result
+     (Channel     : in out Stacked_Channel;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation);
+   --  Use the same lifecycle rules as Close. Return the exact detach outcome
+   --  and independent cleanup status instead of raising for provider refusal,
+   --  provider throw, or a lifecycle rejection. A retained handle permits the
+   --  same explicit Close as before; it does not reopen admission.
+   --  @param Channel Typed owner; serialize against its public operations.
+   --  @param Result Owned snapshot of this Close, not updated later.
+   --  @param Observation Initially empty. Populated only for deferred cleanup.
+   --  @exception Provider_Error The observation slot is occupied or the bridge cannot reserve it.
+
 private
    type Stacked_Config is record
       Channel, Platform : UCI_ID;

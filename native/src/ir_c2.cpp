@@ -15,6 +15,7 @@
 #include "internal/ir_calibration_configuration.hpp"
 #include "internal/ir_calibration_status.hpp"
 #include "internal/ir_nuc.hpp"
+#include "internal/ir_detach_observation.hpp"
 
 #include <irmel/library/c2/C2Channel.h>
 
@@ -440,6 +441,9 @@ struct ChannelState {
      * owner and of CalibrationStatusCmd requests. Guarded by mutex. */
     std::shared_ptr<CalibrationStatusState> calibration_status;
     bool calibration_status_attempted{};
+    /* IRMEL-ADA-056B result cell of the one typed Close that deferred cleanup.
+     * Values only; protected by mutex until the final claim takes it. */
+    std::shared_ptr<void> deferred_detach;
 };
 
 /* A failed deferred detach cannot safely destroy its graph. Keep it for process
@@ -458,9 +462,16 @@ void retain_failed(const std::shared_ptr<ChannelState>& state) noexcept
         head, state.get(), std::memory_order_release, std::memory_order_relaxed));
 }
 
-bool cleanup(const std::shared_ptr<ChannelState>& state,
-             bool retain_if_orphaned)
+/* Unchanged teardown order; `result` only observes it. `deferred` receives the
+ * cell taken by an orphaned final claim so the wrapper can publish failures. */
+bool cleanup_unrecorded(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned,
+                        ams_mel_ir_detach_result_v1& result,
+                        std::shared_ptr<void>& deferred)
 {
+    const auto publish = [&](std::uint32_t cleanup_state) {
+        result.cleanup_state = cleanup_state;
+        if (deferred) ams_mel::internal::publish_detach(deferred, result);
+    };
     std::shared_ptr<irmel::Channel> channel;
     std::shared_ptr<MetadataState> metadata;
     std::shared_ptr<CameraProtectState> protect;
@@ -469,7 +480,17 @@ bool cleanup(const std::shared_ptr<ChannelState>& state,
     bool disable = false;
     {
         std::lock_guard lock{state->mutex};
-        if (state->cleanup_started || state->requests != 0U) return true;
+        if (state->cleanup_started || state->requests != 0U) {
+            /* Not this attempt's teardown: never report it as a detach. */
+            if (state->cleanup_started && state->channel) {
+                result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+                result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
+            }
+            return true;
+        }
+        if (retain_if_orphaned) deferred = std::move(state->deferred_detach);
+        result.detach_state = AMS_MEL_IR_DETACH_NO_ATTEMPT;
+        result.disable_failed = state->disable_failed;
         state->cleanup_started = true;
         channel = state->channel;
         metadata = state->metadata;
@@ -492,12 +513,21 @@ bool cleanup(const std::shared_ptr<ChannelState>& state,
         catch (...) { ok = false; }
     }
     state->disable_failed = !ok;
+    result.disable_failed = !ok;
     bool detached = !channel;
     if (channel) {
+        result.detach_state = AMS_MEL_IR_DETACH_IN_PROGRESS;
+        publish(AMS_MEL_IR_DETACH_CLEANUP_PENDING);
         try {
-            detached = state->session->control->detachChannel(channel) ==
-                       irmel::Return::Success;
-        } catch (...) { detached = false; }
+            const auto returned = state->session->control->detachChannel(channel);
+            result.detach_state = AMS_MEL_IR_DETACH_RETURNED;
+            result.provider_return = static_cast<std::uint32_t>(returned);
+            detached = returned == irmel::Return::Success;
+        } catch (...) {
+            result.detach_state = AMS_MEL_IR_DETACH_EXCEPTION;
+            detached = false;
+        }
+        publish(AMS_MEL_IR_DETACH_CLEANUP_PENDING);
     }
     if (!detached) {
         if (metadata) {
@@ -513,6 +543,7 @@ bool cleanup(const std::shared_ptr<ChannelState>& state,
             state->cleanup_started = false;
         }
         if (retain_if_orphaned) retain_failed(state);
+        publish(AMS_MEL_IR_DETACH_CLEANUP_RETAINED);
         return false;
     }
     {
@@ -535,7 +566,53 @@ bool cleanup(const std::shared_ptr<ChannelState>& state,
     if (protect) protect->drain_and_stop();
     if (calibration) calibration->drain_and_stop();
     if (calibration_status) calibration_status->drain_and_stop();
+    publish(ok ? AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED : AMS_MEL_IR_DETACH_CLEANUP_FAILED);
     return ok;
+}
+
+/* `immediate` (nullable) records the synchronous typed Close attempt. An
+ * orphaned final claim instead publishes to the deferred cell, if any, that
+ * the typed Close handed over. Recording never changes the teardown path. */
+bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned,
+             ams_mel_ir_detach_result_v1 *immediate = nullptr)
+{
+    std::shared_ptr<void> deferred;
+    auto recorded = ams_mel::internal::detach_pending;
+    auto& result = immediate ? *immediate : recorded;
+    try {
+        return cleanup_unrecorded(state, retain_if_orphaned, result, deferred);
+    } catch (...) {
+        if (result.detach_state == AMS_MEL_IR_DETACH_PENDING ||
+            result.detach_state == AMS_MEL_IR_DETACH_IN_PROGRESS)
+            result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+        result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
+        if (deferred) {
+            try { ams_mel::internal::publish_detach(deferred, result); } catch (...) {}
+        }
+        throw;
+    }
+}
+
+/* An internal failure around the final claim's cleanup leaves the graph
+ * retained. Report uncertainty to a still-unclaimed cell instead of leaving it
+ * pending forever; never runs provider code. */
+void abandon_deferred(const std::shared_ptr<ChannelState>& state) noexcept
+{
+    try {
+        std::shared_ptr<void> deferred;
+        std::uint32_t disable_failed = 0U;
+        {
+            std::lock_guard lock{state->mutex};
+            deferred = std::move(state->deferred_detach);
+            disable_failed = state->disable_failed ? 1U : 0U;
+        }
+        if (deferred)
+            ams_mel::internal::publish_detach(deferred, {AMS_MEL_IR_DETACH_OWNER_CONSUMED,
+                AMS_MEL_IR_DETACH_UNCERTAIN, 0U, AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN,
+                disable_failed});
+    } catch (...) {
+        /* The cell keeps its last published value. */
+    }
 }
 
 enum class CompletionKind { Pending, Success, Rejected, ProviderException, ProviderFailure, InternalError };
@@ -623,6 +700,7 @@ bool finish_c2_request(const std::shared_ptr<void>& erased) noexcept
          * cleanup cannot be proven, even if its mutex or another internal step
          * threw before the normal cleanup retention path could run. */
         retain_failed(state);
+        abandon_deferred(state);
         return false;
     }
 }
@@ -630,7 +708,7 @@ bool finish_c2_request(const std::shared_ptr<void>& erased) noexcept
 bool finish_c2_operation(const std::shared_ptr<ChannelState>& state) noexcept
 {
     try { return finish_channel(state); }
-    catch (...) { retain_failed(state); return false; }
+    catch (...) { retain_failed(state); abandon_deferred(state); return false; }
 }
 
 void complete(const std::shared_ptr<Completion>& state,
@@ -681,7 +759,9 @@ void complete(const std::shared_ptr<Completion>& state,
     }
     AMS_MEL_PROBE_BOUNDARY(Mode);
     auto channel = state->channel;
-    const bool cleanup_ok = finish_channel(channel);
+    bool cleanup_ok = false;
+    try { cleanup_ok = finish_channel(channel); }
+    catch (...) { abandon_deferred(channel); throw; }
     if (!cleanup_ok) {
         kind = CompletionKind::ProviderFailure;
         try { message = "deferred C2 cleanup failed"; }
@@ -1896,31 +1976,51 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_event_close(ams_mel_ir_c2_met
     const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!event||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{delete std::exchange(*event,nullptr);return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
 
 
-extern "C" ams_mel_status_t ams_mel_ir_c2_close(
-    ams_mel_ir_c2 **c2, char *out, std::size_t capacity,
-    std::size_t *required) noexcept
+namespace {
+/* The one C2 Close policy. `observed` and `observation` are both null for the
+ * legacy export; the typed export only records what this path already does. */
+ams_mel_status_t close_c2(
+    ams_mel_ir_c2 **c2, char *out, std::size_t capacity, std::size_t *required,
+    ams_mel_ir_detach_result_v1 *observed = nullptr,
+    ams_mel_ir_detach_observation **observation = nullptr) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!c2 || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     ams_mel_ir_c2 *owner = *c2;
     if (!owner) return AMS_MEL_OK;
+    ams_mel_ir_detach_result_v1 ignored{};
+    auto& result = observed ? *observed : ignored;
+    result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_REJECTED;
+    ams_mel::internal::DetachObservationOwner ticket;
     try {
         auto state = owner->state;
         bool now = false;
         {
             std::lock_guard lock{state->mutex};
             if (state->application_buffers.count) return AMS_MEL_PROVIDER_FAILED;
-            state->lifecycle = C2Lifecycle::Closed;
             now = state->requests == 0U;
+            std::shared_ptr<void> cell;
+            /* Reserve before changing admission; the final claim cannot race
+             * the handoff because it also takes this mutex. */
+            if (!now && observation)
+                ticket.reset(ams_mel::internal::reserve_detach_observation(cell));
+            state->lifecycle = C2Lifecycle::Closed;
+            result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_RETAINED;
+            if (ticket) state->deferred_detach = std::move(cell);
         }
-        bool ok = !now || cleanup(state, false);
+        bool ok = !now || cleanup(state, false, observed);
         if (now && state->channel) {
             diagnostic("C2 detach failed; provider state retained", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
         }
         *c2 = nullptr;
         delete owner;
+        result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_CONSUMED;
+        if (ticket) {
+            result = ams_mel::internal::detach_pending;
+            *observation = ticket.release();
+        }
         if (!ok) {
             diagnostic("C2 disable failed", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
@@ -1928,6 +2028,29 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_close(
         return AMS_MEL_OK;
     } catch (...) {
         diagnostic("C2 close failed", out, capacity, required);
+        if (result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_RETAINED)
+            result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
         return AMS_MEL_INTERNAL_ERROR;
     }
+}
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_ir_c2_close(
+    ams_mel_ir_c2 **c2, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    return close_c2(c2, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_c2_close_with_result_v1(
+    ams_mel_ir_c2 **c2, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) noexcept
+{
+    if (!c2 || !result || !observation || *observation) return AMS_MEL_INVALID_ARGUMENT;
+    ams_mel_ir_detach_result_v1 value{};
+    const auto status = close_c2(c2, nullptr, 0, nullptr, &value, observation);
+    if (status == AMS_MEL_INTERNAL_ERROR && value.owner_disposition == AMS_MEL_IR_DETACH_OWNER_REJECTED)
+        return status; // No admission change; caller outputs remain untouched.
+    *result = value;
+    return AMS_MEL_OK;
 }

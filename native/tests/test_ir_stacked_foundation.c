@@ -144,6 +144,119 @@ static void finish(int expect_unload)
     CHECK(unlink(log_path) == 0);
 }
 
+static void scenario_detach_result(const char *provider, uint32_t expected, int threw,
+                                   int disable_failed)
+{
+    ams_mel_session *session = open_session(provider, 4U);
+    ams_mel_ir_stacked *owner = open_stacked(session);
+    ams_mel_ir_detach_observation *ticket = NULL;
+    ams_mel_ir_detach_result_v1 result = {99U, 99U, 99U, 99U, 99U};
+    CHECK(ams_mel_ir_stacked_close_with_result_v1(&owner, &result, NULL) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(owner && result.owner_disposition == 99U && result.detach_state == 99U);
+    CHECK(count("channel_detached") == 0U && count("channel_detach_failed") == 0U);
+    if (disable_failed) CHECK(ams_mel_ir_stacked_enable(owner, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_stacked_close_with_result_v1(&owner, &result, &ticket) == AMS_MEL_OK);
+    CHECK(ticket == NULL && result.disable_failed == (uint32_t)disable_failed);
+    CHECK(result.detach_state == (threw ? AMS_MEL_IR_DETACH_EXCEPTION : AMS_MEL_IR_DETACH_RETURNED));
+    CHECK(result.provider_return == expected);
+    if (expected || threw) {
+        const ams_mel_ir_detach_result_v1 first = result;
+        CHECK(owner && result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_RETAINED);
+        CHECK(result.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_RETAINED);
+        CHECK(count("stacked_channel_destroyed") == 0U && count("channel_detach_failed") == 1U);
+        CHECK(ams_mel_ir_stacked_close_with_result_v1(&owner, &result, &ticket) == AMS_MEL_OK);
+        CHECK(!owner && !ticket && result.detach_state == AMS_MEL_IR_DETACH_RETURNED);
+        CHECK(result.provider_return == 0U && result.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED);
+        CHECK(first.provider_return == expected && first.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_RETAINED);
+    } else {
+        CHECK(result.cleanup_state == (disable_failed ? AMS_MEL_IR_DETACH_CLEANUP_FAILED :
+               AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED));
+    }
+    CHECK(!owner && result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_CONSUMED);
+    CHECK(count("channel_detached") == 1U && count("stacked_disabled") == (unsigned)disable_failed);
+    CHECK(ams_mel_ir_stacked_close_with_result_v1(&owner, &result, &ticket) == AMS_MEL_OK);
+    CHECK(result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_ABSENT &&
+          result.detach_state == AMS_MEL_IR_DETACH_NO_ATTEMPT &&
+          result.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_NOT_OBSERVED);
+    finish(1);
+}
+
+static void scenario_detach_ticket(int refuse, int discard, int boundaries, int listener)
+{
+    ams_mel_session *session = open_session(refuse ? "stacked-deferred-detach-fail" :
+        boundaries ? "stacked-detach056-boundaries" : "stacked-basic", 4U);
+    ams_mel_ir_stacked_config_v1 config = configuration();
+    ams_mel_ir_stacked *owner = NULL;
+    ams_mel_ir_channel *view = NULL;
+    ams_mel_ir_return_request *request = NULL;
+    ams_mel_ir_detach_observation *ticket = NULL;
+    ams_mel_ir_detach_result_v1 result;
+    ams_mel_ir_return_result_v1 code = {99U, 99U};
+    uint64_t observed = 0;
+    int (*barrier)(unsigned, unsigned, unsigned) = NULL;
+    if (listener)
+        CHECK(ams_mel_ir_stacked_open_listener(session, &config, 1U, &owner, NULL, 0, NULL) == AMS_MEL_OK);
+    else owner = open_stacked(session);
+    CHECK(ams_mel_ir_channel_from_stacked(owner, &view, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_channel_send_keepalive(view, &request, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_channel_close(&view, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_stacked_close_with_result_v1(&owner, &result, &ticket) == AMS_MEL_OK);
+    CHECK(!owner && ticket && result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_CONSUMED);
+    CHECK(result.detach_state == AMS_MEL_IR_DETACH_PENDING);
+    CHECK(ams_mel_ir_detach_observation_read_v1(ticket, 0U, &result) == AMS_MEL_OK);
+    CHECK(result.detach_state == AMS_MEL_IR_DETACH_PENDING);
+    CHECK(ams_mel_ir_detach_observation_read_v1(ticket, 2U, &result) == AMS_MEL_OK);
+    CHECK(result.detach_state == AMS_MEL_IR_DETACH_PENDING &&
+          result.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_PENDING);
+    CHECK(count("channel_detached") == 0U && count("channel_detach_failed") == 0U);
+    CHECK(ams_mel_ir_stacked_close_with_result_v1(&owner, &result, &ticket) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(result.detach_state == AMS_MEL_IR_DETACH_PENDING);
+    if (discard) CHECK(ams_mel_ir_detach_observation_close_v1(&ticket) == AMS_MEL_OK && !ticket);
+    CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
+    if (boundaries) {
+        *(void **)(&barrier) = dlsym(pin, "mock_c2_send_barrier");
+        CHECK(barrier && barrier(13U, 0U, 0U) && barrier(14U, 0U, 0U));
+    }
+    CHECK(release_family(13U, 1U) == 1);
+    if (boundaries) {
+        CHECK(barrier(14U, 1U, 0U));
+        CHECK(ams_mel_ir_detach_observation_read_v1(ticket, 0U, &result) == AMS_MEL_OK);
+        CHECK(result.detach_state == AMS_MEL_IR_DETACH_IN_PROGRESS &&
+              result.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_PENDING);
+        CHECK(barrier(14U, 2U, 0U) && barrier(13U, 1U, 0U));
+        CHECK(ams_mel_ir_detach_observation_read_v1(ticket, 2U, &result) == AMS_MEL_OK);
+        CHECK(result.detach_state == AMS_MEL_IR_DETACH_RETURNED && result.provider_return == 0U &&
+              result.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_PENDING);
+        CHECK(barrier(13U, 2U, 0U));
+    }
+    if (!discard) {
+        CHECK(ams_mel_ir_detach_observation_read_v1(ticket, 10000U, &result) == AMS_MEL_OK);
+        CHECK(result.detach_state == AMS_MEL_IR_DETACH_RETURNED && result.provider_return == (refuse ? 2U : 0U));
+        CHECK(result.cleanup_state == (refuse ? AMS_MEL_IR_DETACH_CLEANUP_RETAINED :
+               AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED));
+        CHECK(ams_mel_ir_stacked_close(&owner, NULL, 0, NULL) == AMS_MEL_OK);
+    }
+    CHECK(ams_mel_ir_return_request_wait(request, 10000U, &code, NULL, 0, NULL) ==
+          (refuse ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK));
+    CHECK(ams_mel_ir_return_request_close(&request, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_test_completion_owner(1U, 1U, &observed));
+    CHECK(count("channel_detached") == (refuse ? 0U : 1U));
+    CHECK(count("channel_detach_failed") == (refuse ? 1U : 0U));
+    if (!refuse) CHECK(ams_mel_shutdown(10000U, NULL, 0, NULL) == AMS_MEL_OK);
+    finish(!refuse); // A live result ticket must not retain the provider library.
+    if (!discard) {
+        const ams_mel_ir_detach_result_v1 saved = result;
+        CHECK(ams_mel_ir_detach_observation_read_v1(ticket, 0U, &result) == AMS_MEL_OK);
+        CHECK(result.owner_disposition == saved.owner_disposition && result.detach_state == saved.detach_state &&
+              result.provider_return == saved.provider_return && result.cleanup_state == saved.cleanup_state &&
+              result.disable_failed == saved.disable_failed);
+    }
+    CHECK(ams_mel_ir_detach_observation_close_v1(&ticket) == AMS_MEL_OK && !ticket);
+    CHECK(ams_mel_ir_detach_observation_read_v1(ticket, 0U, &result) == AMS_MEL_OK);
+    CHECK(result.detach_state == AMS_MEL_IR_DETACH_UNAVAILABLE && result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_UNKNOWN);
+}
+
 static const ams_mel_ir_channel_capability_v1 *viewed(const ams_mel_ir_channel_capability *owner)
 {
     const ams_mel_ir_channel_capability_v1 *value = NULL;
@@ -809,6 +922,19 @@ int main(int argc, char **argv)
     else if (!strcmp(name, "discovery-zero")) scenario_discovery_zero();
     else if (!strcmp(name, "pending-both")) scenario_pending_both(0);
     else if (!strcmp(name, "deferred-detach-fail")) scenario_pending_both(1);
+    else if (!strcmp(name, "result-success")) scenario_detach_result("stacked-basic", 0U, 0, 0);
+    else if (!strcmp(name, "result-disable-fail")) scenario_detach_result("stacked-disable-fail", 0U, 0, 1);
+    else if (!strcmp(name, "result-throw")) scenario_detach_result("stacked-detach-throw", 0U, 1, 0);
+    else if (!strcmp(name, "result-fail")) scenario_detach_result("stacked-detach-fail", 2U, 0, 0);
+    else if (!strcmp(name, "result-bad-pointer")) scenario_detach_result("stacked-detach056-return-bad-pointer", 1U, 0, 0);
+    else if (!strcmp(name, "result-not-supported")) scenario_detach_result("stacked-detach056-return-not-supported", 3U, 0, 0);
+    else if (!strcmp(name, "result-not-implemented")) scenario_detach_result("stacked-detach056-return-not-implemented", 4U, 0, 0);
+    else if (!strcmp(name, "result-unknown")) scenario_detach_result("stacked-detach056-return-unknown", UINT32_MAX, 0, 0);
+    else if (!strcmp(name, "ticket-success")) scenario_detach_ticket(0, 0, 0, 0);
+    else if (!strcmp(name, "ticket-fail")) scenario_detach_ticket(1, 0, 0, 0);
+    else if (!strcmp(name, "ticket-discard")) scenario_detach_ticket(0, 1, 0, 0);
+    else if (!strcmp(name, "ticket-boundaries")) scenario_detach_ticket(0, 0, 1, 0);
+    else if (!strcmp(name, "ticket-listener")) scenario_detach_ticket(0, 0, 0, 1);
     else if (!strcmp(name, "return-fail")) scenario_return_failure();
     else if (!strcmp(name, "empty")) {
         ams_mel_session *session = open_session("stacked-empty", 4U);

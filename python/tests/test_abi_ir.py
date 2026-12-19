@@ -19,6 +19,33 @@ from ams_mel import _native, _native_ir
 
 
 class AbiTests(unittest.TestCase):
+    def test_detach_result_abi(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            executable = Path(tmp) / "detach_result_layout"
+            subprocess.run(
+                [os.environ.get("CC", "cc"), "-std=c11", "-pedantic-errors", "-Wall", "-Wextra",
+                 "-Werror", "-I" + str(root / "native/include"),
+                 str(root / "native/tests/detach_result_layout_probe.c"), "-o", str(executable)],
+                check=True,
+            )
+            actual = list(map(int, subprocess.check_output([str(executable)], text=True).split()))
+        raw = _native_ir.IrDetachResultV1
+        handle = _native_ir.IrDetachObservationHandle
+        pointer = ctypes.POINTER
+        self.assertEqual(actual, [ctypes.sizeof(raw), ctypes.alignment(raw)] +
+                         [getattr(raw, field).offset for field, _ in raw._fields_])
+        for fn, args in (
+            (_native_ir.ams_mel_ir_stacked_close_with_result_v1,
+             [pointer(_native_ir.IrStackedHandle), pointer(raw), pointer(handle)]),
+            (_native_ir.ams_mel_ir_c2_close_with_result_v1,
+             [pointer(_native_ir.IrC2Handle), pointer(raw), pointer(handle)]),
+            (_native_ir.ams_mel_ir_detach_observation_read_v1, [handle, ctypes.c_uint32, pointer(raw)]),
+            (_native_ir.ams_mel_ir_detach_observation_close_v1, [pointer(handle)]),
+        ):
+            self.assertEqual(fn.argtypes, args)
+            self.assertIs(fn.restype, ctypes.c_int32)
+
     def test_release_result_abi(self) -> None:
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:

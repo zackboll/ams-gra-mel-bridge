@@ -662,6 +662,21 @@ package body AMS.MEL.IR.C2 is
       Check_Submission (Code, Failure_Message (Diagnostic));
    end Close;
 
+   procedure Close_With_Result
+     (Channel     : in out Control_Channel;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation)
+   is
+      Raw : aliased C.IR_Detach_Result_V1;
+   begin
+      if C.IR_C2_Close_With_Result (Channel.Handle'Access, Raw'Access, Observation.Handle'Access)
+        /= C.Success
+      then
+         raise Provider_Error with "could not reserve C2 detach observation";
+      end if;
+      Result := To_Detach_Result (Raw);
+   end Close_With_Result;
+
    overriding
    procedure Finalize (Request : in out Request_Owner) is
       Ignored : Interfaces.Integer_32;

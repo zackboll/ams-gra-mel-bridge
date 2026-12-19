@@ -2657,6 +2657,34 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_stacked_close";
+
+   type Detach_Observation_Handle is new System.Address;
+   Null_Detach_Observation : constant Detach_Observation_Handle :=
+     Detach_Observation_Handle (System.Null_Address);
+   type IR_Detach_Result_V1 is record
+      Owner_Disposition, Detach_State, Provider_Return, Cleanup_State, Disable_Failed :
+        Interfaces.Unsigned_32;
+   end record
+   with Convention => C;
+   function IR_Stacked_Close_With_Result
+     (Handle      : access Stacked_Handle;
+      Result      : access IR_Detach_Result_V1;
+      Observation : access Detach_Observation_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stacked_close_with_result_v1";
+   function IR_Detach_Observation_Read
+     (Observation : Detach_Observation_Handle;
+      Timeout_MS  : Interfaces.Unsigned_32;
+      Result      : access IR_Detach_Result_V1) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_detach_observation_read_v1";
+   function IR_Detach_Observation_Close
+     (Observation : access Detach_Observation_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_detach_observation_close_v1";
+   function IR_C2_Close_With_Result
+     (Handle      : access C2_Handle;
+      Result      : access IR_Detach_Result_V1;
+      Observation : access Detach_Observation_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_c2_close_with_result_v1";
+
    type IR_Task_Info_V1 is record
       System_Time_NS                                           : Interfaces.Integer_64;
       Request_ID, Action, Precedence_Within_Priority, Priority : Interfaces.Unsigned_32;

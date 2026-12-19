@@ -60,6 +60,26 @@ static void detach(struct Listener *listener)
     OK(ams_mel_ir_stacked_close(&listener->owner, DIAG));
 }
 
+static void observe_detach(ams_mel_session *session)
+{
+    struct Listener listener = attach(session, 1, 40);
+    ams_mel_ir_return_t result;
+    ams_mel_ir_detach_result_v1 observed;
+    ams_mel_ir_detach_observation *ticket = NULL;
+    OK(ams_mel_ir_stacked_enable(listener.owner, DIAG));
+    OK(ams_mel_ir_stacked_close_with_result_v1(&listener.owner, &observed, &ticket));
+    CHECK(listener.owner && !ticket && observed.owner_disposition == AMS_MEL_IR_DETACH_OWNER_REJECTED);
+    CHECK(observed.detach_state == AMS_MEL_IR_DETACH_NO_ATTEMPT &&
+          observed.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_NOT_OBSERVED);
+    OK(ams_mel_ir_channel_disable(listener.view, &result, DIAG));
+    unregister_buffer(listener.view, &listener.buffer, 0xa5);
+    OK(ams_mel_ir_channel_close(&listener.view, DIAG));
+    OK(ams_mel_ir_stacked_close_with_result_v1(&listener.owner, &observed, &ticket));
+    CHECK(!listener.owner && !ticket && observed.owner_disposition == AMS_MEL_IR_DETACH_OWNER_CONSUMED);
+    CHECK(observed.detach_state == AMS_MEL_IR_DETACH_RETURNED && observed.provider_return == 0U &&
+          observed.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED && !observed.disable_failed);
+}
+
 static void check_zero_capacity(ams_mel_session *session, ams_mel_ir_stacked **owner)
 {
     const char expected[] = "invalid Stacked configuration";
@@ -143,6 +163,12 @@ int main(int argc, char **argv)
     ams_mel_ir_stacked *ordinary = NULL;
     ams_mel_ir_stack_header *first_header = NULL, *other_header = NULL;
     OK(ams_mel_session_open(AMS_MEL_TEST_MOCK_PROVIDER, argv[1], "", &session, DIAG));
+    if (!strcmp(argv[1], "stack-listener:detach-result")) {
+        observe_detach(session);
+        OK(ams_mel_session_close(&session, DIAG));
+        OK(ams_mel_shutdown(1000, DIAG));
+        return 0;
+    }
     check_zero_capacity(session, &ordinary);
     CHECK(ams_mel_ir_stacked_open_listener(session, &config, 65, &ordinary, DIAG) == AMS_MEL_INVALID_ARGUMENT);
     CHECK(!ordinary);

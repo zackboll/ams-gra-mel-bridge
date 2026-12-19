@@ -4,6 +4,59 @@ use std::path::Path;
 use std::process::Command;
 
 #[test]
+fn detach_result_abi() {
+    type R = AmsMelIrDetachResultV1;
+    type O = AmsMelIrDetachObservation;
+    let _: unsafe extern "C" fn(*mut *mut AmsMelIrStacked, *mut R, *mut *mut O) -> AmsMelStatus =
+        ams_mel_ir_stacked_close_with_result_v1;
+    let _: unsafe extern "C" fn(*const O, u32, *mut R) -> AmsMelStatus =
+        ams_mel_ir_detach_observation_read_v1;
+    let _: unsafe extern "C" fn(*mut *mut O) -> AmsMelStatus =
+        ams_mel_ir_detach_observation_close_v1;
+    let _: unsafe extern "C" fn(*mut *mut AmsMelIrC2, *mut R, *mut *mut O) -> AmsMelStatus =
+        ams_mel_ir_c2_close_with_result_v1;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let exe = std::env::temp_dir().join(format!("ams-mel-detach-layout-{}", std::process::id()));
+    assert!(
+        Command::new(std::env::var("CC").unwrap_or_else(|_| "cc".into()))
+            .args([
+                "-std=c11",
+                "-pedantic-errors",
+                "-Wall",
+                "-Wextra",
+                "-Werror"
+            ])
+            .arg(format!("-I{}", root.join("native/include").display()))
+            .arg(root.join("native/tests/detach_result_layout_probe.c"))
+            .arg("-o")
+            .arg(&exe)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let output = Command::new(&exe).output().unwrap();
+    std::fs::remove_file(exe).unwrap();
+    assert!(output.status.success());
+    let actual: Vec<usize> = String::from_utf8(output.stdout)
+        .unwrap()
+        .split_whitespace()
+        .map(|n| n.parse().unwrap())
+        .collect();
+    assert_eq!(
+        actual,
+        [
+            size_of::<R>(),
+            align_of::<R>(),
+            offset_of!(R, owner_disposition),
+            offset_of!(R, detach_state),
+            offset_of!(R, provider_return),
+            offset_of!(R, cleanup_state),
+            offset_of!(R, disable_failed)
+        ]
+    );
+}
+
+#[test]
 fn stack_listener_abi() {
     type H = AmsMelIrStackHeader;
     type S = AmsMelIrStackHeaderV1;

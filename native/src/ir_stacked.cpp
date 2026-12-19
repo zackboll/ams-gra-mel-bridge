@@ -10,6 +10,7 @@
 #include "internal/channel_disable.hpp"
 #include "internal/channel_buffer_registration.hpp"
 #include "internal/channel_comms_metadata.hpp"
+#include "internal/ir_detach_observation.hpp"
 
 #include <irmel/library/stacked-image/StackedImageChannel.h>
 #include <irmel/library/stacked-image/StackedImageListener.h>
@@ -34,6 +35,30 @@ struct ams_mel_ir_stack_header {
     ams_mel_ir_stack_header_v1 value{};
     std::string capability_label, activity_label;
 };
+
+namespace {
+constexpr ams_mel_ir_detach_result_v1 pending_detach{
+    AMS_MEL_IR_DETACH_OWNER_CONSUMED, AMS_MEL_IR_DETACH_PENDING, 0U,
+    AMS_MEL_IR_DETACH_CLEANUP_PENDING, 0U};
+
+// No link back to any provider, channel, Session, request or callback.
+struct DetachSnapshot {
+    std::mutex mutex;
+    std::condition_variable changed;
+    ams_mel_ir_detach_result_v1 result{pending_detach};
+
+    void publish(const ams_mel_ir_detach_result_v1& value)
+    {
+        {
+            std::lock_guard lock{mutex};
+            result = value;
+        }
+        changed.notify_all();
+    }
+};
+} // namespace
+
+struct ams_mel_ir_detach_observation { std::shared_ptr<DetachSnapshot> snapshot; };
 
 namespace {
 using namespace ams::iface;
@@ -130,6 +155,7 @@ struct StackedState {
     bool enable_attempted{};
     bool cleanup_started{};
     bool disable_failed{};
+    std::shared_ptr<DetachSnapshot> deferred_detach; // protected by mutex until claimed
     /* Allocation-free permanent retention root for graphs whose detach
      * ownership could not be proven. */
     std::shared_ptr<StackedState> emergency_self;
@@ -262,74 +288,119 @@ bool has_stacked(const irmel::ChannelCapability& capability)
 /* Detach exactly once; any exception or non-Success leaves ownership
  * uncertain, which the caller handles by retaining the graph. */
 bool detach(const std::shared_ptr<StackedState>& state,
-            const std::shared_ptr<irmel::Channel>& channel) noexcept
+            const std::shared_ptr<irmel::Channel>& channel,
+            ams_mel_ir_detach_result_v1 *result = nullptr) noexcept
 {
     try {
-        return state->session->control->detachChannel(channel) == irmel::Return::Success;
-    } catch (...) { return false; }
+        const auto returned = state->session->control->detachChannel(channel);
+        if (result) {
+            result->detach_state = AMS_MEL_IR_DETACH_RETURNED;
+            result->provider_return = static_cast<std::uint32_t>(returned);
+        }
+        return returned == irmel::Return::Success;
+    } catch (...) {
+        if (result) result->detach_state = AMS_MEL_IR_DETACH_EXCEPTION;
+        return false;
+    }
 }
 /* Physical teardown. Returns false when the provider disable failed; leaves
  * state->channel non-null when detach could not be proven. Never runs while
  * an admitted common request still owns the graph. */
-bool cleanup(const std::shared_ptr<StackedState>& state, bool retain_orphan)
+bool cleanup(const std::shared_ptr<StackedState>& state, bool retain_orphan,
+             ams_mel_ir_detach_result_v1 *immediate = nullptr)
 {
+    std::shared_ptr<DetachSnapshot> deferred;
+    auto recorded = pending_detach;
+    auto& result = immediate ? *immediate : recorded;
+    const auto publish = [&](std::uint32_t cleanup_state) {
+        result.cleanup_state = cleanup_state;
+        if (deferred) deferred->publish(result);
+    };
     std::shared_ptr<irmel::Channel> channel;
     bool disable = false;
-    {
-        std::lock_guard lock{state->mutex};
-        if (state->cleanup_started) return !state->channel;
-        if (state->requests != 0U) return true;
-        if (!stack_buffers_idle(*state)) {
-            if (retain_orphan) retain_failed(state);
-            return false;
-        }
-        state->cleanup_started = true;
-        channel = state->channel;
-        disable = state->enable_attempted;
-        /* disable() is attempted at most once: a Close retried after an
-         * unproven detach only retries the detach. */
-        state->enable_attempted = false;
-    }
-    bool ok = !state->disable_failed;
-    if (state->los3d.queue) state->los3d.queue->await_copy();
-    /* Only an outstanding enable cycle needs a cleanup Disable. */
-    if (disable && channel) {
-        try { if (channel->disable() != irmel::Return::Success) ok = false; }
-        catch (...) { ok = false; }
-    }
-    state->disable_failed = !ok;
-    /* A failed disable never proves ownership safety: detach regardless. */
-    const bool detached = !channel || detach(state, channel);
-    if (!detached) {
-        if (state->los3d.queue) state->los3d.queue->stop(true);
-        if (state->comms_metadata) state->comms_metadata->deactivate(true);
+    try {
         {
             std::lock_guard lock{state->mutex};
-            state->cleanup_started = false;
+            if (state->cleanup_started) {
+                if (state->channel) {
+                    result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+                    publish(AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN);
+                }
+                return !state->channel;
+            }
+            if (state->requests != 0U) return true;
+            if (retain_orphan) deferred = std::move(state->deferred_detach);
+            result.detach_state = AMS_MEL_IR_DETACH_NO_ATTEMPT;
+            result.disable_failed = state->disable_failed;
+            if (!stack_buffers_idle(*state)) {
+                if (retain_orphan) retain_failed(state);
+                publish(AMS_MEL_IR_DETACH_CLEANUP_RETAINED);
+                return false;
+            }
+            state->cleanup_started = true;
+            channel = state->channel;
+            disable = state->enable_attempted;
+            /* disable() is attempted at most once: a Close retried after an
+             * unproven detach only retries the detach. */
+            state->enable_attempted = false;
         }
-        /* There is no public owner to retry deferred cleanup. Retain the
-         * exact graph, including its deleters and library, rather than unload
-         * provider code whose ownership has not been established. */
-        if (retain_orphan) retain_failed(state);
-
-        return false;
+        bool ok = !state->disable_failed;
+        if (state->los3d.queue) state->los3d.queue->await_copy();
+        /* Only an outstanding enable cycle needs a cleanup Disable. */
+        if (disable && channel) {
+            try { if (channel->disable() != irmel::Return::Success) ok = false; }
+            catch (...) { ok = false; }
+        }
+        state->disable_failed = !ok;
+        result.disable_failed = !ok;
+        if (channel) {
+            result.detach_state = AMS_MEL_IR_DETACH_IN_PROGRESS;
+            publish(AMS_MEL_IR_DETACH_CLEANUP_PENDING);
+        }
+        /* A failed disable never proves ownership safety: detach regardless. */
+        const bool detached = !channel || detach(state, channel, &result);
+        if (channel) publish(AMS_MEL_IR_DETACH_CLEANUP_PENDING);
+        if (!detached) {
+            if (state->los3d.queue) state->los3d.queue->stop(true);
+            if (state->comms_metadata) state->comms_metadata->deactivate(true);
+            {
+                std::lock_guard lock{state->mutex};
+                state->cleanup_started = false;
+            }
+            /* There is no public owner to retry deferred cleanup. Retain the
+             * exact graph, including its deleters and library, rather than unload
+             * provider code whose ownership has not been established. */
+            if (retain_orphan) retain_failed(state);
+            publish(AMS_MEL_IR_DETACH_CLEANUP_RETAINED);
+            return false;
+        }
+        {
+            std::lock_guard lock{state->mutex};
+            if (!stack_buffers_idle(*state)) {
+                publish(AMS_MEL_IR_DETACH_CLEANUP_RETAINED);
+                return false;
+            }
+            state->stacked.reset();
+            state->channel.reset();
+            state->lifecycle = Lifecycle::Closed;
+        }
+        /* Release the channel reference while the Session still keeps provider
+         * code loaded. The provider may separately retain the channel. */
+        channel.reset();
+        if (state->los3d.queue) state->los3d.queue->drain(!ok);
+        if (state->comms_metadata) {
+            if (!ok) state->comms_metadata->deactivate(true);
+            state->comms_metadata->drain();
+        }
+        publish(ok ? AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED : AMS_MEL_IR_DETACH_CLEANUP_FAILED);
+        return ok;
+    } catch (...) {
+        if (result.detach_state == AMS_MEL_IR_DETACH_PENDING ||
+            result.detach_state == AMS_MEL_IR_DETACH_IN_PROGRESS)
+            result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+        publish(AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN);
+        throw;
     }
-    {
-        std::lock_guard lock{state->mutex};
-        if (!stack_buffers_idle(*state)) return false;
-        state->stacked.reset();
-        state->channel.reset();
-        state->lifecycle = Lifecycle::Closed;
-    }
-    /* The provider channel is destroyed here while this state still holds the
-     * Session graph, so provider code stays loaded until the graph is gone. */
-    channel.reset();
-    if (state->los3d.queue) state->los3d.queue->drain(!ok);
-    if (state->comms_metadata) {
-        if (!ok) state->comms_metadata->deactivate(true);
-        state->comms_metadata->drain();
-    }
-    return ok;
 }
 
 /* Called by the final admitted common request (never under the mutex). */
@@ -767,15 +838,21 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_los3d_open(
         depth, output, registration, out, capacity, required);
 }
 
-extern "C" ams_mel_status_t ams_mel_ir_stacked_close(
+namespace {
+ams_mel_status_t close_stacked(
     ams_mel_ir_stacked **stacked, char *out, std::size_t capacity,
-    std::size_t *required) noexcept
+    std::size_t *required, ams_mel_ir_detach_result_v1 *observed = nullptr,
+    ams_mel_ir_detach_observation **observation = nullptr) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!stacked || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = *stacked;
     if (!owner) return AMS_MEL_OK;
+    ams_mel_ir_detach_result_v1 ignored{};
+    auto& result = observed ? *observed : ignored;
+    result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_REJECTED;
+    std::unique_ptr<ams_mel_ir_detach_observation> ticket;
     try {
         auto state = owner->state;
         bool now = false;
@@ -783,15 +860,23 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_close(
             std::lock_guard lock{state->mutex};
             if (state->application_buffers.count || !stack_buffers_idle(*state))
                 return AMS_MEL_PROVIDER_FAILED;
+            now = state->requests == 0U;
+            if (!now && observation) {
+                // Reserve before changing admission; the final claim cannot race
+                // the handoff because it also takes this mutex.
+                ticket = std::make_unique<ams_mel_ir_detach_observation>();
+                ticket->snapshot = std::make_shared<DetachSnapshot>();
+            }
             /* New common requests are refused from here on; admitted ones
              * keep their claim and own the graph until completion. */
             state->lifecycle = Lifecycle::Closed;
+            result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_RETAINED;
             if (state->los3d.queue) state->los3d.queue->stop();
             if (state->comms_metadata) state->comms_metadata->deactivate();
-            now = state->requests == 0U;
+            if (ticket) state->deferred_detach = ticket->snapshot;
         }
 
-        const bool ok = !now || cleanup(state, false);
+        const bool ok = !now || cleanup(state, false, observed);
         bool attached;
         { std::lock_guard lock{state->mutex}; attached = static_cast<bool>(state->channel); }
         if (now && attached) {
@@ -803,6 +888,11 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_close(
         }
         *stacked = nullptr;
         delete owner;
+        result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_CONSUMED;
+        if (ticket) {
+            result = pending_detach;
+            *observation = ticket.release();
+        }
         if (!ok) {
             diagnostic("Stacked disable failed", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
@@ -810,6 +900,79 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_close(
         return AMS_MEL_OK;
     } catch (...) {
         diagnostic("Stacked close failed", out, capacity, required);
+        if (result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_RETAINED)
+            result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
         return AMS_MEL_INTERNAL_ERROR;
     }
 }
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_ir_stacked_close(
+    ams_mel_ir_stacked **stacked, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    return close_stacked(stacked, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stacked_close_with_result_v1(
+    ams_mel_ir_stacked **stacked, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) noexcept
+{
+    if (!stacked || !result || !observation || *observation) return AMS_MEL_INVALID_ARGUMENT;
+    ams_mel_ir_detach_result_v1 value{};
+    const auto status = close_stacked(stacked, nullptr, 0, nullptr, &value, observation);
+    if (status == AMS_MEL_INTERNAL_ERROR && value.owner_disposition == AMS_MEL_IR_DETACH_OWNER_REJECTED)
+        return status; // No admission change; caller outputs remain untouched.
+    *result = value;
+    return AMS_MEL_OK;
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_detach_observation_read_v1(
+    const ams_mel_ir_detach_observation *observation, std::uint32_t timeout_ms,
+    ams_mel_ir_detach_result_v1 *result) noexcept
+{
+    if (!result) return AMS_MEL_INVALID_ARGUMENT;
+    if (!observation) {
+        *result = {AMS_MEL_IR_DETACH_OWNER_UNKNOWN, AMS_MEL_IR_DETACH_UNAVAILABLE, 0U,
+                   AMS_MEL_IR_DETACH_CLEANUP_NOT_OBSERVED, 0U};
+        return AMS_MEL_OK;
+    }
+    try {
+        auto& snapshot = *observation->snapshot;
+        std::unique_lock lock{snapshot.mutex};
+        if (timeout_ms) snapshot.changed.wait_for(lock, std::chrono::milliseconds{timeout_ms}, [&] {
+            return snapshot.result.cleanup_state != AMS_MEL_IR_DETACH_CLEANUP_PENDING;
+        });
+        *result = snapshot.result;
+        return AMS_MEL_OK;
+    } catch (...) { return AMS_MEL_INTERNAL_ERROR; }
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_detach_observation_close_v1(
+    ams_mel_ir_detach_observation **observation) noexcept
+{
+    if (!observation) return AMS_MEL_INVALID_ARGUMENT;
+    delete std::exchange(*observation, nullptr);
+    return AMS_MEL_OK;
+}
+
+/* IRMEL-ADA-056B: the same cell and observation for other typed families. */
+namespace ams_mel::internal {
+ams_mel_ir_detach_observation *reserve_detach_observation(std::shared_ptr<void>& cell)
+{
+    auto ticket = std::make_unique<ams_mel_ir_detach_observation>();
+    ticket->snapshot = std::make_shared<DetachSnapshot>();
+    cell = ticket->snapshot;
+    return ticket.release();
+}
+
+void discard_detach_observation(ams_mel_ir_detach_observation *observation) noexcept
+{
+    delete observation;
+}
+
+void publish_detach(const std::shared_ptr<void>& cell, const ams_mel_ir_detach_result_v1& value)
+{
+    static_cast<DetachSnapshot *>(cell.get())->publish(value);
+}
+} // namespace ams_mel::internal

@@ -3573,6 +3573,66 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_close(
     ams_mel_ir_stacked **stacked, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
+/* Per-attempt observation; not a certificate of provider destruction,
+ * callback quiescence, library unloading or Session shutdown. */
+#define AMS_MEL_IR_DETACH_OWNER_ABSENT   UINT32_C(0)
+#define AMS_MEL_IR_DETACH_OWNER_REJECTED UINT32_C(1)
+#define AMS_MEL_IR_DETACH_OWNER_RETAINED UINT32_C(2)
+#define AMS_MEL_IR_DETACH_OWNER_CONSUMED UINT32_C(3)
+#define AMS_MEL_IR_DETACH_OWNER_UNKNOWN  UINT32_C(4)
+#define AMS_MEL_IR_DETACH_NO_ATTEMPT  UINT32_C(0)
+#define AMS_MEL_IR_DETACH_PENDING     UINT32_C(1)
+#define AMS_MEL_IR_DETACH_IN_PROGRESS UINT32_C(2)
+#define AMS_MEL_IR_DETACH_RETURNED    UINT32_C(3)
+#define AMS_MEL_IR_DETACH_EXCEPTION   UINT32_C(4)
+#define AMS_MEL_IR_DETACH_UNCERTAIN   UINT32_C(5)
+#define AMS_MEL_IR_DETACH_UNAVAILABLE UINT32_C(6)
+#define AMS_MEL_IR_DETACH_CLEANUP_NOT_OBSERVED UINT32_C(0)
+#define AMS_MEL_IR_DETACH_CLEANUP_PENDING      UINT32_C(1)
+#define AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED    UINT32_C(2)
+#define AMS_MEL_IR_DETACH_CLEANUP_FAILED       UINT32_C(3)
+#define AMS_MEL_IR_DETACH_CLEANUP_RETAINED     UINT32_C(4)
+#define AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN    UINT32_C(5)
+
+typedef struct ams_mel_ir_detach_result_v1 {
+    uint32_t owner_disposition;
+    uint32_t detach_state;
+    uint32_t provider_return; /* Active only when detach_state is RETURNED. */
+    uint32_t cleanup_state;
+    uint32_t disable_failed; /* 1 if Disable failure was observed; otherwise 0. */
+} ams_mel_ir_detach_result_v1;
+typedef struct ams_mel_ir_detach_observation ams_mel_ir_detach_observation;
+
+/* Same ownership and retry rules as legacy Close. OK means a snapshot was
+ * delivered, including on pre-detach lifecycle rejection, refusal or throw.
+ * The observation slot must initially be NULL; only deferral populates it.
+ * Invalid arguments or failure to reserve deferred observation storage leave
+ * all slots unchanged and make no provider call. Serialize typed owner use. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_close_with_result_v1(
+    ams_mel_ir_stacked **stacked, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) AMS_MEL_NOEXCEPT;
+
+/* Zero timeout polls. A nonzero timeout waits at most that many milliseconds
+ * for terminal cleanup and otherwise returns the latest pending snapshot.
+ * NULL observation produces UNAVAILABLE (the owner disposition is not known).
+ * Neither call runs provider code, cancels, retries, or retains provider
+ * resources. Serialize observation access against observation Close. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_detach_observation_read_v1(
+    const ams_mel_ir_detach_observation *observation, uint32_t timeout_ms,
+    ams_mel_ir_detach_result_v1 *result) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_detach_observation_close_v1(
+    ams_mel_ir_detach_observation **observation) AMS_MEL_NOEXCEPT;
+
+/* IRMEL-ADA-056B: the same record and observation for the typed C2 owner,
+ * with the ownership, retry, deferral and registration-guard rules of
+ * ams_mel_ir_c2_close. Only deferral (admitted common, Mode, Return, Comms or
+ * other C2 requests still pending) populates the initially NULL observation.
+ * The observation describes this Close attempt only, owns no C2 channel,
+ * Session, provider or metadata receiver, and never cancels pending work. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_close_with_result_v1(
+    ams_mel_ir_c2 **c2, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) AMS_MEL_NOEXCEPT;
+
 /* Opt-in attachment with a pinned StackedImageListener. No standalone listener
  * registration exists. The ordinary Image callback is the upstream no-op.
  * Use existing Channel Buffer registration (1..64 buffers) before Enable.
