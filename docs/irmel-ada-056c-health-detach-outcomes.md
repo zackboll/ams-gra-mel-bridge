@@ -76,8 +76,9 @@ the signature; there are no new Python or safe Rust operations.
 
 The [task record](coverage/changes/ada/ir/irmel-ada-056c.json) keeps native
 and Ada `Control::detachChannel` partial and identifies the StackedImage,
-C2 and Health typed paths. It joins the competing mock-provider source tips
-from #357 and #358 without modifying their records. Instrumentation,
+C2 and Health typed paths. Its mock-provider checkpoint advances the
+[reconciled main checkpoint](mel-coverage-mock-provider-lineage.md)
+without modifying earlier records. Instrumentation,
 Scheduling, Track and ordinary Image (including control-only and acquisition
 profiles) remain to be implemented and independently qualified. No operation,
 representation, exposure, denominator, exclusion or qualification promotion
@@ -132,5 +133,58 @@ changes. The candidate ledger SHA-256 is
 `5b7e249c0a68a52576544a2356c82aaaf0167ec36c74a8c5890dcddc1821f897`.
 Ada IR remains 76/84 complete operations (7 partial, 1 missing), 114/117
 complete representations and 56/56 complete inherited exposures. The official
-gate is still blocked; the diagnostic is not a replacement. Independent
-manual technical review is required.
+gate was blocked at that time; see the R1 result below. The diagnostic is
+not a replacement for the official gate.
+
+## R1 — integration and qualification after #359
+
+PR #360's reviewed HEAD was `eaf340b0b570a4422838d135ce063b979cbc35bb`
+(tree `05235f581c3d73491c88c0fb2a72976cb33e572f`). Its normal merge of
+refreshed main is `8535b2e54c91f0a9f6e0592918b593772706f632`. Refreshed
+main was exactly PR #359's merge `2e7090dfba095cdcc6eaaf1abb243a08fd875404`
+(tree `4618c26bec1c2b531e46888d5ad974c5df856f3b`); there were no other
+baseline changes. The strict integrated validator passed on refreshed
+main. Its exact delta against the preceding main `63ea7b2c` confirmed
+that #359 changed no coverage decisions or tallies.
+
+For `native/tests/mock_provider.cpp#file`, the sole live main predecessor
+is `mel-coverage-mock-provider-lineage` with SHA-256
+`978851474652bf87561e42332c4fab294bd4d778c33cc99061408c44471703f1`.
+The Health checkpoint now names that predecessor alone and retains its
+verified SHA-256
+`f3f9fb11762538194d0e58adf20826c7fec2f1053dd86d560dc538779550f040`
+and all 25 affected IDs. No other source scope, decision, fingerprint or
+predecessor changed in the Health record. The #357, #358 and #359 records
+match main verbatim; R1 adds no validator changes, CI changes or exception.
+
+| R1 integration gate | Result |
+| --- | --- |
+| `python3 scripts/check_mel_api_coverage.py --write` | Passed on refreshed main and on the integrated feature. |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed against `2e7090df`. Exactly two limitation changes (native and Ada `Control::detachChannel`), both still `partial` / `mock_profile`. Zero promotions, regressions, denominator, exclusion or qualification changes. |
+| `make test-policy` | Passed, including `make check-mel-api-coverage`, #359's strict reconciliation regression tests and `make test-docs-ci`. |
+| `make check-ada-format`, `make check-ada-docs-changed`, `cargo fmt --manifest-path rust/Cargo.toml --all -- --check` | Passed. One changed Ada declaration relative to main, with zero annotation gaps. |
+| `python3 scripts/check_doc_source_integrity.py`, `python3 scripts/check_final_newlines.py`, `git diff --check` | Passed. Integrity checked 827 vendored files and eight workflows. |
+| Documentation source export (`source_epoch.export_publication`) | Passed on immutable reviewed and R1 merge commits; generated API maps were byte-identical. |
+
+The validated ledger SHA-256 remains
+`5b7e249c0a68a52576544a2356c82aaaf0167ec36c74a8c5890dcddc1821f897`.
+Ada IR remains 76/84 complete operations (7 partial, 1 missing), 114/117
+complete representations and 56/56 complete inherited exposures.
+
+The `native`, `ada`, `python` and `rust` trees, including build inputs and
+tests, are byte-identical to the reviewed HEAD. The mock is also identical
+to the implementation freeze. The Makefile, aggregate check scripts and
+CI definitions are unchanged. The original `make check` finished with
+exit 0 (`check.log`); its runtime results and the completed standalone
+campaigns above carry forward without rerunning unchanged inputs. The
+recorded ABI delta still applies: the production inputs on both sides of
+the comparison are unchanged. The prior pinned documentation manifest
+qualifies the frozen implementation, not a newly generated R1 artifact.
+
+Original logs (including unsuccessful first attempts) remain intact in
+`/tmp/irmel-ada-056c-qa` and were checked against a pre-integration digest
+inventory. R1 logs are in `/tmp/irmel-ada-056c-r1-qa.Z5GyMw`. Focused
+TSan remains **18/22**, with the same completion-worker leak class
+reproduced in four existing Health cases on unchanged main. No TSan
+suppression, waiver or full sanitizer qualification is claimed. Independent
+manual re-review is required.
