@@ -1,7 +1,7 @@
 {
   "task": "irmel-ada-056c",
   "evidence": "docs/irmel-ada-056c-health-detach-outcomes.md",
-  "reason": "Qualify the typed Health family without promoting Control detach; explicitly join the independently merged mock-provider source checkpoints.",
+  "reason": "Qualify the typed Health family without promoting Control detach; advance the mock-provider source checkpoint from the reconciled main lineage.",
   "qualification": "Process-isolated C11 and compiled public-only Ada against synthetic mock providers; no physical provider interoperability.",
   "changes": [
     {
@@ -673,8 +673,7 @@
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
       "predecessors": [
-        "irmel-ada-056b",
-        "py-mel-050-stacked-image-headers"
+        "mel-coverage-mock-provider-lineage"
       ]
     },
     {
