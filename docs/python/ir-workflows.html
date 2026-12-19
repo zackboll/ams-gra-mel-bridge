@@ -67,14 +67,37 @@
     {{api:Frame}}, or the new method for {{api:FrameSnapshot}}, including the
     contributing sensor, all ordered flags (not a mask), and the inertial and
     navigation state collections. The returned snapshot needs no Close and the
-    immutable bytes and metadata remain valid after provider cleanup. Only
-    tightly packed, single-band Mono8 acquisition is supported.</p>
+    immutable bytes and metadata remain valid after provider cleanup. This
+    snapshot method is limited to tightly packed, single-band Mono8.</p>
     <p>Start the acquisition Image explicitly and externally serialize all Image
     operations. Zero milliseconds polls; a timeout does not stop acquisition.
     Native and cleanup errors raise <code>MelError</code>. If copy and cleanup both
     fail, the copy exception remains primary with the cleanup exception as its
     cause. Unlike {{api:ImageCheckoutLease}}, a snapshot never gives the caller
     ownership of a checked-out provider buffer.</p>
+    <h3 id="image-representation-snapshot">Copy frames with an explicit storage agreement</h3>
+    <p>Use {{api:Session.open_image_stream_with_agreement}} with an
+    {{api:ImageAcquisitionAgreement}} to request tight, single-band, unsigned
+    16-bit storage (<code>TIGHT_U16</code>). Mono10, Mono12 and Mono14 require
+    <code>LSB</code> or <code>MSB</code> alignment. Mono16 requires
+    <code>FULL</code>. All four require <code>LITTLE</code> or <code>BIG</code>
+    byte order. The agreement describes the required representation; it is not
+    proof that a provider emits that encoding.</p>
+    <p>{{api:ImageStream.receive_representation_snapshot}} returns a copied
+    {{api:RepresentationFrameSnapshot}}. For Mono12 and Mono16 alike,
+    <code>bits_per_pixel</code> is 16, but the significant depths are 12 and
+    16 respectively. LSB and MSB place the significant bits at the low and
+    high ends of a scalar. Little-endian bytes put the low byte first;
+    big-endian bytes put the high byte first. These are independent choices.
+    The returned {{api:ImageRepresentation}} gives the admitted agreement and
+    row pitch in bytes (two times the actual width for <code>TIGHT_U16</code>).
+    Acquisition copies the bytes unchanged, with no padding or numerical
+    decoding. No packed formats, Float32, arbitrary strides or ImageStack.</p>
+    <p>Start explicitly and serialize operations as for Mono8. Legacy receives
+    refuse higher-depth streams without dequeuing; the versioned receive
+    also accepts default Mono8. Control-only Images refuse both paths. The
+    copied result remains usable after native cleanup and needs no Close,
+    unlike an opaque {{api:ImageCheckoutLease}}.</p>
     <h3 id="image-checkout">Opaque checkout on a control-only Image</h3>
     <p>{{api:ImageStream.open_checkout_receiver}} installs the native bounded
     checkout FIFO once, on an attached control-only Image before its first Start.

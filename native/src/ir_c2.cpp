@@ -258,11 +258,69 @@ std::unique_ptr<EventData> copy_comms_test(const irmel::ChannelCommsTestRep *val
 }
 
 enum class MetadataLifecycle { Active, Inactive, Stopped, Failed };
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+/* NATIVE-QA-005 test-facade observation: live C2 MetadataState objects and
+ * states destroyed while a metadata Close lock scope was still active. */
+std::atomic<std::size_t> live_metadata_states{};
+std::atomic<std::size_t> metadata_states_destroyed_locked{};
+
+/* Counts one fully constructed MetadataState, or throws first when
+ * AMS_MEL_TEST_C2_METADATA_STATE_FAILURE=allocation|system-error is set, to
+ * exercise MetadataState construction failure. */
+bool admit_metadata_state()
+{
+    if (const char *failure = std::getenv("AMS_MEL_TEST_C2_METADATA_STATE_FAILURE")) {
+        if (std::strcmp(failure, "allocation") == 0) throw std::bad_alloc{};
+        if (std::strcmp(failure, "system-error") == 0)
+            throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again),
+                                    "C2 metadata state construction failed"};
+    }
+    live_metadata_states.fetch_add(1U, std::memory_order_acq_rel);
+    return true;
+}
+
+/* Test-only lifetime probe. It is the LAST MetadataState member, so it is
+ * constructed only after every other member succeeded (a failed construction
+ * never counts as live, and the exception propagates unchanged) and it is
+ * destroyed first, while the rest of the state still exists. It never touches
+ * the mutex. close_scopes is an ordinary atomic raised by MetadataCloseScope
+ * only inside ams_mel_ir_c2_metadata_close's lock scope, so the destructor's
+ * observation is defined and independent of the mutex implementation. */
+struct MetadataLifetimeProbe {
+    std::atomic<std::size_t> close_scopes{};
+    bool admitted{admit_metadata_state()};
+    MetadataLifetimeProbe() = default;
+    ~MetadataLifetimeProbe()
+    {
+        if (close_scopes.load(std::memory_order_acquire) != 0U)
+            metadata_states_destroyed_locked.fetch_add(1U, std::memory_order_acq_rel);
+        live_metadata_states.fetch_sub(1U, std::memory_order_acq_rel);
+    }
+    MetadataLifetimeProbe(const MetadataLifetimeProbe&) = delete;
+    MetadataLifetimeProbe& operator=(const MetadataLifetimeProbe&) = delete;
+};
+
+/* Marks an active metadata Close lock scope. Declared after the lock guard,
+ * so it ends before the mutex is released. */
+class MetadataCloseScope {
+public:
+    explicit MetadataCloseScope(MetadataLifetimeProbe& probe) noexcept : probe_(probe)
+    { probe_.close_scopes.fetch_add(1U, std::memory_order_acq_rel); }
+    ~MetadataCloseScope() { probe_.close_scopes.fetch_sub(1U, std::memory_order_acq_rel); }
+    MetadataCloseScope(const MetadataCloseScope&) = delete;
+    MetadataCloseScope& operator=(const MetadataCloseScope&) = delete;
+private:
+    MetadataLifetimeProbe& probe_;
+};
+#endif
 struct MetadataState {
     std::mutex mutex; std::condition_variable ready, callbacks_done;
     std::deque<std::unique_ptr<EventData>> queue; std::size_t capacity{};
     ams_mel_ir_c2_metadata_counters_v1 counters{}; MetadataLifecycle lifecycle{MetadataLifecycle::Active};
     std::atomic<std::uint64_t> callbacks{};
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+    MetadataLifetimeProbe lifetime; /* must remain the last member */
+#endif
 
     void fail() noexcept
     {
@@ -804,6 +862,15 @@ extern "C" __attribute__((visibility("default"))) int ams_mel_test_c2_requests(
         *requests = owner->state->requests;
         return 1;
     } catch (...) { return 0; }
+}
+
+extern "C" __attribute__((visibility("default"))) int ams_mel_test_c2_metadata_states(
+    std::size_t *live, std::size_t *destroyed_locked) noexcept
+{
+    if (!live || !destroyed_locked) return 0;
+    *live = live_metadata_states.load(std::memory_order_acquire);
+    *destroyed_locked = metadata_states_destroyed_locked.load(std::memory_order_acquire);
+    return 1;
 }
 #endif
 
@@ -1795,9 +1862,32 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_receive(ams_mel_ir_c2_metadat
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_get_counters(const ams_mel_ir_c2_metadata *metadata,ams_mel_ir_c2_metadata_counters_v1 *output,char *out,std::size_t capacity,std::size_t *required) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!metadata||!metadata->state||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{std::lock_guard lock{metadata->state->mutex};*output=metadata->state->counters;return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
-extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_close(ams_mel_ir_c2_metadata **metadata,char *out,std::size_t capacity,std::size_t *required) noexcept
+extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_close(
+    ams_mel_ir_c2_metadata **metadata, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
 {
-    const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!metadata||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{auto owner=std::exchange(*metadata,nullptr);if(owner){std::lock_guard lock{owner->state->mutex};if(owner->state->lifecycle==MetadataLifecycle::Active)owner->state->lifecycle=MetadataLifecycle::Inactive;owner->state->ready.notify_all();delete owner;}return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    diagnostic("", out, capacity, required);
+    if (!metadata || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
+    try {
+        auto *owner = std::exchange(*metadata, nullptr);
+        if (owner) {
+            /* After C2 teardown this receiver can be the last MetadataState
+             * owner. Unlock before delete destroys the state and its mutex. */
+            std::lock_guard lock{owner->state->mutex};
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+            const MetadataCloseScope close_scope{owner->state->lifetime};
+#endif
+            if (owner->state->lifecycle == MetadataLifecycle::Active)
+                owner->state->lifecycle = MetadataLifecycle::Inactive;
+            owner->state->ready.notify_all();
+        }
+        delete owner;
+        return AMS_MEL_OK;
+    } catch (...) {
+        return AMS_MEL_INTERNAL_ERROR;
+    }
+}
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_event_view(const ams_mel_ir_c2_metadata_event *event,const ams_mel_ir_c2_metadata_event_v1 **output,char *out,std::size_t capacity,std::size_t *required) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!event||!event->data||!output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;*output=&event->data->view;return AMS_MEL_OK;}

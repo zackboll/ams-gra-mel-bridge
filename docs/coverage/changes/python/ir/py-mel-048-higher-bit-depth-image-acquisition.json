@@ -1,0 +1,3521 @@
+{
+  "task": "py-mel-048-higher-bit-depth-image-acquisition",
+  "evidence": "docs/py-mel-048-higher-bit-depth-image-acquisition.md",
+  "reason": "Expose explicit TIGHT_U16 acquisition and an owned representation-aware snapshot through the existing versioned ABI; preserve other consumers and generic image coverage.",
+  "qualification": "Compiled mock of all fourteen supported integer agreements, exact bytes and metadata, native lifecycle, capability and legacy refusals, compiled C11 ABI and Python ownership boundary controls. No real provider.",
+  "changes": [
+    {
+      "id": "ir:profile:Higher-bit-depth monochrome",
+      "layer": "python",
+      "predecessors": [
+        "irmel-ada-048"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Single-band tight host Mono10/12/14/16 byte copies using an explicit unsigned 16-bit agreement. No Float32, packed or arbitrary-stride layouts, ImageStack, borrowed pixels or verified provider encoding.",
+        "abi": "ams_mel_ir_stream_receive_snapshot_v2",
+        "dispatch": "python/ams_mel/_image_snapshot.py",
+        "public": "python/ams_mel/_image.py",
+        "symbol": "receive_representation_snapshot",
+        "test": "python/tests/test_ir_image_representation.py",
+        "task": "docs/py-mel-048-higher-bit-depth-image-acquisition.md"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "file",
+      "sha256": "a8bd532f4682e1ec7577a115a3377ef2222ab8183f4b328551d8851496097650",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "irmel-ada-053-r1"
+      ]
+    },
+    {
+      "path": "native/src/exports.map",
+      "unit": "file",
+      "sha256": "518000839c9c65f038a03e7461a9ff36bb24b81c46da38cf49a07e4aebb84747",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "irmel-ada-053-r1"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_frame_snapshot_close",
+      "sha256": "87e788ec529ed0476d12f31849afa10dd8c7b6f23c985639ec6f393b873adf60",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "irmel-ada-053-r1"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_frame_snapshot_view",
+      "sha256": "7366467ac498b325d4e05d13cf0b833c98b65ed61f4c96a86cc93ddd8b88b7c4",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_stream_open_v2",
+      "sha256": "9cd67924cd08cb781d950b828a0d322e193e4599cc2729040866909079a02a89",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "irmel-ada-049"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "ams_mel_ir_stream_receive_snapshot_v2",
+      "sha256": "f11d6f66a2dfde2404edba04d5b18014f61925eb0822fc3e51496865ad462f78",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "irmel-ada-049"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "namespace.close_frame_snapshot",
+      "sha256": "082e954962aeb5fa6e4e91592672931b2dc2727e8f7e2a9c34b6f1ccbb30ebc3",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "irmel-ada-053"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "namespace.snapshot_frame",
+      "sha256": "8b4ba3a101b3bee1eb3b34d0f16ca8b7aa69e61778768d821bc1b960a81cbaca",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "open_image",
+      "sha256": "49f03af605066a90613c0d60a60ce09c97c18f547a70b93a93f3efc4b243548c",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "irmel-ada-049"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "receive_snapshot",
+      "sha256": "55b8ccf02fc54cb40cfd33e5752d3bdbd102a279d2cc13a99a1db621ce610d98",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "file",
+      "sha256": "0840a70162d189c01e84c968ee57648aa908f4e67fe8717e448e56ad5ad95e03",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "irmel-ada-053"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_stream.c",
+      "unit": "file",
+      "sha256": "42b98c2edd80721f3ca8024e608dde1e71e571096113df2db601c26b617faf14",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "irmel-ada-053-r1"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "_decode_complete_buffer",
+      "sha256": "c0b1a89249a244beced950872c3bfe74ae9311c0f6d8e616cbe13d0c40e2ddf9",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "_error_from_status",
+      "sha256": "7544f17c5d337135fe158f401a5faa17fe75debcd70f97828bd21d91d58ea0cb",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "_kind_from_status",
+      "sha256": "69faade451f6e95d0e7ef75a5f324f8a6a689dfefcc5826fe45a7ef27e56a5d9",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "_local_error",
+      "sha256": "a60da4bc85232128b1860eb62bec99665e05cb8eca15cad46b14757e2e7efed9",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_RawImageConfig.__init__",
+      "sha256": "2eb42fde23998046e39a61ec85d8c031029c1b8cec397e5b64851e11034b5012",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_checked_span",
+      "sha256": "2ec6bd00a493d9e5fbaf6cb1042744659ea77240c03e2428f506e5f956396675",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_checked_span_address",
+      "sha256": "431b4c13899712e26ef837dc6d69316671bec956d0731d321b7d5cec9a519f5c",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_copy_string_view",
+      "sha256": "10615c025612f5a6e9609296b1d624091a3955d9d76ad6e8daa3e52533350735",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "@context",
+      "sha256": "d2482e8636845928c1c09e240de3761cf6fc74c073f4a56647e1a3d6305c2950",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.__del__",
+      "sha256": "d2b1f060443b5f6f98a02adefca4ffb8c1fc118f874bdd1420978a3e33f10962",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream._from_owner",
+      "sha256": "18b87e0c1262f03354943dd84984882920af0ce3de27758034d0f3de1ee20efc",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream._require_open",
+      "sha256": "0cc508ce31e306d914b11ecab9e50de3fed14bf98e3f8a55ac1cc6806914967b",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.close",
+      "sha256": "a30abb17e85d14edec48e69901574a8d85174d8a0b932e391a9bb483c9778f0f",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.is_open",
+      "sha256": "fafab93d41951b88c25bbc2c8bc36e4836af4348cb98b2cd1720ef9d8d4b9ae8",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.open_checkout_receiver",
+      "sha256": "649a45be213792d3409cb137b6c03fe66641008d86fc2f7d80cbd3e47ee98b52",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ],
+      "predecessors": [
+        "py-mel-046-image-checkout"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.receive",
+      "sha256": "64e72ac3f1b0b3a563acb533c3a4df67dc12bdca01f039b2df3d3ea6204e5808",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.receive_representation_snapshot",
+      "sha256": "5b7a0bbb26c9cbd0804c3cf776e872659c42a12e6ac169e2d453509af1f0a24d",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.receive_snapshot",
+      "sha256": "9ce2ba8aed954e45f8e61e16cb01d972ac6ed135bfb3c81e60917a1d541d64e1",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-r1-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "@context",
+      "sha256": "24a42ffacad68423cd51289bb07658a0e39dfd2497a3e32a466dad4da96cf055",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band"
+      ],
+      "predecessors": [
+        "py-mel-047-r1-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "ImageAcquisitionAgreement.__post_init__",
+      "sha256": "15a1619c6ea5ab28649b9c0e3a6f16e86a5ea406af2fb094816436365e2fea1a",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "ImageAcquisitionAgreement.storage_bits",
+      "sha256": "207767ed3945601a62bbd7f174d477686a2cc76c67d3cc636bcc38b4314b7537",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_SnapshotDiagnostic.__init__",
+      "sha256": "29cbd5405102df4b00a5da322af53bc80d1d0549a733b371b301db04d90bbb5b",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_SnapshotDiagnostic.check",
+      "sha256": "44ac1488ef5d80d7cbdab895372ea7b37c4155b3ae604f72dd0e8c2c1c46a925",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_SnapshotDiagnostic.ownership_error",
+      "sha256": "a1d4fb3e8560bf8b3b929a387f8c258f6c8482533117c914b181ee54beee065a",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_close_snapshot",
+      "sha256": "7434476f5c45de3ff1ef09b006fd9b8c72c7662a1a07cc479fed3e9329eef807",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_contributing_sensor",
+      "sha256": "7a58b67d2692c0995fdfe5cc19687d5a353152961a38cc5ead23f82a897397f1",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_copy_representation_snapshot",
+      "sha256": "f087402b8bb89a67da48281aed00ccbca593813f9fb5a4f6a60fb972414bbec8",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_copy_snapshot",
+      "sha256": "5a59997f689f39643558ffa98970ea0367bafe3122d5bd9978ad554b8cbb9b34",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_copy_snapshot_fields",
+      "sha256": "3bd402d1573aec9e45140734900f46e8a03f4d58016f58e5e14d09362af39827",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_image_flag",
+      "sha256": "010bae1274c4a276f2ebf9debcfa0e569e32f866f088762d07101fe132918c74",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_nav_error",
+      "sha256": "28eea58ffc0accd77dd2e3e76e5f19fe2e37b21eda0069a525cbbb95f57d758b",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_nav_state",
+      "sha256": "7615685dff67fec807cad8a56942fa03bde85b4b645bd3919d6b815e7d90cdb1",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_orientation",
+      "sha256": "79ba7a060d38e5d9f3bb932797cc3c2c2b42caf56d54d08aa224028dc152d06a",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_receive_owned_snapshot",
+      "sha256": "7d24111fe5e124035401425438365dcdd45b29bc55c163395a62ac18c6c0b06a",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_receive_representation_snapshot",
+      "sha256": "b6826bf26805009d52d63987fcb3fb5aca18d02a69888d4b6556915cbca16d40",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_receive_snapshot",
+      "sha256": "a8b04c2685bca1275233a2956949baae636fa6c5d379064042718165c5159941",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band"
+      ],
+      "predecessors": [
+        "py-mel-047-r1-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_ERROR_INSUFFICIENT_LOCAL_RESOURCES",
+      "sha256": "ec9db899933d13d0efb2ac413543217f5194fb705d19f422d48e2063d586af74",
+      "dependencies": {
+        "common.AMS_MEL_ERROR_INSUFFICIENT_LOCAL_RESOURCES": "eca9d2522cb7f43ce0758357aaab8689a0cc8eac8ab72bca928acec0d0f8eb09"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_ERROR_INSUFFICIENT_PERMISSIONS",
+      "sha256": "e4db9c5d5dc7295798d04eb7a40adfeee9dfcd0081f6a2ec5c56439472e39b2d",
+      "dependencies": {
+        "common.AMS_MEL_ERROR_INSUFFICIENT_PERMISSIONS": "2cce47208d1e011f8e034d69b7b5089d3d98123621ed746b0910690bcb12acf0"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_ERROR_INSUFFICIENT_REMOTE_RESOURCES",
+      "sha256": "8a45b33670ba4ceee7fd274b62a4672085ffb03ed65fbc4bbd01e98a7dbe2781",
+      "dependencies": {
+        "common.AMS_MEL_ERROR_INSUFFICIENT_REMOTE_RESOURCES": "7cc9b0300424e98c04a80a2d2aafac4354e34c5814612dc538cc1419fef31a17"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_ERROR_INSUFFICIENT_RESOURCES",
+      "sha256": "ba8aaa483408bee2c92637cce59b1acbbaeaed030e5ec75f702c06e96f5eef32",
+      "dependencies": {
+        "common.AMS_MEL_ERROR_INSUFFICIENT_RESOURCES": "c82efdfb50e729f1dbef3c5585144d4748ebdc588ba7b5cff425c5b49681888e"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_ERROR_INVALID_ID",
+      "sha256": "22fc9aaedb49ad73cfd915038de09e105832ede7eb5508b689e1831b357829f4",
+      "dependencies": {
+        "common.AMS_MEL_ERROR_INVALID_ID": "af220cf2007bd4c58faad94261f55d04c479f37fad5dc9a68389262a3d27f6af"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_ERROR_INVALID_PARAMETERS",
+      "sha256": "589be8f63a468c82227e3a2694828ec6e036497945b4a09d680d389b45813dcf",
+      "dependencies": {
+        "common.AMS_MEL_ERROR_INVALID_PARAMETERS": "7bfa707b8044d22dfa1bb6bfc2165a4dd422959cd50df384ca68d9bb4974ca1b"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_ERROR_INVALID_STATE",
+      "sha256": "3da310b24a9410374da14f58a1655890dbab3703fbf5ac8c0c228c00a028bc8f",
+      "dependencies": {
+        "common.AMS_MEL_ERROR_INVALID_STATE": "825352eb9c463a42ae2e5035b66212e3ed26df7906d546e5a16a3315e67e460f"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_ERROR_NONE",
+      "sha256": "91ae53e0abae82ebcbb1011d049ce55a5eebce759bd9cbd57f4467b7bddd4c2f",
+      "dependencies": {
+        "common.AMS_MEL_ERROR_NONE": "9158154963559404df24dd72b9eb7bb356a5aa880d491d3771dfe066be1298a4"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_ERROR_UNSUPPORTED",
+      "sha256": "b8b3bcc9eacaf2d38521c851c82c9bd1aac1b3de38bd14e3f0f623e25f62efd6",
+      "dependencies": {
+        "common.AMS_MEL_ERROR_UNSUPPORTED": "ed79223073feab8115280bbd4f5966933bf4523b1f6c2d4ada5993d40a58f032"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_OK",
+      "sha256": "3d4700e11ec8620b9567d18af9fdca344d7afd6a58f112410839d5a4b1121fcb",
+      "dependencies": {
+        "common.AMS_MEL_OK": "cee1ea20244a8e714eaffd90fccfeb03032488256bc10894dfb714cb6326a41b"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.ComponentLocationV1",
+      "sha256": "34865fc969462835a37c00e3092dcd7f129769fc766a978403191af6de3a85d4",
+      "dependencies": {
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.EulerV1",
+      "sha256": "cf393ddeba68c35bb468b8e16e4f217b83dbdf20bcd4500953cab3993cfa0bb2",
+      "dependencies": {
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.StringViewV1",
+      "sha256": "ae88adb62d3b62b3bd5af9f351cffaa299b556d9a2601833bfb18292402aa064",
+      "dependencies": {
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.U32SpanV1",
+      "sha256": "33caac63132a6eae6844b26855ac3c8cd564636edd52940deeb3431a7b381942",
+      "dependencies": {
+        "common.U32SpanV1": "e41581ba9fbc5310529dfbccd95ca6cca140279139436172bf3580ce647bd60b"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.U8SpanV1",
+      "sha256": "583476e7c3b7e8095d711052c9edea362dfa0748867896852031f933da9c8bf2",
+      "dependencies": {
+        "common.U8SpanV1": "cfc185d87c7fed0f12e3973aeef84a9c30022955e07223154472af8c437785a6"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ALIGN_FULL",
+      "sha256": "5d53268e4f4fed202f00002ff9f1b5046a94667699d0e8045661f6cd9d379e01",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ALIGN_FULL": "2a1bd18c08d22d84d414b5a303958e86abf95acc504fc40810a57b2e7ebb926f"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ALIGN_LSB",
+      "sha256": "12306eda85512968489da22721d872de42400b1a6537dca6b3426b22041fc3a7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ALIGN_LSB": "5494b26bc660c3c29b53cca09ea22b90e65b4302a57f3ad043f6e0641ab55830"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ALIGN_MSB",
+      "sha256": "9f87a6e400a5313a07e6caa3a2beef33c3dfd617d0a39bc07588ece056415477",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ALIGN_MSB": "8e678a4f4c6a66fb9004932fde98fbecda8230769b2a771d232bb557c08c35aa"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_INVALID",
+      "sha256": "2d253af9b6c4bd817bc42a649a6aa9aee812dca4133c1bc26322a80f8f8154f1",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_INVALID": "799c4b1688433c0fa90fe10ac6ccfd4fac3fc678670fb94147d8efdefb7523e4"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_IR_FAR",
+      "sha256": "a74a0b1df77fd2c20a0867b994c1ebbc887589e043834adb19233b015da3609e",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_IR_FAR": "0f6b1d7e90f313095e7e236ac14bdd7bc301ddbeaa7c592e2bd109923f74640a"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_IR_LONGWAVE",
+      "sha256": "8cbba3c175d7e89766a3c93141f0a5611156fea83a21a9f1f723d6c65496dc4d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_IR_LONGWAVE": "a75af4b6f836a6667663aeaaf331e551beed1a0fdd2e9eeef04c9436b5ba2c24"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_IR_MIDWAVE",
+      "sha256": "5dc3ffe43daab67128238d2a9b45494472def5e641e364ad3b7abc0321e454bd",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_IR_MIDWAVE": "1e0a4e62353114d43fa8026b56f8f66d12041c4d40ca0d706fe55d7121453d1c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_IR_NEAR",
+      "sha256": "d2cf227eaec9d48d9be0d257e3080f6a191126cb4f45cbe83113411754f69d7a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_IR_NEAR": "8751ce76af008005651e5384840a795ce20d959bac08ca1f21be9b8d69803ea9"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_IR_SHORTWAVE",
+      "sha256": "9f41af40aae997ba492276e075959105847fb72b1484370c6425811210c0571f",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_IR_SHORTWAVE": "e6088851951823b77b5fca9a88bdeb5c3eb6d3f2b54f445ac7377cd063120b20"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_MULTIBAND",
+      "sha256": "145154a98c04f84b33e659a857902cb5d51aa9c0a1e541ce79f987e43dc78dd3",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_MULTIBAND": "e15630fe9631dbcc54dd0db5c67ab4fd3d8f5927c6fe043b3446df9e699a2f2c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_UVA",
+      "sha256": "832a7539cecdda95821de84faf4f8aecb99e536e29ef71f6b79c5854c3d97bd0",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_UVA": "dd314f384b4fe4f396f1830343f239561412df0a3e3a005b716e988e5422956c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_UVB",
+      "sha256": "aed86596adee637ca50d5321b64a9ea22d865497aba933e3163b4b5c20d2fb3b",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_UVB": "d75d5146cfd51ee7c97f37b510563a6f4e5d3516ac4cf6a6de0bc8eb5fa8d060"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_UVC",
+      "sha256": "d33b49457e6b8d50007fc5aa5bfc60a1caa3cb2497f58a0af87f830ea92ef738",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_UVC": "f3a0c9a28daf958d0b3cad9cc33cec36ec7632840d55234653f7c1fb9c2a96bf"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_UV_VACUUM",
+      "sha256": "493979487c0eaff0dd58eb7cda1a7b82a62b5e357d0969e88fe2bf8c29363bdc",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_UV_VACUUM": "776429715739432f6fe99c2eb0412abb70a4078e731035dde3b99323e44b798a"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_VISIBLE_BLUE",
+      "sha256": "1b92df653decaa5fa7662fe20f720ebb89ca4215e1a796022ee47c085506f11f",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_VISIBLE_BLUE": "00e74d7ca406926b0d08e881de70065b8524f036bfdfd7f8959051bb7fab1843"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_VISIBLE_GREEN",
+      "sha256": "d892cba605c66d0b4c84df98ed026d1dd47eff3bae45324d88e0ad13d7271988",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_VISIBLE_GREEN": "bb89ef8a47924cc85079f5bd1d28047d0276e4fb5b20d431f457eeeb3651594a"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_VISIBLE_RED",
+      "sha256": "35806ddfd84c9d3dbaf1dad14d0113a83d74b0de244606431f668b6d0fb909b3",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_VISIBLE_RED": "7464bce4393c579edb57e21a30dff15894e9c155d11a8608dd80bf4a02da7d7a"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_VISIBLE_WHITE",
+      "sha256": "71f20defa59f31240ebc0f09e43330dd28a12f61a2ed9c0c4a086f754c7c3105",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_VISIBLE_WHITE": "9fa3a77652e56a1ef4602551a2481303d82c387fb55405a28b3561c02881714c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_CHANNEL_COMMAND_AND_CONTROL",
+      "sha256": "259cd59c1ea372fdf13ab19f3b06c4b6550e6c369eb3acd8e4a0e39524f0eb2a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_CHANNEL_COMMAND_AND_CONTROL": "b9a068de9c7d75a3800cb0124cde33bcf470fc11e5c64d09ad42d96711ba2546"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_CHANNEL_HEALTH_AND_STATUS",
+      "sha256": "33e8187934d0e247fa5528d1bd97ad8149d2a45de440d438490b5066672f9659",
+      "dependencies": {
+        "ir.AMS_MEL_IR_CHANNEL_HEALTH_AND_STATUS": "36282e655840fafe95fedd2e6d4be93c24e28c2e7859f52e4967c3effe8ac728"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_CHANNEL_INSTRUMENTATION",
+      "sha256": "862aff407fc676bf5144a18978f253d9d3f57dc5b37dc74c3348aacaf5673b59",
+      "dependencies": {
+        "ir.AMS_MEL_IR_CHANNEL_INSTRUMENTATION": "0879347ec1987caf4b2895c5532ff8157fa32e94e8586c8408327d2cd7611a6e"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_CHANNEL_IRST_IMAGE",
+      "sha256": "02dccaeb3372bf24f82ee680621503c3e3f4dd862c537df331f1bcb263751fb1",
+      "dependencies": {
+        "ir.AMS_MEL_IR_CHANNEL_IRST_IMAGE": "c5e687f2903d016c0b2724843fc7bbcff9f6954805b284282d71f4f7fddab89f"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_CHANNEL_IRST_TRACK",
+      "sha256": "95c6ddb95baf0e0d2c9e0c0f28f5586aaa6bd37bb038e3a496f0e438cc99daf6",
+      "dependencies": {
+        "ir.AMS_MEL_IR_CHANNEL_IRST_TRACK": "75ca7b29fb29bcdfc9fca7bbe79249f608a3f0de6d79d208518286e530be256a"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_CHANNEL_RESERVED_1",
+      "sha256": "77d4900fcbab7fdfed9d1750783882d9217d32a08c99a03f02c3a3975a20b001",
+      "dependencies": {
+        "ir.AMS_MEL_IR_CHANNEL_RESERVED_1": "18482a78f73e7bc04c848116c933c81b5819166d4c80b7ec7bc36b120003cf90"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_CHANNEL_RESERVED_2",
+      "sha256": "c1ab0b8b438ea306dc2ca20e6ca4fb66af1aafeddad2e84ee687bb0fda285ace",
+      "dependencies": {
+        "ir.AMS_MEL_IR_CHANNEL_RESERVED_2": "d7a7023036893031b539b689145d4bb7300ae20e59366f46efc15724092d90f1"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_CHANNEL_SCHEDULING",
+      "sha256": "2ae1b7447563e79dcba958e401f5dd26467d46d9f53445215ddd06e092ec585f",
+      "dependencies": {
+        "ir.AMS_MEL_IR_CHANNEL_SCHEDULING": "ed2b4adc9d1f95727db52046c1dfacfc554443642298c559f9918eb1b12b2dad"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_CHANNEL_STACKED_IMAGE",
+      "sha256": "aa2d50302bdd69c562a30ae9344c15687314eeafc81b9038daa3402904bcd911",
+      "dependencies": {
+        "ir.AMS_MEL_IR_CHANNEL_STACKED_IMAGE": "f7d738174fcb3df7790aabc039fa8ecccd6703f7cbc8626cf6690273b80828c9"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_COORDINATE_ECEF",
+      "sha256": "be616943c60a4a8e390af60006621c49b28eae4429fc42fdf0e6f423aee343ba",
+      "dependencies": {
+        "ir.AMS_MEL_IR_COORDINATE_ECEF": "fa9866e7e6cfe23aadb7035241e0081cf4a9fc504fbb6fdccfdc9003e68f8b06"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_COORDINATE_LLA",
+      "sha256": "acc9903821d7ade072f19c3511ef1e8cb2db4e55c78173d79cbab56cdde45d43",
+      "dependencies": {
+        "ir.AMS_MEL_IR_COORDINATE_LLA": "d4744096f1ec661f82b1cc2314aa1ebcb43a1abb9263676f1c255dc61b416e57"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_COORDINATE_NED_PLATFORM",
+      "sha256": "82dfb7ccd6e51ed84468b26c42e9d5fdc9d3ab549ad2b1bd61a0d5f35d6ba8ea",
+      "dependencies": {
+        "ir.AMS_MEL_IR_COORDINATE_NED_PLATFORM": "643e5b2fab78d8475f2471d506457639f187cb15b0056d575b8db81da9aa31bd"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_COORDINATE_NED_SENSOR",
+      "sha256": "6d008faad5c62ab261a4166ed4188211c7a08c1613799d27789d37f28d0aa69b",
+      "dependencies": {
+        "ir.AMS_MEL_IR_COORDINATE_NED_SENSOR": "29bf86c98e51548fed5b830956863d74eb3ee5c9f07728958952cbf48b80a683"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_COORD_FRAME_AIRCRAFT",
+      "sha256": "fc86993bed27590efa98b2c5cb3aca9c597e33c4877c1b609640b5eeebd6b644",
+      "dependencies": {
+        "ir.AMS_MEL_IR_COORD_FRAME_AIRCRAFT": "b3ae9cf876c3586ed1fbd6927f0f9d365dbd284e55ba945242004b6462d22ed2"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_COORD_FRAME_INERTIAL",
+      "sha256": "a8d34d5007bc6be31b97473fe1bf2c6528c3b0cc7b49d7e60404f3e43ed069b9",
+      "dependencies": {
+        "ir.AMS_MEL_IR_COORD_FRAME_INERTIAL": "b3e336b53e202d0e0e751eb58f3ce23de52d98f0c8189f271867039f202bf23b"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_DEGRADATION_CAPACITY",
+      "sha256": "ac5e6b2b537ac4c335cce878ded31597af66590699171e2d16f67ba30ebe00c5",
+      "dependencies": {
+        "ir.AMS_MEL_IR_DEGRADATION_CAPACITY": "f03b4ff25b01f1dfe8bffd858cb32ddb1d9bf977097fa11f19501c9e0dc79883"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_DEGRADATION_RANGE",
+      "sha256": "86db203f8406a453d468aacc056f69ced822477d599c9edde91ec13d2fd2e3a0",
+      "dependencies": {
+        "ir.AMS_MEL_IR_DEGRADATION_RANGE": "acbaeeccd5f22b581726835eebf7ac3735a7d0411aeb6318908ee18685873c6d"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_DEGRADATION_REVISIT",
+      "sha256": "5b9605e9fc7a54bc03af479c6ca14c29266f3a39bff1306be1d8c549379f800f",
+      "dependencies": {
+        "ir.AMS_MEL_IR_DEGRADATION_REVISIT": "154d2565e97336bb5cd3f092ac250a185eb7d2899d33ef8493c738f6c181a444"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_DEGRADATION_VOLUME",
+      "sha256": "e371f3ed16f9f706cc789e0f38e261d6a201ea7d0f65e5e38949c854a54ff379",
+      "dependencies": {
+        "ir.AMS_MEL_IR_DEGRADATION_VOLUME": "aadb462947d76ca6d5c0f9ecc53595bfed29ebe69a6fec0a045958aac2a4a8ba"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_FLIP_BOTH",
+      "sha256": "7e816f2bb321e43b79964dc7681e3a86b60886feec94fdf1331f4f18fbf92cb8",
+      "dependencies": {
+        "ir.AMS_MEL_IR_FLIP_BOTH": "e77da15aac908aca718e2becf9f2d2f57d2826e2de01932c310c2f51885e694c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_FLIP_HORIZONTAL",
+      "sha256": "c156f7c694363b1df561552a8a01502fb6f6382dab5dc5535500e77ff8732862",
+      "dependencies": {
+        "ir.AMS_MEL_IR_FLIP_HORIZONTAL": "c6f40cdde3571ef8cc16368c966348f0f10bad2b8fb7d542aef37a7d2bd3bc97"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_FLIP_NONE",
+      "sha256": "126b375f47ca27d9cafe47046b1fde2a82dc7b6d97d06f97665506b58e84a34a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_FLIP_NONE": "9fb088648a723badf694471832e7b57cbffb214e4973692e6d9c88d9f9660eed"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_FLIP_VERTICAL",
+      "sha256": "2a7906c95d6f3cb928fc838f625b5e0016a418ea8394666507d63f10dc3b1446",
+      "dependencies": {
+        "ir.AMS_MEL_IR_FLIP_VERTICAL": "382fbb2fa87498617748640bf9fb02dd1956a73ed8f4c22a41ee0f87a197bbf0"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_FLAG_SCAN_FIRST",
+      "sha256": "7ce7bffeb37fe3d8f2d1b1326c27b899af6612bd11511d2d89a4d00f1756a0c0",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_FLAG_SCAN_FIRST": "e2a6acd071ee71fb38517158a2b8036548fe0a22374fc15606318b4988df5462"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_FLAG_SCAN_LAST",
+      "sha256": "43e28d5cc1812026d1e7773635ee57d64ab6d6d3fb1ee973aa18e3e78cb09938",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_FLAG_SCAN_LAST": "ec854a844a4648204f15d54b912cdeaf488b13f9823d0b9f8e11d2a9d2ed1cc6"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_FLAG_STARE_ROLLING",
+      "sha256": "e8cd69e6edadedc9c039d51e69b1af5300c60859ab8d5662857f16bd202f3ea6",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_FLAG_STARE_ROLLING": "26ab173ce0ab26e6ed04f62908a4a347456cde8cece9aa725b82507c4ddabff4"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_FLAG_STARE_SNAPSHOT",
+      "sha256": "bc9063cac1c7e3559e4149c28f22cd5634ff08315b5efdb7df3c0b27adfed3f9",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_FLAG_STARE_SNAPSHOT": "becb7b10579b40b921a093067017d082f03d637affa0289c4f50cad4f9bdad20"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_RESERVED13",
+      "sha256": "3b1b58ef3062bdb6232a5745b7c3ee2d33995a425fa910a102d494fbdab19fd8",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_RESERVED13": "6f83977fe75046851401d1543b558129704cdad90cf7f490441eeebc94d6e2ed"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_SCANNING",
+      "sha256": "2e58de0ae2235156e9d9896b78c37e7cb6146a5f9fa3e2303b851ed07498d6ef",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_SCANNING": "63a40143fa7ae3fd826a5dcd11626773ba6aa7bd8ee3ad169aa23fc8e0c3c30c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_STARING",
+      "sha256": "bb4b0c6defb580b3270ddf560bf178dd121e6fe03863ebc7c77fd97ce069b854",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_STARING": "c7fcba47aded4ef53aeb3c2deb00f32dfe60b9c39865621ea73d60137fcb079d"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_BAD_PIXEL_LIST",
+      "sha256": "bf233d7d2ff16e95b0cbb529074bc5061e0225e8953f13c07db34b31693ed335",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_BAD_PIXEL_LIST": "164ff2b627bfef17ff852fae31d877c5eb6ddc20099d0087b48914d3fd723b07"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_BIT_CONFIGURATION",
+      "sha256": "80462bbf700638fda9ee6d8fe3171882858122681463ed37f17de06a6ee0575d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_BIT_CONFIGURATION": "ab32586f7cb0e7a4412afeb314c91b28a272752fdf41f6f2bad93e196b070bd0"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_BIT_STATUS",
+      "sha256": "512eaeec5a6e7e4f096227386d7a2a7c33886c727831e3d327007c8f91b0827d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_BIT_STATUS": "42d1e1025e223b856e3c8d52bd47d8dae54083c0ccd0743b7816016639ecce7c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_CAMERA_COMMAND_RESP",
+      "sha256": "924de78444f7477949542d34db49d3f7e52644ac156eebd85d26c5f0ee3f79e9",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_CAMERA_COMMAND_RESP": "d99e5b2f344cecbd3152960c081971d09d804b3738c612d7d14f9309cad9f784"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_CAMERA_PROTECT_CMD_RESP",
+      "sha256": "3a2ec88fa938c883f770e2715a461978c8d5beae7155afc2d35e37e039d48ea7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_CAMERA_PROTECT_CMD_RESP": "d7227879abf790198e6d566772b764b2260b0c1932e0ec20c9f1eadb3e853008"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_CANDIDATE_OBJECT_MESSAGE",
+      "sha256": "c71472572d272b3ac1a58c3f5504c94499859a7ab65a022dd89adda4491650c2",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_CANDIDATE_OBJECT_MESSAGE": "64ae41addc88df7d1a453add2ea1a60fc8e07a819bfc41cee433ab9992993bd2"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_CANDIDATE_OBJECT_PREPROC_MESSAGE",
+      "sha256": "139f2db4a41ef4db6594b4cda757ed0ef837f8511be91696fcf2d13001f63446",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_CANDIDATE_OBJECT_PREPROC_MESSAGE": "567816e2f9375e9fa2e5730f66080a6b0c0697e997a6aa8a253f7d603f5c23c2"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_CHANNEL_COMMS_TEST_REP",
+      "sha256": "e52c56048cb259aa212d6ecfc36f31097f0830ccf63f788479a8cd454712bcc1",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_CHANNEL_COMMS_TEST_REP": "e9fe17cbffee3eff35d9492a22b4e8a4e0e4a68ede7cd2a25f1c21fd94ef6cf9"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_COMMAND_STATUS",
+      "sha256": "eba1a214a4a7a1bd00248d9fca086e4d911d9b785b351569693fab9248742fb1",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_COMMAND_STATUS": "c41ad0cd27aa983307ba570e3c026512a2d37b9dbbd454a4998c12e749fb33b4"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_EXECUTE_TASK_ACK",
+      "sha256": "80130e42c8f5b4feeafbb0db96a2a25c5ecbc736670e8ea091a7689bf7b24b33",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_EXECUTE_TASK_ACK": "1b51d50b3fa09188c7fff27b0ab31c977c9c4fec4fe67effde49e2fffe61931f"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_INSTRUMENTATION_REPORT",
+      "sha256": "2153591d0e66b1b59d8d0b7d112ead636f20631902fb590b51e2048511d77f7d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_INSTRUMENTATION_REPORT": "9163efa6e4e9f42921f791029d9bd297becfead581c3ad1ca75dc493a6288c3c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_IRST_TRACK_REPORT",
+      "sha256": "f445b85fc913961e903f71305437d93c53ee299d086277cf319826f0708e430e",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_IRST_TRACK_REPORT": "ac7205b206da487c056ccb35d45ab33ccdc97ed9b5b229c4d15edb9c9609436a"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_LF_STATUS",
+      "sha256": "bf231cc8c485bbe18c3e6727af79dee0434a7d278bb271bdb98e94b4d45ea631",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_LF_STATUS": "97ef9587f69e40eb0f43467d293888adb2f4e8d89190a91709a678f341da2fa9"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_LINE_OF_SIGHT_EULER",
+      "sha256": "fd01c23bf2ecca2f768a9e80994b0758a7e3e4af25ade85bee795d4e2c46de14",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_LINE_OF_SIGHT_EULER": "49104f9aa60dfd4fe5974e8ea3d6e8ef4a465ed7caaf620d05d342c8fd88c9b0"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_LINE_OF_SIGHT_QUATERNION",
+      "sha256": "e4bdae2c838c39ddc31424eb5187ab1c258fb481f0c041204b55e92565f83860",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_LINE_OF_SIGHT_QUATERNION": "9a699ea902e604f771b77509fe797370b1be9365e97dfedbd35dbef6266aa2c7"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_LINE_OF_SIGHT_REPORT",
+      "sha256": "329c428afd0617abcf12402372af0c644342143556dda19a01165c37aa1e3eb3",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_LINE_OF_SIGHT_REPORT": "a471458d9cdd44c71db21a655eddea6d25e30d38a8829607d8ae9d36392a595c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_LOS_3D_KINEMATICS_TYPE",
+      "sha256": "c569df3f49486d8424a4f8226b48f0f80351a2f4d5aa852df094c2ed0abee5de",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_LOS_3D_KINEMATICS_TYPE": "e25b4746f65a99e046413a0bf5012686706f72b03627d18161b2fccac22227af"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_MFA_STATUS",
+      "sha256": "f7b9187a13d3a037a86a04989af1eed70b771f4145ecdcab9fe0203ef1c84cf6",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_MFA_STATUS": "d18af5b190ded92088b2144ea309b7f9d009d5c79e773ea25f8cf7a6f12ab632"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_MFA_STATUS_DETAILED",
+      "sha256": "101ad8266d463b26036453bfaf546a8aaa6ddc5640fdf5e937da3c9197cb3d71",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_MFA_STATUS_DETAILED": "e18802dbd252f7cf005439ddd0a25f4a1eca0c0a6f8145d20be1ea53488f9cf9"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_NAVIGATION_REPORT_RESP",
+      "sha256": "fa74ecb336b70b9a707ea26132dacbd49796c9daa68095c77e5b0c23705fa062",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_NAVIGATION_REPORT_RESP": "37ce0197576a7be5e4b4259be3507007ab48711b909b4b0a2ac298d2531f257e"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_OPTICAL_DISTORTION_MAP",
+      "sha256": "e2d934247d14ae11e0ec4fe467e1f56170aa36787ffdef627d0ce0b812c5c9a2",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_OPTICAL_DISTORTION_MAP": "3a702c853e1a7c56672762838ac07adef97544da8ff686192ace4aca3648dded"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_REQUEST_SYSTEM_TRACK_DATA",
+      "sha256": "e01701c4f4f1807f9fe531f00b4b3c0161cb35b62bc4b61da2757f8e9f18430f",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_REQUEST_SYSTEM_TRACK_DATA": "a19d6b79c7e014c19ff903267eaf2610110e5cdc1b5b1ac34ce191fd11fe03b5"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_RESERVED_10",
+      "sha256": "4b2a730cabbfa87e6d524cc122f97f692dcbd068dc6d1bec6f8971019c34a212",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_RESERVED_10": "af5a890c8e532939c3939260c1d014df8c12dc572fb13c32f1ce15f1d512fa65"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_RESERVED_3",
+      "sha256": "7682f33027fec4e4dc315e5788abe23b6a4fedfe32003c9d306edacfd4009aa6",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_RESERVED_3": "c537e0fd214b887be489954e79e86300098d03978934947b4428c09728e7835c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_RESERVED_5",
+      "sha256": "856e2b37625cb3c7e75bf8f5766775a8b25d8b09bd3fa5ab21cf5c0708d25b66",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_RESERVED_5": "244ba5eb689a5473f03d644b944924fe7394b3173486d1b6bdcec01c72887e80"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_RESERVED_9",
+      "sha256": "2b1e812b3805f7acf36e17dd2b9f890c333d54488555374732e6b11235ef14fa",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_RESERVED_9": "f0c7953fb8c47cac14334c307b64ef66717f5607f905516827a2d761b3e8b884"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_SCAN_PERFORMANCE_REPORT",
+      "sha256": "d03aa21ce5eb8b7e5462fbc11ea282ef0d034c9075ad224c5987eb808a303838",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_SCAN_PERFORMANCE_REPORT": "677f0eb001f1308f56d5dcfb8b3e4c05a88df927752196b1a79ec453d5f3790c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_SCHED_CREATED_REP",
+      "sha256": "ec451f4f283d2a1730572b7b7462fa70eaf46c6e4f9e1646af2b211b0e5f951b",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_SCHED_CREATED_REP": "bd485a1b4833cbf2ef437485d545e94a516929ddbb9be7478779d495e2c9a485"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_SUBSYSTEM_STATUS_RESP",
+      "sha256": "04d4a0a3c87b6d73bbf84eb0558c6164ed7621026367dc149b8b076f5ed3ce57",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_SUBSYSTEM_STATUS_RESP": "15a1038443ea904e8dc61aea2bc0b157b6cefe4e0b2dfb85cd60da489a438afd"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_TASK_EVENTS",
+      "sha256": "066cf403f0bc1212e46d4bf3c7502d082bf1a172ed440456c78d72c863a14474",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_TASK_EVENTS": "775a5bbacbc1828e60099502cd73b74da7a449cee6a325afc9ce17567f6bfc7d"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_TASK_EXECUTING_REP",
+      "sha256": "9d2db412c765c3a34109f8d6efd2b43064b62b17020aec5029ffd97f8939aa1d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_TASK_EXECUTING_REP": "3bdd32abf9fcc625348eaaa2aa2285f08f086777bce4579165cdf3fbe765dc29"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_METADATA_UPDATE_TRACK_LIST_RESPONSE",
+      "sha256": "052dddafcf5cee8e59823c3eff86bc0ed004385571fa9c9a3249fb5120e6227a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_METADATA_UPDATE_TRACK_LIST_RESPONSE": "7266e95ead42267ff4365ee3e1022e581b2c70dbe25e2abd46d7d50e42210064"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_MODE_SCAN_BAR_SCHED",
+      "sha256": "08306a757a25ba87cfcf1525353cdb38f5c57ca8a8a25d3658552acda529a09b",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_MODE_SCAN_BAR_SCHED": "ab9d28c92494440ab3efe52538995526ccb03869f6451360abe4e4e0116fa23d"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_MODE_SCAN_VOLUME_SCHED",
+      "sha256": "465af89cc0e88105b0639d8619aac1250524344c6a2e096725d8a521d538481b",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_MODE_SCAN_VOLUME_SCHED": "e5bfedb5d63f89d1a5d7ae01d9d104c38343b950a01ce13ad9032c85de008a8d"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_MODE_TASK_SCHED",
+      "sha256": "e10281294d5ead29579f55ce87f0e1c9ed561f45782404a53bc768c8020ddefe",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_MODE_TASK_SCHED": "2df7b007419e3bec6932789a805d260bc5eebfc8c390c2f491148ec6ab326d83"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_MODE_UNUSED",
+      "sha256": "e1a261c796947688f7fb85e76f0087d76842f7143d1dc596401b54bc28394eb7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_MODE_UNUSED": "acf09de85611b83abf99fe9aca73c65c803afb9bd3012b7c8eb03c3b8385cfde"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_CALIBRATION",
+      "sha256": "039cef6aec9ff600f7ed0170c8de5dccf32c1ba988ce799318353b7bc82a20d5",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_CALIBRATION": "f3b679b4e190519072ebffed101a8b50a682693d0672bccb55334291d0e8f09e"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_DEGRADED",
+      "sha256": "406c39624933e623e1780caa766dc551e778e7840fec900e74bfc0b70fa04b12",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_DEGRADED": "41d236d5f20014e9958abd488e0e20683e5233f626d6abfd7f9312544fb7885d"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_INITIALIZATION",
+      "sha256": "7f89dfcc9fa4a68f51dbb5dbd7662e899a9c605983caea6a3328866f9930a0b5",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_INITIALIZATION": "bd0cc20c3e9744710ee46966d7536dbcaeb604379d75f8759d166942b30127b3"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_INITIATED_BIT",
+      "sha256": "3729cab49bc8c6b12586b9ad03698d854160d44a59695011536e3842b3ca817d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_INITIATED_BIT": "a975545060e9250e223516136813dd8b0b7f6e410b594110b9937f7c931850a1"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_MAINTENANCE",
+      "sha256": "daaf0e107ee65cf1358c93a8641528d58104c87dbe0b53fabbecd00d2af2eb9f",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_MAINTENANCE": "3becd8c1e33710175ddd221f6224677cec36a7a24eb45897c0a23e14ae51e785"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_NOT_INSTALLED",
+      "sha256": "fe9b968bf8f7fdc14c874591221d0a769ceba06dfba8b69ff8be6342feee2f8f",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_NOT_INSTALLED": "16cd4eb23a31911369264223fb9af71d727b53ce1d56eacd2b06450e2bfe57f3"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_NOT_SET",
+      "sha256": "c61f9e2ebe65fa6bb22f6c8d474b5b63f6e2b1c44077918b9513c79c4e845f0d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_NOT_SET": "f0a6a393f3fdab614f8ec41cab84882496f814f297b4def976fcab00749a4352"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_OFF",
+      "sha256": "c44b0db41aebadfbc9da57ddf24223ec4be2846d02679ed92585c94ff9f18f00",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_OFF": "9e9010fc353e5b39015d28d0f274616c56246ab8655614effb88d82aa230a9d8"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_OPERATE",
+      "sha256": "7a3771e1e16da7535ee73c77ce9c5999994a4cda3cd408391957457758be2e5c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_OPERATE": "1f356c38076c7afe8e87eb7157f04665b043664cf82874f1dc3c9dd2523d0402"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_OPERATE_RX_ONLY",
+      "sha256": "617c53ecdc3053c364f014807d967ff061f24855c3bc3f129c085701d64a5abc",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_OPERATE_RX_ONLY": "e069a04870d5ae20e8e9f2c76a2ee4440c9561fa9266ff7148a71f1a3d0792c7"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_OPERATE_TX_ONLY",
+      "sha256": "a99e8d327e18052930ae0677faae5a949be5d5942dee9e5b9b57e648ca7231ee",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_OPERATE_TX_ONLY": "ca64f1f7a8fb98e3b114fb68859ffff078537772ee99e9f242c2ba33952ccd22"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_PRE_INITIALIZATION",
+      "sha256": "b9c0bbd4734ceb8d32ea7dfe010c378865d7509837d31f1d4cd406734575f88b",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_PRE_INITIALIZATION": "a4f278a57a42aa9c9b3e0c5a253968654a5a596c39ace0211e8ffa42e61490a5"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_SHUTDOWN",
+      "sha256": "6c2d8b179af86c74c7b89d36f27ba7f3ba21825fe38706a8d519590a2669be01",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_SHUTDOWN": "c8ac9077053c69861888a020c7d764ba5fb001828881246846419ef5abab0195"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_STANDBY",
+      "sha256": "7da646ba3d6426447c5b93471fe5e58e339c10b9d15b123f58f752997f87c371",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_STANDBY": "c57ee40e2855962a213fccef2ab62fff413e04577a9a86c64717f16d4f42614c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_MFA_STATE_UNKNOWN",
+      "sha256": "2ab113046dac44b60db7fb0a63550c41f2e0c15cb167626ed4542ac90d14e74c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_MFA_STATE_UNKNOWN": "5cd5382c3d03680cb57c93a35cae4ba3afc56abe58d2c6a532fbbfcf645301df"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ORDER_BIG",
+      "sha256": "44cd88dceed96344d4489a41b358ad653e60f751e12c409274cb96133cbf5dc2",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ORDER_BIG": "c6971754d6ada2ba69a530ff905a5b5c6db7fcdce1791025ec8c53d06e4e6f15"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ORDER_LITTLE",
+      "sha256": "402f0d1757001cb5a8907831738012f5b922da5dfbc4b401805167fb9047889c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ORDER_LITTLE": "516bd40b5b18a239aa50f98ba1fb793ea2114f926859e9f11851ee9a5abc3b94"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ORIENTATION_EULER",
+      "sha256": "6d745de1533c8db4bb67ada9fb78656b60982f3a9b5ad1b3eedecc30927155cf",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ORIENTATION_EULER": "fd64c11db28f474776169e889134de2b32ebc7fc4f555ce51fb8713160164f28"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ORIENTATION_QUATERNION",
+      "sha256": "1918bb8ff5b88cddbfc5aab2af5c27db1f8fb2276c8738e698a12490f77350e4",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ORIENTATION_QUATERNION": "31acb7538f952d4fe9d836deb724952e5f55cb3ae4fdc1de27c7bb6c8a9a3297"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_PIXEL_BAYER",
+      "sha256": "93c2b5be914663761b4fb422b3100e901c2b1b3b2c9c58fb300e339db72d28f4",
+      "dependencies": {
+        "ir.AMS_MEL_IR_PIXEL_BAYER": "b01842deb6d11698ce704135ea2726d178f39f950190f483306e0313fcfbac32"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_PIXEL_MONO",
+      "sha256": "5d48429fb5520a88ead72765e5be48f8841a7770da79b0613cb1686c1585dd42",
+      "dependencies": {
+        "ir.AMS_MEL_IR_PIXEL_MONO": "5e876e2fe1770c52672f07b2de5803c5cce9b239f39861068240ff8d5425da1e"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_PIXEL_RGB",
+      "sha256": "8ab015356071a0d9a7f9d7858a3b1f5628d1a099022919a9465cdd99cab13fac",
+      "dependencies": {
+        "ir.AMS_MEL_IR_PIXEL_RGB": "1770613f8071a0e312bbb62ab851822d4e774d7519aed1fec1b0f581a876d6ae"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_PRIORITY_DEBUG",
+      "sha256": "434c78cc92d2bfa9dbe5eccb9e77fa9fa5919dc7cc388e437788b92c2f27347a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_PRIORITY_DEBUG": "83d41a6110aa040ff3c4f401e9356ad98937fd31fb88396d062226af1b36a5e4"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_PRIORITY_NORMAL",
+      "sha256": "936c12414fc42380406ca3392292a0c6a96a8ba2359b209ce7429a6c66f5bf6e",
+      "dependencies": {
+        "ir.AMS_MEL_IR_PRIORITY_NORMAL": "d1325cedff42ac3f2d0c54f1bfbf3005e0aedcffb056ba4619871c3118bf9dd5"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RETURN_BAD_POINTER",
+      "sha256": "8197010b269c8d23854d8235f1a1067f548b7c151742bb469ba953967599ab44",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RETURN_BAD_POINTER": "f32fbb078ac9f0c2e6af4373809252b83aa192f50430576add7ba13b37abf3f2"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RETURN_FAIL",
+      "sha256": "abfba1bb8bd1e920ebd876d5fa873a14eed28c3191c9f6c593e51f4a904470ae",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RETURN_FAIL": "c0b786d1c7c59f094545c7198894f16fc2ccb95b0ba343f975d71044c5df1d36"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RETURN_NOT_IMPLEMENTED",
+      "sha256": "699de1f6a276c6c2d85f8dddf6ce3ce9687cc00a8ff5d4085e1a1cc312592daa",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RETURN_NOT_IMPLEMENTED": "c88fd76a423257a7acc04e30e218952ef8005779e6581bbcf4cbb89dd0a07d30"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RETURN_NOT_SUPPORTED",
+      "sha256": "6004e7bf9a72e6bc0947cf79fcaf22d016b62134cb249de81f5ab6f5493ce3c9",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RETURN_NOT_SUPPORTED": "aaf99f54ba387b69f198abac4ff64b05d7debac5e4a24ac3c7904233c4627e5b"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_RETURN_SUCCESS",
+      "sha256": "ca99aca02ed3c60d426bc16db997ef748a413f7f88d564caff86739a99acb6b7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_RETURN_SUCCESS": "6775ab7490f611b33837424755c14c166bf8fe3f35335629f543cad8245afa6e"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-046-image-checkout"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_SENSOR_GIMBAL_HORIZONTAL",
+      "sha256": "4658700c1daebdaa64e9e3656a1fc6d3cb98184c73f3e286ef4f3f758e328784",
+      "dependencies": {
+        "ir.AMS_MEL_IR_SENSOR_GIMBAL_HORIZONTAL": "c77a66b5ff9e586004fa23b9f2b3fe759bd5db062fe9554c64345b7eae44ccb7"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_SENSOR_GIMBAL_ROTATION",
+      "sha256": "a5790f4ac4d3ae834c53856eaa9f113c1f403b2ec263cf3c897156036a066d32",
+      "dependencies": {
+        "ir.AMS_MEL_IR_SENSOR_GIMBAL_ROTATION": "ad9d0cd4de6dcf5660a3648abb8bbaa035b93628e7987119b5c3462b7497b30b"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_SENSOR_GIMBAL_VERTICAL",
+      "sha256": "0803b8209d0dbb4ba7e7af3569a23cb79b60d715807df256d68c372814bd5634",
+      "dependencies": {
+        "ir.AMS_MEL_IR_SENSOR_GIMBAL_VERTICAL": "05aec33803ee3196f08fe761722e9fa46e89a8310a2bcddb18d01e86e18f46ee"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_SENSOR_STEP_STARE",
+      "sha256": "7039dd013ff6ad8f26baeff27a1649f87eb3f85903969ef3bfd15f5d17a8452c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_SENSOR_STEP_STARE": "896c923c74fa943e48b95fd413ad1158f6afffdc8cff48efe8f93ca4e773c3ec"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_SENSOR_UNSPECIFIED",
+      "sha256": "948ae93f6935a79e72d2f3672914fd4b25119e46f8616152371c401e45d5dded",
+      "dependencies": {
+        "ir.AMS_MEL_IR_SENSOR_UNSPECIFIED": "3d11d94358860543363871293d7a57d76ee89011f2d36d3472b0a09888bdb4f3"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TIGHT_U16",
+      "sha256": "b0b89537a451ea07ec15ef916857007b8a38cb6f4c1b19b3abe868dfe6aa864d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TIGHT_U16": "01286cc7cfa00d288522a8514b0f383a1451306726ed7455d948c23266a9d56e"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TIGHT_U8",
+      "sha256": "3dc3934bb4f2c86646575845a5d9403b5d3845ff6aac4c03ce284e6e369aed02",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TIGHT_U8": "e58edf8a44babd17ebbd937def857974c11dc893c7ee182f196d75bb5430258a"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrAcquisitionV1",
+      "sha256": "79da86c74bed72c305c94c1549444caac0d5c95130e80420940cb855b239db97",
+      "dependencies": {
+        "ir.IrAcquisitionV1": "bd9efbef44a0c3086bb656424031c098b609e97a5b51da38a6b6716eb8894b6c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrContributingSensorV1",
+      "sha256": "44145929fcb3d88d015b686316c6aa9f86f98d1785e29c9cdd7e785f816e1c89",
+      "dependencies": {
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "ir.IrContributingSensorV1": "4dbe0a21206a51f503ba2e29eaf391ea5b66d47c47fcffa3b37e267a45bf2ff3"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrDirectionalV1",
+      "sha256": "02ccbda6bfff95de7ec1ef42a54cb2dda3e6bb06b9f2182eb993e63928f8c7bd",
+      "dependencies": {
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrFrameSnapshotHandle",
+      "sha256": "0bb37af92235516d4822c0eb9eece27f6f0837aa1b19206865f3726abc73ac84",
+      "dependencies": {
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrFrameSnapshotV1",
+      "sha256": "46137b0ae1a0724576cb8e6a70a6bf306592388bce98763807c1e131a046d7d0",
+      "dependencies": {
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.U32SpanV1": "e41581ba9fbc5310529dfbccd95ca6cca140279139436172bf3580ce647bd60b",
+        "common.U8SpanV1": "cfc185d87c7fed0f12e3973aeef84a9c30022955e07223154472af8c437785a6",
+        "ir.IrContributingSensorV1": "4dbe0a21206a51f503ba2e29eaf391ea5b66d47c47fcffa3b37e267a45bf2ff3",
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536",
+        "ir.IrFrameSnapshotV1": "238bc333a69521e57f7e5a9e11e830b06d75a97657c7380c5c6799ef5e81ac3d",
+        "ir.IrNavErrorV1": "1ba86931f8a5287b2e9c6e3e74d42a73af97950db41b94d7b4bf25c38aea967d",
+        "ir.IrOrientationV1": "b3479c9d39d54abfa02facb52fe79eb1c73b7e05c5550d2ab29099c3c684d1be",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779",
+        "ir.IrSensorInertialStateSpanV1": "c0175f7abd8931b529e8d88d68d89d67bfe2b5c2a57a43475c562de79b09be03",
+        "ir.IrSensorInertialStateV1": "1ac1d858f7fcf7803b9bba7351bea4080ecd584477f18b66108326d60ac4996f",
+        "ir.IrSensorNavStateSpanV1": "bd7c8e002fcf080e2408d1348c210ca14f72cc0949154978a35a38cb500b64a5",
+        "ir.IrSensorNavStateV1": "be9bc6a56b714cf54eb066d8a0758308228d5e5f5f81767faa6747550dfef124",
+        "ir.IrUncertaintyV1": "fc174f74d0f53575ecf80b68503b2fc22baa26a037d81c5f4ccea6634de4b0f4"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrFrameV1",
+      "sha256": "cbad3a6125dd760274b1899d426bc7bac99842f08b53f957d5868684960070d4",
+      "dependencies": {
+        "ir.IrFrameV1": "a8ef3e9667cdd8521341cea784b45ad3fd78fdcbb8eb152488c1a03d4fce5843"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrNavErrorV1",
+      "sha256": "d5641d92b4fc3bd7110077b1a97e7da04cbf75954298d5dea617441a5810824b",
+      "dependencies": {
+        "ir.IrNavErrorV1": "1ba86931f8a5287b2e9c6e3e74d42a73af97950db41b94d7b4bf25c38aea967d"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrOrientationV1",
+      "sha256": "9c568abb76e73a0dbb21d2afdf07c5e88c786247e4197246660a7d869bafcdfd",
+      "dependencies": {
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "ir.IrOrientationV1": "b3479c9d39d54abfa02facb52fe79eb1c73b7e05c5550d2ab29099c3c684d1be",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrQuaternionV1",
+      "sha256": "060e298170e3d407a1da8b1f6f338c0ffcc70ff5819900bf73ddb7b1f661dce6",
+      "dependencies": {
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrRepresentationV1",
+      "sha256": "728d5814481ecea28d3cbe101cb52aec0f8be21fa5aac84e339d404c6b1995ef",
+      "dependencies": {
+        "ir.IrAcquisitionV1": "bd9efbef44a0c3086bb656424031c098b609e97a5b51da38a6b6716eb8894b6c",
+        "ir.IrRepresentationV1": "a3212d33fc1b6d8f56a3f78d9d0b396a328aec38bf7439b67225dcc61324ce6f"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrSensorInertialStateSpanV1",
+      "sha256": "5dfca2c6dc90ac1e3cd1db8d85f2a292abbfcb37a17670bb709690e170065b9e",
+      "dependencies": {
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779",
+        "ir.IrSensorInertialStateSpanV1": "c0175f7abd8931b529e8d88d68d89d67bfe2b5c2a57a43475c562de79b09be03",
+        "ir.IrSensorInertialStateV1": "1ac1d858f7fcf7803b9bba7351bea4080ecd584477f18b66108326d60ac4996f",
+        "ir.IrUncertaintyV1": "fc174f74d0f53575ecf80b68503b2fc22baa26a037d81c5f4ccea6634de4b0f4"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrSensorInertialStateV1",
+      "sha256": "8430f20676a158629507cd0d76c2e34de4426c26e5dcd4fa04bbe66cb78ec616",
+      "dependencies": {
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779",
+        "ir.IrSensorInertialStateV1": "1ac1d858f7fcf7803b9bba7351bea4080ecd584477f18b66108326d60ac4996f",
+        "ir.IrUncertaintyV1": "fc174f74d0f53575ecf80b68503b2fc22baa26a037d81c5f4ccea6634de4b0f4"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrSensorNavStateSpanV1",
+      "sha256": "2ce5f8d0bb9cd485f765e6b92b775f8da04d321488f37995610b98574ec50989",
+      "dependencies": {
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536",
+        "ir.IrNavErrorV1": "1ba86931f8a5287b2e9c6e3e74d42a73af97950db41b94d7b4bf25c38aea967d",
+        "ir.IrOrientationV1": "b3479c9d39d54abfa02facb52fe79eb1c73b7e05c5550d2ab29099c3c684d1be",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779",
+        "ir.IrSensorNavStateSpanV1": "bd7c8e002fcf080e2408d1348c210ca14f72cc0949154978a35a38cb500b64a5",
+        "ir.IrSensorNavStateV1": "be9bc6a56b714cf54eb066d8a0758308228d5e5f5f81767faa6747550dfef124"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrSensorNavStateV1",
+      "sha256": "1144806e16aeb78494437f820b90f9ff785446431f41b0ec31a8af8081f4f0f5",
+      "dependencies": {
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536",
+        "ir.IrNavErrorV1": "1ba86931f8a5287b2e9c6e3e74d42a73af97950db41b94d7b4bf25c38aea967d",
+        "ir.IrOrientationV1": "b3479c9d39d54abfa02facb52fe79eb1c73b7e05c5550d2ab29099c3c684d1be",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779",
+        "ir.IrSensorNavStateV1": "be9bc6a56b714cf54eb066d8a0758308228d5e5f5f81767faa6747550dfef124"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrStreamConfigV1",
+      "sha256": "33f2159bcbf8d32a53c05db6287212ae846e8cf4f8cffd4a0831dffd59dd1b22",
+      "dependencies": {
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "ir.IrStreamConfigV1": "b1feaed5f127c5f3748bd87741cebf795e4ade09ece7e8961444578c8b5a6100"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrStreamHandle",
+      "sha256": "619fc323c12a7cace66d8c1e6cc660541948e4c0a46368f9cb2de27ec00e1bac",
+      "dependencies": {
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_frame_snapshot_close",
+      "sha256": "fdb9258a421dd327dd0df6489e6ff6605c39c124c79e8d02f4cb04c9ddf03b7b",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f",
+        "ir.ams_mel_ir_frame_snapshot_close": "23dffabf7403c161310422825d9a767c2d5801f3bee1e86128315bce3a27aa7c"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_frame_snapshot_view",
+      "sha256": "697c22e76105a129536e230656bd41fdd0d03339b36b077fe662d6cb501ae591",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.U32SpanV1": "e41581ba9fbc5310529dfbccd95ca6cca140279139436172bf3580ce647bd60b",
+        "common.U8SpanV1": "cfc185d87c7fed0f12e3973aeef84a9c30022955e07223154472af8c437785a6",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrContributingSensorV1": "4dbe0a21206a51f503ba2e29eaf391ea5b66d47c47fcffa3b37e267a45bf2ff3",
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536",
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f",
+        "ir.IrFrameSnapshotV1": "238bc333a69521e57f7e5a9e11e830b06d75a97657c7380c5c6799ef5e81ac3d",
+        "ir.IrNavErrorV1": "1ba86931f8a5287b2e9c6e3e74d42a73af97950db41b94d7b4bf25c38aea967d",
+        "ir.IrOrientationV1": "b3479c9d39d54abfa02facb52fe79eb1c73b7e05c5550d2ab29099c3c684d1be",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779",
+        "ir.IrSensorInertialStateSpanV1": "c0175f7abd8931b529e8d88d68d89d67bfe2b5c2a57a43475c562de79b09be03",
+        "ir.IrSensorInertialStateV1": "1ac1d858f7fcf7803b9bba7351bea4080ecd584477f18b66108326d60ac4996f",
+        "ir.IrSensorNavStateSpanV1": "bd7c8e002fcf080e2408d1348c210ca14f72cc0949154978a35a38cb500b64a5",
+        "ir.IrSensorNavStateV1": "be9bc6a56b714cf54eb066d8a0758308228d5e5f5f81767faa6747550dfef124",
+        "ir.IrUncertaintyV1": "fc174f74d0f53575ecf80b68503b2fc22baa26a037d81c5f4ccea6634de4b0f4",
+        "ir.ams_mel_ir_frame_snapshot_view": "4c7a4837f3cf5ea279826534920ea34ee97684519d29078c4ab173b5da588945"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stream_close",
+      "sha256": "35376b02b630a2195128da94cd7d8981108372538b3c667230230ca42a9339ca",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_stream_close": "fd0901ecf5442b11defc4214865cc22733c884f8be9ce0ef12bbaf4b2a5ce38a"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stream_open_v2",
+      "sha256": "be07afaa8dfd8278253504b3ddc6079b92278418610b4bfe16cb8529deee5488",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.SessionHandle": "4d0ebbbdf8cdcb6edf098c4416bc146770374fc5fb8169dc294ed6ef7011699f",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrAcquisitionV1": "bd9efbef44a0c3086bb656424031c098b609e97a5b51da38a6b6716eb8894b6c",
+        "ir.IrStreamConfigV1": "b1feaed5f127c5f3748bd87741cebf795e4ade09ece7e8961444578c8b5a6100",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_stream_open_v2": "d2ef1f823b27c707a16911b781c0694d8b3f1f0a36804e6b49d0e4846dcfd9e5"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stream_receive_snapshot",
+      "sha256": "ecdb218da40e323f2bb640aba57279a3f5151b3eba5ed4640c56eee0992edaa6",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_stream_receive_snapshot": "2102480b3cf3791516aeaea061cb4cdb6a4fbddecf9c2e913796b80f773b617e"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stream_receive_snapshot_v2",
+      "sha256": "aa403fdbaba41f5c19a6614001227a64af777d01f19b3e2017a9da1e3c2f1547",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrAcquisitionV1": "bd9efbef44a0c3086bb656424031c098b609e97a5b51da38a6b6716eb8894b6c",
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f",
+        "ir.IrRepresentationV1": "a3212d33fc1b6d8f56a3f78d9d0b396a328aec38bf7439b67225dcc61324ce6f",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_stream_receive_snapshot_v2": "b1e76d5e304bf02790dc5feaa09e46ac7b0f1dee73568f4367e16900c4ea3210"
+      },
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_session.py",
+      "unit": "@context",
+      "sha256": "c16fcf1ec392f52f3f222470a9a5f5b16421101ffa02eddf9ea132437e8d4e5c",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_session.py",
+      "unit": "Session._require_open",
+      "sha256": "496357b0e7267f59dce5156db84fdd031dc3248e8ae0a9cc875ed3a361f776b1",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_session.py",
+      "unit": "Session.is_open",
+      "sha256": "f5c6964e349e62e6fa731fb6677562ac412a0879e53beb5134d848f18b2e1aeb",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_session.py",
+      "unit": "Session.open_image_stream_with_agreement",
+      "sha256": "9c43096f641a05de76a844122a66d7ead8712b78f807a7af6672ec8ab8cfc6af",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_convert.py",
+      "unit": "_directional",
+      "sha256": "91092b4368c552d0158c3ee749635128783a15718a43cb744a3a1bd3997de3c5",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_convert.py",
+      "unit": "_inertial_state",
+      "sha256": "d83ab304b7a83a8cd7e89241c42d6c1355fb29c25cb1f70d1411d063cd26ab2e",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_convert.py",
+      "unit": "_quaternion",
+      "sha256": "6293b92f9f30e5b49bf1b5145bf333d45a7afc6358a691a37327fc5a67b41979",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_types.py",
+      "unit": "@context",
+      "sha256": "ce26079d40e79b71cac9a19210f857943ba644de81bc551ce3334bddb1bf18d3",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_validation.py",
+      "unit": "_validate_timeout",
+      "sha256": "0d8fa85ffb2fc89fde9d2a5ce2a49dfd005ed4c76c3fc5f8b41515bdf10380e6",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/common.py",
+      "unit": "export:ComponentLocation",
+      "sha256": "e2904ccc96c5b126e16d212802713dafc52bb0c6957935e6daaf6d7dcb1ef5cf",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ContributingSensor",
+      "sha256": "3619dd6b8cc6019bac889d72a6b9ab869f436abc3b34a6735839fde430beb3f4",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:CoordinateSystem",
+      "sha256": "6ece3896048e81c64df517b70ac28b0a02b401a9fa0189689a9c74037d64885d",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:Directional",
+      "sha256": "72a22319513b812cc352e2914e18a3a5a70fceaded026e93f47125538f09a70b",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:Euler",
+      "sha256": "a5f0253f3659656c8bd4b21ecdfd34e2b282dfa52eccbac9bb2e8cd4f73f3f74",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:FrameSnapshot",
+      "sha256": "cecd0c7c7a8348a083c23aed3409ac6ce99ab6da4c6506252a95f63e168189bb",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageAcquisitionAgreement",
+      "sha256": "81f9838be20a54f3152230fcc2a634305eec76533ce9fa16c86e088220ca9792",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageConfig",
+      "sha256": "13a5d7db0d2ff9245f6a62714aa38fd7e34899074607c2cac495d08aafabdbf0",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageFlag",
+      "sha256": "ba0a8832d8b90a56a119f07591c9d5f1e1866999d2650f001588b5d4a5d7ae52",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageFlip",
+      "sha256": "d94806bcca2357bc33b9c0b73d0545b5de7e03576ee45f56799582df2c03b9ea",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageRepresentation",
+      "sha256": "44e9cdd279e176b4db2361b052a07abeb454c1baee03ab5b27e9150864452469",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageStream",
+      "sha256": "27d34ce86c4ee08930b0cf455fe510a2e80ee3d0e10cb50df369b587f21ed5ba",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:NavError",
+      "sha256": "a2164c90d78cf04e921991cf046302fc5b509dfa432f04094ed7e8d2b122b3ba",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:PixelBitAlignment",
+      "sha256": "be6d42ade4846dbc78b01f38612ec45cf8c28cb6af41d9478857788d8c2d8591",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:PixelByteOrder",
+      "sha256": "bce3fdc2f2efaf3af1e0076fb6f29a3d6753155b0c4635018e00524dd55e7bca",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:PixelFormat",
+      "sha256": "d512d9cd4c6f986d3a3efa74e19db8a39148dc8f20e206ebdaa646d44b742179",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:PixelStorageProfile",
+      "sha256": "79aaabed888aef3f61a92ae4cf94d2c1fad6d19500090bde45a3263b778c5685",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:Quaternion",
+      "sha256": "e613c1343bec8e9463261a10ff4f9a708891848a3ad2b9b6ec62619f00e43f88",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:RepresentationFrameSnapshot",
+      "sha256": "da2755c912719467596705407869f9c33ce903fddb2e2db42a033f651eb18912",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:SensorInertialState",
+      "sha256": "6a0d5534754fe5c782d01d5859159ca195f0d5aede29a378a034cb25103becc9",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:SensorNavState",
+      "sha256": "baeaffee1627ccb0aab3ee6d4cb43a9a5ac793680aef6bdba664b0c05ff170ab",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:Session",
+      "sha256": "c7cebabbc153bf59ce4ebb23db3d4b45d52faa2529c88772fe46da103ac7f7a6",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:SnapshotImageType",
+      "sha256": "803c381804e623716ab897d88cb2a81339a6a1f3851139ddf936ce7c9958e56a",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:Uncertainty",
+      "sha256": "ce34b71321fb88b68962ec6e0021848b151b80993f72e5cec84780849390b079",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/examples/image_representation_snapshot.py",
+      "unit": "@context",
+      "sha256": "d59cd67de4fcd23831812318b7e95da0ff973305d7de064413fc1a8f3dc471c7",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/examples/image_representation_snapshot.py",
+      "unit": "main",
+      "sha256": "bf772250696bb419c1eb2e78790253603b5532302948d62b446cf24cd005294b",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "main",
+      "sha256": "547f472799a8a3a145ecd970775cc28716e6c5bb145bceb9b9552a50251dab81",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_ctypes_declarations_match_compiled_ir_header",
+      "sha256": "9f4caec713180b80b42ddf66b36c73fdc77dec7f5577bc708b4641faf1381542",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-047-image-frame-snapshot"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_versioned_image_acquisition_signatures",
+      "sha256": "7494afac57d11eff36f51002efe3a3d5309babbe3f08343bb86e88ce10f9cd0c",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "@context",
+      "sha256": "09bcfd18c0433d844e665f47ee6164d0e78505457fd70b605a2a7289a9dcaca8",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "AgreementBoundaryTests.setUp",
+      "sha256": "abbc8da85594b2adb64bb97888220ebcfeea3cd58c5e0150c4676b1b081c85ce",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "AgreementBoundaryTests.test_agreement_type_and_combination_validation",
+      "sha256": "335ed1c0d9ad3306c711a30948f4f835002ce4e7c14db0a6948713bc1bab5622",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "AgreementBoundaryTests.test_open_ownership_diagnostic_and_cleanup",
+      "sha256": "fd1ce742ea3c91591f4b39b053c77de3e2b21f3282121100aca559bfc163cae1",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "AgreementBoundaryTests.test_open_preparation_and_construction_precede_live_admission",
+      "sha256": "edd02c8da5518b005bc53babc26c1f065766852a572e082ed4ed20c84796ab37",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationBoundaryTests.abi",
+      "sha256": "0cba3181b505b714843bf6009040073cc9f3d9c037648ca3b902a6d0b04d3073",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationBoundaryTests.setUp",
+      "sha256": "8362837e7b1e4c1e0bfd768ac74710a7729254bdb881103b3b005c0c8b89d1bc",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationBoundaryTests.test_cleanup_failure_and_primary_exception_precedence",
+      "sha256": "a23d9de74f70a7092cfde893042f26d317315cf23f3ccc1f342085b758ad6de5",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationBoundaryTests.test_live_image_is_rechecked_after_versioned_preparation",
+      "sha256": "7e0deaaaeb917c0d97301caf52cfc6cfc4e4c2dec2775370b62c0b35892f76dd",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationBoundaryTests.test_receive_status_and_ownership_control_cleanup",
+      "sha256": "2a932541c67c15017f43bbbe630ee543cc1ee4f7c8cbefcd78953b4289981a90",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationBoundaryTests.test_representation_and_storage_mismatches_fail_closed",
+      "sha256": "dfe5db44e7688748ce2c63a1ddbd19b5da69e8fdc27ada497fe631f443f9f455",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationBoundaryTests.test_timeout_validation_and_copy_before_release",
+      "sha256": "d2dbae96c60d75b715813e75c4694fd3c4d4edd162808323d0acbb9d4571248d",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationMockTests.check_profile",
+      "sha256": "deb72021f2dbdb360a2ba08035eb81bb26aafe8c822c7406bd24d4b8d4c212d5",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationMockTests.test_all_integer_profiles_copy_and_release",
+      "sha256": "ba643972de36c755062f991e9e2721943a44bcefdc5c16052d036f352c125c53",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationMockTests.test_control_only_refuses_new_receive",
+      "sha256": "c2ca20c488b70c8ccc5524b6b651e29d274d641ba3ea9f705d47b49f6236ffde",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationMockTests.test_mono8_versioned_and_legacy_keep_one_fifo",
+      "sha256": "ec128e1dac8cc403c638aa4d5651563cb24c9cf6c96fc4874385d8518c22a707",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationMockTests.test_native_capability_rejection",
+      "sha256": "93bea652e4e9ee2caef24ece2f189717e0c1fb6dc592639244d450c6af626899",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "RepresentationMockTests.test_stopped_stream_drains_queued_pixels",
+      "sha256": "635b235b3264764240e02e2c63de94620f21f910f6ed1a158f4f0369c79b0b1e",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "config",
+      "sha256": "3639dc5d4b06933b4e5c2d37c5b8aaa9813329ed9352ffade1743f0545b039f6",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "expected",
+      "sha256": "689f64dce59cd32dfd4450c502c09c371b6e06aa28f5e772fc98748ca9e04bcf",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_representation.py",
+      "unit": "open_mock",
+      "sha256": "0c906eed1e34b10149c913f036d86538f8a7f37ab914e7cb8a2c578f81097d64",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    }
+  ]
+}

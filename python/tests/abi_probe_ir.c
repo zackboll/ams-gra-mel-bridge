@@ -6,6 +6,10 @@ int main(void)
     ams_mel_status_t (*stream_open)(const ams_mel_session *,
         const ams_mel_ir_stream_config_v1 *, ams_mel_ir_stream **, char *,
         size_t, size_t *) = ams_mel_ir_stream_open;
+    ams_mel_status_t (*stream_open_v2)(const ams_mel_session *,
+        const ams_mel_ir_stream_config_v1 *, const ams_mel_ir_acquisition_v1 *,
+        ams_mel_ir_stream **, char *, size_t, size_t *) = ams_mel_ir_stream_open_v2;
+    (void)stream_open_v2;
     ams_mel_status_t (*stream_start)(ams_mel_ir_stream *, char *, size_t,
         size_t *) = ams_mel_ir_stream_start;
     ams_mel_status_t (*stream_receive)(ams_mel_ir_stream *, uint32_t,
@@ -24,6 +28,10 @@ int main(void)
     (void)navigation_submit; (void)navigation_wait; (void)navigation_close;
     ams_mel_status_t (*snapshot_receive)(ams_mel_ir_stream *, uint32_t,
         ams_mel_ir_frame_snapshot **, char *, size_t, size_t *) = ams_mel_ir_stream_receive_snapshot;
+    ams_mel_status_t (*snapshot_receive_v2)(ams_mel_ir_stream *, uint32_t,
+        ams_mel_ir_frame_snapshot **, ams_mel_ir_representation_v1 *, char *, size_t, size_t *) =
+        ams_mel_ir_stream_receive_snapshot_v2;
+    (void)snapshot_receive_v2;
     ams_mel_status_t (*snapshot_view)(const ams_mel_ir_frame_snapshot *,
         const ams_mel_ir_frame_snapshot_v1 **, char *, size_t, size_t *) = ams_mel_ir_frame_snapshot_view;
     ams_mel_status_t (*snapshot_close)(ams_mel_ir_frame_snapshot **, char *, size_t, size_t *) = ams_mel_ir_frame_snapshot_close;
@@ -246,6 +254,9 @@ int main(void)
     RECORD(ams_mel_ir_acquisition_v1, FIELD(ams_mel_ir_acquisition_v1,profile); FIELD(ams_mel_ir_acquisition_v1,bit_depth); FIELD(ams_mel_ir_acquisition_v1,byte_order); FIELD(ams_mel_ir_acquisition_v1,alignment));
     RECORD(ams_mel_ir_representation_v1, FIELD(ams_mel_ir_representation_v1,admitted); FIELD(ams_mel_ir_representation_v1,row_pitch_bytes));
     VALUE(AMS_MEL_IR_TIGHT_F32);
+    VALUE(AMS_MEL_IR_TIGHT_U8); VALUE(AMS_MEL_IR_TIGHT_U16);
+    VALUE(AMS_MEL_IR_ORDER_LITTLE); VALUE(AMS_MEL_IR_ORDER_BIG);
+    VALUE(AMS_MEL_IR_ALIGN_FULL); VALUE(AMS_MEL_IR_ALIGN_LSB); VALUE(AMS_MEL_IR_ALIGN_MSB);
     RECORD(ams_mel_ir_frame_snapshot_v1, FIELD(ams_mel_ir_frame_snapshot_v1,system_time_ns); FIELD(ams_mel_ir_frame_snapshot_v1,integration_time_ns); FIELD(ams_mel_ir_frame_snapshot_v1,width); FIELD(ams_mel_ir_frame_snapshot_v1,height); FIELD(ams_mel_ir_frame_snapshot_v1,bits_per_pixel); FIELD(ams_mel_ir_frame_snapshot_v1,number_of_bands); FIELD(ams_mel_ir_frame_snapshot_v1,horizontal_fov_rad); FIELD(ams_mel_ir_frame_snapshot_v1,vertical_fov_rad); FIELD(ams_mel_ir_frame_snapshot_v1,contributing_sensor); FIELD(ams_mel_ir_frame_snapshot_v1,pixel_format); FIELD(ams_mel_ir_frame_snapshot_v1,frame_id); FIELD(ams_mel_ir_frame_snapshot_v1,subframe_id); FIELD(ams_mel_ir_frame_snapshot_v1,subframe_total); FIELD(ams_mel_ir_frame_snapshot_v1,image_type); FIELD(ams_mel_ir_frame_snapshot_v1,image_flip); FIELD(ams_mel_ir_frame_snapshot_v1,image_flags); FIELD(ams_mel_ir_frame_snapshot_v1,dither_row); FIELD(ams_mel_ir_frame_snapshot_v1,dither_column); FIELD(ams_mel_ir_frame_snapshot_v1,row_offset); FIELD(ams_mel_ir_frame_snapshot_v1,column_offset); FIELD(ams_mel_ir_frame_snapshot_v1,sensor_inertial_states); FIELD(ams_mel_ir_frame_snapshot_v1,sensor_nav_states); FIELD(ams_mel_ir_frame_snapshot_v1,band_index); FIELD(ams_mel_ir_frame_snapshot_v1,pixels));
     LAYOUT(ams_mel_ir_frame_snapshot *);
     VALUE(AMS_MEL_IR_C2_METADATA_COMMAND_STATUS); VALUE(AMS_MEL_IR_C2_METADATA_BIT_CONFIGURATION); VALUE(AMS_MEL_IR_C2_METADATA_BIT_STATUS);

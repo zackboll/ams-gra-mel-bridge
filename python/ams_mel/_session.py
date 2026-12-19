@@ -47,6 +47,7 @@ from ._ffi import (
 from ._image import (
     ImageStream,
 )
+from ._image_snapshot import ImageAcquisitionAgreement, PixelStorageProfile, _SnapshotDiagnostic
 from ._c2 import (
     ControlChannel,
 )
@@ -295,6 +296,59 @@ class Session:
                 "stream open succeeded without returning an owner",
             )
         return ImageStream._from_owner(owner)
+
+    def open_image_stream_with_agreement(
+        self, config: ImageConfig, agreement: ImageAcquisitionAgreement,
+    ) -> ImageStream:
+        """Attach a host-memory Mono10/12/14/16 stream without starting it.
+
+        An explicit :class:`ImageAcquisitionAgreement` is required. The
+        native bridge checks capabilities and buffer capacity against the
+        agreement, but neither the bridge nor Python verifies wire encoding.
+        Use :meth:`ImageStream.receive_representation_snapshot` to copy the
+        bytes. For ordinary Mono8, use :meth:`open_image_stream` instead.
+
+        The stream uses the same identities, capacities and lifecycle as
+        :meth:`open_image_stream` and does not retain this Python Session.
+        Serialize this call against Session closure.
+        """
+
+        self._require_open()
+        if not isinstance(config, ImageConfig):
+            raise _local_error(ErrorKind.INVALID_ARGUMENT, "config must be ImageConfig")
+        if type(agreement) is not ImageAcquisitionAgreement:
+            raise _local_error(ErrorKind.INVALID_ARGUMENT, "agreement must be ImageAcquisitionAgreement")
+        ImageAcquisitionAgreement.__post_init__(agreement)
+        if agreement.profile is not PixelStorageProfile.TIGHT_U16:
+            raise _local_error(ErrorKind.INVALID_ARGUMENT, "explicit Image acquisition requires TIGHT_U16")
+        bundle = _RawImageConfig(config)
+        raw = _native.IrAcquisitionV1(agreement.profile, agreement.bit_depth, agreement.byte_order, agreement.alignment)
+        # Keep the public owner empty until status and diagnostics confirm
+        # transfer. Preparation/construction failure cannot strand an owner.
+        stream = ImageStream._from_owner(_native.IrStreamHandle(), agreement)
+        owner = _native.IrStreamHandle()
+        owner_pointer = _ctypes.byref(owner)
+        open_diagnostic, close_diagnostic = _SnapshotDiagnostic(), _SnapshotDiagnostic()
+        open_native = _native.ams_mel_ir_stream_open_v2
+        args = (_ctypes.byref(bundle.raw), _ctypes.byref(raw), owner_pointer, *open_diagnostic.args)
+        self._require_open()
+        status = open_native(self._owner, *args)
+        if (status == _native.AMS_MEL_OK) != bool(owner):
+            raise open_diagnostic.ownership_error(status, "stream open status and handle disagree")
+        try:
+            open_diagnostic.check(status)
+            stream._owner.value = owner.value
+        except BaseException as primary:
+            if status == _native.AMS_MEL_OK:
+                try:
+                    close_status = stream._close_function(owner_pointer, *close_diagnostic.args)
+                    close_diagnostic.check(close_status)
+                    if owner:
+                        raise close_diagnostic.ownership_error(close_status, "stream Close did not consume its handle")
+                except BaseException as cleanup:
+                    raise primary from cleanup
+            raise
+        return stream
 
     def open_instrumentation_channel(
         self, config: InstrumentationConfig,
