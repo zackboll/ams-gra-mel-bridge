@@ -40,8 +40,13 @@ static int retire_completion_workers(void)
     ams_mel_status_t result = ams_mel_shutdown(0U, diagnostic, sizeof diagnostic, NULL);
     if (result == AMS_MEL_TIMEOUT && !strstr(diagnostic, "loader references"))
         result = ams_mel_shutdown(30000U, diagnostic, sizeof diagnostic, NULL);
-    if (result == AMS_MEL_OK || (result == AMS_MEL_TIMEOUT && strstr(diagnostic, "loader references")))
+    if (result == AMS_MEL_OK) return 1;
+    if (result == AMS_MEL_TIMEOUT && strstr(diagnostic, "loader references")) {
+        /* Visible, not concealed: retained workers are not joined. */
+        fprintf(stderr, "NATIVE-QA-007: shutdown fence not established at exit "
+                        "(retained provider graph): %s\n", diagnostic);
         return 1;
+    }
     fprintf(stderr, "completion workers not retired at exit: status=%d %s\n", (int)result, diagnostic);
     return 0;
 }
