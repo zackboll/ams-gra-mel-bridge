@@ -4916,6 +4916,7 @@ public:
     explicit MockHealthStatusChannel(std::string scenario) : scenario_{std::move(scenario)} {}
     ~MockHealthStatusChannel() override
     {
+        if (scenario_ == "health-detach056c-boundaries") c2_send_boundary(13U);
         if (lf_routed_) emit_lf = {};
         if (lf_) lf_(*this, nullptr); // retained even after refusal or throw
         nuc_.finish(*this, scenario_);
@@ -4960,7 +4961,7 @@ public:
     Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
         if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true);
         return Return::NotSupported; }
-    Return enable() override { enabled_=true;record("health_enabled");if(channel_lifecycle_fixture(scenario_))return lifecycle_enable(scenario_);standalone_enable_hook();if(lf_)publish_lf(++lf_enables_);return scenario_=="health-enable-fail"?Return::Fail:Return::Success; }
+    Return enable() override { enabled_=true;record("health_enabled");if(channel_lifecycle_fixture(scenario_))return lifecycle_enable(scenario_);standalone_enable_hook();if(lf_)publish_lf(++lf_enables_);if(scenario_=="health-detach056c-example") (void)mock_completion_release_family(1U, 1U);return scenario_=="health-enable-fail"?Return::Fail:Return::Success; }
     Return disable() override { enabled_=false;record("health_disabled");if(standalone_disable_scenario(scenario_))return standalone_disable(scenario_,4U);if(scenario_=="health-metadata-nonquiescing-disable"){const char* base=std::getenv("AMS_MEL_TEST_HEALTH_CALLBACK_BARRIER");if(!base)std::abort();wait_for_file(std::string{base}+".entered");record("disable_returned_with_health_callback_active");}return scenario_ == "common-meta-disable-fail" ? Return::Fail : Return::Success; }
     irmel::ChannelCapability getCapabilities() const override
     {
@@ -8637,8 +8638,22 @@ private:
 public:
     Return detachChannel(std::shared_ptr<irmel::Channel> channel) override
     {
-        if (instance_ == "stacked-detach056-boundaries" || instance_ == "c2-detach056b-boundaries")
+        if (instance_ == "stacked-detach056-boundaries" || instance_ == "c2-detach056b-boundaries" ||
+            instance_ == "health-detach056c-boundaries")
             c2_send_boundary(14U);
+        if (!detach_failed_ && (instance_.starts_with("health-detach056c-return-") ||
+                                instance_ == "health-detach056c-throw")) {
+            if (!std::dynamic_pointer_cast<MockHealthStatusChannel>(channel)) std::abort();
+            detach_failed_ = true;
+            record("channel_detach_failed");
+            if (instance_.ends_with("throw")) throw std::runtime_error("mock Health detach exception");
+            if (instance_.ends_with("bad-pointer")) return Return::BadPointer;
+            if (instance_.ends_with("not-supported")) return Return::NotSupported;
+            if (instance_.ends_with("not-implemented")) return Return::NotImplemented;
+            if (instance_.ends_with("unknown")) return static_cast<Return>(0x80000051U);
+            if (instance_.ends_with("max")) return static_cast<Return>(UINT32_MAX);
+            std::abort();
+        }
         if (channel_lifecycle_fixture(instance_)) {
             const auto attached = lifecycle_channel_.lock();
             if (!attached || attached != channel || attached.owner_before(channel) ||

@@ -3633,6 +3633,14 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_close_with_result_v1(
     ams_mel_ir_c2 **c2, ams_mel_ir_detach_result_v1 *result,
     ams_mel_ir_detach_observation **observation) AMS_MEL_NOEXCEPT;
 
+/* Same passive per-attempt observation for the typed Health owner. Uses
+ * ams_mel_ir_health_close ownership, registration guards and receiver cleanup.
+ * Only deferral behind admitted work populates the initially NULL observation.
+ * Serialize owner use; the observation owns no provider resources. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_health_close_with_result_v1(
+    ams_mel_ir_health **health, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) AMS_MEL_NOEXCEPT;
+
 /* Opt-in attachment with a pinned StackedImageListener. No standalone listener
  * registration exists. The ordinary Image callback is the upstream no-op.
  * Use existing Channel Buffer registration (1..64 buffers) before Enable.
