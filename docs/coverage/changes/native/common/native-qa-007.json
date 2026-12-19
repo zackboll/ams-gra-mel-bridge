@@ -1,0 +1,111 @@
+{
+  "task": "native-qa-007",
+  "reason": "Facade-service revalidation of bounded production shutdown thread retirement. Completion workers publish completion separately from retirement and, where a Linux thread pidfd is available, shutdown waits for kernel thread exit with ppoll on the single monotonic deadline and retires the worker with pthread_tryjoin_np; otherwise the unchanged pthread_clockjoin_np wait is used. Records still exist from before pthread_create until a successful join. The shared NATIVE-QA-002 test exit wrapper additionally establishes the production fence and is applied to every test executable; the production regression gains multi-worker, concurrent-deadline and repeated-retirement cases. Predecessors preserve the affected IDs of irmel-ada-049 (shutdown regression) and native-qa-005 (CMakeLists). No ABI, export, header, coverage status, denominator or qualification change.",
+  "qualification": "GCC 14.2 and Clang 19.1.7 Debug/Release full native suites; production shutdown suite in ten configurations with both retirement paths; ASan, UBSan and GCC/Clang TSan focused repetitions and the repository-wide GCC TSan inventory recorded in docs/native-qa-007-shutdown-thread-accounting.md. Mock-provider qualification only.",
+  "evidence": "docs/native-qa-007-shutdown-thread-accounting.md",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/src/shutdown.cpp",
+      "unit": "@context",
+      "sha256": "90aa077b9ad595329a9a4bf61c8b3c49897ac546b5062f1bc3758cce7856d861",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    },
+    {
+      "path": "native/src/shutdown.cpp",
+      "unit": "ams_mel_shutdown",
+      "sha256": "1ccd8211db5f0d92fcc16c82066c0ea05ffc54eec54ad950036abbb7da6c4840",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    },
+    {
+      "path": "native/src/shutdown.cpp",
+      "unit": "namespace ams_mel::internal.launch_completion",
+      "sha256": "97e1a97e10734f8954564ebab00e7f3aefca3d65b460348bf7700b6f4d244888",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    },
+    {
+      "path": "native/src/shutdown.cpp",
+      "unit": "namespace.reap_ready",
+      "sha256": "9f346924c2f68fbcc4df1cb2178062fdb30c88fa85922b5a02c8444189f5d06d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    },
+    {
+      "path": "native/src/shutdown.cpp",
+      "unit": "namespace.run_completion",
+      "sha256": "2f4dd27044deab705c0ffabf57a681f71fca4baca2c0d28ee89df567f3e61f4c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "file",
+      "sha256": "cd778106e561ccc8011ad9d8f872ccff3f755dbe61f96d34443a0bf5bc8e350b",
+      "predecessors": [
+        "native-qa-005"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "native/tests/manual/native_qa_003_shutdown.c",
+      "unit": "file",
+      "sha256": "3c07abd1da54a5362f3f430658130d495c16ec653ddd1a15c18ee06857196572",
+      "predecessors": [
+        "irmel-ada-049"
+      ],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    }
+  ]
+}
