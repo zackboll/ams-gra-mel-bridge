@@ -38,6 +38,8 @@ class AbiTests(unittest.TestCase):
         for fn, args in (
             (_native_ir.ams_mel_ir_stacked_close_with_result_v1,
              [pointer(_native_ir.IrStackedHandle), pointer(raw), pointer(handle)]),
+            (_native_ir.ams_mel_ir_c2_close_with_result_v1,
+             [pointer(_native_ir.IrC2Handle), pointer(raw), pointer(handle)]),
             (_native_ir.ams_mel_ir_detach_observation_read_v1, [handle, ctypes.c_uint32, pointer(raw)]),
             (_native_ir.ams_mel_ir_detach_observation_close_v1, [pointer(handle)]),
         ):
