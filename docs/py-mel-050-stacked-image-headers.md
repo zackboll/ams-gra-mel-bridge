@@ -1,8 +1,11 @@
 # PY-MEL-050 — Safe Python StackedImage header acquisition
 
 Starting main: `7fcc8e226df5a2bc36f1b2cc8df1349a2813f51d`, tree
-`84548d4160deb767641681ef9e7679f6e933eaef`. This is also the incorporated
-main for the implementation.
+`84548d4160deb767641681ef9e7679f6e933eaef`. Incorporated main (ordinary merge,
+PR #356 IRMEL-ADA-056): `4dc0e5ba7b38e0f10fe705d2c61c3bf657310666`, tree
+`ab1121d06dfcb063c04a1bedca7a6fd02fc78aa4`. Qualified implementation:
+`d86f816c51f7014e1c7656b0c1ea7fbc3df63314`, tree
+`6292fa63973e1c644eeb32601544edcad3c58fa2`.
 
 `Session.open_stacked_channel_with_listener(config, queue_capacity)` installs
 the native listener during attachment. `Session.open_stacked_channel(config)`
@@ -98,3 +101,107 @@ header representation remains partial in the coverage model because the
 required nested Common `UCI_ID` representation is not independently audited
 as complete for Python. No Common representation, Buffer operation, Image
 acquisition profile, or unrelated declaration is promoted.
+
+## Qualification — frozen implementation
+
+Linux x86-64; GCC/GNAT 14.2.0, Clang 19.1.7, Python 3.13.5, Rust 1.98.1,
+Alire 2.1.1. Logs, exit markers, exact commands and driver scripts are under
+`/tmp/py-mel-050.rS9yRB` (`logs/` for the qualified candidate, `round1/` for
+the pre-merge campaign). Changed implementation: `python/ams_mel/_stacked.py`,
+`_session.py` and `ir.py`. Tests: `test_ir_stacked_headers.py`, one surface
+assertion in `test_ir_stacked_foundation.py`, the Python reference regression
+and the test-only mock variant. Also the workflows page, the example, this note
+and one coverage record. Production native, Ada and Rust sources, raw ctypes,
+vendored headers, pins and CI are unchanged.
+
+### Focused evidence and negative controls
+
+Compiled mock (`test_ir_stacked_headers.StackedHeaderTests`): capacity 1 and 64
+with exact config/identity forwarding (`lifecycle051:stacked-listener:success`),
+one attachment, no implicit Enable or Buffer registration; refusal and rollback
+(`stacked-not-advertised`, `stacked-attach-null`, `stack-listener-refused`,
+releasing `stacked-wrong-concrete`); every field and both labels including
+non-ASCII, uint8/uint16/uint32 extremes, zeros, independent bit/pixel depth and
+two distinct headers (`stack-listener:rich`); poll, bounded timeout, FIFO,
+full-queue drop, Disable/drain/`STREAM_STOPPED`, the native 64-Buffer limit
+and Enabled registration refusal (`stack-listener-thread:fifo`, `:rich`);
+malformed, reentrant and overflow delivery publish no extra header; Buffer
+release precedes publication; common metadata coexists and is not consumed;
+headers survive header, channel and Session Close and provider unload.
+Retained provider graphs (`stack-listener:fail`, `:throw`,
+`stacked-open-detach-fail`) run in isolated subprocesses and are never released
+by Python. **Injected private boundary** fixtures
+(`StackedHeaderBoundaryTests`): reentrant Session/channel closure, construction
+failure before dispatch, contradictory status/handle pairs (no Close), malformed
+diagnostics, View failure, null/overflow/oversized/NUL label spans, invalid
+UTF-8, values beyond the mock's uint16 storage, constructor failure with and
+without cleanup failure, and failed, retained or replaced header Close.
+
+Five isolated mutations of disposable package copies (`mutations.py`) each
+passed their control and failed as mutant: an omitted field (dead-pixel mask),
+incorrect label copy, missing header Close, and missing final Session and
+channel ownership checks. The repository never contained mutated code.
+
+### Gates on the qualified implementation
+
+| Command | Result |
+| --- | --- |
+| `CTEST_PARALLEL_LEVEL=6 make check` | Exit 0; build isolation, 22 shutdown and 1506 native CTests, Ada format/tests, newlines, whitespace |
+| `make -o test-native test-python` | Exit 0; 1501 tests and package bytecode |
+| `CARGO_BUILD_JOBS=8 make -o test-native test-rust` | Exit 0; 1178 passed, 19 ignored |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | Exit 0 / 0 |
+| `python3 -W error -m compileall -q python/ams_mel python/tests python/examples` | Exit 0 |
+| `make test-policy` (includes `check-mel-api-coverage` and `check-ir-api-coverage`) | Exit 0 |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta`; `make generate-mel-api-coverage` | Exit 0 / 0 |
+| `scripts/check_doc_source_integrity.py`; `scripts/check_final_newlines.py`; `git diff --check`; clean tree | Exit 0 each |
+| Pinned docs build (GNAT 16.1.0, GNATdoc 26.0.0, enhancer 0.1.8) and standalone manifest verify | Exit 0 / 0; manifest `d05f5f2109e6d7698ff111656d409e065b08f41ee2912b5c2d7babffec23f7a6` |
+| `scripts/qualify_python_reference.py` against the Release candidate library | Exit 0; 71 sources, 302 public module exports |
+
+Sanitizers: separate Clang 19 Debug/Ninja tree, `-fsanitize=address,undefined
+-fno-sanitize-recover=all -shared-libasan`, no suppressions. Leak-enabled
+releasing lanes passed: native listener contracts 5/5, 19 Python tests and the
+example. Leak detection was disabled only for retained-ownership lanes: native
+`:fail`/`:throw` 2/2 and the Python retained-subprocess test.
+
+Production ABI: main and candidate were independently configured with
+`-DAMS_MEL_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release`. The binaries are
+byte-identical (SHA-256 `dad5b653aed0a30458868de1d030d26d5eb8cf3ddad49cada1f132e43b3fc9b6`)
+with 390 `AMS_MEL_0.1` functions matching the export map, SONAME
+`libams_mel_c.so.0`, unchanged NEEDED entries, no RPATH/RUNPATH and no test
+exports.
+
+### Coverage delta (against `4dc0e5b`)
+
+Only Python layer cells change: `onImageStack` raw_binding_only → partial
+(mock_profile); `StackFrameHeader` missing → partial (mock_profile, 25 facets);
+the StackedImage acquisition limitation broadens within partial; and the
+derived `StackedImageListener` interface roll-up becomes partial. Complete
+counts are unchanged: IR operations 64/84, inherited 38/56, representations
+13/117, interfaces 1/12, acquisition profiles 2/10; pooled operations 66/311,
+representations 18/320. No denominators, exclusions, qualifications on other
+layers, or unrelated regressions change.
+
+### Main reconciliation and preserved failures
+
+The first campaign on `7b146dc` (logs in `round1/`) failed `make check` and the
+final-newline gate because three new files lacked final newlines; this was
+corrected. Main then advanced to `4dc0e5b` (typed StackedImage detach
+observations, three new exports and a mock change). After the ordinary merge,
+only the coverage checkpoint for `native/tests/mock_provider.cpp` needed a new
+predecessor; the cited listener/header native units are unchanged. Every gate
+was rerun on the merged candidate rather than reusing pre-merge evidence.
+
+During the focused regression run, `test_stacked_keepalive_throw` (subprocess
+SIGABRT) and `test_mono8_versioned_and_legacy_keep_one_fifo` (unknown image
+type instead of `TIMEOUT`) failed intermittently. Both reproduced on unchanged
+`7fcc8e2` Python sources with an independently built main facade and mock
+(`baseline-independent.log`). Neither is corrected here; the full Python gate
+passed on the qualified candidate without changing those tests.
+
+### Limitations
+
+Mock-provider qualification only: no real provider, Squall or hardware. No
+stack pixel acquisition, decoding, layout interpretation, multiband, or new
+listener machinery. No callback quiescence, implicit unregistration or physical
+teardown is promised. Complete header representation credit awaits a Common
+`UCI_ID` audit.
