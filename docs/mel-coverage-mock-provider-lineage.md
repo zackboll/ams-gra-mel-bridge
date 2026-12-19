@@ -66,6 +66,39 @@ No runtime qualification or new coverage credit is claimed.
   decisions and their interface roll-up as the only changes. This is not a
   substitute for the exact-main gate and must not be used to mark it passed.
 
-The repair is for independent review, not for merge while the exact-base
-check is blocked. No validator, CI configuration or branch protection was
-changed. No native or language suites were rerun for the evidence-only patch.
+These were the results for the evidence-only proposal `b1f8b64`, before
+exact-base support. The failure and the older-base diagnostic remain recorded;
+neither is a substitute for the exact-main qualification below.
+
+## Exact-base reconciliation
+
+The historical delta ordinarily resolves the task subset present at the base
+and projects its decisions. Here the source fork fails `mel_changes.tip`
+before the projection: the join is a *new* task and is correctly absent from
+that subset. Neither an older base nor a choice of one source tip is valid.
+
+`mel_reconciliation` is an explicit, reviewed exception for the one frozen
+commit and tree in this note, not a switch to waive conflicting evidence.
+It independently compares the two base records with their Git objects at
+the original review commits and hashes those commits' source bytes. It
+checks baseline source bytes, the same source in the candidate commit and
+checkout, and the pinned blob of the existing join. It validates the source
+graph to require the exact two conflicting live tips and the exact union of
+25 affected IDs. The join must be source-only and single-scope. Additional
+task records are not allowed in this repair.
+
+The checker exports the exact base from Git without running its scripts,
+adds only the pinned record and its evidence note to the temporary snapshot,
+and runs the **full strict coverage validator** there. An unrelated fork,
+stale source fingerprint, invalid decision or broken frozen input still
+fails. The independently validated candidate ledger must equal that
+reconstructed baseline ledger in full. The report still names the original
+base, and ordinary validation and all other historical bases follow their
+existing paths. No historical evidence, runtime inputs or CI definitions
+were changed.
+
+The integration tests use immutable Git objects and a synthetic hosted PR
+merge with the exact two parents. They exercise a valid repair and reject a
+wrong base/tree, changed record, wrong source digest, bad live-tip lists,
+missing or extra affected IDs, extra scope or decision claims, unrelated task
+records, and a stale unrelated source in the independent baseline snapshot.
