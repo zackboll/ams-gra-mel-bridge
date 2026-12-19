@@ -2006,31 +2006,6 @@ if(AMS_MEL_BUILD_TESTS)
         add_test(NAME unload_quiescence_${case} COMMAND test_unload_quiescence ${case})
         set_tests_properties(unload_quiescence_${case} PROPERTIES TIMEOUT 60)
     endforeach()
-
-    # NATIVE-QA-002: every compiled-C contract executable that links the
-    # contract-test facade waits for exit-time provider-unload quiescence
-    # after main returns (see tests/unload_quiescence.c). One shared wrapper,
-    # not a per-test or per-family workaround.
-    add_library(ams_mel_test_unload_quiescence STATIC tests/unload_quiescence.c)
-    target_compile_features(ams_mel_test_unload_quiescence PRIVATE c_std_11)
-    set_target_properties(ams_mel_test_unload_quiescence PROPERTIES C_EXTENSIONS OFF)
-    # The wrapper calls into the facade: link it ahead of the facade so GNU ld
-    # with --as-needed (GCC default on Debian) resolves the probe.
-    target_link_libraries(ams_mel_test_unload_quiescence PUBLIC ams_mel::ams_mel_c)
-    ams_mel_warnings(ams_mel_test_unload_quiescence)
-    get_property(ams_mel_all_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
-    set(ams_mel_unload_wrapped 0)
-    foreach(candidate IN LISTS ams_mel_all_targets)
-        get_target_property(candidate_type ${candidate} TYPE)
-        get_target_property(candidate_links ${candidate} LINK_LIBRARIES)
-        if(candidate_type STREQUAL "EXECUTABLE" AND candidate_links AND
-           "ams_mel::ams_mel_c" IN_LIST candidate_links)
-            target_link_libraries(${candidate} PRIVATE
-                -Wl,--wrap=main ams_mel_test_unload_quiescence)
-            math(EXPR ams_mel_unload_wrapped "${ams_mel_unload_wrapped} + 1")
-        endif()
-    endforeach()
-    message(STATUS "NATIVE-QA-002 unload quiescence wrapper: ${ams_mel_unload_wrapped} executables")
 endif()
 
 install(TARGETS ams_mel_c EXPORT ams_mel_cTargets
@@ -2110,4 +2085,30 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_rf_job_user_context mock_rf_provider)
     ams_mel_warnings(test_rf_job_user_context)
     add_test(NAME rf-job-user-context COMMAND test_rf_job_user_context)
+
+    # NATIVE-QA-002: every compiled-C contract executable that links the
+    # contract-test facade waits for exit-time provider-unload quiescence
+    # after main returns (see tests/unload_quiescence.c). One shared wrapper,
+    # not a per-test or per-family workaround. NATIVE-QA-007: applied after
+    # the last test executable is declared, so no later target is missed.
+    add_library(ams_mel_test_unload_quiescence STATIC tests/unload_quiescence.c)
+    target_compile_features(ams_mel_test_unload_quiescence PRIVATE c_std_11)
+    set_target_properties(ams_mel_test_unload_quiescence PROPERTIES C_EXTENSIONS OFF)
+    # The wrapper calls into the facade: link it ahead of the facade so GNU ld
+    # with --as-needed (GCC default on Debian) resolves the probe.
+    target_link_libraries(ams_mel_test_unload_quiescence PUBLIC ams_mel::ams_mel_c)
+    ams_mel_warnings(ams_mel_test_unload_quiescence)
+    get_property(ams_mel_all_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    set(ams_mel_unload_wrapped 0)
+    foreach(candidate IN LISTS ams_mel_all_targets)
+        get_target_property(candidate_type ${candidate} TYPE)
+        get_target_property(candidate_links ${candidate} LINK_LIBRARIES)
+        if(candidate_type STREQUAL "EXECUTABLE" AND candidate_links AND
+           "ams_mel::ams_mel_c" IN_LIST candidate_links)
+            target_link_libraries(${candidate} PRIVATE
+                -Wl,--wrap=main ams_mel_test_unload_quiescence)
+            math(EXPR ams_mel_unload_wrapped "${ams_mel_unload_wrapped} + 1")
+        endif()
+    endforeach()
+    message(STATUS "NATIVE-QA-002 unload quiescence wrapper: ${ams_mel_unload_wrapped} executables")
 endif()
