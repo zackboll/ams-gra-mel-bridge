@@ -82,3 +82,54 @@ Scheduling, Track and ordinary Image (including control-only and acquisition
 profiles) remain to be implemented and independently qualified. No operation,
 representation, exposure, denominator, exclusion or qualification promotion
 is claimed.
+
+## Qualification
+
+The frozen implementation is `7ae314f5d742ad8caf6e486ab1ebc016f882d159`
+(tree `0ff72b618a7ce34604b28cc39dc011ad42444799`), based on refreshed main
+`63ea7b2cfd2a657c27e6b5637e6d44cc5db11a80` (tree
+`7af0f6b8317ee481348256798f097b17527d1ff4`), which incorporates #356 and #358.
+At intake, #351 shared the mock and CMake test registration files but was
+not merged. NATIVE-QA-002 through NATIVE-QA-005 infrastructure present on
+main was used without changing shutdown or sanitizer policy. Logs, including
+first attempts, are under `/tmp/irmel-ada-056c-qa`.
+
+| Gate | Measured result |
+| --- | --- |
+| `make test-native` | 1,543/1,543, including 21 new process-isolated C11 cases. The draft full run was 1,541/1,542: the mock boundary was inadvertently armed to throw. A focused draft rerun then exposed an omitted `Cleanup_Pending` in the first snapshot. Both issues were corrected before the freeze. |
+| `make test-ada` | Passed, including the production-linked public detach example (Health immediate refusal and explicit retry, pending/terminal deferred results, and observation/Health-owner finalization). |
+| `alr -n -C ada build` and `alr -n -C ada/tests run` | Passed in a detached worktree of the frozen implementation. |
+| Python `-W error -m unittest discover -s python/tests -v` and `compileall` | 1,501 passed on the first full run against immutable copies of the test facade and mock DSOs. The focused IR ABI module passed 43/43. |
+| `cargo test --locked --offline --manifest-path rust/Cargo.toml --workspace` | 1,178 passed, 19 ignored, zero failed. `cargo fmt --manifest-path rust/Cargo.toml --all -- --check` passed. |
+| Release production shutdown (`AMS_MEL_BUILD_TESTS=OFF`, `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`) | 22/22 after using immutable mock paths. First configure omitted the required DSO paths; the first runnable attempt failed at provider load because a concurrent Ada build reset the mutable test tree. Neither failure is counted as a pass. |
+| ABI and layout | Main/candidate production `nm -D` and `readelf`: 391 → 392 versioned symbols; only `ams_mel_ir_health_close_with_result_v1@@AMS_MEL_0.1`. No removals or SONAME/version changes. Strict C11 signature/layout probe and ctypes and Rust sys assertions agree on 20 bytes, alignment 4 and offsets 0/4/8/12/16. |
+| Ada formatting and annotation checks | `make format-ada`, `make check-ada-format`, and `make check-ada-docs-changed` passed; one changed public declaration, zero annotation gaps. |
+| Pinned `docs_ci.py build` and `verify --manifest-sha` | Passed on the frozen implementation: manifest `c9c56659863641abe6098387f0e11c7117b605a34ffe7ced9f1889c0369e866a`, 3,486 payload files, 5,790/5,802 documented elements and 127 informational GNATdoc warnings. |
+| Clang 19 ASan and ASan+UBSan | 22/22 in each configuration, three runs per case, leak detection enabled, with only the Health detach cases and shared layout probe selected. |
+| Clang 19 TSan | 18/22 passed all three repetitions. `pending`, `discard`, `boundaries`, and `deferred-disable` reported completed worker thread leaks from `launch_completion`, not data races. The same configuration on unchanged main reproduced the thread-leak class in four existing Health completion cases (`parent-attached`, `parent-enabled`, `finish-exception`, `deferred-detach-fail`); the LFStatus reentry control passed. See [NATIVE-QA-004](native-qa-004-tsan-c11-threads.md). No suppression, workaround, or qualification waiver. |
+
+The uncertainty case uses the existing Health finish failpoint: the common
+request reports failed cleanup; the observer reaches `Uncertain` rather than
+remaining pending or manufacturing a Return. It verifies zero detach and
+Disable calls and the existing retained graph. Separate deterministic cases
+hold detach and the Health destructor to verify `In_Progress` and an exact
+Return before terminal cleanup. The receiver case keeps base, LFStatus, NUC,
+and common CommsTest queues alongside a held future. LFStatus registration
+reentry independently defers Close without an inherited future. Terminal
+observations are read again after successful mock DSO unload; Poll, Wait and
+observer disposal are checked against provider call counts.
+
+The exact-base coverage gate (`MEL_BASE=origin/main make
+check-mel-api-coverage-delta`) failed before comparison on the two contradictory
+`native/tests/mock_provider.cpp` checkpoints already on main. PR #359 is a
+separate, source-only reconciliation and was open at qualification. As a
+diagnostic, generating the integrated ledger on #359 head
+`b1f8b6411fe7260957cf571a3aac8927a74e8ead` and comparing it with the candidate
+using `mel_delta.delta` yields exactly two limitation changes (native and Ada
+detach), no promotions, regressions, denominator, exclusion, or qualification
+changes. The candidate ledger SHA-256 is
+`5b7e249c0a68a52576544a2356c82aaaf0167ec36c74a8c5890dcddc1821f897`.
+Ada IR remains 76/84 complete operations (7 partial, 1 missing), 114/117
+complete representations and 56/56 complete inherited exposures. The official
+gate is still blocked; the diagnostic is not a replacement. Independent
+manual technical review is required.
