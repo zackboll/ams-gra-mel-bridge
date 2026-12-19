@@ -8,9 +8,9 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "file",
-      "sha256": "be5f6f0542379dec89428045ddd142af34400a80af1e8216fb2f1a1f8769115d",
+      "sha256": "6b7dd5f3c214022e4cfc537ac1c8e50750a074c4d27d9d620a9230587d9b48fa",
       "predecessors": [
-        "py-mel-049-float32-image-acquisition"
+        "mel-coverage-mock-provider-lineage"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
@@ -124,9 +124,9 @@
     {
       "path": "native/CMakeLists.txt",
       "unit": "file",
-      "sha256": "6f742ba35d1488e5062a54c4e0a17bc9c43a0e42860703aedd0b56fdf537ea7f",
+      "sha256": "ceaf3541a285d641d1f10eb214d15a44876a4ddb3de3b537bbdc95027e8f4229",
       "predecessors": [
-        "native-qa-005"
+        "irmel-ada-056b"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
