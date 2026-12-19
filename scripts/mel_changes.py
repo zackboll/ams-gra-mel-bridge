@@ -45,8 +45,8 @@ def read(folder):
     return tasks
 
 
-def tip(key, nodes, *, shared_source=False, declaration=False):
-    """A fork has no winner until a node explicitly joins all competing tips."""
+def lineage(key, nodes):
+    """Check all predecessor edges and return ancestors and live tips."""
     parents = {}
     for name, node in nodes.items():
         refs = node['predecessors']
@@ -62,7 +62,12 @@ def tip(key, nodes, *, shared_source=False, declaration=False):
             earlier = set().union(*(ancestors[r] for r in refs))
             require(not earlier & refs, 'redundant reconciliation: '+name)
             ancestors[name] = earlier | refs
-    leaves = nodes.keys() - set().union(*ancestors.values())
+    return ancestors, nodes.keys() - set().union(*ancestors.values())
+
+
+def tip(key, nodes, *, shared_source=False, declaration=False):
+    """A fork has no winner until a node explicitly joins all competing tips."""
+    ancestors, leaves = lineage(key, nodes)
     if declaration:
         def review(name):
             return {k: nodes[name][k] for k in ('sha256', 'dependencies')}
