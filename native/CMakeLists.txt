@@ -120,7 +120,8 @@ if(AMS_MEL_BUILD_SHUTDOWN_REGRESSION)
     ams_mel_warnings(test_production_shutdown)
     foreach(case IN ITEMS poll ready pending unscheduled unload retirement retained retained-detach
             multi image reentry image-buffer image-buffer-retained unpacked unpacked-retained float32-lease
-            los3d-image-reentry los3d-image-refusal los3d-stacked-reentry los3d-stacked-refusal lf-reentry lf-refusal)
+            los3d-image-reentry los3d-image-refusal los3d-stacked-reentry los3d-stacked-refusal lf-reentry lf-refusal
+            workers workers-concurrent repeated)
         add_test(NAME production_shutdown_${case} COMMAND test_production_shutdown
             "${AMS_MEL_SHUTDOWN_IR_MOCK}" "${AMS_MEL_SHUTDOWN_RF_MOCK}" ${case})
         set_tests_properties(production_shutdown_${case} PROPERTIES TIMEOUT 25)
