@@ -339,7 +339,104 @@ package AMS.MEL.IR is
    --  Keeping a view does not keep the resource it references open. Typed-family
    --  conversions and common operations enforce that resource's lifetime/state.
 
+   type Close_Disposition is
+     (Owner_Absent, Owner_Rejected, Owner_Retained, Owner_Consumed, Owner_Unknown);
+   --  Public owner disposition for this Close, independent of provider return.
+   --  @enum Owner_Absent No public owner existed at entry.
+   --  @enum Owner_Rejected Lifecycle guard refused Close without changing admission.
+   --  @enum Owner_Retained Admission ended, but the public owner remains for explicit Close.
+   --  @enum Owner_Consumed The public handle was cleared, possibly before physical cleanup.
+   --  @enum Owner_Unknown No observation is available to identify an owner disposition.
+
+   type Detach_State is
+     (Not_Attempted, Pending, In_Progress, Returned, Provider_Exception, Uncertain, Unavailable);
+   --  Evidence of provider invocation for one Close attempt.
+   --  @enum Not_Attempted No detach invocation for this snapshot.
+   --  @enum Pending Deferred cleanup has not yet reached detachment.
+   --  @enum In_Progress Cleanup has reached the provider call boundary but no result is visible.
+   --  @enum Returned The provider returned an exact code, not necessarily success.
+   --  @enum Provider_Exception The provider detach invocation threw without returning a code.
+   --  @enum Uncertain No reliable provider detach result can be determined.
+   --  @enum Unavailable The observation owner is empty or was closed.
+
+   type Detach_Attempt is private;
+   --  Owned observation, with no sentinel for an absent Return.
+
+   function State (Attempt : Detach_Attempt) return Detach_State;
+   --  Distinguish a returned value from a throw, pending, absence and uncertainty.
+   --  @param Attempt Owned provider invocation observation.
+   --  @return Observed state; only Returned has a provider Return.
+
+   function Provider_Return (Attempt : Detach_Attempt) return Interfaces.Unsigned_32;
+   --  Read the provider code, without interpreting undocumented values.
+   --  @param Attempt Owned observation whose State must be Returned.
+   --  @return Exact unsigned Return, including unrecognized values.
+   --  @exception Constraint_Error No provider Return was obtained.
+
+   type Detach_Cleanup is
+     (Not_Observed,
+      Cleanup_Pending,
+      Cleanup_Succeeded,
+      Cleanup_Failed,
+      Cleanup_Retained,
+      Cleanup_Uncertain);
+   --  Aggregate channel cleanup, independent of detach Return and Session lifecycle.
+   --  @enum Not_Observed No bearing on cleanup (e.g. already closed or rejected).
+   --  @enum Cleanup_Pending The identified teardown has yet to finish.
+   --  @enum Cleanup_Succeeded The bridge's channel cleanup completed without a reported failure.
+   --  @enum Cleanup_Failed Cleanup completed with a failure (e.g. failed Disable after detach).
+   --  @enum Cleanup_Retained The bridge kept resources because safe disposal was not established.
+   --  @enum Cleanup_Uncertain The bridge cannot report a reliable terminal cleanup disposition.
+
+   type Detach_Result is record
+      Disposition    : Close_Disposition := Owner_Unknown;
+      Attempt        : Detach_Attempt;
+      Cleanup        : Detach_Cleanup := Not_Observed;
+      Disable_Failed : Boolean := False;
+   end record;
+   --  Copyable snapshot, valid after channel, observation and Session Close.
+   --  Return zero does not certify callback quiescence, provider destruction,
+   --  library unloading, or Session shutdown.
+   --  @field Disposition What happened to the public owner at Close.
+   --  @field Attempt Evidence of detachment, separate from cleanup.
+   --  @field Cleanup The observed channel cleanup status for this Close.
+   --  @field Disable_Failed True if cleanup observed a failed Disable in this or a prior cycle.
+
+   type Detach_Observation is limited private;
+   --  Optional ticket for a single deferred Close attempt. It owns result data
+   --  only, not the channel or its provider. Finalization just discards the ticket.
+
+   function Poll (Observation : Detach_Observation) return Detach_Result;
+   --  Read without waiting for cleanup. Serialize access against observation Close.
+   --  @param Observation Deferred ticket, or an empty owner.
+   --  @return Current snapshot; an empty ticket reports Unavailable.
+   --  @exception Provider_Error The bridge could not read the snapshot.
+
+   function Wait
+     (Observation : Detach_Observation; Timeout_MS : Interfaces.Unsigned_32) return Detach_Result;
+   --  Wait for terminal cleanup, or return the latest snapshot when time expires.
+   --  No cancellation or retry. Do not wait inside a call that itself defers cleanup.
+   --  @param Observation Deferred ticket; serialize access against observation Close.
+   --  @param Timeout_MS Maximum wait in milliseconds; zero polls.
+   --  @return Current snapshot; Cleanup_Pending distinguishes timeout from completion.
+   --  @exception Provider_Error The bridge could not read the snapshot.
+
+   procedure Close (Observation : in out Detach_Observation);
+   --  Discard the ticket without affecting cleanup. An empty owner is a no-op.
+   --  @param Observation Ticket to discard; serialize against all access to it.
+
 private
+   type Detach_Attempt is record
+      Kind : Detach_State := Unavailable;
+      Code : Interfaces.Unsigned_32 := 0;
+   end record;
+   function To_Detach_Result (Raw : AMS.MEL_C_API.IR_Detach_Result_V1) return Detach_Result;
+   type Detach_Observation is new Ada.Finalization.Limited_Controlled with record
+      Handle : aliased AMS.MEL_C_API.Detach_Observation_Handle :=
+        AMS.MEL_C_API.Null_Detach_Observation;
+   end record;
+   overriding
+   procedure Finalize (Observation : in out Detach_Observation);
    function Attach_Image
      (Parent    : Session;
       Config    : Image_Config;
