@@ -10,6 +10,7 @@
 #include "internal/channel_disable.hpp"
 #include "internal/channel_buffer_registration.hpp"
 #include "internal/channel_comms_metadata.hpp"
+#include "internal/ir_detach_observation.hpp"
 
 #include <irmel/library/stacked-image/StackedImageChannel.h>
 #include <irmel/library/stacked-image/StackedImageListener.h>
@@ -954,3 +955,24 @@ extern "C" ams_mel_status_t ams_mel_ir_detach_observation_close_v1(
     delete std::exchange(*observation, nullptr);
     return AMS_MEL_OK;
 }
+
+/* IRMEL-ADA-056B: the same cell and observation for other typed families. */
+namespace ams_mel::internal {
+ams_mel_ir_detach_observation *reserve_detach_observation(std::shared_ptr<void>& cell)
+{
+    auto ticket = std::make_unique<ams_mel_ir_detach_observation>();
+    ticket->snapshot = std::make_shared<DetachSnapshot>();
+    cell = ticket->snapshot;
+    return ticket.release();
+}
+
+void discard_detach_observation(ams_mel_ir_detach_observation *observation) noexcept
+{
+    delete observation;
+}
+
+void publish_detach(const std::shared_ptr<void>& cell, const ams_mel_ir_detach_result_v1& value)
+{
+    static_cast<DetachSnapshot *>(cell.get())->publish(value);
+}
+} // namespace ams_mel::internal

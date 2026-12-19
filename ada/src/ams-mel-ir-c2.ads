@@ -495,6 +495,21 @@ package AMS.MEL.IR.C2 is
    --  Finalization is non-raising. Closing does not cancel provider futures.
    --  @param Channel Owner to close; serialize against all its public operations.
 
+   procedure Close_With_Result
+     (Channel     : in out Control_Channel;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation);
+   --  Use the same lifecycle rules as Close. Return this attempt's exact detach
+   --  outcome and independent cleanup status instead of raising for provider
+   --  refusal, provider throw, Disable failure or a registered-Buffer rejection.
+   --  A retained handle permits the same explicit Close as before. Pending Mode,
+   --  Return, Comms or other C2 requests defer provider work; the observation
+   --  then reports it and owns no channel, metadata receiver or provider.
+   --  @param Channel Typed owner; serialize against all its public operations.
+   --  @param Result Owned snapshot of this Close, not updated later.
+   --  @param Observation Initially empty. Populated only for deferred cleanup.
+   --  @exception Provider_Error The observation slot is occupied or the bridge cannot reserve it.
+
 private
    package US renames Ada.Strings.Unbounded;
    type Control_Config is record

@@ -234,12 +234,47 @@ def submit_navigation(image, report: NavigationReport):
     <code>command_id</code>, <code>channel_id</code> and <code>request_id</code>.
     The reply {{api:CommsTestReport}} contains only command and request IDs; the
     wrapper does not synthesize a reply channel ID.</p>
-    <p>{{api:Session.open_stacked_channel}} creates the StackedImage foundation
-    owner from {{api:StackedConfig}}. Its three fields are attachment identities,
-    with no acquisition storage or stack geometry. {{api:StackedChannel.enable}}
-    is explicit. Complete capabilities, common services and common CommsTest
-    callbacks are available through the implemented interfaces; stacked pixel
-    acquisition and additional stacked metadata are not exposed.</p>
+    <p>{{api:Session.open_stacked_channel}} attaches without a listener.
+    {{api:Session.open_stacked_channel_with_listener}} installs a header listener
+    during attachment and returns the same {{api:StackedChannel}} owner. Both use
+    {{api:StackedConfig}} for the attachment identities and sensor location.
+    Neither opens Buffers or enables the channel. There is no standalone
+    listener registration.</p>
+    <ol>
+      <li>Open with an exact integer queue capacity of 1 through 64. Obtain a weak
+      view with {{api:StackedChannel.channel_view}}.</li>
+      <li>Create 1 through 64 application-owned {{api:HostBuffer}} owners with
+      {{api:Session.open_host_buffer}} on the same Session. Register them through
+      {{api:ChannelView.register_buffer}} before {{api:StackedChannel.enable}}.
+      Queue capacity and the number of Buffers are independent.</li>
+      <li>Use {{api:StackedChannel.receive_header}}. The timeout is uint32 milliseconds;
+      zero polls and expiry reports <code>TIMEOUT</code>. Headers are FIFO; a full
+      queue drops incoming events. The native listener publishes a copied header
+      only after successful return of the corresponding provider Buffer. Python
+      neither returns that checkout nor retries a failed return.</li>
+      <li>Use {{api:ChannelView.disable}}, drain queued headers until
+      <code>STREAM_STOPPED</code>, and explicitly
+      {{api:ChannelView.unregister_buffer}} before closing Buffers and the channel.
+      Close any metadata receiver and weak view as well. If a provider Buffer
+      return fails, the native layer can retain the provider graph; do not
+      assume that unregistration, Close, or physical teardown will succeed.</li>
+    </ol>
+    <p>{{api:StackFrameHeader}} is immutable and has no Close obligation. It
+    carries both complete <code>capability_id</code> and <code>activity_id</code>
+    values (UUID bytes and UTF-8 labels), and the exact <code>stack_id</code>,
+    <code>packed_pixels_size</code>, <code>width</code>, <code>height</code>,
+    <code>dead_pixel_mask</code>, <code>platform_id</code>, <code>stack_depth</code>,
+    <code>txa_fom</code>, <code>bit_depth</code> and <code>pixel_depth</code> fields.
+    The copy remains usable after native header, channel, and Session Close and
+    provider teardown. Packed size and mask are copied fields, not storage
+    descriptors. Stack depth is not a band count, and bit depth and pixel depth
+    are independent. There is no pixel access, stride inference, or stack decoding.</p>
+    <p>Serialize all operations on one StackedChannel, including operations
+    through its views. A view does not keep the channel alive; the typed channel
+    does not depend on the Python Session remaining open. Where supported by the
+    provider, {{api:ChannelView.open_comms_metadata}} can coexist with the header
+    listener; receiving a header does not consume a communication metadata event.
+    No callback quiescence or implicit unregistration is promised.</p>
   </section>
 
   <section id="metadata">

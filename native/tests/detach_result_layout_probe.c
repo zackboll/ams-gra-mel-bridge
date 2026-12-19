@@ -6,10 +6,12 @@
 typedef ams_mel_ir_detach_result_v1 Result;
 typedef ams_mel_ir_detach_observation Observation;
 typedef ams_mel_status_t (*Close)(ams_mel_ir_stacked **, Result *, Observation **);
+typedef ams_mel_status_t (*CloseC2)(ams_mel_ir_c2 **, Result *, Observation **);
 typedef ams_mel_status_t (*Read)(const Observation *, uint32_t, Result *);
 typedef ams_mel_status_t (*Drop)(Observation **);
 
 _Static_assert(_Generic(&ams_mel_ir_stacked_close_with_result_v1, Close: 1, default: 0), "close");
+_Static_assert(_Generic(&ams_mel_ir_c2_close_with_result_v1, CloseC2: 1, default: 0), "c2 close");
 _Static_assert(_Generic(&ams_mel_ir_detach_observation_read_v1, Read: 1, default: 0), "read");
 _Static_assert(_Generic(&ams_mel_ir_detach_observation_close_v1, Drop: 1, default: 0), "drop");
 _Static_assert(sizeof(Result) == 20 && _Alignof(Result) == 4, "detach record layout");

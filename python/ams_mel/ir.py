@@ -254,6 +254,7 @@ from ._health_metadata import (
 )
 
 from ._stacked import (
+    StackFrameHeader,
     StackedChannel,
 )
 from ._scheduling import SchedulingChannel
@@ -586,6 +587,7 @@ __all__ = [
     "HealthStatusChannel",
     "StackedConfig",
     "StackedChannel",
+    "StackFrameHeader",
     "SchedulingConfig",
     "SchedulingChannel",
     "SchedulingScanTask",
