@@ -173,7 +173,7 @@ class AbiDeclarations(unittest.TestCase):
     def test_production_imports_match_their_identities(self):
         abi = Inventory((ROOT / PATH).read_text())
         functions = [n for n, d in abi.declarations.items() if d.kind == 'fn']
-        self.assertEqual(len(functions), 387)
+        self.assertEqual(len(functions), 390)
         self.assertTrue(all(abi.imported(n) == n for n in functions))
         check_exports(abi, (ROOT / 'native/src/exports.map').read_text())
 

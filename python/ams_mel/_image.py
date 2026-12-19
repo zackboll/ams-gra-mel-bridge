@@ -225,9 +225,11 @@ class ImageStream:
     def receive_representation_snapshot(self, timeout_ms: int) -> RepresentationFrameSnapshot:
         """Dequeue one owned :class:`RepresentationFrameSnapshot` with unchanged native bytes.
 
-        Use this method for an explicit Mono10/12/14/16 stream. It also
+        Use this method for an explicit Mono10/12/14/16 or Float32 stream. It also
         accepts legacy Mono8, from the same FIFO as :meth:`receive_snapshot`.
-        The legacy methods refuse higher-depth streams without dequeuing.
+        :meth:`receive` and :meth:`receive_snapshot` refuse higher-depth streams
+        without dequeuing. Float32 pixels are copied as IEEE 754 binary32 bytes
+        in the agreed order, without decoding or byte conversion.
         Control-only Images cannot acquire pixels.
 
         Start explicitly and serialize operations on this Image externally.

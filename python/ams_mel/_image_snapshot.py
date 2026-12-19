@@ -22,10 +22,14 @@ from ._types import ComponentLocation, CoordinateSystem, ImageFlip, PixelFormat
 
 
 class PixelStorageProfile(IntEnum):
-    """Tight, single-band monochrome scalar storage, not a MEL pixel format."""
+    """Tight, single-band monochrome storage: unsigned U8/U16 or IEEE 754 binary32.
+
+    These are bridge storage profiles, not MEL pixel formats.
+    """
 
     TIGHT_U8 = _native.AMS_MEL_IR_TIGHT_U8
     TIGHT_U16 = _native.AMS_MEL_IR_TIGHT_U16
+    TIGHT_F32 = _native.AMS_MEL_IR_TIGHT_F32
 
 
 class PixelByteOrder(IntEnum):
@@ -56,15 +60,17 @@ class PixelBitAlignment(IntEnum):
 class ImageAcquisitionAgreement:
     """Required storage profile, significant bit depth, byte order and bit alignment.
 
-    Explicit acquisition requires :class:`PixelStorageProfile` TIGHT_U16 with
-    LITTLE or BIG :class:`PixelByteOrder`. :class:`PixelBitAlignment` is independent.
-    Depths 10, 12 and 14 require LSB or MSB alignment, and depth 16 requires
-    FULL. All use 16-bit storage. TIGHT_U8 with depth 8, NOT_APPLICABLE and
-    FULL describes an admitted legacy stream, not an explicit open request.
+    Explicit acquisition requires :class:`PixelStorageProfile` TIGHT_U16 or
+    TIGHT_F32 with LITTLE or BIG :class:`PixelByteOrder`. For TIGHT_U16, depths
+    10, 12 and 14 require LSB or MSB :class:`PixelBitAlignment`, and depth 16
+    requires FULL. TIGHT_F32 requires depth 32 and FULL alignment: all 32 bits
+    store the IEEE 754 binary32 encoding, not 32 bits of significand precision.
+    TIGHT_U8 with depth 8, NOT_APPLICABLE and FULL describes an admitted legacy
+    stream, not an explicit open request.
     Other combinations raise ``MelError`` (``INVALID_ARGUMENT``).
 
     The agreement describes the required representation; it is not proof
-    that the provider emits that encoding. No packed formats or Float32.
+    that the provider emits that encoding. No packed formats or arbitrary strides.
     """
 
     profile: PixelStorageProfile
@@ -79,22 +85,31 @@ class ImageAcquisitionAgreement:
         if self.profile is PixelStorageProfile.TIGHT_U8:
             valid = (self.bit_depth == 8 and self.byte_order is PixelByteOrder.NOT_APPLICABLE
                      and self.alignment is PixelBitAlignment.FULL)
-        else:
+        elif self.profile is PixelStorageProfile.TIGHT_U16:
             valid = self.byte_order in (PixelByteOrder.LITTLE, PixelByteOrder.BIG) and (
                 (self.bit_depth in (10, 12, 14) and self.alignment in (PixelBitAlignment.LSB, PixelBitAlignment.MSB))
                 or (self.bit_depth == 16 and self.alignment is PixelBitAlignment.FULL))
+        elif self.profile is PixelStorageProfile.TIGHT_F32:
+            valid = (self.bit_depth == 32 and self.byte_order in (PixelByteOrder.LITTLE, PixelByteOrder.BIG)
+                     and self.alignment is PixelBitAlignment.FULL)
+        else:
+            valid = False
         if not valid:
             raise _local_error(ErrorKind.INVALID_ARGUMENT, "unsupported image acquisition agreement")
 
     @property
     def storage_bits(self) -> int:
         """Bits of storage per scalar, independent of significant bit depth."""
-        return 8 if self.profile is PixelStorageProfile.TIGHT_U8 else 16
+        return {
+            PixelStorageProfile.TIGHT_U8: 8,
+            PixelStorageProfile.TIGHT_U16: 16,
+            PixelStorageProfile.TIGHT_F32: 32,
+        }[self.profile]
 
 
 @dataclass(frozen=True)
 class ImageRepresentation:
-    """Native-admitted agreement and tight row pitch in bytes for this frame."""
+    """Native-admitted agreement and tight row pitch in bytes for the actual frame width."""
 
     admitted: ImageAcquisitionAgreement
     row_pitch_bytes: int
@@ -212,10 +227,12 @@ class RepresentationFrameSnapshot:
 
     Metadata has the same fields and units as :class:`FrameSnapshot`, except
     ``bits_per_pixel`` is the scalar storage width (16 for Mono10/12/14/16,
-    8 for legacy Mono8). Significant depth, order, alignment and row pitch
-    are reported by :class:`ImageRepresentation`. Pixels are the exact
-    unpadded native bytes, with no shifts, scaling or byte swapping. The
-    agreement describes storage, not verified provider encoding.
+    32 for IEEE 754 binary32, 8 for legacy Mono8). Depth, order, alignment and
+    tight row pitch for the actual frame width are reported by
+    :class:`ImageRepresentation`. Pixels are exact, copied ``bytes`` with no
+    decoding, shifts, scaling or byte swapping; signed zeros, infinities and
+    NaN payloads are preserved byte for byte. The agreement describes storage,
+    not verified provider encoding.
 
     Unlike :class:`ImageCheckoutLease`, this value has no Close obligation or
     native memory and remains usable after Image, Session and provider cleanup.
@@ -325,7 +342,7 @@ def _copy_snapshot_fields(
 ) -> _Snapshot:
     if (raw.pixel_format != _native.AMS_MEL_IR_PIXEL_MONO
             or raw.bits_per_pixel != storage_bits or raw.number_of_bands != 1):
-        profile = "Mono8" if storage_bits == 8 else "TIGHT_U16"
+        profile = {8: "Mono8", 16: "TIGHT_U16", 32: "TIGHT_F32"}[storage_bits]
         raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY, f"native snapshot violates the {profile} profile")
     if not raw.width or not raw.height:
         raise _local_error(ErrorKind.PROTOCOL_INCONSISTENCY, "native snapshot dimensions must be positive")

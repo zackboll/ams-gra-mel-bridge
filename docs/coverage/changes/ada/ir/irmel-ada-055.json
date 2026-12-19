@@ -1,0 +1,74 @@
+{
+  "task": "irmel-ada-055",
+  "evidence": "docs/irmel-ada-055-completeness-audit.md",
+  "reason": "Reconcile the remaining Ada IR gaps with the pinned declarations and existing qualification evidence. This source-only audit changes no coverage or qualification decisions.",
+  "qualification": "Offline integrated inventory and unchanged source-unit revalidation. Existing compiled C11 and public Ada mock evidence is cited, not rerun or extended. No provider or hardware qualification.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/tests/test_ir_buffer.c",
+      "unit": "file",
+      "sha256": "f203f322bae334ca00ce2617b91d8c2c009c4491914bcc9260ce43b53c32f00c",
+      "predecessors": ["irmel-ada-052"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ]
+    },
+    {
+      "path": "native/tests/test_image_checkout.c",
+      "unit": "file",
+      "sha256": "6ac8ae17abaddb298933ea3d01bb22a43390d8e48d2848cdb1ef705013df55e9",
+      "predecessors": ["irmel-ada-053"],
+      "affected": ["ir:operation:ams::iface::irmel::Buffer::release()"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_channel_lifecycle_example.adb",
+      "unit": "file",
+      "sha256": "f11a22720a305e9aba9fade9b07153edcb3e744139b4a5fdebfe9f68098a4de5",
+      "predecessors": ["irmel-ada-054"],
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:type:ams::iface::irmel::Config"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_float32_example.adb",
+      "unit": "ams_mel_ir_float32_example",
+      "sha256": "0e8b68f6ad862de9ca50c319103ead5d675c6d2b45d88d2c04ebbec33af7d6b0",
+      "predecessors": ["irmel-ada-049"],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_stack_listener.c",
+      "unit": "file",
+      "sha256": "fc0bb62260135dea04641c7f9265119791a432e49c1641b7133aaac766f6c54c",
+      "predecessors": ["irmel-ada-050-r1"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_nuc.c",
+      "unit": "check_point",
+      "sha256": "cb558c1162c1972b9038c8b069b174090d89a828715524305349eeafeb0584e2",
+      "predecessors": ["baseline"],
+      "affected": ["ir:type:ams::iface::irmel::TempPoint", "ir:type:ams::iface::irmel::NUC_TempData"]
+    }
+  ]
+}

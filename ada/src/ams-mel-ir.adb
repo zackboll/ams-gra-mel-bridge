@@ -447,6 +447,61 @@ package body AMS.MEL.IR is
          Object.Handle := C.Null_Calibration_Status_Request;
    end Finalize;
 
+   function State (Attempt : Detach_Attempt) return Detach_State is
+   begin
+      return Attempt.Kind;
+   end State;
+
+   function Provider_Return (Attempt : Detach_Attempt) return Interfaces.Unsigned_32 is
+   begin
+      if Attempt.Kind /= Returned then
+         raise Constraint_Error with "no provider detach Return was obtained";
+      end if;
+      return Attempt.Code;
+   end Provider_Return;
+
+   function To_Detach_Result (Raw : C.IR_Detach_Result_V1) return Detach_Result is
+   begin
+      return
+        (Disposition    => Close_Disposition'Val (Raw.Owner_Disposition),
+         Attempt        => (Detach_State'Val (Raw.Detach_State), Raw.Provider_Return),
+         Cleanup        => Detach_Cleanup'Val (Raw.Cleanup_State),
+         Disable_Failed => Raw.Disable_Failed = 1);
+   end To_Detach_Result;
+
+   function Wait
+     (Observation : Detach_Observation; Timeout_MS : Interfaces.Unsigned_32) return Detach_Result
+   is
+      Raw : aliased C.IR_Detach_Result_V1;
+   begin
+      if C.IR_Detach_Observation_Read (Observation.Handle, Timeout_MS, Raw'Access) /= C.Success then
+         raise Provider_Error with "could not read deferred detach observation";
+      end if;
+      return To_Detach_Result (Raw);
+   end Wait;
+
+   function Poll (Observation : Detach_Observation) return Detach_Result is
+   begin
+      return Wait (Observation, 0);
+   end Poll;
+
+   procedure Close (Observation : in out Detach_Observation) is
+      Ignored : constant Interfaces.Integer_32 :=
+        C.IR_Detach_Observation_Close (Observation.Handle'Access);
+      pragma Unreferenced (Ignored);
+   begin
+      null;
+   end Close;
+
+   overriding
+   procedure Finalize (Observation : in out Detach_Observation) is
+   begin
+      Close (Observation);
+   exception
+      when others =>
+         Observation.Handle := C.Null_Detach_Observation;
+   end Finalize;
+
    overriding
    procedure Finalize (Object : in out LOS3D_Receiver) is
       Ignored : Interfaces.Integer_32;
