@@ -10,7 +10,7 @@
       "unit": "file",
       "sha256": "be5f6f0542379dec89428045ddd142af34400a80af1e8216fb2f1a1f8769115d",
       "predecessors": [
-        "irmel-ada-053"
+        "py-mel-048-higher-bit-depth-image-acquisition"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
@@ -124,9 +124,9 @@
     {
       "path": "native/CMakeLists.txt",
       "unit": "file",
-      "sha256": "1ff2633371e33fd85e2185df4bfb652f87124b133a6593bd6f533618d9d67721",
+      "sha256": "6f742ba35d1488e5062a54c4e0a17bc9c43a0e42860703aedd0b56fdf537ea7f",
       "predecessors": [
-        "irmel-ada-053"
+        "native-qa-005"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",

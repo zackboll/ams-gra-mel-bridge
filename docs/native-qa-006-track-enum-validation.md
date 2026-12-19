@@ -385,6 +385,49 @@ integration. The previous native results are not attributed to it. R1
 results are kept in separate `/tmp/native-qa-006/r1*` logs and posted to the
 PR, because recording them here would change the commit being verified.
 
+R1 qualified `d9e7526f` against base `86e630d6`; the ledger is
+[PR #351 comment 7856878922](https://github.com/zackboll/ams-gra-mel-bridge/pull/351#issuecomment-7856878922).
+It is not evidence for R2.
+
+### R2: integration with #341, #353 and #352
+
+While R1 was being finalized, `origin/main` advanced to
+`0b90cc0f24cb48fd41ff0d89b03cec36b1b3e983`:
+
+- **#341 (NATIVE-QA-005):** C2 metadata lifetime. Changes native production code
+  (`native/src/ir_c2.cpp`), `native/CMakeLists.txt`, and adds
+  `test_c2_metadata_lifetime.c`.
+- **#353 (IRMEL-ADA-054):** Ada control-contract example and documentation.
+- **#352 (PY-MEL-048):** Python higher-bit-depth image acquisition. Changes the
+  Python implementation and tests.
+
+The merge was ordinary and had no textual conflicts. The only file changed by
+both sides is `native/CMakeLists.txt`, and Git combined it automatically.
+
+**Evidence reconciliation.** With the R1 predecessors, the repository's
+`mel_changes.tip` rejected the merged tree with two errors:
+
+- For `native/CMakeLists.txt`, `native-qa-005` and `native-qa-006` both named
+  `irmel-ada-053`, with different digests.
+- For `native/tests/mock_provider.cpp`, the `py-mel-048-higher-bit-depth-image-acquisition`
+  record joined `irmel-ada-053` with digest `0840a701…`. `native-qa-006` therefore
+  became a second live tip with a different digest.
+
+Only `docs/coverage/changes/native/ir/native-qa-006.json` was changed. The
+digests were recomputed from the merged files:
+
+| File | Effective main tip | New predecessor | Merged digest |
+|---|---|---|---|
+| `native/CMakeLists.txt` | `native-qa-005` (`f3690c13…`) | `native-qa-005` | `6f742ba3…37ea7f` |
+| `native/tests/mock_provider.cpp` | `py-mel-048-higher-bit-depth-image-acquisition` (`0840a701…`) | `py-mel-048-higher-bit-depth-image-acquisition` | `be5f6f05…9115d` (content unchanged by the merge) |
+
+The current validator now resolves both files to a single `native-qa-006` tip
+equal to the merged file. The affected IDs, `changes: []`, the other
+checkpoints, the merged historical records and the validator are unchanged.
+Because #341 changes native production code and #352 changes Python, all native,
+ABI, gate and documentation qualification is rerun on the R2 commit. Results are
+kept in separate `/tmp/native-qa-006/r2*` logs and posted to the PR.
+
 ## Gate results
 
 Run on integration commit `93cb05d4`, sequentially in one worktree, with no
