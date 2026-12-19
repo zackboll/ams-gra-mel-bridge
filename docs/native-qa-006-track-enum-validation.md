@@ -428,6 +428,35 @@ Because #341 changes native production code and #352 changes Python, all native,
 ABI, gate and documentation qualification is rerun on the R2 commit. Results are
 kept in separate `/tmp/native-qa-006/r2*` logs and posted to the PR.
 
+R2 qualified `f66c7585` against base `0b90cc0f`; the ledger is
+[PR #351 comment 7859762647](https://github.com/zackboll/ams-gra-mel-bridge/pull/351#issuecomment-7859762647).
+
+### R3: integration with #354 and #355
+
+`origin/main` then advanced to `7fcc8e226df5a2bc36f1b2cc8df1349a2813f51d`:
+
+- **#354 (IRMEL-ADA-055):** completeness audit. Documentation and a coverage
+  record only.
+- **#355 (PY-MEL-049):** Python float32 image acquisition. Changes the Python
+  implementation, tests and documentation.
+
+Neither changes `native/`, `ada/`, `rust/`, `scripts/` or the `Makefile`. The
+ordinary merge had no conflicts and no file changed on both sides.
+
+**Evidence reconciliation.** `py-mel-049-float32-image-acquisition` joins
+`py-mel-048-higher-bit-depth-image-acquisition` for the whole-file
+`native/tests/mock_provider.cpp` checkpoint with digest `0840a701…`. That made
+`native-qa-006` a second live tip, which the validator rejects. Only this task's
+predecessor for that file was changed, to `py-mel-049-float32-image-acquisition`.
+The merged-file digest is recomputed and unchanged at `be5f6f05…9115d`, because
+the merge does not alter the file. The `native/CMakeLists.txt` checkpoint
+(`native-qa-005` → `6f742ba3…`) is still the single tip.
+
+Native, Ada, Rust and build inputs are byte-identical to R2, so the R2 native
+compiler, sanitizer and ABI results still apply. The gates affected by the new
+Python, documentation and coverage inputs are rerun on R3, and the PR records
+which results were reused and which were refreshed.
+
 ## Gate results
 
 Run on integration commit `93cb05d4`, sequentially in one worktree, with no

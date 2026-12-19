@@ -10,7 +10,7 @@
       "unit": "file",
       "sha256": "be5f6f0542379dec89428045ddd142af34400a80af1e8216fb2f1a1f8769115d",
       "predecessors": [
-        "py-mel-048-higher-bit-depth-image-acquisition"
+        "py-mel-049-float32-image-acquisition"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
