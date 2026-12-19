@@ -174,7 +174,7 @@ class AgreementBoundaryTests(unittest.TestCase):
         with mock.patch.object(n, OPEN) as native:
             for agreement in (None, MONO8, (U16, 12, BIG, MSB)):
                 expect_error(self, INVALID, lambda: self.session.open_image_stream_with_agreement(config(), agreement),
-                             diagnostic=("explicit Image acquisition requires TIGHT_U16" if agreement is MONO8
+                             diagnostic=("explicit Image acquisition requires TIGHT_U16 or TIGHT_F32" if agreement is MONO8
                                          else "agreement must be ImageAcquisitionAgreement"))
             expect_error(self, INVALID, lambda: self.session.open_image_stream_with_agreement(None, MONO12),
                          diagnostic="config must be ImageConfig")

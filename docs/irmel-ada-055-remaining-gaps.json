@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "baseline": {
+    "main": "0b90cc0f24cb48fd41ff0d89b03cec36b1b3e983",
+    "main_tree": "18b9d5933ffe79abac3a966238ed16a7b2c2f904",
+    "pr_353_merge": "47acb6a789db4d1fbb329744880527d1a64fedb9",
+    "integrated_ledger_sha256": "72c93e6f27774991849d919e125e3d5093fcd3c6d9d09fbb02175cb09137d37c",
+    "operations": {"complete": 76, "partial": 7, "missing": 1, "total": 84},
+    "inherited": {"complete": 56, "partial": 0, "missing": 0, "total": 56},
+    "representations": {"complete": 114, "partial": 3, "missing": 0, "total": 117}
+  },
+  "operations": {
+    "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const": {
+      "status": "partial",
+      "classification": "deliberately_restricted_by_safe_ownership_requirements",
+      "finding": "The pinned void* is a start address, not a lifetime or access grant. Observe_Addresses preserves null, outside, or the exact in-allocation offset for an idle standalone Host_Buffer; it does not expose outside identity or a checkout Buffer start. The acquisition engine uses its own registered-host containment checks.",
+      "required_action": "Keep the ownership restriction. Revisit only a demonstrated need for a scoped observation of a proven owned host checkout; define provenance, extent and admission first. Do not expose arbitrary pointers.",
+      "prior_notes": ["docs/irmel-ada-018-buffer-foundation.md", "docs/irmel-ada-052-buffer-address-observation.md"]
+    },
+    "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const": {
+      "status": "partial",
+      "classification": "dependent_on_external_storage_or_representation_agreement",
+      "finding": "The independent image start is classified against the original allocation, not against getBufferAddress(). Neither the pointer nor returned Buffer capacity defines an image span, stride, packing, alignment, provenance or accessible address space.",
+      "required_action": "Keep standalone location observations and checked spans for existing acquisition agreements. Any new byte access requires a versioned storage and extent agreement tied to a genuine checkout; no generic pointer or GPU/RDMA path.",
+      "prior_notes": ["docs/irmel-ada-047-pixel-representation-foundation.md", "docs/irmel-ada-052-buffer-address-observation.md"]
+    },
+    "ir:operation:ams::iface::irmel::Buffer::release()": {
+      "status": "partial",
+      "classification": "deliberately_restricted_by_safe_ownership_requirements",
+      "secondary_classification": "dependent_on_further_qualification",
+      "finding": "Release belongs to an actual callback checkout, not a standalone Buffer or registration. Frame and opaque Checkout leases return exact values or explicit absence on opt-in Close. Automatic Image copy, rejection/drain and Stacked header return do not publish individual results. Listener Return and Image cleanup are distinct outcomes. Refusal, throw and unsafe submission do not justify retry.",
+      "required_action": "Assess bounded release observations for automatic paths without changing one-shot ownership, return ordering or retention. Qualify those paths before any promotion; do not add generic Release or return ownership to an application after uncertain submission.",
+      "prior_notes": ["docs/irmel-ada-021-checkout-release.md", "docs/irmel-ada-053-buffer-release-outcomes.md", "docs/corrective-provider-buffer-release-handoff.md"]
+    },
+    "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)": {
+      "status": "partial",
+      "classification": "awaiting_upstream_clarification",
+      "secondary_classification": "deliberately_restricted_by_safe_ownership_requirements",
+      "finding": "All seven typed families preserve the requested IDs and location and select meaningful categories. Listeners are bridge-owned/profile-selected; the two independent track flags are both false. Available request/send overloads do not establish the service promises of true flags or validate arbitrary listener/channel pairings.",
+      "required_action": "Obtain an upstream per-family matrix of allowed choices, advertised track obligations and listener retention/delivery rules. Only binding-owned profiles with defined semantics are candidates; no foreign callback/deleter or reserved category passthrough.",
+      "prior_notes": ["docs/irmel-ada-051-channel-lifecycle.md", "docs/irmel-ada-054-control-contract.md"]
+    },
+    "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)": {
+      "status": "partial",
+      "classification": "safely_implementable_under_pinned_contract",
+      "secondary_classification": "dependent_on_further_qualification",
+      "finding": "Typed Close already passes the original channel shared owner to its original Control. The exact uint32 Return if the call returns is observable without interpreting it. Existing aggregate cleanup status conflates Disable, detach and other failures, and Close can defer the call or adopt an earlier Image Stop result. Unknown code, throw, pending, and local rejection are different outcomes.",
+      "required_action": "Add only an owner-mediated, per-attempt result and a separate cleanup observation. Preserve ownership and retry rules; deferred observation may time out but never cancels, retries or attests quiescence. Qualify every family and existing lifecycle profile before considering +1 operation.",
+      "prior_notes": ["docs/irmel-ada-051-channel-lifecycle.md", "docs/irmel-ada-054-control-contract.md"]
+    },
+    "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)": {
+      "status": "partial",
+      "classification": "dependent_on_external_storage_or_representation_agreement",
+      "finding": "Ordinary delivery has owned copies and limited frame leases for tight single-band host Mono8, agreed unpacked Mono10/12/14/16 and explicitly agreed binary32. A control-only Checkout_Lease is an opaque owner, not an image read. Pinned geometry, band identifiers and bit width do not identify packing, sample encoding, byte order, plane layout or padding.",
+      "required_action": "Keep the current fail-closed profiles. For any additional layout, first require a published agreement for exact encoding, stride, extent, ownership and reuse, then independently qualify the bounded path. No default inference or generic device access.",
+      "prior_notes": ["docs/irmel-ada-021-checkout-release.md", "docs/irmel-ada-048-higher-depth-monochrome.md", "docs/irmel-ada-049-float32.md"]
+    },
+    "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)": {
+      "status": "partial",
+      "classification": "dependent_on_external_storage_or_representation_agreement",
+      "finding": "The bridge overrides the pinned default NotSupported and exposes an owned FIFO of complete StackFrameHeader values for the optional header listener. Accepted header publication follows successful return of the checkout. No public stack pixel lease or bytes; header depth/packed size/mask are not a storage descriptor.",
+      "required_action": "Keep header-only delivery. Require an identified provider/profile agreement for units, exact extent, stride, ordering, frame boundaries/offsets, sample layout and checkout lifetime before designing payload delivery.",
+      "prior_notes": ["docs/irmel-ada-050-stacked-image-listener.md", "docs/irmel-ada-050-r1-qualification-closure.md"]
+    },
+    "ir:operation:ams::iface::irmel::StackedImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)": {
+      "status": "missing",
+      "classification": "intrinsically_nonfunctional_in_pinned_upstream_implementation",
+      "finding": "The distinct pinned override returns void and just returns; despite the nearby comment it does not return NotSupported. It does not publish data, invoke the stack callback or call Buffer::release. The bridge inherits that body; the mock probes that ordinary delivery publishes no stack event.",
+      "required_action": "Keep missing and in the denominator. No success stub, forwarding shim or new Buffer obligation. Reassess only with a functional, separately reviewed upstream contract; any future exclusion needs separate policy review.",
+      "prior_notes": ["docs/irmel-ada-050-stacked-image-listener.md", "docs/irmel-ada-050-r1-qualification-closure.md"]
+    }
+  },
+  "representations": {
+    "ir:type:ams::iface::irmel::Config": {
+      "status": "partial",
+      "unrepresented": [
+        "getImgLstnr/setImgLstnr: independent listener choice and lifetime outside the bridge-selected null/ordinary/stack-header profiles, including null on ordinary Image.",
+        "getSupportsSystemTrackData/setSupportsSystemTrackData: true and its service obligations.",
+        "getSupportsTrackDataUpdates/setSupportsTrackDataUpdates: true and its service obligations. Only (false,false) is sent.",
+        "getChannelType/setChannelType: seven meaningful typed choices exist, but no generic type setter or Reserved1/Reserved2 attachment; reserved values in capability data are not attachment support."
+      ],
+      "inaccessible_upstream": [],
+      "owned_ada_feasibility": "IDs, location and the existing profile choices are already owned. A value-only discriminated Config covering additional independently specified bridge-owned profiles is feasible; arbitrary listener ownership is not a safe value copy.",
+      "prerequisite": "Published flag obligations, legal category/listener combinations, listener retention/reentry and identity/default semantics, followed by an independently reviewed typed design. No new fields to extract from upstream private state."
+    },
+    "ir:type:ams::iface::irmel::NUC_TempData": {
+      "status": "partial",
+      "unrepresented": ["Only the per-TempPoint optional temperature error is lost. getTempPoints, its ordering, duplicates and empty vector are represented; there is no separate missing container field."],
+      "inaccessible_upstream": ["ir:type:ams::iface::irmel::TempPoint#35928be673973476161c"],
+      "owned_ada_feasibility": "Already owns an ordered Temp_Point vector; an updated owned element would carry the missing state without a second provider interaction.",
+      "prerequisite": "Resolve TempPoint first, then attest the nested value and use the same complete conversion on both Image and Health NUC receive routes."
+    },
+    "ir:type:ams::iface::irmel::TempPoint": {
+      "status": "partial",
+      "unrepresented": ["Constructor-supplied std::optional<double> tempError: absence or present 1-sigma temperature error. Timestamp, BandInfo, all three uint8/uint16/uint32 PixelValue alternatives, Kelvin temperature and point type are represented."],
+      "inaccessible_upstream": ["ir:type:ams::iface::irmel::TempPoint#35928be673973476161c"],
+      "owned_ada_feasibility": "A discriminated optional scalar copied from an accessor is feasible, but current providers cannot be read losslessly through the pinned public API. Unknown is not absent.",
+      "prerequisite": "Approved pinned upstream read accessor (or normative retirement under separate coverage policy), with optionality, units and value domain documented. A bridge-only patch cannot access it legitimately."
+    }
+  }
+}

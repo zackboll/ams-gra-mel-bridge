@@ -300,11 +300,14 @@ class Session:
     def open_image_stream_with_agreement(
         self, config: ImageConfig, agreement: ImageAcquisitionAgreement,
     ) -> ImageStream:
-        """Attach a host-memory Mono10/12/14/16 stream without starting it.
+        """Attach a host-memory Mono10/12/14/16 or Float32 stream without starting it.
 
         An explicit :class:`ImageAcquisitionAgreement` is required. The
         native bridge checks capabilities and buffer capacity against the
-        agreement, but neither the bridge nor Python verifies wire encoding.
+        agreement, but neither the bridge nor Python verifies provider encoding.
+        For Float32, explicitly select TIGHT_F32, depth 32, FULL alignment and
+        the provider's agreed LITTLE or BIG byte order. MONO and 32 bits per
+        pixel alone do not establish IEEE 754 binary32 encoding.
         Use :meth:`ImageStream.receive_representation_snapshot` to copy the
         bytes. For ordinary Mono8, use :meth:`open_image_stream` instead.
 
@@ -319,8 +322,8 @@ class Session:
         if type(agreement) is not ImageAcquisitionAgreement:
             raise _local_error(ErrorKind.INVALID_ARGUMENT, "agreement must be ImageAcquisitionAgreement")
         ImageAcquisitionAgreement.__post_init__(agreement)
-        if agreement.profile is not PixelStorageProfile.TIGHT_U16:
-            raise _local_error(ErrorKind.INVALID_ARGUMENT, "explicit Image acquisition requires TIGHT_U16")
+        if agreement.profile not in (PixelStorageProfile.TIGHT_U16, PixelStorageProfile.TIGHT_F32):
+            raise _local_error(ErrorKind.INVALID_ARGUMENT, "explicit Image acquisition requires TIGHT_U16 or TIGHT_F32")
         bundle = _RawImageConfig(config)
         raw = _native.IrAcquisitionV1(agreement.profile, agreement.bit_depth, agreement.byte_order, agreement.alignment)
         # Keep the public owner empty until status and diagnostics confirm
