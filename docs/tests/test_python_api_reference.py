@@ -561,7 +561,7 @@ class ImageRepresentationReferenceTests(unittest.TestCase):
             self.assertEqual([field["name"] for field in item["fields"]], expected)
             self.assertEqual([module for module, values in modules.items() if name in values], ["ams_mel.ir"])
         for name, values in {
-            "PixelStorageProfile": {"TIGHT_U8": 1, "TIGHT_U16": 2},
+            "PixelStorageProfile": {"TIGHT_U8": 1, "TIGHT_U16": 2, "TIGHT_F32": 3},
             "PixelByteOrder": {"NOT_APPLICABLE": 0, "LITTLE": 1, "BIG": 2},
             "PixelBitAlignment": {"FULL": 0, "LSB": 1, "MSB": 2},
         }.items():
@@ -581,12 +581,19 @@ class ImageRepresentationReferenceTests(unittest.TestCase):
         self.assertIn(b"not proof", agreement)
         self.assertIn(b"PixelByteOrder.html", agreement)
         self.assertIn(b"PixelBitAlignment.html", agreement)
+        for restriction in (b"LITTLE or BIG", b"TIGHT_F32 requires depth 32 and FULL alignment",
+                            b"not 32 bits of significand precision", b"INVALID_ARGUMENT"):
+            self.assertIn(restriction, agreement)
         snapshot = pages["api/RepresentationFrameSnapshot.html"]
         for link in (b"ImageRepresentation.html", b"FrameSnapshot.html", b"ImageCheckoutLease.html"):
             self.assertIn(link, snapshot)
+        for contract in (b"IEEE 754 binary32", b"actual frame width", b"NaN payloads", b"no Close"):
+            self.assertIn(contract, snapshot)
         for anchor in (b"api/Session.html#open_image_stream_with_agreement",
                        b"api/ImageStream.html#receive_representation_snapshot"):
             self.assertIn(anchor, pages["ir-workflows.html"])
+        for contract in (b"PixelStorageProfile.TIGHT_F32", b"width * height * 4", b"STREAM_STOPPED", b"compiled mock"):
+            self.assertIn(contract, pages["ir-workflows.html"])
 
 
 class ChannelBufferRegistrationReferenceTests(unittest.TestCase):

@@ -92,9 +92,29 @@
     The returned {{api:ImageRepresentation}} gives the admitted agreement and
     row pitch in bytes (two times the actual width for <code>TIGHT_U16</code>).
     Acquisition copies the bytes unchanged, with no padding or numerical
-    decoding. No packed formats, Float32, arbitrary strides or ImageStack.</p>
-    <p>Start explicitly and serialize operations as for Mono8. Legacy receives
-    refuse higher-depth streams without dequeuing; the versioned receive
+    decoding. No packed formats, arbitrary strides, multiband or ImageStack.</p>
+    <h4 id="image-float32-snapshot">Copy IEEE 754 binary32 pixels</h4>
+    <pre><code>agreement = ImageAcquisitionAgreement(
+    profile=PixelStorageProfile.TIGHT_F32,
+    bit_depth=32,
+    byte_order=PixelByteOrder.LITTLE,  # or BIG, as agreed with the provider
+    alignment=PixelBitAlignment.FULL,
+)</code></pre>
+    <p>Open and receive through the same agreement-based APIs above. For Float32,
+    depth 32 describes the whole IEEE 754 binary32 encoding, not significand
+    precision; <code>storage_bits</code> and <code>bits_per_pixel</code> are both
+    32. Frames must be single-band <code>MONO</code> with a row pitch of
+    four times the actual frame width, including subframes. The payload is
+    exactly <code>width * height * 4</code> bytes. Python preserves every byte in
+    the agreed order, including signed zeros, infinities and distinct NaN
+    payloads, with no implicit decoding, byte conversion or normalization.</p>
+    <p>Provider encoding is an external agreement: neither <code>MONO</code>
+    nor a 32-bit header identifies the scalar representation. Both order choices
+    are qualified with a compiled mock, not a real provider or hardware.</p>
+    <p>Start explicitly and serialize operations as for Mono8. After Stop, drain
+    queued frames until the stream reports <code>STREAM_STOPPED</code>.
+    {{api:ImageStream.receive}} and {{api:ImageStream.receive_snapshot}}
+    refuse explicit acquisitions, including Float32, without dequeuing. The versioned receive
     also accepts default Mono8. Control-only Images refuse both paths. The
     copied result remains usable after native cleanup and needs no Close,
     unlike an opaque {{api:ImageCheckoutLease}}.</p>
