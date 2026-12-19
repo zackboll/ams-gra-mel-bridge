@@ -244,7 +244,7 @@ class ImageControlConfig:
 
 @dataclass(frozen=True)
 class ImageConfig:
-    """Image attachment identities and positive host-buffer/FIFO capacities for Mono8 acquisition."""
+    """Image attachment identities and positive host-buffer/FIFO capacities for monochrome acquisition."""
 
     channel_id: UciId
     platform_id: UciId

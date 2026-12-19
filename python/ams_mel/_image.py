@@ -13,7 +13,10 @@ from ._optical_distortion_map import OpticalDistortionMapStream, _open_optical_d
 from ._los_quaternion import LineOfSightQuaternionStream, _open_line_of_sight_quaternion
 from ._nuc import NucStream, _open_nuc
 from ._image_checkout import ImageCheckoutReceiver, _open_checkout_receiver
-from ._image_snapshot import FrameSnapshot, _receive_snapshot
+from ._image_snapshot import (
+    FrameSnapshot, ImageAcquisitionAgreement, RepresentationFrameSnapshot,
+    _receive_representation_snapshot, _receive_snapshot,
+)
 from ._errors import (
     ErrorKind,
     MelError,
@@ -36,10 +39,10 @@ from ._common import (
 
 
 class ImageStream:
-    """Unique Image owner for Mono8 acquisition or a control-only attachment.
+    """Unique Image owner for tight monochrome acquisition or a control-only attachment.
 
-    Created by Session.open_image_stream or Session.open_image_control. Start
-    is explicit in either mode; control-only owners provide commands/metadata
+    Created by :meth:`Session.open_image_stream`, :meth:`Session.open_image_stream_with_agreement`
+    or :meth:`Session.open_image_control`. Start is explicit; control-only owners provide commands/metadata
     without pixel buffers. Externally serialize operations on this owner.
     """
 
@@ -47,11 +50,14 @@ class ImageStream:
         raise TypeError("ImageStream objects must be created by Session.open_image_stream")
 
     @classmethod
-    def _from_owner(cls, owner: _native.IrStreamHandle) -> ImageStream:
+    def _from_owner(
+        cls, owner: _native.IrStreamHandle, agreement: ImageAcquisitionAgreement | None = None,
+    ) -> ImageStream:
         stream = cls.__new__(cls)
         stream._owner = owner
         stream._owner_pointer = _ctypes.pointer(owner)
         stream._close_function = _native.ams_mel_ir_stream_close
+        stream._acquisition_agreement = agreement
         return stream
 
     @property
@@ -92,7 +98,7 @@ class ImageStream:
         """Install the one-shot opaque checkout FIFO and return its :class:`ImageCheckoutReceiver`.
 
         Requires an Attached control-only owner before its first Start; a
-        Mono8 acquisition owner, a started or stopped Image, or a second
+        pixel acquisition owner, a started or stopped Image, or a second
         installation (even after the receiver is closed) raises
         ``PROVIDER_FAILED``. Both capacities are exact positive ints, with
         ``queue_capacity <= max_checkouts <= SIZE_MAX - 2``. ``queue_capacity``
@@ -215,6 +221,26 @@ class ImageStream:
         self._require_open()
         _validate_timeout(timeout_ms)
         return _receive_snapshot(self, timeout_ms)
+
+    def receive_representation_snapshot(self, timeout_ms: int) -> RepresentationFrameSnapshot:
+        """Dequeue one owned :class:`RepresentationFrameSnapshot` with unchanged native bytes.
+
+        Use this method for an explicit Mono10/12/14/16 stream. It also
+        accepts legacy Mono8, from the same FIFO as :meth:`receive_snapshot`.
+        The legacy methods refuse higher-depth streams without dequeuing.
+        Control-only Images cannot acquire pixels.
+
+        Start explicitly and serialize operations on this Image externally.
+        Zero polls; positive uint32 milliseconds bound the queue wait, not
+        copying or cleanup. Queued frames drain after Stop. Timeout is not
+        cancellation. As with :meth:`receive_snapshot`, the private native
+        snapshot is closed before returning, with the same error precedence
+        and no retry on release failure.
+        """
+
+        self._require_open()
+        _validate_timeout(timeout_ms)
+        return _receive_representation_snapshot(self, timeout_ms)
 
     def counters(self) -> StreamCounters:
         """Snapshot cumulative frame-callback counts without resetting them or consuming a frame."""
