@@ -78,9 +78,9 @@
     {
       "path": "native/CMakeLists.txt",
       "unit": "file",
-      "sha256": "cd778106e561ccc8011ad9d8f872ccff3f755dbe61f96d34443a0bf5bc8e350b",
+      "sha256": "fb7c7dbfc7302923cfc8d023dd0854c08986f2c23bbfae9c35d9a8252046dcf6",
       "predecessors": [
-        "native-qa-005"
+        "irmel-ada-056"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
