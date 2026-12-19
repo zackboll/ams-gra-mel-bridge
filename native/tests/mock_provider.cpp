@@ -4231,6 +4231,8 @@ public:
     explicit MockC2Channel(std::string scenario) : scenario_{std::move(scenario)} {}
     ~MockC2Channel() override
     {
+        // IRMEL-ADA-056B: detach returned, deferred cleanup not yet published.
+        if (scenario_ == "c2-detach056b-boundaries") c2_send_boundary(13U);
         protect_.finish(*this, scenario_);
         calibration_.finish(*this, scenario_);
         calibration_status_.finish(*this, scenario_);
@@ -4263,6 +4265,9 @@ public:
         c2_send_boundary(1);
         record("keepalive_sent");
         if (scenario_ == "completion-scale" || scenario_ == "common-meta-disable019-pending" || scenario_ == "common-meta-disable019-ada")
+            return held_request(std::make_shared<Return>(Return::Success), 1);
+        if (scenario_.starts_with("c2-detach056b-held") || scenario_ == "c2-detach056b-boundaries" ||
+            scenario_ == "c2-detach056b-example")
             return held_request(std::make_shared<Return>(Return::Success), 1);
         if (scenario_ == "keepalive-send-throw") throw std::runtime_error("mock keepalive send exception");
         std::promise<mel::ErrorOr<std::shared_ptr<Return>>> promise;
@@ -4589,7 +4594,8 @@ public:
         }
         std::promise<mel::ErrorOr<std::shared_ptr<irmel::MFA_Mode>>> promise;
         auto future = promise.get_future();
-        if (scenario_ == "completion-scale" || scenario_ == "health-common")
+        if (scenario_ == "completion-scale" || scenario_ == "health-common" ||
+            scenario_ == "c2-detach056b-held-mode")
             return held_request(std::make_shared<irmel::MFA_Mode>(irmel::MFA_Mode::TaskSched), 0);
         if (scenario_ == "c2-reject") {
             promise.set_value(mel::ErrorOr<std::shared_ptr<irmel::MFA_Mode>>{
@@ -4642,6 +4648,10 @@ public:
     Return enable() override
     {
         record("c2_enabled");
+        // IRMEL-ADA-056B public Ada example: a second C2 owner's Enable
+        // completes the held KeepAlive without a test-only symbol or sleep.
+        if (scenario_ == "c2-detach056b-example")
+            (void)mock_completion_release_family(1U, 1U);
         if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         standalone_enable_hook();
         if (scenario_ == "c2-enable-fail") return Return::Fail;
@@ -4665,7 +4675,8 @@ public:
             release_ = true;
         }
         ready_.notify_all();
-        if (scenario_ == "c2-disable-fail") return Return::Fail;
+        if (scenario_ == "c2-disable-fail" || scenario_ == "c2-detach056b-held-disable-fail")
+            return Return::Fail;
         return Return::Success;
     }
     irmel::ChannelCapability getCapabilities() const override
@@ -8608,7 +8619,8 @@ private:
 public:
     Return detachChannel(std::shared_ptr<irmel::Channel> channel) override
     {
-        if (instance_ == "stacked-detach056-boundaries") c2_send_boundary(14U);
+        if (instance_ == "stacked-detach056-boundaries" || instance_ == "c2-detach056b-boundaries")
+            c2_send_boundary(14U);
         if (channel_lifecycle_fixture(instance_)) {
             const auto attached = lifecycle_channel_.lock();
             if (!attached || attached != channel || attached.owner_before(channel) ||
@@ -8656,6 +8668,21 @@ public:
             detach_failed_ = true;
             record("channel_detach_failed");
             throw std::runtime_error("mock detach exception");
+        }
+        /* IRMEL-ADA-056B: exactly one refused or throwing C2 detach; a later
+         * explicit Close retry detaches successfully. */
+        if ((instance_.starts_with("c2-detach056b-return-") || instance_ == "c2-detach056b-throw" ||
+             instance_ == "c2-detach056b-held-fail") && !detach_failed_) {
+            if (!std::dynamic_pointer_cast<MockC2Channel>(channel)) std::abort();
+            detach_failed_ = true;
+            record("channel_detach_failed");
+            if (instance_ == "c2-detach056b-throw") throw std::runtime_error("mock C2 detach exception");
+            if (instance_.ends_with("bad-pointer")) return Return::BadPointer;
+            if (instance_.ends_with("not-supported")) return Return::NotSupported;
+            if (instance_.ends_with("not-implemented")) return Return::NotImplemented;
+            if (instance_.ends_with("unknown")) return static_cast<Return>(UINT32_MAX);
+            if (instance_ == "c2-detach056b-held-fail") return Return::Fail;
+            std::abort();
         }
         if ((instance_ == "common-meta-disable019-detach-fail" ||
              instance_ == "common-meta-disable019-failed-detach" ||

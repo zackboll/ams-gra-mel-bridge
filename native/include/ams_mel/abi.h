@@ -3623,6 +3623,16 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_detach_observation_read_v1(
 AMS_MEL_API ams_mel_status_t ams_mel_ir_detach_observation_close_v1(
     ams_mel_ir_detach_observation **observation) AMS_MEL_NOEXCEPT;
 
+/* IRMEL-ADA-056B: the same record and observation for the typed C2 owner,
+ * with the ownership, retry, deferral and registration-guard rules of
+ * ams_mel_ir_c2_close. Only deferral (admitted common, Mode, Return, Comms or
+ * other C2 requests still pending) populates the initially NULL observation.
+ * The observation describes this Close attempt only, owns no C2 channel,
+ * Session, provider or metadata receiver, and never cancels pending work. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_close_with_result_v1(
+    ams_mel_ir_c2 **c2, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) AMS_MEL_NOEXCEPT;
+
 /* Opt-in attachment with a pinned StackedImageListener. No standalone listener
  * registration exists. The ordinary Image callback is the upstream no-op.
  * Use existing Channel Buffer registration (1..64 buffers) before Enable.

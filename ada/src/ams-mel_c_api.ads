@@ -2679,6 +2679,11 @@ private package AMS.MEL_C_API is
    function IR_Detach_Observation_Close
      (Observation : access Detach_Observation_Handle) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_detach_observation_close_v1";
+   function IR_C2_Close_With_Result
+     (Handle      : access C2_Handle;
+      Result      : access IR_Detach_Result_V1;
+      Observation : access Detach_Observation_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_c2_close_with_result_v1";
 
    type IR_Task_Info_V1 is record
       System_Time_NS                                           : Interfaces.Integer_64;
