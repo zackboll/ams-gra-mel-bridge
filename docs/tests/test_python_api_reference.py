@@ -615,6 +615,24 @@ class ChannelBufferRegistrationReferenceTests(unittest.TestCase):
         self.assertNotIn(b"IrBufferHandle", page)
 
 
+class CommonUciIdReferenceTests(unittest.TestCase):
+    def test_canonical_uci_id_contract_is_published(self):
+        model = reference.inventory(ROOT)
+        exports = {item["name"]: item for item in model["exports"]}
+        value = exports["UciId"]
+        self.assertTrue(value["frozen"])
+        self.assertEqual([(field["name"], field["annotation"]) for field in value["fields"]],
+                         [("uuid", "bytes"), ("descriptive_label", "str")])
+        modules = {module["name"] for module in model["public_modules"] if "UciId" in module["exports"]}
+        self.assertEqual(modules, {"ams_mel.common"})
+        files, _ = reference.generate(ROOT)
+        page = b" ".join(files["api/UciId.html"].split())
+        for text in (b"UCI_ID.h", b"exactly 16 bytes in their supplied order", b"strict UTF-8 without NUL",
+                     b"does not carry arbitrary label bytes", b"Equality and hashing use both fields",
+                     b"requires both fields to be strictly less", b"provider-owned data"):
+            self.assertIn(text, page)
+
+
 class StackedHeaderReferenceTests(unittest.TestCase):
     def test_header_factory_method_and_immutable_value_reference(self):
         model = reference.inventory(ROOT)

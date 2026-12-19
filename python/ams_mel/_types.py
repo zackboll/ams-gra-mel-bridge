@@ -58,17 +58,46 @@ class ProviderVersion:
 
 @dataclass(frozen=True)
 class UciId:
-    """Identifier containing exactly 16 UUID bytes and a UTF-8 descriptive label."""
+    """Owned, immutable value for Common MEL ``UCI_ID`` (``UCI_ID.h``).
+
+    ``uuid`` accepts exactly 16 bytes in their supplied order, without integer
+    conversion or version/variant checks. ``descriptive_label`` accepts a str
+    encodable as strict UTF-8 without NUL, including the empty string. Subclasses
+    of bytes and str are accepted by their underlying contents. Other types,
+    wrong UUID lengths, embedded NUL and lone surrogates raise MelError with
+    INVALID_ARGUMENT. Unlike the pinned C++ std::string, this profile does not
+    carry arbitrary label bytes. Labels are never trimmed or normalized.
+
+    Equality and hashing use both fields. As in the pinned declaration, ``<``
+    requires both fields to be strictly less (not tuple order or a total order).
+    Copying or replacing the value does not share mutable or provider-owned data.
+    """
 
     uuid: bytes
     descriptive_label: str
 
     def __post_init__(self) -> None:
-        if not isinstance(self.uuid, bytes) or len(self.uuid) != 16:
+        uuid, label = self.uuid, self.descriptive_label
+        if not issubclass(type(uuid), bytes) or bytes.__len__(uuid) != 16:
             raise _local_error(
                 ErrorKind.INVALID_ARGUMENT, "uuid must be exactly 16 bytes"
             )
-        _utf8_input(self.descriptive_label, "descriptive_label")
+        if not issubclass(type(label), str):
+            raise _local_error(ErrorKind.INVALID_ARGUMENT, "descriptive_label must be str")
+        text = str.__str__(label)
+        _utf8_input(text, "descriptive_label")
+        # Store exact primitives so custom equality, hashing and encoding hooks
+        # cannot change the meaning of a validated value after construction.
+        if type(uuid) is not bytes:
+            object.__setattr__(self, "uuid", bytes.__bytes__(uuid))
+        if type(label) is not str:
+            object.__setattr__(self, "descriptive_label", text)
+
+    def __lt__(self, other: UciId) -> bool:
+        if type(other) is not type(self):
+            return NotImplemented
+        # On the strict UTF-8 domain, code-point order is UTF-8 byte order.
+        return self.uuid < other.uuid and self.descriptive_label < other.descriptive_label
 
 
 @dataclass(frozen=True)
