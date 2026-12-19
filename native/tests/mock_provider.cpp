@@ -8039,6 +8039,7 @@ public:
     }
     ~MockStackedImageChannel() override
     {
+        if (scenario_ == "stacked-detach056-boundaries") c2_send_boundary(13U);
         if (los3d_.callback) los3d_.publish(*this, 1); // also after partial registration
         record("stacked_channel_destroyed");
     }
@@ -8088,6 +8089,8 @@ public:
     Return enable() override
     {
         record("stacked_enabled");
+        if (scenario_ == "stacked-detach056-example")
+            (void)mock_completion_release_family(13U, 1U);
         if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         los3d_.enabled(*this, scenario_);
         if (listener_) {
@@ -8623,6 +8626,7 @@ private:
 public:
     Return detachChannel(std::shared_ptr<irmel::Channel> channel) override
     {
+        if (instance_ == "stacked-detach056-boundaries") c2_send_boundary(14U);
         if (channel_lifecycle_fixture(instance_)) {
             const auto attached = lifecycle_channel_.lock();
             if (!attached || attached != channel || attached.owner_before(channel) ||
@@ -8648,6 +8652,21 @@ public:
                 record("channel_detach_failed");
                 return Return::Fail;
             }
+            if (retained_image_ != channel) std::abort();
+            retained_image_.reset();
+        }
+        if (instance_.starts_with("stacked-detach056-return-") && !detach_failed_) {
+            if (!std::dynamic_pointer_cast<MockStackedImageChannel>(channel)) std::abort();
+            retained_image_ = channel;
+            detach_failed_ = true;
+            record("channel_detach_failed");
+            if (instance_.ends_with("bad-pointer")) return Return::BadPointer;
+            if (instance_.ends_with("not-supported")) return Return::NotSupported;
+            if (instance_.ends_with("not-implemented")) return Return::NotImplemented;
+            if (instance_.ends_with("unknown")) return static_cast<Return>(UINT32_MAX);
+            std::abort();
+        }
+        if (instance_.starts_with("stacked-detach056-return-")) {
             if (retained_image_ != channel) std::abort();
             retained_image_.reset();
         }

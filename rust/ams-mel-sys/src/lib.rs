@@ -125,6 +125,39 @@ pub struct AmsMelIrTrackListRequest {
     _private: [u8; 0],
 }
 
+/// Observe a single deferred typed Close without owning provider resources.
+#[repr(C)]
+pub struct AmsMelIrDetachObservation {
+    _private: [u8; 0],
+}
+
+/// Owned channel detach snapshot. `provider_return` is active only for state 3.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct AmsMelIrDetachResultV1 {
+    pub owner_disposition: u32,
+    pub detach_state: u32,
+    pub provider_return: u32,
+    pub cleanup_state: u32,
+    pub disable_failed: u32,
+}
+
+extern "C" {
+    pub fn ams_mel_ir_stacked_close_with_result_v1(
+        stacked: *mut *mut AmsMelIrStacked,
+        result: *mut AmsMelIrDetachResultV1,
+        observation: *mut *mut AmsMelIrDetachObservation,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_detach_observation_read_v1(
+        observation: *const AmsMelIrDetachObservation,
+        timeout_ms: u32,
+        result: *mut AmsMelIrDetachResultV1,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_detach_observation_close_v1(
+        observation: *mut *mut AmsMelIrDetachObservation,
+    ) -> AmsMelStatus;
+}
+
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct AmsMelIrScanTaskV1 {
