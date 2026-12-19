@@ -1,0 +1,1525 @@
+{
+  "task": "py-mel-050-stacked-image-headers",
+  "evidence": "docs/py-mel-050-stacked-image-headers.md",
+  "reason": "Qualify bounded StackedImage header delivery, preserving provider Buffer return semantics without claiming stack pixels or broader Common UCI_ID coverage.",
+  "qualification": "Compiled IR mock for attachment, bounded delivery, native Buffer return and retention, independent common metadata and explicit lifecycle; injected Python ABI-boundary faults and existing C11 ABI probes. No real provider.",
+  "changes": [
+    {
+      "id": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+      "layer": "python",
+      "predecessors": [
+        "irmel-ada-050"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "abi": "ams_mel_ir_stacked_receive_header",
+        "public": "python/ams_mel/_stacked.py",
+        "dispatch": "python/ams_mel/_stacked.py",
+        "symbol": "receive_header",
+        "test": "python/tests/test_ir_stacked_headers.py",
+        "task": "docs/py-mel-050-stacked-image-headers.md",
+        "limit": "Bounded FIFO of copied headers after successful provider Buffer return. No application callback, ordinary Image listener delivery, stack payload or pixel layout."
+      }
+    },
+    {
+      "id": "ir:type:ams::iface::irmel::StackFrameHeader",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "audit": {
+        "contract": "All twelve pinned getters and constructor/setter data are copied as immutable Python values. Both UciId labels and UUID byte arrays are copied independently.",
+        "conversion": "python/ams_mel/_stacked.py",
+        "facets": {
+          "00214958007a2ce9d639": {
+            "state": "represented",
+            "target": "stack_id"
+          },
+          "15865ad9cd673c8800c0": {
+            "state": "represented",
+            "target": "width"
+          },
+          "1fa5547aca04dc6be6ba": {
+            "state": "represented",
+            "target": "width"
+          },
+          "2981f14f1bf80a8c26b3": {
+            "state": "represented",
+            "target": "platform_id"
+          },
+          "2c38619a4afa8b71c063": {
+            "state": "represented",
+            "target": "txa_fom"
+          },
+          "2ed4755ffb600d52aa23": {
+            "state": "represented",
+            "target": "txa_fom"
+          },
+          "3169545e14aea7dc40ae": {
+            "state": "represented",
+            "target": "stack_depth"
+          },
+          "62129f3c60407bf90508": {
+            "state": "represented",
+            "target": "dead_pixel_mask"
+          },
+          "7b564df8d649fec301ea": {
+            "state": "represented",
+            "target": "packed_pixels_size"
+          },
+          "7d4a1e6f6fa18ed164eb": {
+            "state": "represented",
+            "target": "pixel_depth"
+          },
+          "7e833ef9b098b5069108": {
+            "state": "represented",
+            "target": "stack_depth"
+          },
+          "9d0ec29490803bbaadc0": {
+            "state": "represented",
+            "target": "platform_id"
+          },
+          "a92effcd31146e950b4b": {
+            "state": "represented",
+            "target": "activity_id"
+          },
+          "ac45c7e11ac6e05e9c72": {
+            "state": "represented",
+            "target": "capability_id"
+          },
+          "bcab0ee48ced87f7d220": {
+            "state": "represented",
+            "target": "pixel_depth"
+          },
+          "bdbca2985a254d0eef65": {
+            "state": "represented",
+            "target": "activity_id"
+          },
+          "c4f1915aac39bfd93908": {
+            "state": "represented",
+            "target": "stack_id"
+          },
+          "c7cdd40121c949bb6e02": {
+            "state": "represented",
+            "target": "dead_pixel_mask"
+          },
+          "cc1b7f9b2c6b9b2ca205": {
+            "state": "represented",
+            "target": "capability_id"
+          },
+          "cf124bfdfd26159a12c3": {
+            "state": "represented",
+            "target": "packed_pixels_size"
+          },
+          "dfbb36128b33caa70990": {
+            "state": "represented",
+            "target": "height"
+          },
+          "ef498df94dd793e8d53e": {
+            "state": "represented",
+            "target": "bit_depth"
+          },
+          "ef93cc066c221a7f3a1a": {
+            "state": "represented",
+            "target": "bit_depth"
+          },
+          "f48c6c3f81309a1b22fc": {
+            "state": "represented",
+            "target": "height"
+          },
+          "ff7292c4b7ba145d2b9f": {
+            "state": "represented",
+            "target": "StackFrameHeader"
+          }
+        },
+        "limitations": "No stack pixel storage contract. Complete representation credit is withheld because the broader Python Common UCI_ID declaration has no complete nested audit.",
+        "nested": [
+          "common:type:ams::iface::mel::UCI_ID"
+        ],
+        "operation": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "probe": "test_complete_copied_headers_and_common_metadata",
+        "public": "python/ams_mel/_stacked.py",
+        "symbol": "StackFrameHeader",
+        "test": "python/tests/test_ir_stacked_headers.py"
+      },
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "limit": "All twelve fields copied; complete representation credit withheld pending an independent complete Python audit of the nested Common UCI_ID declaration."
+      }
+    },
+    {
+      "id": "ir:profile:StackedImage",
+      "layer": "python",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "abi": "ams_mel_ir_stacked_open",
+        "public": "python/ams_mel/_session.py",
+        "dispatch": "python/ams_mel/_session.py",
+        "symbol": "open_stacked_channel",
+        "test": "python/tests/test_ir_stacked_headers.py",
+        "task": "docs/py-mel-050-stacked-image-headers.md",
+        "limit": "Opt-in attachment, explicit same-Session HostBuffer registration and Enable, copied stack headers and native Buffer return only. No pixels, layout interpretation or arbitrary stack acquisition."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stack_header_close",
+      "sha256": "7a627e86b7cdf62d7450fc5941984d3017108a1c9b30acfbd6736b8493a76681",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stack_header_view",
+      "sha256": "91cea6d42325d50a4bf08cc1fb612859b7a21377ca35379bd857769e74f5e21b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_open_listener",
+      "sha256": "a3e0f753293d36a694127c9acb3f2bcf2f38b95d3ec5375405bc0f5dd7fe30ad",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-051"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_receive_header",
+      "sha256": "c258e64be7705557c20ae605cc1c2f547de925227927ecbfb6a3d8a5b60105a9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.class StackListener final : public irmel::StackedImageListener.onImageStack",
+      "sha256": "99da3e6f715e82849731ff9809df946953fc654612e462f23dac3d20d4306930",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.copy_header",
+      "sha256": "3d90005aed8c80f32030ee2f932f249d8039ab0af946e389f782e46b83486dd2",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.open_stacked",
+      "sha256": "f27f7c46224de9e62cf8d6c7227d2b7a46ca836361db38496832a9ec1e2d57e4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-051"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "file",
+      "sha256": "b12bbf18020780c769642938e0e650405fba79c8af8b45f10c100b67ae1ff872",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "_decode_complete_buffer",
+      "sha256": "c0b1a89249a244beced950872c3bfe74ae9311c0f6d8e616cbe13d0c40e2ddf9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_errors.py",
+      "unit": "_error_from_status",
+      "sha256": "7544f17c5d337135fe158f401a5faa17fe75debcd70f97828bd21d91d58ea0cb",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_RawStackedConfig.__init__",
+      "sha256": "34d8c4dfa32d5bc7d6899ae2bb5bb1397bde1e8338433b9e3b24293af893484f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_checked_span_address",
+      "sha256": "431b4c13899712e26ef837dc6d69316671bec956d0731d321b7d5cec9a519f5c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_copy_string_view",
+      "sha256": "10615c025612f5a6e9609296b1d624091a3955d9d76ad6e8daa3e52533350735",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_copy_uci_id",
+      "sha256": "cbb8ce5de093fc98390820dfa88791205bce02b73312d6fa8fa12be5b102deab",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_SnapshotDiagnostic.__init__",
+      "sha256": "29cbd5405102df4b00a5da322af53bc80d1d0549a733b371b301db04d90bbb5b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_SnapshotDiagnostic.check",
+      "sha256": "44ac1488ef5d80d7cbdab895372ea7b37c4155b3ae604f72dd0e8c2c1c46a925",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_SnapshotDiagnostic.ownership_error",
+      "sha256": "a1d4fb3e8560bf8b3b929a387f8c258f6c8482533117c914b181ee54beee065a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_OK",
+      "sha256": "3d4700e11ec8620b9567d18af9fdca344d7afd6a58f112410839d5a4b1121fcb",
+      "dependencies": {
+        "common.AMS_MEL_OK": "cee1ea20244a8e714eaffd90fccfeb03032488256bc10894dfb714cb6326a41b"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_PROVIDER_FAILED",
+      "sha256": "3e48ea80acc84ecf4f5cbfbe5feac3ce09d77ff5851f88ba915ed5464409265d",
+      "dependencies": {
+        "common.AMS_MEL_PROVIDER_FAILED": "4b7440cbfe9e62d3e13eb40b9ba7a94e19bf094bac9dbfe05d916006528fdb09"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-045-scheduling-buffer-registration"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.ComponentLocationV1",
+      "sha256": "34865fc969462835a37c00e3092dcd7f129769fc766a978403191af6de3a85d4",
+      "dependencies": {
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.StringViewV1",
+      "sha256": "ae88adb62d3b62b3bd5af9f351cffaa299b556d9a2601833bfb18292402aa064",
+      "dependencies": {
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.UciIdV1",
+      "sha256": "6d188be9793ef00a4ab296a19009a56c5a55344a64e31656ce1d3603ce598505",
+      "dependencies": {
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_CHANNEL_STACKED_IMAGE",
+      "sha256": "aa2d50302bdd69c562a30ae9344c15687314eeafc81b9038daa3402904bcd911",
+      "dependencies": {
+        "ir.AMS_MEL_IR_CHANNEL_STACKED_IMAGE": "f7d738174fcb3df7790aabc039fa8ecccd6703f7cbc8626cf6690273b80828c9"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrStackHeaderHandle",
+      "sha256": "2f115bd7f94f61fa9607f9fdff5274a70423bc02e1a0fae9ffd04eadc61da3c1",
+      "dependencies": {
+        "ir.IrStackHeaderHandle": "c21c4d3150be9fe6ba9c9164d8b67a56d141fd24e707d8281138cf2960e6419e"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrStackHeaderV1",
+      "sha256": "5f53cbbe4bbbc6e25be92734c154cb9c2978fcbb6c5372f579f35c01c0318fd2",
+      "dependencies": {
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "ir.IrStackHeaderV1": "8d3887b43fa1f7d0fb8062cab29579a81a8ec9ec498c8fcfa5fed09b4f7ef28f"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrStackedConfigV1",
+      "sha256": "b97c88bbcca8692ba2dc90427c00bb4b2b34dd2dac0eb0440a898c28f4fe4a70",
+      "dependencies": {
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "ir.IrStackedConfigV1": "20c02430367457cf8724b8dd2d6a410731a581c701bcd3f501b8f544b2ff4f18"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrStackedHandle",
+      "sha256": "d5451f97b0b23be8f4a5119e1b4209c57246fc50f9742fcd0c2bddf7f8c2caa2",
+      "dependencies": {
+        "ir.IrStackedHandle": "ba993173bdae2c244ddfdef9a0980eec8f73ccb38e449d6232db59fed9f39fb1"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_from_stacked",
+      "sha256": "c99cf6afe728f350d845b7a0f2701d3d690024c6cbeedb428f993e4688b16d85",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrChannelHandle": "80def0539d0f5a91c20518cc882f5b06e46e6bc383d0481ddb82a9be8efd9dc9",
+        "ir.IrStackedHandle": "ba993173bdae2c244ddfdef9a0980eec8f73ccb38e449d6232db59fed9f39fb1",
+        "ir.ams_mel_ir_channel_from_stacked": "fb4eb87cba9502427bb74803040e1f188d1ff24be6dab2dca39a562ecdec692b"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-045-scheduling-buffer-registration"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stack_header_close",
+      "sha256": "f259de830d492ce42df91f608630ba508d024223411564e4d6271838fe71305c",
+      "dependencies": {
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackHeaderHandle": "c21c4d3150be9fe6ba9c9164d8b67a56d141fd24e707d8281138cf2960e6419e",
+        "ir.ams_mel_ir_stack_header_close": "fe5e81a38c77cd18b50684c9bd7f1ae9f09bbf139b5d90b25c3b8c332c494812"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stack_header_view",
+      "sha256": "393bf60c57fc2e1bc2b3adf3931d6dce0e20b33e72bb326121fd7b2221b99fc0",
+      "dependencies": {
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackHeaderHandle": "c21c4d3150be9fe6ba9c9164d8b67a56d141fd24e707d8281138cf2960e6419e",
+        "ir.IrStackHeaderV1": "8d3887b43fa1f7d0fb8062cab29579a81a8ec9ec498c8fcfa5fed09b4f7ef28f",
+        "ir.ams_mel_ir_stack_header_view": "0fc7a896f0887ad1a3deac61a727ca4ae2c1eab8376b74eaefb3816bca331a99"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stacked_close",
+      "sha256": "391d474936215a4eeed8693d922f0051adbf053bb63278a3702ff840d9573f30",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackedHandle": "ba993173bdae2c244ddfdef9a0980eec8f73ccb38e449d6232db59fed9f39fb1",
+        "ir.ams_mel_ir_stacked_close": "a6bf736be4849c2ca4534e75cbd30362d96f8bc819469b2fd9edd6f7e0e56e8c"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stacked_enable",
+      "sha256": "f7422b39544fdfe7099f60e13d566eec87bcda498c5de7ebb12783a4a169d116",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackedHandle": "ba993173bdae2c244ddfdef9a0980eec8f73ccb38e449d6232db59fed9f39fb1",
+        "ir.ams_mel_ir_stacked_enable": "cdc4f7c717fd76097f344494924a945c575aab461b8ecc027e3651f51444e0c1"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stacked_open",
+      "sha256": "41caa02d9ef520ea0f8c58503daa6fe4254bb8f2d11d0f02c042165978a4e2cc",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.SessionHandle": "4d0ebbbdf8cdcb6edf098c4416bc146770374fc5fb8169dc294ed6ef7011699f",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackedConfigV1": "20c02430367457cf8724b8dd2d6a410731a581c701bcd3f501b8f544b2ff4f18",
+        "ir.IrStackedHandle": "ba993173bdae2c244ddfdef9a0980eec8f73ccb38e449d6232db59fed9f39fb1",
+        "ir.ams_mel_ir_stacked_open": "e1d3124adee927d63e90884c20c69f930b81c45682c5b93fe850366fad5bd37c"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stacked_open_listener",
+      "sha256": "9f0ddd71984fb34ab3e13bc95cd32ea09e49adb17590e5136337db73347afe31",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.SessionHandle": "4d0ebbbdf8cdcb6edf098c4416bc146770374fc5fb8169dc294ed6ef7011699f",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackedConfigV1": "20c02430367457cf8724b8dd2d6a410731a581c701bcd3f501b8f544b2ff4f18",
+        "ir.IrStackedHandle": "ba993173bdae2c244ddfdef9a0980eec8f73ccb38e449d6232db59fed9f39fb1",
+        "ir.ams_mel_ir_stacked_open_listener": "1b396c39bca9f60bee40e49dac690296f5071005c2a68d1920d924bc0b0b3697"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stacked_receive_header",
+      "sha256": "842b08cac2d247bb33729b266ad18eca37e5426f9f485edebde9e3650586405b",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrStackHeaderHandle": "c21c4d3150be9fe6ba9c9164d8b67a56d141fd24e707d8281138cf2960e6419e",
+        "ir.IrStackedHandle": "ba993173bdae2c244ddfdef9a0980eec8f73ccb38e449d6232db59fed9f39fb1",
+        "ir.ams_mel_ir_stacked_receive_header": "7695c3e3c24a6372c4674e87c273c92b199598e07523f661cce31968eb9b63d4"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_session.py",
+      "unit": "Session._require_open",
+      "sha256": "496357b0e7267f59dce5156db84fdd031dc3248e8ae0a9cc875ed3a361f776b1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_session.py",
+      "unit": "Session.is_open",
+      "sha256": "f5c6964e349e62e6fa731fb6677562ac412a0879e53beb5134d848f18b2e1aeb",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_session.py",
+      "unit": "Session.open_host_buffer",
+      "sha256": "7dcb1f8d8c317efc6fdc59e37ae560d8212081cb06134ef8e555fb536352af3e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_session.py",
+      "unit": "Session.open_stacked_channel",
+      "sha256": "da4c1e418563b664ba7ce42c0e5b32aed34e5e82b79c336e008e4cb038f69849",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_session.py",
+      "unit": "Session.open_stacked_channel_with_listener",
+      "sha256": "e6cf10d2278491f5409f3ae6bc47fea3d79cdd551ae6a1723aef325ac5f96bca",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_stacked.py",
+      "unit": "@context",
+      "sha256": "fc68840b9e98f66172097b86b33dc1ee81690992d113573619590ed9f15bbece",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_stacked.py",
+      "unit": "StackedChannel._from_owner",
+      "sha256": "640b0b30aa99798dee16b6a6a14a346460f081abf3a365973df1d91e0e20f214",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_stacked.py",
+      "unit": "StackedChannel._require_open",
+      "sha256": "8462f9014ac134c494ccdbe8ac4a469a02ca552d6054cdfa4482fe6582eb0fa6",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_stacked.py",
+      "unit": "StackedChannel.channel_view",
+      "sha256": "5db088df4c8afd1b817646a2ef3cebf6061e3a7fed6275fa76c7c1c9d686d6da",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-045-scheduling-buffer-registration"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_stacked.py",
+      "unit": "StackedChannel.close",
+      "sha256": "d72af5207955cc61075b1de08531941e95a1ac7bf75bf26791c58399e7859a41",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-045-scheduling-buffer-registration"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_stacked.py",
+      "unit": "StackedChannel.enable",
+      "sha256": "468c7b6c3e6ab8a345ea9195b1759d4f3c32c9dcf58ea9dcbb0b614438d9dae0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_stacked.py",
+      "unit": "StackedChannel.is_open",
+      "sha256": "dbc0e11e7d697fa2c92189292f9f24891db6f607b4fe9f5f0c38ca494a3dcc0f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_stacked.py",
+      "unit": "StackedChannel.receive_header",
+      "sha256": "35d0eaa3ba65fdd728d59ad4a17392b7b82c2a85454030b89485dd02b787a53a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_stacked.py",
+      "unit": "_copy_stack_header",
+      "sha256": "c5761a2e1d94c179ccf312740205016182e14efb4f08523ca1fb35720fbb33d9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_types.py",
+      "unit": "StackedConfig.__post_init__",
+      "sha256": "4169803e93e2010e4839393de22ccf2db5b4de30376da23952f64abece0a24e6",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_types.py",
+      "unit": "UciId.__post_init__",
+      "sha256": "ca5877eb1b0986769ca09307f3e69c4b7efa0411d78bf66398e2dd713f6bb34b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_validation.py",
+      "unit": "_validate_timeout",
+      "sha256": "0d8fa85ffb2fc89fde9d2a5ce2a49dfd005ed4c76c3fc5f8b41515bdf10380e6",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/common.py",
+      "unit": "export:UciId",
+      "sha256": "0f01844e5feb55ca8d93eb37c68337ff225bf65a09f141299c5115a0288b723a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ChannelView",
+      "sha256": "09842dbf18131f13533118c1e6ddf133a554b180607a5ca3793fbbc7c2d54ba2",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-045-scheduling-buffer-registration"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:HostBuffer",
+      "sha256": "c997a2aec9e49a4dcf79a38dcdd5b2034a55b7562d5c1f27c927a4c93f048ef4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:Session",
+      "sha256": "c7cebabbc153bf59ce4ebb23db3d4b45d52faa2529c88772fe46da103ac7f7a6",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:StackFrameHeader",
+      "sha256": "6eeaa0c23666528b84c422ab3c16ae58b20726e820a8ed8ecd7e3b2b749e5189",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:StackedChannel",
+      "sha256": "3ff7ab9eee4a656ba168e3f60c7449268ee49f31b3126e692d20e92d2aa4a13e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-045-scheduling-buffer-registration"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:StackedConfig",
+      "sha256": "9d8c3d598b4ae7b933f238a5fb6039918576d1fd8526a19bbc186681630f10de",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/examples/stacked_image_headers.py",
+      "unit": "@context",
+      "sha256": "033d5de0d0090c6cf762c64f7b7232cf123542f598bb4c0e133155fbb6a5c689",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/examples/stacked_image_headers.py",
+      "unit": "main",
+      "sha256": "54ec779a5a733099793651f9736e7ff49d19d68a7f698b26adf55dfc85c74284",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "main",
+      "sha256": "547f472799a8a3a145ecd970775cc28716e6c5bb145bceb9b9552a50251dab81",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_private_stack_listener_signatures",
+      "sha256": "0a429eb6fdd65bfeb72a1f892f7b6f2bca180ab50b16fc45c94715ad26903c17",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_private_stacked_foundation_abi",
+      "sha256": "63e9fdda0804d1857cc5415183110c1f3798ff084820189b6d37bf87a269a0f3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_foundation.py",
+      "unit": "StackedTests.test_public_identity_frozen_pickle_and_exact_surface",
+      "sha256": "5e572cc10b112d473f8bb64a33dd502a80be6433900baee552c0465404a66e3b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "@context",
+      "sha256": "9c106adfe74c704738c506b1cbb9b754f8ba5d2a0389077856ff68f15ef66f6b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.channel",
+      "sha256": "cd882b1912885139b6ed88a43acf87e0afa3421114d6d3d415d86969e2b0cb14",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.inject_header",
+      "sha256": "fc775cbf5c4cc41b96db79decf93ec2b63fd1efde91febe61484062107ffdbbe",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.session",
+      "sha256": "57c95a286e6c6a292562f01b7958dfa3bfee1c656f503bbb436cd8faeb305bd4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_constructor_failure_is_primary_when_cleanup_also_fails",
+      "sha256": "405e6cac9be1e06c52a2e26fa560f4ab5a02b6ca741a0e9e2601185edb3d6bbc",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_factory_contradictory_ownership_is_not_closed",
+      "sha256": "87954df14e27c8c8b9696b9fe8d9535e0e913c8a0ac6d6779affd009f403bd63",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_factory_malformed_diagnostic_closes_real_transferred_owner",
+      "sha256": "3dd21b15dff4e28932bf6eeeba784a5eab3489603e5c2190b71b0d73ba54cd80",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_factory_preserves_primary_over_failed_rollback",
+      "sha256": "ac97d8645d8db75bac4e64e9c9693263d96a5e2d9581c7df99df76b52ad2c689",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_factory_rechecks_session_after_preparation",
+      "sha256": "023fe4a9d329c16d979bd71a67b1cabf4710b01af4320b7f146bf77fa57b7a70",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_failed_retained_or_replaced_close_never_publishes_or_retries",
+      "sha256": "34ae36d2cea7e32a7683d28f2360b00df3e35e11614ea7aa5c3dca9c1de66c9b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_invalid_label_spans_and_utf8_close_exactly_once",
+      "sha256": "8d1757b7bc1b0cc869e3e8f8836e67bb4696fa0845c274f3ab36c68a92c74dbd",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_owner_construction_failure_precedes_attachment",
+      "sha256": "ccb840fa1bb3013d307f24e7827c7858c8c5a522634f4e260af101932152bf18",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_receive_bad_diagnostic_and_view_failure_cleanup",
+      "sha256": "9c013ca2f112e420b4be28417099252996f3c1defd6d4977ece9e7a44a1f19b4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_receive_contradictory_ownership_is_not_viewed_or_closed",
+      "sha256": "f609bcf158676c21953aa9328d0eebdb844db63e34eb4734f7da597fd06c43be",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_receive_rechecks_channel_after_preparation",
+      "sha256": "24f695e67c44fb3ef521f40d6b280c3e1f3abe497cfe7603c1096fd9a99f0366",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderBoundaryTests.test_uint32_header_extents_and_copy_before_close",
+      "sha256": "ce39c2065174c0cacde3aabda12d60ce734fb994df555f81ae51b55ae96b5c44",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.session",
+      "sha256": "285bf995b641168fc9432b830101ca59705fa3f416ece4425da3f08114b13300",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.setup_stack",
+      "sha256": "53f21b5efaf05703c185bbb208e41b68c7249a99405b9ea45acf6858fc93511e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.test_complete_copied_headers_and_common_metadata",
+      "sha256": "d733ce10eb22812d56fd865caabe345874cf393890f9d0c4282d6fcc3d9e2095",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.test_enable_fifo_overflow_disable_and_drain",
+      "sha256": "8fcec5f36b0f136779369d14457bbe1df01157c279f3f422ca2378e81789bb4b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.test_factory_boundaries_and_identity_forwarding",
+      "sha256": "04b090726643bc8b079325666dc707939c89fdcb4186fef8961a4163e23ab31e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.test_invalid_and_reentrant_callbacks_do_not_publish_extra_headers",
+      "sha256": "75a109bca9f6043b98415bc8513f74d96312854c2bcf741a8f8ddf44107116a8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.test_invalid_arguments_and_listener_free_receive",
+      "sha256": "731bf783e5b4301eecfdc6b0174d4c2b3f7fc4acbaa690cbd68a600f90705ead",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.test_native_registration_limit_and_enabled_lifecycle",
+      "sha256": "957f8431b49a8bb6bd31b31133c4daa9e2133d4b345ed1bcf96e8dc9890eaa5b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.test_provider_refusal_and_releasing_rollback",
+      "sha256": "0a7e79bc815889688343edfa140019f4b6ad51656e7c3c3fc7bf40ae5701346f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.test_retained_return_failures_are_isolated",
+      "sha256": "c736cdef7890a6d89d0a82bbf565ba1d4811b1495dc92e83183591d9dbb12042",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "expected_header",
+      "sha256": "3b04333828eeb7c65904a5de6f1c02c260885abe9ec6ee4f42a4e60965ed64b2",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "retained_child",
+      "sha256": "e34544e935c678ecb132d29fa286ef1e1ee2f8cede55c99e724b87203e01ce06",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "set_output",
+      "sha256": "3c56d6f4c208144d4e918bd8ea21e4bd2ecb79dd52bd6a505d96b79b498ea7e5",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "write_diagnostic",
+      "sha256": "ecec1cf7daca80e3a8528aa846d4a879d127561448d3c42d2dbcccffbb53a620",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    }
+  ]
+}

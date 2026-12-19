@@ -2170,7 +2170,7 @@ bool common_metadata_scenario(const std::string& scenario)
 {
     return scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
            scenario == "registration020-scheduling-complete" ||
-           track_buffer_metadata(scenario);
+           track_buffer_metadata(scenario) || scenario == "stack-listener:rich";
 }
 void route_common_comms(unsigned destination, const irmel::ChannelCommsTestRep& report)
 {
@@ -2215,7 +2215,7 @@ public:
             else publish(channel, 0xabcdef01U, 0xfedcba98U);
             record("common_comms_registration_callback_returned");
         }
-        if (scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario == "common-meta-sync" || scenario == "common-meta-partial" ||
+        if (scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario == "common-meta-sync" || scenario == "common-meta-partial" || scenario == "stack-listener:rich" ||
             scenario == "common-meta-throw") {
             irmel::ChannelCommsTestRep report{0xabcdef01U, 0xfedcba98U};
             callback_(channel, &report);
@@ -8151,6 +8151,24 @@ private:
         irmel::StackFrameHeader header{0xfedcU, 9U, 0xabcdU,
             mel::UCI_ID{{0x80, 0x7f}, "cap-\xce\xbc"}, mel::UCI_ID{{0, 0xff}, ""},
             id, 0xfedcba98U, 0x8000U, 0xffffU, 24U, 17U, 0x80000001U};
+        if (scenario_ == "stack-listener:rich") {
+            // Distinct UTF-8 labels and mixed zero/high values, independent of
+            // the host allocation. The pinned width/height backing is uint16.
+            header.setActivityId(mel::UCI_ID{{0, 0xff}, "activity-\xe9\x9b\xaa-\xf0\x9f\x8c\x8d"});
+            header.setPackedPixelsSize(UINT32_MAX);
+            header.setDeadPixelMask(UINT32_MAX);
+            header.setplatformId(UINT16_MAX);
+            header.setStackDepth(UINT16_MAX);
+            header.setTxaFOM(UINT8_MAX);
+            header.setBitDepth(UINT8_MAX);
+            header.setPixelDepth(0);
+            if (ordinal != 0U) {
+                header = irmel::StackFrameHeader{0, 0, 0,
+                    mel::UCI_ID{{0x81, 0x7e}, "cap-\xce\xb2"},
+                    mel::UCI_ID{{1, 0xfe}, "activity-\xc3\xa9"},
+                    id, 0, UINT16_MAX, 0, 0, UINT8_MAX, 0};
+            }
+        }
         if (listener_->onImageStack(*this, header, {}) != Return::Fail) std::abort();
         const bool failing = scenario_.ends_with(":fail") || scenario_.ends_with(":throw");
         if (scenario_.ends_with(":malformed"))

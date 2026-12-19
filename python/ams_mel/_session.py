@@ -445,7 +445,7 @@ class Session:
             raise
 
     def open_stacked_channel(self, config: StackedConfig) -> StackedChannel:
-        """Attach advertised StackedImage once, without enabling or acquiring images."""
+        """Attach advertised StackedImage once, without a listener or implicit Enable."""
         self._require_open()
         if type(config) is not StackedConfig:
             raise _local_error(ErrorKind.INVALID_ARGUMENT, "config must be StackedConfig")
@@ -473,6 +473,52 @@ class Session:
             except BaseException:
                 pass
             raise
+
+    def open_stacked_channel_with_listener(
+        self, config: StackedConfig, queue_capacity: int,
+    ) -> StackedChannel:
+        """Attach once with a header listener and a FIFO capacity of 1–64.
+
+        The listener is installed during attachment. No application Buffers
+        are created or registered, and Enable is not implicit. Register 1–64
+        HostBuffers from this Session through a weak ChannelView before Enable.
+        Disable, drain queued headers, and unregister before closing the owners.
+        The common communications metadata receiver remains independent. There
+        is no stacked pixel access. Serialize this call against Session closure.
+        """
+        self._require_open()
+        if type(config) is not StackedConfig:
+            raise _local_error(ErrorKind.INVALID_ARGUMENT, "config must be StackedConfig")
+        if type(queue_capacity) is not int or not 1 <= queue_capacity <= 64:
+            raise _local_error(ErrorKind.INVALID_ARGUMENT, "queue_capacity must be an int in 1..64")
+        bundle = _RawStackedConfig(config)
+        stacked = StackedChannel._from_owner(_native.IrStackedHandle())
+        owner = _native.IrStackedHandle()
+        owner_pointer = _ctypes.byref(owner)
+        diagnostic, close_diagnostic = _SnapshotDiagnostic(), _SnapshotDiagnostic()
+        open_native = _native.ams_mel_ir_stacked_open_listener
+        close_native = stacked._close_function
+        args = (_ctypes.byref(bundle.raw), queue_capacity, owner_pointer, *diagnostic.args)
+        self._require_open()
+        status = open_native(self._owner, *args)
+        if (status == _native.AMS_MEL_OK) != bool(owner):
+            raise diagnostic.ownership_error(status, "Stacked listener open status and handle disagree")
+        try:
+            diagnostic.check(status)
+            stacked._owner.value = owner.value
+        except BaseException as primary:
+            if status == _native.AMS_MEL_OK:
+                try:
+                    close_status = close_native(owner_pointer, *close_diagnostic.args)
+                    if owner:
+                        raise close_diagnostic.ownership_error(
+                            close_status, "Stacked listener rollback Close did not consume its handle",
+                        )
+                    close_diagnostic.check(close_status)
+                except BaseException as cleanup:
+                    raise primary from cleanup
+            raise
+        return stacked
 
     def open_scheduling_channel(self, config: SchedulingConfig) -> SchedulingChannel:
         """Attach an advertised Scheduling channel without enabling it or registering callbacks."""
