@@ -458,6 +458,52 @@ The original summary SHA-256 is
 `04319d92b33586757d9fb3c5eba9988f7c978e0c659f10b85e36f7f713e26e23`.
 Neither campaign was restarted.
 
+### Subsequent main advance before publication
+
+The pre-push check found that remote main had advanced from `4dc0e5ba` to
+`63ea7b2cfd2a657c27e6b5637e6d44cc5db11a80`; no push took place. The newer
+main was merged normally (`43a98df34c458c21ea744d52b72ad437d618e5d2`). It adds
+C2 detach outcomes, Python StackedImage header snapshots, one native export,
+and the `test_ir_c2_detach_result` executable with 16 scenarios. It also
+changes the mock provider, public Ada and C declarations, and Rust ABI
+checks. The NATIVE-QA-007 shutdown source, wrapper source and production
+regression source are unchanged.
+
+Checkpoint commit `8da3a68108fd64b81d0c2e9b62c3d2534157d667` (tree
+`b5de95e506f1ee5f85a72c46aae4ecdd06fe453e`, native tree
+`9097c66de4a286b2a8bc0446032fca032dc25d5f`) records the merged
+`native/CMakeLists.txt` digest
+`b873700c142ee28d7fbc119dc34b25785b69ee344428b2c43fc08c0b87e1a767`, with
+`irmel-ada-056b` as its live predecessor and all seven affected IDs retained.
+Targeted integration checks are recorded in `build/qa007/log/latest/`,
+including the initial ABI CMake cache/source mismatch (exit 1) and the
+fresh tests-off GCC Release builds and ABI comparison (all exit 0): 391
+matching versioned exports, unchanged SONAME and maximum `GLIBC_2.34`, no
+test exports or RPATH/RUNPATH, and unchanged headers and export map against
+new main. On the newer integration, GCC Debug built with 120 wrapped
+executables; full CTest passed 1,522/1,522 and focused forced-EINVAL CTest
+passed 109/109, all exit 0. Focused GCC TSan exited 8 (107/109 passed):
+`ir_c2_system_response_finish_failure` reported a worker leak with outstanding
+loader references, and `ir_c2_contract` reported a race in the test lifetime
+probe. Neither was counted as a pass.
+
+**Delivery blocked on the new main's coverage baseline.** The direct MEL
+coverage validator exited 1; the pinned documentation-source command reached
+GNAT 16.1.0 but the source regression suite failed in setup (zero tests run,
+Make exit 2, Alire exit 1). Both report contradictory file-level checkpoints
+for `native/tests/mock_provider.cpp`: `irmel-ada-056b` and
+`py-mel-050-stacked-image-headers` independently supersede `irmel-ada-056`
+with different digests. The source itself is byte-identical to main. The
+coverage delta resolves historical records from main separately, so adding
+an otherwise valid branch-only join would not repair that baseline. A
+reconciliation on main must explicitly join both predecessors, preserve
+their affected IDs and attest the merged inputs. No existing feature records
+or validators were altered to bypass the failure.
+
+The tables above remain evidence for the previous source identity; their
+passes are not carried forward as a pass for the newer main. No push or PR
+was made while a mandatory gate was failing.
+
 ## F1 disposition
 
 - **Partially corrected overall.** No successful-join accounting leak was
