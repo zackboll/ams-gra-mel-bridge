@@ -615,6 +615,34 @@ class ChannelBufferRegistrationReferenceTests(unittest.TestCase):
         self.assertNotIn(b"IrBufferHandle", page)
 
 
+class StackedHeaderReferenceTests(unittest.TestCase):
+    def test_header_factory_method_and_immutable_value_reference(self):
+        model = reference.inventory(ROOT)
+        modules = {module["name"]: module["exports"] for module in model["public_modules"]}
+        self.assertEqual([name for name, values in modules.items() if "StackFrameHeader" in values],
+                         ["ams_mel.ir"])
+        symbols = {item["name"]: item for item in model["exports"]}
+        header = symbols["StackFrameHeader"]
+        self.assertTrue(header["frozen"])
+        self.assertEqual([(field["name"], field["annotation"]) for field in header["fields"]], [
+            ("capability_id", "UciId"), ("activity_id", "UciId"), ("stack_id", "int"),
+            ("packed_pixels_size", "int"), ("width", "int"), ("height", "int"),
+            ("dead_pixel_mask", "int"), ("platform_id", "int"), ("stack_depth", "int"),
+            ("txa_fom", "int"), ("bit_depth", "int"), ("pixel_depth", "int"),
+        ])
+        session = {item["name"]: item for item in symbols["Session"]["members"]}
+        self.assertEqual(session["open_stacked_channel"]["signature"],
+                         "open_stacked_channel(self, config: StackedConfig) -> StackedChannel")
+        self.assertEqual(session["open_stacked_channel_with_listener"]["signature"],
+                         "open_stacked_channel_with_listener(self, config: StackedConfig, queue_capacity: int) -> StackedChannel")
+        channel = {item["name"]: item for item in symbols["StackedChannel"]["members"]}
+        self.assertEqual(channel["receive_header"]["signature"],
+                         "receive_header(self, timeout_ms: int) -> StackFrameHeader")
+        files, _ = reference.generate(ROOT)
+        self.assertIn(b'StackFrameHeader.html', files["api/StackedChannel.html"])
+        self.assertIn(b'UciId.html', files["api/StackFrameHeader.html"])
+
+
 class SchedulingScanReferenceTests(unittest.TestCase):
     def test_scan_task_and_submission_are_documented_with_canonical_types(self):
         model = reference.inventory(ROOT)
