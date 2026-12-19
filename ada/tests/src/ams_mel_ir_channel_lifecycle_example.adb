@@ -309,6 +309,41 @@ procedure AMS_MEL_IR_Channel_Lifecycle_Example is
       end if;
    end Run;
 
+   --  The paired native Stacked foundation cases check what actually ran at
+   --  the provider. Here, deliberately observe only what an Ada caller sees.
+   procedure Check_Close_Observation (Provider_Path : String) is
+      package Stack renames IR.Stacked_Image;
+      Config : constant Stack.Stacked_Config :=
+        Stack.Create_Config (Channel_ID, Platform, Location);
+
+      procedure Check_Failed_Close (Scenario, Expected : String; Retained : Boolean) is
+         Parent : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, Scenario);
+         Owner  : Stack.Stacked_Channel := Stack.Open (Parent, Config);
+      begin
+         Stack.Enable (Owner);
+         AMS.MEL.Close (Parent);
+         begin
+            Stack.Close (Owner);
+            raise Program_Error with "Close did not report the mock cleanup failure";
+         exception
+            when E : AMS.MEL.Provider_Error =>
+               Require
+                 (Ada.Exceptions.Exception_Message (E) = Expected, "unexpected Close diagnostic");
+         end;
+         Require
+           (Stack.Is_Open (Owner) = Retained, "unexpected owner disposition after failed Close");
+         --  Explicit retry on a retained owner, no-op on a consumed owner.
+         Stack.Close (Owner);
+         Require (not Stack.Is_Open (Owner), "owner still present after retry or no-op");
+      end Check_Failed_Close;
+
+      Detach_Diagnostic : constant String := "Stacked detach failed; provider state retained";
+   begin
+      Check_Failed_Close ("stacked-enabled-detach-fail", Detach_Diagnostic, Retained => True);
+      Check_Failed_Close ("stacked-detach-throw", Detach_Diagnostic, Retained => True);
+      Check_Failed_Close ("stacked-disable-fail", "Stacked disable failed", Retained => False);
+   end Check_Close_Observation;
+
    Path : constant String := Ada.Command_Line.Argument (1);
    type Profile_Kind is
      (C2, Health, Instrumentation, Scheduling, Track, Image, Image_Control, Stacked);
@@ -332,6 +367,8 @@ begin
       Run (Path, Name (Profile), "unknown", "4294967295");
    end loop;
    Run (Path, "stacked-listener", "cycle", "");
+   Check_Close_Observation (Path);
    Require (AMS.MEL.Shutdown (10_000), "ordinary lifecycle cleanup did not drain");
    Ada.Text_IO.Put_Line ("PASS: nine typed IR channel lifecycle profiles");
+   Ada.Text_IO.Put_Line ("PASS: Stacked Close reports cleanup, not an individual detach Return");
 end AMS_MEL_IR_Channel_Lifecycle_Example;

@@ -1,0 +1,28 @@
+{
+  "task": "irmel-ada-054",
+  "evidence": "docs/irmel-ada-054-control-contract.md",
+  "reason": "Reassess typed Control attachment, Config and detachment without changing coverage credit; qualify the limits of public Ada Close observation.",
+  "qualification": "Pinned source audit and existing synthetic C11 lifecycle and Stacked foundation fixtures, with explicit public-only Ada Close observation checks. No physical provider qualification.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "ada/tests/src/ams_mel_ir_channel_lifecycle_example.adb",
+      "unit": "file",
+      "sha256": "f11a22720a305e9aba9fade9b07153edcb3e744139b4a5fdebfe9f68098a4de5",
+      "predecessors": ["irmel-ada-051"],
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "InstrumentationChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    }
+  ]
+}
