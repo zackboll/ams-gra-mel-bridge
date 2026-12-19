@@ -1171,6 +1171,29 @@ ams_mel_ir_stacked_get_capabilities.restype = ctypes.c_int32
 ams_mel_ir_stacked_close = _LIBRARY.ams_mel_ir_stacked_close
 ams_mel_ir_stacked_close.argtypes = [ctypes.POINTER(IrStackedHandle), CharPointer, ctypes.c_size_t, SizePointer]
 ams_mel_ir_stacked_close.restype = ctypes.c_int32
+
+IrDetachObservationHandle = ctypes.c_void_p
+
+
+class IrDetachResultV1(ctypes.Structure):
+    _fields_ = [
+        ("owner_disposition", ctypes.c_uint32),
+        ("detach_state", ctypes.c_uint32),
+        ("provider_return", ctypes.c_uint32),
+        ("cleanup_state", ctypes.c_uint32),
+        ("disable_failed", ctypes.c_uint32),
+    ]
+
+
+ams_mel_ir_stacked_close_with_result_v1 = _LIBRARY.ams_mel_ir_stacked_close_with_result_v1
+ams_mel_ir_stacked_close_with_result_v1.argtypes = [ctypes.POINTER(IrStackedHandle), ctypes.POINTER(IrDetachResultV1), ctypes.POINTER(IrDetachObservationHandle)]
+ams_mel_ir_stacked_close_with_result_v1.restype = ctypes.c_int32
+ams_mel_ir_detach_observation_read_v1 = _LIBRARY.ams_mel_ir_detach_observation_read_v1
+ams_mel_ir_detach_observation_read_v1.argtypes = [IrDetachObservationHandle, ctypes.c_uint32, ctypes.POINTER(IrDetachResultV1)]
+ams_mel_ir_detach_observation_read_v1.restype = ctypes.c_int32
+ams_mel_ir_detach_observation_close_v1 = _LIBRARY.ams_mel_ir_detach_observation_close_v1
+ams_mel_ir_detach_observation_close_v1.argtypes = [ctypes.POINTER(IrDetachObservationHandle)]
+ams_mel_ir_detach_observation_close_v1.restype = ctypes.c_int32
 class IrStackHeaderV1(ctypes.Structure):
     _fields_ = [("capability_id", UciIdV1), ("activity_id", UciIdV1),
                 ("stack_id", ctypes.c_uint32), ("packed_pixels_size", ctypes.c_uint32),
@@ -2000,6 +2023,9 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_stacked_get_capabilities",
     "ams_mel_ir_scheduling_get_capabilities",
     "ams_mel_ir_stacked_close",
+    "ams_mel_ir_stacked_close_with_result_v1",
+    "ams_mel_ir_detach_observation_read_v1",
+    "ams_mel_ir_detach_observation_close_v1",
     "ams_mel_ir_stacked_open_listener",
     "ams_mel_ir_stacked_receive_header",
     "ams_mel_ir_stack_header_view",
