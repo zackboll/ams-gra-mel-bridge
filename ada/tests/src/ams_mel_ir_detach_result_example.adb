@@ -7,6 +7,7 @@ with AMS.MEL.IR.C2;
 with AMS.MEL.IR.C2.Common;
 with AMS.MEL.IR.C2.Metadata;
 with AMS.MEL.IR.Channel;
+with AMS.MEL.IR.Health_Status;
 with AMS.MEL.IR.Stacked_Image;
 with Interfaces;
 
@@ -16,6 +17,7 @@ procedure AMS_MEL_IR_Detach_Result_Example is
    package C renames IR.Channel;
    package B renames IR.Buffer;
    package K renames IR.C2;
+   package H renames IR.Health_Status;
    use type IR.Close_Disposition, IR.Detach_State, IR.Detach_Cleanup, IR.Detach_Result;
    use type C.Outcome;
    use type Interfaces.Unsigned_32;
@@ -290,6 +292,78 @@ procedure AMS_MEL_IR_Detach_Result_Example is
             "owned C2 snapshots lost their original values");
       end if;
    end Check_C2_Deferred;
+
+   Health_Config : constant H.Health_Config :=
+     H.Create_Config (ID, ID, IR.Create_Component_Location (0.0, 0.0, 0.0, "", ""));
+
+   procedure Check_Health_Immediate is
+      Parent : AMS.MEL.Session := AMS.MEL.Open (Provider, "health-detach056c-return-max");
+      Owner  : H.Health_Channel := H.Open (Parent, Health_Config);
+      Ticket : IR.Detach_Observation;
+      First  : IR.Detach_Result;
+      Retry  : IR.Detach_Result;
+   begin
+      AMS.MEL.Close (Parent);
+      H.Close_With_Result (Owner, First, Ticket);
+      Require
+        (H.Is_Open (Owner)
+         and First.Disposition = IR.Owner_Retained
+         and First.Cleanup = IR.Cleanup_Retained
+         and IR.State (First.Attempt) = IR.Returned
+         and IR.Provider_Return (First.Attempt) = Interfaces.Unsigned_32'Last,
+         "Health lost the refused detach result");
+      H.Close_With_Result (Owner, Retry, Ticket);
+      Require
+        (not H.Is_Open (Owner)
+         and Retry.Disposition = IR.Owner_Consumed
+         and Retry.Cleanup = IR.Cleanup_Succeeded
+         and IR.Provider_Return (Retry.Attempt) = 0
+         and IR.Provider_Return (First.Attempt) = Interfaces.Unsigned_32'Last
+         and IR.State (IR.Poll (Ticket).Attempt) = IR.Unavailable,
+         "Health retry did not report an independent result");
+   end Check_Health_Immediate;
+
+   procedure Check_Health_Deferred (Discard : Boolean) is
+      Parent  : AMS.MEL.Session := AMS.MEL.Open (Provider, "health-detach056c-example");
+      Owner   : H.Health_Channel := H.Open (Parent, Health_Config);
+      Trigger : H.Health_Channel := H.Open (Parent, Health_Config);
+      View    : C.View := H.As_Channel (Owner);
+      Request : C.Return_Request := C.Send_Keep_Alive (View);
+      First   : IR.Detach_Result;
+   begin
+      C.Close (View);
+      declare
+         Ticket : IR.Detach_Observation;
+      begin
+         H.Close_With_Result (Owner, First, Ticket);
+         Require
+           (not H.Is_Open (Owner)
+            and First.Disposition = IR.Owner_Consumed
+            and IR.State (First.Attempt) = IR.Pending
+            and IR.Wait (Ticket, 1) = First,
+            "Health did not defer behind its admitted KeepAlive");
+         if not Discard then
+            H.Enable (Trigger); -- Releases the held request in the mock provider.
+            declare
+               Last : constant IR.Detach_Result := IR.Wait (Ticket, 10_000);
+            begin
+               Require
+                 (Last.Cleanup = IR.Cleanup_Succeeded
+                  and IR.State (Last.Attempt) = IR.Returned
+                  and IR.Provider_Return (Last.Attempt) = 0
+                  and IR.State (First.Attempt) = IR.Pending,
+                  "Health deferred result did not become terminal");
+            end;
+         end if;
+      end; -- Finalizing the ticket does not cancel the held request.
+      if Discard then
+         H.Enable (Trigger);
+      end if;
+      Require (C.Status (C.Wait (Request, 10_000)) = C.Success, "Health request was not completed");
+      C.Close (Request);
+      AMS.MEL.Close (Parent);
+   -- Trigger is still enabled; scope exit exercises Health's legacy finalizer.
+   end Check_Health_Deferred;
 begin
    Check_Immediate ("stacked-basic");
    Check_Immediate ("stacked-disable-fail", Disable_Failed => True);
@@ -312,6 +386,10 @@ begin
    Check_C2_Immediate ("c2-detach056b-throw", Threw => True);
    Check_C2_Deferred (Discard => False);
    Check_C2_Deferred (Discard => True);
+   Check_Health_Immediate;
+   Check_Health_Deferred (Discard => False);
+   Check_Health_Deferred (Discard => True);
    Require (AMS.MEL.Shutdown (10_000), "fixture did not shut down");
-   Ada.Text_IO.Put_Line ("Observed immediate and deferred StackedImage and C2 detach outcomes.");
+   Ada.Text_IO.Put_Line
+     ("Observed immediate and deferred StackedImage, C2 and Health detach outcomes.");
 end AMS_MEL_IR_Detach_Result_Example;

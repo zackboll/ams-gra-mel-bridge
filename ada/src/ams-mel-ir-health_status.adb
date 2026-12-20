@@ -272,6 +272,22 @@ package body AMS.MEL.IR.Health_Status is
          raise Provider_Error with Message (D);
       end if;
    end Close;
+
+   procedure Close_With_Result
+     (Channel     : in out Health_Channel;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation)
+   is
+      Raw : aliased C.IR_Detach_Result_V1;
+   begin
+      if C.IR_Health_Close_With_Result
+           (Channel.Handle'Access, Raw'Access, Observation.Handle'Access)
+        /= C.Success
+      then
+         raise Provider_Error with "could not reserve Health detach observation";
+      end if;
+      Result := To_Detach_Result (Raw);
+   end Close_With_Result;
    overriding
    procedure Finalize (Channel : in out Health_Channel) is
       Ignored : Interfaces.Integer_32;
