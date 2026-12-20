@@ -217,6 +217,32 @@ static void concurrent_mock_unload(void)
     }
 }
 
+/* Binding fixtures can consume lifetime evidence and remove the containing
+ * directory before an intentionally resident DSO is finalized at exit. A real
+ * append failure with an existing sink must still fail the fixture. */
+static void expired_lifetime_sink(void)
+{
+    char directory[] = "/tmp/ams-nqa008-expired-XXXXXX";
+    char path[sizeof directory + sizeof "/lifetime"];
+    CHECK(mkdtemp(directory));
+    CHECK(snprintf(path, sizeof path, "%s/lifetime", directory) > 0);
+    CHECK(!rmdir(directory));
+    for (unsigned expired = 0; expired < 2; ++expired) {
+        int status;
+        const pid_t child = fork();
+        CHECK(child >= 0);
+        if (child == 0) {
+            void *handle = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_LOCAL | RTLD_NOW);
+            CHECK(handle);
+            CHECK(!setenv("AMS_MEL_TEST_LIFETIME_LOG", expired ? path : "/dev/full", 1));
+            exit(0); // Run the DSO's exit handler with the handle still open.
+        }
+        CHECK(waitpid(child, &status, 0) == child);
+        if (expired) CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+        else CHECK(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT);
+    }
+}
+
 struct waiter { uint64_t values[4]; atomic_int result; };
 static void *wait_quiescent(void *argument)
 {
@@ -409,6 +435,7 @@ int main(int argc, char **argv)
     else if (!strcmp(which, "retained")) retained();
     else if (!strcmp(which, "repeated")) repeated();
     else if (!strcmp(which, "concurrent-mock-unload")) concurrent_mock_unload();
+    else if (!strcmp(which, "expired-lifetime-sink")) expired_lifetime_sink();
     else if (!strcmp(which, "early-exit-detected")) early_exit_detected();
     else if (!strcmp(which, "sealed-late-unload")) sealed_late_unload();
     else if (!strcmp(which, "provider-code-retired")) provider_code_retired_before_unload();

@@ -8990,7 +8990,13 @@ private:
 struct UnloadRecorder {
     ~UnloadRecorder()
     {
-        record("library_unloaded");
+        // Intentionally retained graphs can leave this DSO loaded until process
+        // exit, after the fixture has checked and removed its temporary log
+        // directory. A live sink still records the event, and other I/O errors
+        // (including a failed write) must not be hidden.
+        ams_mel_test_timeline::record("library_unloaded");
+        ams_mel_test_timeline::lifetime("library_unloaded", -1,
+            ams_mel_test_timeline::MissingLifetimeSink::AllowAtUnload);
         /* Test-only fixture. Its destructor calls back into executable code
          * while the facade's last dlclose is still on the stack. */
         if (auto hook = shutdown_unload_hook.load()) hook();
