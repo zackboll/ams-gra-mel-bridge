@@ -561,3 +561,129 @@ was made while a mandatory gate was failing.
 | Vendored `HotRegionTypeEnum` invalid enum load (UBSan) | `ir_image_candidate_preproc-malformed` | upstream header |
 | Forked-child `_exit` leaks | 4 | test design |
 | `pthread_clockjoin_np` not intercepted | fallback path only | TSan runtime (upstream) |
+
+## Resume after the main coverage repair (2026-12-19)
+
+- Recovered the clean task branch at `f78139cb58f1ec82339c85a224ab4d812d42d024`
+  (tree `df9258784a3928f7eeba83c9316218bcfda8f355`). The earlier commits and
+  all campaign logs were kept.
+- Incorporated origin/main `2e7090dfba095cdcc6eaaf1abb243a08fd875404`
+  (tree `4618c26bec1c2b531e46888d5ad974c5df856f3b`), the merge of PR #359.
+  The ordinary `--no-ff` merge had no conflicts. Qualification ran on the
+  clean integration commit `ade4718f3e3564f63719f10721e0ff739e374cf7`
+  (tree `6ea78a5c5eda52f823d84b166d7dbda9480ab082`, native tree
+  `9097c66de4a286b2a8bc0446032fca032dc25d5f`). This is still the local HEAD.
+  **No delivered HEAD or tree, PR, or hosted CI result exists.**
+- The merge changed six coverage tooling, test, record and documentation
+  files. It did not change production retirement, the shared wrapper, the
+  production regressions, their CMake registration, or the shutdown contract.
+  A worker record still covers the unscheduled window through a successful
+  join; the pidfd path releases its descriptor only at retirement, and the
+  fallback retains the single monotonic deadline and exclusive join ownership.
+  The wrapper preserves the test status for an outstanding loader-reference
+  diagnostic without claiming that the shutdown fence succeeded.
+
+### Coverage and executed gates
+
+Unchanged main passed strict coverage validation in a detached worktree.
+The live mock-provider file checkpoint is `mel-coverage-mock-provider-lineage`
+with the union of 25 affected IDs. The task neither modifies that source nor
+supersedes its checkpoint. All seven QA-007 entries match their current
+predecessors and merged-source fingerprints: five shutdown units remain on
+`baseline`, the CMake file on `irmel-ada-056b` (seven affected IDs), and the
+production regression file on `irmel-ada-049` (five affected IDs). The QA-007
+record was left unchanged. The exact-main delta used ordinary historical
+reconstruction, not the special case for the older `63ea7b2` base. It reported
+no changed declarations and zero regressions, denominator changes, exclusion
+changes, unverified promotions, qualification changes or limitation changes.
+The independently generated main and candidate ledgers are byte-identical
+(SHA-256 `e6f18a65a4e403493983ebf47cc9b19b6fb856f38c7cda4699b6a8607d153304`).
+
+| Gate | Exit | Result |
+|---|---:|---|
+| `make check-mel-api-coverage` on exact main and candidate | 0 each | First exact-main Make attempt was interrupted by the 30-second command timeout; no Make exit was observed for that attempt. The full background run passed. |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta`; generated-ledger comparison; `make test-policy` | 0 each | No coverage decision change; no historical record or validator edit by QA-007. |
+| Native GCC Release, Clang Debug and Clang Release builds and full CTest | 0 each | 1,522/1,522 in each; 120 wrapped executables per build; no compiler warnings. |
+| Tests-disabled GCC Debug production regression build and CTest, available pidfd and forced EINVAL | 0 each | 25/25 on each path. The witness recorded 273 successful opens and zero failures on the available path; zero successful opens and 273 failures with EINVAL forced. Both ran on Linux 6.12.122; this does not claim a test on an actual older kernel. |
+| Focused GCC ASan and UBSan builds and CTest | 0 each | 109/109 per configuration, one pass; `ASAN_OPTIONS=detect_leaks=0:halt_on_error=1`, `UBSAN_OPTIONS=halt_on_error=1`. Not a LeakSanitizer pass or a retest of the vendored enum finding. |
+| Standalone documentation version probe | 1 | Printed GNAT 16.1.0 and GNATdoc 26.0.0; the direct GNATdoc `--version` command returned nonzero. The repository toolchain check verifies the exact version string along with the pinned compiler and GPRbuild. |
+| Pinned documentation build and `make test-documentation-source` | 0 each | Ran under Alire `docs/toolchain` with the pinned enhancer and GNATdoc 26.0.0. Build: 5,786/5,798 documented, 127 informational GNATdoc warnings. Source tests: 11/11 in 1,380.549 s. |
+| Strict tests-disabled Release ABI comparison | 1 | Identical public ABI; extra GLIBC version nodes. See below for the subsequent symbol-level comparison and task-specific acceptance. |
+| Full GLIBC symbol comparison against the two authorized additions | 1 | A third direct import, `close@GLIBC_2.2.5`, is outside the stated acceptance. |
+| `ldd -r -v` on both tests-disabled Release libraries | 0 each | No missing versions or unresolved relocations on the local Debian glibc 2.41 runtime. No dynamic test at exactly 2.34 was performed. |
+
+The resume campaign ran once and finished with
+`NATIVE-QA-007-RESUME-QUALIFICATION-DONE`. Its raw output and exit ledger are
+`build/qa007/log/resume-qualification.out` and
+`build/qa007/log/resume-qualification-summary.txt` (summary SHA-256
+`4a6e5fe75c8cd069b4b29df8f07f4a05ffa0fe7c5d85441fcf23a8ae65a2c5d6`).
+Per-gate logs are in `build/qa007/log/resume/`; the full symbol comparison
+and loader check are also recorded there in `glibc-acceptance.log`.
+
+### Evidence reused without repeating campaigns
+
+The task's native tree, mock providers, CMake inputs, and Ada, Python and Rust
+inputs are byte-identical to the `8da3a68` integration. No build-tool or
+deployment configuration for these gates changed in #359. The results in
+`build/qa007/log/latest/` therefore remain applicable to those same runtime
+inputs: GCC Debug CTest 1,522/1,522, focused forced-EINVAL 109/109, `make check`
+including direct Ada and the production shutdown regression, Python 1,501
+tests, Rust 1,178 passed with 19 ignored, and Alire build and smoke (54 PASS
+lines), all exit 0. The tests-disabled GCC Release artifacts were also reused:
+the main and candidate native inputs and build options were unchanged. Their
+inventories and relocation checks were recomputed for this comparison.
+
+Focused GCC TSan on the same native inputs remains **107/109 (exit 8)**:
+`ir_c2_system_response_finish_failure` reported a worker leak with outstanding
+loader references, and `ir_c2_contract` reported a lifetime-probe race. Neither
+failure is waived or established as pre-existing from the stack alone. The
+original inventory's **567 → 15** thread-leak failures and **582 → 31** total
+failures belong to its original measured revisions, not this merge. The full
+sanitizer and 20-repeat campaigns were not restarted.
+
+F1 remains **PARTIALLY_CORRECTED**. Tested pidfd-backed joins retire workers
+visibly to the tested TSan runtimes. The fallback still joins correctly when
+the fence succeeds, but `pthread_clockjoin_np` remains unaccounted for by those
+runtimes. The wrapper independently corrects harness non-retirement; it does
+not retire workers with outstanding loader obligations or prove an observed
+graph is permanently retained. Mock-provider thread leaks and races, forked
+children using `_exit`, and the unrelated findings in the backlog remain
+separate. Follow-up QA includes the mock/probe races, the Clang TSan contract
+link failure, the RF SEGV/timeout cases, and the upstream timed-join interceptor.
+No full TSan or LeakSanitizer qualification, provider hardware qualification,
+or hosted-kernel result is claimed.
+
+### GLIBC compatibility clarification and delivery blocker
+
+The production libraries have **391** matching versioned exports from the
+current main comparison, identical `AMS_MEL_0.1` version definitions and SONAME
+`libams_mel_c.so.0`, no test-only exports or RPATH/RUNPATH, and no public header
+or export map changes. The maximum direct GLIBC requirement of both builds is
+`GLIBC_2.34`; existing imports such as `pthread_clockjoin_np@GLIBC_2.34` still
+set that floor. All added symbols are available below that floor, and all
+resolved on the tested glibc 2.41 host.
+
+The original strict comparison (exit 1) found two new **version nodes**:
+`GLIBC_2.4` and `GLIBC_2.30`. The operator explicitly authorized
+`ppoll@GLIBC_2.4` and `gettid@GLIBC_2.30` only if they were the only additional
+GLIBC symbol requirements. Comparing the complete undefined dynamic symbol
+sets with `readelf --dyn-syms --wide` and `comm` found **three** additions and
+no removals: `ppoll@GLIBC_2.4`, `gettid@GLIBC_2.30`, and `close@GLIBC_2.2.5`.
+`close` releases the pidfd after a successful join. It did not appear in the
+version-node delta because main already requires `GLIBC_2.2.5` for other
+symbols. It does not increase the GLIBC floor, but it is a new direct import
+and is not covered by the explicit two-symbol authorization. No repository-wide
+policy explicitly prohibiting these imports was found in the reviewed ABI
+policy, build scripts or CI gates. No policy, gate or production source was
+changed. Delivery remains **BLOCKED** on the scope of the task-specific
+acceptance; nothing was pushed and no review was requested.
+
+### Final task-specific GLIBC acceptance
+
+The operator subsequently authorized all three additional direct imports for
+NATIVE-QA-007: `ppoll@GLIBC_2.4`, `gettid@GLIBC_2.30`, and
+`close@GLIBC_2.2.5`. The unchanged direct GLIBC symbol-version floor of 2.34
+is acceptable for this task. The original strict comparison and subsequent
+two-symbol comparison both remain recorded as failures. This acceptance is
+not a change to a repository-wide compatibility gate. Runtime tests and
+relocation checks used glibc **2.41**; glibc **2.34** was not run.

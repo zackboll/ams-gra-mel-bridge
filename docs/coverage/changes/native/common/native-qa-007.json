@@ -1,6 +1,6 @@
 {
   "task": "native-qa-007",
-  "reason": "Facade-service revalidation of bounded production shutdown thread retirement. Completion workers publish completion separately from retirement and, where a Linux thread pidfd is available, shutdown waits for kernel thread exit with ppoll on the single monotonic deadline and retires the worker with pthread_tryjoin_np; otherwise the unchanged pthread_clockjoin_np wait is used. Records still exist from before pthread_create until a successful join. The shared NATIVE-QA-002 test exit wrapper additionally establishes the production fence and is applied to every test executable; the production regression gains multi-worker, concurrent-deadline and repeated-retirement cases. Predecessors preserve the affected IDs of irmel-ada-049 (shutdown regression) and irmel-ada-056b (CMakeLists). No ABI, export, header, coverage status, denominator or qualification change.",
+  "reason": "Facade-service revalidation of bounded production shutdown thread retirement. Completion workers publish completion separately from retirement and, where a Linux thread pidfd is available, shutdown waits for kernel thread exit with ppoll on the single monotonic deadline and retires the worker with pthread_tryjoin_np; otherwise the unchanged pthread_clockjoin_np wait is used. Records still exist from before pthread_create until a successful join. The shared NATIVE-QA-002 test exit wrapper additionally establishes the production fence and is applied to every test executable; the production regression gains multi-worker, concurrent-deadline and repeated-retirement cases. Preserve the affected IDs of irmel-ada-049 (shutdown regression), irmel-ada-056b (earlier CMakeLists checkpoint), and native-qa-006 (live CMakeLists predecessor). No ABI, export, header, coverage status, denominator or qualification change.",
   "qualification": "GCC 14.2 and Clang 19.1.7 Debug/Release full native suites; production shutdown suite in ten configurations with both retirement paths; ASan, UBSan and GCC/Clang TSan focused repetitions and the repository-wide GCC TSan inventory recorded in docs/native-qa-007-shutdown-thread-accounting.md. Mock-provider qualification only.",
   "evidence": "docs/native-qa-007-shutdown-thread-accounting.md",
   "changes": [],
@@ -78,9 +78,9 @@
     {
       "path": "native/CMakeLists.txt",
       "unit": "file",
-      "sha256": "b873700c142ee28d7fbc119dc34b25785b69ee344428b2c43fc08c0b87e1a767",
+      "sha256": "4420dff046da5e7aaf14c0f14394603e6b7d7add99684696433a64413bd1694d",
       "predecessors": [
-        "irmel-ada-056b"
+        "native-qa-006"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
@@ -89,7 +89,11 @@
         "ir:operation:ams::iface::irmel::Channel::disable()",
         "ir:operation:ams::iface::irmel::Channel::enable()",
         "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
-        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
       ]
     },
     {
