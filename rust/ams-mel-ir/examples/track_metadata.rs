@@ -1,0 +1,48 @@
+//! Receive synthetic Track metadata from the compiled mock without unsafe code.
+#![forbid(unsafe_code)]
+
+use ams_mel_ir::{shutdown, ComponentLocation, Session, TrackConfig, TrackMetadataEvent, UciId};
+use std::{error::Error, path::Path};
+
+#[cfg(not(test))]
+fn main() -> Result<(), Box<dyn Error>> {
+    let provider = std::env::args_os()
+        .nth(1)
+        .ok_or("expected mock provider path")?;
+    run(Path::new(&provider))
+}
+
+pub(crate) fn run(provider: &Path) -> Result<(), Box<dyn Error>> {
+    // The fixture emits request, report, request synchronously during Open.
+    let session = Session::open(provider, "track-metadata-mixed", "")?;
+    let config = TrackConfig::new(
+        UciId::new([1; 16], "mock Track channel")?,
+        UciId::new([2; 16], "mock platform")?,
+        ComponentLocation::new(0.0, 0.0, 0.0, "mock sensor", "mock system")?,
+    );
+    let mut track = session.open_track_channel(&config)?;
+    let mut metadata = track.open_metadata(4)?;
+
+    // Pending snapshots drain after Track closes. The receiver isn't a parent owner.
+    track.close()?;
+    let events = [
+        metadata.receive(0)?,
+        metadata.receive(0)?,
+        metadata.receive(0)?,
+    ];
+    metadata.close()?;
+    session.close()?;
+    shutdown(5_000)?;
+
+    for event in events {
+        match event {
+            TrackMetadataEvent::RequestSystemTrackData(request) => println!(
+                "command={} request={} track={} system_time_ns={}",
+                request.command_id, request.request_id, request.track_id, request.system_time_ns
+            ),
+            TrackMetadataEvent::Unsupported(kind) => println!("payload not exposed: {kind:?}"),
+            other => println!("another Track metadata event: {other:?}"),
+        }
+    }
+    Ok(())
+}
