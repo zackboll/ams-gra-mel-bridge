@@ -1,6 +1,15 @@
 /* Compiled shared status, session and value declarations for python/tests/test_abi_common.py. */
 #include "abi_probe.h"
 
+_Static_assert(_Generic(&((ams_mel_uci_id_v1 *)0)->uuid, uint8_t (*)[16]: 1, default: 0),
+               "UCI_ID UUID must be a sixteen-element uint8_t array");
+_Static_assert(_Generic(((ams_mel_uci_id_v1 *)0)->descriptive_label,
+                        ams_mel_string_view_v1: 1, default: 0), "UCI_ID label view type");
+_Static_assert(_Generic(((ams_mel_string_view_v1 *)0)->data, const char *: 1, default: 0),
+               "String view must borrow const char bytes");
+_Static_assert(_Generic(((ams_mel_string_view_v1 *)0)->size, size_t: 1, default: 0),
+               "String view length must be size_t");
+
 int main(void)
 {
     ams_mel_abi_version_v1 version = {0, 0};

@@ -1,0 +1,515 @@
+{
+  "task": "py-mel-051-common-uci-id-audit",
+  "evidence": "docs/py-mel-051-common-uci-id-audit.md",
+  "reason": "Independently audit all pinned Common UCI_ID facets and qualify the restricted Python value, including both existing serializers. The merged native lineage record owns the shared mock checkpoint.",
+  "qualification": "Dedicated test_uci_id_declaration_profile and declaration-specific value/ctypes tests; Common C11 ABI probes; compiled Track update, capability and StackedImage regressions; mock only.",
+  "changes": [
+    {
+      "layer": "python",
+      "id": "common:type:ams::iface::mel::UCI_ID",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)",
+        "limit": "Pinned std::string labels containing NUL or non-UTF-8 bytes cannot traverse the existing C ABI and safe Python profile."
+      },
+      "audit": {
+        "contract": "Exact sixteen UUID octets, strict UTF-8 NUL-free labels, and pinned two-field conjunction ordering; owned immutable value.",
+        "limitations": "Pinned std::string labels containing NUL or non-UTF-8 bytes cannot traverse the existing C ABI and safe Python profile.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::send(TrackDataUpdate)",
+        "nested": [],
+        "public": "python/ams_mel/_types.py",
+        "symbol": "UciId",
+        "conversion": "python/ams_mel/_track_update_types.py",
+        "marshal": "_update_fields",
+        "capture": "_identity",
+        "test": "python/tests/test_ir_track_data_update.py",
+        "probe": "test_rich_dispatch_once_no_other_send_enable_query_or_registration",
+        "facets": {
+          "a2082f95b631b9e1f86b": {
+            "state": "partial",
+            "target": "UciId(uuid, descriptive_label)",
+            "reason": "Pinned std::string labels containing NUL or non-UTF-8 bytes cannot traverse the existing C ABI and safe Python profile."
+          },
+          "59981aad07654506998a": {
+            "state": "represented",
+            "target": "UciId.__lt__"
+          },
+          "d9cde8cd50035f88ca35": {
+            "state": "represented",
+            "target": "uuid"
+          },
+          "90323f6aac52124f8ae2": {
+            "state": "represented",
+            "target": "dataclasses.replace(value, uuid=...)"
+          },
+          "65d5f134c00b9abd6296": {
+            "state": "partial",
+            "target": "descriptive_label",
+            "reason": "Pinned std::string labels containing NUL or non-UTF-8 bytes cannot traverse the existing C ABI and safe Python profile."
+          },
+          "e9604fa6595866ee5b48": {
+            "state": "partial",
+            "target": "dataclasses.replace(value, descriptive_label=...)",
+            "reason": "Pinned std::string labels containing NUL or non-UTF-8 bytes cannot traverse the existing C ABI and safe Python profile."
+          }
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "python/ams_mel/_types.py",
+      "unit": "@context",
+      "sha256": "be48947fcf05f8bbd1a34cd058bf074d00d133776da5afbb492297d29c699a5a",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_types.py",
+      "unit": "UciId.__post_init__",
+      "sha256": "6cadd015e436402fb993846750b9059be9e054446d1dba6b55f5fe89aaf95cd7",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_types.py",
+      "unit": "UciId.__lt__",
+      "sha256": "3a4d1b000c77fae1b118d7cc73cabe3a6da07d8f3c50ed53eee44c149aabee6f",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_types.py",
+      "unit": "_attachment_identity",
+      "sha256": "24df3c161f3c155b9b534b88707efe1e8c696852fd71220f64df3fad64357f0c",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_update_types.py",
+      "unit": "_fields",
+      "sha256": "073ae4661b82d27fc394523b03b06dbaa4d624bcb43155ead70ef23914e1e578",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_update_types.py",
+      "unit": "_identity",
+      "sha256": "a070c137cc07d27ee67203012480c01bacc2e3c67e2c24a8f666bb6d2513efd1",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_update_types.py",
+      "unit": "_update_fields",
+      "sha256": "e68b424b9e6b4e12cbb0c5bace692e3538d556342d638ae8ff64435a3834e5d7",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/common.py",
+      "unit": "export:UciId",
+      "sha256": "0f01844e5feb55ca8d93eb37c68337ff225bf65a09f141299c5115a0288b723a",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_validation.py",
+      "unit": "_utf8_input",
+      "sha256": "7d29737a06fbeb74ce3d9847e184d2d8735d6c034bda4dcc004deca8e9ce9e85",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_copy_uci_id",
+      "sha256": "cbb8ce5de093fc98390820dfa88791205bce02b73312d6fa8fa12be5b102deab",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_copy_string_view",
+      "sha256": "10615c025612f5a6e9609296b1d624091a3955d9d76ad6e8daa3e52533350735",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_checked_span_address",
+      "sha256": "431b4c13899712e26ef837dc6d69316671bec956d0731d321b7d5cec9a519f5c",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_RawImageConfig._id",
+      "sha256": "7c0dde3583243cde5dadd6662c6299d9de3b8b846cf48dc8ed6437bcd609c8a9",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_RawImageConfig._view",
+      "sha256": "56dab8751bb36730502e7b96891bea3059205ad2784be734d6ebf0b18537979e",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_data_update.py",
+      "unit": "_RawTrackDataUpdate._id",
+      "sha256": "96bb48c83ecaa71c6a9975d0105a931390e25e1301f0adb17e3c9a634e9f3786",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_data_update.py",
+      "unit": "_RawTrackDataUpdate.__init__",
+      "sha256": "29f4c260c4afa4255c2b7c8ef4cfc72424d0be9faaa4de6bce0833b967eb7d04",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_track_data_update.py",
+      "unit": "_submit_track_data_update",
+      "sha256": "5d6a0560bd3078ab8f3ffa701b23d02a760ea4cc55b0592ab8706beb96bd0dbd",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.UciIdV1",
+      "sha256": "6d188be9793ef00a4ab296a19009a56c5a55344a64e31656ce1d3603ce598505",
+      "dependencies": {
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6"
+      },
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.StringViewV1",
+      "sha256": "ae88adb62d3b62b3bd5af9f351cffaa299b556d9a2601833bfb18292402aa064",
+      "dependencies": {
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df"
+      },
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_uci_id.py",
+      "unit": "UciIdTests.assert_error",
+      "sha256": "9f2b04e68b5c886451ad585d3303702f3e753f445c5b1750495a5617d3e3e36a",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_uci_id.py",
+      "unit": "UciIdTests.test_uci_id_declaration_profile",
+      "sha256": "4aee50fa65e88964e0adec15596074ffbb97855878602e728d44b7f093d4c45a",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_uci_id.py",
+      "unit": "UciIdTests.test_value_operations",
+      "sha256": "dbc1f8a169ae6d6c9f9c7db5a7086a5b915bbcb46c197d6b4e898d49be4b1440",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_uci_id.py",
+      "unit": "UciIdTests.test_pinned_comparison_is_strict_on_both_fields",
+      "sha256": "227e48df2c26ae03563d35605873568b0a8cf2e423f70047556175975872446f",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_uci_id.py",
+      "unit": "UciIdTests.test_rejects_mutable_and_invalid_inputs",
+      "sha256": "710fc7ba232323b110f4c2ec3d634a4c6a9b073c94c3d45abcbedac792230101",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_uci_id.py",
+      "unit": "UciIdTests.test_primitive_subclasses_use_underlying_contents",
+      "sha256": "0e5def793ab71d7ebe12b3043a48c851b47eded03be025e445f4bc8d01df5226",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_uci_id.py",
+      "unit": "UciIdTests.test_outbound_id_marshallers_keep_exact_independent_storage",
+      "sha256": "e82a55575317cb83f3d534e3b8f0ea039fca4375ed0f0305b54e24759cae2c98",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_uci_id.py",
+      "unit": "UciIdTests.test_inbound_copy_uses_exact_span_and_outlives_source",
+      "sha256": "5c1f6dd3bc94ebb4476587cf41f9b2f34ce6a233800ed51a04c92399f7f02963",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_uci_id.py",
+      "unit": "UciIdTests.test_inbound_rejects_invalid_text_and_span_metadata",
+      "sha256": "5ab7343e6b3832c28ccea52bdcc1f05535ef281dd440953eed9fd620d05135df",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_uci_id.py",
+      "unit": "@context",
+      "sha256": "d0f6cb972cfc8784c265da2e9c04bb986ee32e42e62508b2deaeffdb16498667",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_common.c",
+      "unit": "main",
+      "sha256": "4ee09b79d890c1fca72f71ef0d8b807bc075b2604bdae5eaa40a5b5d05a723ab",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_common.c",
+      "unit": "@context",
+      "sha256": "4832bf752222ffc890e5e2536acca19e9b06d742a26d285f8558faae1e0427f9",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_common.py",
+      "unit": "AbiTests.test_ctypes_declarations_match_compiled_common_header",
+      "sha256": "cdf5032cf280ec5362df4a6a95858d432d7e4830ab3ee94bc8b09f31c2130c68",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_track_data_update.py",
+      "unit": "CompiledMockTests.test_rich_dispatch_once_no_other_send_enable_query_or_registration",
+      "sha256": "48406bc6b5566396d2c9cc15d725905812551fbdcdccd44cb370a3efc564d125",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_track_data_update.py",
+      "unit": "@context",
+      "sha256": "6aaf701286e1fa55bf65b737a5157c34e5b96fb9755fa44c6aa2c0ff63d70b68",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_track_data_update.py",
+      "unit": "identity",
+      "sha256": "0f1ee732facd304a36ead815efd66cb85ef8403c463a093962ac2a16970adad3",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "CommonChannelTests.test_c2_rich_capability_snapshot_is_fully_owned",
+      "sha256": "5d558f39c13ea9a2a98835febf51e057eddea489fb7ee7700ce9f455b9261666",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "CommonChannelTests.assert_rich_c2",
+      "sha256": "512fb1908d438dfc53d6562cbaf5a7fe2ff07b65e60bdc38f4ee22ac6dda2b4d",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "mock_uuid",
+      "sha256": "bb7cae2881ceb2c9f57ba557257c26c51e847176d71615ed0dbf068086e7d5dc",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.test_factory_boundaries_and_identity_forwarding",
+      "sha256": "04b090726643bc8b079325666dc707939c89fdcb4186fef8961a4163e23ab31e",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_stacked_headers.py",
+      "unit": "StackedHeaderTests.test_complete_copied_headers_and_common_metadata",
+      "sha256": "d733ce10eb22812d56fd865caabe345874cf393890f9d0c4282d6fcc3d9e2095",
+      "affected": [
+        "common:type:ams::iface::mel::UCI_ID"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    }
+  ]
+}
