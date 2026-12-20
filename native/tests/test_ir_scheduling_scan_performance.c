@@ -551,7 +551,7 @@ static void all_families(void)
     CHECK_FAMILY_COUNTERS(f, n, (n) - 2U, 0); \
     RECEIVE_FAMILY(f, AMS_MEL_OK); RECEIVE_FAMILY(f, AMS_MEL_OK)
 
-static void seven_families(int close_common)
+static void seven_families(int close_common, int typed_close)
 {
     OTHER_FAMILIES(OPEN_CYCLE);
     CHECK(CALL(open)(channel, 2, &stream, NULL, DIAG) == AMS_MEL_OK);
@@ -611,7 +611,16 @@ static void seven_families(int close_common)
     CHECK(ams_mel_ir_channel_comms_request_close(&request, DIAG) == AMS_MEL_OK);
     submit_all(&typed, AMS_MEL_OK);
     pending_all(&typed);
-    CHECK(ams_mel_ir_scheduling_close(&channel, DIAG) == AMS_MEL_OK);
+    ams_mel_ir_detach_observation *observation = NULL;
+    ams_mel_ir_detach_result_v1 detach;
+    if (typed_close) {
+        CHECK(ams_mel_ir_scheduling_close_with_result_v1(&channel, &detach, &observation) == AMS_MEL_OK);
+        CHECK(!channel && observation && detach.owner_disposition == AMS_MEL_IR_DETACH_OWNER_CONSUMED);
+        CHECK(detach.detach_state == AMS_MEL_IR_DETACH_PENDING && !detach.disable_failed);
+        CHECK(detach.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_PENDING);
+    } else {
+        CHECK(ams_mel_ir_scheduling_close(&channel, DIAG) == AMS_MEL_OK);
+    }
     CHECK(ams_mel_ir_channel_close(&view, DIAG) == AMS_MEL_OK);
     CHECK(ams_mel_session_close(&session, DIAG) == AMS_MEL_OK);
     CHECK(count("channel_detached") == 0);
@@ -643,6 +652,14 @@ static void seven_families(int close_common)
     CHECK(dlclose(pin) == 0);
     pin = NULL;
     CHECK(count("library_unloaded") == 1 && count("common_comms_registration") == 1);
+    if (typed_close) {
+        CHECK(ams_mel_ir_detach_observation_read_v1(observation, 0, &detach) == AMS_MEL_OK);
+        CHECK(detach.owner_disposition == AMS_MEL_IR_DETACH_OWNER_CONSUMED);
+        CHECK(detach.detach_state == AMS_MEL_IR_DETACH_RETURNED && !detach.disable_failed);
+        CHECK(detach.provider_return == AMS_MEL_IR_RETURN_SUCCESS);
+        CHECK(detach.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED);
+        CHECK(ams_mel_ir_detach_observation_close_v1(&observation) == AMS_MEL_OK);
+    }
     if (!close_common) CHECK(saved.command_id == UINT32_MAX && saved.request_id == 0);
 }
 #undef CHECK_SEVEN_INITIAL
@@ -944,7 +961,8 @@ int main(int argc, char **argv)
     else if (strcmp(scenario, "sched-performance-overlap") == 0) overlapping();
     else if (strcmp(scenario, "sched-both-all-events") == 0) all_families();
     else if (strncmp(scenario, "common-meta-scheduling-seven", sizeof("common-meta-scheduling-seven") - 1) == 0)
-        seven_families(strcmp(scenario, "common-meta-scheduling-seven-close-common") == 0);
+        seven_families(strcmp(scenario, "common-meta-scheduling-seven-close-common") == 0,
+                       strcmp(scenario, "common-meta-scheduling-seven-detach-result") == 0);
     else if (strcmp(scenario, "sched-disable031-metadata") == 0) disable_cycling_metadata();
     else if (strcmp(scenario, "registration020-scheduling-metadata") == 0) rejected_buffer_close(0);
     else if (strcmp(scenario, "registration020-unregister-fail-metadata") == 0) rejected_buffer_close(1);

@@ -4813,6 +4813,11 @@ extern "C" {
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
+    pub fn ams_mel_ir_scheduling_close_with_result_v1(
+        owner: *mut *mut AmsMelIrScheduling,
+        result: *mut AmsMelIrDetachResultV1,
+        observation: *mut *mut AmsMelIrDetachObservation,
+    ) -> AmsMelStatus;
     pub fn ams_mel_ir_scheduling_update_track_list_open(
         scheduling: *mut AmsMelIrScheduling,
         queue_capacity: usize,

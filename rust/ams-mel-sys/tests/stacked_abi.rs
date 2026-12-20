@@ -22,6 +22,11 @@ fn detach_result_abi() {
         *mut R,
         *mut *mut O,
     ) -> AmsMelStatus = ams_mel_ir_instrumentation_close_with_result_v1;
+    let _: unsafe extern "C" fn(
+        *mut *mut AmsMelIrScheduling,
+        *mut AmsMelIrDetachResultV1,
+        *mut *mut AmsMelIrDetachObservation,
+    ) -> AmsMelStatus = ams_mel_ir_scheduling_close_with_result_v1;
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let exe = std::env::temp_dir().join(format!("ams-mel-detach-layout-{}", std::process::id()));
     assert!(

@@ -9,6 +9,7 @@ with AMS.MEL.IR.C2.Metadata;
 with AMS.MEL.IR.Channel;
 with AMS.MEL.IR.Health_Status;
 with AMS.MEL.IR.Instrumentation;
+with AMS.MEL.IR.Scheduling;
 with AMS.MEL.IR.Stacked_Image;
 with Interfaces;
 
@@ -20,6 +21,7 @@ procedure AMS_MEL_IR_Detach_Result_Example is
    package K renames IR.C2;
    package H renames IR.Health_Status;
    package I renames IR.Instrumentation;
+   package Q renames IR.Scheduling;
    use type IR.Close_Disposition, IR.Detach_State, IR.Detach_Cleanup, IR.Detach_Result;
    use type C.Outcome;
    use type Interfaces.Unsigned_32;
@@ -439,6 +441,79 @@ procedure AMS_MEL_IR_Detach_Result_Example is
       AMS.MEL.Close (Parent);
    --  Trigger exercises the unchanged legacy finalizer after parent-first Close.
    end Check_Instrumentation_Deferred;
+
+   Scheduling_Config : constant Q.Scheduling_Config :=
+     Q.Create_Config (ID, ID, IR.Create_Component_Location (0.0, 0.0, 0.0, "", ""));
+
+   procedure Check_Scheduling_Immediate is
+      Parent : AMS.MEL.Session := AMS.MEL.Open (Provider, "sched-detach056e-return-max");
+      Owner  : Q.Scheduling_Channel := Q.Open (Parent, Scheduling_Config);
+      Ticket : IR.Detach_Observation;
+      First  : IR.Detach_Result;
+      Retry  : IR.Detach_Result;
+   begin
+      AMS.MEL.Close (Parent);
+      Q.Close_With_Result (Owner, First, Ticket);
+      Require
+        (Q.Is_Open (Owner)
+         and First.Disposition = IR.Owner_Retained
+         and First.Cleanup = IR.Cleanup_Retained
+         and IR.State (First.Attempt) = IR.Returned
+         and IR.Provider_Return (First.Attempt) = Interfaces.Unsigned_32'Last
+         and IR.State (IR.Poll (Ticket).Attempt) = IR.Unavailable,
+         "Scheduling detach refusal did not preserve the exact Return and owner");
+      Q.Close_With_Result (Owner, Retry, Ticket);
+      Require
+        (not Q.Is_Open (Owner)
+         and Retry.Disposition = IR.Owner_Consumed
+         and Retry.Cleanup = IR.Cleanup_Succeeded
+         and IR.Provider_Return (Retry.Attempt) = 0
+         and IR.Provider_Return (First.Attempt) = Interfaces.Unsigned_32'Last,
+         "Scheduling retry did not report an independent result");
+   end Check_Scheduling_Immediate;
+
+   procedure Check_Scheduling_Deferred (Discard : Boolean) is
+      Parent  : AMS.MEL.Session := AMS.MEL.Open (Provider, "sched-detach056e-example");
+      Owner   : Q.Scheduling_Channel := Q.Open (Parent, Scheduling_Config);
+      Trigger : Q.Scheduling_Channel := Q.Open (Parent, Scheduling_Config);
+      View    : C.View := Q.As_Channel (Owner);
+      Request : C.Return_Request := C.Send_Keep_Alive (View);
+      First   : IR.Detach_Result;
+   begin
+      C.Close (View);
+      declare
+         Ticket : IR.Detach_Observation;
+      begin
+         Q.Close_With_Result (Owner, First, Ticket);
+         Require
+           (not Q.Is_Open (Owner)
+            and First.Disposition = IR.Owner_Consumed
+            and IR.State (First.Attempt) = IR.Pending
+            and IR.Wait (Ticket, 1) = First,
+            "Scheduling did not defer behind its admitted KeepAlive");
+         if not Discard then
+            Q.Enable (Trigger);
+            declare
+               Last : constant IR.Detach_Result := IR.Wait (Ticket, 10_000);
+            begin
+               Require
+                 (Last.Cleanup = IR.Cleanup_Succeeded
+                  and IR.State (Last.Attempt) = IR.Returned
+                  and IR.Provider_Return (Last.Attempt) = 0
+                  and IR.State (First.Attempt) = IR.Pending,
+                  "Scheduling deferred detach did not become terminal");
+            end;
+         end if;
+      end; -- Finalizing a pending observation must not cancel the held KeepAlive.
+      if Discard then
+         Q.Enable (Trigger);
+      end if;
+      Require
+        (C.Status (C.Wait (Request, 10_000)) = C.Success, "Scheduling KeepAlive did not complete");
+      C.Close (Request);
+      AMS.MEL.Close (Parent);
+   --  Trigger exercises the unchanged legacy finalizer after parent-first Close.
+   end Check_Scheduling_Deferred;
 begin
    Check_Immediate ("stacked-basic");
    Check_Immediate ("stacked-disable-fail", Disable_Failed => True);
@@ -467,7 +542,10 @@ begin
    Check_Instrumentation_Immediate;
    Check_Instrumentation_Deferred (Discard => False);
    Check_Instrumentation_Deferred (Discard => True);
+   Check_Scheduling_Immediate;
+   Check_Scheduling_Deferred (Discard => False);
+   Check_Scheduling_Deferred (Discard => True);
    Require (AMS.MEL.Shutdown (10_000), "fixture did not shut down");
    Ada.Text_IO.Put_Line
-     ("Observed immediate and deferred StackedImage, C2, Health and Instrumentation detach outcomes.");
+     ("Observed immediate and deferred StackedImage, C2, Health, Instrumentation and Scheduling detach outcomes.");
 end AMS_MEL_IR_Detach_Result_Example;

@@ -93,6 +93,21 @@ package AMS.MEL.IR.Scheduling is
    --  @exception Provider_Error Outstanding Buffer ownership or operation, or
    --  cleanup failure (including earlier standalone Disable failure even if detach succeeds).
 
+   procedure Close_With_Result
+     (Channel     : in out Scheduling_Channel;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation);
+   --  Uses Close's lifecycle and separately reports owner disposition, exact provider Return
+   --  or exception, aggregate cleanup, and observed Disable failure. Buffer guards reject
+   --  without stopping receivers. Immediate detach refusal retains the owner for explicit
+   --  retry; retry does not repeat Close's Disable. Deferred observation never retains the
+   --  provider graph, retries or cancels its work.
+   --  @param Channel Scheduling owner to close; serialize against its public operations.
+   --  @param Result Snapshot of this Close attempt, not a previous result.
+   --  @param Observation Initially empty; populated only if cleanup is deferred.
+   --  @exception Provider_Error Occupied observation or bridge failure before Close changes
+   --  admission.
+
 private
    type Scheduling_Config is record
       Channel, Platform : UCI_ID;
