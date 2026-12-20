@@ -1,0 +1,91 @@
+# MEL-INTEGRATION-001 — Composable coverage evidence
+
+## What failed
+
+| Integration | Evidence failure |
+| --- | --- |
+| [#358](https://github.com/zackboll/ams-gra-mel-bridge/pull/358), then [#357](https://github.com/zackboll/ams-gra-mel-bridge/pull/357) | C2 detach fixtures and rich StackedImage header fixtures entered different C++ classes and helpers. Git produced `7af0f6b8317ee481348256798f097b17527d1ff4`, but the two `mock_provider.cpp#file` attestations forked from `irmel-ada-056`. Neither digest described the combined file. |
+| [#359](https://github.com/zackboll/ams-gra-mel-bridge/pull/359) | The reviewed source-only join preserved both tips and all 25 affected IDs. The original delta still failed reconstructing the unrepaired first parent; #359 added an exact-object historical reconstruction for that event. |
+| [#362](https://github.com/zackboll/ams-gra-mel-bridge/pull/362), then [#364](https://github.com/zackboll/ams-gra-mel-bridge/pull/364) | Shutdown thread accounting and typed Instrumentation test registration merged textually (`fd9b78a8ecb5286581f199700768d4a023392898`). Their CMake whole-file source tips disagreed: `native-qa-007-r2-retention` and `irmel-ada-056d`. |
+| [#366](https://github.com/zackboll/ams-gra-mel-bridge/pull/366) | The enum audit owns the separate 11-ID CMake join and exact-base repair. This task neither supplies a replacement join nor credits the three Rust representation proposals. |
+| [#367](https://github.com/zackboll/ams-gra-mel-bridge/pull/367) | Its own Scheduling fixture registration can be reviewed on a candidate with a join, but its exact-main delta was blocked by the same pre-existing fork. The open proposal is not a baseline and is not amended by this task. |
+
+MEL-COVERAGE-001/002 separated catalog, qualification and independently
+owned decisions, then established append-only predecessor graphs and
+lexical source scopes. MEL-PARALLEL-001/002 applied declaration inventories
+and pinned migrations to Rust sys and Python ctypes and exports. The missing
+piece was the remaining shared CMake, mock-provider, C header and private Ada
+binding files whose live evidence still hashed the whole file.
+
+## Design and compatibility
+
+New checkpoints use the existing `(path, unit)` key and `affected` stable
+IDs. Source scopes use bounded static extraction; they never configure
+CMake, load a library, compile a binding or execute a historical script.
+CMake registration groups carry lexical conditions, loop arguments and the
+target census boundary. Shared setup remains separately checked. A mock
+class includes its complete contents and owner; standalone helpers have
+their own units, while shared macros, globals and unsupported subdivisions
+remain in context. C and private Ada declarations include their defining
+text, owner/linkage as applicable, and nearby documentation. Existing Rust
+and Python declaration-closure rules do not change.
+
+The pinned inventory derives from exact Git blobs whose whole-file hashes
+already match the reviewed live tips. It binds the exact old task records,
+the frozen file guards and every initial unit. The old graphs still resolve
+normally. The new mechanism checks every scoped digest and requires a
+task checkpoint for changed or new units; it does not regenerate or accept
+fingerprints during validation. Same-unit replacement retains prior
+affected IDs. Equal reviews can coexist, unequal tips fail. This changes
+neither stable catalog IDs nor precedence for coverage decisions. Old
+archives are checked under their original scope rules, including the
+existing exact-object #359 and #366 historical reconstructions.
+
+## Historical qualification and delivery dependency
+
+`PYTHONPATH=scripts python3 -W error -m unittest test_mel_composable_sources -v`
+ran both historical pairs. The original unported trees failed at their
+whole-file forks. In disposable exports, each lane's evidence was ported
+using only its reviewed Git blob and the common reviewed ancestor. Both
+`git merge-tree --write-tree` orders yielded the original integrated tree.
+The lane-local records validated separately, then together in either lane
+order, without a merge-time checkpoint or regenerated result hash.
+
+| Replay | Common base | Integrated decisions and rollups | Ledger SHA-256 |
+| --- | --- | --- | --- |
+| #358 / #357 (mock provider) | `4dc0e5ba` | 6 exact events from both lanes; no denominator or exclusion changes | `e6f18a65a4e403493983ebf47cc9b19b6fb856f38c7cda4699b6a8607d153304` |
+| #362 / #364 (CMake, C header, Ada binding) | `111f16f8` | 2 limitation events (native and Ada detach); no denominator or exclusion changes | `9ae4f2fd82985ea195997a282779a02978c4cff8ce6b01a2e1ecb260b6080525` |
+
+The mock replay splits into two C2/Control class units and three Python
+fixture units (common comms, StackedImage, and the common-metadata selector).
+The CMake replay separates the Instrumentation target and registration
+template from the QA shutdown setup, cases and census. An optional replay
+of #367 at `dc902961d94408ee78496fcb71a7337a6d25e23e` identifies two new
+Scheduling units and one changed existing common-metadata test template.
+It does not attest the open PR's runtime or repair its historical base.
+
+Negative controls reject changed or absent source, missing evidence,
+different fingerprints on one unit, omitted affected IDs, duplicate or
+unbalanced source identities, and edited, removed or novel legacy reviews
+on an adopted path. Earlier Rust and Python dependency evidence and cell
+conflict tests remain separate controls.
+
+A disposable compatibility checkout on the corrected **proposal**
+`080e95659639fe1bad731dff3e2abe7ee4a36b57` exercises the pinned inventory
+without importing the proposal into this branch. Its exact-parent gate
+(`MEL_BASE=080e95659639fe1bad731dff3e2abe7ee4a36b57 make check-mel-api-coverage-delta`)
+passed with zero classification, qualification, limitation, denominator,
+exclusion or regression changes. This does not qualify against merged main.
+The production inventory must be pinned and independently reviewed from
+repaired main; an open PR object is not sufficient for delivery.
+
+## Limits
+
+The inventory is lexical source evidence, not transitive dependency or
+runtime proof for CMake, C++ fixtures, the C ABI or Ada. Exact compiler,
+ABI, layout and runtime checks remain mandatory where they already apply.
+Shared registration helpers, common context, tests spanning several units,
+and genuinely overlapping class or signature changes still require review.
+New language forms, removals or ownership moves may need an explicit
+migration. No production code, public binding, test fixture or hosted policy
+is part of this task.

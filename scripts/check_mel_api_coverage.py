@@ -10,6 +10,7 @@ from mel_reports import render, summary, ledger
 import mel_changes as changes
 import mel_abi_migration as migration
 import mel_python_migration as python_migration
+import mel_scoped_migration as scoped_migration
 import mel_rf_audit
 
 
@@ -54,6 +55,7 @@ def validate(root=ROOT):
     tasks = changes.read(root / changes.CHANGES)
     migration.preserve(root, tasks)
     python_migration.preserve(root, tasks)
+    scoped_migration.preserve(root, tasks)
     layers = classifications(root, records, legacy, *changes.resolve(tasks, records, root))
     return records, legacy, layers, tasks
 

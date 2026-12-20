@@ -11,6 +11,7 @@ import tempfile
 import check_mel_api_coverage as checker
 import mel_changes as changes
 import mel_reports as reports
+import mel_scoped_migration as scoped_migration
 from mel_inventory import require, sha
 
 BASE = '63ea7b2cfd2a657c27e6b5637e6d44cc5db11a80'
@@ -98,7 +99,7 @@ def validate_snapshot(old, joined, note, join, reviewed, prior_names):
     note_path.write_bytes(note)
     # Full strict validation: no suspension of other source fingerprints,
     # decision lineages, frozen inputs, or path and facet evidence.
-    records, _, layers, _ = checker.validate(old)
+    records, _, layers, _ = scoped_migration.validate_historical(checker.validate, old)
     return reports.ledger(records, layers)
 
 
