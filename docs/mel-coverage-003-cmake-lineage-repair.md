@@ -99,3 +99,36 @@ strict-validated candidate. An unrelated broken checkpoint in the archive
 still fails; ordinary bases never enter reconciliation. The independent replay
 is corroboration, not the official gate. This authorization does not extend to
 a different main commit, even if it has the same CMake bytes.
+
+### R1 validation results
+
+The validator and tests were frozen at `35fb1aa9010c106044e26f364f429cc6314ccd3c`
+(tree `e98d7e10654a791cb0a2d9a5cf132fc52661290f`). Logs and exit markers:
+`/tmp/mel-coverage-003/evidence/r1/`.
+
+| Command or check | Result |
+| --- | --- |
+| `python3 scripts/check_mel_api_coverage.py` | Exit 0. |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Exit 0. Both base and reference are `9b078ec6204786c38ef1fff1444beffc30eec4ae`. |
+| The same `make check-mel-api-coverage-delta` gate with `GITHUB_EVENT_NAME=pull_request`, the exact main as `MEL_BASE`, the frozen validator head as `MEL_HEAD`, `MEL_BUILD=ff6aa0176dfab574f1eb6dbeafd66fcb48cfaf6b`, and `MEL_PR=1` | Exit 0. The clean synthetic merge has those exact parents and the frozen head's tree; its delta JSON is byte-identical to the branch gate's output. |
+| `python3 -W error -m unittest discover -s scripts -p test_mel_reconciliation.py -v` | 13 tests, exit 0. The CMake and #359 fixtures both pass archive reconstruction and synthetic PR baseline validation. An ordinary valid historical base took the ordinary path and reported its legitimate nonzero delta. |
+| `make test-policy` | Exit 0, including 103 legacy IR coverage tests, 101 MEL coverage validator tests, strict reconstruction, and the repository and documentation policy suites. |
+| Independent `replay.py` command above, repeated with the R1 checkout | Exit 0; same 1,013-row ledger and the same three rejected controls (exit 1 each). |
+| `python3 scripts/check_doc_source_integrity.py`; `python3 scripts/check_final_newlines.py`; `git diff --check origin/main HEAD` | Exit 0 each. |
+| `docs/tools/docs_ci.py build --directory /tmp/mel-coverage-003/r1-docs-site --gnatdoc-prefix <pinned-prefix>`; `docs/tools/docs_ci.py verify` on that directory with the same prefix and generated manifest SHA | Both exited 0 with the pinned documentation Python and GNATdoc toolchain, in a clean detached checkout of the frozen validator head. The manifest SHA-256 is `592fcf9ec2b85e9680dda1a106f0be673dcf18a03045c3b5141fb400a13e9e36`. The exact commands are in `r1-docs-build.command` and `r1-docs-manifest.command`. |
+
+The focused tests reject a different base or tree, an unrelated path or unit,
+an omitted, duplicate, or extra predecessor, a wrong hash, missing or extra
+affected IDs, a semantic replacement join, an unrelated extra task, and an
+unrelated contradictory source scope in the exported baseline. They also
+check that the full strict snapshot validator rejects an unrelated stale
+source, rather than trusting the candidate's result.
+
+The official delta agrees with the independent replay: ledger SHA-256
+`b2dc482bc76d754d2e0177a7728c5a8315c1f89648b72a1655f880e50eef210c` and no
+changed declarations, denominator, exclusion, qualification or limitation.
+Every historical task and the source-only join are byte-identical to the
+inputs reviewed above. Only the validator, its focused tests, and this note
+changed in R1. The full diff against main contains no production, ABI,
+build configuration, vendor, dependency pin or workflow changes. No new
+runtime, ABI, real-provider or sanitizer qualification is claimed.
