@@ -8,6 +8,7 @@
 #include "internal/channel_disable.hpp"
 #include "internal/channel_comms_metadata.hpp"
 #include "internal/common_channel_requests.hpp"
+#include "internal/ir_detach_observation.hpp"
 
 #include <irmel/library/instrumentation/InstrumentationChannel.h>
 
@@ -252,6 +253,8 @@ struct ChannelState {
     ams_mel_common::BufferRegistrations application_buffers;
     bool cleanup_deferred{};
     bool cleanup_started{};
+    bool claim_uncertain{};
+    std::shared_ptr<void> deferred_detach; // Result cell only, taken by the final claim.
     std::shared_ptr<ChannelState> emergency_self;
     ChannelState *emergency_next{};
     std::atomic<bool> emergency_retained{};
@@ -280,7 +283,44 @@ bool has_instrumentation(const irmel::ChannelCapability& capability)
                      irmel::ChannelType::Instrumentation) != types.end();
 }
 
-bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned)
+void publish_detach(const std::shared_ptr<void>& cell,
+                    const ams_mel_ir_detach_result_v1& result) noexcept
+{
+    if (cell) {
+        try { ams_mel::internal::publish_detach(cell, result); } catch (...) {}
+    }
+}
+
+void detach_uncertain(ams_mel_ir_detach_result_v1& result) noexcept
+{
+    if (result.detach_state == AMS_MEL_IR_DETACH_NO_ATTEMPT ||
+        result.detach_state == AMS_MEL_IR_DETACH_PENDING ||
+        result.detach_state == AMS_MEL_IR_DETACH_IN_PROGRESS)
+        result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+    result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
+}
+
+/* A common claim whose bookkeeping failed remains outstanding by design.
+ * Record that even if Close has not yet stopped both receivers. */
+void retain_uncertain_claim(const std::shared_ptr<ChannelState>& state) noexcept
+{
+    retain_failed(state);
+    try {
+        std::shared_ptr<void> cell;
+        auto result = ams_mel::internal::detach_pending;
+        {
+            std::lock_guard lock{state->mutex};
+            state->claim_uncertain = true;
+            cell = std::move(state->deferred_detach);
+            result.disable_failed = state->disable_failed || state->close_disable_failed;
+        }
+        detach_uncertain(result);
+        publish_detach(cell, result);
+    } catch (...) {} // Result publication must not interfere with retention.
+}
+
+bool cleanup_recorded(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned,
+                      ams_mel_ir_detach_result_v1& result, const std::shared_ptr<void>& cell)
 {
     std::shared_ptr<irmel::Channel> channel;
     std::shared_ptr<MetadataState> metadata;
@@ -289,7 +329,11 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
     bool ok = true;
     {
         std::lock_guard lock{state->mutex};
-        if (state->cleanup_started || state->requests != 0U) return true;
+        if (state->cleanup_started || state->requests != 0U) {
+            detach_uncertain(result);
+            publish_detach(cell, result);
+            return true;
+        }
         state->cleanup_started = true;
         channel = state->channel;
         metadata = state->metadata;
@@ -305,12 +349,19 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
         catch (...) { close_disable_failed = true; }
     }
     ok = ok && !close_disable_failed;
+    result.disable_failed = !ok;
     bool detached = !channel;
     if (channel) {
+        result.detach_state = AMS_MEL_IR_DETACH_IN_PROGRESS;
+        result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_PENDING;
+        publish_detach(cell, result);
         try {
-            detached = state->session->control->detachChannel(channel) ==
-                       irmel::Return::Success;
-        } catch (...) { detached = false; }
+            const auto returned = state->session->control->detachChannel(channel);
+            detached = returned == irmel::Return::Success;
+            result.detach_state = AMS_MEL_IR_DETACH_RETURNED;
+            result.provider_return = static_cast<std::uint32_t>(returned);
+        } catch (...) { result.detach_state = AMS_MEL_IR_DETACH_EXCEPTION; }
+        publish_detach(cell, result);
     }
     if (!detached) {
         if (metadata) metadata->fail();
@@ -321,6 +372,8 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
             state->cleanup_started = false;
         }
         if (retain_if_orphaned) retain_failed(state);
+        result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_RETAINED;
+        publish_detach(cell, result);
         return false;
     }
     {
@@ -348,7 +401,21 @@ bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned
             metadata->lifecycle = MetadataLifecycle::Stopped;
         metadata->ready.notify_all();
     }
+    result.cleanup_state = ok ? AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED : AMS_MEL_IR_DETACH_CLEANUP_FAILED;
+    publish_detach(cell, result);
     return ok;
+}
+
+bool cleanup(const std::shared_ptr<ChannelState>& state, bool retain_if_orphaned,
+             ams_mel_ir_detach_result_v1& result, const std::shared_ptr<void>& cell = {})
+{
+    try {
+        return cleanup_recorded(state, retain_if_orphaned, result, cell);
+    } catch (...) {
+        detach_uncertain(result);
+        publish_detach(cell, result);
+        throw; // Preserve the caller's existing failure/retention path.
+    }
 }
 
 enum class CompletionKind {
@@ -396,12 +463,15 @@ void retain_worker(const std::shared_ptr<WorkerInput>& input) noexcept
 bool finish_channel(const std::shared_ptr<ChannelState>& channel)
 {
     bool close = false;
+    std::shared_ptr<void> cell;
     {
         std::lock_guard lock{channel->mutex};
         if (channel->requests) --channel->requests;
         close = channel->requests == 0U && channel->cleanup_deferred;
+        if (close) cell = std::move(channel->deferred_detach);
     }
-    return !close || cleanup(channel, true);
+    auto result = ams_mel::internal::detach_pending;
+    return !close || cleanup(channel, true, result, cell);
 }
 
 void complete(const std::shared_ptr<Completion>& state,
@@ -554,7 +624,7 @@ CommonChannelAccess common_from_instrumentation(const ams_mel_ir_instrumentation
                             throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
 #endif
                         return finish_channel(claimed);
-                    } catch (...) { retain_failed(claimed); return false; }
+                    } catch (...) { retain_uncertain_claim(claimed); return false; }
                 }, "deferred Instrumentation cleanup failed"};
             return true;
         },
@@ -1108,15 +1178,20 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_metadata_event_close(
     catch (...) { return AMS_MEL_INTERNAL_ERROR; }
 }
 
-extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close(
+namespace {
+ams_mel_status_t close_instrumentation(
     ams_mel_ir_instrumentation **instrumentation, char *out, std::size_t capacity,
-    std::size_t *required) noexcept
+    std::size_t *required, ams_mel_ir_detach_result_v1& result,
+    ams_mel_ir_detach_observation **observation = nullptr) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!instrumentation || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = *instrumentation;
     if (!owner) return AMS_MEL_OK;
+    result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_REJECTED;
+    ams_mel::internal::DetachObservationOwner ticket;
+    std::shared_ptr<void> cell;
     try {
         auto state = owner->state;
         std::shared_ptr<MetadataState> metadata;
@@ -1127,7 +1202,11 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close(
                 diagnostic("Instrumentation Buffer registrations outstanding", out, capacity, required);
                 return AMS_MEL_PROVIDER_FAILED;
             }
+            // No new claims are admitted after this lock changes lifecycle.
+            if (state->requests != 0U && observation)
+                ticket.reset(ams_mel::internal::reserve_detach_observation(cell));
             state->lifecycle = Lifecycle::Closed;
+            result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_RETAINED;
             metadata = state->metadata;
             comms = state->comms_metadata;
         }
@@ -1150,8 +1229,15 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close(
             now = state->requests == 0U;
             state->cleanup_deferred = !now;
             disable_failed = state->disable_failed;
+            if (!now && ticket) {
+                result = ams_mel::internal::detach_pending;
+                result.disable_failed = disable_failed || state->close_disable_failed;
+                if (state->claim_uncertain) detach_uncertain(result);
+                publish_detach(cell, result);
+                if (!state->claim_uncertain) state->deferred_detach = std::move(cell);
+            }
         }
-        const bool ok = now ? cleanup(state, false) : !disable_failed;
+        const bool ok = now ? cleanup(state, false, result) : !disable_failed;
         if (now && state->channel) {
             diagnostic("Instrumentation detach failed; provider state retained",
                        out, capacity, required);
@@ -1159,6 +1245,8 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close(
         }
         *instrumentation = nullptr;
         delete owner;
+        result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_CONSUMED;
+        if (!now && ticket) *observation = ticket.release();
         if (!ok) {
             diagnostic("Instrumentation disable failed", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
@@ -1166,6 +1254,30 @@ extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close(
         return AMS_MEL_OK;
     } catch (...) {
         diagnostic("Instrumentation close failed", out, capacity, required);
+        if (result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_RETAINED)
+            detach_uncertain(result);
         return AMS_MEL_INTERNAL_ERROR;
     }
+}
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close(
+    ams_mel_ir_instrumentation **instrumentation, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    ams_mel_ir_detach_result_v1 ignored{};
+    return close_instrumentation(instrumentation, out, capacity, required, ignored);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_instrumentation_close_with_result_v1(
+    ams_mel_ir_instrumentation **instrumentation, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) noexcept
+{
+    if (!instrumentation || !result || !observation || *observation) return AMS_MEL_INVALID_ARGUMENT;
+    ams_mel_ir_detach_result_v1 value{};
+    const auto status = close_instrumentation(instrumentation, nullptr, 0, nullptr, value, observation);
+    if (status == AMS_MEL_INTERNAL_ERROR && value.owner_disposition == AMS_MEL_IR_DETACH_OWNER_REJECTED)
+        return status; // No admission change or output writes.
+    *result = value;
+    return AMS_MEL_OK;
 }

@@ -14,6 +14,10 @@ typedef ams_mel_status_t (*Drop)(Observation **);
 _Static_assert(_Generic(&ams_mel_ir_stacked_close_with_result_v1, Close: 1, default: 0), "close");
 _Static_assert(_Generic(&ams_mel_ir_c2_close_with_result_v1, CloseC2: 1, default: 0), "c2 close");
 _Static_assert(_Generic(&ams_mel_ir_health_close_with_result_v1, CloseHealth: 1, default: 0), "health close");
+typedef ams_mel_status_t (*CloseInstrumentation)(ams_mel_ir_instrumentation **, Result *,
+                                                 ams_mel_ir_detach_observation **);
+_Static_assert(_Generic(&ams_mel_ir_instrumentation_close_with_result_v1, CloseInstrumentation: 1,
+                        default: 0), "instrumentation close");
 _Static_assert(_Generic(&ams_mel_ir_detach_observation_read_v1, Read: 1, default: 0), "read");
 _Static_assert(_Generic(&ams_mel_ir_detach_observation_close_v1, Drop: 1, default: 0), "drop");
 _Static_assert(sizeof(Result) == 20 && _Alignof(Result) == 4, "detach record layout");

@@ -3641,6 +3641,14 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_health_close_with_result_v1(
     ams_mel_ir_health **health, ams_mel_ir_detach_result_v1 *result,
     ams_mel_ir_detach_observation **observation) AMS_MEL_NOEXCEPT;
 
+/* Same per-attempt result for the typed Instrumentation owner. Preserves
+ * legacy Close ownership, Buffer guards, retry and receiver teardown. Only
+ * deferral behind admitted work populates the initially NULL observation.
+ * Serialize owner use; the observation owns no provider resources. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_instrumentation_close_with_result_v1(
+    ams_mel_ir_instrumentation **instrumentation, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) AMS_MEL_NOEXCEPT;
+
 /* Opt-in attachment with a pinned StackedImageListener. No standalone listener
  * registration exists. The ordinary Image callback is the upstream no-op.
  * Use existing Channel Buffer registration (1..64 buffers) before Enable.
