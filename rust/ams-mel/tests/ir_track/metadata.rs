@@ -22,8 +22,33 @@ const RICH: RequestSystemTrackData = RequestSystemTrackData {
     request_id: 0xd234_5678,
     track_id: 0xe345_6789,
 };
-const REPORT: TrackMetadataEvent =
-    TrackMetadataEvent::Unsupported(UnsupportedTrackMetadataKind::IrstTrackReport);
+const RICH_REPORT: ams_mel_ir::IrstTrackReport = IrstTrackReport {
+    system_time_ns: -1_234_567_890_123,
+    activity_id: 0xf123_4567,
+    measured_ned: NorthEastDown {
+        north: -1.25,
+        east: 2.5,
+        down: -3.75,
+    },
+    measured_intensity: 4.125,
+    measured_snr: -5.25,
+    filtered_ned: NorthEastDown {
+        north: 6.5,
+        east: -7.75,
+        down: 8.875,
+    },
+    filtered_intensity: -9.125,
+    filtered_snr: 10.25,
+    range_m: 123_456.75,
+    range_error_m: 654.5,
+    spatial_extent_rad: 0.0125,
+    track_quality: 0.875,
+    clutter: -0.5,
+    age_ns: 9_876_543_210,
+    state: IrstTrackState::Coast,
+    mode: IrstTrackMode::Stare,
+};
+const REPORT: TrackMetadataEvent = TrackMetadataEvent::IrstTrackReport(RICH_REPORT);
 
 fn fixture(scenario: &str) -> (Session, TrackChannel) {
     let session = Session::open(provider(), scenario, "").unwrap();
@@ -150,6 +175,7 @@ fn registration(case: &str) {
         "track-metadata-conflict" => "track-request-register-fail",
         "track-metadata-throw" => "track-request-register-throw",
         "track-metadata-report-fail" => "track-report-register-fail",
+        "track-metadata-report-throw" => "track-report-register-throw",
         "track-metadata-late-fail" => "track-preproc-register-fail",
         _ => unreachable!(),
     };
@@ -187,6 +213,14 @@ fn registration(case: &str) {
             );
             [1, 0, 0, 0]
         }
+        "track-metadata-report-throw" => {
+            error(
+                track.open_metadata(2).unwrap_err(),
+                ErrorKind::ProviderException,
+                "provider exception during Track metadata registration",
+            );
+            [1, 0, 0, 0]
+        }
         "track-metadata-late-fail" => {
             error(
                 track.open_metadata(2).unwrap_err(),
@@ -210,7 +244,7 @@ fn mixed_after_parents() {
     assert_registrations([1; 4]);
     session.close().unwrap();
     assert_eq!(count("channel_detached"), 0);
-    assert_eq!(stream.receive(0).unwrap(), REPORT);
+    let report = stream.receive(0).unwrap();
     track.close().unwrap();
     retired(); // neither live receiver nor its queued values keep the provider loaded
     assert!(stream.is_open());
@@ -228,7 +262,70 @@ fn mixed_after_parents() {
     expect_status(stream.receive(0), ErrorKind::StreamStopped);
     counters(&stream, 4, 0, 0);
     stream.close().unwrap();
+    assert_eq!(report, REPORT);
     assert_eq!(snapshot, TrackMetadataEvent::RequestSystemTrackData(RICH));
+}
+
+fn report_capacity(case: &str) {
+    let capacity = if case == "track-metadata-report-capacity-one" {
+        1
+    } else {
+        2
+    };
+    let (session, mut track) = fixture("track-report-overflow");
+    let mut stream = track.open_metadata(capacity).unwrap();
+    track.close().unwrap();
+    session.close().unwrap();
+    retired();
+    counters(&stream, 6, 6 - capacity as u64, 0);
+    for activity_id in 0..capacity as u32 {
+        assert_eq!(
+            stream.receive(0).unwrap(),
+            TrackMetadataEvent::IrstTrackReport(IrstTrackReport {
+                activity_id,
+                ..RICH_REPORT
+            })
+        );
+    }
+    expect_status(stream.receive(0), ErrorKind::StreamStopped);
+    stream.close().unwrap();
+}
+
+fn malformed_report(case: &str) {
+    let scenario = match case {
+        "track-metadata-report-null" => "track-report-null",
+        "track-metadata-report-bad-state" => "track-report-bad-state",
+        "track-metadata-report-bad-mode" => "track-report-bad-mode",
+        _ => unreachable!(),
+    };
+    let (session, mut track) = fixture(scenario);
+    let mut stream = track.open_metadata(1).unwrap();
+    counters(&stream, 1, 0, 1);
+    expect_status(stream.receive(0), ErrorKind::Timeout);
+    drop(stream);
+    expect_duplicate(&mut track);
+    track.close().unwrap();
+    session.close().unwrap();
+    retired();
+}
+
+fn report_after_failed_detach() {
+    let (session, mut track) = fixture("track-detach-fail");
+    let mut stream = track.open_metadata(4).unwrap();
+    track.enable().unwrap();
+    error(
+        track.close().unwrap_err(),
+        ErrorKind::ProviderFailed,
+        "Track detach failed; provider state retained",
+    );
+    assert!(track.is_open());
+    let report = stream.receive(0).unwrap();
+    expect_status(stream.receive(0), ErrorKind::ProviderFailed);
+    session.close().unwrap();
+    track.close().unwrap();
+    stream.close().unwrap();
+    retired();
+    assert_eq!(report, REPORT);
 }
 
 fn independence() {
@@ -244,7 +341,13 @@ fn independence() {
         "Track Buffer registrations outstanding",
     );
     counters(&metadata, 8, 0, 0);
-    assert_eq!(metadata.receive(0).unwrap(), REPORT);
+    assert_eq!(
+        metadata.receive(0).unwrap(),
+        TrackMetadataEvent::IrstTrackReport(IrstTrackReport {
+            activity_id: 0,
+            ..RICH_REPORT
+        })
+    );
     assert_eq!(
         comms.receive(0).unwrap(),
         CommsTestReport {
@@ -312,6 +415,13 @@ pub(super) fn run(case: &str) {
         "track-metadata-mixed" => mixed_after_parents(),
         "track-metadata-independent" => independence(),
         "track-metadata-requests" => outstanding_requests(),
+        "track-metadata-report-capacity-one" | "track-metadata-report-capacity-two" => {
+            report_capacity(case)
+        }
+        "track-metadata-report-null"
+        | "track-metadata-report-bad-state"
+        | "track-metadata-report-bad-mode" => malformed_report(case),
+        "track-metadata-report-detach-fail" => report_after_failed_detach(),
         "track-metadata-example" => {
             example::run(&provider()).unwrap();
             assert_registrations([1, 0, 1, 1]);
@@ -339,6 +449,7 @@ fn track_metadata_registration_results() {
         "track-metadata-conflict",
         "track-metadata-throw",
         "track-metadata-report-fail",
+        "track-metadata-report-throw",
         "track-metadata-late-fail",
     ] {
         check_child(case);
@@ -355,4 +466,18 @@ fn track_metadata_mixed_after_parents() {
 fn track_metadata_independent_obligations() {
     check_child("track-metadata-independent");
     check_child("track-metadata-requests");
+}
+
+#[test]
+fn track_metadata_report_capacity_and_malformed() {
+    for case in [
+        "track-metadata-report-capacity-one",
+        "track-metadata-report-capacity-two",
+        "track-metadata-report-null",
+        "track-metadata-report-bad-state",
+        "track-metadata-report-bad-mode",
+        "track-metadata-report-detach-fail",
+    ] {
+        check_child(case);
+    }
 }

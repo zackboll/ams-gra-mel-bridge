@@ -1,7 +1,11 @@
 //! Consumer of the existing shared Track metadata FIFO.
 use super::*;
+use crate::ir_navigation::NorthEastDown;
 use crate::metadata_owner::{Owned, Release};
 use std::fmt;
+
+mod report;
+pub use report::{IrstTrackMode, IrstTrackReport, IrstTrackState};
 
 type Stream = sys::AmsMelIrTrackMetadata;
 type Event = sys::AmsMelIrTrackMetadataEvent;
@@ -22,11 +26,12 @@ pub struct RequestSystemTrackData {
     pub track_id: u32,
 }
 
-/// Known Track metadata whose payload has no safe Rust conversion yet.
+/// Known Track metadata kind used by [`TrackMetadataEvent::Unsupported`].
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum UnsupportedTrackMetadataKind {
-    /// `IRSTTrackReport`.
+    /// Legacy marker for `IRSTTrackReport`. Current receivers return
+    /// [`TrackMetadataEvent::IrstTrackReport`] instead.
     IrstTrackReport,
     /// `CandidateObjectMessage`.
     CandidateObjectMessage,
@@ -35,9 +40,13 @@ pub enum UnsupportedTrackMetadataKind {
 }
 
 /// One owned result from the shared Track FIFO, in successful enqueue order.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+/// Report values use IEEE floating-point equality, so this type is `PartialEq`
+/// but not `Eq`.
+#[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum TrackMetadataEvent {
+    /// The complete, independently owned IRST report snapshot.
+    IrstTrackReport(IrstTrackReport),
     /// The complete four-field request snapshot; no request correlation is inferred.
     RequestSystemTrackData(RequestSystemTrackData),
     /// One dequeued event whose kind is known but whose payload is not exposed.
@@ -248,7 +257,11 @@ fn convert_event(view: &View) -> Result<TrackMetadataEvent, Error> {
                 },
             ));
         }
-        sys::AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT => Unsupported::IrstTrackReport,
+        sys::AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT => {
+            return Ok(TrackMetadataEvent::IrstTrackReport(report::convert_report(
+                &view.track_report,
+            )?));
+        }
         sys::AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE => {
             Unsupported::CandidateObjectMessage
         }

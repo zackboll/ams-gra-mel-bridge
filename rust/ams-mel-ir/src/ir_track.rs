@@ -4,8 +4,8 @@ use std::marker::PhantomData;
 
 mod metadata;
 pub use metadata::{
-    RequestSystemTrackData, TrackMetadataCounters, TrackMetadataEvent, TrackMetadataStream,
-    UnsupportedTrackMetadataKind,
+    IrstTrackMode, IrstTrackReport, IrstTrackState, RequestSystemTrackData, TrackMetadataCounters,
+    TrackMetadataEvent, TrackMetadataStream, UnsupportedTrackMetadataKind,
 };
 
 /// Owned identifiers and location, reusable across Track attachment attempts.

@@ -1,7 +1,9 @@
 //! Receive synthetic Track metadata from the compiled mock without unsafe code.
 #![forbid(unsafe_code)]
 
-use ams_mel_ir::{shutdown, ComponentLocation, Session, TrackConfig, TrackMetadataEvent, UciId};
+use ams_mel_ir::{
+    shutdown, ComponentLocation, IrstTrackReport, Session, TrackConfig, TrackMetadataEvent, UciId,
+};
 use std::{error::Error, path::Path};
 
 #[cfg(not(test))]
@@ -36,6 +38,7 @@ pub(crate) fn run(provider: &Path) -> Result<(), Box<dyn Error>> {
 
     for event in events {
         match event {
+            TrackMetadataEvent::IrstTrackReport(report) => print_report(report),
             TrackMetadataEvent::RequestSystemTrackData(request) => println!(
                 "command={} request={} track={} system_time_ns={}",
                 request.command_id, request.request_id, request.track_id, request.system_time_ns
@@ -45,4 +48,17 @@ pub(crate) fn run(provider: &Path) -> Result<(), Box<dyn Error>> {
         }
     }
     Ok(())
+}
+
+// This value owns its data; printing it needs no live event or provider.
+fn print_report(report: IrstTrackReport) {
+    println!(
+        "activity={} system_time_ns={} measured_ned={:?} filtered_ned={:?} state={:?} mode={:?}",
+        report.activity_id,
+        report.system_time_ns,
+        report.measured_ned,
+        report.filtered_ned,
+        report.state,
+        report.mode,
+    );
 }

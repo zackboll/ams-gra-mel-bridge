@@ -61,6 +61,9 @@ pub use ams_mel_ir::{
 };
 
 #[doc(inline)]
+pub use ams_mel_ir::{IrstTrackMode, IrstTrackReport, IrstTrackState};
+
+#[doc(inline)]
 pub use ams_mel_rf::{
     RfAdmin, RfData, RfFaceInfo, RfFrequencyRange, RfJobDataFormat, RfMfaInfo, RfMfaState,
 };
