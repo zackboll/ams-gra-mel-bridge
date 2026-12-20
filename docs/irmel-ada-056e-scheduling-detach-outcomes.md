@@ -83,7 +83,7 @@ Health, Instrumentation and Scheduling. Track and ordinary Image remain
 aggregate-only and are outside this task. No attachment, payload or command
 semantics are expanded.
 
-## Integration baseline and delta
+## Original qualification at `dc902961` (historical)
 
 Qualification starts from refreshed `origin/main`
 `9b078ec6204786c38ef1fff1444beffc30eec4ae` (tree
@@ -111,7 +111,7 @@ partial, 1 missing), 114/117 representations complete and 56/56 inherited
 exposures complete. Concurrent PR #366 proposes a separately reviewed CMake
 lineage repair and coverage tooling changes. It was open when reviewed; this
 task does not incorporate unmerged validator changes. If that repair lands
-first, rebase the evidence lineage on its live checkpoint before merging.
+first, the exact-base gate must be run again after integrating the repair.
 
 Matched tests-disabled Release builds verified 393 → 394 versioned exports
 with `nm -D --defined-only` and `readelf`. The sole addition is
@@ -122,7 +122,7 @@ The compiled C11 layout probe reports size 20, alignment 4 and offsets
 ABI log verified symbols and versions but pointed the layout invocation at
 the wrong tree; the standalone layout check passed from the sanitizer tree.
 
-## Qualification
+### Original test results
 
 - Focused CTest passed 26/26 (24 result scenarios, one seven-receiver case
   carrying all five admitted Scheduling command families, and the shared
@@ -187,3 +187,115 @@ the wrong tree; the standalone layout check passed from the sanitizer tree.
 Task logs, including first attempts, are retained in
 `/home/zboll/git/ams-irmel-ada-056e-qa`. No suppression, waived gate, or
 real-provider qualification is claimed. Independent manual review is required.
+
+## R1 — refreshed-main integration and qualification
+
+Normal merge `e0c233260c409178b34b01b067c581e0a0d4927d` incorporates
+`origin/main` at `8b3074b589ba172794638ef3a449c6fd16b57579` (tree
+`31641fc5f40e96a79b2e559115f3e02329c605b0`), with original PR head
+`dc902961d94408ee78496fcb71a7337a6d25e23e` as first parent. Both #366
+(`dbe14a9608d717b1c8dc273d62c0b61b5334ae08`) and #369 are ancestors.
+Git merged without conflicts. The merged retention manifest keeps all four
+Instrumentation corrections, all four Scheduling additions, and the original
+shutdown and provider-retention assertions. The CTest census preserves all
+1,574 main test names and labels and adds only 25 Scheduling cases (24 result
+cases and one seven-receiver result case). The reviewed production code, Ada
+code, raw Python and Rust declarations and ABI tests are unchanged from the
+original PR head. No hosted policy, coverage validator, pinned source inventory,
+historical coverage record, or Rust representation decision was changed by R1.
+
+### Evidence and exact deltas
+
+The unmerged `irmel-ada-056e` record uses seven changed or new source units:
+`cmake.target.test_ir_scheduling_detach_result`, the
+`cmake.test.ir_scheduling_detach_result_${case}` and
+`cmake.test.comms_metadata_${case}` registrations,
+`mock:namespace.MockControl` and `mock:namespace.MockSchedulingChannel`,
+`cabi:ams_mel_ir_scheduling_close_with_result_v1`, and
+`ada-decl:ir_scheduling_close_with_result`. `python3 scripts/mel_scopes.py`
+generated the fingerprints. No adopted-path shared context changed. Each of
+these units has no prior task checkpoint, so its predecessor is `baseline`;
+the existing whole-file reviews and their affected IDs remain pinned. The
+native and Ada decisions still advance `irmel-ada-056d`. The separate retention
+manifest fingerprint reflects the merged fixture list. No new adopted-path
+whole-file checkpoint or lineage join was added.
+
+`MEL_BASE=origin/main make check-mel-api-coverage-delta` passed on the merge
+commit. It reports exactly two changes: the native and Ada limitation texts
+for `Control::detachChannel`. Both remain partial and mock-qualified. There
+are no regressions or changes to classifications, qualifications, denominators
+or exclusions. Ada IR remains **76/84 complete operations**, 7 partial and
+1 missing, **114/117 complete representations**, and **56/56 complete inherited
+exposures**. The first R1 invocation was run before the merge commit and was
+rejected by the (unchanged) ancestry check. No substitute baseline was used.
+
+Matched tests-disabled GNU Release builds confirm **393 → 394** exports,
+counted from refreshed main and the candidate using `nm -D --defined-only`.
+The only addition is `ams_mel_ir_scheduling_close_with_result_v1@@AMS_MEL_0.1`.
+No signatures or layouts were replaced. `readelf` confirmed the same version
+definitions and `libams_mel_c.so.0`; the initial comparison included ELF
+section addresses and failed only on their expected shift. The corrected
+comparison used the same binaries and compared version definitions instead.
+The compiled C11 signature/layout probe gave size 20, alignment 4 and offsets
+0/4/8/12/16. Python ctypes, Rust sys and GNAT's `-gnatR3` representation
+output agree. The first Ada report comparison used case-sensitive field names;
+the corrected comparison matched the compiler's uppercase names without
+recompiling.
+
+### R1 test results
+
+- `ctest --test-dir native/build-tests --output-on-failure -R
+  'scheduling|ir_instrumentation_detach_result_|ir_detach_result_layout'`
+  passed **435/435**. The four previously failing Instrumentation retention
+  cases (`refusal`, `deferred-throw`, `uncertain`, `uncertain-early`) all pass
+  with the #366 fixture corrections and unchanged assertions. The selection
+  covers legacy Close, explicit retry, bounded wait, observation disposal,
+  exact unsigned Return, acquisition, and ScanPerformance. The public Ada
+  detach-result example compiled with GPRbuild and ran with the production
+  facade and the mock, including immediate and deferred Scheduling results.
+- Production shutdown passed **25/25** with available pidfds and **25/25**
+  with forced `EINVAL` fallback. The QA-007 witness recorded 273 successful
+  opens in the first run and 273 failed, zero successful opens in the second.
+- Clang 19 ASan (leak detection enabled), ASan+UBSan, and TSan each passed
+  **30/30** focused tests: Scheduling result scenarios, the seven-receiver
+  result case, the layout probe, and the four corrected Instrumentation cases.
+  The TSan fallback selection passed all four cases with up to three attempts
+  per case (`--repeat until-fail:3`, no retries after failure). The historical
+  finished-worker leak on both baseline and original candidate remains a
+  documented limitation, not a clean repository-wide sanitizer claim.
+- Rust workspace tests (`cargo test --locked --offline --manifest-path
+  rust/Cargo.toml --workspace`) passed **1,192**, with 19 ignored. Rustfmt
+  and workspace/all-target Clippy with `-D warnings` also passed.
+- `make check` passed: build-tree isolation, **1,599/1,599** native tests,
+  Ada formatting, 103 pinned IR coverage controls, the direct-GPR Ada smoke
+  suite and compiled examples, plus final-newline and whitespace checks.
+- `make test-policy` passed, including `make check-mel-api-coverage`,
+  103 pinned IR controls, 116 MEL controls, and the remaining policy and
+  documentation controls. These tests were not repeated in a separate
+  coverage campaign.
+- The first R1 Python suite ran 1,511 tests with six loader errors reported
+  as failures: four `file too short` and two `invalid ELF header` while
+  `make check` relinked the test facade. The two earlier provider-exit cases
+  and the ABI tests passed in that run. Both affected Scheduling update-list
+  test methods (six scenarios) passed the targeted recheck against a private
+  copy of the native artifacts. One full isolated run (`python3 -W error -m
+  unittest discover -s python/tests -v`) then passed **1,511/1,511** on the
+  same private artifacts. Neither earlier provider-exit failure recurred in
+  R1; the earlier findings remain recorded. Python `compileall` passed.
+- `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`,
+  source integrity, final newlines, and `git diff --check origin/main` passed.
+  The pinned `docs/tools/docs_ci.py build` passed generation and manifest
+  verification at `e0c23326`, including the public Scheduling declaration.
+  That local documentation artifact is bound to the merge commit, not the
+  later results-only note; hosted documentation qualification is unchanged.
+- In a separate worktree at the merge commit, `alr -n -C ada build` and
+  `alr -n -C ada/tests run` both passed on their first R1 attempt. The
+  original admission failure did not recur; the single passing run does not
+  explain it or establish that it cannot recur.
+
+The prior logs were kept in place. R1 logs and first-attempt exit codes are
+under `/home/zboll/git/ams-irmel-ada-056e-r1-qa`. Prior evidence is used for
+historical failure attribution and the unchanged reviewed implementation,
+not as a substitute for the refreshed-main gates. The QA-007 `nopidfd` and
+pidfd witness utilities were reused unchanged to exercise the same fallback
+configuration; the facade and fixtures were built from the integrated source.
