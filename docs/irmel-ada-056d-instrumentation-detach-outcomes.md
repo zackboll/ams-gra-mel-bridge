@@ -83,9 +83,98 @@ inventory is edited.
 Intake main was `111f16f83c82def1054195770ec60afc9e60950b`, including #360
 (Health), #351 (NATIVE-QA-006) and #361 (Rust Track metadata). No PRs were open
 at intake. Logs are kept outside the tree at `/tmp/irmel-ada-056d-qa/`.
+At delivery preparation #362 (NATIVE-QA-007 shutdown thread accounting) and
+#363 (Rust IRSTTrackReport metadata) were open. Both trial Git merges were
+textually clean; neither is part of this qualification. #362 changes native
+shutdown and the shared CMake file, so whichever change lands second must
+reconcile the live evidence and requalify affected shutdown inputs.
 
 The first focused Release run passed all 23 Instrumentation C11 cases and
 the shared signature/layout test (24/24). Held futures and provider barriers
 check phase boundaries, bounded waits, disposal, receiver coexistence, legacy
 behavior, exact Return values and call counts; tests also read terminal values
 after observed mock library unload.
+
+The final focused selection adds `uncertain-early`: the same injected claim
+bookkeeping failure is detected whether it occurs before Close or after the
+deferred cell is handed off. The test checks an unchanged result snapshot and
+zero detach, Disable and destruction calls on the retained graph. Clang 19
+ASan and ASan+UBSan both passed 25/25 (24 Instrumentation cases and shared
+layout), `ctest --repeat until-fail:3`, with leak checking enabled. The first
+ASan and TSan builds failed before running tests because the new C source was
+missing its final newline. The source and its checkpoint were corrected; the
+first logs (`asan.log`, `tsan.log`) and completed runs (`asan-newline.log`,
+`tsan-newline.log`) are preserved.
+
+Focused TSan passed 20/25. `pending`, `discard`, `boundaries`,
+`deferred-disable`, and `receivers` reported completion-worker thread leaks
+from `pthread_create`; no data race was reported in the selection. On exact
+unchanged main with the same Clang configuration, existing
+`common_instrumentation_attached-keepalive` and
+`channel_disable_instrumentation_requests` reproduced the thread-leak class;
+`channel_disable_instrumentation_close-retry` passed. This is consistent with
+the [NATIVE-QA-004 timed-join limitation](native-qa-004-tsan-c11-threads.md).
+TSan qualification remains unresolved: there is no suppression, workaround,
+or waiver.
+
+The official `MEL_BASE=origin/main make check-mel-api-coverage-delta` reports
+two limitation changes only (native and Ada detach), with no status,
+qualification, denominator or exclusion changes. Proposed ledger SHA-256
+`9ae4f2fd82985ea195997a282779a02978c4cff8ce6b01a2e1ecb260b6080525`.
+Ada IR stays at 76/84 complete operations (7 partial, 1 missing), 114/117
+complete representations and 56/56 complete inherited exposures. The latest
+live `native/CMakeLists.txt#file` and `native/tests/mock_provider.cpp#file`
+predecessor is `irmel-ada-056c`, not its predecessor `native-qa-006`; all 11
+and 33 affected IDs respectively carry forward. Rust IR-049's evidence is
+unchanged. Independent manual review is required.
+
+### ABI, documentation and packaging qualification
+
+- Production `nm -D --defined-only` and `readelf` on refreshed main and the
+  candidate found 392 → 393 versioned exports. The only addition is
+  `ams_mel_ir_instrumentation_close_with_result_v1@@AMS_MEL_0.1`; no removals,
+  SONAME change, or version-definition change. The first comparison used
+  different collations for `sort` and `comm`; rerunning both under `LC_ALL=C`
+  passed. The strict C11 layout and signature probe checks the unchanged size and
+  alignment (20/4) and offsets (0, 4, 8, 12, 16).
+- `alr -n -C ada build` and `alr -n -C ada/tests run` both passed in a detached
+  worktree. Neither the newline correction to the native C test nor this note
+  changes the Alire smoke inputs.
+- `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`,
+  and `cargo fmt --manifest-path rust/Cargo.toml --all -- --check` passed.
+  GNATdoc annotations: one changed public declaration, zero gaps. The first
+  foreground formatter wrapper exceeded the tool's 30-second command limit;
+  the recorded background run completed normally.
+- Pinned `docs_ci.py build` and `verify --manifest-sha` passed on immutable
+  commit `99f91394ee6bb41d0ca03d55d7736bdc8135e370` (tree
+  `f3c69662129a5f65753b0a34918ae3c09fa10483`, before the C test newline and
+  qualification note). Manifest SHA-256
+  `ad076bd60d94dddc6d616532ab7669108d582b36f93470ae38c51273f1b71e14` covers
+  3,506 payload files; 5,794/5,806 documented elements and 127 informational
+  GNATdoc warnings. This is a local artifact for that exact source identity,
+  not a deployment artifact.
+
+### Repository regression
+
+- `make check` passed: native regression 1,567/1,567, including all new
+  C11 cases; build-tree isolation and test-disabled shutdown 22/22; Ada
+  smoke and compiled examples, including the production-linked detach
+  example; Ada formatting and final-newline/whitespace checks. The suite's
+  `test-native` and `test-ada` scripts ran as part of this gate, rather than
+  repeating them separately.
+- Release production shutdown (`AMS_MEL_BUILD_TESTS=OFF`,
+  `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`) also passed 22/22 against isolated
+  copies of the IR and RF mock DSOs.
+- `cargo test --locked --offline --manifest-path rust/Cargo.toml --workspace`
+  passed against isolated test-enabled artifacts: 1,189 passed, 19 ignored,
+  zero failed. It checks the raw import inventory and detach layout without
+  adding safe Rust operations.
+- Python `-W error -m unittest discover -s python/tests -v` passed 1,502/1,502
+  on the first run against isolated test-enabled artifacts, including the
+  ctypes signature and layout test. `python3 -W error -m compileall -q
+  python/ams_mel` passed.
+- The first `make test-policy` began before the C test newline correction;
+  several controls copied the old checkpoint and then saw the updated test
+  source. The first log is retained. The rerun passed on the committed
+  source/checkpoint pair, including `make check-mel-api-coverage` and its
+  strict controls. No validator or control was changed to obtain the pass.
