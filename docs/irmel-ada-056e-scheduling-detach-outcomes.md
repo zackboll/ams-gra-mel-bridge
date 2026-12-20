@@ -82,3 +82,108 @@ mock-profile qualification. The observed families are StackedImage, C2,
 Health, Instrumentation and Scheduling. Track and ordinary Image remain
 aggregate-only and are outside this task. No attachment, payload or command
 semantics are expanded.
+
+## Integration baseline and delta
+
+Qualification starts from refreshed `origin/main`
+`9b078ec6204786c38ef1fff1444beffc30eec4ae` (tree
+`6fd684fde932db83b8021e93b0bc3ccf2cdd4f06`), incorporating both #364 and
+[NATIVE-QA-007](native-qa-007-shutdown-thread-accounting.md) #362. The two
+coverage decisions advance `irmel-ada-056d`. The CMake source record joins
+both live tips, `irmel-ada-056d` and `native-qa-007-r2-retention`, preserving
+all 11 affected IDs. The mock-provider source carries forward all 33 IDs
+through `irmel-ada-056d`. Other shared units carry their individual
+predecessors and affected IDs in the task record.
+
+Unmodified main rejects strict coverage with contradictory fingerprints
+for `native/CMakeLists.txt#file`. The candidate joins those fingerprints
+and validates strictly, but `MEL_BASE=origin/main make
+check-mel-api-coverage-delta` still exits 2: it separately resolves the
+previous task records, which exclude the candidate join. No validator or
+historical record was modified. In a disposable archive of that exact
+main, adding only a source-only CMake join against the baseline bytes
+allows strict reconstruction. Comparing that ledger with the strict
+candidate ledger gives exactly two limitation edits (native and Ada
+`Control::detachChannel`), with zero promotions, regressions, denominator,
+exclusion or qualification changes. This diagnostic is not a pass of the
+official transition gate. Ada IR remains 76/84 operations complete (7
+partial, 1 missing), 114/117 representations complete and 56/56 inherited
+exposures complete. Concurrent PR #366 proposes a separately reviewed CMake
+lineage repair and coverage tooling changes. It was open when reviewed; this
+task does not incorporate unmerged validator changes. If that repair lands
+first, rebase the evidence lineage on its live checkpoint before merging.
+
+Matched tests-disabled Release builds verified 393 → 394 versioned exports
+with `nm -D --defined-only` and `readelf`. The sole addition is
+`ams_mel_ir_scheduling_close_with_result_v1@@AMS_MEL_0.1`. There are no
+removals, and the version definitions and `libams_mel_c.so.0` SONAME match.
+The compiled C11 layout probe reports size 20, alignment 4 and offsets
+0/4/8/12/16, also checked against ctypes and Rust sys. The first combined
+ABI log verified symbols and versions but pointed the layout invocation at
+the wrong tree; the standalone layout check passed from the sanitizer tree.
+
+## Qualification
+
+- Focused CTest passed 26/26 (24 result scenarios, one seven-receiver case
+  carrying all five admitted Scheduling command families, and the shared
+  layout/signature probe). It checks exactly-once Detach and Disable,
+  retry without replay, both handoff orderings for uncertainty, bounded wait,
+  disposal, parent-first close, and observation validity after mock unload.
+- `make check` exited 2 in its first full native pass: CTest passed
+  1,595/1,599. Four unchanged Instrumentation fixtures (`refusal`,
+  `deferred-throw`, `uncertain`, `uncertain-early`) failed the QA-007 wrapper's
+  exit fence because deliberate retention was not declared for those
+  fixtures on merged main. All four reproduced on unmodified main. The
+  new Scheduling tests declare only their own four intentionally retained
+  scenarios. Neither the wrapper nor Instrumentation expectations were altered.
+- Tests-disabled Release production shutdown passed 25/25 on the host's
+  available-pidfd path and 25/25 with QA-007's forced `EINVAL` fallback;
+  the latter witness counted 273 failed opens and zero successful opens.
+  This is not a test on an older kernel.
+- Clang 19 ASan and ASan+UBSan with leak detection, and TSan with available
+  pidfds, each passed 26/26 with `ctest --repeat until-fail:3`. First attempts
+  failed at compile time on a missing C11 final newline; the correction and
+  original logs are preserved. TSan on unmodified main passed five selected
+  Scheduling controls with available pidfds. A forced fallback TSan
+  comparison passed only 3/4 candidate cases: the seven-receiver test reported
+  a finished completion-worker thread leak. The unchanged seven-receiver
+  case on main reproduced this class in a bounded repeat. No race was
+  reported in these selections. The NATIVE-QA-007 fallback accounting
+  finding remains observable; no full sanitizer claim or waiver is made.
+- Rust workspace tests (`cargo test --locked --offline --manifest-path
+  rust/Cargo.toml --workspace`) passed 1,192, with 19 ignored and no failures.
+  Ada/Rust formatting, GNATdoc annotation checking and final-newline checking
+  passed.
+- The public-only Ada detach example compiled with GPRbuild and passed against
+  the production facade and mock. `make test-ada` passed the direct-GPR
+  regression and compiled examples separately from `make check`.
+  `alr -C ada build` passed. The first
+  `alr -C ada/tests run` built successfully but failed in the existing Ada
+  smoke suite with `Resource_Exhausted: async request limit reached`, after
+  CameraProtect and before Scheduling. In a bounded comparison using that
+  smoke executable, baseline facade runs passed 3/3 and candidate runs
+  passed 2/3. The observation path is not invoked by this executable. The
+  intermittent admission failure remains open; the sample does not prove a
+  baseline reproduction or a candidate regression.
+- Pinned GNATdoc 26.0.0 generation and manifest verification passed on the
+  frozen implementation and ABI-test tree (`25a30191`), before this
+  results-only documentation update. The output includes the Scheduling
+  declaration. Earlier attempts recorded an enhancer-version mismatch and
+  a source/run identity mismatch when the working checkout advanced; the
+  successful run used enhancer 0.1.8 and a detached source worktree.
+- `make test-policy` passed, including `make check-mel-api-coverage`, its
+  103 legacy IR controls, and 93 MEL coverage and policy controls. The
+  separate exact-base transition command remains blocked as described above.
+- The first full Python run (`python3 -W error -m unittest discover -s
+  python/tests -v`) ran 1,511 tests with three failures. The exact private
+  Scheduling ABI list was missing the new entry; after correcting it, the
+  dedicated ABI module passed 43/43. Two unrelated provider-exit cases
+  (CameraProtect `gc-parents` and StackedImage `keepalive-throw`) also failed
+  on unmodified main under a bounded comparison. The pair passed 1/12 fresh
+  repetitions on main and 2/12 on the candidate; this is not a rate comparison.
+  Python `compileall` passed. The full Python suite was not repeated to dilute
+  the initial failures.
+
+Task logs, including first attempts, are retained in
+`/home/zboll/git/ams-irmel-ada-056e-qa`. No suppression, waived gate, or
+real-provider qualification is claimed. Independent manual review is required.
