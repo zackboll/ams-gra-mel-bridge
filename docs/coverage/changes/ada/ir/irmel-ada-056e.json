@@ -1211,6 +1211,17 @@
       ]
     },
     {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_private_scheduling_foundation_abi",
+      "sha256": "30aa281586efec602c3930130a092a977c9c33f24862dcb8eb1a7286fdcf2eda",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
       "path": "rust/ams-mel-sys/src/lib.rs",
       "unit": "abi:ams_mel_ir_scheduling_close_with_result_v1",
       "sha256": "058f50b08e30c3619c883297e16ce95d355cd628a84bd549d7d6109a035c9e36",

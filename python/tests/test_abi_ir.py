@@ -525,13 +525,15 @@ class AbiTests(unittest.TestCase):
             self.assertEqual(_native.BOUND_FUNCTION_NAMES.count(name), 1)
             self.assertEqual(function.argtypes, arguments + [_native.CharPointer, ctypes.c_size_t, _native.SizePointer])
             self.assertIs(function.restype, ctypes.c_int32)
-        # Only the independent raw metadata families are allowed beyond the listed functions.
+        # Outside the diagnostic-taking functions, allow exactly the raw
+        # metadata families and the result-bearing close signature above.
         self.assertEqual(sorted(n for n in _native.BOUND_FUNCTION_NAMES
                                 if "scheduling" in n and n not in signatures),
-                         sorted("ams_mel_ir_scheduling_" + family + "_" + suffix
-                                for family in ("execute_task_ack", "task_executing", "schedule_created",
-                                               "update_track_list", "task_events", "scan_performance") for suffix in
-                                ("open", "receive", "get_counters", "close", "event_view", "event_close")))
+                         sorted(["ams_mel_ir_scheduling_close_with_result_v1"] +
+                                ["ams_mel_ir_scheduling_" + family + "_" + suffix
+                                 for family in ("execute_task_ack", "task_executing", "schedule_created",
+                                                "update_track_list", "task_events", "scan_performance")
+                                 for suffix in ("open", "receive", "get_counters", "close", "event_view", "event_close")]))
         import ams_mel
         from ams_mel import ir
         for module in (ams_mel, ir):
