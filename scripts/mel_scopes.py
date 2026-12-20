@@ -8,6 +8,24 @@ import re
 from mel_inventory import DOC, LANGS, ROOT, load, require, sha
 import mel_python_abi as python_abi
 import mel_python_exports as python_exports
+import mel_ada_declarations
+import mel_cmake_scopes
+import mel_native_scopes
+
+
+COMPOSABLE = {
+    'native/CMakeLists.txt': mel_cmake_scopes.blocks,
+    'native/tests/mock_provider.cpp': mel_native_scopes.mock_blocks,
+    'native/include/ams_mel/abi.h': mel_native_scopes.abi_blocks,
+    mel_ada_declarations.PATH: mel_ada_declarations.blocks,
+}
+
+
+def scoped_parts(path, text):
+    try:
+        return COMPOSABLE[path](text)
+    except (mel_cmake_scopes.Unsupported, mel_native_scopes.Unsupported) as error:
+        raise ValueError(f'cannot extract composable evidence for {path}: {error}') from error
 
 
 class Unsupported(ValueError):
@@ -291,12 +309,26 @@ def parts(path, text, historical=False):
 
 def fragments(path, text):
     # Only actual source, never synthetic owner labels, can witness a probe.
-    return {name: '\n'.join(body for _, body in group) for name, group in parts(path, text).items()}
+    result = parts(path, text)
+    if path in COMPOSABLE:
+        # Preserve historical file references even if the current source is
+        # simple enough for an older generic splitter. This is not a valid
+        # digest fallback for an adopted path.
+        result.setdefault('file', [((), text)])
+        try:
+            result.update(scoped_parts(path, text))
+        except ValueError:
+            pass  # The pinned scoped validator, not a fragment lookup, fails closed.
+    return {name: '\n'.join(body for _, body in group) for name, group in result.items()}
 
 
 def units(path, text, historical=False):
+    return hashes(parts(path, text, historical))
+
+
+def hashes(blocks):
     return {name: sha((group[0][1] if len(group) == 1 and not group[0][0]
-                       else json.dumps(group)).encode()) for name, group in parts(path, text, historical).items()}
+                       else json.dumps(group)).encode()) for name, group in blocks.items()}
 
 
 def freeze(root):
@@ -325,7 +357,10 @@ def validate(sources, expected, replacements, retired=None):
         expected.setdefault(path, {})[name] = digest
     stale = []
     for path, checks in expected.items():
-        actual = units(path, sources.read(path))
+        text = sources.read(path)
+        actual = units(path, text)
+        if path in COMPOSABLE and any(name not in ('file', '@context') for name in checks):
+            actual.update(hashes(scoped_parts(path, text)))
         for name, digest in checks.items():
             if actual.get(name) != digest:
                 stale.append(f'{path}#{name}: {actual.get(name, "absent")}')
@@ -337,7 +372,8 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['--freeze']:
         print(json.dumps(freeze(ROOT), indent=2, sort_keys=True))
     else:
-        for path in sys.argv[1:]:
+        legacy = '--legacy' in sys.argv[1:]
+        for path in (arg for arg in sys.argv[1:] if arg != '--legacy'):
             if path in python_abi.PATHS:
                 import mel_python_migration as python_migration
                 index = python_abi.Inventory({p: (ROOT / p).read_text() for p in python_abi.PATHS})
@@ -356,5 +392,7 @@ if __name__ == '__main__':
                 print(json.dumps({abi.PREFIX+name: checkpoint(index, name)
                                   for name in sorted(index.declarations)}, indent=2))
                 continue
-            for name, digest in sorted(units(path, (ROOT / path).read_text()).items()):
+            text = (ROOT / path).read_text()
+            result = hashes(scoped_parts(path, text)) if path in COMPOSABLE and not legacy else units(path, text)
+            for name, digest in sorted(result.items()):
                 print(f'{path}#{name}: {digest}')

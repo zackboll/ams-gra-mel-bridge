@@ -11,6 +11,7 @@ import check_mel_api_coverage as checker
 import mel_changes as tasks
 import mel_abi_migration as migration
 import mel_python_migration as python_migration
+import mel_scoped_migration as scoped_migration
 import mel_evidence as evidence
 import mel_reports as reports
 import mel_reconciliation as reconciliation
@@ -83,7 +84,7 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
         immutable = [str(DOC), 'docs/irmel-ada-coverage.json', 'docs/irmel-ada-coverage.md',
                      'docs/reference/irmel-*.json', ':(exclude)docs/coverage/changes',
                      ':(exclude)docs/coverage/methodology.md', ':(exclude)'+migration.FILE,
-                     ':(exclude)'+python_migration.FILE]
+                     ':(exclude)'+python_migration.FILE, ':(exclude)'+scoped_migration.FILE]
         require(not git('diff', '--name-only', base, '--', *immutable, root=root), 'baseline replacement')
         if git('ls-tree', base, '--', migration.FILE, root=root):
             require(not git('diff', '--name-only', base, '--', migration.FILE, root=root),
@@ -91,9 +92,14 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
         if git('ls-tree', base, '--', python_migration.FILE, root=root):
             require(not git('diff', '--name-only', base, '--', python_migration.FILE, root=root),
                     'immutable Python evidence migration replacement')
+        if git('ls-tree', base, '--', scoped_migration.FILE, root=root):
+            require(not git('diff', '--name-only', base, '--', scoped_migration.FILE, root=root),
+                    'immutable composable source baseline replacement')
         prior_names = set(reviews(base, root))
         if base == reconciliation.BASE:
             rows = reconciliation.baseline_rows(root, base, current, current_tasks, prior_names)
+        elif base == reconciliation.CMAKE_BASE:
+            rows = reconciliation.cmake_baseline_rows(root, base, current, current_tasks, prior_names)
         else:
             prior = {name: current_tasks[name] for name in prior_names}
             decisions, _ = tasks.resolve(prior, records, root)
@@ -224,6 +230,12 @@ def run():
     if base == reconciliation.BASE:
         require(not result['changes'] and old == new,
                 'exact-base reconciliation must not change coverage decisions')
+    if base == reconciliation.CMAKE_BASE:
+        actual = {(v['layer'], v['id']) for v in result['changes']}
+        require(actual == reconciliation.CMAKE.changed and len(result['changes']) == len(actual) and
+                all(v['previous']['status'] == ('partial' if v['id'].endswith('::IRSTTrackReport') else 'unverified')
+                    and v['proposed']['status'] == 'complete' and v['proposed']['qualification'] == 'mock_profile'
+                    for v in result['changes']), 'unexpected exact-base CMake reconciliation coverage delta')
     out = ROOT / 'build'
     out.mkdir(exist_ok=True)
     (out / 'mel-delta.json').write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')

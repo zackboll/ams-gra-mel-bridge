@@ -1,7 +1,7 @@
 {
   "task": "irmel-ada-056e",
   "evidence": "docs/irmel-ada-056e-scheduling-detach-outcomes.md",
-  "reason": "Observe Scheduling detach without promoting the pinned operation; reconcile live shared source evidence.",
+  "reason": "Observe Scheduling detach without promoting the pinned operation; attest the Scheduling additions and changed shared fixture units.",
   "qualification": "Process-isolated C11 and compiled public-only Ada against synthetic mock providers; no real-provider interoperability claim.",
   "changes": [
     {
@@ -152,28 +152,13 @@
     },
     {
       "path": "ada/src/ams-mel_c_api.ads",
-      "unit": "file",
-      "sha256": "85a45b1f1e3288c45065d4d4d9550bf28e2958e6131d6152dad41c5722780c41",
+      "unit": "ada-decl:ir_scheduling_close_with_result",
+      "sha256": "a77f600226079e52129510d77765b5635da906e0f7b7700f06997b6890247441",
       "affected": [
-        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
-        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
-        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
-        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
-        "ir:operation:ams::iface::irmel::Buffer::release()",
-        "ir:operation:ams::iface::irmel::Channel::enable()",
-        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
-        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
-        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
-        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
-        "ir:profile:Higher-bit-depth monochrome",
-        "ir:type:ams::iface::irmel::FrameHeader",
-        "ir:type:ams::iface::irmel::ImageType",
-        "ir:type:ams::iface::irmel::PixelFormat",
-        "ir:type:ams::iface::irmel::SensorNavState",
-        "ir:type:ams::iface::irmel::StackFrameHeader"
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
       ],
       "predecessors": [
-        "irmel-ada-056d"
+        "baseline"
       ]
     },
     {
@@ -200,51 +185,52 @@
     },
     {
       "path": "native/CMakeLists.txt",
-      "unit": "file",
-      "sha256": "f2b9a6caf761fa4c19bea21c4833e5e8b91bc038d1e4ee97d0dbee816954dc91",
+      "unit": "cmake.target.test_ir_scheduling_detach_result",
+      "sha256": "f328c94e12c76b3ba29c0b37c3270a57c3ec8b13a2601cc7edaaa63d87724c70",
       "affected": [
-        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
-        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
-        "ir:operation:ams::iface::irmel::Buffer::release()",
-        "ir:operation:ams::iface::irmel::Channel::disable()",
-        "ir:operation:ams::iface::irmel::Channel::enable()",
-        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
-        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
-        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
-        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
-        "ir:type:ams::iface::irmel::HotRegion",
-        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
       ],
       "predecessors": [
-        "irmel-ada-056d",
-        "native-qa-007-r2-retention"
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "cmake.test.comms_metadata_${case}",
+      "sha256": "3ea1e4a6074a75eeeb329f2738ffe98c7c9688f4142cfcccc2ce8ce4c7dc74fc",
+      "affected": [
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::SchedulingChannel::exec(AbortTask)",
+        "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTScanTask)",
+        "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTStareTask)",
+        "ir:operation:ams::iface::irmel::SchedulingChannel::exec(IRSTTrackTask)",
+        "ir:operation:ams::iface::irmel::SchedulingChannel::send(PrioritizedTrackListCmd)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "cmake.test.ir_scheduling_detach_result_${case}",
+      "sha256": "a13724e1ec4187fc264beba409050384578d2a924dc1f7ab13d0a32e0d1f44da",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
       ]
     },
     {
       "path": "native/include/ams_mel/abi.h",
-      "unit": "file",
-      "sha256": "00465da996bdd4d83b14a4d6e791b36942919027e762fa21d04f8fae7da05957",
+      "unit": "cabi:ams_mel_ir_scheduling_close_with_result_v1",
+      "sha256": "f613da59a4d175275f5ff7a18bd9ec9543300f0c69b51364a49f27a3b655144a",
       "affected": [
-        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
-        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
-        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
-        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
-        "ir:operation:ams::iface::irmel::Buffer::release()",
-        "ir:operation:ams::iface::irmel::Channel::enable()",
-        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
-        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
-        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
-        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
-        "ir:profile:Higher-bit-depth monochrome",
-        "ir:profile:Mono8 single-band",
-        "ir:type:ams::iface::irmel::FrameHeader",
-        "ir:type:ams::iface::irmel::ImageType",
-        "ir:type:ams::iface::irmel::PixelFormat",
-        "ir:type:ams::iface::irmel::SensorNavState",
-        "ir:type:ams::iface::irmel::StackFrameHeader"
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
       ],
       "predecessors": [
-        "irmel-ada-056d"
+        "baseline"
       ]
     },
     {
@@ -1062,51 +1048,35 @@
     },
     {
       "path": "native/tests/mock_provider.cpp",
-      "unit": "file",
-      "sha256": "1801e8fd07ae5a5a5b0522e08c20adb4155c810b4a822a4800601e4b70de278b",
+      "unit": "mock:namespace.MockControl",
+      "sha256": "b0bc347a4df9bce3cd28bd2bb0ce1c147eb4cdce22cd362e065612681b038479",
       "affected": [
-        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
-        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
-        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
-        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
-        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
-        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
-        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
-        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
-        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
-        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
-        "ir:operation:ams::iface::irmel::Buffer::release()",
-        "ir:operation:ams::iface::irmel::Channel::disable()",
-        "ir:operation:ams::iface::irmel::Channel::enable()",
-        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
-        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
-        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
-        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
-        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
-        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
-        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
-        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
-        "ir:profile:Higher-bit-depth monochrome",
-        "ir:profile:StackedImage",
-        "ir:type:ams::iface::irmel::CandidateObjectHeader",
-        "ir:type:ams::iface::irmel::CandidateObjectMessage",
-        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
-        "ir:type:ams::iface::irmel::FrameHeader",
-        "ir:type:ams::iface::irmel::HotRegion",
-        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
-        "ir:type:ams::iface::irmel::ImageType",
-        "ir:type:ams::iface::irmel::PixelFormat",
-        "ir:type:ams::iface::irmel::SensorNavState",
-        "ir:type:ams::iface::irmel::StackFrameHeader"
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
       ],
       "predecessors": [
-        "irmel-ada-056d"
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.MockSchedulingChannel",
+      "sha256": "91d44b516666216ec4ebdd1ab98ea4bad36fe1c821c24fb815f60c52f8dfecc6",
+      "affected": [
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "SchedulingChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
       ]
     },
     {
       "path": "native/tests/retained_provider_scenarios.cmake",
       "unit": "file",
-      "sha256": "36ac27b4b3fcde710b1173e934d93827ee73ddb1e75c6257353cda3a876d2747",
+      "sha256": "a33a51929e9993c51f91968bad544058b2809fc70a29da3074b386fb68c24175",
       "affected": [
         "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
       ],
