@@ -172,22 +172,50 @@ class CommonChannelTests(unittest.TestCase):
         self.assert_error(ErrorKind.PROVIDER_FAILED, lambda: view.submit_comms_test(HIGH))
         self.assert_error(ErrorKind.PROVIDER_FAILED, view.capabilities)
 
+    def assert_provider_teardown(self, events: str, destroyed: str) -> None:
+        lines = events.splitlines()
+        self.assertEqual(lines.count(destroyed), 1, events)
+        self.assertEqual(lines.count("library_unloaded"), 1, events)
+        unload = lines.index("library_unloaded")
+        self.assertLess(lines.index(destroyed), unload - 2, events)
+        self.assertEqual(
+            lines[:unload + 1][-3:],
+            ["control_destroyed", "manager_destroyed", "library_unloaded"],
+            events,
+        )
+        # The mock writes library_unloaded inside dlclose. Prior admitted
+        # requests can still write facade-only tail diagnostics, but nothing
+        # else is allowed after the mock's last provider event.
+        allowed_tail = {
+            f"{event}_{family}"
+            for event in ("worker_return_boundary", "safe_owner_destroyed",
+                          "completion_owner_destroyed")
+            for family in (1, 2)
+        }
+        self.assertTrue(set(lines[unload + 1:]) <= allowed_tail, events)
+
     def weak_view_after_teardown(
         self, view: ChannelView, destroyed: str, no_prior_requests: bool
     ) -> None:
         # With no earlier requests, teardown must be complete when Session
-        # close returns: read the log ONCE with no waiting. Otherwise earlier
-        # completion workers may release their final owner on their own thread.
+        # close returns: read the log ONCE with no waiting.
         if no_prior_requests:
             events = self.lifecycle()
+            self.assertTrue(events.endswith("library_unloaded\n"), events)
         else:
-            events = self.wait_for_event("library_unloaded\n")
+            # Observe unload independently of the lifetime of the View. Then
+            # finish collecting diagnostics from the earlier completion tasks
+            # before attributing any new events to expired-View operations.
+            # This test-only observation does not seal facade admission or
+            # substitute for the public shutdown fence (actual pthread joins).
+            self.wait_for_event("library_unloaded\n")
+            quiescence = _native._LIBRARY.ams_mel_test_unload_quiescence
+            quiescence.argtypes = [ctypes.c_uint, ctypes.c_uint, ctypes.POINTER(ctypes.c_uint64)]
+            quiescence.restype = ctypes.c_int
+            self.assertEqual(quiescence(1, 5000, None), 1, self.lifecycle())
+            events = self.lifecycle()
         self.assertTrue(view.is_open)
-        self.assertEqual(events.splitlines().count(destroyed), 1, events)
-        self.assertTrue(
-            events.endswith("control_destroyed\nmanager_destroyed\nlibrary_unloaded\n"),
-            f"provider teardown was delayed by the live View:\n{events}",
-        )
+        self.assert_provider_teardown(events, destroyed)
         self.assert_expired(view)
         # Only the test-build facade's destruction of the completion owner it
         # preallocated for each refused KeepAlive (family 1) and CommsTest
@@ -205,6 +233,20 @@ class CommonChannelTests(unittest.TestCase):
         self.assertEqual(self.lifecycle(), after, "View close produced lifetime activity")
 
     # ------------------------------------------------------------ lifecycle
+
+    def test_teardown_log_distinguishes_facade_tail_from_lifecycle_violations(self) -> None:
+        channel = "c2_channel_destroyed"
+        prefix = f"{channel}\ncontrol_destroyed\nmanager_destroyed\nlibrary_unloaded\n"
+        tail = "worker_return_boundary_2\nsafe_owner_destroyed_2\ncompletion_owner_destroyed_2\n"
+        self.assert_provider_teardown(prefix + tail, channel)
+        for invalid in (
+            prefix + tail + "comms_sent\n",
+            prefix + "library_unloaded\n",
+            prefix.removesuffix("library_unloaded\n"),
+            prefix.replace("control_destroyed\nmanager_destroyed", "manager_destroyed\ncontrol_destroyed"),
+        ):
+            with self.subTest(events=invalid), self.assertRaises(AssertionError):
+                self.assert_provider_teardown(invalid, channel)
 
     def test_c2_view_attached_and_enabled_typed_api_unchanged(self) -> None:
         session = self.open("comms-high")
