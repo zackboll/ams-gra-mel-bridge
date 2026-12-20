@@ -15,8 +15,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 pub(crate) fn run(provider: &Path) -> Result<(), Box<dyn Error>> {
-    // The fixture emits request, report, request synchronously during Open.
-    let session = Session::open(provider, "track-metadata-mixed", "")?;
+    // The fixture emits report, candidate, request, and PreProc during Open.
+    let session = Session::open(provider, "track-preproc-mixed", "")?;
     let config = TrackConfig::new(
         UciId::new([1; 16], "mock Track channel")?,
         UciId::new([2; 16], "mock platform")?,
@@ -31,6 +31,7 @@ pub(crate) fn run(provider: &Path) -> Result<(), Box<dyn Error>> {
         metadata.receive(0)?,
         metadata.receive(0)?,
         metadata.receive(0)?,
+        metadata.receive(0)?,
     ];
     metadata.close()?;
     session.close()?;
@@ -39,6 +40,12 @@ pub(crate) fn run(provider: &Path) -> Result<(), Box<dyn Error>> {
     for event in events {
         match event {
             TrackMetadataEvent::IrstTrackReport(report) => print_report(report),
+            TrackMetadataEvent::CandidateObjectMessage(message) => println!(
+                "frame={} candidates={} hot_regions={}",
+                message.header.stack_frame_index,
+                message.candidate_objects.len(),
+                message.header.hot_regions.len(),
+            ),
             TrackMetadataEvent::RequestSystemTrackData(request) => println!(
                 "command={} request={} track={} system_time_ns={}",
                 request.command_id, request.request_id, request.track_id, request.system_time_ns
