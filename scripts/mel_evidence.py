@@ -12,6 +12,7 @@ import mel_python_abi as python_abi
 import mel_python_exports as python_exports
 import mel_python_migration as python_migration
 import mel_rust_abi as rust_abi
+import mel_rust_enums
 from mel_inventory import DOC, LANGS, DOMAINS, STATES, require, sha, load
 
 # The historical/frozen Python raw path is the compatibility facade; it resolves
@@ -472,6 +473,9 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints, *, 
         require(row.get('owner', {}).get('status') == 'complete', 'missing typed owner: '+key)
     if record['metric'] == 'representation':
         require(audit and audit.get('review') != 'irmel', 'new value requires direct facet audit: '+key)
+        if lang == 'rust' and record['repository'] in ('common', 'ir') and record['kind'].startswith('enum'):
+            mel_facets.check_facets(record, audit['facets'], row['status'] == 'complete')
+            mel_rust_enums.validate(audit, mel_facets.facets(record), sources, row['status'] == 'complete', checkpoints)
     if lang == 'native' and 'dispatch' in row and record['metric'] in ('operation', 'inherited'):
         sources.provider_call(row, record)
     for entry in (row, *additional, row.get('owner', {}), audit or {}):
