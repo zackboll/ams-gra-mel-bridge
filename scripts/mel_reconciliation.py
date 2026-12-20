@@ -193,5 +193,5 @@ def cmake_baseline_rows(root, base, current, current_tasks, prior_names):
         require(not (old / policy.path).exists() and not (old / note).exists(), 'CMake join already in baseline')
         (old / policy.path).write_bytes(joined)
         (old / note).write_bytes(blob(root, current, note))
-        records, _, layers, _ = checker.validate(old)
+        records, _, layers, _ = scoped_migration.validate_historical(checker.validate, old)
         return reports.ledger(records, layers)

@@ -62,7 +62,7 @@ def ported_commit(repo, revision, records, index):
     for path, value in records.items():
         blob = git('hash-object', '-w', '--stdin', data=value)
         git('update-index', '--cacheinfo', f'100644,{blob},{path.as_posix()}')
-    return git('commit-tree', git('write-tree'), '-p', revision, '-m', 'Fixture: port branch-local evidence')
+    return git('commit-tree', git('write-tree'), '-p', revision, '-m', 'Fixture: install lane-local inputs')
 
 
 def read_report(root):
@@ -296,10 +296,84 @@ class HistoricalReplay(unittest.TestCase):
         self.replay(CMAKE_PR, (CMAKE, ABI, ADA), '9ae4f2fd82985ea195997a282779a02978c4cff8ce6b01a2e1ecb260b6080525')
 
     def test_reproducible_pinned_inventory(self):
-        if migration.PIN is None:
-            self.skipTest('source inventory not adopted yet')
         self.assertEqual(freeze.render(freeze.inventory(ROOT, freeze.BASE)).encode(),
                          (ROOT / migration.FILE).read_bytes())
+
+    def test_independent_cmake_successors_of_repaired_main(self):
+        # Use the real adoption snapshot and #366's original records. Create
+        # two source-only proposals independently, not from the merged bytes.
+        # This fixture checks evidence composition, not CMake runtime behavior.
+        raw = freeze.blob(ROOT, freeze.BASE, CMAKE)
+        repair = delta.reconciliation.CMAKE
+        joined_record = freeze.blob(ROOT, freeze.BASE, repair.path)
+        affected = 'ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)'
+        self.assertIn(affected, json.loads(joined_record)['sources'][0]['affected'])
+        before = units(CMAKE, raw.decode())
+        with tempfile.TemporaryDirectory() as directory:
+            top = Path(directory).resolve()
+            repo = top / 'git'
+            subprocess.run(['git', 'clone', '-q', '--shared', '--no-checkout', ROOT, repo], check=True)
+
+            def commit(revision, files):
+                return ported_commit(repo, revision, files, top / 'index')
+
+            def checkout(revision):
+                delta.git('checkout', '-q', '--detach', revision, root=repo)
+
+            adoption = commit(freeze.BASE, {Path(migration.FILE): (ROOT / migration.FILE).read_bytes()})
+            checkout(adoption)
+            original, original_tasks = read_report(repo)
+            heads, new_records = [], {}
+            for family, timeout in (('c2', 61), ('instrumentation', 62)):
+                name = 'fixture-cmake-'+family
+                test = f'ir_{family}_detach_result_${{case}}'
+                old = f'set_tests_properties({test} PROPERTIES TIMEOUT 60)'.encode()
+                self.assertEqual(raw.count(old), 1)
+                modified = raw.replace(old, old.replace(b'60)', f'{timeout})'.encode()))
+                after = units(CMAKE, modified.decode())
+                unit = 'cmake.test.'+test
+                self.assertEqual(before.keys(), after.keys())
+                self.assertEqual({key for key in after if after[key] != before[key]}, {unit})
+                note = f'docs/{name}.md'
+                record = dict(task=name, reason=f'Change only the {family} regression timeout.', evidence=note,
+                              qualification='Fixture-only lexical review; no runtime qualification.', changes=[],
+                              sources=[dict(path=CMAKE, unit=unit, sha256=after[unit],
+                                            predecessors=['baseline'], affected=[affected])])
+                task = repair.path.with_name(name+'.json')
+                new_records[task] = (json.dumps(record)+'\n').encode()
+                head = commit(adoption, {Path(CMAKE): modified, Path(note): b'# Fixture-only lexical review\n',
+                                         task: new_records[task]})
+                heads.append(head)
+                checkout(head)
+                self.assertEqual(read_report(repo), (original, dict(original_tasks, **{name: record})))
+
+            merged = [freeze.git(repo, 'merge-tree', '--write-tree', *order).decode().strip()
+                      for order in (heads, heads[::-1])]
+            self.assertEqual(*merged)
+            for base, head in (heads, heads[::-1]):
+                synthetic = delta.git('-c', 'user.name=Coverage Replay', '-c', 'user.email=replay@example.invalid',
+                                      '-c', 'commit.gpgsign=false', 'commit-tree', merged[0],
+                                      '-p', base, '-p', head, '-m', 'Fixture: synthetic PR merge', root=repo)
+                checkout(synthetic)
+                records, legacy, layers, tasks = checker.validate(repo)
+                self.assertEqual(set(tasks) - set(original_tasks), {path.stem for path in new_records})
+                for path, value in {repair.path: joined_record, **new_records}.items():
+                    self.assertEqual((repo / path).read_bytes(), value)
+                self.assertEqual({name: tasks[name] for name in original_tasks}, original_tasks)
+                _, _, old = delta.baseline(repo, base, head, synthetic, '1', 'pull_request',
+                                           (records, legacy, tasks))
+                self.assertEqual(old, original)
+                current = reports.ledger(records, layers)
+                self.assertEqual(current, old)
+                result = delta.delta(old, current)
+                self.assertFalse(result['changes'])
+                self.assertFalse(any(result['stats'].values()))
+
+            # A clean text merge does not authorize either lane's source on
+            # its own; omitting one checkpoint must still reject the result.
+            (repo / next(iter(new_records))).unlink()
+            with self.assertRaisesRegex(ir.Invalid, 'composable source requires review.*ir_c2_detach_result'):
+                read_report(repo)
 
     def test_scheduling_367_source_groups_are_independent(self):
         # #367 was open at the time of this investigation, so do not require

@@ -7,19 +7,18 @@ import mel_scopes
 
 
 FILE = 'docs/coverage/history/mel-integration-001-source-scopes.json'
-# An unadopted checkout (including historical source exports) has no manifest.
-# The pin is installed with the separately reviewed scope snapshot.
-PIN = None
+# Live checkouts must carry the inventory. Only pre-adoption archive
+# reconstruction explicitly uses the old whole-file scope rules.
+PIN = '84c1410c9b2e787d0ef172372c8ebf360adc0cc671361a7f80f0ad330b8cad41'
 _historical = ContextVar('legacy source scope reconstruction', default=None)
 
 
 def read(root):
     if root == _historical.get():
-        require(not (root / FILE).exists(), 'pre-adoption reconstruction includes a scope inventory')
+        require(not (root / FILE).exists() and not (root / FILE).is_symlink(),
+                'pre-adoption reconstruction includes a scope inventory')
         return {}
     path = root / FILE
-    if PIN is None and not path.exists() and not path.is_symlink():
-        return {}
     require(path.resolve() == path and path.is_file() and sha(path.read_bytes()) == PIN,
             'immutable composable source baseline changed')
     return load(path)['paths']

@@ -11,9 +11,9 @@ from mel_inventory import ROOT, require, sha
 from mel_abi_migration import record_hash
 
 
-# Pin the independently qualified inputs when adopting the inventory. A
-# different revision is not an ordinary way to update stale evidence.
-BASE = ''
+# Exact repaired main, including the reviewed whole-file CMake join in #366.
+# A different revision is not an ordinary way to update stale evidence.
+BASE = 'dbe14a9608d717b1c8dc273d62c0b61b5334ae08'
 
 
 def git(root, *args):
@@ -60,6 +60,6 @@ def render(data):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 1 or not BASE:
+    if len(sys.argv) != 1:
         sys.exit('the reproducer requires the reviewed adoption commit')
     print(render(inventory(ROOT, BASE)), end='')

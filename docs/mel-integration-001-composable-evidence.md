@@ -7,7 +7,7 @@
 | [#358](https://github.com/zackboll/ams-gra-mel-bridge/pull/358), then [#357](https://github.com/zackboll/ams-gra-mel-bridge/pull/357) | C2 detach fixtures and rich StackedImage header fixtures entered different C++ classes and helpers. Git produced `7af0f6b8317ee481348256798f097b17527d1ff4`, but the two `mock_provider.cpp#file` attestations forked from `irmel-ada-056`. Neither digest described the combined file. |
 | [#359](https://github.com/zackboll/ams-gra-mel-bridge/pull/359) | The reviewed source-only join preserved both tips and all 25 affected IDs. The original delta still failed reconstructing the unrepaired first parent; #359 added an exact-object historical reconstruction for that event. |
 | [#362](https://github.com/zackboll/ams-gra-mel-bridge/pull/362), then [#364](https://github.com/zackboll/ams-gra-mel-bridge/pull/364) | Shutdown thread accounting and typed Instrumentation test registration merged textually (`fd9b78a8ecb5286581f199700768d4a023392898`). Their CMake whole-file source tips disagreed: `native-qa-007-r2-retention` and `irmel-ada-056d`. |
-| [#366](https://github.com/zackboll/ams-gra-mel-bridge/pull/366) | The enum audit owns the separate 11-ID CMake join and exact-base repair. This task neither supplies a replacement join nor credits the three Rust representation proposals. |
+| [#366](https://github.com/zackboll/ams-gra-mel-bridge/pull/366) | The merged enum audit owns the separate 11-ID CMake join, exact-base repair and three Rust representation decisions. This task preserves them without a replacement join or new coverage credit. |
 | [#367](https://github.com/zackboll/ams-gra-mel-bridge/pull/367) | Its own Scheduling fixture registration can be reviewed on a candidate with a join, but its exact-main delta was blocked by the same pre-existing fork. The open proposal is not a baseline and is not amended by this task. |
 
 MEL-COVERAGE-001/002 separated catalog, qualification and independently
@@ -41,7 +41,7 @@ neither stable catalog IDs nor precedence for coverage decisions. Old
 archives are checked under their original scope rules, including the
 existing exact-object #359 and #366 historical reconstructions.
 
-## Historical qualification and delivery dependency
+## Historical qualification
 
 `PYTHONPATH=scripts python3 -W error -m unittest test_mel_composable_sources -v`
 ran both historical pairs. The original unported trees failed at their
@@ -82,9 +82,48 @@ passed 8/8 on that compatibility checkout. The documentation-source policy
 controls (`test_doc_source_integrity.py`, `pol002_source_tests.py`, and
 `test_documentation_qualification_workflows.py` under Python warnings as
 errors) passed 18/18, 18/18 and 15/15 respectively. This does not qualify
-against merged main.
-The production inventory must be pinned and independently reviewed from
-repaired main; an open PR object is not sufficient for delivery.
+against merged main. Recovered compatibility logs also show that `make
+test-policy` exited 0 (103 IR tests and 115 MEL tests, followed by all policy
+groups), and pinned `make test-documentation-source` exited 0 in both
+completed runs (11 tests each). Earlier failed attempts are not qualification.
+
+## R1 — merged baseline and follow-on control
+
+Production source inventory: merged #366 commit
+`dbe14a9608d717b1c8dc273d62c0b61b5334ae08`, tree
+`031ab65885e28ac5c4637e3d760439788c29a377`. The normal merge retains the
+Rust facet validator, the original 11-ID CMake join and its exact-object
+reconstruction, and the updated native retention fixture verbatim. No
+historical review records, layer locks, bindings, runtime fixtures, or
+hosted qualification workflows are changed relative to this baseline.
+
+`python3 -W error scripts/check_mel_api_coverage.py` and
+`MEL_BASE=origin/main make check-mel-api-coverage-delta` both passed on the
+unmodified repaired main tree. The latter reported zero changes. The same
+official gate comparing main to its first parent reproduced exactly #366's
+three Rust representation changes, with no denominator, exclusion, or
+regression changes. The inventory is reproducible with
+`python3 scripts/freeze_mel_source_scopes.py`; its SHA-256 is
+`84c1410c9b2e787d0ef172372c8ebf360adc0cc671361a7f80f0ad330b8cad41`.
+
+The R1 follow-on control starts from repaired main with the checked inventory
+installed. It creates two source-only proposals in a disposable repository:
+separate C2 and Instrumentation CMake test registration units, each with a
+lane-local checkpoint and no coverage decision. It validates each lane, then
+validates both synthetic merge orders with the official baseline resolver and
+strict checker. The control requires an identical ledger and unchanged #366
+review records, no additional join, and rejection if a lane's checkpoint is
+missing. These are lexical controls, not changed runtime tests or new runtime
+qualification claims.
+
+The integrated worktree also passed the official exact-main delta: zero
+changed declarations, regressions, denominator, exclusion, qualification or
+limitation changes, and no new decision records. The ledger SHA-256 remains
+`c9672c8c639480a2c2923a10cb0e8b8334a48a356ee408199a855b7afc9c2c6e`.
+`python3 -W error scripts/check_doc_source_integrity.py`,
+`python3 scripts/check_final_newlines.py`, `make check-ada-format`, and
+`git diff --check origin/main` passed. GNATformat reports the existing
+source-less native import GPR warning; no Ada files are changed.
 
 ## Limits
 
