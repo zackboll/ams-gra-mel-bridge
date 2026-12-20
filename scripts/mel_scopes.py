@@ -311,10 +311,14 @@ def fragments(path, text):
     # Only actual source, never synthetic owner labels, can witness a probe.
     result = parts(path, text)
     if path in COMPOSABLE:
+        # Preserve historical file references even if the current source is
+        # simple enough for an older generic splitter. This is not a valid
+        # digest fallback for an adopted path.
+        result.setdefault('file', [((), text)])
         try:
             result.update(scoped_parts(path, text))
         except ValueError:
-            pass  # Legacy files still use their original whole-file fingerprint.
+            pass  # The pinned scoped validator, not a fragment lookup, fails closed.
     return {name: '\n'.join(body for _, body in group) for name, group in result.items()}
 
 

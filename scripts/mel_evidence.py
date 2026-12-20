@@ -485,8 +485,9 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints, *, 
                 units = {u for p, u in checkpoints if p == path}
                 require(units, 'missing task source scope: '+path)
                 if field == 'public' and entry is not audit:
-                    require('file' in units or any(u.split('.')[-1].lower() == entry['symbol'].lower()
-                                                   for u in units), 'unrelated declaration scope: '+path)
+                    symbols = {u.removeprefix('cabi:').removeprefix('ada-decl:').split('.')[-1].lower() for u in units}
+                    require('file' in units or entry['symbol'].lower() in symbols,
+                            'unrelated declaration scope: '+path)
                 if field == 'test':
                     require(units - {'@context'}, 'missing regression body: '+path)
                     probe = entry.get('probe', entry.get('symbol'))

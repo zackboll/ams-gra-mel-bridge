@@ -1,5 +1,6 @@
 """Git replays and fail-closed controls for independently reviewed source units."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -48,6 +49,20 @@ def reviewed_snapshot(root, revision, paths):
 
 def merge_tree(left, right):
     return freeze.git(ROOT, 'merge-tree', '--write-tree', left, right).decode().strip()
+
+
+def ported_commit(repo, revision, records, index):
+    def git(*args, data=None):
+        return subprocess.check_output(['git', '--no-replace-objects', '-C', repo,
+                                        '-c', 'user.name=Coverage Replay', '-c', 'user.email=replay@example.invalid',
+                                        '-c', 'commit.gpgsign=false', *args], input=data,
+                                       env={**os.environ, 'GIT_INDEX_FILE': str(index)}).decode().strip()
+
+    git('read-tree', revision)
+    for path, value in records.items():
+        blob = git('hash-object', '-w', '--stdin', data=value)
+        git('update-index', '--cacheinfo', f'100644,{blob},{path.as_posix()}')
+    return git('commit-tree', git('write-tree'), '-p', revision, '-m', 'Fixture: port branch-local evidence')
 
 
 def read_report(root):
@@ -158,7 +173,7 @@ class HistoricalReplay(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             top = Path(directory).resolve()
             roots = {revision: top / label for revision, label in
-                     ((base, 'base'), (left, 'left'), (right, 'right'), (merged, 'merge'))}
+                     ((base, 'base'), (left, 'left'), (right, 'right'), (merged, 'legacy-merge'))}
             for revision, root in roots.items():
                 root.mkdir()
                 export_base(ROOT, revision, root)
@@ -210,16 +225,20 @@ class HistoricalReplay(unittest.TestCase):
                                      for file in (root / changes.CHANGES).rglob('*.json') if file.stem in additions})
             self.assertFalse(lane_outputs[0].keys() & lane_outputs[1].keys())
 
-            root = roots[merged]
+            repo = top / 'git'
+            subprocess.run(['git', 'clone', '-q', '--shared', '--no-checkout', ROOT, repo], check=True)
+            a, b = [ported_commit(repo, rev, output, top / ('index-'+str(i)))
+                    for i, (rev, output) in enumerate(zip((left, right), lane_outputs))]
+            after = freeze.git(repo, 'merge-tree', '--write-tree', a, b).decode().strip()
+            reverse = freeze.git(repo, 'merge-tree', '--write-tree', b, a).decode().strip()
+            self.assertEqual(after, reverse)
+            diff = freeze.git(repo, 'diff', '--name-only', merged, after).decode().splitlines()
+            self.assertTrue(set(diff) <= {str(path) for lane in lane_outputs for path in lane})
+            root = top / 'scoped-merge'
+            root.mkdir()
+            export_base(repo, after, root)
             with reviewed_snapshot(root, base, paths):
-                both = []
-                for order in (lane_outputs, lane_outputs[::-1]):
-                    for lane in order:
-                        for path, value in lane.items():
-                            (root / path).write_bytes(value)
-                    both.append(read_report(root))
-                self.assertEqual(*both)
-                combined, task_set = both[0]
+                combined, task_set = read_report(root)
                 self.assertEqual(set(task_set), set(prior) | names(prior, positive[0][1]) | names(prior, positive[1][1]))
                 expected = {delta.event_key(c): c for ledger, _ in positive
                             for c in delta.delta(baseline, ledger)['changes']}
@@ -230,8 +249,8 @@ class HistoricalReplay(unittest.TestCase):
                 if paths[0] == MOCK:
                     self.negative(root, lane_outputs, paths[0])
 
-                print(f'{old_merge}: {merged}, {len(expected)} exact decision/rollup events; '
-                      f'ledger {checker.digest(combined)}')
+                print(f'{old_merge}: original tree {merged}; scoped replay tree {after}; '
+                      f'{len(expected)} exact decision/rollup events; ledger {checker.digest(combined)}')
 
     def negative(self, root, lanes, path):
         task_path, = lanes[0].keys()
