@@ -94,6 +94,8 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
         prior_names = set(reviews(base, root))
         if base == reconciliation.BASE:
             rows = reconciliation.baseline_rows(root, base, current, current_tasks, prior_names)
+        elif base == reconciliation.CMAKE_BASE:
+            rows = reconciliation.cmake_baseline_rows(root, base, current, current_tasks, prior_names)
         else:
             prior = {name: current_tasks[name] for name in prior_names}
             decisions, _ = tasks.resolve(prior, records, root)
@@ -224,6 +226,12 @@ def run():
     if base == reconciliation.BASE:
         require(not result['changes'] and old == new,
                 'exact-base reconciliation must not change coverage decisions')
+    if base == reconciliation.CMAKE_BASE:
+        actual = {(v['layer'], v['id']) for v in result['changes']}
+        require(actual == reconciliation.CMAKE.changed and len(result['changes']) == len(actual) and
+                all(v['previous']['status'] == ('partial' if v['id'].endswith('::IRSTTrackReport') else 'unverified')
+                    and v['proposed']['status'] == 'complete' and v['proposed']['qualification'] == 'mock_profile'
+                    for v in result['changes']), 'unexpected exact-base CMake reconciliation coverage delta')
     out = ROOT / 'build'
     out.mkdir(exist_ok=True)
     (out / 'mel-delta.json').write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')

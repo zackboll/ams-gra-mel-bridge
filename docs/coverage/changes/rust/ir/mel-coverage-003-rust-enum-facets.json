@@ -1,0 +1,548 @@
+{
+  "task": "mel-coverage-003-rust-enum-facets",
+  "reason": "Qualify the two audited report enum projections and their complete owned parent without changing operation coverage.",
+  "qualification": "Existing owned report and public mock receiver regressions, with explicit ABI discriminant and rejection evidence.",
+  "evidence": "docs/mel-coverage-003-rust-enum-facets.md",
+  "changes": [
+    {
+      "layer": "rust",
+      "id": "ir:type:ams::iface::irmel::IrstTrackState",
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)"
+      },
+      "audit": {
+        "contract": "Owns the pinned state discriminator without ordinal casts; unknown raw values return ProtocolInconsistency.",
+        "limitations": "Receive projection only; no Rust layout guarantee and no independent report registration.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "nested": [],
+        "public": "rust/ams-mel-ir/src/ir_track/metadata/report.rs",
+        "symbol": "IrstTrackState",
+        "conversion": "rust/ams-mel-ir/src/ir_track/metadata/report.rs",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "probe": "mixed_after_parents",
+        "facets": {
+          "3c764c509c8644e8d6d2": {
+            "state": "represented",
+            "target": "Idle"
+          },
+          "3dceda045563f285f16d": {
+            "state": "represented",
+            "target": "Detected"
+          },
+          "bf40a85a6114daf4cec8": {
+            "state": "represented",
+            "target": "Coast"
+          },
+          "28f84f8ee9f0da9385ba": {
+            "state": "represented",
+            "target": "Dropped"
+          }
+        },
+        "enum": {
+          "converter": "convert_report",
+          "test": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+          "alternatives": "report_zero_and_enum_alternatives",
+          "unknown": "event_released_on_view_and_conversion_failure",
+          "unknown_fixture": "malformed_report_view",
+          "field": "state"
+        }
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:type:ams::iface::irmel::IrstTrackMode",
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)"
+      },
+      "audit": {
+        "contract": "Owns the pinned mode discriminator without ordinal casts; unknown raw values return ProtocolInconsistency.",
+        "limitations": "Receive projection only; no Rust layout guarantee and no independent report registration.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "nested": [],
+        "public": "rust/ams-mel-ir/src/ir_track/metadata/report.rs",
+        "symbol": "IrstTrackMode",
+        "conversion": "rust/ams-mel-ir/src/ir_track/metadata/report.rs",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "probe": "mixed_after_parents",
+        "facets": {
+          "b61b09acf7bd441fc412": {
+            "state": "represented",
+            "target": "Idle"
+          },
+          "971913e9fbe94b240ccf": {
+            "state": "represented",
+            "target": "Scan"
+          },
+          "a765a982c0ba5ee66d08": {
+            "state": "represented",
+            "target": "Stare"
+          }
+        },
+        "enum": {
+          "converter": "convert_report",
+          "test": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+          "alternatives": "report_zero_and_enum_alternatives",
+          "unknown": "event_released_on_view_and_conversion_failure",
+          "unknown_fixture": "malformed_report_view",
+          "field": "mode"
+        }
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:type:ams::iface::irmel::IRSTTrackReport",
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)"
+      },
+      "audit": {
+        "contract": "Owned copy of all 16 v1 report fields: signed nanoseconds, uint32 identifier, two independent NED triples, doubles and typed state/mode.",
+        "limitations": "Receive projection only; no provider-side implementation, frame transform or epoch inference. No upstream-to-ABI NaN payload guarantee.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "nested": [
+          "common:type:ams::iface::mel::NorthEastDown",
+          "ir:type:ams::iface::irmel::IrstTrackMode",
+          "ir:type:ams::iface::irmel::IrstTrackState"
+        ],
+        "public": "rust/ams-mel-ir/src/ir_track/metadata/report.rs",
+        "symbol": "IrstTrackReport",
+        "conversion": "rust/ams-mel-ir/src/ir_track/metadata/report.rs",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "probe": "mixed_after_parents",
+        "facets": {
+          "437876f6d5673e3b5b50": {
+            "state": "represented",
+            "target": "system_time_ns"
+          },
+          "0443b81b7840100cfffc": {
+            "state": "represented",
+            "target": "system_time_ns"
+          },
+          "d631f4df2b0550515178": {
+            "state": "represented",
+            "target": "activity_id"
+          },
+          "3e8dde1a3d71c84f0ee2": {
+            "state": "represented",
+            "target": "activity_id"
+          },
+          "047e6e7f58a06417231d": {
+            "state": "represented",
+            "target": "measured_ned"
+          },
+          "5f39a2b8d6bc0dedd68e": {
+            "state": "represented",
+            "target": "measured_ned"
+          },
+          "fc4c1b05500917458b74": {
+            "state": "represented",
+            "target": "measured_intensity"
+          },
+          "5c701ce94cfbe8d6770e": {
+            "state": "represented",
+            "target": "measured_intensity"
+          },
+          "614983d5921f80fdd29f": {
+            "state": "represented",
+            "target": "measured_snr"
+          },
+          "cf846350b31ec2e335d3": {
+            "state": "represented",
+            "target": "measured_snr"
+          },
+          "77c66330c42c3bd4c3af": {
+            "state": "represented",
+            "target": "filtered_ned"
+          },
+          "aa1d413099bef34ce913": {
+            "state": "represented",
+            "target": "filtered_ned"
+          },
+          "0976116a44c443462488": {
+            "state": "represented",
+            "target": "filtered_intensity"
+          },
+          "a9092879e260832bc3b2": {
+            "state": "represented",
+            "target": "filtered_intensity"
+          },
+          "cf56595bc099ec0cc0cf": {
+            "state": "represented",
+            "target": "filtered_snr"
+          },
+          "182545700d7b78b1e8c6": {
+            "state": "represented",
+            "target": "filtered_snr"
+          },
+          "eec7328e5e07c6e8c6c4": {
+            "state": "represented",
+            "target": "range_m"
+          },
+          "87267dbe81bcb83041f7": {
+            "state": "represented",
+            "target": "range_m"
+          },
+          "9df0add5c68f2d72796f": {
+            "state": "represented",
+            "target": "range_error_m"
+          },
+          "ceb6f252776740fddbd1": {
+            "state": "represented",
+            "target": "range_error_m"
+          },
+          "cf031c3b6899fc4eff0b": {
+            "state": "represented",
+            "target": "spatial_extent_rad"
+          },
+          "24a5ca0b10dcc64cded3": {
+            "state": "represented",
+            "target": "spatial_extent_rad"
+          },
+          "face35699173d7d32926": {
+            "state": "represented",
+            "target": "track_quality"
+          },
+          "cdc47b56d8ad86cc230f": {
+            "state": "represented",
+            "target": "track_quality"
+          },
+          "2334336b70cffde1e1f6": {
+            "state": "represented",
+            "target": "clutter"
+          },
+          "2222fbe97d2afdd9cd1d": {
+            "state": "represented",
+            "target": "clutter"
+          },
+          "fc4b173f8be23c208327": {
+            "state": "represented",
+            "target": "age_ns"
+          },
+          "ff474bced421dbf80195": {
+            "state": "represented",
+            "target": "age_ns"
+          },
+          "008d4e94fe3f0823bb9c": {
+            "state": "represented",
+            "target": "state"
+          },
+          "d4673de3649906337e91": {
+            "state": "represented",
+            "target": "state"
+          },
+          "df288829a0f81e07432a": {
+            "state": "represented",
+            "target": "mode"
+          },
+          "b8ac7ab3935b99c7b357": {
+            "state": "represented",
+            "target": "mode"
+          }
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "@context",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "d9b8d44096e0b771581d75c9fcbabce7196512192edc61ee9730a2f508d86f0b"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "@context",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "9e49b73ff15a6d21e2a646e3b264c371a8375d9db01d36708a701f008a7237f4"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/report.rs",
+      "unit": "@context",
+      "affected": [
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "2846bd513ca6aba6daea336978c6fd76071a15d496940b4d92f8ec9a34ce5d81"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/report.rs",
+      "unit": "convert_report",
+      "affected": [
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "e7b29eafd7fb3ca17b85892a1e3b17e88541975fdd6a1fa78dc44d09d7d2f761"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "event_released_on_view_and_conversion_failure",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "6b41357fd693bd3d84129910be3c5c761db809c509ebd8940fdd9b22f27fbc48"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "malformed_report_view",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "8748d769e2a489fd530b4c27f6680d8ea8a5ca8467d00f1dfc31e5cc867c7df6"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "report_zero_and_enum_alternatives",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "214cd91c8d4318ff0d50cddee5271a8ee7df6f62294e2573b60c9e614fb3eab9"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "@context",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "1c1ea4015f29ec6c28bdf12483a6b7b18ff2c9716956b3d8a9121410778ba6b5"
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "protocol",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "027c4ed1dddbbc4a1d2ef5c2340b1bb6096ede29fd363dde5f48577fec8c92d8"
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "e34a5b9bac89187602dbe0065c6b937f1488746f0c2d1f0d6813becb46a12944",
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT": "14c688a2b9d616c37fe615e23d33ab8b2deac2730e3652bc42f875f9a8d7dbee"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_MODE_IDLE",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "f631de3de4d97ca24200283dcd4597e0124c1bc54420e2819d8cdff6a6273be3",
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_MODE_IDLE": "3bd17d6a0713ca918f91adbeb4e97abdb66a2a8b13c68561eb756e94480fc065"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_MODE_SCAN",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "a064e859638761b260b01403e404d8b8410838d01ae54f3b749ad57ffc788ef0",
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_MODE_SCAN": "3f9feb7f9c2d1b8da1e3496abe46ab6544892fcaee3f50ce70206bae2c38e4c6"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_MODE_STARE",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "30b2591efbe5e470f7be66c7322455723be2063a2b16625eaf1bc4c9db4398a1",
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_MODE_STARE": "21b24f44a247dee3c1194a5c6b47fa29d1c7c9c565c6b3b53062bad51b722c52"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_STATE_COAST",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "f0589f9e60885cd5513069d7ed411c9ff76b299a02f85978a454d1e0c53e94e0",
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_STATE_COAST": "c28ba6405f7ce1079c3e4772be24a70c44e4413a28e521a256fa2994a5b9f48b"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_STATE_DETECTED",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "12242798ccb2701301fb4f2052704066c10001389cd56c0fd994b6abf1ef0563",
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_STATE_DETECTED": "326af81929a4e8bb4c426642fecfc5b066c002683e9a88dc2d5004af06bb930e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_STATE_DROPPED",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "d43d8a9a18615c92a0f484b13fd7a03c98fff4ebefef270acf1a229cdd89f0f4",
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_STATE_DROPPED": "0323cd1adf88bff5b589fef790fbd4fb7a18d069aa0e01cebf646034ba5f3f3d"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_STATE_IDLE",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "de3c9a6a8b6b0c85325813a829a513212861b6407168587930fb7a1802727c87",
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_STATE_IDLE": "5ee2078a19d953272cd7fe6ddf60311702d992ddd20f31ba01cb2cca4a17e658"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_OK",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "598c4cd81db4e4901da76caeb27592ced2e0f44ca5296bda4fbc6cfa0afdc412",
+      "dependencies": {
+        "AMS_MEL_OK": "be8fe8029ab416baaf3b2a80e2fc1395a8c43901974b5162b58efe71f0491f23",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackReportV1",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "98b82803268b80527df05ef27f5dd7d10f55dc62e91a6eba767c2864e4bdfb85",
+      "dependencies": {
+        "AmsMelIrTrackReportV1": "f8d7bed8c803ab2e49380ce23f1f98432ccc03fff2d23d65137d3721bdfb428a",
+        "AmsMelNorthEastDownV1": "3f4e1e215dc88f4170a95f3421c6ca7c25a1735b89a084d667d0c4557bcdaff4"
+      }
+    },
+    {
+      "path": "rust/ams-mel/src/lib.rs",
+      "unit": "@context",
+      "affected": [
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "b472dda4f22cc206da85aad8f3a16340c607adefd7a0473c730c0a7f857d79ad"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "mixed_after_parents",
+      "affected": [
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "sha256": "b549eaf11ed0c7433375294842c05dfab4e0eceb90e18f2674abf52765a70c6f"
+    }
+  ]
+}

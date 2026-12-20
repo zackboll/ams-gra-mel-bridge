@@ -40,6 +40,35 @@ class Unsupported(ValueError):
     """No declaration-level evidence is available on this input."""
 
 
+def consumer_tokens(text):
+    """Keep literals opaque and never return comment text as code."""
+    pos = 0
+    while pos < len(text):
+        match = CONSUMER.match(text, pos)
+        token, pos = match[0], match.end()
+        if token == '/*':
+            depth = 1
+            while depth:
+                end = re.search(r'/\*|\*/', text[pos:])
+                if end is None:
+                    raise Unsupported('unterminated block comment in consumer source')
+                depth += 1 if end[0] == '/*' else -1
+                pos += end.end()
+        elif match[1] is not None:
+            end = text.find('"'+match[1], pos)
+            if end < 0:
+                raise Unsupported('unterminated raw literal in consumer source')
+            pos = end + 1 + len(match[1])
+            yield '"literal"'
+        elif token == '"' or token[:2] in ('b"', 'c"') and len(token) == 2:
+            raise Unsupported('unterminated literal in consumer source')
+        elif not (token.isspace() or token.startswith('//')):
+            if token[-1:] in ('"', "'") and (token[0] in ('"', "'") or token[:2] in ('b"', 'c"', "b'")):
+                yield '"literal"'
+            else:
+                yield token
+
+
 def tokens(text):
     pos = 0
     while pos < len(text):
@@ -439,28 +468,8 @@ class Inventory:
         recognizable name (renamed imports, unknown paths, unterminated
         literals) are rejected rather than ignored.
         """
-        found, items, pos = set(), [], 0
-        while pos < len(fragment):
-            match = CONSUMER.match(fragment, pos)
-            token, pos = match[0], match.end()
-            if token == '/*':
-                depth = 1
-                while depth:
-                    end = re.compile(r'/\*|\*/').search(fragment, pos)
-                    if end is None:
-                        raise Unsupported('unterminated block comment in consumer source')
-                    depth += 1 if end[0] == '/*' else -1
-                    pos = end.end()
-            elif match[1] is not None:
-                end = fragment.find('"'+match[1], pos)
-                if end < 0:
-                    raise Unsupported('unterminated raw literal in consumer source')
-                pos = end + 1 + len(match[1])
-            elif token == '"' or token[:2] in ('b"', 'c"') and len(token) == 2:
-                raise Unsupported('unterminated literal in consumer source')
-            elif not (token.isspace() or token.startswith('//') or token[-1:] in '"\'' and
-                      (token[0] in '"\'' or token[:2] in ('b"', 'c"', "b'"))):
-                items.append(token.removeprefix('r#'))
+        found = set()
+        items = [token.removeprefix('r#') for token in consumer_tokens(fragment) if token != '"literal"']
         in_use = False
         for index, token in enumerate(items):
             following = items[index+1:index+3]

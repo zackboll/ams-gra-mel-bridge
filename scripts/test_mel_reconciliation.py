@@ -132,3 +132,26 @@ class ExactBase(unittest.TestCase):
         self.assertEqual(base, repair.BASE)
         self.assertEqual(reference, base)
         self.assertEqual(before, reports.ledger(records, layers))
+
+
+@unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
+class ExactCmakeBase(unittest.TestCase):
+    def test_only_pinned_join_is_added_to_the_old_snapshot(self):
+        base = repair.CMAKE_BASE
+        policy = repair.CMAKE
+        records, legacy, layers, tasks = checker.validate()
+        prior = set(delta.reviews(base))
+        tasks = {name: tasks[name] for name in prior | {policy.join, policy.companion}}
+        with self.assertRaisesRegex(ir.Invalid, 'requires exactly the pinned'):
+            repair.cmake_baseline_rows(ROOT, base, 'HEAD', dict(tasks, other={}), prior)
+        wrong = copy.deepcopy(tasks)
+        wrong[policy.companion]['changes'][0]['id'] = 'unrelated'
+        with self.assertRaisesRegex(ir.Invalid, 'unrelated exact-base'):
+            repair.cmake_baseline_rows(ROOT, base, 'HEAD', wrong, prior)
+        earlier = repair.cmake_baseline_rows(ROOT, base, 'HEAD', tasks, prior)
+        # Later work may add decisions. Compare this task's rows, independently
+        # of unrelated future decisions in the real checkout.
+        current = reports.ledger(records, layers)
+        for layer, key in policy.changed:
+            self.assertEqual(earlier[key]['status'][layer], 'partial' if key.endswith('::IRSTTrackReport') else 'unverified')
+            self.assertEqual(current[key]['status'][layer], 'complete')

@@ -1,7 +1,8 @@
-"""Historical validation for one reviewed, exact-base source reconciliation.
+"""Historical validation for reviewed, exact-base source reconciliations.
 
 No working-tree input can opt into this policy. Other baselines never use it.
 """
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import subprocess
@@ -29,6 +30,36 @@ REVIEWS = {
 }
 
 
+@dataclass(frozen=True)
+class Reconciliation:
+    tree: str
+    key: tuple
+    join: str
+    path: Path
+    digest: str
+    source_digest: str
+    reviews: dict
+    companion: str = ''
+    changed: frozenset = frozenset()
+
+
+CMAKE_BASE = '9b078ec6204786c38ef1fff1444beffc30eec4ae'
+CMAKE_JOIN = 'mel-coverage-003-cmake-lineage-repair'
+ENUM_TASK = 'mel-coverage-003-rust-enum-facets'
+CMAKE = Reconciliation(
+    '6fd684fde932db83b8021e93b0bc3ccf2cdd4f06', ('native/CMakeLists.txt', 'file'),
+    CMAKE_JOIN, changes.CHANGES / 'native/common' / (CMAKE_JOIN+'.json'),
+    '926c0dfcb8f7074ba345f42249dfc8284df0ec32f8a40ac5e571ae0d6c96cb73',
+    '2a70222fea469a4f944307cbcee14a134c878f21f475a043f9090a814d194ce0',
+    {
+        'irmel-ada-056d': ('bbb8b96ee859bff42e3f6029798b0f83d0dc01dc',
+                           changes.CHANGES / 'ada/ir/irmel-ada-056d.json'),
+        'native-qa-007-r2-retention': ('a745e2dde676aba9b0fb00db70a17323dff60df7',
+                                       changes.CHANGES / 'native/common/native-qa-007-r2-retention.json'),
+    }, ENUM_TASK, frozenset(('rust', 'ir:type:ams::iface::irmel::'+name)
+                            for name in ('IRSTTrackReport', 'IrstTrackState', 'IrstTrackMode')))
+
+
 def git(root, *args):
     return subprocess.check_output(['git', '--no-replace-objects', '-C', root, *args])
 
@@ -40,19 +71,20 @@ def blob(root, commit, path):
     return git(root, 'cat-file', 'blob', entry[2])
 
 
-def validate_join(prior, join, source_sha, reviewed):
+def validate_join(prior, join, source_sha, reviewed, key=None):
     """Check the conflict, exact live tips, and scope without selecting a winner."""
+    key = key or KEY
     require(join['changes'] == [] and len(join['sources']) == 1,
             'reconciliation must be source-only and single-scope')
     patch, = join['sources']
-    require((patch['path'], patch['unit']) == KEY, 'unexpected reconciliation scope')
+    require((patch['path'], patch['unit']) == key, 'unexpected reconciliation scope')
     nodes = {}
     for name, task in prior.items():
         for source in task['sources']:
-            if (source['path'], source['unit']) == KEY:
+            if (source['path'], source['unit']) == key:
                 require(name not in nodes, 'duplicate historical source checkpoint')
                 nodes[name] = source
-    _, leaves = changes.lineage(KEY, nodes)
+    _, leaves = changes.lineage(key, nodes)
     require(leaves == reviewed.keys() and set(patch['predecessors']) == leaves and
             len(patch['predecessors']) == len(leaves), 'reconciliation must name all and only pinned live tips')
     require(all(nodes[name]['sha256'] == digest for name, digest in reviewed.items()),
@@ -123,3 +155,42 @@ def baseline_rows(root, base, current, current_tasks, prior_names):
         old = Path(tmp).resolve()
         export_base(root, base, old)
         return validate_snapshot(old, joined, note, join, reviewed, prior_names)
+
+
+def cmake_baseline_rows(root, base, current, current_tasks, prior_names):
+    """Reconstruct the newer exact base without importing candidate decisions."""
+    policy = CMAKE
+    require(base == CMAKE_BASE and git(root, 'rev-parse', base+'^{tree}').decode().strip() == policy.tree,
+            'unexpected CMake reconciliation baseline identity')
+    require(current_tasks.keys() == prior_names | {policy.join, policy.companion},
+            'CMake reconciliation requires exactly the pinned source join and enum task')
+    joined = blob(root, current, policy.path)
+    require(sha(joined) == policy.digest and joined == (root / policy.path).read_bytes(),
+            'immutable CMake reconciliation record changed')
+    join = json.loads(joined)
+    require(join == current_tasks[policy.join], 'CMake reconciliation record differs from validated input')
+    claims = current_tasks[policy.companion]['changes']
+    require({(entry['layer'], entry['id']) for entry in claims} == policy.changed and len(claims) == len(policy.changed),
+            'unrelated exact-base CMake reconciliation decisions')
+    path = policy.key[0]
+    source = blob(root, base, path)
+    require(sha(source) == policy.source_digest and source == blob(root, current, path) and
+            source == (root / path).read_bytes(), 'immutable CMake reconciliation source fingerprint mismatch')
+    reviewed = {}
+    for name, (commit, record) in policy.reviews.items():
+        require(git(root, 'merge-base', commit, base).decode().strip() == commit and
+                blob(root, base, record) == blob(root, commit, record), 'historical CMake review changed: '+name)
+        reviewed[name] = sha(blob(root, commit, path))
+    note = Path(join['evidence'])
+    with tempfile.TemporaryDirectory() as tmp:
+        old = Path(tmp).resolve()
+        export_base(root, base, old)
+        require((old / path).read_bytes() == source, 'historical CMake snapshot fingerprint mismatch')
+        prior = changes.read(old / changes.CHANGES)
+        require(prior.keys() == prior_names, 'historical CMake archive evidence inventory mismatch')
+        validate_join(prior, join, policy.source_digest, reviewed, policy.key)
+        require(not (old / policy.path).exists() and not (old / note).exists(), 'CMake join already in baseline')
+        (old / policy.path).write_bytes(joined)
+        (old / note).write_bytes(blob(root, current, note))
+        records, _, layers, _ = checker.validate(old)
+        return reports.ledger(records, layers)
