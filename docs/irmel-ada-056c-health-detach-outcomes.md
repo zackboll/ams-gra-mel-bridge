@@ -188,3 +188,66 @@ TSan remains **18/22**, with the same completion-worker leak class
 reproduced in four existing Health cases on unchanged main. No TSan
 suppression, waiver or full sanitizer qualification is claimed. Independent
 manual re-review is required.
+
+## R2 — integration and requalification after NATIVE-QA-006
+
+The reviewed R1 HEAD was `a3a2cc5a13cb012b61361208154756aa1c7055e8`
+(tree `a6f6dd6d0a98247bb7d00b80588c23d5c434dc42`). The normal integration
+merge is `b76ae71c57e2513d58f537f8e1aa8dcc5e941e09`. Refreshed main was
+exactly PR #351's merge `add665b5e85594e5be14a67f195f0eafcb7935a7`
+(tree `e6635346da8a9041d5f43704cecea13fab245273`), with no other changes
+since R1's base. The strict validator passed on refreshed main, and its
+official delta against `2e7090df` showed no coverage changes.
+
+The [NATIVE-QA-006 correction](native-qa-006-track-enum-validation.md)
+replaces out-of-domain mock `HotRegionTypeEnum` inputs with all four
+published values and exact geometry assertions in the native, Ada and
+Python tests. It changes neither the production converters nor the Health
+detach implementation. The merged mock retains both sets of scenarios,
+and CMake retains the Health cases and the corrected Image test registration.
+The other NATIVE-QA-006 inputs match refreshed main byte for byte. The
+Health C tests, C layout probe and public Ada detach example match the
+reviewed R1 sources. Production source, ABI, vendor inputs, build scripts,
+validators and workflows are unchanged by R2.
+
+Both whole-file scopes below now name `native-qa-006`, their sole live
+predecessor on main. Each retains the union of its R1 and NATIVE-QA-006
+affected IDs. No other Health checkpoint or coverage decision was changed,
+and all historical evidence matches main.
+
+| Scope | Main SHA-256 | Integrated SHA-256 | Affected IDs |
+| --- | --- | --- | ---: |
+| `native/CMakeLists.txt#file` | `ceaf3541a285d641d1f10eb214d15a44876a4ddb3de3b537bbdc95027e8f4229` | `8ac2ff15db4e9bf84c2080ef962fb1fca285676d7fdfcef2659f17a0ac313a0d` | 11 |
+| `native/tests/mock_provider.cpp#file` | `6b7dd5f3c214022e4cfc537ac1c8e50750a074c4d27d9d620a9230587d9b48fa` | `b9d16a62ed3f92a2a4f1f9f3984d99a208ea18aaff59323707e4fd918062db68` | 33 |
+
+`python3 scripts/check_mel_api_coverage.py --write` and
+`MEL_BASE=origin/main make check-mel-api-coverage-delta` passed. The delta
+contains exactly two limitation-description changes for native and Ada
+`Control::detachChannel`, both still `partial` / `mock_profile`. There
+are zero promotions, regressions, denominator changes, exclusions or
+qualification-class changes. Ada IR remains 76/84 complete operations
+(7 partial, 1 missing), 114/117 complete representations and 56/56 complete
+inherited exposures. The ledger SHA-256 is unchanged from R1.
+
+| R2 qualification gate | Result |
+| --- | --- |
+| `make test-policy` | Passed, including `make check-mel-api-coverage` and `make test-docs-ci`. |
+| `make check` | Passed: build-tree isolation, native 1,543/1,543, Ada regression (including all four Track HotRegion values) and the production-linked Health detach example. |
+| `alr -n -C ada/tests test` | Passed in a detached R2 worktree using the rebuilt mock. The standalone production-only Alire result carries forward. |
+| Python `-W error -m unittest discover -s python/tests -v` and `compileall` | 1,502/1,502 against the immutable rebuilt facade and mock DSOs, including the four-value Track regression. |
+| `cargo test --locked --offline --manifest-path rust/Cargo.toml --workspace` | 1,178 passed, 19 ignored, zero failed, against immutable copies of the rebuilt facade and mock DSOs. |
+| Release production shutdown (`AMS_MEL_BUILD_TESTS=OFF`, `AMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON`) | 22/22 against the immutable rebuilt mock DSOs. |
+| `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`, Rust formatting, documentation-source integrity, immutable documentation export, final-newline and whitespace checks | Passed. Formatting changed no tracked files. The exported API map is byte-identical to R1. |
+| Production ABI (`nm -D`, `readelf`) | Export set matches R1: 392 versioned exports; the only addition over main is `ams_mel_ir_health_close_with_result_v1@@AMS_MEL_0.1`. SONAME and version nodes are unchanged. |
+| Clang 19 ASan and ASan+UBSan, Health cases and shared layout probe (`ctest --repeat until-fail:3`) | 22/22 in each profile, three repetitions, leak checking enabled. |
+| Clang 19 ASan+UBSan, `ir_track_metadata_contract` and `ir_image_candidate_*` (`ctest --repeat until-fail:3`) | 9/9, three repetitions, including the four-value HotRegion checks. |
+| Clang 19 TSan, Health cases and shared layout probe (`ctest --repeat until-fail:3`) | **18/22**. The same four cases as before reported completion-worker thread leaks; no data race was reported in the selection. |
+| Matching focused TSan comparison on unchanged refreshed main | **1/5**. All four existing Health completion cases reproduced that leak class; the LFStatus reentry control passed. |
+
+The TSan finding is unresolved. No suppression or waiver was introduced.
+The earlier ABI and pinned GNATdoc results remain evidence for unchanged
+production inputs; the original documentation manifest is not an R2
+artifact. Original and R1 logs, including failures, were left intact and
+checked against a pre-integration digest inventory. R2 logs are in
+`/tmp/irmel-ada-056c-r2-qa.7LVB1J`. Qualification remains mock-provider
+only. Independent manual re-review is required.
