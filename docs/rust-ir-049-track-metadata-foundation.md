@@ -81,6 +81,9 @@ synthetic values. No real provider, Squall deployment or hardware was tested.
 | `cargo fmt --all -- --check`, `cargo check --locked --offline --workspace --all-targets`, `cargo clippy --locked --offline --workspace --all-targets -- -D warnings` | Passed. Rustdoc passed workspace `-D warnings` and `-D warnings -D missing-docs` for `ams-mel-ir` and `ams-mel`. |
 | Production GCC Release, independent base/candidate CMake directories | 22/22 `production_shutdown_` tests each. `cargo run --release --locked --offline -p ams-mel-ir --example track_metadata -- <compiled-mock-path>` passed with the production facade, including 10 additional runs. |
 | `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed. The tool counts one transition out of `unverified` (the now fully audited value); both qualification/limitation changes are task-owned. No regression, denominator change, exclusion change, or unrelated promotion. |
+| `make check` | Passed: native build-tree isolation, 1,522 native tests, Ada formatting and regressions, final newlines and Git whitespace. |
+| `make test-rust` | Passed: 1,522 native tests, 1,189 Rust tests and doctests, 19 ignored test entries (including separately driven subprocess entry points). This includes all four negative owner trait doctests. The public Track/common/Buffer/shutdown subset also passed 46 tests; the four focused public parents passed independently with Cargo `--release`. |
+| `make test-python` | First run: one CameraProtect subprocess segfault and six Scheduling subprocess loader failures while `make check` was rebuilding the test tree. Rerun with `make -o test-native TEST_TREE=<isolated snapshot> test-python`: 1,502/1,502 passed, including byte-compilation. |
 
 The Clang native flags were `-fsanitize=address,undefined
 -fno-omit-frame-pointer -shared-libasan` with the matching runtime and
@@ -92,6 +95,13 @@ No sanitizer suppressions were used. The initial Rust integration attempt
 used a fixture that refuses inherited communications registration; the final
 test uses the existing `registration020-track-metadata` fixture, with both
 receivers active and separate observations across Buffer register/unregister.
+The three excluded native retention controls separately passed with leak
+checking off; they are not clean-retirement evidence. The original GCC focused
+CTest run also overlapped the test tree rebuild and was not counted; the
+sequential rerun passed. The unchanged `origin/main` Python CameraProtect
+`finalize-observer` subprocess reproduced the initial segfault 7 times in 75
+attempts with the isolated unchanged native artifacts. This was not corrected
+or treated as Track evidence.
 
 Production libraries were byte-identical (`cmp`); `readelf -dW`,
 `readelf -VW` and `nm -D --defined-only --with-symbol-versions` confirmed
@@ -101,3 +111,15 @@ exports. ELF SHA-256:
 The native input, public C ABI, Rust sys, Ada, Python, vendors and hosted CI
 policy are unchanged. The coverage ledger SHA-256 is
 `480fbe59084d546f96fb3ba598975688a8c9116a4a1fa3f2705909eacfe36bad`.
+Two `make generate-mel-api-coverage` runs produced ten identical reports;
+the sorted report checksum manifest SHA-256 is
+`65325c6a9f25d29aac7d03a7c5125f7594cd40a2ae657442022fb89864f97040`.
+
+Full `make check-mel-api-coverage` passed on the clean detached baseline.
+The candidate strict generator and exact-base delta passed with only the two
+intended declaration changes. The pinned documentation qualification uses
+GNAT 16.1.0, GNATdoc 26.0.0, GPRbuild 26.0.0, enhancer 0.1.8 and Rustdoc 1.98.1:
+`docs/tools/docs_ci.py build` followed by `verify --manifest-sha` in a separate
+worktree and artifact directory. The PR handoff records the exact commit,
+integration tree, final gate results and manifest digest (the manifest binds
+the commit, so its digest cannot be embedded in that same commit).
