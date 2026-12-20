@@ -161,13 +161,20 @@ package body AMS_MEL_IR_Image_Candidate_Tests is
          M.Close (Queue);
       end;
       declare
-         Parent : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "preproc44-bad-region");
+         --  NATIVE-QA-006: the rich message, then every pinned
+         --  HotRegionTypeEnum alternative; neither is malformed.
+         Parent : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "preproc44-hot-region-domain");
          Image  : IR.Image_Stream := IR.Open_Image_Stream (Parent, Config);
          Queue  : M.Candidate_Object_PreProc_Stream := M.Open_Candidate_Object_PreProcs (Image);
       begin
-         Check (M.Candidate_Object_PreProc_Counters (Queue).Malformed_Or_Unsupported = 1);
+         Check
+           (M.Candidate_Object_PreProc_Counters (Queue).Events_Received = 2
+            and then M.Candidate_Object_PreProc_Counters (Queue).Events_Dropped_Queue_Full = 0
+            and then M.Candidate_Object_PreProc_Counters (Queue).Malformed_Or_Unsupported = 0);
          AMS_MEL_IR_Track_Metadata_Tests.Check_Rich_PreProc
-           (M.Receive_Candidate_Object_PreProcs (Queue), "before malformed");
+           (M.Receive_Candidate_Object_PreProcs (Queue), "before hot region domain");
+         AMS_MEL_IR_Track_Metadata_Tests.Check_Hot_Region_Domain
+           (M.Receive_Candidate_Object_PreProcs (Queue), "image hot region domain");
          begin
             Check
               (T.Candidate_Object_PreProc_Count (M.Receive_Candidate_Object_PreProcs (Queue, 1))
