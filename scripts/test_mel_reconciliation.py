@@ -12,6 +12,7 @@ import mel_changes as changes
 import mel_delta as delta
 import mel_reconciliation as repair
 import mel_reports as reports
+import mel_scoped_migration as scoped_migration
 from mel_inventory import ROOT, ir, sha
 
 def has_history():
@@ -100,7 +101,7 @@ class ExactBase(unittest.TestCase):
 
     def test_exact_delta_runs_full_strict_validation_of_repaired_snapshot(self):
         root = self.fixture()
-        records, legacy, layers, tasks = checker.validate(root)
+        records, legacy, layers, tasks = scoped_migration.validate_historical(checker.validate, root)
         with self.assertRaisesRegex(ir.Invalid, 'contradictory evidence'):
             changes.resolve(self.prior, records, root)
         with patch.object(repair, 'SOURCE_SHA', '0' * 64), self.assertRaisesRegex(ir.Invalid, 'source fingerprint'):
@@ -170,7 +171,7 @@ class ExactCmakeBase(unittest.TestCase):
         base = repair.CMAKE_BASE
         policy = repair.CMAKE
         root, head, prior = self.integration(ROOT)
-        records, _, layers, tasks = checker.validate(root)
+        records, _, layers, tasks = scoped_migration.validate_historical(checker.validate, root)
         with self.assertRaisesRegex(ir.Invalid, 'requires exactly the pinned'):
             repair.cmake_baseline_rows(root, base, head, dict(tasks, other={}), prior)
         wrong = copy.deepcopy(tasks)
@@ -196,7 +197,7 @@ class ExactCmakeBase(unittest.TestCase):
                                     predecessors=[policy.join])])
         (source / policy.path.with_name(successor + '.json')).write_text(json.dumps(record) + '\n')
         later_head = self.commit(source, 'CMake revision with successor evidence')
-        records, _, layers, later_tasks = checker.validate(source)
+        records, _, layers, later_tasks = scoped_migration.validate_historical(checker.validate, source)
         later = reports.ledger(records, layers)
 
         # The exception must still reject the later tree, even if handed only

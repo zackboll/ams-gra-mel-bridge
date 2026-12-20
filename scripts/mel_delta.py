@@ -11,6 +11,7 @@ import check_mel_api_coverage as checker
 import mel_changes as tasks
 import mel_abi_migration as migration
 import mel_python_migration as python_migration
+import mel_scoped_migration as scoped_migration
 import mel_evidence as evidence
 import mel_reports as reports
 import mel_reconciliation as reconciliation
@@ -83,7 +84,7 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
         immutable = [str(DOC), 'docs/irmel-ada-coverage.json', 'docs/irmel-ada-coverage.md',
                      'docs/reference/irmel-*.json', ':(exclude)docs/coverage/changes',
                      ':(exclude)docs/coverage/methodology.md', ':(exclude)'+migration.FILE,
-                     ':(exclude)'+python_migration.FILE]
+                     ':(exclude)'+python_migration.FILE, ':(exclude)'+scoped_migration.FILE]
         require(not git('diff', '--name-only', base, '--', *immutable, root=root), 'baseline replacement')
         if git('ls-tree', base, '--', migration.FILE, root=root):
             require(not git('diff', '--name-only', base, '--', migration.FILE, root=root),
@@ -91,6 +92,9 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
         if git('ls-tree', base, '--', python_migration.FILE, root=root):
             require(not git('diff', '--name-only', base, '--', python_migration.FILE, root=root),
                     'immutable Python evidence migration replacement')
+        if git('ls-tree', base, '--', scoped_migration.FILE, root=root):
+            require(not git('diff', '--name-only', base, '--', scoped_migration.FILE, root=root),
+                    'immutable composable source baseline replacement')
         prior_names = set(reviews(base, root))
         if base == reconciliation.BASE:
             rows = reconciliation.baseline_rows(root, base, current, current_tasks, prior_names)

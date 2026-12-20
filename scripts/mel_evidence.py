@@ -7,6 +7,7 @@ from pathlib import Path
 import check_ir_api_coverage as ir
 import mel_facets
 import mel_scopes
+import mel_scoped_migration as scoped_migration
 import mel_abi_migration as migration
 import mel_python_abi as python_abi
 import mel_python_exports as python_exports
@@ -234,10 +235,11 @@ def classifications(root, records, legacy, decisions=None, checkpoints=None, *, 
         python_migration.validate(root, sources, checkpoints or {})
         retired = python_migration.retired_scopes(root)
         python_migration.validate_exports(sources, checkpoints or {}, retired)
-        mel_scopes.validate(sources, load(root / DOC / 'scopes.json'),
-                            {key: value for key, value in (checkpoints or {}).items()
-                             if key[0] != rust_abi.PATH and key[0] not in python_abi.PATHS},
-                            retired)
+        ordinary = {key: value for key, value in (checkpoints or {}).items()
+                    if key[0] != rust_abi.PATH and key[0] not in python_abi.PATHS}
+        scopes = load(root / DOC / 'scopes.json')
+        ordinary = scoped_migration.expected(root, sources, scopes, ordinary)
+        mel_scopes.validate(sources, scopes, ordinary, retired)
     layers = {}
     for language in LANGS:
         review_path = root / DOC / language / 'review.json'
@@ -487,8 +489,9 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints, *, 
                 units = {u for p, u in checkpoints if p == path}
                 require(units, 'missing task source scope: '+path)
                 if field == 'public' and entry is not audit:
-                    require('file' in units or any(u.split('.')[-1].lower() == entry['symbol'].lower()
-                                                   for u in units), 'unrelated declaration scope: '+path)
+                    symbols = {u.removeprefix('cabi:').removeprefix('ada-decl:').split('.')[-1].lower() for u in units}
+                    require('file' in units or entry['symbol'].lower() in symbols,
+                            'unrelated declaration scope: '+path)
                 if field == 'test':
                     require(units - {'@context'}, 'missing regression body: '+path)
                     probe = entry.get('probe', entry.get('symbol'))
