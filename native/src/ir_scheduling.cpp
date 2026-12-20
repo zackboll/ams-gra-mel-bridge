@@ -30,6 +30,7 @@
 #include "internal/channel_buffer_registration.hpp"
 #include "internal/channel_disable.hpp"
 #include "internal/channel_comms_metadata.hpp"
+#include "internal/ir_detach_observation.hpp"
 #include "internal/ir_scheduling_execute_task_ack.hpp"
 #include "internal/ir_scheduling_task_executing.hpp"
 #include "internal/ir_scheduling_schedule_created.hpp"
@@ -55,6 +56,7 @@
 #include <new>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -138,6 +140,8 @@ struct SchedulingState {
     bool disable_failed{}; // standalone failure survives detach and retry
     bool cleanup_deferred{};
     bool cleanup_started{};
+    bool claim_uncertain{};
+    std::shared_ptr<void> deferred_detach; // Holds result data, not provider resources.
     /* IRMEL-ADA-012: the ExecuteTaskAck one shot (recorded for every attempt
      * that reaches provider registration) and its callback-accessible state.
      * The state has its own leaf mutex; it is only stopped, failed or drained
@@ -189,16 +193,60 @@ bool has_scheduling(const irmel::ChannelCapability& capability)
 /* Detach exactly once; any exception or non-Success leaves ownership
  * uncertain, which the caller handles by retaining the graph. */
 bool detach(const std::shared_ptr<SchedulingState>& state,
-            const std::shared_ptr<irmel::Channel>& channel) noexcept
+            const std::shared_ptr<irmel::Channel>& channel,
+            ams_mel_ir_detach_result_v1 *result = nullptr) noexcept
 {
     try {
-        return state->session->control->detachChannel(channel) == irmel::Return::Success;
-    } catch (...) { return false; }
+        const auto returned = state->session->control->detachChannel(channel);
+        if (result) {
+            result->detach_state = AMS_MEL_IR_DETACH_RETURNED;
+            result->provider_return = static_cast<std::uint32_t>(returned);
+        }
+        return returned == irmel::Return::Success;
+    } catch (...) {
+        if (result) result->detach_state = AMS_MEL_IR_DETACH_EXCEPTION;
+        return false;
+    }
+}
+
+void publish_detach(const std::shared_ptr<void>& cell,
+                    const ams_mel_ir_detach_result_v1& result) noexcept
+{
+    if (cell) {
+        try { ams_mel::internal::publish_detach(cell, result); } catch (...) {}
+    }
+}
+
+void detach_uncertain(ams_mel_ir_detach_result_v1& result) noexcept
+{
+    if (result.detach_state == AMS_MEL_IR_DETACH_NO_ATTEMPT ||
+        result.detach_state == AMS_MEL_IR_DETACH_PENDING ||
+        result.detach_state == AMS_MEL_IR_DETACH_IN_PROGRESS)
+        result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+    result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
+}
+
+void retain_uncertain_claim(const std::shared_ptr<SchedulingState>& state) noexcept
+{
+    retain_failed(state);
+    try {
+        std::shared_ptr<void> cell;
+        auto result = ams_mel::internal::detach_pending;
+        {
+            std::lock_guard lock{state->mutex};
+            state->claim_uncertain = true;
+            cell = std::move(state->deferred_detach);
+            result.disable_failed = state->disable_failed;
+        }
+        detach_uncertain(result);
+        publish_detach(cell, result);
+    } catch (...) {} // Observation failure cannot interfere with retention.
 }
 /* Physical teardown. Returns false when the provider disable failed; leaves
  * state->channel non-null when detach could not be proven. Never runs while
  * an admitted command or lifecycle call still owns the graph. */
-bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
+bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan,
+             ams_mel_ir_detach_result_v1& result, const std::shared_ptr<void>& cell = {})
 {
     std::shared_ptr<irmel::Channel> channel;
     std::shared_ptr<ExecuteTaskAckState> ack;
@@ -212,8 +260,11 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
     bool ok = true;
     {
         std::lock_guard lock{state->mutex};
-        if (state->cleanup_started) return !state->channel;
-        if (state->requests != 0U) return true;
+        if (state->cleanup_started || state->requests != 0U) {
+            detach_uncertain(result);
+            publish_detach(cell, result);
+            return !state->cleanup_started || !state->channel;
+        }
         state->cleanup_started = true;
         channel = state->channel;
         ack = state->execute_task_ack;
@@ -225,6 +276,7 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
         comms = state->comms_metadata;
         disable = std::exchange(state->disable_owed, false);
         ok = !state->disable_failed;
+        result.disable_failed = !ok;
         /* disable() is attempted at most once: a Close retried after an
          * unproven detach only retries the detach. */
     }
@@ -242,8 +294,16 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
         try { if (channel->disable() != irmel::Return::Success) ok = false; }
         catch (...) { ok = false; }
     }
+    result.disable_failed = !ok;
     /* A failed disable never proves ownership safety: detach regardless. */
-    const bool detached = !channel || detach(state, channel);
+    bool detached = !channel;
+    if (channel) {
+        result.detach_state = AMS_MEL_IR_DETACH_IN_PROGRESS;
+        result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_PENDING;
+        publish_detach(cell, result);
+        detached = detach(state, channel, &result);
+        publish_detach(cell, result);
+    }
     if (!detached) {
         {
             std::lock_guard lock{state->mutex};
@@ -261,6 +321,8 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
         ams_mel::internal::scheduling_task_events_failed(events);
         ams_mel::internal::scheduling_scan_performance_failed(performance);
         if (comms) comms->deactivate(true);
+        result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_RETAINED;
+        publish_detach(cell, result);
         return false;
     }
     {
@@ -293,6 +355,8 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
         ams_mel::internal::scheduling_task_events_failed(events);
         ams_mel::internal::scheduling_scan_performance_failed(performance);
     }
+    result.cleanup_state = ok ? AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED : AMS_MEL_IR_DETACH_CLEANUP_FAILED;
+    publish_detach(cell, result);
     return ok;
 }
 
@@ -300,15 +364,25 @@ bool cleanup(const std::shared_ptr<SchedulingState>& state, bool retain_orphan)
  * stops. Until then a final release leaves cleanup to the closing caller. */
 bool finish_request(const std::shared_ptr<SchedulingState>& state) noexcept
 {
+    std::shared_ptr<void> cell;
+    auto result = ams_mel::internal::detach_pending;
     try {
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (const char *failure = std::getenv("AMS_MEL_TEST_SCHEDULING_FINISH_FAILURE");
+            failure && std::strcmp(failure, "exception") == 0)
+            throw std::system_error{std::make_error_code(std::errc::resource_unavailable_try_again)};
+#endif
         bool close;
         {
             std::lock_guard lock{state->mutex};
             close = --state->requests == 0U && state->cleanup_deferred;
+            if (close) cell = std::move(state->deferred_detach);
         }
-        return !close || cleanup(state, true);
+        return !close || cleanup(state, true, result, cell);
     } catch (...) {
-        retain_failed(state);
+        retain_uncertain_claim(state);
+        detach_uncertain(result);
+        publish_detach(cell, result);
         return false;
     }
 }
@@ -396,7 +470,7 @@ CommonChannelAccess scheduling_access(const ams_mel_ir_scheduling *owner)
             const auto status = disable_attached(state, state->mutex, state->lifecycle,
                 Lifecycle::Attached, Lifecycle::Enabled, Lifecycle::Disabling,
                 Lifecycle::Failed, true, state->disable_owed, state->disable_failed,
-                state->requests, state->channel, finish_request, retain_failed, result,
+                state->requests, state->channel, finish_request, retain_uncertain_claim, result,
                 &state->application_buffers.operation);
             diagnostic(status == AMS_MEL_OK ? "" : "Scheduling Disable failed or unavailable",
                        out, capacity, required);
@@ -876,7 +950,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_enable(
                        "Scheduling enable failed", out, capacity, required);
         return status;
     } catch (...) {
-        retain_failed(state);
+        retain_uncertain_claim(state);
         diagnostic("Scheduling enable lifecycle failure; graph retained", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
     }
@@ -892,17 +966,25 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_get_capabilities(
     return scheduling_capability(scheduling->state, output, out, capacity, required);
 }
 
-extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
+namespace {
+ams_mel_status_t close_scheduling(
     ams_mel_ir_scheduling **scheduling, char *out, std::size_t capacity,
-    std::size_t *required) noexcept
+    std::size_t *required, ams_mel_ir_detach_result_v1& result,
+    ams_mel_ir_detach_observation **observation = nullptr) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!scheduling || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = *scheduling;
-    if (!owner) return AMS_MEL_OK;
+    if (!owner) {
+        result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_ABSENT;
+        return AMS_MEL_OK;
+    }
+    result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_REJECTED;
     try {
         auto state = owner->state;
+        ams_mel::internal::DetachObservationOwner ticket;
+        std::shared_ptr<void> cell;
         std::shared_ptr<ExecuteTaskAckState> ack;
         std::shared_ptr<TaskExecutingState> executing;
         std::shared_ptr<ScheduleCreatedState> created;
@@ -918,8 +1000,13 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
                            out, capacity, required);
                 return AMS_MEL_PROVIDER_FAILED;
             }
+            // No new claims after this lock. Reserve before changing admission;
+            // an admitted claim can finish while the receivers are stopped.
+            if (observation && state->requests != 0U)
+                ticket.reset(ams_mel::internal::reserve_detach_observation(cell));
             /* New common requests are refused from here on; admitted ones
              * keep their claim and own the graph until completion. */
+            result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_RETAINED;
             state->lifecycle = Lifecycle::Closed;
             ack = state->execute_task_ack;
             executing = state->task_executing;
@@ -947,8 +1034,16 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
             now = state->requests == 0U;
             state->cleanup_deferred = !now;
             disable_failed = state->disable_failed;
+            if (!now) {
+                result = ams_mel::internal::detach_pending;
+                result.disable_failed = disable_failed;
+                if (state->claim_uncertain) detach_uncertain(result);
+                publish_detach(cell, result);
+                if (!state->claim_uncertain) state->deferred_detach = std::move(cell);
+                if (observation) *observation = ticket.release();
+            }
         }
-        const bool ok = now ? cleanup(state, false) : !disable_failed;
+        const bool ok = now ? cleanup(state, false, result) : !disable_failed;
         if (now && state->channel) {
             /* Detach could not be proven: the graph and the caller's owner are
              * retained so a later Close can retry. */
@@ -958,6 +1053,7 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
         }
         *scheduling = nullptr;
         delete owner;
+        result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_CONSUMED;
         if (!ok) {
             diagnostic("Scheduling disable failed", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
@@ -965,6 +1061,30 @@ extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
         return AMS_MEL_OK;
     } catch (...) {
         diagnostic("Scheduling close failed", out, capacity, required);
+        if (result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_RETAINED)
+            detach_uncertain(result);
         return AMS_MEL_INTERNAL_ERROR;
     }
+}
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_ir_scheduling_close(
+    ams_mel_ir_scheduling **scheduling, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    ams_mel_ir_detach_result_v1 ignored{};
+    return close_scheduling(scheduling, out, capacity, required, ignored);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_scheduling_close_with_result_v1(
+    ams_mel_ir_scheduling **scheduling, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) noexcept
+{
+    if (!scheduling || !result || !observation || *observation) return AMS_MEL_INVALID_ARGUMENT;
+    ams_mel_ir_detach_result_v1 value{};
+    const auto status = close_scheduling(scheduling, nullptr, 0, nullptr, value, observation);
+    if (status == AMS_MEL_INTERNAL_ERROR && value.owner_disposition == AMS_MEL_IR_DETACH_OWNER_REJECTED)
+        return status; // No change to admission or caller outputs.
+    *result = value;
+    return AMS_MEL_OK;
 }

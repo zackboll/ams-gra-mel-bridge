@@ -2859,6 +2859,11 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_scheduling_close";
+   function IR_Scheduling_Close_With_Result
+     (Handle      : access Scheduling_Handle;
+      Result      : access IR_Detach_Result_V1;
+      Observation : access Detach_Observation_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_scheduling_close_with_result_v1";
    function IR_Scheduling_Ack_Open
      (Stream              : Scheduling_Handle;
       Queue_Capacity      : Size_T;
