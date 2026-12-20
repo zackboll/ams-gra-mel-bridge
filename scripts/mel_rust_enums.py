@@ -176,11 +176,13 @@ def regression(sources, spec, field, symbol, targets, raw_values):
             re.search(r'\b'+converter+r' \( & sys :: \w+ \{ [^{}]*\b'+field+r' , [^{}]*\} \)', code) and
             all(re.search(r'\( '+str(value)+r' , '+symbol+r' :: '+target+r' \)', loop[2])
                 for target, value in targets.items()), 'unrelated Rust enum alternatives regression: '+symbol)
+    binding = re.search(r'\blet (\w+) = (?:\w+ :: )?'+converter+r' \( & sys :: \w+ \{ '
+                        r'[^{}]*\b'+field+r' , [^{}]*\} \) \. unwrap \( \) ;', code)
     comparison = re.search(r'\bassert_eq ! \( \( ([^()]+) \) , \( ([^()]+) \) \)', code)
     expected = comparison[2].split(' , ') if comparison else []
     actual = comparison[1].split(' , ') if comparison else []
-    require(loop[1] in expected and len(actual) == len(expected) and
-            re.fullmatch(r'\w+ \. '+field, actual[expected.index(loop[1])]),
+    require(binding and loop[1] in expected and len(actual) == len(expected) and
+            actual[expected.index(loop[1])] == binding[1]+' . '+field,
             'missing Rust variant comparison: '+symbol)
     unknown = flatten(tuple(groups(consumer_tokens(scope(sources, config['test'], config['unknown'])))))
     fixture = config['unknown_fixture']

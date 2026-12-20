@@ -47,6 +47,12 @@ class RustEnumFacets(unittest.TestCase):
     def test_complete(self):
         self.validate()
 
+    def test_common_enum_uses_the_same_source_checks(self):
+        key = self.state['id']
+        # Upstream domain changes the validator lane, not the Rust ABI profile.
+        self.records = {**self.records, key: dict(self.records[key], repository='common')}
+        self.validate()
+
     def partial(self):
         self.rows.pop(self.report['id'])
         self.audits.pop(self.report['id'])
