@@ -1,0 +1,43 @@
+{
+  "task": "native-qa-007-r1-weak-view-lifecycle",
+  "reason": "Revalidate the Python C2 and Image weak-view tests: the mock unload marker is inside dlclose and does not order facade-only completion diagnostics. Preserve the unload, expired-operation and no-provider-activity assertions without changing any coverage decision.",
+  "qualification": "Frozen comparison of the original test in isolated GCC Debug builds; focused corrected lifecycle tests and deterministic log-order controls using the separate mock provider. See the task ledger for results and limits.",
+  "evidence": "docs/native-qa-007-shutdown-thread-accounting.md",
+  "changes": [],
+  "sources": [
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "CommonChannelTests.weak_view_after_teardown",
+      "sha256": "babd1f58bb96861d84feefb5ccf268a36ae10179457f74d9f0426c242eb54f4d",
+      "predecessors": ["baseline"],
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "CommonChannelTests.assert_provider_teardown",
+      "sha256": "e82ca64e3283bc3edd249fddd260c9d785c3e1316fb9bdaa8287bcd2dab62111",
+      "predecessors": ["baseline"],
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ]
+    }
+  ]
+}
