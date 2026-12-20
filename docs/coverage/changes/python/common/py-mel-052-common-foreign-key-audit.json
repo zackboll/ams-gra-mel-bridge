@@ -1,0 +1,124 @@
+{
+  "task": "py-mel-052-common-foreign-key-audit",
+  "reason": "Record independent evidence for both ForeignKey fields in the supported receive profile, including the byte-domain mismatch with the pinned declaration. No classification change is authorized by this evidence record.",
+  "qualification": "Focused Python declaration and injected Health conversion tests, the unchanged compiled Health mock and Common C11 ABI regressions, and a separate pinned C++ declaration probe. No arbitrary-byte, runtime expansion, or real-provider qualification.",
+  "evidence": "docs/py-mel-052-common-foreign-key-audit.md",
+  "changes": [],
+  "sources": [
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ForeignKey",
+      "sha256": "eea7b3dad2ad3fe444e17df9fd7f7713a309c3ab066275c21f0c62a8708c41fa",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/ams_mel/_health_convert.py",
+      "unit": "_component",
+      "sha256": "c9b3e7b6a0bd29988097f5e85710fdd9db74d6a5f81e8bc58d210f585a8fd0e0",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/ams_mel/_health_convert.py",
+      "unit": "_text",
+      "sha256": "a79848fb723d9be056e93ae22a59740586f50da876e754b9ca5f728869343c8d",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.CharPointer",
+      "sha256": "13f181a3775ffb26fd6b2d0fe4137b331bfe9c86aff1dd2a8ebb525781baee8f",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589"
+      },
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.ForeignKeyV1",
+      "sha256": "21d442e4807bd3f3f426d121eea97498518ed7c6795296cf961c0d2c52152ad7",
+      "dependencies": {
+        "common.ForeignKeyV1": "bfe982ba457b184259442eb995051b9cae6edd30f9d03208e9e8180acd633a31",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df"
+      },
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.MfaComponentV1",
+      "sha256": "66ab4082af8e05a509f3a00f0c3e76024aa1888a3eb3d6d10a0919868c239335",
+      "dependencies": {
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "common.ForeignKeyV1": "bfe982ba457b184259442eb995051b9cae6edd30f9d03208e9e8180acd633a31",
+        "common.InstallationDetailsV1": "dfba8c825cd7788ea2955d63072ba3819a77a787a63b00bfc34c6de0f25badd8",
+        "common.MfaComponentV1": "0fe17b37912336a7f0ebabb034c5b17e6b23fd95b95671c9ae8c8304163b1812",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.TemperatureStatusV1": "10f14b44dfcd5300d210535ee6741b2eac4da275e5eedff0ffb78a363fb12d08",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6"
+      },
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_common_foreign_key.py",
+      "unit": "@context",
+      "sha256": "00a595ceaa62724973ba9eba7d98443992e9aa5bf5262439ed003f8afca9234a",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_common_foreign_key.py",
+      "unit": "_string_view",
+      "sha256": "2d3bc64b3f936e2dff7d998677af93e2acef83c1a8dbb94f0d3e1c4d9ccc950f",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_common_foreign_key.py",
+      "unit": "ForeignKeyTests.assert_fields",
+      "sha256": "40f2972ddf5a0919004f933b3516c6289b1efba0787b11c139bf0a493ab64e46",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_common_foreign_key.py",
+      "unit": "ForeignKeyTests.test_two_string_construction_and_explicit_empty_default",
+      "sha256": "a38eaa979dfded1b08e453b4387d02569c36a855766d9dc1dd6c236be4ff7ae1",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_common_foreign_key.py",
+      "unit": "ForeignKeyTests.test_copy_and_independent_value_replacement",
+      "sha256": "b2a73df917fb3139ba870b5f6f222ac2af1e50846f22dd34c231c36640bfbdfd",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_common_foreign_key.py",
+      "unit": "ForeignKeyTests.test_health_conversion_copies_both_string_spans_exactly",
+      "sha256": "d16f5818965338a51a373e2635e412d9a323b03d63fb904df5dfb1760b3b560d",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_common_foreign_key.py",
+      "unit": "ForeignKeyTests.test_health_conversion_rejects_out_of_profile_text_in_either_field",
+      "sha256": "bab90a63638a5fdbb37e7da60b582d2d6a2745638587723042cdeb22829e4943",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_common_foreign_key.py",
+      "unit": "ForeignKeyTests.test_existing_input_validator_rejects_non_text_and_invalid_python_text",
+      "sha256": "fb8a1895276a88acd508d3df1bd3746d7f61f2b33070fa667f64983f0d82db66",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    }
+  ]
+}
