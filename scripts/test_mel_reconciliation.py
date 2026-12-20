@@ -136,22 +136,89 @@ class ExactBase(unittest.TestCase):
 
 @unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
 class ExactCmakeBase(unittest.TestCase):
+    REVIEWED = '6c16f9a3654e9114d90417498f30bf564b12d76f'
+
+    def checkout(self, source, ref):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve()
+        subprocess.run(['git', 'clone', '-q', '--shared', '--no-checkout', source, root], check=True)
+        delta.git('checkout', '-q', '--detach', ref, root=root)
+        return root
+
+    def commit(self, root, message):
+        delta.git('add', '-A', root=root)
+        delta.git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                  '-c', 'commit.gpgsign=false', 'commit', '-qm', message, root=root)
+        return delta.git('rev-parse', 'HEAD', root=root)
+
+    def integration(self, source):
+        base = repair.CMAKE_BASE
+        policy = repair.CMAKE
+        root = self.checkout(source, base)
+        for record in (policy.path, changes.CHANGES / 'rust/ir' / (policy.companion + '.json')):
+            data = repair.blob(source, self.REVIEWED, record)
+            (root / record).write_bytes(data)
+            note = Path(json.loads(data)['evidence'])
+            (root / note).write_bytes(repair.blob(source, self.REVIEWED, note))
+        # These are the only candidate inputs. The snapshot reconstructed by
+        # cmake_baseline_rows will install only the join, not the enum evidence.
+        head = self.commit(root, 'pinned CMake join and enum task')
+        return root, head, set(delta.reviews(base, root))
+
     def test_only_pinned_join_is_added_to_the_old_snapshot(self):
         base = repair.CMAKE_BASE
         policy = repair.CMAKE
-        records, legacy, layers, tasks = checker.validate()
-        prior = set(delta.reviews(base))
-        tasks = {name: tasks[name] for name in prior | {policy.join, policy.companion}}
+        root, head, prior = self.integration(ROOT)
+        records, _, layers, tasks = checker.validate(root)
         with self.assertRaisesRegex(ir.Invalid, 'requires exactly the pinned'):
-            repair.cmake_baseline_rows(ROOT, base, 'HEAD', dict(tasks, other={}), prior)
+            repair.cmake_baseline_rows(root, base, head, dict(tasks, other={}), prior)
         wrong = copy.deepcopy(tasks)
         wrong[policy.companion]['changes'][0]['id'] = 'unrelated'
         with self.assertRaisesRegex(ir.Invalid, 'unrelated exact-base'):
-            repair.cmake_baseline_rows(ROOT, base, 'HEAD', wrong, prior)
-        earlier = repair.cmake_baseline_rows(ROOT, base, 'HEAD', tasks, prior)
-        # Later work may add decisions. Compare this task's rows, independently
-        # of unrelated future decisions in the real checkout.
-        current = reports.ledger(records, layers)
-        for layer, key in policy.changed:
-            self.assertEqual(earlier[key]['status'][layer], 'partial' if key.endswith('::IRSTTrackReport') else 'unverified')
-            self.assertEqual(current[key]['status'][layer], 'complete')
+            repair.cmake_baseline_rows(root, base, head, wrong, prior)
+        earlier = repair.cmake_baseline_rows(root, base, head, tasks, prior)
+        self.assert_enum_delta(earlier, reports.ledger(records, layers))
+
+    def test_historical_fixture_survives_reviewed_successor(self):
+        base = repair.CMAKE_BASE
+        policy = repair.CMAKE
+        source = self.checkout(ROOT, self.REVIEWED)
+        path = source / policy.key[0]
+        path.write_bytes(path.read_bytes() + b'\nmessage(VERBOSE "Fixture: later CMake revision")\n')
+        join = json.loads(repair.blob(source, self.REVIEWED, policy.path))
+        successor = 'fixture-cmake-successor'
+        note = 'docs/' + successor + '.md'
+        (source / note).write_text('# Fixture-only CMake successor\n')
+        record = dict(join, task=successor, evidence=note,
+                      reason='Review the later CMake revision without changing coverage decisions.',
+                      sources=[dict(join['sources'][0], sha256=sha(path.read_bytes()),
+                                    predecessors=[policy.join])])
+        (source / policy.path.with_name(successor + '.json')).write_text(json.dumps(record) + '\n')
+        later_head = self.commit(source, 'CMake revision with successor evidence')
+        records, _, layers, later_tasks = checker.validate(source)
+        later = reports.ledger(records, layers)
+
+        # The exception must still reject the later tree, even if handed only
+        # the historical task names (the original regression's mistake).
+        prior = set(delta.reviews(base, source))
+        with self.assertRaisesRegex(ir.Invalid, 'requires exactly the pinned'):
+            repair.cmake_baseline_rows(source, base, later_head, later_tasks, prior)
+        del later_tasks[successor]
+        with self.assertRaisesRegex(ir.Invalid, 'immutable CMake reconciliation source fingerprint'):
+            repair.cmake_baseline_rows(source, base, later_head, later_tasks, prior)
+
+        root, head, prior = self.integration(source)
+        tasks = changes.read(root / changes.CHANGES)
+        self.assertNotIn(successor, tasks)
+        earlier = repair.cmake_baseline_rows(root, base, head, tasks, prior)
+        self.assert_enum_delta(earlier, later)
+
+    def assert_enum_delta(self, earlier, current):
+        result = delta.delta(earlier, current)
+        self.assertEqual({(entry['layer'], entry['id']) for entry in result['changes']}, repair.CMAKE.changed)
+        for entry in result['changes']:
+            previous = 'partial' if entry['id'].endswith('::IRSTTrackReport') else 'unverified'
+            self.assertEqual(entry['previous']['status'], previous)
+            self.assertEqual(entry['proposed']['status'], 'complete')
+            self.assertEqual(entry['proposed']['qualification'], 'mock_profile')

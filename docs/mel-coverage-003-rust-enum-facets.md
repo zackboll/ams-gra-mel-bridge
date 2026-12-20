@@ -85,3 +85,66 @@ headers, export map, sys declarations and runtime fixtures. Those inputs are
 unchanged by this task. RUST-IR-050's sanitizer results remain historical:
 main has since integrated unrelated shutdown and Instrumentation changes, so
 those runs are not presented as new sanitizer results for this exact main.
+
+## R1 — Historical fixture and Instrumentation integration repair
+
+Independent review of `6c16f9a3654e9114d90417498f30bf564b12d76f` found that
+`ExactCmakeBase` passed the live checkout and `HEAD` to an intentionally
+exact-base-only validator. On a detached copy with changed CMake bytes and a
+valid source-only record following the join, strict coverage validation passed
+but the original test failed with `immutable CMake reconciliation source
+fingerprint mismatch`.
+
+The corrected test checks out the exact `9b078ec6204786c38ef1fff1444beffc30eec4ae`
+base from Git objects and copies just the reviewed join and enum records and
+their notes from the reviewed proposal commit. The current checker validates
+that isolated candidate; it does not execute historical scripts. The exact-base
+reconstruction still strictly validates a separate export with only the source
+join and its note added. The successor control strictly validates a later
+checkout with new CMake bytes and append-only evidence, then runs the historical
+reconstruction independently of that checkout. The original extra-task and
+unrelated-decision controls remain, and the successor control also verifies
+that filtering down the later task set does not let the later source through
+the exact-base exception. Neither production validator nor historical hash was
+changed. The only coverage delta remains the three rows above, **8/117 → 11/117**.
+
+### Independent native failure
+
+The [original PR Bootstrap run](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/50653902760)
+and [exact-main GCC Debug job](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/50651597354/job/156294183579)
+reported the same four failures. A local GCC Debug control with the original
+registry passed 37/41; the only failures were the four 30-second wrapper
+waits, with status 9 and `provider loader references are still outstanding
+(possibly retained)`. The wrapper cannot infer intention from that diagnostic.
+The existing test bodies and the IRMEL-ADA-056D contract independently establish
+that intention:
+
+| Instrumentation case | Contract exercised |
+| --- | --- |
+| `refusal` | Deferred Close has consumed the owner. The final claim sees `UINT32_MAX`, publishes the exact refused Return and retains the orphan graph. |
+| `deferred-throw` | Deferred Close has consumed the owner. The final claim sees the provider exception and retains the orphan graph. |
+| `uncertain` | A test-injected bookkeeping exception after the deferred handoff leaves the claim outstanding and publishes uncertain cleanup; no detach or channel destruction is attempted. |
+| `uncertain-early` | The same exception occurs before Close; Close observes the latch, consumes the public owner and reports uncertain cleanup without detaching or destroying the provider channel. |
+
+Each test closes the remaining public handles, requires `AMS_MEL_TIMEOUT`,
+drops its explicit mock DSO pin and requires no unload marker. Immediate
+refusal/exception followed by explicit retry, and the deferred-Disable-failure
+case with a successful detach, still require `AMS_MEL_OK` and actual unload.
+The separate native commit declares exactly the four named cases in the
+existing retention registry. It changes neither the wrapper's exact status
+and diagnostic matching nor the tests' retirement assertions. The registry
+is already included by the pinned CMake file, has no prior scoped fingerprint,
+and requires neither a CMake edit nor a new exact-base exception or join.
+
+`ctest -V -R '^(ir_instrumentation_detach_result_|ir_detach_result_layout$|shutdown_wrapper_|unload_quiescence_)'`
+passed **41/41 each** with GCC 14.2 and Clang 19.1.7, in Debug and Release.
+The four newly declared cases emitted their named retained-provider diagnostics
+in every profile; they did not establish a shutdown fence. The seven wrapper
+controls still reject unlisted retention, a hard error with loader text, and a
+declared retention case that actually drains, and preserve original nonzero
+test statuses. The ordinary retirement checks also passed. No production,
+language or sanitizer inputs changed; no sanitizer campaign was rerun.
+
+The delivered commit and merge-tree identities, R1 documentation manifest and
+independent verification, and hosted check results are recorded on
+[PR #366](https://github.com/zackboll/ams-gra-mel-bridge/pull/366).
