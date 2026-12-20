@@ -61,7 +61,7 @@ def ported_commit(repo, revision, records, index):
     git('read-tree', revision)
     for path, value in records.items():
         blob = git('hash-object', '-w', '--stdin', data=value)
-        git('update-index', '--cacheinfo', f'100644,{blob},{path.as_posix()}')
+        git('update-index', '--add', '--cacheinfo', f'100644,{blob},{path.as_posix()}')
     return git('commit-tree', git('write-tree'), '-p', revision, '-m', 'Fixture: install lane-local inputs')
 
 
