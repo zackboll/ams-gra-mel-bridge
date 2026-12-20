@@ -1,14 +1,71 @@
 {
   "task": "py-mel-052-common-foreign-key-audit",
-  "reason": "Record independent evidence for both ForeignKey fields in the supported receive profile, including the byte-domain mismatch with the pinned declaration. No classification change is authorized by this evidence record.",
+  "reason": "PY-MEL-052-R2 corrects the Python ForeignKey declaration from complete to partial: the pinned std::string fields allow embedded NUL and non-UTF-8 bytes, but the existing Health receive path rejects them in either field. This is an evidence correction, not a runtime change.",
   "qualification": "Focused Python declaration and injected Health conversion tests, the unchanged compiled Health mock and Common C11 ABI regressions, and a separate pinned C++ declaration probe. No arbitrary-byte, runtime expansion, or real-provider qualification.",
   "evidence": "docs/py-mel-052-common-foreign-key-audit.md",
-  "changes": [],
+  "changes": [
+    {
+      "layer": "python",
+      "id": "common:type:ams::iface::mel::ForeignKey",
+      "predecessors": ["baseline"],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "limit": "Owned, receive-only NUL-free strict UTF-8 for both key and system_name; either pinned std::string field can contain embedded NUL or non-UTF-8 bytes that this path rejects. No outbound or mutable C++ setter equivalent."
+      },
+      "audit": {
+        "contract": "Owned immutable Python values preserve both independently supplied fields exactly within the NUL-free strict UTF-8 receive profile, including empty strings and unnormalized Unicode text. Construction and independent replacement are local value operations, not outbound transport.",
+        "limitations": "Owned, receive-only NUL-free strict UTF-8 for both key and system_name; either pinned std::string field can contain embedded NUL or non-UTF-8 bytes that this path rejects. No outbound or mutable C++ setter equivalent.",
+        "operation": "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "nested": [],
+        "public": "python/ams_mel/_health_types.py",
+        "symbol": "ForeignKey",
+        "conversion": "python/ams_mel/_health_convert.py",
+        "test": "python/tests/test_ir_health_metadata.py",
+        "probe": "ForeignKey",
+        "facets": {
+          "090fd54e21c554c873ab": {
+            "state": "partial",
+            "target": "key",
+            "reason": "Owned, exact receive projection for supported key text; embedded NUL and non-UTF-8 key bytes are rejected."
+          },
+          "4bb4b5d874ee8d8a5540": {
+            "state": "partial",
+            "target": "dataclasses.replace(value, system_name=...)",
+            "reason": "Independent replacement creates a new value for supported system_name text; no in-place setter or arbitrary-byte transport."
+          },
+          "7c5f07004cfad06dc8a8": {
+            "state": "partial",
+            "target": "system_name",
+            "reason": "Owned, exact receive projection for supported system_name text; embedded NUL and non-UTF-8 system_name bytes are rejected."
+          },
+          "bf3bedb53a311775f569": {
+            "state": "partial",
+            "target": "dataclasses.replace(value, key=...)",
+            "reason": "Independent replacement creates a new value for supported key text; no in-place setter or arbitrary-byte transport."
+          },
+          "cfef2a001584aff19ab5": {
+            "state": "partial",
+            "target": "ForeignKey(key, system_name)",
+            "reason": "Local construction preserves both supported text values, including two explicit empty strings; it does not validate or establish transport for the pinned byte domain."
+          }
+        }
+      }
+    }
+  ],
   "sources": [
     {
       "path": "python/ams_mel/ir.py",
       "unit": "export:ForeignKey",
       "sha256": "eea7b3dad2ad3fe444e17df9fd7f7713a309c3ab066275c21f0c62a8708c41fa",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/ams_mel/_health_types.py",
+      "unit": "@context",
+      "sha256": "0096f7e7aae45749ea018a359a8653df682bc28b53a6d7ef46cf9688e0b92bd0",
       "affected": ["common:type:ams::iface::mel::ForeignKey"],
       "predecessors": ["baseline"]
     },
@@ -61,6 +118,20 @@
         "common.TemperatureStatusV1": "10f14b44dfcd5300d210535ee6741b2eac4da275e5eedff0ffb78a363fb12d08",
         "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6"
       },
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_ir_health_metadata.py",
+      "unit": "expected_mfa",
+      "sha256": "f6a00d1248cbe7c23ebeb53f08efd41b7ca5eb6b548da631f3a4b05f9b9c03a6",
+      "affected": ["common:type:ams::iface::mel::ForeignKey"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_ir_health_metadata.py",
+      "unit": "HealthMetadataTests.test_all_six_families_full_graph_after_all_native_owners_and_dso_close",
+      "sha256": "8c92769c620cb66708a9003e02e4de4f8ca79cb694e724e6adb960b9c0d0abbc",
       "affected": ["common:type:ams::iface::mel::ForeignKey"],
       "predecessors": ["baseline"]
     },

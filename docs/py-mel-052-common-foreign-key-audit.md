@@ -1,11 +1,11 @@
-# PY-MEL-052-R1 — Python Common `ForeignKey` representation audit
+# PY-MEL-052 — Python Common `ForeignKey` representation audit
 
 **Audit outcome: `COMPLETENESS_UNSUPPORTED`.** The existing value preserves
 both fields exactly within the Health receive path's NUL-free UTF-8 profile.
 The pinned `std::string` declaration has a wider domain for **both** fields.
-Recommend `partial / mock_profile` for this Python representation only,
-pending a maintainer disposition on the coverage regression. This audit
-does not submit a downgrade or change validation.
+PY-MEL-052-R2 accepts `partial / mock_profile` for this Python representation
+only. This corrects an overstatement in the coverage evidence; no runtime
+behavior, public API, native ABI, or coverage validator changes.
 
 ## Source identities and existing evidence
 
@@ -13,10 +13,13 @@ does not submit a downgrade or change validation.
 | --- | --- | --- |
 | Resumed branch and previous main (#365) | `9b078ec6204786c38ef1fff1444beffc30eec4ae` | `6fd684fde932db83b8021e93b0bc3ccf2cdd4f06` |
 | Composable evidence integration (#369) | `8b3074b589ba172794638ef3a449c6fd16b57579` | `31641fc5f40e96a79b2e559115f3e02329c605b0` |
-| Fetched, fast-forwarded and last refreshed `origin/main` (#367) | `22126177e2bf171f08bd7838a99f3a94d87a618a` | `5cfc960cc8d911e0bf1e63bc6902c3734e3f67df` |
+| Main incorporated for R1 (#367) | `22126177e2bf171f08bd7838a99f3a94d87a618a` | `5cfc960cc8d911e0bf1e63bc6902c3734e3f67df` |
+| Evidence-only R1 audit | `3a21c748cd81e2083e1ab3098c001250d017e69c` | `afd420d9f4dde1f975539b8bbfd7bda4a435430a` |
+| First R2 exact-main qualification base (#370) | `38d08342a297a0feadd69572a30714aa9e707947` | `3c8ba6c1a8f454fb69adebdc4dde38a8d719f87f` |
+| Refreshed R2 exact-main delivery base (#371) | `9149fe6f77a91e7e3c8f2839138a23f8b42c1187` | `7578606e4b511b7a67e0dcfd60df13353cca79ee` |
 
-`common:type:ams::iface::mel::ForeignKey` resolves to the frozen Python
-`complete / mock_profile` decision, with no task decision successors. The
+On the R2 base, `common:type:ams::iface::mel::ForeignKey` resolves to the
+frozen Python `complete / mock_profile` decision. The
 classification originated in `b9c4fbe6f1b552bd2441c30449a420d59b0fbca8`;
 `052a797719252ced3f0d8970a035c1964ebe30a1` supplied the frozen facet audit.
 The decision is in `docs/coverage/python/common.json` and the audit is in
@@ -44,9 +47,13 @@ The live `_ffi.py#_copy_string_view` / `_checked_span_address` and
 The Common layout is covered by the pinned `cabi:ams_mel_foreign_key_v1`
 and associated carrier units, with `mock:namespace.rich_mfa_status` and
 `mock:namespace.MockHealthStatusChannel` from the composable inventory.
-The new record is source-only (`changes: []`): it attests the focused test
-units, export, conversion and directly used `decl:` scopes. It does not join
-existing source lineages or add a whole-file checkpoint for shared code.
+R1 was source-only (`changes: []`). R2 preserves those checkpoints and adds
+the class context and the carrier's field and ownership regression scopes.
+The decision names `baseline` as its predecessor and retains all five
+facets, each partial for the upstream string domain. The compiled Health
+test remains the carrier-linked evidence; the focused tests independently
+exercise construction, replacement and both fields at the conversion boundary.
+No shared source or historical evidence was rewritten.
 
 ## Pinned declaration and facet mapping
 
@@ -130,8 +137,13 @@ No superseded repair branch or exact-base exception was added or reopened.
 | Direct constructor/replacement inspection with the same facade | Exit 0. Out-of-profile objects can be constructed locally without validation; not an outbound ABI test. |
 | Strict reconstruction and `MEL_BASE=origin/main make check-mel-api-coverage-delta` on the evidence-only candidate | Both exit 0. Ledger SHA-256 `50199af58d9037c30c8ade55ced3f70be447e828e7bed9edd3d406535faccbbf`, identical to main; one source-only record and no decision events. |
 | Legacy IR and MEL coverage controls | 103/103 IR controls passed. 114/116 MEL controls passed in the initial run, which overlapped the final-newline edit to the new test. The two failures rejected the stale test-scope hash. After correcting that hash, both controls and the batched-regression control passed together (3/3). The combined initial run did not pass. |
+| Outstanding R1 replays, inspected in R2 | Clean #367 `make check-mel-api-coverage`: exit 0 (103 IR and 116 MEL controls). Committed R1 `MEL_BASE=origin/main make check-mel-api-coverage-delta` against #367: exit 0, zero events. |
 | Policy and documentation tests | All remaining `make test-policy` constituent groups passed individually: source integrity tests, POL-002 source/epoch tests, history and Bootstrap policy tests, and `make test-docs-ci`. |
 | Documentation source integrity, final newlines and Git whitespace | Exit 0. The first newline check found missing terminators on the three new files; the corrected files passed. |
+
+In R1, the intermediate strict and delta commands also exited 1 and 2,
+respectively, on the stale focused-test checkpoint. Strict reconstruction
+and the committed audit delta passed after the checkpoint was corrected.
 
 The Python commands used a private copy of the complete #367 test build's
 facade and all four mock/missing-symbol DSOs. The original repository build
@@ -142,16 +154,36 @@ ledger at `/tmp/py-mel-052/evidence/qualification.log` records commands, exits
 and DSO digests. This task did not repeat a complete native, Ada, Rust or
 Python runtime campaign. No real provider, Squall, or hardware was used.
 
-The actual decision delta is zero: Python Common stays **5/66 complete**
-and **6/66 mock-qualified**. An in-memory delta preview confirmed that a
-maintainer-approved `partial / mock_profile` would lower the complete numerator
-to **4/66**, keep qualification and the denominator unchanged, and report
-one regression and one limitation change. It would not change the Health
-operation's status. No other representation is proposed for a change. The
-proposed limit is: “Owned, receive-only NUL-free UTF-8 for both fields; other
-upstream `std::string` bytes cannot be carried.” The proposed successor would
-name the frozen `baseline` decision as predecessor. The audit is held for
-manual disposition; no branch was pushed and no PR was opened.
-`UCI_ID` and `StackFrameHeader` remain partial. Native CMake and production
-code, mock code, public C ABI, Python runtime code, Ada (including private
-imports), Rust, vendor/dependency pins, and hosted gates are unchanged.
+R2 applies the accepted `complete / mock_profile` → `partial / mock_profile`
+correction to Python Common `ForeignKey` only. Python Common representations
+go from **5/66 to 4/66 complete** and stay **6/66 mock-qualified**. The delta
+counts the corrected cell as one coverage regression and one limitation
+change; no implemented functionality was removed or changed. `UCI_ID` and
+`StackFrameHeader` stay partial, and the Health `MFA_Status` carrier stays
+`complete / mock_profile`.
+
+### R2 qualification and delivery blocker
+
+| Scope and command | Result |
+| --- | --- |
+| R2 against #370: `python3 -W error scripts/check_mel_api_coverage.py` and `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Both exit 0. An independent full-ledger comparison found only `ForeignKey`'s Python status and limit changed. The pooled representation count moved from 236/960 to 235/960; no denominator, exclusion, qualification, or promotion changes. Ledger SHA-256: `3fb087596a27a7f04defa4467cf108ad09994d850bce16d14cc84bd2298092c8` → `94ead6ab4b42daf9cc2d8274276902d3929fd29a3c0590790b6453bac6db8005`. |
+| Clean #371 and #371 with the R2 candidate: strict reconstruction and the official delta | Strict exit 1; delta `make` exit 2 (validator exit 1) on both trees. The error below occurs before the ForeignKey delta is evaluated. |
+| #371 candidate: `python3 -W error -m unittest -v test_common_foreign_key test_ir_health_metadata test_abi_common` | Exit 0, 42/42 against the existing #371 Debug fixture from `4b6b14c1f4cd96d9c102811af02cc2227ac0853c`, with identical native source tree `b9af3c7f4b00daf9780fb0ec864f97267c60127d`. The pinned C++ header did not change; its passing R1 probe remains applicable. |
+| `make test-policy` on the #370 candidate and `make check-mel-api-coverage` on the #371 candidate | All 103 IR controls passed in each run. Both longer runs were stopped once the exact-main blocker was reproduced. Neither is claimed as a passing full R2 gate. |
+
+```text
+contradictory evidence for ('native/tests/mock_provider.cpp', 'mock:namespace.MockTrackChannel'): ['irmel-ada-056f', 'rust-ir-051']
+```
+
+#370 adds Rust IR candidate metadata; #371 adds Track detach outcomes and
+touches shared native and binding inputs. The two merged task records supply
+different checkpoints for the same mock class without a common successor.
+The validator correctly rejects the unresolved lineage on clean main. A
+separate, reviewed evidence reconciliation must name both predecessors and
+retain their affected IDs; PY-MEL-052 does not attempt it, alter history, or
+bypass the check. No push, PR, or hosted run was initiated for this task.
+
+Relative to #371, the candidate contains only this note, the task record,
+and the unchanged R1 focused Python tests. Native, Ada, Rust, Python runtime,
+public API and ABI, dependency inputs, and hosted checks match incorporated
+main. No full language rebuild or sanitizer campaign was repeated.
