@@ -3,6 +3,7 @@
 #include "scheduling_rep_mock.h"
 #include <irmel/library/image/ImageChannel.h>
 #include "lifecycle_timeline.hpp"
+#include "mock_retirement.h"
 #include <irmel/library/c2/C2Channel.h>
 #include <irmel/library/health-status/HealthStatusChannel.h>
 #include <irmel/library/instrumentation/InstrumentationChannel.h>
@@ -186,7 +187,10 @@ extern "C" __attribute__((visibility("default"))) int mock_completion_gate(
     std::uint64_t *released)
 {
     if (operation > 4U) return 0;
-    if (operation == 3U) completion_gate_exception = true;
+    if (operation == 3U) {
+        std::lock_guard lock{completion_gate_mutex};
+        completion_gate_exception = true;
+    }
     if (operation == 4U) {
         // Legacy zero selects Mode; an explicit mask can select the two
         // inherited request families without changing the promise gate.
@@ -630,11 +634,78 @@ std::shared_ptr<CallbackBarrier> callback_barrier = std::make_shared<CallbackBar
 void record(const char *event)
 {
     ams_mel_test_timeline::record(event);
-    if (const char *path = std::getenv("AMS_MEL_TEST_LIFETIME_LOG")) {
-        std::ofstream stream(path, std::ios::app);
-        stream << event << '\n';
-    }
+    ams_mel_test_timeline::lifetime(event);
 }
+
+// Only the finite producers used by retained-graph witnesses are published
+// here. Their channel still owns the thread. An explicit fixture checkpoint
+// joins a producer independently of provider graph destruction. Normal (and
+// failed) teardown never uses this registry as a substitute for the facade fence.
+class RetirableProducer {
+    struct State {
+        std::mutex mutex;
+        std::condition_variable ready;
+        bool finished{};
+        std::thread thread;
+    };
+    std::shared_ptr<State> state_;
+    static inline std::mutex registry_mutex_;
+    static inline std::array<std::weak_ptr<State>, MOCK_PRODUCER_KIND_COUNT> registry_;
+
+    static bool retire(const std::shared_ptr<State>& state, bool bounded)
+    {
+        std::unique_lock lock{state->mutex};
+        if (bounded && !state->ready.wait_for(lock, std::chrono::seconds{10},
+                                               [&] { return state->finished; })) return false;
+        if (!state->thread.joinable()) return false;
+        auto worker = std::move(state->thread);
+        lock.unlock();
+        worker.join();
+        return true;
+    }
+public:
+    ~RetirableProducer() { join(); }
+    bool joinable() const
+    {
+        if (!state_) return false;
+        std::lock_guard lock{state_->mutex};
+        return state_->thread.joinable();
+    }
+    void join() { if (state_) (void)retire(state_, false); }
+    template<class F> void start(unsigned kind, F task)
+    {
+        if (joinable()) std::abort();
+        auto state = std::make_shared<State>();
+        state->thread = std::thread{[state, work = std::optional<F>{std::move(task)}]() mutable {
+            (*work)();
+            work.reset();
+            {
+                std::lock_guard lock{state->mutex};
+                state->finished = true;
+            }
+            state->ready.notify_all();
+        }};
+        state_ = state;
+        if (kind < registry_.size()) {
+            std::lock_guard lock{registry_mutex_};
+            registry_[kind] = state;
+        }
+    }
+    template<class F> void start(F task) { start(registry_.size(), std::move(task)); }
+    static bool retire_fixture(unsigned kind)
+    {
+        std::shared_ptr<State> state;
+        {
+            std::lock_guard lock{registry_mutex_};
+            if (kind >= registry_.size()) return false;
+            state = registry_[kind].lock();
+        }
+        return state && retire(state, true);
+    }
+};
+
+extern "C" __attribute__((visibility("default"))) int mock_retire_producer(unsigned kind)
+{ return RetirableProducer::retire_fixture(kind); }
 
 bool channel_lifecycle_fixture(std::string_view scenario)
 { return scenario.starts_with("lifecycle051:"); }
@@ -2113,20 +2184,63 @@ private:
     bool fail_, throws_, released_{false};
 };
 
-/* IRMEL-ADA-017 mock-only destination router. Provider callbacks, not future
- * completion, deliver metadata. Tests keep attachment/registration serialized. */
+/* Each Control owns its routes. Take strong snapshots of the destination and
+ * callback, then invoke without the registry lock (callbacks can reenter). */
 using CommonCommsCallback = std::function<void(irmel::Channel&, const irmel::ChannelCommsTestRep *const)>;
-void (*common_comms_reentry)(){};
-std::map<unsigned, std::function<void(const irmel::ChannelCommsTestRep&)>> common_comms_routes;
-void (*disable_reentry)(){};
-void (*enable_reentry)(){};
+class CommonCommsRoutes {
+    struct Route {
+        std::weak_ptr<irmel::Channel> channel;
+        std::weak_ptr<const CommonCommsCallback> callback;
+    };
+    std::mutex mutex_;
+    std::map<unsigned, Route> routes_;
+public:
+    void install(unsigned family, std::weak_ptr<irmel::Channel> channel,
+                 const std::shared_ptr<const CommonCommsCallback>& callback)
+    {
+        std::lock_guard lock{mutex_};
+        routes_[family] = {std::move(channel), callback};
+    }
+    bool publish(unsigned family, const irmel::ChannelCommsTestRep& report)
+    {
+        Route route;
+        {
+            std::lock_guard lock{mutex_};
+            const auto found = routes_.find(family);
+            if (found == routes_.end()) return false;
+            route = found->second;
+        }
+        if (auto target = route.channel.lock())
+            if (auto callback = route.callback.lock()) {
+                (*callback)(*target, &report);
+                return true;
+            }
+        return false;
+    }
+    void broadcast(const irmel::ChannelCommsTestRep& report)
+    {
+        std::vector<unsigned> destinations;
+        {
+            std::lock_guard lock{mutex_};
+            for (const auto& route : routes_) destinations.push_back(route.first);
+        }
+        for (unsigned family : destinations) publish(family, report);
+    }
+};
+struct MockRouteOwner {
+    virtual ~MockRouteOwner() = default;
+    std::shared_ptr<CommonCommsRoutes> routes;
+    std::weak_ptr<irmel::Channel> self;
+};
+using MockHook = std::atomic<void (*)()>;
+MockHook common_comms_reentry{}, disable_reentry{}, enable_reentry{};
 extern "C" __attribute__((visibility("default"))) void mock_disable_reentry(void (*hook)())
 { disable_reentry = hook; }
 extern "C" __attribute__((visibility("default"))) void mock_enable_reentry(void (*hook)())
 { enable_reentry = hook; }
 void standalone_enable_hook()
 {
-    auto hook = std::exchange(enable_reentry, nullptr);
+    auto hook = enable_reentry.exchange(nullptr);
     if (hook) hook();
 }
 bool standalone_disable_scenario(const std::string& scenario)
@@ -2141,15 +2255,13 @@ extern "C" __attribute__((visibility("default"))) void mock_image_disable_callba
         callback_barrier->ready.wait(lock, [] { return callback_barrier->callback_returned; });
     }
 }
-Return standalone_disable(const std::string& scenario, unsigned family)
+Return standalone_disable(const std::string& scenario, unsigned family, CommonCommsRoutes& routes)
 {
     record("standalone_disable_entered");
-    const auto found = common_comms_routes.find(family);
-    if (found != common_comms_routes.end()) {
-        found->second(irmel::ChannelCommsTestRep{91U, 92U});
+    if (routes.publish(family, irmel::ChannelCommsTestRep{91U, 92U})) {
         record("standalone_disable_callback_returned");
     }
-    auto hook = std::exchange(disable_reentry, nullptr);
+    auto hook = disable_reentry.exchange(nullptr);
     if (hook) hook();
     record("standalone_disable_returning");
     if (scenario == "common-meta-disable019-ada")
@@ -2173,41 +2285,36 @@ bool common_metadata_scenario(const std::string& scenario)
            scenario == "registration020-scheduling-complete" ||
            track_buffer_metadata(scenario) || scenario == "stack-listener:rich";
 }
-void route_common_comms(unsigned destination, const irmel::ChannelCommsTestRep& report)
-{
-    const auto found = common_comms_routes.find(destination);
-    if (found == common_comms_routes.end()) throw std::runtime_error("missing mock comms destination");
-    found->second(report);
-}
 class MockCommonComms {
 public:
     explicit MockCommonComms(unsigned family) : family_{family} {}
     ~MockCommonComms()
     {
         join_producer();
-        if (partial_ && callback_) {
+        if (partial_) {
             publish_inaccessible(*channel_);
             record("common_comms_partial_callback_at_destruction");
         }
-        if (callback_) common_comms_routes.erase(family_);
     }
     void join_producer() { if (producer_.joinable()) producer_.join(); }
     Return install(const std::string& scenario, irmel::Channel& channel, CommonCommsCallback callback)
     {
         record("common_comms_registration");
         if (!common_metadata_scenario(scenario)) return Return::NotSupported;
-        if (callback_) return Return::Fail;
         if (scenario == "common-meta-refuse") return Return::NotSupported;
         if (scenario == "common-meta-fail") return Return::Fail;
         if (scenario == "common-meta-not-implemented") return Return::NotImplemented;
         if (scenario == "common-meta-bad-pointer") return Return::BadPointer;
         if (scenario == "common-meta-unknown") return static_cast<Return>(77U);
-        callback_ = std::move(callback);
-        channel_ = &channel;
+        auto installed = std::make_shared<const CommonCommsCallback>(std::move(callback));
+        std::shared_ptr<const CommonCommsCallback> empty;
+        if (!callback_.compare_exchange_strong(empty, installed)) return Return::Fail;
+        auto& owner = dynamic_cast<MockRouteOwner&>(channel);
+        owner.routes->install(family_, owner.self, installed);
         partial_ = scenario == "common-meta-partial" || scenario == "common-meta-throw";
-        common_comms_routes[family_] = [this, &channel](const auto& report) { callback_(channel, &report); };
+        if (partial_) channel_ = &channel;
         if (scenario == "common-meta-register-reentry") {
-            auto hook = std::exchange(common_comms_reentry, nullptr);
+            auto hook = common_comms_reentry.exchange(nullptr);
             if (!hook) std::abort();
             hook();
             if (family_ == static_cast<unsigned>(irmel::ChannelType::Instrumentation) ||
@@ -2219,25 +2326,25 @@ public:
         if (scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario == "common-meta-sync" || scenario == "common-meta-partial" || scenario == "stack-listener:rich" ||
             scenario == "common-meta-throw") {
             irmel::ChannelCommsTestRep report{0xabcdef01U, 0xfedcba98U};
-            callback_(channel, &report);
+            (*installed)(channel, &report);
         }
         if (scenario == "common-meta-partial") return Return::Fail;
         if (scenario == "common-meta-throw") throw std::runtime_error("partially installed comms callback");
-        if (scenario == "common-meta-null") callback_(channel, nullptr);
+        if (scenario == "common-meta-null") (*installed)(channel, nullptr);
         if (scenario == "common-meta-overflow") {
             for (unsigned i = 0; i < 6; ++i) {
                 irmel::ChannelCommsTestRep report{0x80000000U + i, 0xf0000000U + i};
-                callback_(channel, &report);
+                (*installed)(channel, &report);
             }
         }
         const bool guarded = scenario == "common-meta-guarded" || scenario == "common-meta-guarded-typed";
         if (scenario == "common-meta-track-handoff") {
             retire_on_detach_ = std::make_unique<irmel::ChannelCommsTestRep>(0xabcdef01U, 0xfedcba98U);
-            producer_ = std::thread{[this, &channel, report = retire_on_detach_.get()] {
+            producer_ = std::thread{[installed, &channel, report = retire_on_detach_.get()] {
                 const char *base = std::getenv("AMS_MEL_TEST_COMMS_BARRIER");
                 if (!base) std::abort();
                 wait_for_file(std::string{base} + ".start");
-                callback_(channel, report);
+                (*installed)(channel, report);
                 record("common_comms_callback_returned");
             }};
         } else if (guarded || scenario == "common-meta-async" || scenario == "common-meta-async-typed") {
@@ -2254,7 +2361,7 @@ public:
                 // consumer's entry hook pauses before payload admission;
                 // both race tests stop admission before releasing that hook.
                 publish_inaccessible(channel);
-                callback_(channel, nullptr);
+                (*callback_.load())(channel, nullptr);
                 record("common_comms_callback_returned");
             }};
         }
@@ -2262,20 +2369,22 @@ public:
     }
     void publish(irmel::Channel& channel, std::uint32_t command, std::uint32_t request)
     {
-        if (!callback_) return;
+        auto callback = callback_.load();
+        if (!callback) return;
         const irmel::ChannelCommsTestRep report{command, request};
-        callback_(channel, &report);
+        (*callback)(channel, &report);
     }
     mel::RequestFor<irmel::ChannelCommsTestRep> send(
-        const std::string& scenario, const irmel::ChannelCommsTestReq& request)
+        const std::string& scenario, irmel::Channel& channel, const irmel::ChannelCommsTestReq& request)
     {
         auto report = std::make_shared<irmel::ChannelCommsTestRep>(request.getCommandID(), request.getRequestID());
-        if (scenario == "common-meta-saturation" && callback_) {
-            callback_(*channel_, nullptr);
-            callback_(*channel_, nullptr);
+        auto callback = callback_.load();
+        if (scenario == "common-meta-saturation" && callback) {
+            (*callback)(channel, nullptr);
+            (*callback)(channel, nullptr);
         }
-        if (scenario != "common-meta-future-only" && scenario != "registration020-scheduling-complete" && callback_)
-            callback_(*channel_, report.get());
+        if (scenario != "common-meta-future-only" && scenario != "registration020-scheduling-complete" && callback)
+            (*callback)(channel, report.get());
         if (scenario == "common-meta-held" || scenario == "common-meta-disable019-pending" ||
             scenario == "common-meta-scheduling-deferred-detach" ||
             scenario == "common-meta-scheduling-pending" ||
@@ -2286,7 +2395,6 @@ public:
             return held_request(std::move(report), family_ == 6 ? 14 : 2);
         return ready_request(std::move(report));
     }
-    void bind(irmel::Channel& channel) noexcept { channel_ = &channel; }
     void retire_detach_payload()
     {
         if (!retire_on_detach_) return;
@@ -2304,12 +2412,12 @@ private:
         if (page == MAP_FAILED) std::abort();
         auto *report = new (page) irmel::ChannelCommsTestRep{0xabcdef01U, 0xfedcba98U};
         if (mprotect(page, size, PROT_NONE) != 0) std::abort();
-        callback_(channel, report);
+        (*callback_.load())(channel, report);
         if (munmap(page, size) != 0) std::abort();
     }
     unsigned family_;
     irmel::Channel *channel_{};
-    CommonCommsCallback callback_;
+    std::atomic<std::shared_ptr<const CommonCommsCallback>> callback_;
     std::thread producer_;
     std::unique_ptr<irmel::ChannelCommsTestRep> retire_on_detach_;
     bool partial_{};
@@ -2332,7 +2440,7 @@ extern "C" __attribute__((visibility("default"))) void mock_checkout_deliver(uns
 }
 extern "C" __attribute__((visibility("default"))) void mock_checkout_release_hook(void (*hook)())
 { checkout_release_hook = hook; }
-void (*registration_reentry)(){};
+MockHook registration_reentry{};
 std::shared_ptr<irmel::Buffer> application_retained;
 extern "C" __attribute__((visibility("default"))) void mock_registration_reentry(void (*hook)())
 { registration_reentry = hook; }
@@ -2349,7 +2457,8 @@ class ApplicationRegistration {
 public:
     std::shared_ptr<irmel::Buffer> original() const
     { return registrations_.size() == 1 ? registrations_.begin()->second.retained : nullptr; }
-    Return call(const std::string& scenario, std::shared_ptr<irmel::Buffer> buffer, bool removing)
+    Return call(const std::string& scenario, std::shared_ptr<irmel::Buffer> buffer, bool removing,
+                CommonCommsRoutes *routes = nullptr)
     {
         record(removing ? "application_unregister_entered" : "application_register_entered");
         const auto expected_size = scenario == "registration020-pixel-binary32" ||
@@ -2367,11 +2476,12 @@ public:
             entry = registrations_.emplace(buffer.get(),
                 Association{buffer, buffer, buffer->getBufferAddress()}).first;
         }
-        auto hook = std::exchange(registration_reentry, nullptr);
+        auto hook = registration_reentry.exchange(nullptr);
         if (hook) hook();
         if (scenario == "registration020-ada") {
             const irmel::ChannelCommsTestRep report{20U, removing ? 2U : 1U};
-            for (const auto& route : common_comms_routes) route.second(report);
+            if (!routes) std::abort();
+            routes->broadcast(report);
             record("application_metadata_reentry_returned");
         }
         record(removing ? "application_unregister_returning" : "application_register_returning");
@@ -2553,7 +2663,7 @@ struct MockLos3d {
         if (scenario.ends_with("los45-unknown")) return static_cast<Return>(77U);
         if (scenario.ends_with("los45-throw")) throw std::runtime_error("LOS3D registration");
         if (scenario.ends_with("los45-reentry")) {
-            auto hook = std::exchange(registration_reentry, nullptr);
+            auto hook = registration_reentry.exchange(nullptr);
             if (!hook) std::abort();
             hook();
             publish(channel, 1);
@@ -2587,7 +2697,7 @@ void advertise_los3d(irmel::ChannelCapability& capability, const std::string& sc
     }
 }
 
-class MockImageChannel final : public irmel::ImageChannel {
+class MockImageChannel final : public irmel::ImageChannel, public MockRouteOwner {
     mel::UCI_ID channel_id_;
     MockLos3d los3d_;
     ImageCandidateCallback candidate_;
@@ -2764,7 +2874,7 @@ public:
     }
     mel::RequestFor<irmel::ChannelCommsTestRep> send(irmel::ChannelCommsTestReq request) override
     {
-        if (common_metadata_scenario(scenario_)) { common_comms_.bind(*this); return common_comms_.send(scenario_, request); }
+        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, *this, request);
         c2_send_boundary(2);
         record("comms_sent");
         if (scenario_ == "comms-send-throw") throw std::runtime_error("mock comms send exception");
@@ -2832,7 +2942,7 @@ public:
                invoked after the release barrier, i.e. after the test has
                performed a logical Stop, proving post-Stop provider callbacks
                remain safe but cannot enqueue. */
-            navigation_producer_ = std::thread{[this, promise = std::move(promise)]() mutable {
+            navigation_producer_.start([this, promise = std::move(promise)]() mutable {
                 const char *base = std::getenv("AMS_MEL_TEST_IMAGE_NAVIGATION_HOLD_BARRIER");
                 if (!base) std::abort();
                 const std::string prefix{base};
@@ -2848,10 +2958,10 @@ public:
                 record("navigation_completed");
                 promise.set_value(mel::ErrorOr<std::shared_ptr<irmel::NavigationReportResp>>{
                     std::make_shared<irmel::NavigationReportResp>(rich_navigation_response())});
-            }};
+            });
         } else if ((scenario_ == "navigation-delayed" || scenario_ == "navigation-lifetime" ||
                     scenario_ == "navigation-pending-close") && !navigation_producer_.joinable()) {
-            navigation_producer_ = std::thread{[this, promise = std::move(promise)]() mutable {
+            navigation_producer_.start(MOCK_NAVIGATION_PRODUCER, [this, promise = std::move(promise)]() mutable {
                 std::unique_lock lock{mutex_};
                 (void)ready_.wait_for(lock, std::chrono::milliseconds{40},
                                       [this] { return release_; });
@@ -2859,7 +2969,7 @@ public:
                 record("navigation_completed");
                 promise.set_value(mel::ErrorOr<std::shared_ptr<irmel::NavigationReportResp>>{
                     std::make_shared<irmel::NavigationReportResp>(rich_navigation_response())});
-            }};
+            });
         } else {
             record("navigation_completed");
             promise.set_value(mel::ErrorOr<std::shared_ptr<irmel::NavigationReportResp>>{
@@ -2885,7 +2995,7 @@ public:
             return result;
         }
         if (application_registration(scenario_)) {
-            const auto result = application_registration_.call(scenario_, buffer, false);
+            const auto result = application_registration_.call(scenario_, buffer, false, routes.get());
             if (scenario_ == "registration020-callback" || scenario_ == "registration020-callback-fail") {
                 irmel::FrameHeader header;
                 listener_->onImage(*this, header,
@@ -2929,7 +3039,7 @@ public:
             return result;
         }
         if (application_registration(scenario_)) {
-            const auto result = application_registration_.call(scenario_, buffer, true);
+            const auto result = application_registration_.call(scenario_, buffer, true, routes.get());
             if (scenario_ == "registration020-unregister-callback") {
                 irmel::FrameHeader header;
                 listener_->onImage(*this, header, std::make_shared<ApplicationCheckout>(buffer));
@@ -2971,12 +3081,12 @@ public:
                 barrier_->disable_called = false;
                 barrier_->callback_inside = false;
                 barrier_->callback_returned = false;
-                producer_ = std::thread{[this] {
+                producer_.start([this] {
                     deliver(applications_.front(), 33, "inflight");
                     std::lock_guard lock{barrier_->mutex};
                     barrier_->callback_returned = true;
                     barrier_->ready.notify_all();
-                }};
+                });
             } else if (mode().starts_with("pixel-")) {
                 unsigned id = cycle_ * 32;
                 for (const auto& app : applications_) deliver(app, ++id, mode().substr(6));
@@ -2992,12 +3102,12 @@ public:
             if (acquisition_enabled_ || buffers_.size() != 3U) std::abort();
             acquisition_enabled_ = true;
             if (scenario_ == "image-disable041-inflight" && !producer_.joinable()) {
-                producer_ = std::thread{[this] {
+                producer_.start([this] {
                     if (!drive_one_callback()) std::abort();
                     std::lock_guard lock{barrier_->mutex};
                     barrier_->callback_returned = true;
                     barrier_->ready.notify_all();
-                }};
+                });
             } else if (!drive_one_callback()) std::abort();
             if (bad_pixel_callback_) {
                 auto value = rich_bad_pixels();
@@ -3031,7 +3141,8 @@ public:
                 if (!drive_one_callback()) std::abort();
             return Return::Success;
         }
-        producer_ = std::thread([this] { produce(); });
+        if (scenario_ == "release-throw") producer_.start(MOCK_IMAGE_PRODUCER, [this] { produce(); });
+        else producer_.start([this] { produce(); });
         if (scenario_ == "callback-close-obligation" &&
             std::getenv("AMS_MEL_TEST_PROVIDER_RELEASE_BARRIER") != nullptr) {
             std::lock_guard lock{pool_->mutex};
@@ -3054,7 +3165,7 @@ public:
         if (acquisition_test()) {
             if (!std::exchange(acquisition_enabled_, false)) std::abort();
             record("channel_disabled");
-            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
+            if (auto hook = disable_reentry.exchange(nullptr)) hook();
             return mode() == "disable-failed" ? Return::Fail : Return::Success;
         }
         if (scenario_.starts_with("image-disable041-")) {
@@ -3062,7 +3173,7 @@ public:
             record("channel_disabled");
             // Exercise a real listener callback (and release) on the provider stack.
             if (!drive_one_callback()) std::abort();
-            auto hook = std::exchange(disable_reentry, nullptr);
+            auto hook = disable_reentry.exchange(nullptr);
             if (hook) hook();
             record("image_disable_returning");
             if (scenario_ == "image-disable041-fail") return Return::Fail;
@@ -3076,7 +3187,7 @@ public:
         if (application_registration(scenario_)) return Return::Success;
         if (standalone_disable_scenario(scenario_)) {
             record("channel_disabled");
-            return standalone_disable(scenario_, 1U);
+            return standalone_disable(scenario_, 1U, *routes);
         }
         if (scenario_ == "common-meta-disable-fail") return Return::Fail;
         if (!producer_.joinable()) return Return::Success;
@@ -3339,7 +3450,7 @@ public:
         candidate_(*this, &message);
         message = {};
         if (scenario_ == "candidate43-reentry") {
-            auto hook = std::exchange(registration_reentry, nullptr);
+            auto hook = registration_reentry.exchange(nullptr);
             if (!hook) std::abort();
             hook();
             candidate_(*this, &message); // terminal admission must already be closed
@@ -3382,7 +3493,7 @@ public:
         auto message = rich_candidate_preproc_message();
         preproc_(*this, &message);
         if (scenario_ == "preproc44-reentry") {
-            auto hook = std::exchange(registration_reentry, nullptr);
+            auto hook = registration_reentry.exchange(nullptr);
             if (!hook) std::abort();
             hook();
             preproc_(*this, &message);
@@ -3851,9 +3962,9 @@ private:
     std::vector<std::shared_ptr<irmel::Buffer>> buffers_;
     std::atomic<bool> stopping_{false};
     bool acquisition_enabled_{}; // IRMEL-ADA-041 synchronous lifecycle scenarios
-    std::thread producer_;
+    RetirableProducer producer_;
     std::thread metadata_producer_;
-    std::thread navigation_producer_;
+    RetirableProducer navigation_producer_;
     std::mutex mutex_;
     std::condition_variable ready_;
     bool release_{};
@@ -4227,7 +4338,7 @@ public:
     }
 };
 
-class MockC2Channel final : public irmel::C2Channel {
+class MockC2Channel final : public irmel::C2Channel, public MockRouteOwner {
 ApplicationRegistration application_registration_;
 public:
     explicit MockC2Channel(std::string scenario) : scenario_{std::move(scenario)} {}
@@ -4238,15 +4349,16 @@ public:
         protect_.finish(*this, scenario_);
         calibration_.finish(*this, scenario_);
         calibration_status_.finish(*this, scenario_);
-        if (scenario_.rfind("c2-comms-r1-", 0U) == 0U && comms_callback_) {
+        const auto callback = comms_callback_.load();
+        if (scenario_.rfind("c2-comms-r1-", 0U) == 0U && callback) {
             irmel::ChannelCommsTestRep report{0xffffffffU, 0xffffffffU};
-            comms_callback_(*this, &report);
+            (*callback)(*this, &report);
             record("c2_comms_r1_late_callback");
         }
-        if (scenario_ == "comms-register-retain-fail" && comms_callback_) {
+        if (scenario_ == "comms-register-retain-fail" && callback) {
             irmel::ChannelCommsTestRep report{91U, 92U};
             record("retained_comms_callback_invoked");
-            comms_callback_(*this, &report);
+            (*callback)(*this, &report);
         }
         if (scenario_ == "metadata-nonquiescing-disable") {
             const char *base = std::getenv("AMS_MEL_TEST_METADATA_CALLBACK_BARRIER");
@@ -4259,7 +4371,6 @@ public:
         }
         ready_.notify_all();
         if (producer_.joinable()) producer_.join();
-        if (common_metadata_scenario(scenario_)) common_comms_routes.erase(2U);
         record("c2_channel_destroyed");
     }
     mel::RequestFor<Return> sendKeepAliveRep() override
@@ -4283,13 +4394,13 @@ public:
             mel::ErrorOr<std::shared_ptr<Return>>{std::shared_ptr<Return>{}});
         else if (scenario_ == "keepalive-future-throw") promise.set_exception(std::make_exception_ptr(std::runtime_error{"mock keepalive future exception"}));
         else if (scenario_ == "keepalive-delayed" || scenario_ == "keepalive-lifetime") {
-            producer_ = std::thread{[this, promise = std::move(promise)]() mutable {
+            producer_.start([this, promise = std::move(promise)]() mutable {
                 std::unique_lock lock{mutex_};
                 (void)ready_.wait_for(lock, std::chrono::milliseconds{40}, [this] { return release_; });
                 lock.unlock(); record("keepalive_completed");
                 promise.set_value(mel::ErrorOr<std::shared_ptr<Return>>{
                     std::make_shared<Return>(Return::Success)});
-            }};
+            });
         } else promise.set_value(mel::ErrorOr<std::shared_ptr<Return>>{
             std::make_shared<Return>(Return::Success)});
         return future;
@@ -4308,10 +4419,11 @@ public:
         if (scenario_ == "completion-scale" || scenario_ == "comms-high-held" || scenario_ == "common-meta-disable019-pending")
             return held_request(std::move(response), 2);
         if (common_metadata_scenario(scenario_)) {
-            if (scenario_ != "common-meta-future-only") route_common_comms(request.getChannelID(), *response);
+            if (scenario_ != "common-meta-future-only" && !routes->publish(request.getChannelID(), *response))
+                throw std::runtime_error("missing mock comms destination");
             if (scenario_ == "common-meta-scheduling-pending") return held_request(std::move(response), 2);
         }
-        else if (comms_callback_) comms_callback_(*this, response.get());
+        else if (auto callback = comms_callback_.load()) (*callback)(*this, response.get());
         std::promise<mel::ErrorOr<std::shared_ptr<irmel::ChannelCommsTestRep>>> promise;
         auto future = promise.get_future();
         if (scenario_ == "comms-reject") promise.set_value(
@@ -4322,12 +4434,12 @@ public:
                 std::shared_ptr<irmel::ChannelCommsTestRep>{}});
         else if (scenario_ == "comms-future-throw") promise.set_exception(std::make_exception_ptr(std::runtime_error{"mock comms future exception"}));
         else if (scenario_ == "comms-delayed" || scenario_ == "comms-lifetime") {
-            producer_ = std::thread{[this, promise = std::move(promise), response]() mutable {
+            producer_.start([this, promise = std::move(promise), response]() mutable {
                 std::unique_lock lock{mutex_};
                 (void)ready_.wait_for(lock, std::chrono::milliseconds{40}, [this] { return release_; });
                 lock.unlock(); record("comms_completed");
                 promise.set_value(mel::ErrorOr<std::shared_ptr<irmel::ChannelCommsTestRep>>{response});
-            }};
+            });
         } else promise.set_value(
             mel::ErrorOr<std::shared_ptr<irmel::ChannelCommsTestRep>>{response});
         return future;
@@ -4379,7 +4491,7 @@ public:
                 std::runtime_error{"mock BIT future exception"}));
         } else if (scenario_ == "bit-delayed" || scenario_ == "bit-lifetime") {
             if (producer_.joinable()) throw std::logic_error("only one delayed request supported");
-            producer_ = std::thread{[this, promise = std::move(promise)]() mutable {
+            producer_.start([this, promise = std::move(promise)]() mutable {
                 std::unique_lock lock{mutex_};
                 (void)ready_.wait_for(lock, std::chrono::milliseconds{40},
                                       [this] { return release_; });
@@ -4387,7 +4499,7 @@ public:
                 record("bit_completed");
                 promise.set_value(mel::ErrorOr<std::shared_ptr<Return>>{
                     std::make_shared<Return>(Return::Success)});
-            }};
+            });
         } else {
             promise.set_value(mel::ErrorOr<std::shared_ptr<Return>>{
                 std::make_shared<Return>(Return::Success)});
@@ -4621,7 +4733,7 @@ public:
         } else if (scenario_ == "c2-delayed" || scenario_ == "c2-lifetime" ||
                    scenario_ == "c2-coexist") {
             if (producer_.joinable()) throw std::logic_error("only one delayed request supported");
-            producer_ = std::thread{[this, promise = std::move(promise)]() mutable {
+            producer_.start(MOCK_C2_MODE_PRODUCER, [this, promise = std::move(promise)]() mutable {
                 std::unique_lock lock{mutex_};
                 (void)ready_.wait_for(lock, std::chrono::milliseconds{40},
                                       [this] { return release_; });
@@ -4629,7 +4741,7 @@ public:
                 record("mode_completed");
                 promise.set_value(mel::ErrorOr<std::shared_ptr<irmel::MFA_Mode>>{
                     std::make_shared<irmel::MFA_Mode>(irmel::MFA_Mode::TaskSched)});
-            }};
+            });
         } else if (scenario_ == "mode-full" || scenario_ == "mode-general") {
             promise.set_value(mel::ErrorOr<std::shared_ptr<irmel::MFA_Mode>>{
                 std::make_shared<irmel::MFA_Mode>(command.getMode())});
@@ -4641,11 +4753,11 @@ public:
     }
     Return registerBuffer(std::shared_ptr<irmel::Buffer> buffer) override
     {
-        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, false);
+        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, false, routes.get());
         return Return::NotSupported; }
     Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override
     {
-        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true);
+        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true, routes.get());
         return Return::NotSupported; }
     Return enable() override
     {
@@ -4664,7 +4776,7 @@ public:
     {
         record("c2_disabled");
         enabled_ = false;
-        if (standalone_disable_scenario(scenario_)) return standalone_disable(scenario_, 2U);
+        if (standalone_disable_scenario(scenario_)) return standalone_disable(scenario_, 2U, *routes);
         if (scenario_ == "metadata-nonquiescing-disable") {
             const char *base = std::getenv("AMS_MEL_TEST_METADATA_CALLBACK_BARRIER");
             if (!base) throw std::runtime_error("metadata callback barrier is not configured");
@@ -4704,16 +4816,17 @@ public:
     }
     Return registerMetadataCallback(std::function<void(irmel::Channel&, const irmel::ChannelCommsTestRep *const)> callback) override
     {
-        comms_callback_ = std::move(callback);
+        auto installed = std::make_shared<const CommonCommsCallback>(std::move(callback));
+        comms_callback_.store(installed);
         if (scenario_.rfind("c2-comms-r1-", 0U) == 0U) {
             record("c2_comms_r1_registration");
             irmel::ChannelCommsTestRep first{0x80000001U, 0xffffffffU};
-            comms_callback_(*this, &first);
-            auto hook = std::exchange(common_comms_reentry, nullptr);
+            (*installed)(*this, &first);
+            auto hook = common_comms_reentry.exchange(nullptr);
             if (!hook) std::abort();
             hook();
             irmel::ChannelCommsTestRep second{0xffffffffU, 0x80000000U};
-            comms_callback_(*this, &second);
+            (*installed)(*this, &second);
             record("c2_comms_r1_registration_returning");
             if (scenario_.find("unknown-throw") != std::string::npos) throw 17;
             if (scenario_.find("throw") != std::string::npos)
@@ -4721,7 +4834,7 @@ public:
             if (scenario_.find("refuse") != std::string::npos) return Return::NotSupported;
             if (scenario_.find("fail") != std::string::npos) return Return::Fail;
         }
-        if (common_metadata_scenario(scenario_)) common_comms_routes[2U] = [this](const auto& report) { comms_callback_(*this, &report); };
+        if (common_metadata_scenario(scenario_)) routes->install(2U, self, installed);
         if (scenario_ == "comms-register-retain-fail") return Return::Fail;
         return Return::Success;
     }
@@ -4786,13 +4899,13 @@ public:
             auto valid=rich_bit_status(); bit_status_callback_(*this,&valid);
         }
         if (scenario_ == "metadata-nonquiescing-disable") {
-            producer_ = std::thread{[this] {
+            producer_.start([this] {
                 irmel::CommandStatus value;
                 value.setCommandID(88U);
                 value.setState(irmel::CommandState::Accepted);
                 command_status_callback_(*this, &value);
                 record("metadata_callback_returned");
-            }};
+            });
         }
         return Return::Success;
     }
@@ -4810,11 +4923,11 @@ private:
     std::mutex mutex_;
     std::condition_variable ready_;
     bool release_{};
-    std::thread producer_;
+    RetirableProducer producer_;
     std::function<void(irmel::Channel&, const mel::BIT_Configuration *const)> bit_configuration_callback_;
     std::function<void(irmel::Channel&, const irmel::CommandStatus *const)> command_status_callback_;
     std::function<void(irmel::Channel&, const mel::BIT_Status *const)> bit_status_callback_;
-    std::function<void(irmel::Channel&, const irmel::ChannelCommsTestRep *const)> comms_callback_;
+    std::atomic<std::shared_ptr<const CommonCommsCallback>> comms_callback_;
     mutable unsigned capability_calls_{};
     /* No C2 CameraCommandResp callback exists upstream; never fabricated. */
     MockCamera camera_;
@@ -4912,7 +5025,7 @@ extern "C" __attribute__((visibility("default"))) void mock_emit_lf()
     deliver();
 }
 
-class MockHealthStatusChannel final : public irmel::HealthStatusChannel {
+class MockHealthStatusChannel final : public irmel::HealthStatusChannel, public MockRouteOwner {
 ApplicationRegistration application_registration_;
 public:
     explicit MockHealthStatusChannel(std::string scenario) : scenario_{std::move(scenario)} {}
@@ -4944,7 +5057,7 @@ public:
     }
     mel::RequestFor<irmel::ChannelCommsTestRep> send(irmel::ChannelCommsTestReq request) override
     {
-        if (common_metadata_scenario(scenario_)) { common_comms_.bind(*this); return common_comms_.send(scenario_, request); }
+        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, *this, request);
         c2_send_boundary(2);
         record("comms_sent");
         if (scenario_ == "health-comms-throw") throw std::runtime_error("Health Comms send failed");
@@ -4958,13 +5071,13 @@ public:
             request.getCommandID(), request.getRequestID()), 2);
     }
     Return registerBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
-        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, false);
+        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, false, routes.get());
         return Return::NotSupported; }
     Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
-        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true);
+        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true, routes.get());
         return Return::NotSupported; }
     Return enable() override { enabled_=true;record("health_enabled");if(channel_lifecycle_fixture(scenario_))return lifecycle_enable(scenario_);standalone_enable_hook();if(lf_)publish_lf(++lf_enables_);if(scenario_=="health-detach056c-example") (void)mock_completion_release_family(1U, 1U);return scenario_=="health-enable-fail"?Return::Fail:Return::Success; }
-    Return disable() override { enabled_=false;record("health_disabled");if(standalone_disable_scenario(scenario_))return standalone_disable(scenario_,4U);if(scenario_=="health-metadata-nonquiescing-disable"){const char* base=std::getenv("AMS_MEL_TEST_HEALTH_CALLBACK_BARRIER");if(!base)std::abort();wait_for_file(std::string{base}+".entered");record("disable_returned_with_health_callback_active");}return scenario_ == "common-meta-disable-fail" ? Return::Fail : Return::Success; }
+    Return disable() override { enabled_=false;record("health_disabled");if(standalone_disable_scenario(scenario_))return standalone_disable(scenario_,4U,*routes);if(scenario_=="health-metadata-nonquiescing-disable"){const char* base=std::getenv("AMS_MEL_TEST_HEALTH_CALLBACK_BARRIER");if(!base)std::abort();wait_for_file(std::string{base}+".entered");record("disable_returned_with_health_callback_active");}return scenario_ == "common-meta-disable-fail" ? Return::Fail : Return::Success; }
     irmel::ChannelCapability getCapabilities() const override
     {
         auto value = rich_channel_capability();
@@ -5003,7 +5116,7 @@ public:
         if (scenario_ == "lf46-unknown") return static_cast<Return>(77U);
         if (scenario_ == "lf46-throw") throw std::runtime_error("LFStatus registration");
         if (scenario_ == "lf46-reentry") {
-            auto hook = std::exchange(registration_reentry, nullptr);
+            auto hook = registration_reentry.exchange(nullptr);
             if (!hook) std::abort();
             hook();
             publish_lf(1);
@@ -5049,7 +5162,7 @@ irmel::InstrumentationReport rich_instrumentation_report()
     return value;
 }
 
-class MockInstrumentationChannel final : public irmel::InstrumentationChannel {
+class MockInstrumentationChannel final : public irmel::InstrumentationChannel, public MockRouteOwner {
 public:
     explicit MockInstrumentationChannel(std::string scenario)
         : scenario_{std::move(scenario)} {}
@@ -5083,7 +5196,7 @@ public:
     {
         c2_send_boundary(2);
         record("comms_sent");
-        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, request);
+        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, *this, request);
         if (scenario_ == "comms-send-throw") throw std::runtime_error("mock comms send exception");
         if (scenario_ == "comms-high-held" &&
             (request.getCommandID() != 0x80000001U ||
@@ -5132,7 +5245,7 @@ public:
         record("instrumentation_disabled");
         if (scenario_ == "registration020-disable-failed") return Return::Fail;
         if (scenario_ == "registration020-transient")
-            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
+            if (auto hook = disable_reentry.exchange(nullptr)) hook();
         if (scenario_ == "common-meta-instrumentation-sticky" || scenario_ == "common-meta-disable-fail")
             return Return::Fail;
         if (scenario_ == "instr-disable035-throw-before")
@@ -5150,10 +5263,10 @@ public:
             common_comms_.publish(*this, 0U, UINT32_MAX);
         }
         if (scenario_ == "common-meta-instrumentation-transient")
-            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
+            if (auto hook = disable_reentry.exchange(nullptr)) hook();
         if (disable035()) {
             lifecycle_report(0xe1234568U);
-            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
+            if (auto hook = disable_reentry.exchange(nullptr)) hook();
             record("instrumentation_disable_leaving");
             if (scenario_ == "instr-disable035-throw-after")
                 throw std::runtime_error("mock Instrumentation disable exception after effect");
@@ -5197,14 +5310,14 @@ public:
                     rich_instrumentation_report());
                 borrowed = detach_payload_.get();
             }
-            producer_ = std::thread{[this, borrowed] {
+            producer_.start([this, borrowed] {
                 const char *base = std::getenv("AMS_MEL_TEST_INSTRUMENTATION_CALLBACK_BARRIER");
                 if (!base) std::abort();
                 wait_for_file(std::string{base} + ".start");
                 auto report = rich_instrumentation_report();
                 report_callback_(*this, borrowed ? borrowed : &report);
                 record("instrumentation_callback_returned");
-            }};
+            });
         }
         /* Synchronous emission from inside registration. */
         if (scenario_ == "instr-rich" || scenario_ == "instr-lifetime" ||
@@ -5298,7 +5411,7 @@ public:
             if (file_exists(base + "/entered") || file_exists(base + "/release") ||
                 file_exists(base + "/closed"))
                 throw std::runtime_error("stale Instrumentation hold markers");
-            producer_ = std::thread{[this, base, promise = std::move(promise), response]() mutable {
+            producer_.start([this, base, promise = std::move(promise), response]() mutable {
                 const int entered = ::open((base + "/entered").c_str(),
                                            O_WRONLY | O_CREAT | O_EXCL, 0600);
                 if (entered < 0 || ::close(entered) != 0) std::abort();
@@ -5318,10 +5431,10 @@ public:
                 record("instrumentation_completed");
                 promise.set_value(
                     mel::ErrorOr<std::shared_ptr<irmel::InstrumentationReport>>{response});
-            }};
+            });
         }
         else if (scenario_ == "instr-lifetime" || scenario_ == "instr-delayed") {
-            producer_ = std::thread{[this, promise = std::move(promise), response]() mutable {
+            producer_.start(MOCK_INSTRUMENTATION_PRODUCER, [this, promise = std::move(promise), response]() mutable {
                 std::unique_lock lock{mutex_};
                 (void)ready_.wait_for(lock, std::chrono::milliseconds{40},
                                       [this] { return release_; });
@@ -5329,7 +5442,7 @@ public:
                 record("instrumentation_completed");
                 promise.set_value(
                     mel::ErrorOr<std::shared_ptr<irmel::InstrumentationReport>>{response});
-            }};
+            });
         } else promise.set_value(
             mel::ErrorOr<std::shared_ptr<irmel::InstrumentationReport>>{response});
         return future;
@@ -5347,7 +5460,7 @@ private:
     {
         if (!scenario_.starts_with("registration020-")) return Return::NotSupported;
         if (enabled_) throw std::logic_error("Instrumentation Buffer operation while Enabled");
-        const auto status = application_.call(scenario_, std::move(buffer), removing);
+        const auto status = application_.call(scenario_, std::move(buffer), removing, routes.get());
         if (buffer_metadata()) {
             lifecycle_report(removing ? 22U : 21U);
             common_comms_.publish(*this, 20U, removing ? 2U : 1U);
@@ -5378,7 +5491,7 @@ private:
     std::atomic<bool> held_released_{};
     std::mutex mutex_;
     std::condition_variable ready_;
-    std::thread producer_;
+    RetirableProducer producer_;
     std::unique_ptr<irmel::InstrumentationReport> detach_payload_;
     std::function<void(irmel::Channel&, const irmel::InstrumentationReport *const)>
         report_callback_;
@@ -5782,10 +5895,10 @@ irmel::CandidateObjectPreProcMessage rich_candidate_preproc_message()
     return message;
 }
 
-class MockTrackChannel final : public irmel::TrackChannel {
+class MockTrackChannel final : public irmel::TrackChannel, public MockRouteOwner {
 public:
     explicit MockTrackChannel(std::string scenario) : scenario_{std::move(scenario)}
-    { common_comms_.bind(*this); }
+    {}
     ~MockTrackChannel() override
     {
         /* The pending-update producer must be joined before this channel dies;
@@ -5829,7 +5942,7 @@ public:
              request.getRequestID() != 0xe0000003U))
             throw std::runtime_error("CommsTest request conversion mismatch");
         require_ada_common_high_ids(scenario_, request);
-        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, request);
+        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, *this, request);
         if (scenario_ == "track-ada-common")
             return ready_request(std::make_shared<irmel::ChannelCommsTestRep>(
                 request.getCommandID(), request.getRequestID()));
@@ -5876,7 +5989,7 @@ public:
                 throw std::runtime_error("mock Track disable exception before effect");
             enabled_ = false;
             lifecycle_metadata(2U);
-            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
+            if (auto hook = disable_reentry.exchange(nullptr)) hook();
             record("track_disable_leaving");
             if (scenario_ == "track-disable038-throw-after")
                 throw std::runtime_error("mock Track disable exception after effect");
@@ -6052,13 +6165,13 @@ public:
             const char *barrier = std::getenv("AMS_MEL_TEST_TRACK_RESPONSE_BARRIER");
             const std::string path = barrier ? barrier : std::string{};
             auto status = rich_track_response_command_status();
-            response_producer_ = std::thread{
+            response_producer_.start(MOCK_TRACK_RESPONSE_PRODUCER,
                 [path, promise = std::move(promise), status]() mutable {
                     if (!path.empty()) wait_for_file(path);
                     record("track_response_completed");
                     promise.set_value(
                         mel::ErrorOr<std::shared_ptr<irmel::CommandStatus>>{status});
-                }};
+                });
         } else promise.set_value(
             mel::ErrorOr<std::shared_ptr<irmel::CommandStatus>>{
                 rich_track_response_command_status()});
@@ -6272,7 +6385,7 @@ public:
     {
         if (!scenario_.starts_with("registration020-")) return Return::NotSupported;
         if (enabled_) throw std::logic_error("Track Buffer operation while Enabled");
-        const auto status = application_.call(scenario_, std::move(buffer), removing);
+        const auto status = application_.call(scenario_, std::move(buffer), removing, routes.get());
         if (track_buffer_metadata(scenario_)) lifecycle_metadata(removing ? 22U : 21U);
         return status;
     }
@@ -6708,7 +6821,7 @@ public:
     std::string scenario_;
     bool enabled_{};
     std::thread update_producer_;
-    std::thread response_producer_;
+    RetirableProducer response_producer_;
     std::thread request_producer_;
     std::function<void(irmel::Channel&, const irmel::IRSTTrackReport *const)>
         report_callback_;
@@ -7045,7 +7158,6 @@ std::atomic<unsigned> scheduling_specific_calls{};
 std::atomic<unsigned> scheduling_stare_calls{};
 void (*scheduling_stare_reentry)(){};
 std::array<std::uint64_t, 11> scheduling_stare_values{};
-std::unique_ptr<Return> malformed_stare_value;
 extern "C" __attribute__((visibility("default"))) unsigned mock_scheduling_stare_calls(void)
 { return scheduling_stare_calls.load(); }
 extern "C" __attribute__((visibility("default"))) void mock_scheduling_stare_reentry(void (*callback)())
@@ -7055,7 +7167,6 @@ extern "C" __attribute__((visibility("default"))) void mock_scheduling_stare_val
 std::atomic<unsigned> scheduling_scan_calls{};
 void (*scheduling_scan_reentry)(){};
 std::array<std::uint64_t, 26> scheduling_scan_values{};
-std::unique_ptr<Return> malformed_scan_value;
 extern "C" __attribute__((visibility("default"))) unsigned mock_scheduling_scan_calls(void)
 { return scheduling_scan_calls.load(); }
 extern "C" __attribute__((visibility("default"))) void mock_scheduling_scan_reentry(void (*callback)())
@@ -7065,10 +7176,13 @@ extern "C" __attribute__((visibility("default"))) void mock_scheduling_scan_valu
 std::atomic<unsigned> scheduling_track_calls{};
 void (*scheduling_track_reentry)(){};
 std::array<std::uint64_t, 1283> scheduling_track_values{};
-std::unique_ptr<Return> malformed_track_value;
 std::atomic<unsigned> prioritized_calls{};
 void (*prioritized_reentry)(){};
-std::unique_ptr<irmel::TrackListResponse> malformed_prioritized_receipt;
+// The malformed alias has a non-null pointer and no control block. Its fixed
+// enum backing needs neither heap ownership nor a DSO destructor. The provider
+// stays resident while the bridge inspects a future result.
+constinit Return malformed_task_value = Return::Success;
+constinit irmel::TrackListResponse malformed_prioritized_receipt = irmel::TrackListResponse::Accepted;
 std::mutex prioritized_values_mutex;
 std::vector<std::uint64_t> prioritized_values;
 
@@ -7321,7 +7435,7 @@ extern "C" __attribute__((visibility("default"))) int mock_scheduling_performanc
 extern "C" __attribute__((visibility("default"))) void mock_scheduling_performance_reentry(void (*callback)())
 { performance_reentry = callback; }
 
-class MockSchedulingChannel final : public irmel::SchedulingChannel {
+class MockSchedulingChannel final : public irmel::SchedulingChannel, public MockRouteOwner {
 public:
     explicit MockSchedulingChannel(std::string scenario) : scenario_{std::move(scenario)} {}
     ~MockSchedulingChannel() override
@@ -7400,7 +7514,7 @@ public:
     {
         c2_send_boundary(2);
         record("comms_sent");
-        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, request);
+        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, *this, request);
         if (scenario_ == "sched-stare-comms-invalid-future" || scenario_ == "sched-scan-comms-invalid-future" || scenario_ == "sched-track-comms-invalid-future") return {};
         if (request.getCommandID() != 0x80000001U || request.getChannelID() != 0xf0000002U ||
             request.getRequestID() != 0xe0000003U)
@@ -7444,7 +7558,7 @@ public:
         if (complete_consumer()) complete_metadata();
         if (scenario_.starts_with("registration020-")) {
             if (registration_metadata()) lifecycle_metadata(72U, 2U);
-            if (auto hook = std::exchange(disable_reentry, nullptr)) hook();
+            if (auto hook = disable_reentry.exchange(nullptr)) hook();
             if (scenario_ == "registration020-disable-failed") return Return::Fail;
         }
         if (scenario_ == "common-meta-scheduling-lifecycle" || scenario_ == "common-meta-scheduling-pending")
@@ -7465,7 +7579,7 @@ public:
             if (scenario_ == "sched-disable031-ada-fail" || scenario_ == "sched-disable031-pending-failed-detach")
                 return Return::Fail;
             return standalone_disable("common-meta-disable019-" +
-                scenario_.substr(sizeof("sched-disable031-") - 1), 3U);
+                scenario_.substr(sizeof("sched-disable031-") - 1), 3U, *routes);
         }
         if (scenario_ == "sched-disable-throw")
             throw std::runtime_error("mock Scheduling disable exception");
@@ -7550,8 +7664,7 @@ public:
         if (scenario_ == "sched-prioritized-invalid-future") return {};
         if (scenario_ == "sched-prioritized-null") return ready_request<Receipt>(nullptr);
         if (scenario_ == "sched-prioritized-unowned") {
-            malformed_prioritized_receipt = std::make_unique<Receipt>(Receipt::Accepted);
-            return ready_request(std::shared_ptr<Receipt>{std::shared_ptr<Receipt>{}, malformed_prioritized_receipt.get()});
+            return ready_request(std::shared_ptr<Receipt>{std::shared_ptr<Receipt>{}, &malformed_prioritized_receipt});
         }
         if (holds_all_scheduling_commands() || scenario_ == "sched-prioritized-delayed" || scenario_ == "sched-prioritized-detach-fail")
             return held_request(std::make_shared<Receipt>(Receipt::Accepted), 19);
@@ -7825,11 +7938,7 @@ public:
         }
         if (scenario_ == "sched-scan-invalid-future") return {};
         if (scenario_ == "sched-scan-malformed") {
-            auto value = std::make_unique<Return>(Return::Success);
-            std::shared_ptr<Return> malformed{std::shared_ptr<Return>{}, value.get()};
-            auto future = ready_request(malformed);
-            malformed_scan_value = std::move(value);
-            return future;
+            return ready_request(std::shared_ptr<Return>{std::shared_ptr<Return>{}, &malformed_task_value});
         }
         if (scenario_ == "sched-scan-null") return ready_request<Return>(nullptr);
         const auto value = scenario_ == "sched-scan-fail" ? Return::Fail :
@@ -7878,11 +7987,7 @@ public:
         }
         if (scenario_ == "sched-stare-invalid-future") return {};
         if (scenario_ == "sched-stare-malformed") {
-            auto value = std::make_unique<Return>(Return::Success);
-            std::shared_ptr<Return> malformed{std::shared_ptr<Return>{}, value.get()};
-            auto future = ready_request(malformed);
-            malformed_stare_value = std::move(value);
-            return future;
+            return ready_request(std::shared_ptr<Return>{std::shared_ptr<Return>{}, &malformed_task_value});
         }
         if (scenario_ == "sched-stare-null") return ready_request<Return>(nullptr);
         const auto value = scenario_ == "sched-stare-fail" ? Return::Fail :
@@ -7940,11 +8045,7 @@ public:
         }
         if (scenario_ == "sched-track-invalid-future") return {};
         if (scenario_ == "sched-track-malformed") {
-            auto value = std::make_unique<Return>(Return::Success);
-            std::shared_ptr<Return> malformed{std::shared_ptr<Return>{}, value.get()};
-            auto future = ready_request(malformed);
-            malformed_track_value = std::move(value);
-            return future;
+            return ready_request(std::shared_ptr<Return>{std::shared_ptr<Return>{}, &malformed_task_value});
         }
         if (scenario_ == "sched-track-null") return ready_request<Return>(nullptr);
         const auto value = scenario_ == "sched-track-fail" ? Return::Fail :
@@ -7983,7 +8084,7 @@ private:
     {
         if (!scenario_.starts_with("registration020-")) return Return::NotSupported;
         if (registration_metadata()) lifecycle_metadata(removing ? 82U : 81U, 2U);
-        return application_registration_.call(scenario_, std::move(buffer), removing);
+        return application_registration_.call(scenario_, std::move(buffer), removing, routes.get());
     }
     const std::string& metadata_scenario() const
     {
@@ -8079,7 +8180,7 @@ void stacked_reenter(unsigned operation)
     if (callback) callback();
 }
 
-class MockStackedImageChannel final : public irmel::StackedImageChannel {
+class MockStackedImageChannel final : public irmel::StackedImageChannel, public MockRouteOwner {
     MockLos3d los3d_;
 ApplicationRegistration application_registration_;
 public:
@@ -8108,7 +8209,7 @@ public:
     }
     mel::RequestFor<irmel::ChannelCommsTestRep> send(irmel::ChannelCommsTestReq request) override
     {
-        if (common_metadata_scenario(scenario_)) { common_comms_.bind(*this); return common_comms_.send(scenario_, request); }
+        if (common_metadata_scenario(scenario_)) return common_comms_.send(scenario_, *this, request);
         c2_send_boundary(14);
         record("comms_sent");
         if (request.getCommandID() != 0x80000001U || request.getChannelID() != 0xf0000002U ||
@@ -8128,7 +8229,7 @@ public:
             stack_buffers_.push_back(std::move(host));
             return Return::Success;
         }
-        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, false);
+        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, false, routes.get());
         record("stacked_forbidden_registration"); return Return::NotSupported; }
     Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
         if (listener_) {
@@ -8137,7 +8238,7 @@ public:
             stack_buffers_.erase(found);
             return Return::Success;
         }
-        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true);
+        if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true, routes.get());
         record("stacked_forbidden_registration"); return Return::NotSupported; }
     Return enable() override
     {
@@ -8162,7 +8263,7 @@ public:
     Return disable() override
     {
         record("stacked_disabled");
-        if (standalone_disable_scenario(scenario_)) return standalone_disable(scenario_, 6U);
+        if (standalone_disable_scenario(scenario_)) return standalone_disable(scenario_, 6U, *routes);
         if (scenario_ == "common-meta-disable-fail") return Return::Fail;
         if (scenario_ == "stacked-disable-throw")
             throw std::runtime_error("mock Stacked disable exception");
@@ -8456,7 +8557,7 @@ public:
     }
     std::shared_ptr<irmel::Channel> attachChannel(const irmel::Config& config) override
     {
-        if (!channel_lifecycle_fixture(instance_)) return attach(config);
+        if (!channel_lifecycle_fixture(instance_)) return attach_with_routes(config);
         if (!lifecycle_channel_.expired()) std::abort();
         constexpr std::string_view prefix = "lifecycle051:";
         const auto profile = std::string_view{instance_}.substr(prefix.size(),
@@ -8482,12 +8583,21 @@ public:
         for (std::size_t i = 0; i < mel::UUID_SIZE; ++i)
             if (id.getUUID()[i] != 0xa0U + i || platform.getUUID()[i] != 0xf0U + i) std::abort();
         record("lifecycle_config_verified");
-        auto channel = attach(config);
+        auto channel = attach_with_routes(config);
         lifecycle_channel_ = channel;
         return channel;
     }
 
 private:
+    std::shared_ptr<irmel::Channel> attach_with_routes(const irmel::Config& config)
+    {
+        auto channel = attach(config);
+        if (auto *owner = dynamic_cast<MockRouteOwner*>(channel.get())) {
+            owner->routes = routes_;
+            owner->self = channel;
+        }
+        return channel;
+    }
     std::shared_ptr<irmel::Channel> attach(const irmel::Config& config)
     {
         // Discovery scenarios must never mutate channel or callback state.
@@ -8847,6 +8957,7 @@ public:
         record("channel_detached"); return Return::Success;
     }
 private:
+    std::shared_ptr<CommonCommsRoutes> routes_ = std::make_shared<CommonCommsRoutes>();
     std::string instance_;
     bool initialized_{};
     bool detach_failed_{};
@@ -8860,9 +8971,9 @@ struct UnloadRecorder {
         record("library_unloaded");
         /* Test-only fixture. Its destructor calls back into executable code
          * while the facade's last dlclose is still on the stack. */
-        if (shutdown_unload_hook) shutdown_unload_hook();
+        if (auto hook = shutdown_unload_hook.load()) hook();
     }
-    void (*shutdown_unload_hook)(){};
+    MockHook shutdown_unload_hook{};
 } unload_recorder;
 
 extern "C" __attribute__((visibility("default"))) void mock_shutdown_unload_hook(void (*hook)())

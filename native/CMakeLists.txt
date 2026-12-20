@@ -1239,7 +1239,7 @@ if(AMS_MEL_BUILD_TESTS)
     set_target_properties(test_ir_c2 PROPERTIES C_EXTENSIONS OFF)
     target_compile_definitions(test_ir_c2 PRIVATE
         AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
-    target_link_libraries(test_ir_c2 PRIVATE ams_mel::ams_mel_c)
+    target_link_libraries(test_ir_c2 PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS})
     add_dependencies(test_ir_c2 mock_ir_provider)
     ams_mel_warnings(test_ir_c2)
     add_test(NAME ir_c2_contract COMMAND test_ir_c2)
@@ -1302,7 +1302,7 @@ if(AMS_MEL_BUILD_TESTS)
     # The deterministic completion-vs-Close teardown race regressions drive a
     # concurrent public Close from a second thread.
     find_package(Threads REQUIRED)
-    target_link_libraries(test_ir_navigation PRIVATE ams_mel::ams_mel_c Threads::Threads)
+    target_link_libraries(test_ir_navigation PRIVATE ams_mel::ams_mel_c Threads::Threads ${CMAKE_DL_LIBS})
     add_dependencies(test_ir_navigation mock_ir_provider)
     ams_mel_warnings(test_ir_navigation)
     add_test(NAME ir_navigation_contract COMMAND test_ir_navigation)
@@ -1322,7 +1322,7 @@ if(AMS_MEL_BUILD_TESTS)
     set_target_properties(test_ir_instrumentation PROPERTIES C_EXTENSIONS OFF)
     target_compile_definitions(test_ir_instrumentation PRIVATE
         AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
-    target_link_libraries(test_ir_instrumentation PRIVATE ams_mel::ams_mel_c)
+    target_link_libraries(test_ir_instrumentation PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS})
     add_dependencies(test_ir_instrumentation mock_ir_provider)
     ams_mel_warnings(test_ir_instrumentation)
     add_test(NAME ir_instrumentation_contract COMMAND test_ir_instrumentation)
@@ -1579,6 +1579,7 @@ if(AMS_MEL_BUILD_TESTS)
     endforeach()
 
     add_test(NAME comms_metadata_image_zero COMMAND test_channel_comms_metadata image zero)
+    add_test(NAME comms_metadata_independent_graphs COMMAND test_channel_comms_metadata independent-graphs)
 
     # IRMEL-ADA-016 StackedImageChannel foundation; one process per scenario.
     add_executable(test_ir_channel_lifecycle tests/test_ir_channel_lifecycle.c)
@@ -2020,7 +2021,7 @@ if(AMS_MEL_BUILD_TESTS)
     target_compile_definitions(test_ir_track_system_response PRIVATE
         AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
     target_link_libraries(test_ir_track_system_response
-        PRIVATE ams_mel::ams_mel_c)
+        PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS})
     add_dependencies(test_ir_track_system_response mock_ir_provider)
     ams_mel_warnings(test_ir_track_system_response)
     add_test(NAME ir_track_system_response_contract
@@ -2062,7 +2063,7 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_unload_quiescence mock_ir_provider)
     ams_mel_warnings(test_unload_quiescence)
     foreach(case IN ITEMS worker-unload main-unload retained repeated early-exit-detected
-            sealed-late-unload exit-ordering pending-exit provider-code-retired)
+            sealed-late-unload exit-ordering pending-exit provider-code-retired concurrent-mock-unload)
         add_test(NAME unload_quiescence_${case} COMMAND test_unload_quiescence ${case})
         set_tests_properties(unload_quiescence_${case} PROPERTIES TIMEOUT 60)
     endforeach()

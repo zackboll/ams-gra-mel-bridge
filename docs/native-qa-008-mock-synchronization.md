@@ -1,0 +1,81 @@
+# NATIVE-QA-008 — Mock synchronization and thread ownership
+
+## Frozen baseline
+
+`origin/main` commit `9b078ec6204786c38ef1fff1444beffc30eec4ae`, tree
+`6fd684fde932db83b8021e93b0bc3ccf2cdd4f06`, incorporates NATIVE-QA-005 (#341),
+006 (#351), and 007 (#362). The GCC 14.2 Debug inventory used `-O0 -g1
+-fno-omit-frame-pointer -fno-sanitize-recover=all -fsanitize=thread`,
+`setarch x86_64 -R`, `TSAN_OPTIONS=halt_on_error=1`, and CTest `-j16`.
+Configure and build exited 0. CTest exited 8: **1,547 passed, 27 failed out
+of 1,574; zero disabled or skipped**. This replaces no historical result.
+The raw stdout, JUnit, test manifest, and source/command identities are in
+the isolated `build/qa008/log` directory (`baseline-inventory.out`,
+`baseline-gcc-tsan-full.xml`, `baseline-inventory-json.out`,
+`baseline-source.txt`, and `qualification-summary.txt`).
+
+## Baseline failure classification
+
+Each failed test is counted once by its first retained failure. In particular,
+the TSan `halt_on_error` setting makes absence of a second report inconclusive.
+
+| Class | Count | Tests and evidence |
+|---|---:|---|
+| Mock-provider data race | 5 | `comms_metadata_health_concurrent`, `comms_metadata_image_concurrent`, `comms_metadata_stacked_concurrent`, `comms_metadata_acquisition_concurrent`: concurrent writes to `MockCommonComms::bind`. `comms_metadata_scheduling_scheduling-pending`: `MockCommonComms` erases a shared red-black tree node while `MockC2Channel` accesses the same registry during independent deferred cleanup. This instance of the previously unclassified Scheduling report is attributable to the test mock. |
+| Mock-provider thread ownership leak | 5 | `ir_stream_contract` (`release-throw`, Image `enable` producer), `ir_c2_contract` (Mode post-send failure producer), `ir_navigation_contract` (post-send failure producer), `ir_instrumentation_contract` (post-send failure producer), `ir_track_system_response_contract` (deferred-detach refusal, response producer). All five report a finished `std::thread` created by the mock, not a timed pthread join in the facade. |
+| Test diagnostic or instrumentation race | 1 | `image_checkout_wait-close`: waiter reads the test's `receiver` pointer slot while Close exchanges that slot. This is the historical checkout F4 case, excluded here. F-R1-3 (completion logger versus C2 test environment mutation) was not sampled in this inventory. |
+| Provider unload/destructor synchronization | 2 | `rf-job-request-v2`, `rf-job-pointing`: RF mock static map deallocation during loader initialization/finalization versus prior `MockC2MEL` destructor updating the map under its mutex. This is a distinct RF mock teardown signature (historical F4); the IR F-R1-1 receipt destructor was not sampled. Do not infer a production loader defect or count either as fixed. |
+| Intentional retained graph | 4 | `ir_instrumentation_detach_result_refusal`, `ir_instrumentation_detach_result_deferred-throw`, `ir_instrumentation_detach_result_uncertain`, `ir_instrumentation_detach_result_uncertain-early`: wrapper rejected `AMS_MEL_TIMEOUT` with outstanding loader references. The test explicitly verifies timeout and absence of unload, but the four tests were missing from the merged QA-007 manifest. Correct the exact declarations, not the wrapper predicate. |
+| Forked-child exit behavior | 4 | `rf-product-rx-negative-no-library-pin`, `rf-product-rx-negative-no-exact-lvalue`, `rf-product-rx-negative-old-close-order`, `ir_image_control_contract`: child reports an unjoined facade worker, exits with TSan failure instead of the expected child status, and the parent rejects the status. No change to child-exit semantics. |
+| Production defect | 0 | No new production defect established by these logs. |
+| RF guard-page failure | 5 | `rf-product-rx-large-registration-throw-active`, `rf-product-rx-large-mid-callback-close`, `rf-product-rx-extra-large-registration-throw-active`, `rf-product-rx-extra-large-mid-callback-close`, `rf-product-rx-extra-large-pages`: TSan SEGV at mock `require_inaccessible`. |
+| Sanitizer runtime or build limitation | 0 | GCC TSan built, and no failed case shows successful fallback join misaccounting in this run. F1 remains **PARTIALLY_CORRECTED**. |
+| Unclassified | 1 | `rf-job-interval-event-controls`: 90 s CTest timeout, no output in this run. Historically associated with F8; this log does not prove resource exhaustion. |
+
+## Candidate design and boundaries
+
+- Comms sends take the channel explicitly; there is no write on every send
+  to a shared binding. Each mock Control owns its destination router. Route
+  lookups snapshot weak routes under the router lock and acquire strong
+  channel/callback references before invoking outside the lock. Destroying
+  an independent Control cannot overwrite or erase another Control's routes.
+  One-shot reentry hooks use atomic exchange; promise gate configuration uses
+  the existing promise gate mutex.
+- The finite producer checkpoints in retention scenarios join only the mock
+  producer and require it to have finished its task. They do not release the
+  provider graph, satisfy the facade's fence, or bypass a test's assertion.
+  Normal teardown still joins its own producers. Other scenario-controlled
+  callback producers remain owned by their existing channel or DSO; no new
+  exit-time drain or detachment is introduced. The registry is a test-only
+  observer, not a replacement for publication, teardown, or shutdown.
+- C2 log/failpoint variants run by exec with per-case configuration set before
+  provider use; no live sibling completion worker reads a mutated environment.
+  The logger keeps the same environment keys and line formats and uses one
+  `O_APPEND` write per event, including newline, without a shared stream.
+  These changes do not claim to make arbitrary external concurrent `setenv`
+  safe. In the Mode retained case the fixture joins its producer and still
+  proves absence of channel destruction and unload. Shared Return/Comms and
+  BIT publication failures instead prove a successful bounded shutdown in
+  their own processes.
+- The malformed Scheduling aliases use fixed, trivially destructible enum
+  backing; no DSO static ownership is needed to provide a non-null pointer
+  with an empty control block. The unpinned unload regression closes two live
+  independent Sessions from competing threads in each wave and checks the
+  exact loader and destructor counts. This removes the specific IR static
+  destructor witness, not all possible DSO lifetime reports.
+
+## Coverage and integration
+
+The frozen main's coverage validator rejects the two live
+`native/CMakeLists.txt#file` tips `irmel-ada-056d` and
+`native-qa-007-r2-retention`. PR #366 owns the baseline join; this task must
+not duplicate it. PR #367 overlaps native CMake, the IR mock, the retention
+manifest, and coverage lineage. Final coverage validation and delivery must
+use the merged predecessors. No coverage promotion is proposed.
+
+## Qualification state
+
+Development GCC Debug focused run: **11/11** (Comms concurrency and
+independence, C2 contract, concurrent mock unload). Earlier incomplete-target
+and failing development attempts are retained in `build/qa008/log`.
+This is not the candidate matrix or a complete sanitizer qualification.

@@ -174,6 +174,49 @@ static void repeated(void)
     }
 }
 
+/* Every wave has two live graphs before either close starts. There is no
+ * anchor or test-side dlopen: exactly one final provider unload per wave. */
+struct close_wave {
+    pthread_barrier_t ready;
+    ams_mel_session *sessions[2];
+};
+
+static void wait_wave(pthread_barrier_t *barrier)
+{
+    const int result = pthread_barrier_wait(barrier);
+    CHECK(result == 0 || result == PTHREAD_BARRIER_SERIAL_THREAD);
+}
+
+static void *close_wave_worker(void *arg)
+{
+    struct close_wave *wave = arg;
+    wait_wave(&wave->ready);
+    CALL(ams_mel_session_close, &wave->sessions[1]);
+    return NULL;
+}
+
+static void concurrent_mock_unload(void)
+{
+    for (unsigned n = 1; n <= 16U; ++n) {
+        struct close_wave wave = {0};
+        pthread_t worker;
+        for (unsigned i = 0; i < 2; ++i)
+            CALL(ams_mel_session_open, AMS_MEL_TEST_MOCK_PROVIDER, "track-disable038-requests",
+                 "", &wave.sessions[i]);
+        CHECK(!pthread_barrier_init(&wave.ready, NULL, 2));
+        CHECK(!pthread_create(&worker, NULL, close_wave_worker, &wave));
+        wait_wave(&wave.ready);
+        CALL(ams_mel_session_close, &wave.sessions[0]);
+        CHECK(!pthread_join(worker, NULL));
+        CHECK(!pthread_barrier_destroy(&wave.ready));
+        uint64_t values[4];
+        probe(QUIESCE, 15000U, values, 1);
+        CHECK(values[STARTED] == 2U * n && values[RETURNED] == 2U * n);
+        CHECK(count(lifetime, "control_destroyed\n") == 2U * n);
+        CHECK(count(lifetime, "library_unloaded\n") == n);
+    }
+}
+
 struct waiter { uint64_t values[4]; atomic_int result; };
 static void *wait_quiescent(void *argument)
 {
@@ -365,6 +408,7 @@ int main(int argc, char **argv)
     else if (!strcmp(which, "main-unload")) main_unload();
     else if (!strcmp(which, "retained")) retained();
     else if (!strcmp(which, "repeated")) repeated();
+    else if (!strcmp(which, "concurrent-mock-unload")) concurrent_mock_unload();
     else if (!strcmp(which, "early-exit-detected")) early_exit_detected();
     else if (!strcmp(which, "sealed-late-unload")) sealed_late_unload();
     else if (!strcmp(which, "provider-code-retired")) provider_code_retired_before_unload();

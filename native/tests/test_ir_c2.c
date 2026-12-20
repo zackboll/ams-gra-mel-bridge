@@ -1,14 +1,19 @@
 #define _POSIX_C_SOURCE 200809L
 #include <ams_mel/abi.h>
 #include "unload_quiescence.h"
+#include "mock_retirement.h"
 
 extern int ams_mel_test_completion_owner_notify(unsigned, unsigned, uint64_t, uint64_t *);
 
 #include <stdio.h>
+#include <spawn.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <sys/wait.h>
 #include <unistd.h>
+
+extern char **environ;
 
 #ifndef AMS_MEL_TEST_MOCK_PROVIDER
 #error "mock provider path is required"
@@ -320,8 +325,8 @@ static int test_common_post_send_failure(const char *scenario, const char *failp
                                          int comms)
 {
     ams_mel_session *session = NULL; ams_mel_ir_c2 *c2 = NULL;
-    CHECK(open_c2(scenario, &session, &c2) == EXIT_SUCCESS);
     CHECK(setenv("AMS_MEL_TEST_C2_POST_SEND_FAILURE", failpoint, 1) == 0);
+    CHECK(open_c2(scenario, &session, &c2) == EXIT_SUCCESS);
     if (comms) {
         ams_mel_ir_channel_comms_request *request = NULL;
         const ams_mel_ir_channel_comms_test_request_v1 input = {1, 2, 3};
@@ -332,8 +337,10 @@ static int test_common_post_send_failure(const char *scenario, const char *failp
         CHECK(ams_mel_ir_c2_send_keepalive(c2, &request, NULL, 0, NULL) == AMS_MEL_INTERNAL_ERROR);
         CHECK(request == NULL);
     }
-    CHECK(unsetenv("AMS_MEL_TEST_C2_POST_SEND_FAILURE") == 0);
     CHECK(close_all(&session, &c2) == EXIT_SUCCESS);
+    /* Shared Return/Comms already owns its future after publication failure.
+     * Its worker drives normal teardown, which joins the provider producer. */
+    CHECK(ams_mel_shutdown(10000U, NULL, 0, NULL) == AMS_MEL_OK);
     return EXIT_SUCCESS;
 }
 
@@ -535,7 +542,6 @@ static int test_metadata_registration_failure(const char *program)
                       "c2_channel_destroyed") == EXIT_SUCCESS);
     CHECK(check_order(log, "c2_channel_destroyed",
                       "library_unloaded") == EXIT_SUCCESS);
-    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
     CHECK(unlink(path) == 0);
     return EXIT_SUCCESS;
 }
@@ -569,7 +575,6 @@ static int test_metadata_callback_allocation_failure(void)
                  "command-allocation", 1) == 0);
     CHECK(open_c2("metadata-overflow", &session, &c2) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_c2_metadata_open(c2, 4, &metadata, NULL, 0, NULL) == AMS_MEL_OK);
-    CHECK(unsetenv("AMS_MEL_TEST_METADATA_CALLBACK_FAILURE") == 0);
     CHECK(receive_metadata(metadata, &owner, &event) == EXIT_SUCCESS);
     CHECK(event->kind == AMS_MEL_IR_C2_METADATA_BIT_CONFIGURATION);
     CHECK(ams_mel_ir_c2_metadata_event_close(&owner, NULL, 0, NULL) == AMS_MEL_OK);
@@ -613,8 +618,6 @@ static int test_metadata_nonquiescing_disable(const char *program)
         CHECK(entered_length > 0 && (size_t)entered_length < sizeof entered);
         CHECK(release_length > 0 && (size_t)release_length < sizeof release);
     }
-    CHECK(setenv("AMS_MEL_TEST_LIFETIME_LOG", path, 1) == 0);
-    CHECK(setenv("AMS_MEL_TEST_METADATA_CALLBACK_BARRIER", path, 1) == 0);
     {
         int length = snprintf(command, sizeof command,
             "AMS_MEL_TEST_LIFETIME_LOG='%s' "
@@ -633,8 +636,6 @@ static int test_metadata_nonquiescing_disable(const char *program)
                       "c2_channel_destroyed") == EXIT_SUCCESS);
     CHECK(check_order(log, "c2_channel_destroyed",
                       "library_unloaded") == EXIT_SUCCESS);
-    CHECK(unsetenv("AMS_MEL_TEST_METADATA_CALLBACK_BARRIER") == 0);
-    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
     CHECK(unlink(entered) == 0);
     CHECK(unlink(release) == 0);
     CHECK(unlink(path) == 0);
@@ -960,7 +961,7 @@ static int test_request_close_pending(void)
     CHECK(check_order(log, "c2_channel_destroyed", "control_destroyed") == EXIT_SUCCESS);
     CHECK(check_order(log, "control_destroyed", "manager_destroyed") == EXIT_SUCCESS);
     CHECK(check_order(log, "manager_destroyed", "library_unloaded") == EXIT_SUCCESS);
-    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
+    CHECK(ams_mel_shutdown(10000U, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(unlink(path) == 0);
     return EXIT_SUCCESS;
 }
@@ -1040,7 +1041,6 @@ static int test_post_send_failure(const char *failpoint)
     CHECK(setenv("AMS_MEL_TEST_LIFETIME_LOG", path, 1) == 0);
     CHECK(open_c2("c2-lifetime", &session, &c2) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_c2_enable(c2, NULL, 0, NULL) == AMS_MEL_OK);
-    CHECK(setenv("AMS_MEL_TEST_C2_POST_SEND_FAILURE", failpoint, 1) == 0);
     {
         char diagnostic[128] = {0};
         const ams_mel_status_t status = ams_mel_ir_c2_submit_operate
@@ -1050,7 +1050,6 @@ static int test_post_send_failure(const char *failpoint)
                     (int)status, diagnostic);
         CHECK(status == AMS_MEL_INTERNAL_ERROR);
     }
-    CHECK(unsetenv("AMS_MEL_TEST_C2_POST_SEND_FAILURE") == 0);
     CHECK(request == NULL);
     CHECK(ams_mel_ir_c2_close(&c2, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
@@ -1059,11 +1058,12 @@ static int test_post_send_failure(const char *failpoint)
        waiting strategy is bounded-deadline polling rather than timing luck. */
     CHECK(wait_for_marker(path, "mode_completed", log, sizeof log) ==
           EXIT_SUCCESS);
+    CHECK(mock_retire_producer(MOCK_C2_MODE_PRODUCER));
+    CHECK(!mock_retire_producer(MOCK_C2_MODE_PRODUCER));
     CHECK(strstr(log, "mode_sent") != NULL);
     CHECK(strstr(log, "mode_completed") != NULL);
     CHECK(strstr(log, "c2_channel_destroyed") == NULL);
     CHECK(strstr(log, "library_unloaded") == NULL);
-    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
     CHECK(unlink(path) == 0);
     return EXIT_SUCCESS;
 }
@@ -1279,12 +1279,12 @@ static int test_bit_request_close_pending(void)
     }
     CHECK(check_order(log, "bit_completed", "c2_channel_destroyed") == EXIT_SUCCESS);
     CHECK(check_order(log, "c2_channel_destroyed", "library_unloaded") == EXIT_SUCCESS);
-    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
+    CHECK(ams_mel_shutdown(10000U, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(unlink(path) == 0);
     return EXIT_SUCCESS;
 }
 
-static int test_bit_post_send_failure(const char *failpoint)
+static int test_bit_post_send_failure(void)
 {
     ams_mel_session *session = NULL;
     ams_mel_ir_c2 *c2 = NULL;
@@ -1297,10 +1297,8 @@ static int test_bit_post_send_failure(const char *failpoint)
     CHECK(setenv("AMS_MEL_TEST_LIFETIME_LOG", path, 1) == 0);
     CHECK(open_c2("bit-lifetime", &session, &c2) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_c2_enable(c2, NULL, 0, NULL) == AMS_MEL_OK);
-    CHECK(setenv("AMS_MEL_TEST_C2_POST_SEND_FAILURE", failpoint, 1) == 0);
     CHECK(ams_mel_ir_c2_submit_bit_noop(c2, 17, &request, NULL, 0, NULL) ==
           AMS_MEL_INTERNAL_ERROR);
-    CHECK(unsetenv("AMS_MEL_TEST_C2_POST_SEND_FAILURE") == 0);
     CHECK(request == NULL);
     CHECK(ams_mel_ir_c2_close(&c2, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
@@ -1310,9 +1308,7 @@ static int test_bit_post_send_failure(const char *failpoint)
     CHECK(strstr(log, "bit_sent") != NULL);
     CHECK(strstr(log, "bit_completed") != NULL);
     CHECK(strstr(log, "c2_channel_destroyed") != NULL);
-    /* Earlier Mode failure cases deliberately pin this DSO in this process.
-     * Isolated shared-engine tests prove actual unload without those owners. */
-    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
+    CHECK(ams_mel_shutdown(10000U, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(unlink(path) == 0);
     return EXIT_SUCCESS;
 }
@@ -1360,13 +1356,45 @@ static int test_coexistence(void)
     CHECK(check_order(log, "callbacks_quiesced_by_channel_destruction",
                       "library_unloaded") == EXIT_SUCCESS);
     CHECK(check_order(log, "c2_channel_destroyed", "library_unloaded") == EXIT_SUCCESS);
-    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
+    CHECK(ams_mel_shutdown(10000U, NULL, 0, NULL) == AMS_MEL_OK);
     CHECK(unlink(path) == 0);
     return EXIT_SUCCESS;
 }
 
+/* An exec gives each fixture a private environment before any provider or
+ * completion thread exists. The parent does not mutate its own environment. */
+static int run_configured(char *program, char *scenario, char *failpoint)
+{
+    char *args[] = {program, scenario, failpoint, NULL};
+    pid_t child;
+    CHECK(posix_spawnp(&child, program, NULL, NULL, args, environ) == 0);
+    int status = 0;
+    CHECK(waitpid(child, &status, 0) == child);
+    CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+    return EXIT_SUCCESS;
+}
+
+static int configured_case(const char *scenario, const char *failpoint)
+{
+    if (!strcmp(scenario, "mode-pending")) return test_request_close_pending();
+    if (!strcmp(scenario, "bit-pending")) return test_bit_request_close_pending();
+    if (!strcmp(scenario, "coexist")) return test_coexistence();
+    if (!strcmp(scenario, "metadata-allocation")) return test_metadata_callback_allocation_failure();
+    CHECK(!strcmp(failpoint, "allocation") || !strcmp(failpoint, "worker-launch"));
+    CHECK(setenv("AMS_MEL_TEST_C2_POST_SEND_FAILURE", failpoint, 1) == 0);
+    if (!strcmp(scenario, "bit-post-send")) return test_bit_post_send_failure();
+    if (!strcmp(scenario, "mode-post-send")) {
+        ams_mel_test_expect_retained_provider("ir_c2_contract: Mode post-send failure retains provider");
+        return test_post_send_failure(failpoint);
+    }
+    if (!strcmp(scenario, "keepalive-post-send")) return test_common_post_send_failure("keepalive-lifetime", failpoint, 0);
+    CHECK(!strcmp(scenario, "comms-post-send"));
+    return test_common_post_send_failure("comms-lifetime", failpoint, 1);
+}
+
 int main(int argc, char **argv)
 {
+    if (argc == 3) return configured_case(argv[1], argv[2]);
     if (argc == 2 && strcmp(argv[1], "comms-registration-child") == 0)
         return run_comms_registration_failure();
     if (argc == 2 && strcmp(argv[1], "metadata-registration-child") == 0)
@@ -1392,7 +1420,7 @@ int main(int argc, char **argv)
     CHECK(test_general_bit() == EXIT_SUCCESS);
     CHECK(test_config_set() == EXIT_SUCCESS);
     CHECK(test_timeout_and_parent_close() == EXIT_SUCCESS);
-    CHECK(test_request_close_pending() == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "mode-pending", "none") == EXIT_SUCCESS);
     CHECK(test_rejection("c2-reject", "invalid task schedule") == EXIT_SUCCESS);
     CHECK(test_rejection("c2-reject-empty", "") == EXIT_SUCCESS);
     CHECK(test_rejection("c2-reject-invalid-utf8",
@@ -1400,32 +1428,29 @@ int main(int argc, char **argv)
     CHECK(test_long_rejection() == EXIT_SUCCESS);
     CHECK(test_terminal_failure("c2-null-result", AMS_MEL_PROVIDER_FAILED, "null") == EXIT_SUCCESS);
     CHECK(test_terminal_failure("c2-future-throw", AMS_MEL_PROVIDER_EXCEPTION, "future") == EXIT_SUCCESS);
-    CHECK(test_coexistence() == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "coexist", "none") == EXIT_SUCCESS);
     CHECK(test_enable_send_cleanup_failures() == EXIT_SUCCESS);
     CHECK(test_bit_result("bit-command-id", AMS_MEL_IR_RETURN_SUCCESS) == EXIT_SUCCESS);
     CHECK(test_bit_result("bit-fail", AMS_MEL_IR_RETURN_FAIL) == EXIT_SUCCESS);
     CHECK(test_bit_timeout_lifetime() == EXIT_SUCCESS);
     CHECK(test_bit_rejection() == EXIT_SUCCESS);
     CHECK(test_bit_failures() == EXIT_SUCCESS);
-    CHECK(test_bit_request_close_pending() == EXIT_SUCCESS);
-    CHECK(test_post_send_failure("allocation") == EXIT_SUCCESS);
-    CHECK(test_post_send_failure("worker-launch") == EXIT_SUCCESS);
-    CHECK(test_bit_post_send_failure("allocation") == EXIT_SUCCESS);
-    CHECK(test_bit_post_send_failure("worker-launch") == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "bit-pending", "none") == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "mode-post-send", "allocation") == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "mode-post-send", "worker-launch") == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "bit-post-send", "allocation") == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "bit-post-send", "worker-launch") == EXIT_SUCCESS);
     CHECK(test_metadata_rich_and_lifetime() == EXIT_SUCCESS);
     CHECK(test_metadata_overflow_and_malformed() == EXIT_SUCCESS);
     CHECK(test_metadata_registration_failure(argv[0]) == EXIT_SUCCESS);
     CHECK(test_metadata_close_before_c2() == EXIT_SUCCESS);
-    CHECK(test_metadata_callback_allocation_failure() == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "metadata-allocation", "none") == EXIT_SUCCESS);
     CHECK(test_metadata_nonquiescing_disable(argv[0]) == EXIT_SUCCESS);
     CHECK(test_metadata_command_states() == EXIT_SUCCESS);
-    /* Post-send launch failures deliberately retain emergency provider roots for
-     * process lifetime, so they must follow every unload-order assertion. */
-    ams_mel_test_expect_retained_provider("ir_c2_contract: permanent post-send failure controls in the parent");
-    CHECK(test_common_post_send_failure("keepalive-lifetime", "allocation", 0) == EXIT_SUCCESS);
-    CHECK(test_common_post_send_failure("keepalive-lifetime", "worker-launch", 0) == EXIT_SUCCESS);
-    CHECK(test_common_post_send_failure("comms-lifetime", "allocation", 1) == EXIT_SUCCESS);
-    CHECK(test_common_post_send_failure("comms-lifetime", "worker-launch", 1) == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "keepalive-post-send", "allocation") == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "keepalive-post-send", "worker-launch") == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "comms-post-send", "allocation") == EXIT_SUCCESS);
+    CHECK(run_configured(argv[0], "comms-post-send", "worker-launch") == EXIT_SUCCESS);
     puts("PASS: C IR C2 Operate/TaskSched + BIT no-op async/lifetime contract");
     return EXIT_SUCCESS;
 }

@@ -1,0 +1,143 @@
+{
+  "task": "native-qa-008",
+  "reason": "Revalidate test sources for mock channel route ownership, finite producer retirement without graph release, and C2 configuration and lifetime evidence. Preserve coverage classifications and all affected IDs. The CMake checkpoint awaits the separate exact-main lineage repair and final integration.",
+  "qualification": "See the NATIVE-QA-008 ledger for actual mock-provider results and pending lanes; no promotion or completed sanitizer qualification is claimed.",
+  "evidence": "docs/native-qa-008-mock-synchronization.md",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "file",
+      "sha256": "767e0cdfb3ea7368d0a7dc6486146b395cb3accfa1d7f947804de6bc41bc151a",
+      "predecessors": [
+        "irmel-ada-056d"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "native/tests/test_channel_comms_metadata.c",
+      "unit": "file",
+      "sha256": "386a3dbf4070585d25075680630b8bb8ceb864dfd356d2f931acfb897bbc8106",
+      "predecessors": [
+        "rust-ir-048"
+      ],
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_c2.c",
+      "unit": "file",
+      "sha256": "bb782ef29a7f99826fc8422d2a52b5e5bedc9b3425578bd6910f2264412610dd",
+      "predecessors": [
+        "native-qa-007-r2-retention"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_instrumentation.c",
+      "unit": "file",
+      "sha256": "3d2eed9a63fdb118172ebd3fec42ae64bfdf80979fff9f8f1949a636f90fc705",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::registerMetadataCallback(std::function<void(Channel&,const InstrumentationReport*const)>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "ir:type:ams::iface::irmel::InstrumentationLevelCmd",
+        "ir:type:ams::iface::irmel::InstrumentationReport",
+        "ir:type:ams::iface::irmel::Priority"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_navigation.c",
+      "unit": "file",
+      "sha256": "f6f28d818a83559c5fe975e4c8da11a62b07a0ef4cd87d3754cb2784fe7748ce",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "common:type:ams::iface::mel::AttitudeRate",
+        "common:type:ams::iface::mel::Euler",
+        "common:type:ams::iface::mel::NavigationReport",
+        "common:type:ams::iface::mel::NorthEastDown",
+        "common:type:ams::iface::mel::PositionSolutionState",
+        "common:type:ams::iface::mel::PositionVelocityCovariance",
+        "ir:operation:ams::iface::irmel::ImageChannel::send(NavigationReport)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_stream.c",
+      "unit": "file",
+      "sha256": "8a0cfe213bef859cc887bdc76f5510c0f83ab1eebd6ced07f015898108ee102e",
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_track_system_response.c",
+      "unit": "file",
+      "sha256": "5cab66f80b487c4c099dd612b22683ae2b1844ed8938b7648c429abbaf773939",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::send(SystemTrackDataResponse)",
+        "ir:type:ams::iface::irmel::SystemTrackDataResponse"
+      ]
+    }
+  ]
+}

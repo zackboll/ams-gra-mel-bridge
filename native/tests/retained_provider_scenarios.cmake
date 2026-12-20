@@ -46,6 +46,8 @@ ams_mel_expect_retained_provider("uncertain or refused detach retains channel an
     ir_camera_command_c2_finish_failure ir_camera_command_image_finish_failure
     ir_camera_protect_finish_failure ir_erase_finish_failure
     ir_health_detach_result_deferred-throw ir_health_detach_result_refusal ir_health_detach_result_uncertain
+    ir_instrumentation_detach_result_refusal ir_instrumentation_detach_result_deferred-throw
+    ir_instrumentation_detach_result_uncertain ir_instrumentation_detach_result_uncertain-early
     ir_scheduling_execute_task_ack_pending-detach-fail
     ir_scheduling_foundation_open-detach-fail ir_scheduling_foundation_open-exception-detach-fail
     ir_scheduling_prioritized_detach-fail ir_scheduling_scan_detach-fail ir_scheduling_stare_detach-fail

@@ -10,6 +10,28 @@
 #include <unistd.h>
 
 namespace ams_mel_test_timeline {
+static inline bool append(const char *path, const char *line, std::size_t size,
+                          int flags = 0) noexcept
+{
+    const int fd = open(path, O_WRONLY | O_APPEND | O_CLOEXEC | flags, 0666);
+    if (fd < 0) return false;
+    // One write per event, including newline. O_APPEND orders distinct writers
+    // without sharing a C/C++ stream, lock, or process-exit object across DSOs.
+    ssize_t written;
+    do { written = write(fd, line, size); } while (written < 0 && errno == EINTR);
+    const int closed = close(fd);
+    return written >= 0 && static_cast<std::size_t>(written) == size && closed == 0;
+}
+static inline void lifetime(const char *event, int family = -1) noexcept
+{
+    const char *path = std::getenv("AMS_MEL_TEST_LIFETIME_LOG");
+    if (!path) return;
+    char line[192];
+    const int size = family < 0 ? std::snprintf(line, sizeof line, "%s\n", event) :
+        std::snprintf(line, sizeof line, "%s_%u\n", event, static_cast<unsigned>(family));
+    if (size <= 0 || static_cast<unsigned>(size) >= sizeof line ||
+        !append(path, line, static_cast<std::size_t>(size), O_CREAT)) std::abort();
+}
 static inline std::int64_t now() noexcept
 {
     timespec value{};
@@ -26,12 +48,7 @@ static inline void record(const char *event, int family = -1) noexcept
     const int size = std::snprintf(line, sizeof line, "%lld %s %d\n",
         static_cast<long long>(timestamp), event, family);
     if (size <= 0 || static_cast<unsigned>(size) >= sizeof line) return;
-    const int fd = open(path, O_WRONLY | O_APPEND | O_CLOEXEC);
-    if (fd < 0) return;
-    // One append per event. Missing/partial evidence is rejected by the reader.
-    ssize_t written;
-    do { written = write(fd, line, static_cast<std::size_t>(size)); }
-    while (written < 0 && errno == EINTR);
-    (void)close(fd);
+    // Missing/partial evidence is rejected by the reader.
+    (void)append(path, line, static_cast<std::size_t>(size));
 }
 }
