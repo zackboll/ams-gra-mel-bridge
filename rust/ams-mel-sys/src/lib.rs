@@ -166,6 +166,11 @@ extern "C" {
         result: *mut AmsMelIrDetachResultV1,
         observation: *mut *mut AmsMelIrDetachObservation,
     ) -> AmsMelStatus;
+    pub fn ams_mel_ir_instrumentation_close_with_result_v1(
+        instrumentation: *mut *mut AmsMelIrInstrumentation,
+        result: *mut AmsMelIrDetachResultV1,
+        observation: *mut *mut AmsMelIrDetachObservation,
+    ) -> AmsMelStatus;
 }
 
 #[repr(C)]

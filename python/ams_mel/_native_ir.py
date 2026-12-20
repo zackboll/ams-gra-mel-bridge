@@ -1200,6 +1200,9 @@ ams_mel_ir_c2_close_with_result_v1.restype = ctypes.c_int32
 ams_mel_ir_health_close_with_result_v1 = _LIBRARY.ams_mel_ir_health_close_with_result_v1
 ams_mel_ir_health_close_with_result_v1.argtypes = [ctypes.POINTER(IrHealthHandle), ctypes.POINTER(IrDetachResultV1), ctypes.POINTER(IrDetachObservationHandle)]
 ams_mel_ir_health_close_with_result_v1.restype = ctypes.c_int32
+ams_mel_ir_instrumentation_close_with_result_v1 = _LIBRARY.ams_mel_ir_instrumentation_close_with_result_v1
+ams_mel_ir_instrumentation_close_with_result_v1.argtypes = [ctypes.POINTER(IrInstrumentationHandle), ctypes.POINTER(IrDetachResultV1), ctypes.POINTER(IrDetachObservationHandle)]
+ams_mel_ir_instrumentation_close_with_result_v1.restype = ctypes.c_int32
 class IrStackHeaderV1(ctypes.Structure):
     _fields_ = [("capability_id", UciIdV1), ("activity_id", UciIdV1),
                 ("stack_id", ctypes.c_uint32), ("packed_pixels_size", ctypes.c_uint32),
@@ -2034,6 +2037,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_detach_observation_close_v1",
     "ams_mel_ir_c2_close_with_result_v1",
     "ams_mel_ir_health_close_with_result_v1",
+    "ams_mel_ir_instrumentation_close_with_result_v1",
     "ams_mel_ir_stacked_open_listener",
     "ams_mel_ir_stacked_receive_header",
     "ams_mel_ir_stack_header_view",

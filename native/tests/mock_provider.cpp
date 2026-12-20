@@ -5055,6 +5055,7 @@ public:
         : scenario_{std::move(scenario)} {}
     ~MockInstrumentationChannel() override
     {
+        if (scenario_ == "instr-detach056d-boundaries") c2_send_boundary(13U);
         /* The held scenario is released only by its external test controller,
          * never by destruction or by the legacy delayed-scenario condition. */
         if (scenario_ == "instr-lifetime-held" && producer_.joinable() &&
@@ -5110,6 +5111,7 @@ public:
             throw std::runtime_error("mock Instrumentation enable exception");
         if (scenario_ == "instr-enable-fail") return Return::Fail;
         enabled_ = true;
+        if (scenario_ == "instr-detach056d-example") (void)mock_completion_release_family(1U, 1U);
         if (comms_lifecycle()) {
             lifecycle_report(0xe1234567U);
             common_comms_.publish(*this, UINT32_MAX, 0x80000000U);
@@ -8678,8 +8680,22 @@ public:
     Return detachChannel(std::shared_ptr<irmel::Channel> channel) override
     {
         if (instance_ == "stacked-detach056-boundaries" || instance_ == "c2-detach056b-boundaries" ||
-            instance_ == "health-detach056c-boundaries")
+            instance_ == "health-detach056c-boundaries" || instance_ == "instr-detach056d-boundaries")
             c2_send_boundary(14U);
+        if (!detach_failed_ && (instance_.starts_with("instr-detach056d-return-") ||
+                               instance_ == "instr-detach056d-throw")) {
+            if (!std::dynamic_pointer_cast<MockInstrumentationChannel>(channel)) std::abort();
+            detach_failed_ = true;
+            record("channel_detach_failed");
+            if (instance_.ends_with("throw")) throw std::runtime_error("mock Instrumentation detach exception");
+            if (instance_.ends_with("fail")) return Return::Fail;
+            if (instance_.ends_with("bad-pointer")) return Return::BadPointer;
+            if (instance_.ends_with("not-supported")) return Return::NotSupported;
+            if (instance_.ends_with("not-implemented")) return Return::NotImplemented;
+            if (instance_.ends_with("unknown")) return static_cast<Return>(0x80000051U);
+            if (instance_.ends_with("max")) return static_cast<Return>(UINT32_MAX);
+            std::abort();
+        }
         if (!detach_failed_ && (instance_.starts_with("health-detach056c-return-") ||
                                 instance_ == "health-detach056c-throw")) {
             if (!std::dynamic_pointer_cast<MockHealthStatusChannel>(channel)) std::abort();

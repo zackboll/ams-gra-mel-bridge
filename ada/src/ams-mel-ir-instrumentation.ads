@@ -79,6 +79,21 @@ package AMS.MEL.IR.Instrumentation is
    --  @exception Provider_Error Outstanding Buffer obligation, in-flight Buffer operation or
    --  Disable/detach or native cleanup failure; handle may remain for retry.
 
+   procedure Close_With_Result
+     (Channel     : in out Instrumentation_Channel;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation);
+   --  Uses Close's lifecycle and reports this attempt's owner disposition, exact provider
+   --  Return or exception, and aggregate cleanup separately. Buffer guards reject without
+   --  stopping receivers. Immediate refusal leaves the owner for explicit retry. Deferred
+   --  cleanup behind admitted work returns an independent observation that never cancels,
+   --  retries or retains provider work.
+   --  @param Channel Typed owner to close; serialize against other uses.
+   --  @param Result Snapshot of this Close attempt, not a previous result.
+   --  @param Observation Initially empty; populated only if cleanup is deferred.
+   --  @exception Provider_Error Occupied observation or bridge failure before Close changes
+   --  admission.
+
    type Priority is (Normal, Debug);
    --  Exactly the two upstream instrumentation data-recording levels: Normal = 0 and Debug = 1. No
    --  additional levels or sentinel are defined.
