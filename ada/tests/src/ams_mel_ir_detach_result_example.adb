@@ -578,6 +578,8 @@ procedure AMS_MEL_IR_Detach_Result_Example is
             "Track observation did not outlive the consumed owner");
       end;
       Require (C.Status (C.Wait (Request, 10_000)) = C.Success, "Track KeepAlive did not complete");
+      C.Close (Request);
+      AMS.MEL.Close (Parent);
    end Check_Track_Deferred;
 begin
    Check_Immediate ("stacked-basic");

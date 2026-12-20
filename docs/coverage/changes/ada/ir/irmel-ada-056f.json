@@ -162,7 +162,7 @@
     {
       "path": "ada/tests/src/ams_mel_ir_detach_result_example.adb",
       "unit": "ams_mel_ir_detach_result_example",
-      "sha256": "7e77a7d0843a060fb1c2b6775395d29d774b9a95f2458e0d90f3268bca5b4177",
+      "sha256": "0e44d20de1adc390db15aaee14dd4be2325728f4b5ba5e9ae8541ea478256647",
       "affected": [
         "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
       ],
