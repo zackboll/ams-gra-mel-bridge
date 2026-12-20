@@ -43,17 +43,16 @@ Control attach and detach; ImageChannel CandidateObjectPreProcMessage callback;
 and the CandidateObjectPreProcMessage, HotRegion and HotRegionTypeEnum types.
 The historical records and hashes are untouched. The join carries no decision
 entries and changes no production source, CMake, public ABI input, language
-binding, fixture, pin, workflow or validator. Previous runtime evidence is
+binding, fixture, pin or workflow. Previous runtime evidence is
 limited to the source and profiles actually tested by those tasks.
 
 The [#359 precedent](mel-coverage-mock-provider-lineage.md) validates an
 independently exported exact baseline with only its reviewed source join and
-evidence note added. Its stock exact-base exception is pinned to that one
-earlier repair; it is not a general way to opt a new record into the hosted
-delta check. A comparison with the source join applied to an archived baseline
-must be reported separately from ordinary delta validation of unchanged main.
+evidence note added. Before R1 its exact-base path applied only to the earlier
+mock-provider repair. The initial source-only qualification below preserves
+the failures observed before the validator was extended.
 
-## Qualification
+## Initial source-only qualification (before R1)
 
 The source join was frozen in commit `28a7f3e208c57022c2853b0c7c4dfa5e323d6a25`
 (tree `4291346a428b6cc6b1419fe140cec4144ecb06b0`). The following results are
@@ -70,14 +69,33 @@ from that join; evidence logs and exact command lines are kept under
 | `python3 scripts/check_doc_source_integrity.py`; `python3 scripts/check_final_newlines.py`; `git diff --check origin/main HEAD` | Exit 0 each. |
 | `git diff --exit-code origin/main HEAD -- native ada rust python scripts .github Makefile` | Exit 0. No native build, ABI, wrapper, fixture, workflow, or validator inputs changed. Main independently gained the Instrumentation close export through #364; this repair adds no export and does not extrapolate older binary evidence to main. |
 
-The independent replay is not a pass of the stock exact-main gate. That gate
-would need a separately authorized, reviewed way to apply this exact join to
-the exact broken baseline, analogous to #359. No self-comparison, older-base
-substitution, validator change, or CI waiver is used here.
+The independent replay did not pass the then-stock exact-main gate. No
+self-comparison, older-base substitution, or CI waiver was used.
 
 The first pinned documentation build exited 1 at its final exact-checkout
 assertion: this note had been edited in that build's worktree. The follow-up
-uses a detached, clean checkout of the frozen join with a fresh output
-directory. `make test-policy` and pinned documentation qualification have
-separate logs and exit markers; neither can clear the stock history gate.
-No branch was published and no hosted jobs were triggered for this repair.
+used a detached, clean checkout of the frozen join with a fresh output
+directory. That pinned build and manifest verification each exited 0, as did
+`make test-policy`. No branch was published in the initial round.
+
+## R1 exact-base authorization
+
+R1 extends the same #359 reconstruction procedure to the exact main commit
+and tree listed above. Only the two hard-coded base commits opt into this path.
+In the CMake case it binds `native/CMakeLists.txt#file`, its integrated digest,
+both predecessor records and their source bytes at the cited Git commits, and
+the existing join's SHA-256
+`926c0dfcb8f7074ba345f42249dfc8284df0ec32f8a40ac5e571ae0d6c96cb73`.
+The candidate must preserve every historical task blob and add only that task;
+the join must be source-only, single-scope, name exactly the two live
+predecessors, and cover their exact union of 11 affected IDs. The full IDs are
+listed in the linked record. The source bytes in base, candidate and checkout
+must match the pinned digest.
+
+The official gate exports the original base from Git, copies only the pinned
+record and its evidence note into the archive, and runs full strict validation
+there. It requires equality of the entire resulting ledger with the separately
+strict-validated candidate. An unrelated broken checkpoint in the archive
+still fails; ordinary bases never enter reconciliation. The independent replay
+is corroboration, not the official gate. This authorization does not extend to
+a different main commit, even if it has the same CMake bytes.

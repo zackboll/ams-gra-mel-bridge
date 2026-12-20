@@ -92,7 +92,7 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
             require(not git('diff', '--name-only', base, '--', python_migration.FILE, root=root),
                     'immutable Python evidence migration replacement')
         prior_names = set(reviews(base, root))
-        if base == reconciliation.BASE:
+        if base in reconciliation.EXACT_BASES:
             rows = reconciliation.baseline_rows(root, base, current, current_tasks, prior_names)
         else:
             prior = {name: current_tasks[name] for name in prior_names}
@@ -221,7 +221,7 @@ def run():
     added = {name: current[name] for name in sorted(current.keys() - set(reviews(base)))}
     result = dict(base=base, reference=reference, proposed_ledger_sha256=checker.digest(new),
                   tasks=added, **delta(old, new))
-    if base == reconciliation.BASE:
+    if base in reconciliation.EXACT_BASES:
         require(not result['changes'] and old == new,
                 'exact-base reconciliation must not change coverage decisions')
     out = ROOT / 'build'
