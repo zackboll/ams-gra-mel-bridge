@@ -75,7 +75,14 @@ A disposable compatibility checkout on the corrected **proposal**
 without importing the proposal into this branch. Its exact-parent gate
 (`MEL_BASE=080e95659639fe1bad731dff3e2abe7ee4a36b57 make check-mel-api-coverage-delta`)
 passed with zero classification, qualification, limitation, denominator,
-exclusion or regression changes. This does not qualify against merged main.
+exclusion or regression changes; ledger SHA-256
+`c9672c8c639480a2c2923a10cb0e8b8334a48a356ee408199a855b7afc9c2c6e`.
+The focused exact-base reconciliation and native source-mutation controls
+passed 8/8 on that compatibility checkout. The documentation-source policy
+controls (`test_doc_source_integrity.py`, `pol002_source_tests.py`, and
+`test_documentation_qualification_workflows.py` under Python warnings as
+errors) passed 18/18, 18/18 and 15/15 respectively. This does not qualify
+against merged main.
 The production inventory must be pinned and independently reviewed from
 repaired main; an open PR object is not sufficient for delivery.
 

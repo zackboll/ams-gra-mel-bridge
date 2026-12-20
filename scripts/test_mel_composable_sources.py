@@ -164,7 +164,7 @@ class HistoricalReplay(unittest.TestCase):
         if not history:
             raise unittest.SkipTest('historical source replays require full Git history')
 
-    def replay(self, revisions, paths):
+    def replay(self, revisions, paths, ledger_sha256):
         base, left, right, old_merge = revisions
         names = lambda prior, current: set(current) - set(prior)
         merged = merge_tree(left, right)
@@ -246,6 +246,7 @@ class HistoricalReplay(unittest.TestCase):
                 self.assertEqual({delta.event_key(c): c for c in actual['changes']}, expected)
                 self.assertEqual(actual['stats']['denominator_changes'], 0)
                 self.assertEqual(actual['stats']['exclusion_changes'], 0)
+                self.assertEqual(checker.digest(combined), ledger_sha256)
                 if paths[0] == MOCK:
                     self.negative(root, lane_outputs, paths[0])
 
@@ -288,10 +289,11 @@ class HistoricalReplay(unittest.TestCase):
         conflict.unlink()
 
     def test_mock_provider_357_358(self):
-        self.replay(MOCK_PR, (MOCK,))
+        # The full ledger was independently reconstructed by the #359 repair.
+        self.replay(MOCK_PR, (MOCK,), 'e6f18a65a4e403493983ebf47cc9b19b6fb856f38c7cda4699b6a8607d153304')
 
     def test_cmake_362_364(self):
-        self.replay(CMAKE_PR, (CMAKE, ABI, ADA))
+        self.replay(CMAKE_PR, (CMAKE, ABI, ADA), '9ae4f2fd82985ea195997a282779a02978c4cff8ce6b01a2e1ecb260b6080525')
 
     def test_reproducible_pinned_inventory(self):
         if migration.PIN is None:
