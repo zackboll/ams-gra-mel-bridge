@@ -3,6 +3,7 @@
 #define _GNU_SOURCE
 #include <ams_mel/abi.h>
 
+#include <dirent.h>
 #include <dlfcn.h>
 #include <pthread.h>
 #include <sched.h>
@@ -53,6 +54,16 @@ static void unpark(void)
 typedef void *(*entry_point)(void *);
 struct worker_launch { enum stage gate; entry_point entry; void *arg; };
 
+/* NATIVE-QA-007: a statically linked sanitizer runtime (Clang TSan) defines
+ * its interceptor in this executable, so RTLD_NEXT would bypass it and start
+ * threads unknown to the runtime. Continue through the interceptor when one
+ * is linked; otherwise through the next definition (shared runtime or libc). */
+static void *next_definition(const char *name, const char *interceptor)
+{
+    void *symbol = dlsym(RTLD_DEFAULT, interceptor);
+    return symbol ? symbol : dlsym(RTLD_NEXT, name);
+}
+
 #ifndef AMS_MEL_NO_PTHREAD_INTERPOSE
 static void after_worker(void *unused)
 {
@@ -77,7 +88,7 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
                    entry_point entry, void *arg)
 {
     int (*real_create)(pthread_t *, const pthread_attr_t *, entry_point, void *);
-    void *symbol = dlsym(RTLD_NEXT, "pthread_create");
+    void *symbol = next_definition("pthread_create", "__interceptor_pthread_create");
     CHECK(symbol && sizeof symbol == sizeof real_create);
     memcpy(&real_create, &symbol, sizeof real_create);
     if (next_worker == NO_GATE) return real_create(thread, attr, entry, arg);
@@ -305,6 +316,93 @@ static void pending(const char *ir, const char *rf, bool multiple)
         cleanup_rf();
         CHECK(!dlclose(rf_pin));
     }
+}
+
+/* NATIVE-QA-007. Several held completion workers: one completes and is
+ * observed before shutdown begins, the rest only after a fence is already
+ * blocked. Every intermediate poll must time out while any worker or loader
+ * obligation remains; a caller with a short deadline times out independently
+ * of a concurrent long-deadline caller, which must then succeed. */
+enum { HELD_WORKERS = 4 };
+
+static void wait_request(ams_mel_ir_instrumentation_request **request)
+{
+    ams_mel_ir_instrumentation_result_v1 result;
+    CHECK(ams_mel_ir_instrumentation_request_wait(*request, 10000U, &result, ARGS) == AMS_MEL_OK);
+    CALL(ams_mel_ir_instrumentation_request_close, request);
+}
+
+static void workers(const char *ir, const char *rf, bool concurrent)
+{
+    struct instrument value = {0};
+    ams_mel_ir_instrumentation_request *requests[HELD_WORKERS] = {0};
+    open_instrument(&value, ir, "instr-disable035-requests");
+    void *pin = dlopen(ir, RTLD_NOW | RTLD_LOCAL);
+    CHECK(pin);
+    int (*release)(unsigned, unsigned);
+    resolve(pin, "mock_completion_release_family", &release, sizeof release);
+    for (unsigned i = 0; i < HELD_WORKERS; ++i) {
+        submit(&value);
+        requests[i] = value.request;
+        value.request = NULL;
+    }
+    close_instrument(&value);
+    /* Completed and observed before shutdown begins. */
+    CHECK(release(4U, 1U));
+    wait_request(&requests[0]);
+    CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);  // begins: admission sealed
+    no_new_opens(ir, rf);
+    pthread_t waiter;
+    ams_mel_status_t long_status = AMS_MEL_INTERNAL_ERROR;
+    if (concurrent) {
+        CHECK(!pthread_create(&waiter, NULL, wait_shutdown, &long_status));
+        wait_for_fence();  // the long-deadline fence is actually blocked
+        CHECK(ams_mel_shutdown(1U, ARGS) == AMS_MEL_TIMEOUT);
+        CHECK(ams_mel_shutdown(50U, ARGS) == AMS_MEL_TIMEOUT);
+    }
+    /* Completed after shutdown began: one observed, one abandoned unobserved. */
+    CHECK(release(4U, 1U));
+    wait_request(&requests[1]);
+    CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
+    CALL(ams_mel_ir_instrumentation_request_close, &requests[2]);  // abandon, not cancel
+    CHECK(release(4U, 1U));
+    CHECK(ams_mel_shutdown(1U, ARGS) == AMS_MEL_TIMEOUT);  // one worker still held
+    CHECK(release(4U, 1U));
+    wait_request(&requests[3]);
+    CHECK(!dlclose(pin));
+    if (concurrent) {
+        CHECK(!pthread_join(waiter, NULL));
+        CHECK(long_status == AMS_MEL_OK);
+    } else {
+        CALL(ams_mel_shutdown, 10000U);
+    }
+}
+
+/* NATIVE-QA-007. Repeated worker creation and retirement before shutdown.
+ * Each retirement must release every per-worker resource: the descriptor
+ * count may not grow with the number of workers launched and retired. */
+static unsigned open_descriptors(void)
+{
+    DIR *directory = opendir("/proc/self/fd");
+    unsigned count = 0;
+    CHECK(directory);
+    while (readdir(directory)) ++count;
+    CHECK(!closedir(directory));
+    return count;
+}
+
+static void repeated(const char *ir)
+{
+    struct instrument value = {0};
+    open_instrument(&value, ir, "instr-ready");
+    const unsigned before = open_descriptors();
+    for (unsigned i = 0; i < 256U; ++i) {
+        submit(&value);
+        poll_result(&value);
+    }
+    close_instrument(&value);
+    CALL(ams_mel_shutdown, 10000U);
+    CHECK(open_descriptors() <= before);
 }
 
 static void image(const char *path, bool reenter)
@@ -566,7 +664,7 @@ int main(int argc, char **argv)
     CHECK(argc == 4);
     const char *ir = argv[1], *rf = argv[2], *mode = argv[3];
     /* Resolve before any destructor can hold the dynamic loader lock. */
-    void *symbol = dlsym(RTLD_NEXT, "pthread_cond_clockwait");
+    void *symbol = next_definition("pthread_cond_clockwait", "__interceptor_pthread_cond_clockwait");
     CHECK(symbol && sizeof symbol == sizeof real_clockwait);
     memcpy(&real_clockwait, &symbol, sizeof real_clockwait);
     CHECK(dlsym(RTLD_DEFAULT, "ams_mel_test_unload_quiescence") == NULL);
@@ -575,6 +673,9 @@ int main(int argc, char **argv)
     else if (!strncmp(mode, "los3d-", 6))
         los_shutdown(ir, strstr(mode, "stacked") != NULL, strstr(mode, "refusal") != NULL);
     else if (!strcmp(mode, "pending") || !strcmp(mode, "multi")) pending(ir, rf, !strcmp(mode, "multi"));
+    else if (!strcmp(mode, "workers") || !strcmp(mode, "workers-concurrent"))
+        workers(ir, rf, !strcmp(mode, "workers-concurrent"));
+    else if (!strcmp(mode, "repeated")) repeated(ir);
     else if (!strcmp(mode, "image") || !strcmp(mode, "reentry")) image(ir, !strcmp(mode, "reentry"));
     else if (!strcmp(mode, "float32-lease")) float32_lease(ir);
     else if (!strcmp(mode, "image-buffer") || !strcmp(mode, "image-buffer-retained"))

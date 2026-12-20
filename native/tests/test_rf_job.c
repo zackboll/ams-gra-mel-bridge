@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <ams_mel/abi.h>
+#include "unload_quiescence.h"
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <math.h>
@@ -524,6 +525,10 @@ int main(int argc, char **argv)
     capabilities[1].uuid[0]=0xff; capabilities[1].descriptive_label=(ams_mel_string_view_v1){"",0};
     capabilities[2].uuid[15]=0x80; capabilities[2].descriptive_label=(ams_mel_string_view_v1){"µ-third",8};
     if (argc==2) {
+        CHECK(!strcmp(argv[1],"worker-launch") || !strcmp(argv[1],"post-provider-allocation") ||
+              !strcmp(argv[1],"publication") || !strcmp(argv[1],"finalize-worker-launch") ||
+              !strcmp(argv[1],"finalize-shutdown-retained"));
+        ams_mel_test_expect_retained_provider("RF Job explicit post-send or finalize/shutdown retention child");
         if (!strcmp(argv[1],"finalize-shutdown-retained")) finalize_shutdown_throw_retention_case();
         else retention_case(argv[1]);
         CHECK(unlink(path)==0); return 0;
@@ -702,6 +707,7 @@ int main(int argc, char **argv)
     CHECK(count("rf_c2_shutdown\n")==1);
 
     /* Intentional retention is safe here: no later scenario requires DSO unload. */
+    ams_mel_test_expect_retained_provider("rf-job-request: parent exercises throwing deferred RF shutdown");
     reset(); open_va("c2:job-shutdown-throw",&c2,&va); r=submit(va);
     CHECK(mock_call("mock_rf_job_release_one")==1);
     CHECK(wait_for(r,&result)==AMS_MEL_OK);

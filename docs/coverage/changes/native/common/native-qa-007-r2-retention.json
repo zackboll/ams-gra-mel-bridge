@@ -1,0 +1,68 @@
+{
+  "task": "native-qa-007-r2-retention",
+  "reason": "Revalidate contract exit observation without changing production behavior: ordinary scenarios must satisfy the bounded shutdown fence; only explicitly declared retained-provider scenarios may report it unestablished. Close the previously abandoned secondary typed owner in the two cross-family fixtures.",
+  "qualification": "Compiled-C wrapper controls, full native contract suite, both production shutdown paths, and matched GCC TSan inventory; see the R2 ledger for actual results and limits.",
+  "evidence": "docs/native-qa-007-shutdown-thread-accounting.md",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "file",
+      "sha256": "460b036abf4930f133a21d21129a690ac9fc8420262cb1ed82a5ab4ebdbd7f6d",
+      "predecessors": ["native-qa-007"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_c2.c",
+      "unit": "file",
+      "sha256": "42a3a0cfa895bd7eaffd5eadd32c0b456922febfa417d9e4e8a52b178f4c42b4",
+      "predecessors": ["baseline"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::C2Channel::send(ModeCmd)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_job.c",
+      "unit": "@context",
+      "sha256": "53470f89ee1ded3d868867c06e70a8f93ae46769b146c3712bf7f290c555beca",
+      "predecessors": ["baseline"],
+      "affected": [
+        "rf:operation:ams::iface::rfmel::JobDetail::finalize()",
+        "rf:operation:ams::iface::rfmel::VirtualAperture::requestJob(JobRequest&)"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_job.c",
+      "unit": "main",
+      "sha256": "cdae45b62e3c869eacf29d22615b52561737a084e8fc6368bb937e546bdc458b",
+      "predecessors": ["baseline"],
+      "affected": [
+        "rf:operation:ams::iface::rfmel::JobDetail::finalize()",
+        "rf:operation:ams::iface::rfmel::VirtualAperture::requestJob(JobRequest&)"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_job_tx_groups.c",
+      "unit": "file",
+      "sha256": "39f5e60a4f1abf652daf564888e1e2ce3984e939a31a0a15f4f74fddde98ef11",
+      "predecessors": ["baseline"],
+      "affected": [
+        "rf:operation:ams::iface::rfmel::VirtualAperture::requestJob(JobRequest&)"
+      ]
+    }
+  ]
+}

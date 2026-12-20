@@ -1,7 +1,11 @@
 #define _POSIX_C_SOURCE 200809L
+#include <ams_mel/abi.h>
+#include "unload_quiescence.h"
+
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* NATIVE-QA-002. Linked into every native contract-test executable with
  * -Wl,--wrap=main: crt1's reference to main resolves to __wrap_main, which runs
@@ -23,13 +27,50 @@ extern int ams_mel_test_unload_quiescence(unsigned, unsigned, uint64_t *);
  * that signature or (void), which the platform ABI calls identically. */
 extern int __real_main(int, char **);
 int ams_mel_test_main_wrapped = 0;
+static const char *internal_retention_scenario;
+
+void ams_mel_test_expect_retained_provider(const char *scenario)
+{
+    internal_retention_scenario = scenario;
+}
+
+/* The test registry sets this only for scenarios that deliberately retain
+ * a graph. The diagnostic can confirm an outstanding loader obligation,
+ * but cannot say whether it was intentional. */
+static int retire_completion_workers(void)
+{
+    const char *expected = internal_retention_scenario ? internal_retention_scenario :
+        getenv("AMS_MEL_TEST_EXPECT_RETAINED_PROVIDER");
+    if (expected && !*expected) expected = NULL;
+    char diagnostic[160] = {0};
+    ams_mel_status_t result = ams_mel_shutdown(0U, diagnostic, sizeof diagnostic, NULL);
+    /* The unload probe is not a join. Give ordinary tests the complete
+     * bounded fence, even if the initial poll sees a live graph. Only a
+     * declared retention scenario may bypass the wait for loader references.
+     * Match the exact observation, and never accept a different status. */
+    const char outstanding[] = "provider loader references are still outstanding (possibly retained)";
+    if (result == AMS_MEL_TIMEOUT && !(expected && !strcmp(diagnostic, outstanding)))
+        result = ams_mel_shutdown(30000U, diagnostic, sizeof diagnostic, NULL);
+    if (result == AMS_MEL_OK && !expected) return 1;
+    if (result == AMS_MEL_TIMEOUT && expected && !strcmp(diagnostic, outstanding)) {
+        fprintf(stderr, "NATIVE-QA-007: shutdown fence not established at exit "
+                        "(expected retained provider: %s): %s\n", expected, diagnostic);
+        return 1;
+    }
+    fprintf(stderr, "NATIVE-QA-007: unexpected shutdown outcome at exit: status=%d %s%s%s\n",
+            (int)result, diagnostic, expected ? "; expected retained provider: " : "",
+            expected ? expected : "");
+    return 0;
+}
 
 int __wrap_main(int argc, char **argv)
 {
     uint64_t values[5] = {0};
     ams_mel_test_main_wrapped = 1;
     const int status = __real_main(argc, argv);
-    if (!ams_mel_test_unload_quiescence(10U, 30000U, values)) {
+    /* Let a test-owned graph finish unloading during the production wait.
+     * Sealing before the wait would reject a legitimate late dlclose. */
+    if (!ams_mel_test_unload_quiescence(1U, 30000U, values)) {
         fprintf(stderr,
                 "provider unload not quiescent at exit: started=%llu returned=%llu "
                 "live=%llu retired=%llu completions=%llu\n",
@@ -37,6 +78,11 @@ int __wrap_main(int argc, char **argv)
                 (unsigned long long)values[2], (unsigned long long)values[3],
                 (unsigned long long)values[4]);
         /* Do not run exit handlers concurrently with a stuck worker. */
+        _Exit(status ? status : 70);
+    }
+    if (!retire_completion_workers()) _Exit(status ? status : 71);
+    if (!ams_mel_test_unload_quiescence(10U, 0U, NULL)) {
+        fputs("provider unload did not stay quiescent through shutdown\n", stderr);
         _Exit(status ? status : 70);
     }
     return status;

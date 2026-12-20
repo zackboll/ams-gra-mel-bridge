@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <ams_mel/abi.h>
+#include "unload_quiescence.h"
 
 extern int ams_mel_test_completion_owner_notify(unsigned, unsigned, uint64_t, uint64_t *);
 
@@ -1420,6 +1421,7 @@ int main(int argc, char **argv)
     CHECK(test_metadata_command_states() == EXIT_SUCCESS);
     /* Post-send launch failures deliberately retain emergency provider roots for
      * process lifetime, so they must follow every unload-order assertion. */
+    ams_mel_test_expect_retained_provider("ir_c2_contract: permanent post-send failure controls in the parent");
     CHECK(test_common_post_send_failure("keepalive-lifetime", "allocation", 0) == EXIT_SUCCESS);
     CHECK(test_common_post_send_failure("keepalive-lifetime", "worker-launch", 0) == EXIT_SUCCESS);
     CHECK(test_common_post_send_failure("comms-lifetime", "allocation", 1) == EXIT_SUCCESS);

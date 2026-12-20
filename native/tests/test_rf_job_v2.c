@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <ams_mel/abi.h>
+#include "unload_quiescence.h"
 #include <dlfcn.h>
 #include <math.h>
 #include <stdio.h>
@@ -236,6 +237,9 @@ int main(int argc, char **argv)
     caps[2].uuid[15]=0x80; caps[2].descriptive_label=(ams_mel_string_view_v1){"µ-third",8};
     ams_mel_rf_c2 *c2=NULL; ams_mel_rf_virtual_aperture *va=NULL;
     if(argc==2) {
+        CHECK(!strcmp(argv[1],"worker-launch") || !strcmp(argv[1],"post-provider-allocation") ||
+              !strcmp(argv[1],"publication"));
+        ams_mel_test_expect_retained_provider("RF Job v2 post-send failure child");
         open_va(&c2,&va);
         CHECK(setenv("AMS_MEL_TEST_F1_CASE","delayed",1)==0);
         CHECK(setenv("AMS_MEL_TEST_RF_JOB_FAILURE",argv[1],1)==0);

@@ -120,7 +120,8 @@ if(AMS_MEL_BUILD_SHUTDOWN_REGRESSION)
     ams_mel_warnings(test_production_shutdown)
     foreach(case IN ITEMS poll ready pending unscheduled unload retirement retained retained-detach
             multi image reentry image-buffer image-buffer-retained unpacked unpacked-retained float32-lease
-            los3d-image-reentry los3d-image-refusal los3d-stacked-reentry los3d-stacked-refusal lf-reentry lf-refusal)
+            los3d-image-reentry los3d-image-refusal los3d-stacked-reentry los3d-stacked-refusal lf-reentry lf-refusal
+            workers workers-concurrent repeated)
         add_test(NAME production_shutdown_${case} COMMAND test_production_shutdown
             "${AMS_MEL_SHUTDOWN_IR_MOCK}" "${AMS_MEL_SHUTDOWN_RF_MOCK}" ${case})
         set_tests_properties(production_shutdown_${case} PROPERTIES TIMEOUT 25)
@@ -2048,31 +2049,6 @@ if(AMS_MEL_BUILD_TESTS)
         add_test(NAME unload_quiescence_${case} COMMAND test_unload_quiescence ${case})
         set_tests_properties(unload_quiescence_${case} PROPERTIES TIMEOUT 60)
     endforeach()
-
-    # NATIVE-QA-002: every compiled-C contract executable that links the
-    # contract-test facade waits for exit-time provider-unload quiescence
-    # after main returns (see tests/unload_quiescence.c). One shared wrapper,
-    # not a per-test or per-family workaround.
-    add_library(ams_mel_test_unload_quiescence STATIC tests/unload_quiescence.c)
-    target_compile_features(ams_mel_test_unload_quiescence PRIVATE c_std_11)
-    set_target_properties(ams_mel_test_unload_quiescence PROPERTIES C_EXTENSIONS OFF)
-    # The wrapper calls into the facade: link it ahead of the facade so GNU ld
-    # with --as-needed (GCC default on Debian) resolves the probe.
-    target_link_libraries(ams_mel_test_unload_quiescence PUBLIC ams_mel::ams_mel_c)
-    ams_mel_warnings(ams_mel_test_unload_quiescence)
-    get_property(ams_mel_all_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
-    set(ams_mel_unload_wrapped 0)
-    foreach(candidate IN LISTS ams_mel_all_targets)
-        get_target_property(candidate_type ${candidate} TYPE)
-        get_target_property(candidate_links ${candidate} LINK_LIBRARIES)
-        if(candidate_type STREQUAL "EXECUTABLE" AND candidate_links AND
-           "ams_mel::ams_mel_c" IN_LIST candidate_links)
-            target_link_libraries(${candidate} PRIVATE
-                -Wl,--wrap=main ams_mel_test_unload_quiescence)
-            math(EXPR ams_mel_unload_wrapped "${ams_mel_unload_wrapped} + 1")
-        endif()
-    endforeach()
-    message(STATUS "NATIVE-QA-002 unload quiescence wrapper: ${ams_mel_unload_wrapped} executables")
 endif()
 
 install(TARGETS ams_mel_c EXPORT ams_mel_cTargets
@@ -2152,4 +2128,55 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_rf_job_user_context mock_rf_provider)
     ams_mel_warnings(test_rf_job_user_context)
     add_test(NAME rf-job-user-context COMMAND test_rf_job_user_context)
+
+    add_executable(test_shutdown_wrapper tests/test_shutdown_wrapper.c)
+    target_compile_features(test_shutdown_wrapper PRIVATE c_std_11)
+    set_target_properties(test_shutdown_wrapper PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_shutdown_wrapper PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_shutdown_wrapper PRIVATE
+        ams_mel::ams_mel_c Threads::Threads -Wl,--wrap=ams_mel_shutdown)
+    add_dependencies(test_shutdown_wrapper mock_ir_provider)
+    ams_mel_warnings(test_shutdown_wrapper)
+    function(ams_mel_add_shutdown_wrapper_case scenario status log normal retention)
+        add_test(NAME shutdown_wrapper_${scenario} COMMAND ${CMAKE_COMMAND}
+            "-Dprogram=$<TARGET_FILE:test_shutdown_wrapper>" "-Dscenario=${scenario}"
+            "-Dexpected_status=${status}" "-Dexpected_log=${log}" "-Dnormal_exit=${normal}"
+            "-Dexpected_retention=${retention}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_shutdown_wrapper.cmake")
+        set_tests_properties(shutdown_wrapper_${scenario} PROPERTIES TIMEOUT 45)
+    endfunction()
+    ams_mel_add_shutdown_wrapper_case(drain 0 "fixture bounded fence: established" TRUE FALSE)
+    ams_mel_add_shutdown_wrapper_case(unexpected 71 "fixture bounded fence: timed out" FALSE FALSE)
+    ams_mel_add_shutdown_wrapper_case(expected 0 "shutdown fence not established at exit" TRUE TRUE)
+    ams_mel_add_shutdown_wrapper_case(expected-status 23 "shutdown fence not established at exit" TRUE TRUE)
+    ams_mel_add_shutdown_wrapper_case(error 71 "unexpected shutdown outcome at exit" FALSE FALSE)
+    ams_mel_add_shutdown_wrapper_case(error-status 23 "unexpected shutdown outcome at exit" FALSE FALSE)
+    ams_mel_add_shutdown_wrapper_case(missing-retention 71 "unexpected shutdown outcome at exit" FALSE FALSE)
+
+    # NATIVE-QA-002: every compiled-C contract executable that links the
+    # contract-test facade waits for exit-time provider-unload quiescence
+    # after main returns (see tests/unload_quiescence.c). One shared wrapper,
+    # not a per-test or per-family workaround. NATIVE-QA-007: applied after
+    # the last test executable is declared, so no later target is missed.
+    add_library(ams_mel_test_unload_quiescence STATIC tests/unload_quiescence.c)
+    target_compile_features(ams_mel_test_unload_quiescence PRIVATE c_std_11)
+    set_target_properties(ams_mel_test_unload_quiescence PROPERTIES C_EXTENSIONS OFF)
+    # The wrapper calls into the facade: link it ahead of the facade so GNU ld
+    # with --as-needed (GCC default on Debian) resolves the probe.
+    target_link_libraries(ams_mel_test_unload_quiescence PUBLIC ams_mel::ams_mel_c)
+    ams_mel_warnings(ams_mel_test_unload_quiescence)
+    get_property(ams_mel_all_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    set(ams_mel_unload_wrapped 0)
+    foreach(candidate IN LISTS ams_mel_all_targets)
+        get_target_property(candidate_type ${candidate} TYPE)
+        get_target_property(candidate_links ${candidate} LINK_LIBRARIES)
+        if(candidate_type STREQUAL "EXECUTABLE" AND candidate_links AND
+           "ams_mel::ams_mel_c" IN_LIST candidate_links)
+            target_link_libraries(${candidate} PRIVATE
+                -Wl,--wrap=main ams_mel_test_unload_quiescence)
+            math(EXPR ams_mel_unload_wrapped "${ams_mel_unload_wrapped} + 1")
+        endif()
+    endforeach()
+    message(STATUS "NATIVE-QA-002 unload quiescence wrapper: ${ams_mel_unload_wrapped} executables")
+    include(tests/retained_provider_scenarios.cmake)
 endif()
