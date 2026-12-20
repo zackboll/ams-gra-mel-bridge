@@ -2697,6 +2697,12 @@ private package AMS.MEL_C_API is
       Observation : access Detach_Observation_Handle) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_instrumentation_close_with_result_v1";
 
+   function IR_Track_Close_With_Result
+     (Handle      : access Track_Handle;
+      Result      : access IR_Detach_Result_V1;
+      Observation : access Detach_Observation_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_track_close_with_result_v1";
+
    type IR_Task_Info_V1 is record
       System_Time_NS                                           : Interfaces.Integer_64;
       Request_ID, Action, Precedence_Within_Priority, Priority : Interfaces.Unsigned_32;
