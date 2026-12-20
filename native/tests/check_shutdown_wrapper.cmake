@@ -1,0 +1,12 @@
+execute_process(COMMAND "${program}" "${scenario}" RESULT_VARIABLE status ERROR_VARIABLE log)
+message("${log}")
+if(NOT status STREQUAL expected_status OR NOT log MATCHES "${expected_log}")
+    message(FATAL_ERROR "Unexpected wrapper result: ${status} (expected ${expected_status})")
+endif()
+if(normal_exit AND NOT log MATCHES "fixture normal exit" OR
+   NOT normal_exit AND log MATCHES "fixture normal exit")
+    message(FATAL_ERROR "Unexpected exit handler behavior")
+endif()
+if(NOT expected_retention AND log MATCHES "shutdown fence not established at exit \\(expected retained provider:")
+    message(FATAL_ERROR "Unexpected retention acceptance")
+endif()

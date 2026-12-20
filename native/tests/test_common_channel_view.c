@@ -167,9 +167,11 @@ int main(int argc, char **argv)
         CHECK(ams_mel_test_completion_wait(3, 5, 1U));
         CHECK(ams_mel_test_admission(NULL, 2, &token, NULL, NULL));
         CHECK(ams_mel_ir_stream_close(&stream, NULL, 0, NULL) == AMS_MEL_OK);
+        CHECK(ams_mel_ir_c2_close(&c2, NULL, 0, NULL) == AMS_MEL_OK && !c2);
         CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
         CHECK(dlclose(library) == 0);
         ams_mel_test_common_close(&common);
+        CHECK(count(path, "library_unloaded\n") == 1U);
         CHECK(unlink(path) == 0);
         return 0;
     }
@@ -360,13 +362,14 @@ int main(int argc, char **argv)
     }
     CHECK(active == 0U);
     CHECK(ams_mel_test_admission(NULL, 2, &token, NULL, NULL));
-    if (image && stream) CHECK(ams_mel_ir_stream_close(&stream, NULL, 0, NULL) == AMS_MEL_OK);
+    if (stream) CHECK(ams_mel_ir_stream_close(&stream, NULL, 0, NULL) == AMS_MEL_OK && !stream);
     if (c2) CHECK(ams_mel_ir_c2_close(&c2, NULL, 0, NULL) == AMS_MEL_OK);
     if (session) CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
     if (library) CHECK(dlclose(library) == 0);
     ams_mel_test_common_close(&common);
     CHECK(count(path, image ? "channel_destroyed\n" : "c2_channel_destroyed\n") == (finish ? 0U : 1U));
     if (parent) CHECK(count(path, "library_unloaded\n") == 1U);
+    if (!strcmp(name, "c2-cross")) CHECK(count(path, "library_unloaded\n") == 1U);
     if (finish) {
         CHECK(count(path, "control_destroyed\n") == 0U);
         CHECK(count(path, "manager_destroyed\n") == 0U);

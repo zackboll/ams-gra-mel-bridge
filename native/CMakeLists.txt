@@ -2129,6 +2129,30 @@ if(AMS_MEL_BUILD_TESTS)
     ams_mel_warnings(test_rf_job_user_context)
     add_test(NAME rf-job-user-context COMMAND test_rf_job_user_context)
 
+    add_executable(test_shutdown_wrapper tests/test_shutdown_wrapper.c)
+    target_compile_features(test_shutdown_wrapper PRIVATE c_std_11)
+    set_target_properties(test_shutdown_wrapper PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_shutdown_wrapper PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_shutdown_wrapper PRIVATE
+        ams_mel::ams_mel_c Threads::Threads -Wl,--wrap=ams_mel_shutdown)
+    add_dependencies(test_shutdown_wrapper mock_ir_provider)
+    ams_mel_warnings(test_shutdown_wrapper)
+    function(ams_mel_add_shutdown_wrapper_case scenario status log normal retention)
+        add_test(NAME shutdown_wrapper_${scenario} COMMAND ${CMAKE_COMMAND}
+            "-Dprogram=$<TARGET_FILE:test_shutdown_wrapper>" "-Dscenario=${scenario}"
+            "-Dexpected_status=${status}" "-Dexpected_log=${log}" "-Dnormal_exit=${normal}"
+            "-Dexpected_retention=${retention}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_shutdown_wrapper.cmake")
+        set_tests_properties(shutdown_wrapper_${scenario} PROPERTIES TIMEOUT 45)
+    endfunction()
+    ams_mel_add_shutdown_wrapper_case(drain 0 "fixture bounded fence: established" TRUE FALSE)
+    ams_mel_add_shutdown_wrapper_case(unexpected 71 "fixture bounded fence: timed out" FALSE FALSE)
+    ams_mel_add_shutdown_wrapper_case(expected 0 "shutdown fence not established at exit" TRUE TRUE)
+    ams_mel_add_shutdown_wrapper_case(expected-status 23 "shutdown fence not established at exit" TRUE TRUE)
+    ams_mel_add_shutdown_wrapper_case(error 71 "unexpected shutdown outcome at exit" FALSE FALSE)
+    ams_mel_add_shutdown_wrapper_case(error-status 23 "unexpected shutdown outcome at exit" FALSE FALSE)
+    ams_mel_add_shutdown_wrapper_case(missing-retention 71 "unexpected shutdown outcome at exit" FALSE FALSE)
+
     # NATIVE-QA-002: every compiled-C contract executable that links the
     # contract-test facade waits for exit-time provider-unload quiescence
     # after main returns (see tests/unload_quiescence.c). One shared wrapper,
@@ -2154,4 +2178,5 @@ if(AMS_MEL_BUILD_TESTS)
         endif()
     endforeach()
     message(STATUS "NATIVE-QA-002 unload quiescence wrapper: ${ams_mel_unload_wrapped} executables")
+    include(tests/retained_provider_scenarios.cmake)
 endif()

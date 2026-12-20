@@ -932,3 +932,130 @@ GitHub synthetic merge commit separately. The integrated Alire library build
 passed; the separate clean-checkout Alire smoke is not a claimed pass in
 this ledger. Original Alire qualification for the frozen candidate is
 recorded above.
+
+## R2 — Explicit test retention classification (PR #362)
+
+The independent review found that the old exit wrapper treated a loader
+timeout as permission to pass. A facade loader obligation can instead mean
+temporary ownership or an unexpected leak. The production shutdown, facade
+ABI, mock implementations, and Python/Rust/Ada sources are unchanged from
+`31bf48b98ecd1349d8f8638df6db8b4d19ec55e9`.
+
+### Exit contract and scenario audit
+
+The wrapper first waits at most 30 seconds for the existing test observation
+of completion tasks, `dlclose` and unloading-thread TLS milestones. It does
+not seal that observation yet: an outstanding test-owned Session may still
+need to unload on another thread during shutdown. The wrapper then polls the
+production fence and gives an ordinary timeout the full 30-second bounded
+retry, even when the poll reported loader obligations. It seals the test
+observation only before returning to normal process exit. The production
+fence, not the test observation, proves worker joins. Explicit CTest fixture
+timeouts allow for both bounded wrapper waits.
+
+Only an exact scenario declaration plus `AMS_MEL_TIMEOUT` with the facade's
+outstanding-loader diagnostic can take the retained path. The declaration is
+independent of the diagnostic; the latter only distinguishes a live loader
+obligation from a worker-only timeout. The retained path reports that the
+fence was **not** established. Hard errors, worker-only timeouts after the
+bounded retry, and an unexpectedly clean shutdown for a declared retained
+scenario fail. The wrapper preserves a nonzero original test status and uses
+`_Exit(70)` or `_Exit(71)` for an otherwise successful test that did not meet
+its exit contract. It does not force unload or suppress sanitizer reporting.
+
+The audit compared the 1,543 original CTest entries and their executable
+links, the retained diagnostics from two earlier configurations, a fresh
+full Debug run of the frozen PR, and the corresponding scenario bodies.
+There are 122 wrapped executables after adding the regression fixture.
+`native/tests/retained_provider_scenarios.cmake` is the registry for exact
+CTest names and retention reasons. Its declarations cover injected post-send
+failure, uncertain detach or Buffer cleanup, RF callback residency, never-ready
+futures, and throwing RF shutdown. Ordinary entries clear any inherited test
+override. The compound C2 test declares its parent-only fail-safe controls
+after the clean subprocesses. RF Job v1 declares both its named retaining
+children and its parent's throwing shutdown; v2, pointing and TX group tests
+declare only the validated retaining child branches. Forked negative controls
+that deliberately call `_exit` still bypass the main wrapper; no fence is
+claimed for them. The CTest inventory and per-case logs are in `build/qa007/r2`.
+
+The frozen Debug run passed 1,543/1,543 and emitted the old loader-based
+acceptance line in 273 cases. Two of those were not intentional:
+`common_c2-cross` left the Image stream open, and `common_image-cross-reverse`
+left the C2 owner open. Both reached shutdown with the secondary public owner
+still live and failed the first strict run. Their test bodies now close the
+secondary owner and require the mock unload marker. Neither is on the
+retention list. The final Debug run reports named retention in the other 271
+original CTest entries (including expectations set only in subprocesses).
+The CTest `retained-provider` label covers 266 original entries plus five
+wrapper controls; the five original compound entries with in-test declarations
+are accounted for separately.
+The initial strict Debug and GCC TSan logs remain intact; the first cut also
+identified declarations that were too broad for compound tests with clean
+parent or child processes. These were narrowed to the exact internal paths.
+
+### Affected-input requalification
+
+- GCC Debug (`cmake --build`, `ctest -R` on wrapper and affected fixtures,
+  then full `ctest -j12 --output-on-failure`): focused **23/23**, full
+  **1,550/1,550**, exit 0. Seven new compiled-C subprocess controls check a
+  real Session released only on the bounded retry, a persistent unlisted
+  Session, explicit retention, nonzero original status in both retained and
+  failed-fence paths, an injected hard error carrying loader text, and an
+  expectation whose graph actually drains. The persistent test checks that
+  the wrapper requested 30 seconds and then uses a real 20 ms test deadline
+  to avoid adding 30 seconds to every run. The parent checks exact child
+  statuses, messages, and whether normal exit handlers ran.
+- GCC Release (separate Ninja tree, `ctest -j16 --output-on-failure`):
+  **1,550/1,550**, exit 0. An additional focused check with a deliberately
+  inherited retention environment value passed 6/6, verifying that ordinary
+  CTest cases cannot opt out through the invoking shell's environment.
+- Tests-disabled production shutdown against the unchanged mock fixtures:
+  **25/25** with available pidfds and **25/25** with forced `EINVAL` fallback;
+  the syscall witness counted 273 successful opens or 273 forced failures,
+  respectively. No change to the production inputs, public ABI, or the three
+  authorized GLIBC imports. A matched tests-disabled GCC Release comparison
+  against the R1 Release facade confirmed 392 matching versioned exports,
+  identical GLIBC imports, SONAME and version definitions. The preliminary
+  unmatched Release-versus-Debug comparison found configuration-dependent
+  imports and was not used as compatibility evidence. No new glibc-floor
+  runtime claim.
+- Exact-base MEL delta against `111f16f83c82def1054195770ec60afc9e60950b`
+  and strict report generation: exit 0, all delta counters zero, byte-identical
+  qualification ledger (`1fdae1a77607def9d4def90ef5aff424353ee0bb40ac46e0a0408abb9ec68caf`).
+  The R2 CMake checkpoint preserves all 11 affected IDs. No versioned export,
+  historical baseline or coverage status was amended. R1 language and
+  documentation results carry forward for unchanged inputs.
+  The first coverage regression suite tracked-copy control ran before the new
+  task record had been added to the Git index, so that control's copied tree
+  lacked the new evidence and correctly refused the modified scopes.
+
+### GCC TSan inventory
+
+Both isolated builds used GCC 14.2 Debug with `-O0 -g1 -fno-omit-frame-pointer
+-fno-sanitize-recover=all -fsanitize=thread`. Runs used available pidfds,
+`setarch x86_64 -R`, `TSAN_OPTIONS=halt_on_error=1`, `ctest -j16` and preserved
+JUnit outputs. Both exited 8. The frozen PR ran **1,518/1,543** passing; R2
+ran **1,527/1,550** passing. Both observed eight race failures, five RF
+guard-page failures, five mock-origin thread leaks, four forked-child
+thread-leak failures, and the `rf-job-interval-event-controls` timeout (the
+fixture timeout allowance changed from 30 s to 90 s). The sets of cases need
+not match within a class. The two completion-worker leak reports accompanied
+by the old loader line in the frozen PR were
+`ir_camera_command_c2_finish_failure` and
+`comms_metadata_scheduling_scheduling-deferred-detach`. Both passed the R2
+run with explicit retained-provider diagnostics: neither established the
+fence. This is not evidence of a fixed join or equivalent frequency. Both
+formerly leaked cross-family test fixtures passed without a retention line.
+
+All three previously reported focused retained-graph cases passed this
+inventory **with** explicit retention and **without** a proven fence.
+`ir_c2_contract` reported a mock-origin thread leak in both matched inventories;
+the earlier probe/`setenv` race remains documented separately. A seven-case
+`--repeat until-fail:10` check confirmed that retained-graph leak reports are
+still observable: the frozen PR passed 4/7, and R2 passed 5/7. CameraCommand
+finish failure and Stacked ticket failure reported completion-worker leaks
+on both; Stacked deferred detach failure reported one on the frozen PR only.
+This stop-on-first-failure sample is not a rate comparison. The old
+114/118 and 107/109 focused counts and all historical sanitizer failures
+remain unchanged. No suppression, new fallback TSan qualification or
+LeakSanitizer qualification is claimed. **F1 remains `PARTIALLY_CORRECTED`.**
