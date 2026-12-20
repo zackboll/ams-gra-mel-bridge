@@ -50,6 +50,94 @@ const RICH_REPORT: ams_mel_ir::IrstTrackReport = IrstTrackReport {
 };
 const REPORT: TrackMetadataEvent = TrackMetadataEvent::IrstTrackReport(RICH_REPORT);
 
+// The annotated types also verify that both safe crate paths name the same values.
+fn rich_candidate(stack_frame_index: u16) -> ams_mel_ir::CandidateObjectMessage {
+    let header: ams_mel_ir::CandidateObjectHeader = CandidateObjectHeader {
+        number_of_cos: 3,
+        stack_frame_index,
+        cfar: 1.5309e-7_f32,
+        validity_flag_bitfield: 0xa5c3,
+        tov_utc_ns: -4_433_221_100_998_877,
+        hot_regions: [
+            (HotRegionType::Flare, [1111, 2222, 3333, 4444, 5555]),
+            (HotRegionType::Solar, [6666, 7777, 8888, 9999, 10111]),
+            (HotRegionType::Mask, [12222, 13333, 14444, 15555, 16666]),
+        ]
+        .map(
+            |(kind, [size, top, left, right, bottom]): (ams_mel_ir::HotRegionType, _)| {
+                let region: ams_mel_ir::HotRegion = HotRegion {
+                    kind,
+                    size,
+                    top,
+                    left,
+                    right,
+                    bottom,
+                };
+                region
+            },
+        )
+        .to_vec(),
+    };
+    let inertial_state: ams_mel_ir::SensorInertialState = SensorInertialState {
+        system_time_ns: -1_122_334_455_667_788,
+        q_xyzw: Quaternion {
+            x: 0.125,
+            y: -0.25,
+            z: 0.375,
+            w: -0.5,
+        },
+        q_ecef_xyzw: Quaternion {
+            x: -0.625,
+            y: 0.75,
+            z: -0.875,
+            w: 1.125,
+        },
+        sensor_position: Directional {
+            x: 1_234_567.25,
+            y: -2_345_678.5,
+            z: 3_456_789.75,
+        },
+        sensor_velocity: Directional {
+            x: -11.125,
+            y: 22.25,
+            z: -33.375,
+        },
+        uncertainties: Uncertainty {
+            sensor_uncertainties: 0xc0ffee01,
+            platform_uncertainties: 0xdeadbe02,
+        },
+    };
+    let candidate_objects: Vec<ams_mel_ir::CandidateObject> = (0..3)
+        .map(|index| {
+            let n = f64::from(index);
+            let sensor_relative_unit: ams_mel_ir::Directional = Directional {
+                x: 0.1 + n,
+                y: -0.2 - n,
+                z: 0.3 + n,
+            };
+            CandidateObject {
+                system_time_ns: -1_000_000_000_000 - i64::from(index) * 7,
+                detection_category: 0x11110000 + index,
+                sensor_index: 0x22220000 + index,
+                subpixel: RowCol {
+                    row: 100.5 + n,
+                    column: 200.25 + n,
+                },
+                intensity: 3000.125 + n,
+                sensor_relative_unit,
+                signal_to_interference_ratio: 40.5 + n,
+                signal_to_noise_ratio: -50.75 - n,
+            }
+        })
+        .collect();
+    let _: &ams_mel_ir::Uncertainty = &inertial_state.uncertainties;
+    CandidateObjectMessage {
+        header,
+        inertial_state,
+        candidate_objects,
+    }
+}
+
 fn fixture(scenario: &str) -> (Session, TrackChannel) {
     let session = Session::open(provider(), scenario, "").unwrap();
     let track = open(&session, &config());
@@ -248,10 +336,7 @@ fn mixed_after_parents() {
     track.close().unwrap();
     retired(); // neither live receiver nor its queued values keep the provider loaded
     assert!(stream.is_open());
-    assert_eq!(
-        stream.receive(0).unwrap(),
-        TrackMetadataEvent::Unsupported(UnsupportedTrackMetadataKind::CandidateObjectMessage)
-    );
+    let candidate = stream.receive(0).unwrap();
     let snapshot: ams_mel_ir::TrackMetadataEvent = stream.receive(0).unwrap();
     assert_eq!(
         stream.receive(0).unwrap(),
@@ -263,7 +348,59 @@ fn mixed_after_parents() {
     counters(&stream, 4, 0, 0);
     stream.close().unwrap();
     assert_eq!(report, REPORT);
+    assert_eq!(
+        candidate,
+        TrackMetadataEvent::CandidateObjectMessage(rich_candidate(0xbeef))
+    );
     assert_eq!(snapshot, TrackMetadataEvent::RequestSystemTrackData(RICH));
+}
+
+fn candidate_mock(case: &str) {
+    let scenario = match case {
+        "track-metadata-candidate-overflow" => "track-candidate-overflow",
+        "track-metadata-candidate-null" => "track-candidate-null",
+        "track-metadata-candidate-too-many" => "track-candidate-too-many",
+        "track-metadata-candidate-refused" => "track-candidate-register-not-supported",
+        _ => unreachable!(),
+    };
+    let (session, mut track) = fixture(scenario);
+    if scenario.ends_with("not-supported") {
+        error(
+            track.open_metadata(2).unwrap_err(),
+            ErrorKind::ProviderFailed,
+            "CandidateObjectMessage callback registration failed",
+        );
+        expect_duplicate(&mut track);
+        assert_registrations([1, 1, 0, 0]);
+    } else {
+        // Request and PreProc may refuse; successful Open does not expose those results.
+        let mut stream = track.open_metadata(2).unwrap();
+        assert_registrations([1; 4]);
+        if scenario.ends_with("overflow") {
+            counters(&stream, 6, 4, 0);
+            let snapshots = [stream.receive(0).unwrap(), stream.receive(0).unwrap()];
+            expect_status(stream.receive(0), ErrorKind::Timeout);
+            stream.close().unwrap();
+            track.close().unwrap();
+            session.close().unwrap();
+            retired();
+            for (snapshot, index) in snapshots.into_iter().zip(0..2) {
+                assert_eq!(
+                    snapshot,
+                    TrackMetadataEvent::CandidateObjectMessage(rich_candidate(index))
+                );
+            }
+            return;
+        }
+        counters(&stream, 1, 0, 1);
+        expect_status(stream.receive(0), ErrorKind::Timeout);
+        track.close().unwrap();
+        expect_status(stream.receive(0), ErrorKind::StreamStopped);
+        stream.close().unwrap();
+    }
+    track.close().unwrap();
+    session.close().unwrap();
+    retired();
 }
 
 fn report_capacity(case: &str) {
@@ -414,6 +551,7 @@ pub(super) fn run(case: &str) {
         "track-metadata-zero" | "track-metadata-null" => zero_and_null(case),
         "track-metadata-mixed" => mixed_after_parents(),
         "track-metadata-independent" => independence(),
+        _ if case.starts_with("track-metadata-candidate-") => candidate_mock(case),
         "track-metadata-requests" => outstanding_requests(),
         "track-metadata-report-capacity-one" | "track-metadata-report-capacity-two" => {
             report_capacity(case)
@@ -424,7 +562,7 @@ pub(super) fn run(case: &str) {
         "track-metadata-report-detach-fail" => report_after_failed_detach(),
         "track-metadata-example" => {
             example::run(&provider()).unwrap();
-            assert_registrations([1, 0, 1, 1]);
+            assert_registrations([1; 4]);
             assert_eq!(count("library_unloaded"), 1);
         }
         _ => registration(case),
@@ -460,6 +598,18 @@ fn track_metadata_registration_results() {
 fn track_metadata_mixed_after_parents() {
     check_child("track-metadata-mixed");
     check_child("track-metadata-example");
+}
+
+#[test]
+fn track_metadata_candidate_regression() {
+    for case in [
+        "track-metadata-candidate-overflow",
+        "track-metadata-candidate-null",
+        "track-metadata-candidate-too-many",
+        "track-metadata-candidate-refused",
+    ] {
+        check_child(case);
+    }
 }
 
 #[test]
