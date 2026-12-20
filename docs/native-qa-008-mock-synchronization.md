@@ -24,7 +24,7 @@ the TSan `halt_on_error` setting makes absence of a second report inconclusive.
 | Mock-provider data race | 5 | `comms_metadata_health_concurrent`, `comms_metadata_image_concurrent`, `comms_metadata_stacked_concurrent`, `comms_metadata_acquisition_concurrent`: concurrent writes to `MockCommonComms::bind`. `comms_metadata_scheduling_scheduling-pending`: `MockCommonComms` erases a shared red-black tree node while `MockC2Channel` accesses the same registry during independent deferred cleanup. This instance of the previously unclassified Scheduling report is attributable to the test mock. |
 | Mock-provider thread ownership leak | 5 | `ir_stream_contract` (`release-throw`, Image `enable` producer), `ir_c2_contract` (Mode post-send failure producer), `ir_navigation_contract` (post-send failure producer), `ir_instrumentation_contract` (post-send failure producer), `ir_track_system_response_contract` (deferred-detach refusal, response producer). All five report a finished `std::thread` created by the mock, not a timed pthread join in the facade. |
 | Test diagnostic or instrumentation race | 1 | `image_checkout_wait-close`: waiter reads the test's `receiver` pointer slot while Close exchanges that slot. This is the historical checkout F4 case, excluded here. F-R1-3 (completion logger versus C2 test environment mutation) was not sampled in this inventory. |
-| Provider unload/destructor synchronization | 2 | `rf-job-request-v2`, `rf-job-pointing`: RF mock static map deallocation during loader initialization/finalization versus prior `MockC2MEL` destructor updating the map under its mutex. This is a distinct RF mock teardown signature (historical F4); the IR F-R1-1 receipt destructor was not sampled. Do not infer a production loader defect or count either as fixed. |
+| Provider unload/destructor synchronization | 2 | `rf-job-request-v2`, `rf-job-pointing`: destruction of the RF mock's static `c2_owner_observations` vector versus a prior `MockC2MEL` destructor updating the observations under `job_cleanup_mutex`. The diagnostic is in the vector's deallocation, not a map. This is a distinct RF mock teardown signature (historical F4); the IR F-R1-1 receipt destructor was not sampled. Do not infer a production loader defect or count either as fixed. |
 | Intentional retained graph | 4 | `ir_instrumentation_detach_result_refusal`, `ir_instrumentation_detach_result_deferred-throw`, `ir_instrumentation_detach_result_uncertain`, `ir_instrumentation_detach_result_uncertain-early`: wrapper rejected `AMS_MEL_TIMEOUT` with outstanding loader references. The test explicitly verifies timeout and absence of unload, but the four tests were missing from the merged QA-007 manifest. Correct the exact declarations, not the wrapper predicate. |
 | Forked-child exit behavior | 4 | `rf-product-rx-negative-no-library-pin`, `rf-product-rx-negative-no-exact-lvalue`, `rf-product-rx-negative-old-close-order`, `ir_image_control_contract`: child reports an unjoined facade worker, exits with TSan failure instead of the expected child status, and the parent rejects the status. No change to child-exit semantics. |
 | Production defect | 0 | No new production defect established by these logs. |
@@ -84,16 +84,17 @@ This is not the candidate matrix or a complete sanitizer qualification.
 
 ### Completed pre-integration campaign
 
-- GCC Release: 1,576/1,576. The GCC Debug driver selected a partial-target
-  build tree and did not provide a valid full run. GCC ASan, UBSan and TSan
+- GCC Release: 1,576/1,576. The GCC Debug driver reused a partial-target
+  tree and loaded a facade without test-only symbols; it did not provide a
+  valid full run. GCC ASan, UBSan and TSan
   focused: 800/800 each (40 cases per repetition, 20 repetitions).
 - Full GCC TSan: 1,564/1,576. None of the five IR mock races, five IR mock
   thread leaks, or four missing-retention diagnostics recurred. The 12
-  residuals were `rf-job-tx-groups` (same RF static-map destructor/write
+  residuals were `rf-job-tx-groups` (same RF static-vector destructor/write
   signature as the two different baseline RF jobs), `image_checkout_wait-close`
   (F4), `rf-job-interval-event-controls` (unclassified timeout), and the
   same four child-exit and five RF guard-page cases listed above. This is
-  not evidence that either RF static-map race was fixed.
+  not evidence that the RF static-observation race was fixed.
 - All Clang builds stopped on a missing trailing newline in the retirement
   header. Production shutdown configuration pointed at a partial tree with no
   RF DSO; the ABI comparison lacked the candidate library. The repository
@@ -105,3 +106,26 @@ This is not the candidate matrix or a complete sanitizer qualification.
   executed zero test methods. This was not a GNATdoc or enhancer failure.
   The full documentation build had not run. Recovery installs the repository
   pins with `sh docs/tools/install_docs_toolchain.sh` in this worktree.
+
+### Integrated recovery
+
+Unchanged main `22126177e2bf171f08bd7838a99f3a94d87a618a` passed
+strict validation and the self-delta. Reconstructing its first parent
+`8b3074b5` yielded the two expected Scheduling detach limitation edits,
+with no regressions, promotions, qualification, denominator, or exclusion
+changes. The exact historical replay from `9b078ec6` at #366's merge
+`dbe14a96` exited 0 and reproduced the three Rust representation changes.
+The validator intentionally rejects that exact historical base when later
+tasks are also present. The integrated candidate's delta against
+`22126177` passed without changes to coverage decisions.
+
+Runtime recovery started from `4da7ed7d`, tree
+`e09b5a1a6fb6488557dd27c6a08a0bda5f2cdad2`. The full GCC Debug and
+Release and Clang Debug runs each passed 1,601/1,601. Tests-disabled Release
+shutdown passed 25/25 on both paths. The witness recorded 273 successful
+thread-pidfd opens on the ordinary path and 273 failed opens on the forced
+`EINVAL` fallback, with no opposite outcomes. Compared to the same build
+from current main, 394 versioned public exports, the SONAME
+`libams_mel_c.so.0`, GLIBC symbol imports, and `.text` were identical;
+neither library exported test symbols. The remaining recovery results and
+exact invocations are retained separately under `build/qa008/recovery`.
