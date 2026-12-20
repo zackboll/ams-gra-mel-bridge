@@ -294,6 +294,44 @@ separate the unsupported addition or seek explicit migration review.
   `python3 scripts/freeze_mel_python_migration.py`). Task
   records are never edited; forged, dropped or rewritten records fail.
 
+### Composable evidence for shared native sources and the Ada C API
+
+On a checkout with the MEL-INTEGRATION-001 source inventory, use
+`python3 scripts/mel_scopes.py <path>` on the four paths below. The `sources`
+schema and the stable operation/representation IDs in `affected` are unchanged.
+Use the full unit label. Check changed and newly added units against your
+branch's base; attest each relevant unit in your own task record and retain
+all affected IDs whenever you replace a prior review. `['baseline']` means
+there is no prior *task checkpoint for that unit*. When there are existing
+task tips, name all incomparable tips for a changed unit.
+
+| Path | Unit | Also review |
+| --- | --- | --- |
+| `native/CMakeLists.txt` | `cmake.target.<target>` / `cmake.test.<registration template>` | `@cmake-context` for shared setup, helpers, multi-target commands and includes; retain any affected included files as separate evidence. |
+| `native/tests/mock_provider.cpp` | `mock:<lexical owner>.<class or function>` | Attest each touched fixture family, shared helper and `@mock-context` when changed. Complete classes contain bodies and data; globals with initialization stay in context. |
+| `native/include/ams_mel/abi.h` | `cabi:<declaration>` | Reference relevant records, aliases, enum groups and constants as well as the prototype; review `@cabi-context` for shared directives, macro definitions and linkage. |
+| `ada/src/ams-mel_c_api.ads` | `ada-decl:<lowercase name>` | Reference relevant types and imports with their aspects; `@ada-decl-context` covers package configuration. Other Ada specs are unaffected. |
+
+The inventory is a separately pinned projection of an independently reviewed
+Git revision. Frozen whole-file guards and merged task records remain
+immutable; the exact reviewed file tips are checked before their unit
+inventory is used. Do not write a new `file` checkpoint for an adopted path
+or change the inventory to satisfy a stale fingerprint. `--legacy` prints
+the old fingerprints for historical diagnostics. No new source may disappear
+into a parser fallback: every extracted unit, including shared context, must
+be unchanged or have an explicit current checkpoint; missing units fail.
+Moving an identity or retiring a test requires reviewed migration, not an
+unrelated successor. Overlapping reviews with different fingerprints and
+contradictory stable-ID decisions still need explicit resolution.
+
+This is lexical evidence, not a CMake evaluator, compiler, link checker or
+fixture dependency analyzer. Review calls, includes, headers, properties,
+macro effects, type dependencies and order-dependent shared setup. Retain
+existing C tests, Ada validation, Rust `abi:` closures, Python `decl:`
+closures and `export:` identities as applicable. The mechanism cannot grant
+qualification or change catalog coverage on its own. See the
+[MEL-INTEGRATION-001 qualification](../mel-integration-001-composable-evidence.md).
+
 ## Reporting
 
 `aggregates.json` pools complete operation cells over three times the applicable

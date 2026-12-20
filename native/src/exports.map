@@ -230,6 +230,7 @@ AMS_MEL_0.1 {
         ams_mel_ir_scheduling_enable;
         ams_mel_ir_scheduling_get_capabilities;
         ams_mel_ir_scheduling_close;
+        ams_mel_ir_scheduling_close_with_result_v1;
         ams_mel_ir_scheduling_execute_task_ack_open;
         ams_mel_ir_scheduling_execute_task_ack_receive;
         ams_mel_ir_scheduling_execute_task_ack_get_counters;

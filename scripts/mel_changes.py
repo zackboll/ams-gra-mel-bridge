@@ -9,6 +9,8 @@ import mel_abi_migration as migration
 import mel_python_abi as python_abi
 import mel_python_migration as python_migration
 import mel_rust_abi as rust_abi
+import mel_scopes
+import mel_scoped_migration as scoped_migration
 
 CHANGES = DOC / 'changes'
 BASE = '0583557467a1afd7211df0199f0edc3169d8133a'
@@ -19,13 +21,14 @@ INPUT_SHA = '03896768832902e27380d483acfb7a05a4207148430a0924288145efdfb6fc81'
 def frozen(root):
     files = [p for p in (root / DOC).rglob('*') if p.is_file() and
              not p.is_relative_to(root / CHANGES) and p != root / DOC / 'methodology.md'
-             and p != root / migration.FILE and p != root / python_migration.FILE]
+             and p not in (root / migration.FILE, root / python_migration.FILE, root / scoped_migration.FILE)]
     files.extend(root / p for p in (ir.COVERAGE, ir.REPORT, ir.REVIEW, ir.REFERENCE, ir.EVIDENCE))
     require(all(p.resolve() == p for p in files), 'unsafe baseline input')
     hashes = {str(p.relative_to(root)): sha(p.read_bytes()) for p in files}
     require(sha(json.dumps(hashes, sort_keys=True).encode()) == INPUT_SHA, 'immutable MEL baseline changed')
     migration.read(root)
     python_migration.read(root)
+    scoped_migration.read(root)
 
 
 def read(folder):
@@ -65,19 +68,20 @@ def lineage(key, nodes):
     return ancestors, nodes.keys() - set().union(*ancestors.values())
 
 
-def tip(key, nodes, *, shared_source=False, declaration=False):
+def tip(key, nodes, *, shared_source=False, declaration=False, retain_affected=False):
     """A fork has no winner until a node explicitly joins all competing tips."""
     ancestors, leaves = lineage(key, nodes)
-    if declaration:
+    if declaration or retain_affected:
         def review(name):
-            return {k: nodes[name][k] for k in ('sha256', 'dependencies')}
+            return ({k: nodes[name][k] for k in ('sha256', 'dependencies')} if declaration
+                    else nodes[name]['sha256'])
 
         # Changing a signature or dependency must explicitly join previous
         # reviews and cover their affected IDs, not just refresh a digest.
         for name, node in nodes.items():
             for earlier in ancestors[name] - {'baseline'}:
                 require(review(name) == review(earlier) or set(nodes[earlier]['affected']) <= set(node['affected']),
-                        'ABI revalidation omits previously affected IDs: '+str(key))
+                        ('ABI' if declaration else 'source')+' revalidation omits previously affected IDs: '+str(key))
         first = review(min(leaves))
         require(all(review(n) == first for n in leaves), f'contradictory evidence for {key}: {sorted(leaves)}')
         return first
@@ -162,9 +166,11 @@ def resolve(tasks, records, root):
                 require(name not in checkpoints[key], 'duplicate source checkpoint: '+str(key))
                 checkpoints[key][name] = entry
                 task_sources[name].append(entry)
+    scoped_migration.check_units(root, checkpoints)
     decisions = {key: (tip(key, nodes), nodes) for key, nodes in cells.items()}
     sources = {key: tip(key, nodes, shared_source=True,
-                        declaration=key[0] == rust_abi.PATH or key[0] in python_abi.PATHS)
+                        declaration=key[0] == rust_abi.PATH or key[0] in python_abi.PATHS,
+                        retain_affected=key[0] in mel_scopes.COMPOSABLE and key[1] != 'file')
                for key, nodes in checkpoints.items()}
     selected = {}
     for key, (name, nodes) in decisions.items():

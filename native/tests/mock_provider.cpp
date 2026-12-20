@@ -2285,6 +2285,11 @@ bool common_metadata_scenario(const std::string& scenario)
            scenario == "registration020-scheduling-complete" ||
            track_buffer_metadata(scenario) || scenario == "stack-listener:rich";
 }
+void route_common_comms(CommonCommsRoutes& routes, unsigned destination,
+                        const irmel::ChannelCommsTestRep& report)
+{
+    if (!routes.publish(destination, report)) throw std::runtime_error("missing mock comms destination");
+}
 class MockCommonComms {
 public:
     explicit MockCommonComms(unsigned family) : family_{family} {}
@@ -4419,8 +4424,7 @@ public:
         if (scenario_ == "completion-scale" || scenario_ == "comms-high-held" || scenario_ == "common-meta-disable019-pending")
             return held_request(std::move(response), 2);
         if (common_metadata_scenario(scenario_)) {
-            if (scenario_ != "common-meta-future-only" && !routes->publish(request.getChannelID(), *response))
-                throw std::runtime_error("missing mock comms destination");
+            if (scenario_ != "common-meta-future-only") route_common_comms(*routes, request.getChannelID(), *response);
             if (scenario_ == "common-meta-scheduling-pending") return held_request(std::move(response), 2);
         }
         else if (auto callback = comms_callback_.load()) (*callback)(*this, response.get());
@@ -7440,6 +7444,7 @@ public:
     explicit MockSchedulingChannel(std::string scenario) : scenario_{std::move(scenario)} {}
     ~MockSchedulingChannel() override
     {
+        if (scenario_ == "sched-detach056e-boundaries") c2_send_boundary(13U);
         if (performance_producer_.joinable()) performance_producer_.join();
         {
             std::lock_guard lock{performance_registry_mutex};
@@ -7532,6 +7537,7 @@ public:
     Return enable() override
     {
         record("scheduling_enabled");
+        if (scenario_ == "sched-detach056e-example") (void)mock_completion_release_family(1U, 1U);
         if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         if (complete_consumer()) complete_metadata();
         if (scenario_.starts_with("registration020-")) {
@@ -7583,7 +7589,8 @@ public:
         }
         if (scenario_ == "sched-disable-throw")
             throw std::runtime_error("mock Scheduling disable exception");
-        return scenario_ == "sched-disable-fail" ? Return::Fail : Return::Success;
+        return scenario_ == "sched-disable-fail" || scenario_ == "sched-detach056e-return-fail"
+            ? Return::Fail : Return::Success;
     }
     irmel::ChannelCapability getCapabilities() const override
     {
@@ -8790,8 +8797,23 @@ public:
     Return detachChannel(std::shared_ptr<irmel::Channel> channel) override
     {
         if (instance_ == "stacked-detach056-boundaries" || instance_ == "c2-detach056b-boundaries" ||
-            instance_ == "health-detach056c-boundaries" || instance_ == "instr-detach056d-boundaries")
+            instance_ == "health-detach056c-boundaries" || instance_ == "instr-detach056d-boundaries" ||
+            instance_ == "sched-detach056e-boundaries")
             c2_send_boundary(14U);
+        if (!detach_failed_ && (instance_.starts_with("sched-detach056e-return-") ||
+                               instance_ == "sched-detach056e-throw")) {
+            if (!std::dynamic_pointer_cast<MockSchedulingChannel>(channel)) std::abort();
+            detach_failed_ = true;
+            record("channel_detach_failed");
+            if (instance_.ends_with("throw")) throw std::runtime_error("mock Scheduling detach exception");
+            if (instance_.ends_with("fail")) return Return::Fail;
+            if (instance_.ends_with("bad-pointer")) return Return::BadPointer;
+            if (instance_.ends_with("not-supported")) return Return::NotSupported;
+            if (instance_.ends_with("not-implemented")) return Return::NotImplemented;
+            if (instance_.ends_with("unknown")) return static_cast<Return>(0x80000051U);
+            if (instance_.ends_with("max")) return static_cast<Return>(UINT32_MAX);
+            std::abort();
+        }
         if (!detach_failed_ && (instance_.starts_with("instr-detach056d-return-") ||
                                instance_ == "instr-detach056d-throw")) {
             if (!std::dynamic_pointer_cast<MockInstrumentationChannel>(channel)) std::abort();

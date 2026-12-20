@@ -20,6 +20,8 @@ import mel_inventory as inv
 import mel_reports as reports
 import mel_review
 import mel_rf_audit as rf
+import mel_scoped_migration as scoped_migration
+import mel_scoped_migration as scoped_migration
 from mel_inventory import ROOT, DOC, LANGS, load, sha, ir
 
 
@@ -129,7 +131,9 @@ class Integration(unittest.TestCase):
         (self.root / path).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / path, self.root / path)
         shutil.copyfile(ROOT / DOC / 'scopes.json', self.root / DOC / 'scopes.json')
-        for path in (migration.FILE, migration.PATH, python_migration.FILE, *python_abi.PATHS):
+        extra = ((scoped_migration.FILE, *scoped_migration.read(ROOT)) if scoped_migration.PIN else ())
+        for path in (migration.FILE, migration.PATH, python_migration.FILE, *python_abi.PATHS,
+                     scoped_migration.FILE, *scoped_migration.read(ROOT)):
             (self.root / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, self.root / path)
         for lang in LANGS:

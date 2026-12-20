@@ -46,14 +46,19 @@ ams_mel_expect_retained_provider("uncertain or refused detach retains channel an
     ir_camera_command_c2_finish_failure ir_camera_command_image_finish_failure
     ir_camera_protect_finish_failure ir_erase_finish_failure
     ir_health_detach_result_deferred-throw ir_health_detach_result_refusal ir_health_detach_result_uncertain
-    ir_instrumentation_detach_result_refusal ir_instrumentation_detach_result_deferred-throw
-    ir_instrumentation_detach_result_uncertain ir_instrumentation_detach_result_uncertain-early
     ir_scheduling_execute_task_ack_pending-detach-fail
+    ir_scheduling_detach_result_refusal ir_scheduling_detach_result_deferred-throw
+    ir_scheduling_detach_result_uncertain ir_scheduling_detach_result_uncertain-early
     ir_scheduling_foundation_open-detach-fail ir_scheduling_foundation_open-exception-detach-fail
     ir_scheduling_prioritized_detach-fail ir_scheduling_scan_detach-fail ir_scheduling_stare_detach-fail
     ir_scheduling_task_executing_pending-detach-fail ir_scheduling_track_detach-fail
     ir_stacked_foundation_deferred-detach-fail ir_stacked_foundation_open-detach-fail
     ir_stacked_foundation_open-exception-detach-fail ir_stacked_foundation_ticket-fail)
+
+ams_mel_expect_retained_provider("deferred Instrumentation detach refused or threw after consuming the owner"
+    ir_instrumentation_detach_result_refusal ir_instrumentation_detach_result_deferred-throw)
+ams_mel_expect_retained_provider("injected Instrumentation claim bookkeeping failure retains the graph before or after Close"
+    ir_instrumentation_detach_result_uncertain ir_instrumentation_detach_result_uncertain-early)
 
 ams_mel_expect_retained_provider("failed registered-buffer cleanup or uncertain release retains storage and provider"
     channel_buffer_registration_acquisition_disable-failed channel_buffer_registration_acquisition_enable-failed

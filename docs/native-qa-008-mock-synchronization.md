@@ -66,12 +66,14 @@ the TSan `halt_on_error` setting makes absence of a second report inconclusive.
 
 ## Coverage and integration
 
-The frozen main's coverage validator rejects the two live
+The frozen main's coverage validator rejected the two live
 `native/CMakeLists.txt#file` tips `irmel-ada-056d` and
-`native-qa-007-r2-retention`. PR #366 owns the baseline join; this task must
-not duplicate it. PR #367 overlaps native CMake, the IR mock, the retention
-manifest, and coverage lineage. Final coverage validation and delivery must
-use the merged predecessors. No coverage promotion is proposed.
+`native-qa-007-r2-retention`. PR #366 supplied the baseline join, #369
+adopted composable source evidence, and #367 added Scheduling detach
+outcomes. The integration uses the scoped CMake and mock units and preserves
+the merged Instrumentation and Scheduling retention declarations, with no
+duplicate entries or rewritten historical task records. No coverage
+promotion is proposed.
 
 ## Qualification state
 
@@ -79,3 +81,27 @@ Development GCC Debug focused run: **11/11** (Comms concurrency and
 independence, C2 contract, concurrent mock unload). Earlier incomplete-target
 and failing development attempts are retained in `build/qa008/log`.
 This is not the candidate matrix or a complete sanitizer qualification.
+
+### Completed pre-integration campaign
+
+- GCC Release: 1,576/1,576. The GCC Debug driver selected a partial-target
+  build tree and did not provide a valid full run. GCC ASan, UBSan and TSan
+  focused: 800/800 each (40 cases per repetition, 20 repetitions).
+- Full GCC TSan: 1,564/1,576. None of the five IR mock races, five IR mock
+  thread leaks, or four missing-retention diagnostics recurred. The 12
+  residuals were `rf-job-tx-groups` (same RF static-map destructor/write
+  signature as the two different baseline RF jobs), `image_checkout_wait-close`
+  (F4), `rf-job-interval-event-controls` (unclassified timeout), and the
+  same four child-exit and five RF guard-page cases listed above. This is
+  not evidence that either RF static-map race was fixed.
+- All Clang builds stopped on a missing trailing newline in the retirement
+  header. Production shutdown configuration pointed at a partial tree with no
+  RF DSO; the ABI comparison lacked the candidate library. The repository
+  isolation failure and Python failures were not qualification passes.
+  Alire build and run exited zero before integration.
+- `make test-documentation-source` reached `GeneratedSourceTests.setUpClass`
+  and failed while exporting the Git-sourced API Map: the exact same
+  `native/CMakeLists.txt#file` contradiction as the frozen baseline. It
+  executed zero test methods. This was not a GNATdoc or enhancer failure.
+  The full documentation build had not run. Recovery installs the repository
+  pins with `sh docs/tools/install_docs_toolchain.sh` in this worktree.

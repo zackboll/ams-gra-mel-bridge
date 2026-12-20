@@ -1,0 +1,31 @@
+{
+  "task": "mel-coverage-003-cmake-lineage-repair",
+  "evidence": "docs/mel-coverage-003-cmake-lineage-repair.md",
+  "reason": "Join the two independently merged whole-file CMake checkpoints without changing the integrated source or any coverage decision.",
+  "qualification": "Source evidence only: Git history and whole-file digest, including both sets of existing test registrations. No new runtime or ABI qualification.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "file",
+      "sha256": "2a70222fea469a4f944307cbcee14a134c878f21f475a043f9090a814d194ce0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "irmel-ada-056d",
+        "native-qa-007-r2-retention"
+      ]
+    }
+  ]
+}

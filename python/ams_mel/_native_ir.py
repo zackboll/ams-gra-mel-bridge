@@ -1323,6 +1323,10 @@ ams_mel_ir_scheduling_exec_abort.restype = ctypes.c_int32
 ams_mel_ir_scheduling_close = _LIBRARY.ams_mel_ir_scheduling_close
 ams_mel_ir_scheduling_close.argtypes = [ctypes.POINTER(IrSchedulingHandle), CharPointer, ctypes.c_size_t, SizePointer]
 ams_mel_ir_scheduling_close.restype = ctypes.c_int32
+
+ams_mel_ir_scheduling_close_with_result_v1 = _LIBRARY.ams_mel_ir_scheduling_close_with_result_v1
+ams_mel_ir_scheduling_close_with_result_v1.argtypes = [ctypes.POINTER(IrSchedulingHandle), ctypes.POINTER(IrDetachResultV1), ctypes.POINTER(IrDetachObservationHandle)]
+ams_mel_ir_scheduling_close_with_result_v1.restype = ctypes.c_int32
 # IRMEL-ADA-012 private ABI mirrors only, no safe Python reception.
 class IrExecuteTaskAckV1(ctypes.Structure): _fields_ = [("command_id", ctypes.c_uint32), ("request_id", ctypes.c_uint32)]
 IrSchedulingAckMetadataHandle = ctypes.c_void_p
@@ -2050,6 +2054,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_track_list_request_wait",
     "ams_mel_ir_track_list_request_close",
     "ams_mel_ir_scheduling_close",
+    "ams_mel_ir_scheduling_close_with_result_v1",
     "ams_mel_ir_image_candidate_open",
     "ams_mel_ir_image_candidate_preproc_open",
     "ams_mel_ir_image_los3d_open",

@@ -4,6 +4,7 @@ import re
 
 import check_ir_api_coverage as ir
 from mel_inventory import require, sha
+import mel_rust_enums
 
 STATES = {'represented', 'partial', 'not_represented', 'unverified', 'inaccessible_upstream', 'not_applicable'}
 SENTINELS = {'MaxExclusive', 'MAXEXCLUSIVE', 'NumTaskTypes'}
@@ -196,6 +197,9 @@ def validate(lang, rows, records, legacy, audits, sources):
                     target = spec['facets'][f]['target']
                     require(target in public and target.replace('_','').lower() == text.lower(), 'RF enum: '+text)
         elif lang in ('python', 'rust'):
+            if lang == 'rust' and t['repository'] in ('common', 'ir') and t['kind'].startswith('enum'):
+                mel_rust_enums.validate(spec, facets(t), sources, complete)
+                continue
             if lang == 'python' and t['kind'].startswith('enum'):
                 fields = binding_fields(lang, spec, sources, enum=True)
                 targets = [f['target'] for f in spec['facets'].values() if f['state'] == 'represented']
