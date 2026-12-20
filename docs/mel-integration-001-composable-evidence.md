@@ -116,6 +116,19 @@ review records, no additional join, and rejection if a lane's checkpoint is
 missing. These are lexical controls, not changed runtime tests or new runtime
 qualification claims.
 
+The full `make test-policy` passed (103 IR tests, 116 MEL tests, and all
+remaining policy and documentation-control groups). Both historical replay
+pairs reproduced the ledger hashes above. The follow-on control passed as
+part of the full suite and independently under `python3 -W error -m unittest`.
+
+Pinned `make test-documentation-source` passed all 11 source-epoch tests
+with GNAT 16.1.0, GNATdoc 26.0.0, the pinned GPRbuild crate and enhancer
+0.1.8, and Rustdoc 1.98.1. It ran from R1 commit `f35f052e`; the only
+subsequent changes are the disposable Git test-helper fix and this task
+note. The generated API Map was byte-identical in the source-epoch fixture
+and a separate Git export after the test-helper fix. No local runtime or
+sanitizer campaigns were started; hosted requirements remain unchanged.
+
 The integrated worktree also passed the official exact-main delta: zero
 changed declarations, regressions, denominator, exclusion, qualification or
 limitation changes, and no new decision records. The ledger SHA-256 remains
