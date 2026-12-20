@@ -687,3 +687,248 @@ is acceptable for this task. The original strict comparison and subsequent
 two-symbol comparison both remain recorded as failures. This acceptance is
 not a change to a repository-wide compatibility gate. Runtime tests and
 relocation checks used glibc **2.41**; glibc **2.34** was not run.
+
+## Delivery integration and qualification disposition
+
+Main advanced through PR #351 to `add665b5e85594e5be14a67f195f0eafcb7935a7`
+(tree `e6635346da8a9041d5f43704cecea13fab245273`). It was incorporated by
+ordinary merge `c0b88e62daebfcf3760638b6c58c7b384b3d3276`. The candidate for
+the affected-input run was `0d3e6846750ce6cb9759a978300af87f2c2eded3`
+(tree `fb52f391286d31e8235d1ba536321c715f8b348a`). The final fetch before
+delivery review found the same main commit and tree; no further integration
+or requalification was triggered. No branch was pushed, and there is no
+delivered HEAD/tree, PR, synthetic merge identity, or hosted CI result.
+
+The merge changed the shared native mock and native, Ada and Python tests,
+not production retirement, the wrapper, the production regression source,
+or public headers. The task's CMake checkpoint now follows `native-qa-006`
+and covers the union of its four affected IDs and the existing seven. The
+merged fingerprint is
+`4420dff046da5e7aaf14c0f14394603e6b7d7add99684696433a64413bd1694d`.
+The other six task checkpoints, historical records and validators were not
+changed. Exact-main reconstruction ran through the normal coverage path;
+the main and candidate ledgers were byte-identical, SHA-256
+`e6f18a65a4e403493983ebf47cc9b19b6fb856f38c7cda4699b6a8607d153304`.
+
+| Gate | Exit | Result |
+|---|---:|---|
+| Exact-main strict validation; candidate `make check-mel-api-coverage`; `MEL_BASE=origin/main make check-mel-api-coverage-delta`; ledger comparison; `make test-policy` | 0 each | No changed declarations, regressions, denominator or exclusion changes, unverified promotions, qualification changes or limitation changes. |
+| Native GCC/Clang Debug and Release builds and full CTest | 0 each | 1,522/1,522 in all four configurations; 120 wrapped executables per build. |
+| Tests-disabled production build and shutdown regression, available pidfds and forced EINVAL | 0 each | 25/25 on each path. Witness: 273 successful opens with pidfds available, 273 failed opens with EINVAL forced, and no opposite outcomes. Both paths used the same Linux 6.12.122 host, not separate kernel installations. |
+| Focused GCC ASan and UBSan builds and CTest | 0 each | 118/118 each, including the updated Image/Track fixtures. ASan had leak detection disabled. |
+| Focused GCC TSan build and CTest | 0 / 8 | 114/118 passed; four diagnostics classified below. |
+| Tests-disabled GCC Release builds and task-authorized ABI comparison | 0 each | 391 identical versioned exports, unchanged headers, version definitions and SONAME, no test-only exports or RPATH/RUNPATH. Exactly the three authorized direct GLIBC additions and no removals; floor unchanged at `GLIBC_2.34`. `ldd -r -v` resolved both builds on glibc 2.41; no glibc 2.34 runtime test. Earlier strict exit 1 is not overwritten. |
+| `make check` | 0 | Build isolation, production 25/25, native 1,522/1,522, Ada format/tests and repository checks passed. |
+| `make test-python` | **2** | Native prerequisite passed, then Python ran 1,502 tests with one failure; `unittest` exited 1. Delivery blocker below. |
+| `make test-rust`; `alr -n -C ada build`; `alr -n -C ada/tests run` | 0 each | Rust: 1,178 passed, 19 ignored. Alire smoke: 54 `PASS:` lines. |
+| Pinned documentation build and `make test-documentation-source` | 0 each | Build: 5,786/5,798 documented, 127 informational warnings; source tests: 11/11 in 1,815.992 seconds. Both used the repository's pinned documentation environment. |
+
+The campaign ran once. `build/qa007/log/delivery/qualification.out` ended in
+`NATIVE-QA-007-RESUME-QUALIFICATION-DONE` (SHA-256
+`1e58ee3723ee00debb4afa2696d17501a2ea70808f3b85f33b94e000468af571`). The
+per-gate logs and `summary.txt` remain beside it. Older inventories and
+probes establish historical behavior only; the full sanitizer inventories,
+20-repeat campaigns and join probes were not rerun. The 107/109 focused GCC
+TSan result above is the prior run, not this run's 114/118. The historical
+GCC counts remain 567 → 15 thread-leak failures and 582 → 31 total failures.
+
+### Focused GCC TSan: four retained failures
+
+| Scenario | Current diagnostic and prior evidence | Classification |
+|---|---|---|
+| `ir_c2_contract` | The probe reads the `AMS_MEL_TEST_LIFETIME_LOG` environment string at `completion_probe.hpp:71`; the main thread updates the environment through `setenv` at `test_ir_c2.c:1419`. The original unmodified `0b90cc0` GCC baseline recorded the same probe-versus-`setenv` race in `build/qa007/log/q/rr-base-gcc-tsan-ir_c2_contract-17.log`; IRMEL-ADA-056B's main run also recorded that race class. | Pre-existing test-instrumentation race. Not the separate mock-provider thread leak also seen historically in this executable. |
+| `ir_c2_detach_result_ticket-fail` | A finished KeepAlive worker remained unjoined at exit. The case checks refused deferred detach and intentional retention; the exit fence reports outstanding loader references. The same scenario and worker-creation path reported a thread leak in IRMEL-ADA-056B's Clang TSan run before QA-007, including the first invocation of its focused repeat. See its qualification note and retained `tsan-c2-rep10.log`. | Previously observed completion-worker leak in a deliberately retained graph case. No successful join misaccounted for here. |
+| `ir_stacked_foundation_deferred-detach-fail` | The KeepAlive worker in `scenario_pending_both` is finished but unjoined after a refused deferred detach with no retry owner. The wrapper reports outstanding loader references. The original unmodified GCC baseline (`base-gcc-tsan-full.xml`) reported a leak for the same scenario and KeepAlive creation path; it was also seen in the diagnostic join-primitive comparison. | Pre-existing worker leak in an ownership-retention scenario. The fence did not succeed; this is not fallback join accounting. |
+| `ir_stacked_foundation_ticket-fail` | Finished KeepAlive worker from `scenario_detach_ticket`; the test checks `CLEANUP_RETAINED` and refused detach, and the wrapper reports outstanding loader references. The same case and creation path reported a thread leak on unmodified main in the earlier IRMEL-ADA-056B Clang TSan comparison (`main-san-tsan.run.log`). | Previously observed worker leak in a deliberately retained graph case; no successful fence or missed accounting of a completed join. |
+
+The three retained-graph cases passed their test-body assertions but failed
+CTest under TSan. The retirement path does not override retention or force
+unload; the wrapper emits the refused-fence diagnostic. In these test cases,
+the explicit refusal and retention assertions give evidence beyond that
+diagnostic. Earlier observed failures establish that these mechanisms are
+not new to QA-007; they do not establish identical frequency or scheduling
+on the exact incorporated main. The prior candidate's successful invocations
+of the three cases do not establish baseline equivalence. None of the four
+reports demonstrates a missed **successful** pidfd join, and none is counted
+as a pass. F1 remains **PARTIALLY_CORRECTED**. The older-kernel timed-join
+accounting gap, separate mock-worker failures, forked-child `_exit` behavior,
+and other outstanding sanitizer findings remain as recorded above. No full
+TSan or LeakSanitizer qualification is claimed.
+
+### Delivery blocker: ordinary Python regression gate
+
+`build/qa007/log/delivery/python.log` records one failure in
+`CommonChannelTests.test_multiple_views_are_independent_and_weak`, C2 subtest.
+`assert_expired` completed, so the expired view's calls returned the expected
+failure statuses. The subsequent exact lifecycle-log comparison at
+`python/tests/test_common_channel.py:197` failed: after the
+`library_unloaded` snapshot, it saw a second `completion_owner_destroyed_2`,
+plus `safe_owner_destroyed_2` and `worker_return_boundary_2`, in addition to
+the two expected rejected-request destruction events. It did not see another
+provider dispatch. The extra lines are completion probes and are consistent
+with an earlier CommsTest worker finishing after the test's unload marker.
+That marker is not a worker-retirement fence. This explains the assertion's
+shape, but does not prove how often baseline or candidate can produce it.
+
+No retained exact-main reproduction of this Python failure was found. The
+unchanged test and earlier passing runs are not proof that the candidate's
+scheduling changes are unrelated. **Delivery is blocked** by the failed
+ordinary Python gate and unresolved baseline attribution. Preserve the
+failure and compare the focused C2 weak-view case on the exact main and
+candidate under matched conditions before deciding whether a test-observation
+fix or a candidate correction is required. No additional campaign or rerun
+was started, and no gate was waived.
+
+## R1 — Python lifecycle observation
+
+### Frozen comparison
+
+The comparison used the exact main and candidate identified above, with clean
+detached sources and separate build directories. Both used GCC/G++ 14.2.0,
+Ninja Debug, `AMS_MEL_BUILD_TESTS=ON`, the same mock-provider source, and Python
+3.13.5 with `-W error`. The original `test_multiple_views_are_independent_and_weak`
+method was run in 100 fresh processes on each side, alternating the first side
+between iterations. The method exercised C2 and Image as written. A local
+observer copied the complete lifetime trace before each subtest's log could be
+removed, without changing the test assertions. The per-process timeout was
+25 seconds. Both sides passed **100/100**. Neither reproduced the assertion
+failure, and the result is not a basis to infer equal failure rates or timing.
+The original failing log was not rerun, replaced or invalidated. Copies of it
+and the uncommitted pre-R1 ledger are under `build/qa007/r1`, with hashes in
+`frozen.sha256`. The bounded driver, per-process output and lifetime logs are
+retained there; `compare.tsv` has SHA-256
+`c9a5623a766391eee3219c6c23ccb95b1481d53b88580e728c2ccf6d33cfdc24`.
+
+### Contract and correction
+
+- A weak View owns a consumption handle, not the channel or Session; its
+  handle can remain open after the source closes. It must not pin the provider,
+  and its operations must fail closed when the source is gone. An earlier
+  admitted request can still own a provider graph until completion cleanup.
+- `library_unloaded` is a mock static destructor's marker **inside** `dlclose`,
+  not evidence that `dlclose` returned. See the NATIVE-QA-002 ownership analysis
+  and its `worker-unload` case, which has previously demonstrated an unload
+  marker before worker retirement. The result returned by Wait is a cached
+  result, not a pthread join. The actual join guarantee is provided separately
+  by successful `ams_mel_shutdown`, as specified in `native/include/ams_mel/abi.h`
+  and NATIVE-QA-003.
+- `complete_comms` consumes the future and exits the provider-result scope
+  before finishing the channel claim. `run_comms_worker` then reaches the
+  facade-only return probe; the task's last input owner writes the final-owner
+  probes. If the main thread drops the remaining Session reference in this
+  interval, unload may be observed before any of those tail diagnostics. Both
+  frozen revisions have this ownership order and contain no join on the
+  ordinary request/channel/Session Close path. The recorded extra events match
+  this allowed order. Their source and ownership, not just the absence of new
+  dispatch, establish that the specific assertion was invalid. The comparative
+  frequency remains unknown.
+
+The Python test now observes unload while the View is still open, then uses
+the existing non-sealing test probe to wait for the prior completion tasks
+and their diagnostics before starting the exact post-expiration comparison.
+The observer is bounded at 5 seconds and does not stand in for the production
+fence. The no-prior-requests path still requires unload at Session Close with
+no waiting. Teardown must report the channel destruction and unload exactly
+once, in order. Only the named facade completion diagnostics are allowed
+after the unload marker and before the stable snapshot. The rejected
+KeepAlive, CommsTest and Capabilities checks, exact two rejected-owner events,
+and no activity on repeated View Close still apply. A deterministic log test
+accepts the original facade-only tail and rejects late dispatch, duplicate or
+missing unload, and reversed control/manager destruction. The Python test
+and its structured checkpoint have no public API or coverage-status change.
+Both corrected focused tests passed against both isolated frozen builds.
+No production, native fixture, or sanitizer suppression was changed to fix
+the assertion, and the original failed gate was not waived.
+
+### Current-main integration
+
+Main advanced to `111f16f83c82def1054195770ec60afc9e60950b`
+(tree `d339671d40339bad1fd7217bbfab057b081ffa45`) through PRs #360 and #361.
+It was integrated by ordinary merge `340eca995b4808be687ba286917eeb7ad9ae75fc`.
+The integrated inputs including both coverage records are
+`82e4b8c6cf3861b6b41cab5570357c9bab70dcb8`
+(tree `6238e7086218b7926f2d55a12d7d24a972059786`). The Health work adds an
+upstream production export and changes the shared mock and CMake tests;
+the Rust Track metadata work is inherited from main. The QA-007 CMake
+checkpoint now follows `irmel-ada-056c`, preserves all 11 affected IDs, and
+pins `dcff5073dfb96bebc8acd0f8764e26dbb2876f9133b1110cf60b12a890bef66c`.
+The first exact-base delta check rejected the changed frozen Python test
+scope before its new evidence checkpoint was recorded (exit 2). With the
+reviewed checkpoint in place, the exact-base delta passed with no changes.
+Both tests-disabled GCC Release builds have 392 matching versioned exports,
+no public-header or map changes relative to the new base, and exactly the
+same three accepted GLIBC imports, no removals and a 2.34 floor. Relocation
+checks ran on glibc 2.41 only. The new export count reflects upstream Health,
+not a QA-007 ABI change.
+
+Fresh exact-main and integrated coverage ledgers are byte-identical (SHA-256
+`1fdae1a77607def9d4def90ef5aff424353ee0bb40ac46e0a0408abb9ec68caf`). GCC Debug
+CTest passed 1,543/1,543. The tests-disabled production shutdown suite passed
+25/25 on each path (273 successful pidfd opens, or 273 forced failures,
+respectively). The tests and source changes inherited from main do not
+modify QA-007's shutdown, wrapper or production regression sources. The
+original sanitizer matrix was not restarted; the four findings above and
+F1 **PARTIALLY_CORRECTED** remain in force. There is no new full TSan or
+LeakSanitizer claim.
+
+Preserved R1 failed attempts in `build/qa007/r1`:
+
+- `integrated-python.log`: native prerequisite passed 1,543/1,543 and the
+  corrected weak-view test passed. The full Python suite exited 2 at the
+  Make level after 19 failures in 1,503 tests. Eighteen were child imports
+  with an invalid/partial ELF facade while the shared test tree was being
+  rebuilt. One `stacked-keepalive-throw` child reported SIGABRT with empty
+  output. This separate signature predates QA-007: NATIVE-QA-006 reproduced
+  it on unchanged `6bbbfe03` (2/30) and its candidate (3/30), and
+  IRMEL-ADA-053 independently reproduced it with immutable DSOs. A focused
+  R1 check of the historical Stacked child passed 30/30 on each frozen
+  revision; that does not disprove the existing failure or tie this specific
+  abort to the concurrent rebuild. No Stacked fix or waiver was applied.
+- `rust.log`: initial exit 101 from undefined RF symbols during linking to
+  the shared build directory. Both symbols are present in the final
+  immutable facade. `cargo test --offline --locked --manifest-path
+  rust/Cargo.toml --workspace` with a separate Cargo target directory and
+  the immutable facade/provider copies passed (1,189 passed, 19 ignored).
+- `ada.log`: initial Ada regression link could not find `-lams_mel_c` while
+  the build-isolation check also used the production tree.
+- `alire-smoke.log`: Alire refused the manually overridden existing
+  `AMS_MEL_TEST_PROVIDER_DIR` environment variable before running a test.
+  The next attempt in the shared tree also failed during binding because
+  GNAT 14 and GNAT 16 objects had been written to the same build directories.
+- `docs-build.log`: the docs tool correctly rejected the dirty ledger
+  in the working checkout. Pinned `docs_ci.py build` succeeded from the
+  clean `82e4b8c6` checkout, including its internal manifest verification:
+  5,790/5,802 documented elements and 127 informational warnings. Manifest
+  SHA-256 `6fb823a524e277e420342a53aa4739f642ad828c59d597dc1aac27f78be6ff3a`
+  binds that source, not a later ledger-only commit.
+
+The corrected integrated focused tests passed **4/4**. The full Python gate
+with the immutable facade and mock copies (`make -o test-native
+TEST_TREE=<immutable fixture directory> test-python`, after the native
+prerequisite had passed) exited **0**: **1,503/1,503** in 143.220 seconds,
+including byte-compilation. This resolves the C2 weak-view assertion blocker
+without waiving the original failure or claiming to have fixed the unrelated
+Stacked subprocess intermittency. Build-tree isolation, Ada formatting and
+the changed-declaration documentation check also passed. The direct Ada
+regression against the rebuilt facade and immutable mock included the
+production-linked example for immediate and deferred StackedImage, C2, and
+Health detach. The original pinned
+documentation-source suite remains evidence for the earlier integrated run;
+it was not restarted as part of the Python correction.
+
+A local negative control injected `comms_sent` only after the expired-view
+calls returned their correct errors. The exact post-expiration comparison
+failed both C2 and Image subtests, demonstrating that diagnostics from real
+new dispatch cannot be hidden by the corrected snapshot boundary. This
+temporary control did not alter the tracked test or provider.
+
+`make test-policy` passed after both reviewed checkpoints were in place.
+The full corrected Python log SHA-256 is
+`8d7348a89c91155cb8cd01981e56c4e47c11b2280db90b4ef534be904bf28e1d`;
+the earlier R1 Python attempt is retained under SHA-256
+`44f5c01f8768e5bbd5258407990c0485f8dee96ee35a3428bc350524b241e7c3`.
+The manual-review handoff binds the final ledger commit, delivered tree and
+GitHub synthetic merge commit separately. The integrated Alire library build
+passed; the separate clean-checkout Alire smoke is not a claimed pass in
+this ledger. Original Alire qualification for the frozen candidate is
+recorded above.
