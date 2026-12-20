@@ -1,7 +1,7 @@
 {
   "task": "irmel-ada-056c",
   "evidence": "docs/irmel-ada-056c-health-detach-outcomes.md",
-  "reason": "Qualify the typed Health family without promoting Control detach; advance the mock-provider source checkpoint from the reconciled main lineage.",
+  "reason": "Qualify the typed Health family without promoting Control detach; advance the shared mock-provider and native test-registration checkpoints from the NATIVE-QA-006 lineage.",
   "qualification": "Process-isolated C11 and compiled public-only Ada against synthetic mock providers; no physical provider interoperability.",
   "changes": [
     {
@@ -177,7 +177,7 @@
     {
       "path": "native/CMakeLists.txt",
       "unit": "file",
-      "sha256": "a556a53e4c1ab680591f276d114443719d7a939af9c8852b7330978a2c200096",
+      "sha256": "8ac2ff15db4e9bf84c2080ef962fb1fca285676d7fdfcef2659f17a0ac313a0d",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
         "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
@@ -185,10 +185,14 @@
         "ir:operation:ams::iface::irmel::Channel::disable()",
         "ir:operation:ams::iface::irmel::Channel::enable()",
         "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
-        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
       ],
       "predecessors": [
-        "irmel-ada-056b"
+        "native-qa-006"
       ]
     },
     {
@@ -644,7 +648,7 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "file",
-      "sha256": "f3f9fb11762538194d0e58adf20826c7fec2f1053dd86d560dc538779550f040",
+      "sha256": "b9d16a62ed3f92a2a4f1f9f3984d99a208ea18aaff59323707e4fd918062db68",
       "affected": [
         "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
         "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
@@ -661,19 +665,27 @@
         "ir:operation:ams::iface::irmel::Channel::enable()",
         "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
         "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
         "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
         "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
         "ir:profile:Higher-bit-depth monochrome",
         "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
         "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
         "ir:type:ams::iface::irmel::ImageType",
         "ir:type:ams::iface::irmel::PixelFormat",
         "ir:type:ams::iface::irmel::SensorNavState",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
       "predecessors": [
-        "mel-coverage-mock-provider-lineage"
+        "native-qa-006"
       ]
     },
     {

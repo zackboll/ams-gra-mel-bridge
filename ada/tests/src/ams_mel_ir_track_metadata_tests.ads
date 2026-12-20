@@ -5,5 +5,7 @@ package AMS_MEL_IR_Track_Metadata_Tests is
      (Message : AMS.MEL.IR.Track.Metadata.Candidate_Object_Message; Context : String);
    procedure Check_Rich_PreProc
      (Message : AMS.MEL.IR.Track.Metadata.Candidate_Object_PreProc_Message; Context : String);
+   procedure Check_Hot_Region_Domain
+     (Message : AMS.MEL.IR.Track.Metadata.Candidate_Object_PreProc_Message; Context : String);
    procedure Run (Provider_Path : String);
 end AMS_MEL_IR_Track_Metadata_Tests;
