@@ -19,6 +19,8 @@ mod comms_metadata;
 mod disable;
 #[path = "../../ams-mel-ir/examples/track_foundation.rs"]
 mod example;
+#[path = "ir_track/metadata.rs"]
+mod metadata;
 
 const CASE: &str = "AMS_MEL_RUST_TRACK_CASE";
 const LOG: &str = "AMS_MEL_TEST_LIFETIME_LOG";
@@ -613,6 +615,7 @@ fn child() {
         "rejections" => provider_rejections(),
         "retained-rollback" => retained_attach_rollback(),
         "retained-deferred" => retained_deferred_detach(),
+        _ if case.starts_with("track-metadata-") => metadata::run(&case),
         _ if case.starts_with("comms-metadata-") || case == "retained-comms-metadata" => {
             comms_metadata::run(&case)
         }
@@ -630,16 +633,20 @@ fn child() {
         _ => lifecycle_failure(&case),
     }
     for event in [
-        "track_report_registered",
-        "track_candidate_object_registered",
-        "track_candidate_object_preproc_registered",
-        "track_request_system_track_data_registered",
         "track_system_track_data_response_sent",
         "track_data_update_sent",
     ] {
         assert_eq!(count(event), 0, "{event}");
     }
-    if !case.starts_with("comms-metadata-") && case != "retained-comms-metadata" {
+    if !case.starts_with("track-metadata-") {
+        for event in metadata::REGISTRATIONS {
+            assert_eq!(count(event), 0, "{event}");
+        }
+    }
+    if !case.starts_with("comms-metadata-")
+        && case != "retained-comms-metadata"
+        && case != "track-metadata-independent"
+    {
         assert_eq!(count("common_comms_registration"), 0);
     }
     println!("TRACK_CHILD_COMPLETE {case}");

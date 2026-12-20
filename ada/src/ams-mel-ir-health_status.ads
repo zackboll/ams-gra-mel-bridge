@@ -77,6 +77,20 @@ package AMS.MEL.IR.Health_Status is
    --  @exception Provider_Error Disable/detach or native cleanup failure; a retained handle may
    --  require explicit cleanup retry.
 
+   procedure Close_With_Result
+     (Channel     : in out Health_Channel;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation);
+   --  Follow the lifecycle and receiver teardown rules of Close and report this
+   --  attempt's detach and independent cleanup outcomes. Refusal or a provider
+   --  throw can leave a handle for explicit retry; registration guards reject
+   --  without changing admission. An observation never retains provider resources
+   --  and cannot cancel or retry admitted work.
+   --  @param Channel Typed owner; serialize against all its public operations.
+   --  @param Result Owned snapshot of this Close, not updated later.
+   --  @param Observation Initially empty. Populated only for deferred cleanup.
+   --  @exception Provider_Error The observation slot is occupied or could not be reserved.
+
 private
    type Health_Config is record
       Channel, Platform : UCI_ID;

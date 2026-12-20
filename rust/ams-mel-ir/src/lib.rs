@@ -246,7 +246,10 @@ pub use ir_scheduling::{
     SCHEDULING_TRACK_TARGET_CAPACITY,
 };
 pub use ir_stacked::{StackedChannel, StackedConfig};
-pub use ir_track::{TrackChannel, TrackConfig};
+pub use ir_track::{
+    RequestSystemTrackData, TrackChannel, TrackConfig, TrackMetadataCounters, TrackMetadataEvent,
+    TrackMetadataStream, UnsupportedTrackMetadataKind,
+};
 
 const DIAGNOSTIC_CAPACITY: usize = 4096;
 const WAIT_DIAGNOSTIC_CAPACITY: usize = 512;

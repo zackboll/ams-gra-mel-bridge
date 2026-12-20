@@ -40,6 +40,8 @@ class AbiTests(unittest.TestCase):
              [pointer(_native_ir.IrStackedHandle), pointer(raw), pointer(handle)]),
             (_native_ir.ams_mel_ir_c2_close_with_result_v1,
              [pointer(_native_ir.IrC2Handle), pointer(raw), pointer(handle)]),
+            (_native_ir.ams_mel_ir_health_close_with_result_v1,
+             [pointer(_native_ir.IrHealthHandle), pointer(raw), pointer(handle)]),
             (_native_ir.ams_mel_ir_detach_observation_read_v1, [handle, ctypes.c_uint32, pointer(raw)]),
             (_native_ir.ams_mel_ir_detach_observation_close_v1, [pointer(handle)]),
         ):

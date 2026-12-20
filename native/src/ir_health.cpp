@@ -9,6 +9,7 @@
 #include "internal/channel_comms_metadata.hpp"
 #include "internal/ir_nuc.hpp"
 #include "internal/ir_lf_status.hpp"
+#include "internal/ir_detach_observation.hpp"
 #include <cstdio>
 
 #include <irmel/library/health-status/HealthStatusChannel.h>
@@ -257,6 +258,7 @@ template<class Build> void callback(const std::shared_ptr<MetadataState>& state,
 
 enum class Lifecycle { Attached,Enabling,Enabled,Disabling,Failed,Closed };
 struct HealthState {
+    std::shared_ptr<void> deferred_detach; // Result cell only, taken by final cleanup.
     bool lf_advertised{};
     std::shared_ptr<LfStatusState> lf_status;
     ams_mel_common::BufferRegistrations application_buffers;
@@ -281,16 +283,62 @@ bool inspect_health(HealthState& state)
     return std::find(types.begin(), types.end(), irmel::ChannelType::HealthAndStatus) != types.end();
 }
 
-bool cleanup(const std::shared_ptr<HealthState>& state,bool retain_orphan)
+bool cleanup_recorded(const std::shared_ptr<HealthState>& state, bool retain_orphan,
+                      ams_mel_ir_detach_result_v1& result, std::shared_ptr<void>& deferred)
 {
+    const auto publish = [&](std::uint32_t cleanup_state) noexcept {
+        result.cleanup_state = cleanup_state;
+        if (deferred) {
+            // Result publication cannot interrupt or retry provider cleanup.
+            try { ams_mel::internal::publish_detach(deferred, result); } catch (...) {}
+        }
+    };
     std::shared_ptr<irmel::Channel> channel;std::shared_ptr<MetadataState> metadata;std::shared_ptr<NucState> nuc;bool disable=false;
-    {std::lock_guard lock{state->mutex};if(state->requests!=0U)return false;if(state->cleanup_started)return !state->channel;state->cleanup_started=true;channel=state->channel;metadata=state->metadata;nuc=state->nuc;disable=state->enable_attempted;}
+    {
+        std::lock_guard lock{state->mutex};
+        if (retain_orphan) deferred = std::move(state->deferred_detach);
+        result.disable_failed = state->disable_failed;
+        if (state->requests != 0U || state->cleanup_started) {
+            // This path cannot attribute an outcome to this Close.
+            result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+            publish(AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN);
+            return state->requests == 0U && !state->channel;
+        }
+        state->cleanup_started = true;
+        channel = state->channel;
+        metadata = state->metadata;
+        nuc = state->nuc;
+        disable = state->enable_attempted;
+    }
     if (state->lf_status) state->lf_status->await_copy();
     if(nuc)nuc->deactivate();
     if(metadata){std::lock_guard lock{metadata->mutex};if(metadata->lifecycle==MetadataLifecycle::Active)metadata->lifecycle=MetadataLifecycle::Inactive;}
-    bool ok=!state->disable_failed;if(disable&&channel){try{if(channel->disable()!=irmel::Return::Success)ok=false;}catch(...){ok=false;}}
-    state->disable_failed=!ok;
-    bool detached=!channel;if(channel){try{detached=state->session->control->detachChannel(channel)==irmel::Return::Success;}catch(...){detached=false;}}
+    bool ok = !result.disable_failed;
+    if (disable && channel) {
+        try { if (channel->disable() != irmel::Return::Success) ok = false; }
+        catch (...) { ok = false; }
+    }
+    result.disable_failed = !ok;
+    if (!ok) {
+        std::lock_guard lock{state->mutex};
+        state->disable_failed = true;
+    }
+    bool detached = !channel;
+    if (channel) {
+        result.detach_state = AMS_MEL_IR_DETACH_IN_PROGRESS;
+        publish(AMS_MEL_IR_DETACH_CLEANUP_PENDING);
+        try {
+            const auto returned = state->session->control->detachChannel(channel);
+            result.detach_state = AMS_MEL_IR_DETACH_RETURNED;
+            result.provider_return = static_cast<std::uint32_t>(returned);
+            detached = returned == irmel::Return::Success;
+        } catch (...) {
+            result.detach_state = AMS_MEL_IR_DETACH_EXCEPTION;
+        }
+        publish(AMS_MEL_IR_DETACH_CLEANUP_PENDING);
+    } else {
+        result.detach_state = AMS_MEL_IR_DETACH_NO_ATTEMPT;
+    }
     if (!detached) {
         // Publish sticky failure before allowing a retry. An entered callback
         // may still be parked in the live provider; do not drain it here.
@@ -301,6 +349,7 @@ bool cleanup(const std::shared_ptr<HealthState>& state,bool retain_orphan)
         if (retain_orphan) retain_failed(state);
         std::lock_guard lock{state->mutex};
         state->cleanup_started = false;
+        publish(AMS_MEL_IR_DETACH_CLEANUP_RETAINED);
         return false;
     }
     {std::lock_guard lock{state->mutex};state->health.reset();state->channel.reset();state->lifecycle=Lifecycle::Closed;state->enable_attempted=false;}channel.reset();
@@ -311,8 +360,51 @@ bool cleanup(const std::shared_ptr<HealthState>& state,bool retain_orphan)
         if (!ok) state->comms_metadata->deactivate(true);
         state->comms_metadata->drain();
     }
+    publish(ok ? AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED : AMS_MEL_IR_DETACH_CLEANUP_FAILED);
     return ok;
 }
+
+bool cleanup(const std::shared_ptr<HealthState>& state, bool retain_orphan,
+             ams_mel_ir_detach_result_v1 *immediate = nullptr)
+{
+    std::shared_ptr<void> deferred;
+    auto recorded = ams_mel::internal::detach_pending;
+    auto& result = immediate ? *immediate : recorded;
+    result.detach_state = AMS_MEL_IR_DETACH_PENDING;
+    try {
+        return cleanup_recorded(state, retain_orphan, result, deferred);
+    } catch (...) {
+        if (result.detach_state == AMS_MEL_IR_DETACH_PENDING ||
+            result.detach_state == AMS_MEL_IR_DETACH_IN_PROGRESS)
+            result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+        result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
+        if (deferred) {
+            try { ams_mel::internal::publish_detach(deferred, result); } catch (...) {}
+        }
+        throw;
+    }
+}
+
+// Bookkeeping failed before cleanup took the cell. Keep the existing emergency
+// retention policy; neither observation nor its abandonment can finish a claim.
+void abandon_deferred(const std::shared_ptr<HealthState>& state) noexcept
+{
+    try {
+        std::shared_ptr<void> deferred;
+        auto result = ams_mel::internal::detach_pending;
+        {
+            std::lock_guard lock{state->mutex};
+            deferred = std::move(state->deferred_detach);
+            if (deferred) result.disable_failed = state->disable_failed;
+        }
+        result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+        result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
+        if (deferred) ams_mel::internal::publish_detach(deferred, result);
+    } catch (...) {
+        // The cell keeps its last published value if publication itself fails.
+    }
+}
+
 bool finish_health_request(const std::shared_ptr<HealthState>& state) noexcept
 {
     try {
@@ -331,6 +423,7 @@ bool finish_health_request(const std::shared_ptr<HealthState>& state) noexcept
         return !close_now || cleanup(state, true);
     } catch (...) {
         retain_failed(state);
+        abandon_deferred(state);
         return false;
     }
 }
@@ -561,14 +654,21 @@ extern "C" ams_mel_status_t ams_mel_ir_health_metadata_event_close(ams_mel_ir_he
 {
     const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!event||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{delete std::exchange(*event,nullptr);return AMS_MEL_OK;}catch(...){return AMS_MEL_INTERNAL_ERROR;}}
 
-extern "C" ams_mel_status_t ams_mel_ir_health_close(
-    ams_mel_ir_health **health, char *out, std::size_t capacity, std::size_t *required) noexcept
+namespace {
+ams_mel_status_t close_health(
+    ams_mel_ir_health **health, char *out, std::size_t capacity, std::size_t *required,
+    ams_mel_ir_detach_result_v1 *observed = nullptr,
+    ams_mel_ir_detach_observation **observation = nullptr) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
     if (!health || (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
     auto *owner = *health;
     if (!owner) return AMS_MEL_OK;
+    ams_mel_ir_detach_result_v1 ignored{};
+    auto& result = observed ? *observed : ignored;
+    result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_REJECTED;
+    ams_mel::internal::DetachObservationOwner ticket;
     try {
         auto state = owner->state;
         bool now;
@@ -577,12 +677,23 @@ extern "C" ams_mel_status_t ams_mel_ir_health_close(
         {
             std::lock_guard lock{state->mutex};
             if (state->application_buffers.count) return AMS_MEL_PROVIDER_FAILED;
+            now = state->requests == 0U;
+            std::shared_ptr<void> cell;
+            if (!now && observation) {
+                ticket.reset(ams_mel::internal::reserve_detach_observation(cell));
+                auto pending = ams_mel::internal::detach_pending;
+                pending.disable_failed = state->disable_failed;
+                // Publish known sticky Disable failure even before teardown starts.
+                if (pending.disable_failed) ams_mel::internal::publish_detach(cell, pending);
+                result.disable_failed = pending.disable_failed;
+            }
             state->lifecycle = Lifecycle::Closed;
+            result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_RETAINED;
             if (state->lf_status) state->lf_status->stop();
             if (state->comms_metadata) state->comms_metadata->deactivate();
-            now = state->requests == 0U;
             metadata = state->metadata;
             nuc = state->nuc;
+            if (ticket) state->deferred_detach = std::move(cell);
         }
         if (metadata) {
             std::lock_guard lock{metadata->mutex};
@@ -591,13 +702,19 @@ extern "C" ams_mel_status_t ams_mel_ir_health_close(
             metadata->ready.notify_all();
         }
         if (nuc) nuc->deactivate();
-        const bool ok = !now || cleanup(state, false);
+        const bool ok = !now || cleanup(state, false, observed);
         if (now && state->channel) {
             diagnostic("Health detach failed; provider state retained", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
         }
         *health = nullptr;
         delete owner;
+        result.owner_disposition = AMS_MEL_IR_DETACH_OWNER_CONSUMED;
+        if (ticket) {
+            result.detach_state = AMS_MEL_IR_DETACH_PENDING;
+            result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_PENDING;
+            *observation = ticket.release();
+        }
         if (!ok) {
             diagnostic("Health disable failed", out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
@@ -605,8 +722,33 @@ extern "C" ams_mel_status_t ams_mel_ir_health_close(
         return AMS_MEL_OK;
     } catch (...) {
         diagnostic("Health close failed", out, capacity, required);
+        if (result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_RETAINED) {
+            if (result.detach_state == AMS_MEL_IR_DETACH_NO_ATTEMPT)
+                result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+            result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
+        }
         return AMS_MEL_INTERNAL_ERROR;
     }
+}
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_ir_health_close(
+    ams_mel_ir_health **health, char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    return close_health(health, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_health_close_with_result_v1(
+    ams_mel_ir_health **health, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) noexcept
+{
+    if (!health || !result || !observation || *observation) return AMS_MEL_INVALID_ARGUMENT;
+    ams_mel_ir_detach_result_v1 value{};
+    const auto status = close_health(health, nullptr, 0, nullptr, &value, observation);
+    if (status == AMS_MEL_INTERNAL_ERROR && value.owner_disposition == AMS_MEL_IR_DETACH_OWNER_REJECTED)
+        return status; // No admission change or output writes.
+    *result = value;
+    return AMS_MEL_OK;
 }
 
 /* IRMEL-ADA-002: opt-in @Optional HealthStatusChannel NUC_TempData
