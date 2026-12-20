@@ -199,7 +199,7 @@
     {
       "path": "native/CMakeLists.txt",
       "unit": "cmake.test.unload_quiescence_${case}",
-      "sha256": "ba827ab1d92d5a271b588939d9cf97976f4a0f78c8510c85fdbacb91927ea74f",
+      "sha256": "bbbdcceb6aee0ca02a06633787d0441aad536f28273b701c751a331e4b6820e4",
       "predecessors": [
         "baseline"
       ],
@@ -242,7 +242,7 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "@mock-context",
-      "sha256": "878984191ac678b849eb2e6fd19af0c0daa034ddf71ac26bc621ea177a3d0298",
+      "sha256": "ec0fd0847dc89012696dcfb962c1a9dad9fcb168ebd00db8192ba483947813db",
       "predecessors": [
         "baseline"
       ],
@@ -457,9 +457,9 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "mock:namespace.MockControl",
-      "sha256": "3f4e9488556875ad46ef6eea89036b799be8515c657607eac3678c3275d2b84a",
+      "sha256": "2b7239262337db119a535af3bfe45e3f472891cf0a9829d85fa22e2fd8add7ae",
       "predecessors": [
-        "irmel-ada-056e"
+        "irmel-ada-056f"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
@@ -742,9 +742,10 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "mock:namespace.MockTrackChannel",
-      "sha256": "d1d24b7cf5ca371f395204ec2e1b6ece1e57b479f2fb98fe1791785a8191debf",
+      "sha256": "41303553cb7f20b2cf8a1d39f05a4846de6ce314b915887f260199a9050b09f4",
       "predecessors": [
-        "baseline"
+        "irmel-ada-056f",
+        "rust-ir-051"
       ],
       "affected": [
         "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -768,18 +769,24 @@
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
         "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
         "ir:profile:Higher-bit-depth monochrome",
         "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::CandidateObject",
         "ir:type:ams::iface::irmel::CandidateObjectHeader",
         "ir:type:ams::iface::irmel::CandidateObjectMessage",
         "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
         "ir:type:ams::iface::irmel::FrameHeader",
         "ir:type:ams::iface::irmel::HotRegion",
         "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IR_Directional",
         "ir:type:ams::iface::irmel::ImageType",
         "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorInertialState",
         "ir:type:ams::iface::irmel::SensorNavState",
-        "ir:type:ams::iface::irmel::StackFrameHeader"
+        "ir:type:ams::iface::irmel::StackFrameHeader",
+        "ir:type:ams::iface::irmel::Uncertainty"
       ]
     },
     {

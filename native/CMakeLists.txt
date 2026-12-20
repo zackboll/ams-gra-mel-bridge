@@ -1311,6 +1311,22 @@ if(AMS_MEL_BUILD_TESTS)
         set_tests_properties(ir_scheduling_detach_result_${case} PROPERTIES TIMEOUT 60)
     endforeach()
 
+    # IRMEL-ADA-056F typed Track detach results.
+    add_executable(test_ir_track_detach_result tests/test_ir_track_detach_result.c)
+    target_compile_features(test_ir_track_detach_result PRIVATE c_std_11)
+    set_target_properties(test_ir_track_detach_result PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_ir_track_detach_result PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_ir_track_detach_result PRIVATE ams_mel::ams_mel_c ${CMAKE_DL_LIBS})
+    add_dependencies(test_ir_track_detach_result mock_ir_provider)
+    ams_mel_warnings(test_ir_track_detach_result)
+    foreach(case IN ITEMS success bad-pointer not-supported not-implemented unknown max throw
+            disable-fail standalone-disable disable-retry guard update response-discard
+            deferred-refusal deferred-throw uncertain uncertain-early enable-reentry disable-reentry)
+        add_test(NAME ir_track_detach_result_${case} COMMAND test_ir_track_detach_result ${case})
+        set_tests_properties(ir_track_detach_result_${case} PROPERTIES TIMEOUT 60)
+    endforeach()
+
     add_executable(test_ir_navigation tests/test_ir_navigation.c)
     target_compile_features(test_ir_navigation PRIVATE c_std_11)
     set_target_properties(test_ir_navigation PROPERTIES C_EXTENSIONS OFF)

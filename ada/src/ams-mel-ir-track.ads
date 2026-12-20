@@ -102,6 +102,22 @@ package AMS.MEL.IR.Track is
    --  and bridge callback drain, not arbitrary provider invocation frames.
    --  @param Channel Track owner to close; serialize against its public operations.
 
+   procedure Close_With_Result
+     (Channel     : in out Track_Channel;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation);
+   --  Uses Close's lifecycle and reports owner disposition, exact provider Return
+   --  or exception, aggregate cleanup, and observed Disable failure separately.
+   --  Buffer guards reject without stopping receivers. Immediate detach refusal
+   --  retains the owner for explicit retry, which repeats an owed Close Disable,
+   --  but never replays a failed standalone Disable. Deferred observation neither
+   --  retains provider resources nor cancels or retries work.
+   --  @param Channel Track owner to close; serialize against its public operations.
+   --  @param Result Snapshot of this Close attempt, independent of the owner.
+   --  @param Observation Initially empty; populated only if cleanup is deferred.
+   --  @exception Provider_Error Occupied observation or bridge failure before Close changes
+   --  admission.
+
    --  Upstream IrstTrackState. The Idle literal is prefixed because
    --  IrstTrackMode declares an Idle of its own in the same scope.
    type IRST_Track_State is (State_Idle, Detected, Coast, Dropped);

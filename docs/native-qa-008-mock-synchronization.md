@@ -129,3 +129,46 @@ from current main, 394 versioned public exports, the SONAME
 `libams_mel_c.so.0`, GLIBC symbol imports, and `.text` were identical;
 neither library exported test symbols. The remaining recovery results and
 exact invocations are retained separately under `build/qa008/recovery`.
+
+### Qualification correction
+
+The completed recovery also passed Clang Release (1,601/1,601), six
+focused sanitizer lanes (GCC and Clang ASan, UBSan, TSan: 20 × 84 per
+lane), policy and Alire checks, and the pinned source suite (11/11). The
+first full documentation build correctly rejected a ledger edit during
+verification. The clean retry on `f98cdfec` passed and recorded its exact
+commit and tree; it is not qualification of later source.
+
+The integrated full GCC TSan run passed 1,583/1,601. Its 18 observations
+were two RF static-vector races (`rf-job-pointing`, `rf-job-tx-groups`),
+one RF interval timeout, eight completion-thread leak/child-exit reports,
+five RF guard-page failures, the Image Checkout race, and a race in
+`completion_cross_family_exception` involving exception-message
+destruction and a concurrent copy. These diagnostics remain open; no
+suppression, reclassification as passed, or shutdown-contract change was
+made. The per-case output and stacks are retained in the original JUnit.
+
+`make check` incorrectly looked for Makefiles-only `flags.make` under the
+Ninja build. Both actual Ninja compile rules were correct. The isolation
+check now examines the failpoint-only dynamic export in each real facade
+and fails if either cannot be inspected.
+
+The exact incorporated main (`22126177`) passed all 20 affected Python
+test methods and all 17 Rust cases using its own facade and IR mock. The
+unfixed candidate reproduced 25 Python failures (including subtests) and
+17 Rust failures. A Rust child completed its test body and then received
+`SIGABRT` in the mock's unload recorder: the binding had already read its
+lifetime evidence and removed its temporary directory. The single-write
+sink remains strict at runtime. The mock's unload record alone tolerates
+`ENOENT` when its optional destination has disappeared; a live sink still
+records unload, and other errors abort with a diagnostic. The same focused
+Python and Rust selections passed after the fix. A native child-process
+regression checks both the removed directory and an actual write failure
+at `/dev/full`.
+
+Main advanced to `9149fe6f` (#370 and #371). The correction integrates
+those changes, uses both live Track mock predecessors, and does not change
+their coverage decisions or production interfaces. Correction logs and
+source identities are stored under `build/qa008/correction`, separately
+from the preserved campaigns. A new exact-source documentation build
+must run on a clean committed tree without editing this ledger in flight.

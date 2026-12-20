@@ -60,6 +60,10 @@ pub use ams_mel_ir::{
     SCHEDULING_TRACK_TARGET_CAPACITY,
 };
 
+pub use ams_mel_ir::{
+    CandidateObject, CandidateObjectHeader, CandidateObjectMessage, Directional, HotRegion,
+    HotRegionType, SensorInertialState, Uncertainty,
+};
 #[doc(inline)]
 pub use ams_mel_ir::{IrstTrackMode, IrstTrackReport, IrstTrackState};
 

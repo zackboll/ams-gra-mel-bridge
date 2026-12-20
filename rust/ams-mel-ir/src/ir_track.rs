@@ -4,6 +4,10 @@ use std::marker::PhantomData;
 
 mod metadata;
 pub use metadata::{
+    CandidateObject, CandidateObjectHeader, CandidateObjectMessage, Directional, HotRegion,
+    HotRegionType, SensorInertialState, Uncertainty,
+};
+pub use metadata::{
     IrstTrackMode, IrstTrackReport, IrstTrackState, RequestSystemTrackData, TrackMetadataCounters,
     TrackMetadataEvent, TrackMetadataStream, UnsupportedTrackMetadataKind,
 };

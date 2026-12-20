@@ -21,6 +21,9 @@ _Static_assert(_Generic(&ams_mel_ir_instrumentation_close_with_result_v1, CloseI
 typedef ams_mel_status_t (*CloseScheduling)(ams_mel_ir_scheduling **, Result *, Observation **);
 _Static_assert(_Generic(&ams_mel_ir_scheduling_close_with_result_v1, CloseScheduling: 1,
                         default: 0), "scheduling close");
+typedef ams_mel_status_t (*CloseTrack)(ams_mel_ir_track **, Result *, Observation **);
+_Static_assert(_Generic(&ams_mel_ir_track_close_with_result_v1, CloseTrack: 1,
+                        default: 0), "track close");
 _Static_assert(_Generic(&ams_mel_ir_detach_observation_read_v1, Read: 1, default: 0), "read");
 _Static_assert(_Generic(&ams_mel_ir_detach_observation_close_v1, Drop: 1, default: 0), "drop");
 _Static_assert(sizeof(Result) == 20 && _Alignof(Result) == 4, "detach record layout");

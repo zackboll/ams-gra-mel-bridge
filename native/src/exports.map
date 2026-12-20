@@ -210,6 +210,7 @@ AMS_MEL_0.1 {
         ams_mel_ir_track_enable;
         ams_mel_ir_track_get_capabilities;
         ams_mel_ir_track_close;
+        ams_mel_ir_track_close_with_result_v1;
         ams_mel_ir_stacked_open;
         ams_mel_ir_stacked_enable;
         ams_mel_ir_stacked_get_capabilities;

@@ -5960,6 +5960,7 @@ public:
     Return enable() override
     {
         record("track_enabled");
+        if (scenario_ == "track-detach056f-example") (void)mock_completion_release_family(1U, 1U);
         if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         if (scenario_ == "track-enable-throw" || scenario_ == "track-disable038-enable-throw-before")
             throw std::runtime_error("mock Track enable exception");
@@ -8798,8 +8799,21 @@ public:
     {
         if (instance_ == "stacked-detach056-boundaries" || instance_ == "c2-detach056b-boundaries" ||
             instance_ == "health-detach056c-boundaries" || instance_ == "instr-detach056d-boundaries" ||
-            instance_ == "sched-detach056e-boundaries")
+            instance_ == "sched-detach056e-boundaries" || instance_ == "track-detach056f-return-max")
             c2_send_boundary(14U);
+        if (!detach_failed_ && (instance_.starts_with("track-detach056f-return-") ||
+                               instance_ == "track-detach056f-throw")) {
+            if (!std::dynamic_pointer_cast<MockTrackChannel>(channel)) std::abort();
+            detach_failed_ = true;
+            record("channel_detach_failed");
+            if (instance_.ends_with("throw")) throw std::runtime_error("mock Track detach exception");
+            if (instance_.ends_with("bad-pointer")) return Return::BadPointer;
+            if (instance_.ends_with("not-supported")) return Return::NotSupported;
+            if (instance_.ends_with("not-implemented")) return Return::NotImplemented;
+            if (instance_.ends_with("unknown")) return static_cast<Return>(0x80000051U);
+            if (instance_.ends_with("max")) return static_cast<Return>(UINT32_MAX);
+            std::abort();
+        }
         if (!detach_failed_ && (instance_.starts_with("sched-detach056e-return-") ||
                                instance_ == "sched-detach056e-throw")) {
             if (!std::dynamic_pointer_cast<MockSchedulingChannel>(channel)) std::abort();
