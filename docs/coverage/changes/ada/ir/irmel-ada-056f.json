@@ -1,0 +1,882 @@
+{
+  "task": "irmel-ada-056f",
+  "evidence": "docs/irmel-ada-056f-track-detach-outcomes.md",
+  "reason": "Record the existing Track detach lifecycle as an exact per-attempt outcome without changing the Disable retry or request ownership contract.",
+  "qualification": "Mock Track result, lifecycle, request, metadata and ABI qualification only; no real-provider operation or quiescence claim.",
+  "changes": [
+    {
+      "id": "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+      "layer": "native",
+      "predecessors": [
+        "irmel-ada-056e"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_stacked_close",
+        "additional_abis": [
+          {
+            "abi": "ams_mel_ir_stacked_close_with_result_v1",
+            "dispatch": "native/src/ir_stacked.cpp",
+            "dispatch_chain": [
+              "namespace.close_stacked",
+              "namespace.cleanup",
+              "namespace.detach"
+            ],
+            "public": "native/src/ir_stacked.cpp",
+            "symbol": "ams_mel_ir_stacked_close_with_result_v1",
+            "test": "native/tests/test_ir_stacked_foundation.c"
+          },
+          {
+            "abi": "ams_mel_ir_c2_close_with_result_v1",
+            "dispatch": "native/src/ir_c2.cpp",
+            "dispatch_chain": [
+              "namespace.close_c2",
+              "namespace.cleanup",
+              "namespace.cleanup_unrecorded"
+            ],
+            "public": "native/src/ir_c2.cpp",
+            "symbol": "ams_mel_ir_c2_close_with_result_v1",
+            "test": "native/tests/test_ir_c2_detach_result.c"
+          },
+          {
+            "abi": "ams_mel_ir_health_close_with_result_v1",
+            "dispatch": "native/src/ir_health.cpp",
+            "dispatch_chain": [
+              "namespace.close_health",
+              "namespace.cleanup",
+              "namespace.cleanup_recorded"
+            ],
+            "public": "native/src/ir_health.cpp",
+            "symbol": "ams_mel_ir_health_close_with_result_v1",
+            "test": "native/tests/test_ir_health_detach_result.c"
+          },
+          {
+            "abi": "ams_mel_ir_instrumentation_close_with_result_v1",
+            "dispatch": "native/src/ir_instrumentation.cpp",
+            "dispatch_chain": [
+              "namespace.close_instrumentation",
+              "namespace.cleanup",
+              "namespace.cleanup_recorded"
+            ],
+            "public": "native/src/ir_instrumentation.cpp",
+            "symbol": "ams_mel_ir_instrumentation_close_with_result_v1",
+            "test": "native/tests/test_ir_instrumentation_detach_result.c"
+          },
+          {
+            "abi": "ams_mel_ir_scheduling_close_with_result_v1",
+            "dispatch": "native/src/ir_scheduling.cpp",
+            "dispatch_chain": [
+              "namespace.close_scheduling",
+              "namespace.cleanup",
+              "namespace.detach"
+            ],
+            "public": "native/src/ir_scheduling.cpp",
+            "symbol": "ams_mel_ir_scheduling_close_with_result_v1",
+            "test": "native/tests/test_ir_scheduling_detach_result.c"
+          },
+          {
+            "abi": "ams_mel_ir_track_close_with_result_v1",
+            "public": "native/src/ir_track.cpp",
+            "dispatch": "native/src/ir_track.cpp",
+            "symbol": "ams_mel_ir_track_close_with_result_v1",
+            "test": "native/tests/test_ir_track_detach_result.c",
+            "dispatch_chain": [
+              "namespace.close_track",
+              "namespace.cleanup"
+            ]
+          }
+        ],
+        "dispatch": "native/src/ir_stacked.cpp",
+        "limit": "Existing typed owners preserve channel/Control identity. StackedImage (listener-free and header-listener), C2, Health, Instrumentation, Scheduling and Track expose exact per-attempt detach Return or exception, with deferred observation and independent cleanup and Disable failure. Ordinary Image still provides aggregate lifecycle results; no generic pairing or callback, unload or Session quiescence guarantee.",
+        "public": "native/src/ir_stacked.cpp",
+        "qualification": "mock_profile",
+        "status": "partial",
+        "symbol": "ams_mel_ir_stacked_close",
+        "test": "native/tests/test_ir_stacked_foundation.c"
+      }
+    },
+    {
+      "id": "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+      "layer": "ada",
+      "predecessors": [
+        "irmel-ada-056e"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_track_close_with_result_v1",
+        "dispatch": "ada/src/ams-mel-ir-track.adb",
+        "limit": "Existing typed owners preserve channel/Control identity. StackedImage (listener-free and header-listener), C2, Health, Instrumentation, Scheduling and Track expose exact per-attempt detach Return or exception, with deferred observation and independent cleanup and Disable failure. Ordinary Image still provides aggregate lifecycle results; no generic pairing or callback, unload or Session quiescence guarantee.",
+        "public": "ada/src/ams-mel-ir-track.ads",
+        "qualification": "mock_profile",
+        "status": "partial",
+        "symbol": "Close_With_Result",
+        "test": "ada/tests/src/ams_mel_ir_detach_result_example.adb"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "ada/src/ams-mel-ir-track.adb",
+      "unit": "ams.mel.ir.track.close_with_result",
+      "sha256": "aaf59ce8ebeb184214b8cc38353ecd9e3c1f1d9db38c5c2672ecd9f0be2d378b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-track.ads",
+      "unit": "file",
+      "sha256": "bee879ae1b937e6d667fd15a0fe759a858c887f5c0c649c8ea38ef1cf504d692",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-051"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel_c_api.ads",
+      "unit": "ada-decl:ir_track_close_with_result",
+      "sha256": "0bcc25b824cb83c8d6be9d8e30b5fb81c3cb74f6b5d9f8751d6bce1be023579c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_detach_result_example.adb",
+      "unit": "@context",
+      "sha256": "653c6121c62fd84cbdc8bb6dc107935feca8917a723c55ff787ee6648c1a1028",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_detach_result_example.adb",
+      "unit": "ams_mel_ir_detach_result_example",
+      "sha256": "7e77a7d0843a060fb1c2b6775395d29d774b9a95f2458e0d90f3268bca5b4177",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "cmake.target.test_ir_track_detach_result",
+      "sha256": "95a418db872030b6bdf758fe9be03f44423cffa5c65179a1355acc85c98f8c92",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "cmake.test.ir_track_detach_result_${case}",
+      "sha256": "e8c0726d3fb1f8c028698bab6558839269ae0eb438a81768d35d48c8bb4fc838",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_close_with_result_v1",
+      "sha256": "6dc8f1839e51b195fba2ac6ad2e1c2b6bbea8b33d61bb0620daf0ee966430d18",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/exports.map",
+      "unit": "file",
+      "sha256": "fbfbd0a1e18d5f3c10b7dd4f7cc644182073f611e06d5ba3a314f120ef906bd3",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_c2.cpp",
+      "unit": "ams_mel_ir_c2_close_with_result_v1",
+      "sha256": "7c64fa12e4b4f208ef2790551237acd729feb57dcf6625551727f658bc6a02d3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_c2.cpp",
+      "unit": "namespace.cleanup",
+      "sha256": "149632101db12b386b87d9a45f9eb7d33a3dc2fee5f142354341cb4a6b7ba91e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_c2.cpp",
+      "unit": "namespace.cleanup_unrecorded",
+      "sha256": "dc937d1812a83b3bbc4e589909ed5e0f8dccdf6127739aafd704b20d50beba34",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_c2.cpp",
+      "unit": "namespace.close_c2",
+      "sha256": "24ccac599dc3e33a64556cce03e8f49d421e18f29ffaa5eccdc7490e7cc59fb6",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "ams_mel_ir_health_close_with_result_v1",
+      "sha256": "fd18146c31ce5db84c00144a01668d6afbd8f9da229af2b11fa2339270c9d1f0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "namespace.cleanup",
+      "sha256": "6edd2c597929b816672d3d4c1f0f190aa64b835769637902b05f3745b9661882",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "namespace.cleanup_recorded",
+      "sha256": "36006cb395b5b8a8f02e38ea9500fbe6f4f3b2095b620dcfd35a48b98130a4cd",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "namespace.close_health",
+      "sha256": "5c95deae5815f0020587a52259742c6c7cdc4f2b1056ce47b0ac24979ed8a287",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_instrumentation.cpp",
+      "unit": "ams_mel_ir_instrumentation_close_with_result_v1",
+      "sha256": "3c8d4059d0e6599fe09f07ed24e4707de01f5e2d2e7d95708b41b0e8a5e964f7",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_instrumentation.cpp",
+      "unit": "namespace.cleanup",
+      "sha256": "080fb89e861f1da2d0c5e023221ac52f7c6cf8b74ee794bd0215a7d27594ae61",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_instrumentation.cpp",
+      "unit": "namespace.cleanup_recorded",
+      "sha256": "8071c84483a7fc7985b2f64f79edec1b75845dd083b8084c2df04ae1d964b4b2",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_instrumentation.cpp",
+      "unit": "namespace.close_instrumentation",
+      "sha256": "00528ecb32ad3af8989f431052194ac2ac9e4d7d4f656771cac8a1155892e581",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_scheduling.cpp",
+      "unit": "ams_mel_ir_scheduling_close_with_result_v1",
+      "sha256": "0e933f258e6af358f43055d940b8b379b4ecfa37b68a0763e9246350aed0c42c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_scheduling.cpp",
+      "unit": "namespace.cleanup",
+      "sha256": "0b736aadebb6ecb50328381a1eed346fff801ab840599c40f43294cab0c3b92d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_scheduling.cpp",
+      "unit": "namespace.close_scheduling",
+      "sha256": "e076906ace69e067d325e50a9c85c434d768c0aa345ba6dd588e31be149cf8e0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_scheduling.cpp",
+      "unit": "namespace.detach",
+      "sha256": "09a27be8f0d9cf0d35dcf248dbaf9853b0b979e423d8f46d70d3505b4450e591",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_close",
+      "sha256": "c8fbe0956ed5e90bf201c3971b3a4fab376e82b5da9889f33c98fb6c08bd160d",
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "ams_mel_ir_stacked_close_with_result_v1",
+      "sha256": "e43a3333bc9ae5d93a4b362010e34880e24be3cf613557f2a436a2e146bc54d8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.cleanup",
+      "sha256": "2484fa39c2ba0d78080836ef97941d5ecf8c05ecf355829be51ea9ee3ce44b28",
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.close_stacked",
+      "sha256": "9c75edfb1f378235ba555517b80f6ce93a14f2d22169d03d535f5ec35f24461b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.detach",
+      "sha256": "1bc76a4f4d18a9aeaec676b390d098c3a35b3483130dc3bfae8f92f0c07df883",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "@context",
+      "sha256": "406d49763cadb10343c76921e80ab2e6b4a9108799aa32eb94c598af301e939e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-051"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_close",
+      "sha256": "2f9015dfc01ae3e1d69bc9de183ba8cdec1ec84c5536c826a8b5f3ec5fbc6988",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "rust-ir-048"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_close_with_result_v1",
+      "sha256": "6970cfc7e6b0dae63e48aacb0268ee66de50f6223f95815aa0ed82af74047120",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_enable",
+      "sha256": "909bc6da1aa453a199c5be37b93f68d115fdd1f7c9c6578506d60762613da52a",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-051"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_submit_system_track_data_response",
+      "sha256": "78abb3202b97159e6ba25fae1b65b0b71320f6546da29dd7f8011a798d4c1ca3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_submit_update",
+      "sha256": "8871410a6795b249da4cf609cf2f438ffa064f1085121a1a216bcbe618bbd183",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace ams_mel_common.common_from_track",
+      "sha256": "69d9bf1d0d929d10f117e4b17e70eb4db3bf9261145854c888343957bdc9ce70",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "rust-ir-048"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.cleanup",
+      "sha256": "f228efc16a592fe03470ce7df2b9519ca214d9854f4d3197a94e3c8e10d9bc60",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "rust-ir-048"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.close_track",
+      "sha256": "5309e6243ffa10e1387e817aa8aa622ed00cdf141d7bf87f01c8e09a32e9c7e8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.detach_uncertain",
+      "sha256": "ca0b53d1c8fca41b403af9048d75a86946331ead5e74d8ceaa84fcb88e937d69",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.finish_request",
+      "sha256": "8bcad2147d949542dedf2a7381fd2c114af44b25a40f3535a8c00db0a562f482",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "rust-ir-048"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.mark_uncertain_claim",
+      "sha256": "adf7170cb3c56edd458bdabcea3b7b7600951cf6f85876e09b7ce395b0a41a33",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.publish_detach",
+      "sha256": "744ea16d669f8d7fc64661b10c5fdb06553ce90fc63f48119cf794ff41922bd8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.retain_uncertain_claim",
+      "sha256": "d3a01e061164a55c204c97549c655f316c3d43c749a8eb79745cdb77349925a1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.run_worker",
+      "sha256": "73eada03d22c96a20b57a1cc9c7858a6b90ab8ffd9c4a23ba45e00c1e3d4054d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/tests/detach_result_layout_probe.c",
+      "unit": "@context",
+      "sha256": "a5a3bb81eab6fc09cb87732ab750941b006aa7361e42fb37088013045af796fa",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.MockControl",
+      "sha256": "fc6eb2528c16ba34b060b8ad026ac9953dc5c7c10dc3f4a1522a0ac11ae5548f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.MockTrackChannel",
+      "sha256": "d7d67aa2e54a1f1eabeb207789835edfddf7f5e05111a380c120fd372a14d748",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/tests/retained_provider_scenarios.cmake",
+      "unit": "file",
+      "sha256": "1d27bdb8ae256b6d541305988bdf50e70068a8383e848644f7798a4f2ccd225d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_c2_detach_result.c",
+      "unit": "file",
+      "sha256": "6406d7eabe034ec199a1f96d481b68c2f17915c847b41851e7ec929145aa2330",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_health_detach_result.c",
+      "unit": "file",
+      "sha256": "bd3221c9dba2f0744c114b71a737e83621a9e5a82c870e1420f12e2b99148a18",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_instrumentation_detach_result.c",
+      "unit": "file",
+      "sha256": "dd6331b8313ea58af7e93f2d20dc1174a3b5475672275887916a6d16ca3f2e05",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_scheduling_detach_result.c",
+      "unit": "file",
+      "sha256": "fb4fea6e4a56794724cb5b5b129866b12533b5d7f81c07d12335c0d0e07e9708",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_stacked_foundation.c",
+      "unit": "file",
+      "sha256": "23731ef5e7d96b6da00478c1d5686b57488c38cf0cc7c0d7dfcb59a9d26c30ee",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_track_detach_result.c",
+      "unit": "file",
+      "sha256": "e1aae833d10aaea18cb3f533439849268eb91b22ef86c7ca9be0c3041d79cfa9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_track_close_with_result_v1",
+      "sha256": "4550d7500b2e59af7d5837f8f8eb92eb05b0d77220fd2aac8b7a85ea26b47937",
+      "dependencies": {
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrDetachObservationHandle": "af3b0eb94ea53d02a37491e16939de8e0c2926af573eb36096d0ab2c589ab749",
+        "ir.IrDetachResultV1": "7b7e4b38c9218205259ba9abe76da298274dfabce82862a3aad50af6ebcef308",
+        "ir.IrTrackHandle": "4d5b5c06e7e939fcd90a7bf45a07cb763b5d9fd0d2801cdea2e63ecb3b692623",
+        "ir.ams_mel_ir_track_close_with_result_v1": "b3531a42fe793930a20434606106c1a9fed2ccf06379c2326272f347ce5e01c3"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_detach_result_abi",
+      "sha256": "bddb896c62f4b76468510a7e7360bd997223a5fa9b8795fad46ee7579e8d8279",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_close_with_result_v1",
+      "sha256": "f0b17d84623a4371739ad7e2e4e7200e3f2b8564b86b4e16f82c571ab5e1d019",
+      "dependencies": {
+        "AmsMelIrDetachObservation": "42b9511de2148408ec837cf851136fc25f1034ef318e4cbb1076c3290b0af925",
+        "AmsMelIrDetachResultV1": "2e1b5cf630ee35105119815383999b5dc519d107ef9aa531987b6ded5ce56d6f",
+        "AmsMelIrTrack": "620b3fe7fa43e3f562d87b76f865efa4e8d53c92094b90a1f76a3af1c7f53919",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_close_with_result_v1": "d33d8ec4716c8c4183285611c18cffdc12d0b33d7c72025c18512b5d4805de72"
+      },
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi.rs",
+      "unit": "file",
+      "sha256": "eb6fbf4c7649f09f261f1b610528b2c8e9697e9cbf84ad213cd72d3b584d23f1",
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/stacked_abi.rs",
+      "unit": "detach_result_abi",
+      "sha256": "efd994c74e97d59cab8d73eb758a6b29a180239eaa6413aa1e5261031194ae2a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ],
+      "predecessors": [
+        "irmel-ada-056e"
+      ]
+    }
+  ]
+}

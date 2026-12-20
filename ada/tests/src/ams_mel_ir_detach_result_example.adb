@@ -11,6 +11,7 @@ with AMS.MEL.IR.Health_Status;
 with AMS.MEL.IR.Instrumentation;
 with AMS.MEL.IR.Scheduling;
 with AMS.MEL.IR.Stacked_Image;
+with AMS.MEL.IR.Track;
 with Interfaces;
 
 procedure AMS_MEL_IR_Detach_Result_Example is
@@ -22,6 +23,7 @@ procedure AMS_MEL_IR_Detach_Result_Example is
    package H renames IR.Health_Status;
    package I renames IR.Instrumentation;
    package Q renames IR.Scheduling;
+   package T renames IR.Track;
    use type IR.Close_Disposition, IR.Detach_State, IR.Detach_Cleanup, IR.Detach_Result;
    use type C.Outcome;
    use type Interfaces.Unsigned_32;
@@ -514,6 +516,69 @@ procedure AMS_MEL_IR_Detach_Result_Example is
       AMS.MEL.Close (Parent);
    --  Trigger exercises the unchanged legacy finalizer after parent-first Close.
    end Check_Scheduling_Deferred;
+
+   Track_Config : constant T.Track_Config :=
+     T.Create_Config (ID, ID, IR.Create_Component_Location (0.0, 0.0, 0.0, "", ""));
+
+   procedure Check_Track_Immediate is
+      Parent : AMS.MEL.Session := AMS.MEL.Open (Provider, "track-detach056f-return-max");
+      Owner  : T.Track_Channel := T.Open (Parent, Track_Config);
+      Ticket : IR.Detach_Observation;
+      First  : IR.Detach_Result;
+      Retry  : IR.Detach_Result;
+   begin
+      T.Enable (Owner);
+      AMS.MEL.Close (Parent);
+      T.Close_With_Result (Owner, First, Ticket);
+      Require
+        (T.Is_Open (Owner)
+         and First.Disposition = IR.Owner_Retained
+         and First.Cleanup = IR.Cleanup_Retained
+         and IR.State (First.Attempt) = IR.Returned
+         and IR.Provider_Return (First.Attempt) = Interfaces.Unsigned_32'Last
+         and IR.State (IR.Poll (Ticket).Attempt) = IR.Unavailable,
+         "Track detach refusal did not preserve the exact Return and owner");
+      T.Close_With_Result (Owner, Retry, Ticket);
+      Require
+        (not T.Is_Open (Owner)
+         and Retry.Disposition = IR.Owner_Consumed
+         and Retry.Cleanup = IR.Cleanup_Succeeded
+         and IR.Provider_Return (Retry.Attempt) = 0
+         and IR.Provider_Return (First.Attempt) = Interfaces.Unsigned_32'Last,
+         "Track retry did not leave the original result readable");
+   end Check_Track_Immediate;
+
+   procedure Check_Track_Deferred is
+      Parent  : AMS.MEL.Session := AMS.MEL.Open (Provider, "track-detach056f-example");
+      Trigger : T.Track_Channel := T.Open (Parent, Track_Config);
+      Owner   : T.Track_Channel := T.Open (Parent, Track_Config);
+      View    : C.View := T.As_Channel (Owner);
+      Request : C.Return_Request := C.Send_Keep_Alive (View);
+      Ticket  : IR.Detach_Observation;
+      First   : IR.Detach_Result;
+   begin
+      C.Close (View);
+      T.Close_With_Result (Owner, First, Ticket);
+      Require
+        (not T.Is_Open (Owner)
+         and First.Disposition = IR.Owner_Consumed
+         and IR.State (First.Attempt) = IR.Pending
+         and IR.Poll (Ticket) = First,
+         "Track did not defer behind its admitted KeepAlive");
+      --  The example mock releases the held KeepAlive when Trigger is enabled.
+      T.Enable (Trigger);
+      declare
+         Last : constant IR.Detach_Result := IR.Wait (Ticket, 10_000);
+      begin
+         Require
+           (Last.Disposition = IR.Owner_Consumed
+            and Last.Cleanup = IR.Cleanup_Succeeded
+            and IR.Provider_Return (Last.Attempt) = 0
+            and IR.State (First.Attempt) = IR.Pending,
+            "Track observation did not outlive the consumed owner");
+      end;
+      Require (C.Status (C.Wait (Request, 10_000)) = C.Success, "Track KeepAlive did not complete");
+   end Check_Track_Deferred;
 begin
    Check_Immediate ("stacked-basic");
    Check_Immediate ("stacked-disable-fail", Disable_Failed => True);
@@ -545,7 +610,9 @@ begin
    Check_Scheduling_Immediate;
    Check_Scheduling_Deferred (Discard => False);
    Check_Scheduling_Deferred (Discard => True);
+   Check_Track_Immediate;
+   Check_Track_Deferred;
    Require (AMS.MEL.Shutdown (10_000), "fixture did not shut down");
    Ada.Text_IO.Put_Line
-     ("Observed immediate and deferred StackedImage, C2, Health, Instrumentation and Scheduling detach outcomes.");
+     ("Observed immediate and deferred StackedImage, C2, Health, Instrumentation, Scheduling and Track detach outcomes.");
 end AMS_MEL_IR_Detach_Result_Example;
