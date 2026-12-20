@@ -4554,6 +4554,11 @@ extern "C" {
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
+    pub fn ams_mel_ir_track_close_with_result_v1(
+        track: *mut *mut AmsMelIrTrack,
+        result: *mut AmsMelIrDetachResultV1,
+        observation: *mut *mut AmsMelIrDetachObservation,
+    ) -> AmsMelStatus;
     pub fn ams_mel_ir_scheduling_execute_task_ack_open(
         stream: *mut AmsMelIrScheduling,
         queue_capacity: usize,

@@ -3922,6 +3922,15 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_scheduling_close_with_result_v1(
     ams_mel_ir_scheduling **scheduling, ams_mel_ir_detach_result_v1 *out_result,
     ams_mel_ir_detach_observation **out_observation) AMS_MEL_NOEXCEPT;
 
+/* IRMEL-ADA-056F: Track Close with the shared detach result. A Buffer guard
+ * rejects before changing admission. An immediate refusal retains the owner;
+ * explicit retry repeats any owed Close Disable, not a standalone Disable.
+ * An admitted request or lifecycle call may defer detach. All pointer
+ * arguments are required; *out_observation must initially be NULL. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_track_close_with_result_v1(
+    ams_mel_ir_track **track, ams_mel_ir_detach_result_v1 *out_result,
+    ams_mel_ir_detach_observation **out_observation) AMS_MEL_NOEXCEPT;
+
 /* IRMEL-ADA-012 opt-in Scheduling ExecuteTaskAck reception. The callback is
  * @RequiredIfIRSTTrackTasking upstream, so ams_mel_ir_scheduling_open,
  * _enable, _get_capabilities, _close and ams_mel_ir_channel_from_scheduling
