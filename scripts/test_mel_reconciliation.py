@@ -24,6 +24,8 @@ def has_history():
 
 @unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
 class ExactBase(unittest.TestCase):
+    REVIEWED = '38d08342a297a0feadd69572a30714aa9e707947'
+
     @classmethod
     def setUpClass(cls):
         # Use immutable proposal/baseline objects even when future features add
@@ -31,7 +33,7 @@ class ExactBase(unittest.TestCase):
         cls.prior = {Path(path).stem: json.loads(repair.blob(ROOT, repair.BASE, path))
                      for path in delta.git('ls-tree', '-r', '--name-only', repair.BASE, '--',
                                            str(changes.CHANGES)).splitlines()}
-        cls.joined = repair.blob(ROOT, 'HEAD', repair.JOIN_PATH)
+        cls.joined = repair.blob(ROOT, cls.REVIEWED, repair.JOIN_PATH)
         cls.join = json.loads(cls.joined)
         cls.reviewed = {name: sha(repair.blob(ROOT, ref, repair.SOURCE))
                         for name, (ref, _) in repair.REVIEWS.items()}
@@ -60,7 +62,7 @@ class ExactBase(unittest.TestCase):
                 repair.validate_join(self.prior, dict(self.join, changes=changes_, sources=sources),
                                      repair.SOURCE_SHA, self.reviewed)
         with self.assertRaisesRegex(ir.Invalid, 'exactly the baseline tasks'):
-            repair.baseline_rows(ROOT, repair.BASE, 'HEAD',
+            repair.baseline_rows(ROOT, repair.BASE, self.REVIEWED,
                                  dict(self.prior, **{repair.JOIN: self.join, 'extra': {}}), self.prior.keys())
 
     def test_extra_live_tip_and_forged_review_are_refused(self):
@@ -83,7 +85,7 @@ class ExactBase(unittest.TestCase):
         path = root / repair.JOIN_PATH
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(self.joined)
-        (root / self.join['evidence']).write_bytes(repair.blob(ROOT, 'HEAD', self.join['evidence']))
+        (root / self.join['evidence']).write_bytes(repair.blob(ROOT, self.REVIEWED, self.join['evidence']))
         # The fixture child contains only the source-only join and its note,
         # regardless of how far the real checkout has advanced.
         delta.git('add', '-A', root=root)
@@ -93,11 +95,11 @@ class ExactBase(unittest.TestCase):
 
     def test_wrong_baseline_tree_and_record_are_refused(self):
         with self.assertRaisesRegex(ir.Invalid, 'baseline identity'):
-            repair.check_objects(ROOT, 'HEAD', 'HEAD')
+            repair.check_objects(ROOT, self.REVIEWED, self.REVIEWED)
         with patch.object(repair, 'TREE', '0' * 40), self.assertRaisesRegex(ir.Invalid, 'baseline identity'):
-            repair.check_objects(ROOT, repair.BASE, 'HEAD')
+            repair.check_objects(ROOT, repair.BASE, self.REVIEWED)
         with patch.object(repair, 'JOIN_SHA', '0' * 64), self.assertRaisesRegex(ir.Invalid, 'record changed'):
-            repair.check_objects(ROOT, repair.BASE, 'HEAD')
+            repair.check_objects(ROOT, repair.BASE, self.REVIEWED)
 
     def test_exact_delta_runs_full_strict_validation_of_repaired_snapshot(self):
         root = self.fixture()

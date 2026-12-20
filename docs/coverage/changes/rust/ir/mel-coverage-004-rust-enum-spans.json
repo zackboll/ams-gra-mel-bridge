@@ -1,0 +1,1428 @@
+{
+  "task": "mel-coverage-004-rust-enum-spans",
+  "reason": "Qualify the existing Rust Track hot-region alternatives and their owned nested candidate representations without changing operation coverage.",
+  "qualification": "Existing compiled mock and private Rust FFI-boundary regression paths; exact prefixed alternatives, checked element conversion and guarded release evidence.",
+  "evidence": "docs/mel-coverage-004-rust-enum-spans.md",
+  "changes": [
+    {
+      "layer": "rust",
+      "id": "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+      },
+      "audit": {
+        "contract": "All four published hot-region types with exact discriminants through the owned candidate span; unknown values reject.",
+        "limitations": "Inbound mock-profile projection; no mutable provider object, independent registration, or real-provider claim.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "nested": [],
+        "public": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "symbol": "HotRegionType",
+        "conversion": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "probe": "mixed_after_parents",
+        "facets": {
+          "2c39d57ae27f956c352b": {
+            "state": "represented",
+            "target": "Invalid"
+          },
+          "88364a1a3f079f2c8eb5": {
+            "state": "represented",
+            "target": "Flare"
+          },
+          "abb677b41435c3dc9bce": {
+            "state": "represented",
+            "target": "Solar"
+          },
+          "d5105a8c8b5d619bd625": {
+            "state": "represented",
+            "target": "Mask"
+          }
+        },
+        "enum": {
+          "field": "kind",
+          "converter": "copy_hot_region",
+          "test": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+          "alternatives": "candidate_prefix_and_float_bits",
+          "unknown": "candidate_conversion_releases_the_event",
+          "unknown_fixture": "candidate_view",
+          "upstream_prefix": "HOTREGIONTYPE_",
+          "regression": "track_candidate_span"
+        }
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:type:ams::iface::irmel::CandidateObjectMessage",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+      },
+      "audit": {
+        "contract": "Owned header, inertial state and count-selected candidate prefix; ordered vectors and duplicate entries preserved.",
+        "limitations": "Inbound value only; no provider mutation, numeric normalization, or additional interpretation.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "nested": [
+          "ir:type:ams::iface::irmel::CandidateObject",
+          "ir:type:ams::iface::irmel::CandidateObjectHeader",
+          "ir:type:ams::iface::irmel::SensorInertialState"
+        ],
+        "public": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "symbol": "CandidateObjectMessage",
+        "conversion": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "probe": "mixed_after_parents",
+        "facets": {
+          "0bdae0a576a609ef0af9": {
+            "state": "represented",
+            "target": "header"
+          },
+          "cde437bd94e70f8763f1": {
+            "state": "represented",
+            "target": "header"
+          },
+          "bc1408a258a50a66b1b7": {
+            "state": "represented",
+            "target": "inertial_state"
+          },
+          "b49de34cfa174ae226c8": {
+            "state": "represented",
+            "target": "inertial_state"
+          },
+          "4c067ec35adf35593fbe": {
+            "state": "represented",
+            "target": "candidate_objects"
+          },
+          "d0590e0aab34a59a7976": {
+            "state": "represented",
+            "target": "candidate_objects"
+          }
+        }
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:type:ams::iface::irmel::CandidateObjectHeader",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+      },
+      "audit": {
+        "contract": "Exact uint16 count/index/bits, binary32 CFAR, signed UTC-named ns and independent complete region vector.",
+        "limitations": "Inbound value only; no provider mutation, numeric normalization, or additional interpretation.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "nested": [
+          "ir:type:ams::iface::irmel::HotRegion"
+        ],
+        "public": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "symbol": "CandidateObjectHeader",
+        "conversion": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "probe": "mixed_after_parents",
+        "facets": {
+          "80532f3463e64f811f96": {
+            "state": "represented",
+            "target": "number_of_cos, tov_utc_ns"
+          },
+          "289ae0efd501567ace89": {
+            "state": "represented",
+            "target": "number_of_cos, stack_frame_index, cfar, validity_flag_bitfield, tov_utc_ns, hot_regions"
+          },
+          "6471e28f059dbd5da338": {
+            "state": "represented",
+            "target": "number_of_cos"
+          },
+          "5685c766d67b4db58564": {
+            "state": "represented",
+            "target": "number_of_cos"
+          },
+          "ff349188aab63b8a80e5": {
+            "state": "represented",
+            "target": "stack_frame_index"
+          },
+          "aa099d6c0b876dc284f2": {
+            "state": "represented",
+            "target": "stack_frame_index"
+          },
+          "f335433cc0e3dcce9f46": {
+            "state": "represented",
+            "target": "cfar"
+          },
+          "fb140e057db917de72bc": {
+            "state": "represented",
+            "target": "cfar"
+          },
+          "de53169c6ad692958334": {
+            "state": "represented",
+            "target": "validity_flag_bitfield"
+          },
+          "f01d068748a8aa6ef1f3": {
+            "state": "represented",
+            "target": "validity_flag_bitfield"
+          },
+          "ee440516e35d11584dc6": {
+            "state": "represented",
+            "target": "tov_utc_ns"
+          },
+          "7fd4bbefa18907c99a84": {
+            "state": "represented",
+            "target": "tov_utc_ns"
+          },
+          "552524d97279c6a5eb76": {
+            "state": "represented",
+            "target": "hot_regions"
+          },
+          "54af3d8095c19f8f60d4": {
+            "state": "represented",
+            "target": "hot_regions"
+          },
+          "8d99f6d4fc11683d64a2": {
+            "state": "represented",
+            "target": "hot_regions"
+          }
+        }
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:type:ams::iface::irmel::HotRegion",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+      },
+      "audit": {
+        "contract": "Four published kind codes and uint16 size and boundaries; no geometric interpretation.",
+        "limitations": "Inbound value only; no provider mutation, numeric normalization, or additional interpretation.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "nested": [
+          "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+        ],
+        "public": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "symbol": "HotRegion",
+        "conversion": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "probe": "mixed_after_parents",
+        "facets": {
+          "4b583e5f7d90f64725e3": {
+            "state": "represented",
+            "target": "kind, size, top, left, right, bottom"
+          },
+          "27b9bdbf4425ee8b6e4d": {
+            "state": "represented",
+            "target": "kind"
+          },
+          "478cbf498a0ada742825": {
+            "state": "represented",
+            "target": "kind"
+          },
+          "003f8c58105acff9c979": {
+            "state": "represented",
+            "target": "size"
+          },
+          "e79f7e4119ebd3db5c02": {
+            "state": "represented",
+            "target": "size"
+          },
+          "32e5c462b9b6d8ee6dbc": {
+            "state": "represented",
+            "target": "top"
+          },
+          "b27624c2f68d9bc39414": {
+            "state": "represented",
+            "target": "top"
+          },
+          "886339b15ffb88948c95": {
+            "state": "represented",
+            "target": "left"
+          },
+          "c9e9b9a14a17a961d38c": {
+            "state": "represented",
+            "target": "left"
+          },
+          "aebe5271a27ecd363b4f": {
+            "state": "represented",
+            "target": "right"
+          },
+          "a85c396bcdf5089b8e63": {
+            "state": "represented",
+            "target": "right"
+          },
+          "30c414fd76863781cfde": {
+            "state": "represented",
+            "target": "bottom"
+          },
+          "50a7fb8eecbe31bea3fc": {
+            "state": "represented",
+            "target": "bottom"
+          }
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_HOT_REGION_FLARE",
+      "sha256": "6de42ecc0c347bd08297d6dc5f1d9d00d75ad660813c9b876f73482c69b0dbba",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_HOT_REGION_INVALID",
+      "sha256": "dd2cbd9e8c6091177bb1a8e502b10abf23e2309ce0c8cfb947c210bb52623a6a",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_HOT_REGION_MASK",
+      "sha256": "087dd781f786ba44e5ecaeff78f4e7a3173d3d1568d0ee2f2942b78ca42055c6",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_HOT_REGION_SOLAR",
+      "sha256": "633686b546987a23a7dda7785799ec6ccd319da41c681b1db3750d7bee9b158c",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_MAX_CANDIDATE_OBJECTS",
+      "sha256": "8dc43b30816e396f718ed049a4231c461465847c3492e10a38d4a1d4beb6764d",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_candidate_object_header_v1",
+      "sha256": "45cfefc3f09fcc9cf216cf263b5e1f3f28b220d874fd48b8e08a94097adce24e",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_candidate_object_message_v1",
+      "sha256": "ef514ad6ae756d2e638a86c508cdcb072b8d86b72a22e2e9ced58ef35e45d4b5",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_candidate_object_span_v1",
+      "sha256": "3d7dcb381d6f871e10975f18609ea290bb7c76c253555a4536eb83310065fc66",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_candidate_object_v1",
+      "sha256": "d3b24f86051f86d01adf7fdc78ffa2ba86f758d4f301c3f386da68525c70e342",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_hot_region_span_v1",
+      "sha256": "b2e16c20d8f44d58448592d21e71bc874d25e7a358d586b1d198ca682686ac7f",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_hot_region_type_t",
+      "sha256": "b68bf30a362517fb4243eb3a707ed3b53a234765e3335f951cebf102cf15d375",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_hot_region_v1",
+      "sha256": "d92d293e8b63bc0603339c6e70d6b0c2446b63394281688e46cf1abdb651c96f",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_event_close",
+      "sha256": "be77acb78ca2a720cfbab13305995906de01957a3b9894cec09b05ed5b4a6e31",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_event_v2",
+      "sha256": "6c97f917dc05d5742f562327a02edfb4b8756ab55c67c18573c0ab9c688bf780",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_event_view_v2",
+      "sha256": "9f1efd66ff0436c52bfbaf0adf7c9259f96769fde1d784edc839edabd358c42f",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_receive",
+      "sha256": "2ef3ba27a6b38067c4ff2600ebfdbfacb0fcda8b04809eb187a05d29760addf7",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.MockTrackChannel",
+      "sha256": "d7d67aa2e54a1f1eabeb207789835edfddf7f5e05111a380c120fd372a14d748",
+      "predecessors": [
+        "irmel-ada-056f",
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.rich_candidate_object_message",
+      "sha256": "73b736f7703551a2a97893a06dd27851bf8ff87d39dcd0bacf7a431707f716ef",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.rich_candidate_preproc_message",
+      "sha256": "0a3d704a2d17b782e32ef98098e8c0b4a6be6ca188aba084335c17a74bd8e198",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "@context",
+      "sha256": "2c664ce2e2591e3d0ea0b9b80da90d66d1218410358af36f399469649a9b18e6",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "@context",
+      "sha256": "653257a30aaa517e61584b1ecd87868b4d9360bdcfe545a6e4d6497527b14be9",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "convert_event",
+      "sha256": "5b4940fd725e8aa3f0710979e434f4361a74c3f86e2d60ad9b4928919c6be68b",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "impl TrackMetadataStream.live",
+      "sha256": "1ad969b1b9590cb4104b23c224d9c741bd5a0f68ed5cf11d8e30d858eaa185ce",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "impl TrackMetadataStream.receive",
+      "sha256": "d575974b496767a80f9ee69d2fe97d570f70e5b9453a708ea8e75a8120f2fce0",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "receive_with",
+      "sha256": "2e4f27b36e16c9a9554162507e9850029210ed0b7adeb693b20e4810da3eff1f",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "@context",
+      "sha256": "81ad4db594b01c6ec619c0eaa79615b8a843bd2e884e743f1dbc490e5730f402",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "convert_candidate",
+      "sha256": "b26d055cee20fd5f317dcfdd66dd393ed8bc42485db333eea312e9b29b4f8826",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "copy_candidate_object",
+      "sha256": "d60dd450ddbb9147c07d7abf5bc83a3674d68bf3f41ad5add14524e6af06d9b3",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "copy_hot_region",
+      "sha256": "253d6e0e592350536777a5fa455c8dedc94ca0c88c9a258b25ea3fee0b383fa8",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "copy_inertial_state",
+      "sha256": "6efa58956ab9cdc680774731f81696685b697cbbab400bc22513ffb1321ff193",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "@context",
+      "sha256": "05883e81ee02fc12bcf2c661edc8507e45b67e14ea3bc3381cdea066b08f2869",
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "candidate_conversion_releases_the_event",
+      "sha256": "8357e68f3678afc83969dd885660f8b0d55a952f8f6c310eb35a133d89c54c3c",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "candidate_prefix_and_float_bits",
+      "sha256": "32d106cfe06723bc794577909ce97a8eb36b2dafbd39daf9b00903090ec6aa10",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "candidate_view",
+      "sha256": "5f09b1358ae6947fd2715cf07dc845f4b8504f42920d1de10b0d2e4130ebe172",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "consume",
+      "sha256": "f89640d617bbccd074ec4fed93f5389c56386608888de154f1961205bd70c0bd",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "diagnostic",
+      "sha256": "87721ef63918c1b8bef6c340352a52ef972678f0bec1d5e9b16922710574d9d1",
+      "predecessors": [
+        "rust-ir-050"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "releases",
+      "sha256": "03be8e9ea3f582913089c43dca808ff0139c4bf12264aece310aa0a897c1886a",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "@context",
+      "sha256": "d17d3672b034c4084c48e351a5f994b6b43a71f6e0f444fddb3f1d89e6ca0ea1",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "call_with_diagnostic",
+      "sha256": "c0d22cbea068ee9daac9703bda21b8b249a0629c706156e972fc24156b8e970a",
+      "predecessors": [
+        "rust-ir-048"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "checked_span",
+      "sha256": "36c4f2859ae3c2286eccbea023c3731f11fabd15510d8bc30226599b3dc14657",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "copy_mapped",
+      "sha256": "bc6b5c6bebde6aed4e31fea0ead3095ff651a2cac7313e08ff587511a0121ce6",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "protocol",
+      "sha256": "027c4ed1dddbbc4a1d2ef5c2340b1bb6096ede29fd363dde5f48577fec8c92d8",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "reserve_owned",
+      "sha256": "5bd33af91e44aec44bc20d782d028b15a61a96fd5811f5a7e28f1c9d139dbc6e",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/metadata_owner.rs",
+      "unit": "@context",
+      "sha256": "0c31e742816d5146ebabcf1813dadf5761a4dcff0aeba88fc105ae75b717ed7e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/metadata_owner.rs",
+      "unit": "impl<T> Drop for Owned<T>.drop",
+      "sha256": "daaba968edf5524f9099cd0aeb973af4e8cecb7bd3d18f0e8443035ef33824cd",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/metadata_owner.rs",
+      "unit": "impl<T> Owned<T>.empty",
+      "sha256": "7f6fdbd3dba5c794453dca297676dc03a41d8570b6c6acfb9601a35a949c8f6f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/metadata_owner.rs",
+      "unit": "impl<T> Owned<T>.is_open",
+      "sha256": "cb9ae0120fb720fb938a57005ba08c4d6cfae7bbc9351c9bc10d16192b4aaecc",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/metadata_owner.rs",
+      "unit": "impl<T> Owned<T>.release",
+      "sha256": "c7fcd5dbb881bbe6ab99d2a05c7dfd5669e26bcef0aab80bbb90767327169da7",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HOT_REGION_FLARE",
+      "sha256": "9b96feed071a895e1e578d82eea63cc9868caf0e3d35410ec8412c508179b822",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_HOT_REGION_FLARE": "f4bdeb46f6b16c72c715e8ca276c01931b444d4ca6227c8b1f8d5d2f7e4dffda"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HOT_REGION_INVALID",
+      "sha256": "9ef0174a1250943728d43e3ae4650e30266feae6e7452153b1bec00318d362ce",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_HOT_REGION_INVALID": "18ec5560b9cab223736f337625b8c2804a749a04cfbfbc22ab778e7cf2ac4aec"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HOT_REGION_MASK",
+      "sha256": "00eec9b4c01dc5c638969c65d8f966404dcd50d33a2119937029fa8b15eb735a",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_HOT_REGION_MASK": "024a7fb619604115077e0da7381014715f14fb7d10c312400b742a40d5794cb6"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HOT_REGION_SOLAR",
+      "sha256": "6d8f1e9e913100a5b46d52e4b1699b77754759f60742facf781c5fa7169eeac1",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_HOT_REGION_SOLAR": "48651832730f6f6623a08b4a8029d50ef3183151fe6d783a27e837f29336b4b2"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_MAX_CANDIDATE_OBJECTS",
+      "sha256": "9aae5f10dbc68e3a9f2555bacd396c92e3142bfe284f557f948e49e0819a394e",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_MAX_CANDIDATE_OBJECTS": "d3fb66c11b4d7851d16581e27328b98022455181b6191b9b72e97ceea6303a53"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE",
+      "sha256": "bebe438829fc51a0d35cd8495e41abcd8c92370cb046f837213fe55fce59e840",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE": "26e0e704a2d3c37c999e87ae88dc38fd542866dbb9e3e9a342baaf1dce202e3e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_PREPROC_MESSAGE",
+      "sha256": "1b83ca6ff3ccdee3519d1066266af4b14b64ca4daee4940bb928dff429f8db39",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_PREPROC_MESSAGE": "4fa8dc6abd204b7841a4a32cf6f15538583ff36411da4056facd7aea215d1575"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT",
+      "sha256": "e34a5b9bac89187602dbe0065c6b937f1488746f0c2d1f0d6813becb46a12944",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT": "14c688a2b9d616c37fe615e23d33ab8b2deac2730e3652bc42f875f9a8d7dbee"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_METADATA_REQUEST_SYSTEM_TRACK_DATA",
+      "sha256": "271f723adfbe66e502b8a290054bea2e89cb1adf37eba6d94aa223f7f9ef8dc9",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_METADATA_REQUEST_SYSTEM_TRACK_DATA": "ec4be6347542261b5f8dad9d6c24471e80fcb3967cb8f6c0fde6d3f3fefd6e50"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_OK",
+      "sha256": "598c4cd81db4e4901da76caeb27592ced2e0f44ca5296bda4fbc6cfa0afdc412",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AMS_MEL_OK": "be8fe8029ab416baaf3b2a80e2fc1395a8c43901974b5162b58efe71f0491f23",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrCandidateObjectMessageV1",
+      "sha256": "e3f654935c43c9dd0e4a07994cb445186658242606a40d688e8e21dae8234377",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateObjectHeaderV1": "0f3dfe254262086b634c006a77610ad309745f5ec6d78c66e16b405b68b7ace2",
+        "AmsMelIrCandidateObjectMessageV1": "352feb000f2382d797ccc0c3c8af2fcbb83ba5463b8f05b931e77687a785b23d",
+        "AmsMelIrCandidateObjectSpanV1": "1f79e9084129b392ca7ff745e9d411716fed1abaf1e16834b49fbfe70b673c49",
+        "AmsMelIrCandidateObjectV1": "5103ad683b0361e6f2380c0c71b149e7066dcf3055c82f31de59b1fbb55cf6e5",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrHotRegionSpanV1": "de42b137b94974dce1602a319dcc4d7476d724d6aae76bbe724cbc2fa2872f7a",
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrCandidateObjectV1",
+      "sha256": "f8de78b341fcc628b98cd23fd917aefc114a8178453cf438b8ba50b46b6ef7cc",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateObjectV1": "5103ad683b0361e6f2380c0c71b149e7066dcf3055c82f31de59b1fbb55cf6e5",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrHotRegionV1",
+      "sha256": "3059e7c3d3fcc0a4ff787c8c184b756e70c49022c30f971a32c88ea23b4a1d48",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrSensorInertialStateV1",
+      "sha256": "e579e3b7e4d8cb4af337ed7613ce7c8cf8802063e909793e5a8c75ad8d13456f",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackMetadataEvent",
+      "sha256": "61c8f0810990f670049be9187ffd4adeff6943d7392ecc0d736be982622062b3",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AmsMelIrTrackMetadataEvent": "3b34a1266cfd3188e61f2c524c0c0f70c380b48e37ec92c31a27d5ed5213d617"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackMetadataEventV1",
+      "sha256": "952a60f6cdf6be76bca81f0d67134075828a06f22da45f9958f2531947c5c5fa",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AmsMelIrRequestSystemTrackDataV1": "70bdf30e36b3655654a9832be56f4db6a390dbec0d029e1d5fd2b2ec500786f5",
+        "AmsMelIrTrackMetadataEventV1": "a0aa14ab47e358f39c9e5ad6f175650a3138db13ef893fb6704680a4645f6805",
+        "AmsMelIrTrackReportV1": "f8d7bed8c803ab2e49380ce23f1f98432ccc03fff2d23d65137d3721bdfb428a",
+        "AmsMelNorthEastDownV1": "3f4e1e215dc88f4170a95f3421c6ca7c25a1735b89a084d667d0c4557bcdaff4"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackMetadataEventV2",
+      "sha256": "523d2b2986d963b35e10c899070581feeecde2f88b8fcf6c710267fedb17f0ba",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateObjectHeaderV1": "0f3dfe254262086b634c006a77610ad309745f5ec6d78c66e16b405b68b7ace2",
+        "AmsMelIrCandidateObjectMessageV1": "352feb000f2382d797ccc0c3c8af2fcbb83ba5463b8f05b931e77687a785b23d",
+        "AmsMelIrCandidateObjectSpanV1": "1f79e9084129b392ca7ff745e9d411716fed1abaf1e16834b49fbfe70b673c49",
+        "AmsMelIrCandidateObjectV1": "5103ad683b0361e6f2380c0c71b149e7066dcf3055c82f31de59b1fbb55cf6e5",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrHotRegionSpanV1": "de42b137b94974dce1602a319dcc4d7476d724d6aae76bbe724cbc2fa2872f7a",
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrRequestSystemTrackDataV1": "70bdf30e36b3655654a9832be56f4db6a390dbec0d029e1d5fd2b2ec500786f5",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrTrackMetadataEventV1": "a0aa14ab47e358f39c9e5ad6f175650a3138db13ef893fb6704680a4645f6805",
+        "AmsMelIrTrackMetadataEventV2": "94c314edff9257c95ffa7f789c599d55bf014ccf0676837a8a9b142e813a8b27",
+        "AmsMelIrTrackReportV1": "f8d7bed8c803ab2e49380ce23f1f98432ccc03fff2d23d65137d3721bdfb428a",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222",
+        "AmsMelNorthEastDownV1": "3f4e1e215dc88f4170a95f3421c6ca7c25a1735b89a084d667d0c4557bcdaff4"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_metadata_event_close",
+      "sha256": "6051f16d9d1505f4d37eb80a1e32bfab07fe94b9bd2f053a182fc9501acf83ca",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AmsMelIrTrackMetadataEvent": "3b34a1266cfd3188e61f2c524c0c0f70c380b48e37ec92c31a27d5ed5213d617",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_metadata_event_close": "f39c780d035d85cbafd2a6cae662d852fcc0f1d3a73a970df9e10bba1f43bba8"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_metadata_event_view_v2",
+      "sha256": "fa2f826a5ffc54871ecebd275959cf2a576c7d32222b4ca7bf36b4d602069085",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateObjectHeaderV1": "0f3dfe254262086b634c006a77610ad309745f5ec6d78c66e16b405b68b7ace2",
+        "AmsMelIrCandidateObjectMessageV1": "352feb000f2382d797ccc0c3c8af2fcbb83ba5463b8f05b931e77687a785b23d",
+        "AmsMelIrCandidateObjectSpanV1": "1f79e9084129b392ca7ff745e9d411716fed1abaf1e16834b49fbfe70b673c49",
+        "AmsMelIrCandidateObjectV1": "5103ad683b0361e6f2380c0c71b149e7066dcf3055c82f31de59b1fbb55cf6e5",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrHotRegionSpanV1": "de42b137b94974dce1602a319dcc4d7476d724d6aae76bbe724cbc2fa2872f7a",
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrRequestSystemTrackDataV1": "70bdf30e36b3655654a9832be56f4db6a390dbec0d029e1d5fd2b2ec500786f5",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrTrackMetadataEvent": "3b34a1266cfd3188e61f2c524c0c0f70c380b48e37ec92c31a27d5ed5213d617",
+        "AmsMelIrTrackMetadataEventV1": "a0aa14ab47e358f39c9e5ad6f175650a3138db13ef893fb6704680a4645f6805",
+        "AmsMelIrTrackMetadataEventV2": "94c314edff9257c95ffa7f789c599d55bf014ccf0676837a8a9b142e813a8b27",
+        "AmsMelIrTrackReportV1": "f8d7bed8c803ab2e49380ce23f1f98432ccc03fff2d23d65137d3721bdfb428a",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222",
+        "AmsMelNorthEastDownV1": "3f4e1e215dc88f4170a95f3421c6ca7c25a1735b89a084d667d0c4557bcdaff4",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_metadata_event_view_v2": "c32a7c9e211efef1a61e1bf4950f63909c0605a678e5948ae0e4cd68417e617e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_metadata_receive",
+      "sha256": "8d3aab68f8a8bf1c346009a5a382addd70f325d1ab815b3ec18b1210cfde2d76",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "dependencies": {
+        "AmsMelIrTrackMetadata": "95c321a14d7b07763f97e0b096214e7f424598e6be3f954bbe2154f2de3c85d6",
+        "AmsMelIrTrackMetadataEvent": "3b34a1266cfd3188e61f2c524c0c0f70c380b48e37ec92c31a27d5ed5213d617",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_metadata_receive": "153c0ff5bb772a0ab72e62814aac1eb59702fc57c97577085d63ca0c40d216a7"
+      }
+    },
+    {
+      "path": "rust/ams-mel/src/lib.rs",
+      "unit": "@context",
+      "sha256": "4cbcdd73a43734c05cb342aa0dcb63ed03bd133eac7d984bb1fc3753777e1a6c",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "fixture",
+      "sha256": "898ace4dc069af465548be3c0cac052e84ddec07420f940f16d3bd19769ab0bc",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "mixed_after_parents",
+      "sha256": "45f7ab2f27d3eefc2a92d49ac7fd7118e524361b80255931c54ad8c306da3c64",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "rich_candidate",
+      "sha256": "94c87d03295f732b86ed48bf3e8cdabcaf5c96fb9fb96b7d17a7239419e283b3",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "track_metadata_mixed_after_parents",
+      "sha256": "47d8cea28c5370d6b16844b1b3ceda9961a20c6752eeab62d865d190b32e6fe3",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "affected": [
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ]
+    }
+  ]
+}

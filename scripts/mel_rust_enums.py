@@ -96,7 +96,7 @@ def check_export(sources, path, owner, symbol, *, module=False):
     matches = [m[1] for item in code if (m := re.fullmatch(
         r'(?:# \[ doc \( inline \) \] )?pub use '+owner+r' :: ('+identifier+
         r'|\{ '+identifier+r'(?: , '+identifier+r')*(?: ,)? \}) ;', item))]
-    require(sum(symbol in match.replace(',', ' ').split() for match in matches) == 1,
+    require(sum(match.replace(',', ' ').split().count(symbol) for match in matches) == 1,
             'missing or ambiguous public Rust re-export: '+path+'#'+symbol)
 
 
@@ -123,7 +123,7 @@ def raw_values(upstream):
     return result
 
 
-def convert(sources, spec, field, symbol, expected):
+def convert(sources, spec, field, symbol, expected, *, constant_prefix=None):
     """Check a direct raw field match and its projection in a fallible snapshot."""
     unit = spec['enum']['converter']
     fragment = scope(sources, spec['conversion'], unit)
@@ -148,11 +148,13 @@ def convert(sources, spec, field, symbol, expected):
             'missing Rust ABI enum conversion: '+symbol)
     arms = matches[0][1]
     known = {}
-    while match := re.match(r'sys :: (AMS_MEL_\w+) = > '+symbol+r' :: (\w+) , ', arms):
+    while match := re.match(r'sys :: (AMS_MEL_\w+) = > '+symbol+r' :: (\w+) ,(?: |$)', arms):
         constant, variant = match.groups()
         decl = abi.declarations.get(constant)
         value = re.fullmatch(r'pub const '+constant+r' : u32 = ('+DECIMAL+r') ;', ' '.join(decl.own[1])) if decl else None
-        require(value and decl.kind == 'const' and variant not in known, 'invalid Rust ABI enum arm: '+constant)
+        require(value and decl.kind == 'const' and variant not in known and
+                (constant_prefix is None or constant == constant_prefix+variant.upper()),
+                'invalid Rust ABI enum arm: '+constant)
         known[variant] = int(value[1])
         arms = arms[match.end():]
     require(known == expected, 'incorrect or incomplete Rust ABI enum mapping: '+symbol)
@@ -205,38 +207,57 @@ def regression(sources, spec, field, symbol, targets, raw_values):
 
 
 def validate(spec, upstream, sources, complete, checkpoints=None):
+    import mel_rust_enum_spans as spans
+
     path, symbol = spec['public'], spec['symbol']
     config = spec.get('enum', {})
+    required_keys = {'field', 'converter', 'test', 'alternatives', 'unknown', 'unknown_fixture'}
+    prefix = config.get('upstream_prefix')
+    span = 'regression' in config
     require(IDENT.fullmatch(symbol) and re.fullmatch(SAFE, path) and spec['conversion'] == path and
-            set(config) == {'field', 'converter', 'test', 'alternatives', 'unknown', 'unknown_fixture'} and
-            all(IDENT.fullmatch(config[k]) for k in config.keys()-{'test'}) and
+            required_keys <= config.keys() <= required_keys | {'upstream_prefix', 'regression'} and
+            all(IDENT.fullmatch(config[k]) for k in required_keys-{'test'}) and
             re.fullmatch(r'rust/ams-mel/tests/(?:\w+/)*\w+\.rs', spec['test']) and
             config['test'] == path.rsplit('/', 1)[0]+'/tests.rs' and
             not spec.get('pure') and 'marshal' not in spec, 'unsupported Rust enum evidence: '+symbol)
     variants = public_unit_enum(sources, path, symbol)
     values = raw_values(upstream.values())
+    if 'upstream_prefix' in config:
+        require(isinstance(prefix, str) and re.fullmatch(r'(?:[A-Z][A-Z0-9]*_)+', prefix) and
+                all(re.fullmatch(r'[A-Z][a-z0-9]*', v) for v in variants),
+                'invalid upstream enum prefix contract: '+symbol)
+        names = {variant: prefix+variant.upper() for variant in variants}
+        require(set(names.values()) == values.keys(), 'incorrect upstream enum prefix mapping: '+symbol)
+    else:
+        # Historical unprefixed enum dialect (including meaningful alternatives
+        # spelled with underscores upstream).
+        by_name = {name.replace('_', '').lower(): name for name in values}
+        require(len(by_name) == len(values), 'ambiguous normalized upstream enumerators: '+symbol)
+        names = {v: by_name[v.replace('_', '').lower()] for v in variants if v.replace('_', '').lower() in by_name}
     targets = {}
     for key, text in upstream.items():
         facet = spec['facets'][key]
         if facet['state'] != 'represented':
             continue
         target, name = facet['target'], re.split(r'\s*=', text)[0]
-        require(target in variants and target not in targets and
-                target.replace('_', '').lower() == name.replace('_', '').lower(), 'wrong Rust enum facet: '+text)
+        require(target not in targets and names.get(target) == name, 'wrong Rust enum facet: '+text)
         targets[target] = values[name]
     require(targets and (not complete or targets.keys() == variants), 'incomplete public Rust enum: '+symbol)
     # A partial audit may decline to credit implemented alternatives. The
     # converter may expose only pinned alternatives, never a synthetic value.
-    by_name = {name.replace('_', '').lower(): value for name, value in values.items()}
-    require(len(by_name) == len(values), 'ambiguous normalized upstream enumerators: '+symbol)
-    mapping = {variant: by_name[variant.replace('_', '').lower()] for variant in variants
-               if variant.replace('_', '').lower() in by_name}
+    mapping = {variant: values[name] for variant, name in names.items()}
     require(mapping.keys() == variants and len(set(mapping.values())) == len(variants), 'ambiguous Rust variants: '+symbol)
     parent = path.rsplit('/', 1)[0]+'.rs'
-    convert(sources, spec, config['field'], symbol, mapping)
+    if span:
+        spans.check_profile(spec, prefix)
+    convert(sources, spec, config['field'], symbol, mapping,
+            constant_prefix=spans.CONSTANT_PREFIX if span else None)
     require('# [ cfg ( test ) ] mod tests ;' in [flatten(item) for item in declarations(sources.read(parent))],
             'missing Rust enum regression module: '+symbol)
-    regression(sources, spec, config['field'], symbol, targets, values.values())
+    if span:
+        spans.validate(sources, mapping, checkpoints)
+    else:
+        regression(sources, spec, config['field'], symbol, targets, values.values())
     chain = export_chain(sources, path, symbol)
     if checkpoints is not None:
         required = {(p, '@context') for p in chain}
