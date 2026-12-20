@@ -15,6 +15,7 @@
 #define CALL(fn, ...) CHECK(fn(__VA_ARGS__, ARGS) == AMS_MEL_OK)
 #include "check_rich_candidate.h"
 #include "check_rich_preproc.h"
+#include "check_hot_region_domain.h"
 
 static ams_mel_session *session;
 static ams_mel_ir_stream *image;
@@ -534,13 +535,23 @@ static void parked_entry(const char *mode, int preproc)
 int main(int argc, char **argv)
 {
     if (argc == 2) {
-        if (!strcmp(argv[1], "preproc-malformed")) {
-            attach("preproc44-bad-region");
+        if (!strcmp(argv[1], "preproc-hot-region-domain")) {
+            /* NATIVE-QA-006: the rich message, then one carrying every
+             * published HotRegionTypeEnum alternative. Neither is malformed. */
+            attach("preproc44-hot-region-domain");
             CALL(ams_mel_ir_image_candidate_preproc_open, image, 2, &preprocs, NULL);
             ams_mel_ir_metadata_counters_v1 counts;
             CALL(ams_mel_ir_track_metadata_get_counters, preprocs, &counts);
-            CHECK(counts.events_received == 2 && counts.malformed_or_unsupported == 1);
+            CHECK(counts.events_received == 2 && !counts.events_dropped_queue_full &&
+                  !counts.malformed_or_unsupported);
             rich_preproc();
+            ams_mel_ir_track_metadata_event *event = NULL;
+            CALL(ams_mel_ir_track_metadata_receive, preprocs, 0, &event);
+            const ams_mel_ir_candidate_object_preproc_message_v1 *domain = preproc_view(event);
+            CHECK(check_hot_region_domain(&domain->hot_regions) == EXIT_SUCCESS);
+            CHECK(domain->header.stack_frame_index == 0xC0DEU &&
+                  domain->candidate_object_preprocs.size == 2);
+            CALL(ams_mel_ir_track_metadata_event_close, &event);
             preproc_empty(AMS_MEL_TIMEOUT);
             CALL(ams_mel_ir_track_metadata_close, &preprocs);
             detach();

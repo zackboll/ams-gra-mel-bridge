@@ -158,12 +158,28 @@ class TrackMetadataTests(unittest.TestCase):
                     self.check_snapshots(stream, tuple(expected), m.TrackMetadataCounters(6, 4, 0))
 
     def test_empty_and_malformed_callbacks(self):
+        # NATIVE-QA-006: no out-of-domain HotRegionTypeEnum is constructed by
+        # the compiled fixture; the pinned enum has no fixed underlying type.
+        # Out-of-range native views remain covered by the raw-view tests.
         for suffix in ('report-none', 'report-null', 'report-bad-state', 'report-bad-mode',
-                       'request-null', 'candidate-null', 'candidate-too-many',
-                       'candidate-bad-region', 'preproc-null', 'preproc-bad-region'):
+                       'request-null', 'candidate-null', 'candidate-too-many', 'preproc-null'):
             with self.subTest(suffix=suffix), track_for(f'track-{suffix}') as track, track.open_metadata() as stream:
                 bad = int(suffix != 'report-none')
                 self.check_snapshots(stream, (), m.TrackMetadataCounters(bad, 0, bad))
+
+    def test_every_hot_region_type_is_converted(self):
+        # NATIVE-QA-006: every published alternative, INVALID included, in
+        # declaration order with distinct geometry, through both message kinds.
+        domain = tuple(m.HotRegion(kind, *(0xF000 + 0x100 * i + j for j in range(1, 6)))
+                       for i, kind in enumerate(m.HotRegionType))
+        self.assertEqual(tuple(m.HotRegionType), (m.HotRegionType.INVALID, m.HotRegionType.FLARE,
+                                                  m.HotRegionType.SOLAR, m.HotRegionType.MASK))
+        self.assertEqual(tuple(map(int, m.HotRegionType)), (0, 1, 2, 3))
+        for family, event in (('candidate', CANDIDATE), ('preproc', PREPROC)):
+            expected = replace(event, payload=replace(event.payload, hot_regions=domain))
+            with self.subTest(family=family), \
+                    track_for(f'track-{family}-hot-region-domain') as track, track.open_metadata() as stream:
+                self.check_snapshots(stream, (expected,), m.TrackMetadataCounters(1, 0, 0))
 
     def test_native_failed_registration_is_one_shot(self):
         for family, refusals in (('report', ('fail', 'throw')), ('request', ('fail', 'throw')),
