@@ -176,7 +176,7 @@ package body AMS.MEL.IR.Scheduling is
       Raw : aliased C.IR_Detach_Result_V1;
    begin
       if C.IR_Scheduling_Close_With_Result
-           (Channel.Handle'Access, Raw'Access, Observation.Handle'Access)
+           (Channel.Handle'Access, Raw'Access, Observation.Owner.Handle'Access)
         /= C.Success
       then
          raise Provider_Error with "could not reserve Scheduling detach observation";
