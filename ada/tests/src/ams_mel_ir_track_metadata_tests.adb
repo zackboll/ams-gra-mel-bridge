@@ -538,6 +538,60 @@ package body AMS_MEL_IR_Track_Metadata_Tests is
       AMS.MEL.Close (Parent);
    end Test_Candidate_Malformed;
 
+   --  NATIVE-QA-006: entry Index of the mock hot_region_domain vector, which
+   --  carries every pinned HotRegionTypeEnum alternative once, in declaration
+   --  order, with geometry 16#F000# + 16#100# * (Index - 1) + 1 .. + 5.
+   procedure Check_Hot_Region_Domain_Entry
+     (Region : Meta.Hot_Region; Index : Positive; Context : String)
+   is
+      Kinds : constant array (1 .. 4) of Meta.Hot_Region_Type :=
+        [Meta.Invalid, Meta.Flare, Meta.Solar, Meta.Mask];
+      Base  : constant Interfaces.Unsigned_16 :=
+        16#F000# + 16#100# * Interfaces.Unsigned_16 (Index - 1);
+   begin
+      if Index > Kinds'Last
+        or else Region.Kind /= Kinds (Index)
+        or else Meta.Hot_Region_Type'Enum_Rep (Region.Kind) /= Index - 1
+        or else Region.Size /= Base + 1
+        or else Region.Top /= Base + 2
+        or else Region.Left /= Base + 3
+        or else Region.Right /= Base + 4
+        or else Region.Bottom /= Base + 5
+      then
+         raise Program_Error with "Ada hot region domain mismatch in " & Context;
+      end if;
+   end Check_Hot_Region_Domain_Entry;
+
+   --  Every pinned HotRegionTypeEnum alternative, Invalid included, is
+   --  delivered as an ordinary candidate event, never as malformed.
+   procedure Test_Candidate_Hot_Region_Domain (Provider_Path : String) is
+      Parent  : AMS.MEL.Session :=
+        AMS.MEL.Open (Provider_Path, "track-candidate-hot-region-domain");
+      Channel : Trk.Track_Channel := Trk.Open (Parent, Config);
+      Stream  : Meta.Metadata_Channel := Meta.Open (Channel, 4);
+   begin
+      Check_Counters (Meta.Counters (Stream), 1, 0, 0, "candidate hot region domain");
+      declare
+         Event : constant Meta.Metadata_Event := Meta.Receive_Event (Stream);
+      begin
+         if Event.Kind /= Meta.Candidate_Object_Message_Event
+           or else Meta.Hot_Region_Count (Event.Candidates) /= 4
+           or else Meta.Header (Event.Candidates).Stack_Frame_Index /= 16#BEEF#
+           or else Meta.Candidate_Object_Count (Event.Candidates) /= 3
+         then
+            raise Program_Error with "Ada candidate hot region domain event mismatch";
+         end if;
+         for Index in 1 .. 4 loop
+            Check_Hot_Region_Domain_Entry
+              (Meta.Hot_Region_At (Event.Candidates, Index), Index, "candidate domain");
+         end loop;
+      end;
+      Check_Counters (Meta.Counters (Stream), 1, 0, 0, "candidate hot region domain");
+      Meta.Close (Stream);
+      Trk.Close (Channel);
+      AMS.MEL.Close (Parent);
+   end Test_Candidate_Hot_Region_Domain;
+
    --  An advertised capability whose registration is refused must fail Open
    --  closed, and no metadata owner may escape.
    procedure Test_Candidate_Registration_Failure (Provider_Path : String; Scenario : String) is
@@ -736,6 +790,29 @@ package body AMS_MEL_IR_Track_Metadata_Tests is
       end loop;
    end Check_Rich_PreProc;
 
+   --  NATIVE-QA-006: the complete PreProc message carrying the mock
+   --  hot_region_domain vector. Only the HotRegion vector differs from the rich
+   --  fixture: the header count, PreProc vector length and stack frame index
+   --  are unchanged.
+   procedure Check_Hot_Region_Domain
+     (Message : Meta.Candidate_Object_PreProc_Message; Context : String) is
+   begin
+      if Meta.Hot_Region_Count (Message) /= 4
+        or else Meta.Header (Message).Number_Of_COs /= 3
+        or else Meta.Header (Message).Stack_Frame_Index /= 16#C0DE#
+        or else Meta.Candidate_Object_PreProc_Count (Message) /= 2
+      then
+         raise Program_Error with "Ada PreProc hot region domain mismatch in " & Context;
+      end if;
+      for Index in 1 .. 4 loop
+         Check_Hot_Region_Domain_Entry (Meta.Hot_Region_At (Message, Index), Index, Context);
+      end loop;
+      for Index in 1 .. 2 loop
+         Check_Rich_PreProc_Entry
+           (Meta.Candidate_Object_PreProc_At (Message, Index), Index - 1, Context);
+      end loop;
+   end Check_Hot_Region_Domain;
+
    --  Positive CandidateObjectPreProcMessage delivery, complete and wholly Ada
    --  owned after Receive_Event returns.
    procedure Test_PreProc_Message (Provider_Path : String) is
@@ -778,6 +855,28 @@ package body AMS_MEL_IR_Track_Metadata_Tests is
       Trk.Close (Channel);
       AMS.MEL.Close (Parent);
    end Test_PreProc_Malformed;
+
+   --  NATIVE-QA-006: the PreProc kind accepts and converts every pinned
+   --  HotRegionTypeEnum alternative exactly like the candidate kind.
+   procedure Test_PreProc_Hot_Region_Domain (Provider_Path : String) is
+      Parent  : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "track-preproc-hot-region-domain");
+      Channel : Trk.Track_Channel := Trk.Open (Parent, Config);
+      Stream  : Meta.Metadata_Channel := Meta.Open (Channel, 4);
+   begin
+      Check_Counters (Meta.Counters (Stream), 1, 0, 0, "preproc hot region domain");
+      declare
+         Event : constant Meta.Metadata_Event := Meta.Receive_Event (Stream);
+      begin
+         if Event.Kind /= Meta.Candidate_Object_PreProc_Message_Event then
+            raise Program_Error with "Ada PreProc hot region domain kind mismatch";
+         end if;
+         Check_Hot_Region_Domain (Event.Candidate_PreProcs, "preproc domain");
+      end;
+      Check_Counters (Meta.Counters (Stream), 1, 0, 0, "preproc hot region domain");
+      Meta.Close (Stream);
+      Trk.Close (Channel);
+      AMS.MEL.Close (Parent);
+   end Test_PreProc_Hot_Region_Domain;
 
    --  A non-refusal failure of this @Optional registration must fail Open
    --  closed, and no metadata owner may escape.
@@ -849,7 +948,7 @@ package body AMS_MEL_IR_Track_Metadata_Tests is
       Test_Candidate_Message (Provider_Path);
       Test_Candidate_Malformed (Provider_Path, "track-candidate-null");
       Test_Candidate_Malformed (Provider_Path, "track-candidate-too-many");
-      Test_Candidate_Malformed (Provider_Path, "track-candidate-bad-region");
+      Test_Candidate_Hot_Region_Domain (Provider_Path);
       Test_Candidate_Registration_Failure (Provider_Path, "track-candidate-register-not-supported");
       Test_Candidate_Registration_Failure (Provider_Path, "track-candidate-register-fail");
       Test_Candidate_Registration_Failure (Provider_Path, "track-candidate-register-throw");
@@ -857,7 +956,7 @@ package body AMS_MEL_IR_Track_Metadata_Tests is
       --  @Optional CandidateObjectPreProcMessage.
       Test_PreProc_Message (Provider_Path);
       Test_PreProc_Malformed (Provider_Path, "track-preproc-null");
-      Test_PreProc_Malformed (Provider_Path, "track-preproc-bad-region");
+      Test_PreProc_Hot_Region_Domain (Provider_Path);
       Test_PreProc_Registration_Failure (Provider_Path, "track-preproc-register-fail");
       Test_PreProc_Registration_Failure (Provider_Path, "track-preproc-register-unknown");
       Test_PreProc_Registration_Failure (Provider_Path, "track-preproc-register-throw");
