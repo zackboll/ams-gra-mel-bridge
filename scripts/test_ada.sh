@@ -38,6 +38,12 @@ for mode in copy finalize saturated checkout unknown throw; do
         "$root/ada/tests/bin/ams_mel_ir_automatic_release_example" \
         "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so" "$mode"
 done
+AMS_MEL_TEST_SNAPSHOT_PIXEL_SPAN=null-nonzero \
+    "$root/ada/tests/bin/ams_mel_ir_automatic_release_example" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so" snapshot-cleanup
+AMS_MEL_TEST_RELEASE_SLOTS=exhaust \
+    "$root/ada/tests/bin/ams_mel_ir_automatic_release_example" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so" unattempted
 LD_LIBRARY_PATH="$root/native/build/lib" \
     "$root/ada/tests/bin/ams_mel_ir_detach_result_example" \
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"

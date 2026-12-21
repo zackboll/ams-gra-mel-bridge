@@ -32,7 +32,8 @@ procedure AMS_MEL_IR_Automatic_Release_Example is
       Reason   : Image.Automatic_Release_Reason;
       Kind     : Image.Release_Kind := Image.Released;
       Code     : Image.Release_Return_Code := 0;
-      Loss     : Interfaces.Unsigned_64 := 0)
+      Loss     : Interfaces.Unsigned_64 := 0;
+      Attempt  : Boolean := True)
    is
       Event  : Image.Automatic_Release_Event;
       Found  : Boolean;
@@ -44,7 +45,7 @@ procedure AMS_MEL_IR_Automatic_Release_Example is
       Result := Image.Result (Event);
       Require (Image.Reason (Event) = Reason, "Wrong automatic release reason");
       Require (Image.Outcome (Result) = Kind, "Wrong automatic release outcome");
-      Require (Image.Release_Attempted (Event), "Provider call not recorded");
+      Require (Image.Release_Attempted (Event) = Attempt, "Incorrect provider attempt flag");
       Require (Image.Image_Cleanup (Result) = Image.Not_Observed, "Unexpected cleanup result");
       Require
         (Image.Has_Provider_Return (Result) = (Kind in Image.Released | Image.Provider_Refused),
@@ -64,20 +65,33 @@ procedure AMS_MEL_IR_Automatic_Release_Example is
    end Empty;
 
    procedure Run_Acquisition (Mode : String) is
-      Retained : constant Boolean := Mode in "unknown" | "throw";
+      Retained : constant Boolean := Mode in "unknown" | "throw" | "unattempted";
       Parent   : AMS.MEL.Session :=
         AMS.MEL.Open
-          (Path, (if Retained then "release053-frame-" & Mode else "release053-frame-deferred"));
+          (Path,
+           (if Mode in "unknown" | "throw"
+            then "release053-frame-" & Mode
+            elsif Mode in "unattempted" | "snapshot-cleanup"
+            then "release053-frame-single"
+            else "release053-frame-deferred"));
       Stream   : IR.Image_Stream :=
         IR.Open_Image_Stream (Parent, IR.Create_Image_Config (ID, ID, Location, 2, 16, 2));
       Observer : constant Image.Release_Observer :=
         Image.Observe_Automatic_Releases (Stream, (if Mode = "saturated" then 1 else 4));
    begin
       IR.Start (Stream);
-      declare
-         Frame : constant Image.Full_Frame := Image.Receive (Stream, 1_000);
       begin
-         Require (Image.Pixel_Count (Frame) = 12, "Owned image copy changed");
+         declare
+            Frame : constant Image.Full_Frame := Image.Receive (Stream, 1_000);
+         begin
+            Require (Mode /= "snapshot-cleanup", "Invalid snapshot was accepted");
+            Require (Image.Pixel_Count (Frame) = 12, "Owned image copy changed");
+         end;
+      exception
+         when AMS.MEL.Provider_Error =>
+            if Mode /= "snapshot-cleanup" then
+               raise;
+            end if;
       end;
       if Mode = "finalize" then
          declare
@@ -106,6 +120,10 @@ procedure AMS_MEL_IR_Automatic_Release_Example is
               (Observer, Image.Owned_Copy, Image.Provider_Refused, Image.Release_Return_Code'Last);
          elsif Mode = "throw" then
             Expect (Observer, Image.Owned_Copy, Image.Provider_Exception);
+         elsif Mode = "unattempted" then
+            Expect (Observer, Image.Owned_Copy, Image.Uncertain, Attempt => False);
+         elsif Mode = "snapshot-cleanup" then
+            Expect (Observer, Image.Snapshot_Cleanup);
          elsif Mode = "saturated" then
             Expect (Observer, Image.Owned_Copy, Loss => 1);
          else

@@ -585,7 +585,7 @@
     {
       "path": "ada/tests/src/ams_mel_ir_automatic_release_example.adb",
       "unit": "ams_mel_ir_automatic_release_example",
-      "sha256": "d830eda5b92ff627314d6940da0034ffc63b8dc7d0ca6eae6b84c2e3bc85d8c2",
+      "sha256": "9c6ea6acc832a7e94adaf36cc818737d65c8309e7a5553baa664ff9904baf456",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()"
       ],
