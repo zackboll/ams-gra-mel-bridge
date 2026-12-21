@@ -187,3 +187,43 @@ Relative to #371, the candidate contains only this note, the task record,
 and the unchanged R1 focused Python tests. Native, Ada, Rust, Python runtime,
 public API and ABI, dependency inputs, and hosted checks match incorporated
 main. No full language rebuild or sanitizer campaign was repeated.
+
+### R4 qualification on repaired main
+
+| Source | Commit | Tree |
+| --- | --- | --- |
+| Qualified clean main and R4 integration base ([#372](https://github.com/zackboll/ams-gra-mel-bridge/pull/372)) | `81a066f3dbc12fc8461e3b5d428432318befc845` | `ff32404fec4ae10aa8e559c547172ad9089a4119` |
+| Qualified integration before this prose-only update | `923ec91f7afe7ac96964e8a398a63bd172b4b272` | `d952e73a6c852b3418fbefc0badf780be517fe37` |
+
+The merged `irmel-ada-056g` evidence joins `irmel-ada-056f` and `rust-ir-051`
+for `native/tests/mock_provider.cpp#mock:namespace.MockTrackChannel`. The
+live `mel-coverage-004-rust-enum-spans` tip from #372 preserves their 12-ID
+union and matches scoped digest
+`d7d67aa2e54a1f1eabeb207789835edfddf7f5e05111a380c120fd372a14d748`.
+The merged history-aware validator can now replay the previously blocked
+#371 base. This task adds no reconciliation or validator change. The Ada
+detach changes and the four Rust representation improvements remain intact.
+
+| Check | Result |
+| --- | --- |
+| Clean #372: `python3 -W error scripts/check_mel_api_coverage.py` and `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Both exit 0; zero decision changes. The official replay with `MEL_BASE=9149fe6f77a91e7e3c8f2839138a23f8b42c1187` also exits 0 and reports only the intervening Ada/native limitations and Rust decisions. |
+| R4 integration: strict reconstruction and `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Both exit 0. One Python `ForeignKey` representation changes status and limitation, with qualification unchanged. An independent full-ledger comparison confirmed no other change, including exclusions, denominators, `UCI_ID`, `StackFrameHeader`, and the Health `MFA_Status` carrier. |
+| `python3 -W error -m unittest -v test_common_foreign_key test_ir_health_metadata test_abi_common test_abi_ir` | Exit 0, **86/86** (5 focused, 37 Health/Common ABI, and 44 IR ABI). Built only the CMake Debug facade and four mock/missing-symbol DSOs from #372 (native tree `fcb9cd046d0ac8f5c83ffc7fc3e411a40ac98c65`) for the shared native and IR ABI inputs that changed since #371. |
+| `make test-policy` | Exit 0, including 103 IR and 127 MEL coverage controls, source-integrity and history checks, Bootstrap policy, and `make test-docs-ci`. |
+| `python3 -W error scripts/check_doc_source_integrity.py`, `python3 scripts/check_final_newlines.py`, and `git diff --check origin/main HEAD` | All exit 0 on the qualified integration. |
+
+Python Common representations move from **5/66 to 4/66 complete**, with
+**6/66 mock-qualified** unchanged. The pooled representation count moves
+from 240/960 to 239/960. Ledger SHA-256 values are
+`3642726fce6bd8c7699f2a3240e101c23e01d5ba4cb774861a2b6a2cb17bd71c` (main) and
+`939da45b02d1b386703e5b690f4e42536afa2b100fb2be0eb5b8667958073d43` (candidate).
+This is an evidence correction for the unsupported unrestricted string
+domain, not a runtime regression.
+
+The scoped task record (Git blob `3ebf76e6bd67fbcf6900c799942533082961f4a3`)
+and focused tests (Git blob `4d1b794ff076978f1221d20a8cfb4a7fa63661e1`)
+are unchanged from R2. The pinned C++ declaration and its R1 probe evidence
+remain applicable. Apart from this note, that record, and the focused tests,
+the delivered tree matches incorporated main byte for byte. Runtime sources,
+public API and ABI, dependency inputs, and vendor pins are unchanged. No
+new cross-language or sanitizer campaign was run.
