@@ -102,6 +102,10 @@ complete inherited exposures. Shared evidence uses MEL-INTEGRATION-001
 CMake/mock/header/private-declaration scopes and existing Python `decl:` and
 Rust `abi:` scopes.
 
+`make test-policy` passed, including `make check-mel-api-coverage` (**103**
+IR controls and **116** MEL controls), the source-only Track reconciliation
+negative controls, and the documentation and Bootstrap policy groups.
+
 ## Local qualification
 
 Worktree: `/home/zboll/git/ams-irmel-ada-056g`; logs and independent build
@@ -118,6 +122,13 @@ trees: `/home/zboll/git/ams-irmel-ada-056g-qa`.
   passed; one new public declaration was checked. The production-linked
   public example passed, exercising immediate and lease-deferred Image via
   the shared result and independent Buffer release result.
+- `alr -n -C ada build` and `alr -n -C ada/tests run` both passed on the
+  isolated implementation checkout `70fa73a1`.
+- On that same commit, `docs/tools/docs_ci.py build` and `verify --manifest-sha`
+  passed with GNAT 16.1, GNATdoc 26.0.0, and the pinned enhancer 0.1.8. The
+  manifest SHA-256 was `299c4e950e9b24e234bd3167e9cdb54827b295aa0b44fb0bd180145b0932e89e`.
+  The first attempts rejected the system GNAT and a development enhancer
+  installation respectively; neither check was bypassed.
 - `python3 -W error -m unittest discover -s python/tests -p test_abi_ir.py -v`
   passed **43/43**; `cargo test --locked --offline --manifest-path
   rust/Cargo.toml -p ams-mel-sys --tests` passed **72/72**; `cargo fmt
