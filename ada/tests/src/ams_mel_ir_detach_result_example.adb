@@ -8,6 +8,7 @@ with AMS.MEL.IR.C2.Common;
 with AMS.MEL.IR.C2.Metadata;
 with AMS.MEL.IR.Channel;
 with AMS.MEL.IR.Health_Status;
+with AMS.MEL.IR.Image;
 with AMS.MEL.IR.Instrumentation;
 with AMS.MEL.IR.Scheduling;
 with AMS.MEL.IR.Stacked_Image;
@@ -581,6 +582,55 @@ procedure AMS_MEL_IR_Detach_Result_Example is
       C.Close (Request);
       AMS.MEL.Close (Parent);
    end Check_Track_Deferred;
+
+   procedure Check_Image is
+      package Image renames IR.Image;
+      use type Image.Release_Kind;
+      Location : constant IR.Component_Location :=
+        IR.Create_Component_Location (0.0, 0.0, 0.0, "", "");
+      Parent   : AMS.MEL.Session := AMS.MEL.Open (Provider, "release053-frame-deferred");
+      Control  : IR.Image_Stream :=
+        IR.Open_Image_Control (Parent, IR.Create_Image_Control_Config (ID, ID, Location));
+      Stream   : IR.Image_Stream :=
+        IR.Open_Image_Stream (Parent, IR.Create_Image_Config (ID, ID, Location, 2, 64, 2));
+      Ticket   : IR.Detach_Observation;
+      Result   : IR.Detach_Result;
+   begin
+      IR.Close_With_Result (Control, Result, Ticket);
+      Require
+        (Result.Disposition = IR.Owner_Consumed
+         and Result.Cleanup = IR.Cleanup_Succeeded
+         and IR.Provider_Return (Result.Attempt) = 0
+         and IR.State (IR.Poll (Ticket).Attempt) = IR.Unavailable,
+         "Image control-only detach was not immediate");
+      IR.Start (Stream);
+      declare
+         Frame   : Image.Frame_Lease := Image.Acquire_Frame (Stream, 1_000);
+         Release : Image.Release_Result;
+      begin
+         IR.Stop (Stream);
+         IR.Close_With_Result (Stream, Result, Ticket);
+         Require
+           (Result.Disposition = IR.Owner_Consumed
+            and IR.State (Result.Attempt) = IR.Pending
+            and IR.Wait (Ticket, 1) = Result
+            and Image.Payload_Byte_Count (Frame) > 0,
+            "Image Close did not inherit Stop's cleanup behind the lease");
+         Image.Close_With_Result (Frame, Release);
+         Require (Image.Outcome (Release) = Image.Released, "Image lease Buffer release failed");
+         declare
+            Last : constant IR.Detach_Result := IR.Wait (Ticket, 10_000);
+         begin
+            Require
+              (Last.Disposition = IR.Owner_Consumed
+               and Last.Cleanup = IR.Cleanup_Succeeded
+               and IR.Provider_Return (Last.Attempt) = 0,
+               "Image lease completion did not publish detach independently");
+         end;
+      end;
+      IR.Close (Ticket);
+      AMS.MEL.Close (Parent);
+   end Check_Image;
 begin
    Check_Immediate ("stacked-basic");
    Check_Immediate ("stacked-disable-fail", Disable_Failed => True);
@@ -614,7 +664,8 @@ begin
    Check_Scheduling_Deferred (Discard => True);
    Check_Track_Immediate;
    Check_Track_Deferred;
+   Check_Image;
    Require (AMS.MEL.Shutdown (10_000), "fixture did not shut down");
    Ada.Text_IO.Put_Line
-     ("Observed immediate and deferred StackedImage, C2, Health, Instrumentation, Scheduling and Track detach outcomes.");
+     ("Observed immediate and deferred detach outcomes for all seven IR channel families.");
 end AMS_MEL_IR_Detach_Result_Example;

@@ -102,6 +102,8 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
             rows = reconciliation.cmake_baseline_rows(root, base, current, current_tasks, prior_names)
         else:
             prior = {name: current_tasks[name] for name in prior_names}
+            if base == reconciliation.TRACK_BASE:
+                prior = reconciliation.track_baseline_tasks(root, base, prior, current_tasks)
             decisions, _ = tasks.resolve(prior, records, root)
             rows = reports.ledger(records, evidence.classifications(root, records, legacy, decisions, historical=True))
     return base, base, rows

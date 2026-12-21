@@ -19,6 +19,7 @@ static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t signal = PTHREAD_COND_INITIALIZER;
 static bool entered, resume;
 static char log_path[] = "/tmp/ams-disable-image-XXXXXX";
+static ams_mel_ir_detach_observation *detach_ticket;
 
 static unsigned count(const char *event)
 {
@@ -57,6 +58,19 @@ static void close_reentry(void)
     reenter();
     CALL(ams_mel_ir_stream_close, &stream);
     CHECK(!stream);
+    CALL(ams_mel_ir_channel_close, &view);
+    CALL(ams_mel_session_close, &session);
+    CHECK(count("channel_detached\n") == 0);
+}
+
+static void close_result_reentry(void)
+{
+    reenter();
+    ams_mel_ir_detach_result_v1 result;
+    CHECK(ams_mel_ir_stream_close_with_result_v1(&stream, &result, &detach_ticket) == AMS_MEL_OK);
+    CHECK(!stream && detach_ticket && result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_CONSUMED);
+    CHECK(result.detach_state == AMS_MEL_IR_DETACH_PENDING &&
+          result.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_PENDING);
     CALL(ams_mel_ir_channel_close, &view);
     CALL(ams_mel_session_close, &session);
     CHECK(count("channel_detached\n") == 0);
@@ -239,8 +253,17 @@ int main(int argc, char **argv)
             }
             CHECK(count("channel_disabled\n") == 1);
         } else if (!strncmp(which, "reentry", 7)) {
-            install(!strcmp(which, "reentry-close") ? close_reentry : reenter);
+            const bool observed = !strcmp(which, "reentry-close-result");
+            install(observed ? close_result_reentry : !strcmp(which, "reentry-close") ? close_reentry : reenter);
             disable(view, AMS_MEL_OK, AMS_MEL_IR_RETURN_SUCCESS);
+            if (observed) {
+                ams_mel_ir_detach_result_v1 result;
+                CHECK(ams_mel_ir_detach_observation_read_v1(detach_ticket, 1000, &result) == AMS_MEL_OK);
+                CHECK(result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_CONSUMED &&
+                      result.detach_state == AMS_MEL_IR_DETACH_RETURNED && result.provider_return == 0 &&
+                      result.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED && !result.disable_failed);
+                CHECK(ams_mel_ir_detach_observation_close_v1(&detach_ticket) == AMS_MEL_OK && !detach_ticket);
+            }
             if (stream) CALL(ams_mel_ir_stream_close, &stream);
             CHECK(count("buffer_released\n") == 2 && count("channel_disabled\n") == 1);
         } else {

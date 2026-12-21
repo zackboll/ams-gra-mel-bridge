@@ -94,12 +94,9 @@ package body AMS.MEL.IR.Image.Checkouts is
 
    overriding
    procedure Finalize (Lease : in out Lease_Owner) is
-      Result  : aliased Interfaces.Unsigned_32;
       Ignored : Interfaces.Integer_32;
    begin
-      Ignored :=
-        C.IR_Image_Checkout_Lease_Close
-          (Lease.Handle'Access, Result'Access, System.Null_Address, 0, null);
+      Ignored := C.IR_Image_Checkout_Lease_Finalize_V1 (Lease.Handle'Access);
    exception
       when others =>
          null;

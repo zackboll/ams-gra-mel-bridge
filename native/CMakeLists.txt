@@ -981,6 +981,18 @@ if(AMS_MEL_BUILD_TESTS)
     add_test(NAME ir_stream_contract COMMAND test_ir_stream)
     add_test(NAME ir_float32_contract COMMAND test_ir_stream float32)
     add_test(NAME ir_frame_release_result COMMAND test_ir_stream release-result)
+    foreach(case IN ITEMS copy saturated reentry unknown throw unattempted malformed)
+        add_test(NAME ir_image_automatic_release_${case} COMMAND test_ir_stream automatic-release ${case})
+        set_tests_properties(ir_image_automatic_release_${case} PROPERTIES TIMEOUT 30)
+    endforeach()
+    foreach(case IN ITEMS invalid control acquisition return-bad-pointer return-not-supported
+                          return-not-implemented return-high-bit return-max return-throw disable
+                          stopped stopped-disable failed-stop guard queued lease lease-refuse
+                          lease-uncertain dispose request request-refuse both both-request-last
+                          in-progress post-drain)
+        add_test(NAME ir_image_detach_result_${case} COMMAND test_ir_stream detach-result ${case})
+        set_tests_properties(ir_image_detach_result_${case} PROPERTIES TIMEOUT 60)
+    endforeach()
     # NATIVE-QA-004: glibc C11 thrd_* bypass sanitizer thread interceptors.
     add_test(NAME native_tests_no_c11_threads COMMAND ${CMAKE_COMMAND}
         -DAMS_MEL_TEST_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests
@@ -1407,7 +1419,7 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_channel_disable_image mock_ir_provider)
     ams_mel_warnings(test_channel_disable_image)
     foreach(case IN ITEMS cycles fail refuse unknown throw inflight concurrent-stop concurrent-close
-            reentry reentry-close deferred-detach start-close wrong-concrete)
+            reentry reentry-close reentry-close-result deferred-detach start-close wrong-concrete)
         add_test(NAME channel_disable_acquisition_${case} COMMAND test_channel_disable_image ${case})
         set_tests_properties(channel_disable_acquisition_${case} PROPERTIES TIMEOUT 30)
     endforeach()
@@ -1475,7 +1487,8 @@ if(AMS_MEL_BUILD_TESTS)
             wait-close enable-callback admission-failure fail throw not-supported no-registration no-receiver
             full-acquisition drain-fail drain-provider-fail hold-exhaustion unregister-reentry
             disable-reentry destruction-reentry close-reentry
-            result-success result-refusal result-unknown result-throw result-uncertain)
+            result-success result-refusal result-unknown result-throw result-uncertain
+            automatic-reentry automatic-refusal)
         add_test(NAME image_checkout_${case} COMMAND test_image_checkout ${case})
         set_tests_properties(image_checkout_${case} PROPERTIES TIMEOUT 30)
     endforeach()

@@ -5,6 +5,66 @@ use std::path::Path;
 use std::process::Command;
 
 #[test]
+fn automatic_release_observer_abi() {
+    type O = AmsMelIrImageReleaseObserver;
+    type E = AmsMelIrImageReleaseEventV1;
+    let _: unsafe extern "C" fn(*mut AmsMelIrStream, usize, *mut *mut O) -> AmsMelStatus =
+        ams_mel_ir_image_release_observer_open_v1;
+    let _: unsafe extern "C" fn(*mut O, *mut E, *mut u64) -> AmsMelStatus =
+        ams_mel_ir_image_release_observer_poll_v1;
+    let _: unsafe extern "C" fn(*mut *mut O) -> AmsMelStatus =
+        ams_mel_ir_image_release_observer_close_v1;
+    let _: unsafe extern "C" fn(*mut *mut AmsMelIrFrameSnapshot, u32) -> AmsMelStatus =
+        ams_mel_ir_frame_snapshot_return_v1;
+    let _: unsafe extern "C" fn(*mut *mut AmsMelIrImageCheckoutLease) -> AmsMelStatus =
+        ams_mel_ir_image_checkout_lease_finalize_v1;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let executable =
+        std::env::temp_dir().join(format!("ams-mel-image-release-sys-{}", std::process::id()));
+    assert!(Command::new("cc")
+        .args([
+            "-std=c11",
+            "-pedantic-errors",
+            "-Wall",
+            "-Wextra",
+            "-Werror"
+        ])
+        .arg(format!("-I{}", root.join("native/include").display()))
+        .arg(root.join("native/tests/image_release_observer_layout_probe.c"))
+        .arg("-o")
+        .arg(&executable)
+        .status()
+        .unwrap()
+        .success());
+    let output = Command::new(&executable).output().unwrap();
+    std::fs::remove_file(executable).unwrap();
+    assert!(output.status.success());
+    let actual: Vec<usize> = String::from_utf8(output.stdout)
+        .unwrap()
+        .split_whitespace()
+        .map(|s| s.parse().unwrap())
+        .collect();
+    assert_eq!(
+        actual,
+        [
+            size_of::<E>(),
+            align_of::<E>(),
+            offset_of!(E, reason),
+            offset_of!(E, attempted),
+            offset_of!(E, result),
+            AMS_MEL_IR_IMAGE_RELEASE_OWNED_COPY as usize,
+            AMS_MEL_IR_IMAGE_RELEASE_SNAPSHOT_CLEANUP as usize,
+            AMS_MEL_IR_IMAGE_RELEASE_CALLBACK_REJECTED as usize,
+            AMS_MEL_IR_IMAGE_RELEASE_MALFORMED as usize,
+            AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW as usize,
+            AMS_MEL_IR_IMAGE_RELEASE_ADMISSION_STOPPED as usize,
+            AMS_MEL_IR_IMAGE_RELEASE_QUEUE_DRAIN as usize,
+            AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED as usize
+        ]
+    );
+}
+
+#[test]
 fn checkout_abi() {
     let _: unsafe extern "C" fn(
         *mut AmsMelIrStream,

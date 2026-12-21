@@ -1331,6 +1331,10 @@ ams_mel_ir_scheduling_close_with_result_v1.restype = ctypes.c_int32
 ams_mel_ir_track_close_with_result_v1 = _LIBRARY.ams_mel_ir_track_close_with_result_v1
 ams_mel_ir_track_close_with_result_v1.argtypes = [ctypes.POINTER(IrTrackHandle), ctypes.POINTER(IrDetachResultV1), ctypes.POINTER(IrDetachObservationHandle)]
 ams_mel_ir_track_close_with_result_v1.restype = ctypes.c_int32
+
+ams_mel_ir_stream_close_with_result_v1 = _LIBRARY.ams_mel_ir_stream_close_with_result_v1
+ams_mel_ir_stream_close_with_result_v1.argtypes = [ctypes.POINTER(IrStreamHandle), ctypes.POINTER(IrDetachResultV1), ctypes.POINTER(IrDetachObservationHandle)]
+ams_mel_ir_stream_close_with_result_v1.restype = ctypes.c_int32
 # IRMEL-ADA-012 private ABI mirrors only, no safe Python reception.
 class IrExecuteTaskAckV1(ctypes.Structure): _fields_ = [("command_id", ctypes.c_uint32), ("request_id", ctypes.c_uint32)]
 IrSchedulingAckMetadataHandle = ctypes.c_void_p
@@ -1831,6 +1835,38 @@ ams_mel_ir_frame_snapshot_close_v1 = _LIBRARY.ams_mel_ir_frame_snapshot_close_v1
 ams_mel_ir_frame_snapshot_close_v1.argtypes = [ctypes.POINTER(IrFrameSnapshotHandle), ctypes.POINTER(IrReleaseResultV1), *_CHANNEL_DIAGNOSTIC]
 ams_mel_ir_frame_snapshot_close_v1.restype = ctypes.c_int32
 
+IrImageReleaseObserverHandle = ctypes.c_void_p
+AMS_MEL_IR_IMAGE_RELEASE_OWNED_COPY = 1
+AMS_MEL_IR_IMAGE_RELEASE_SNAPSHOT_CLEANUP = 2
+AMS_MEL_IR_IMAGE_RELEASE_CALLBACK_REJECTED = 3
+AMS_MEL_IR_IMAGE_RELEASE_MALFORMED = 4
+AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW = 5
+AMS_MEL_IR_IMAGE_RELEASE_ADMISSION_STOPPED = 6
+AMS_MEL_IR_IMAGE_RELEASE_QUEUE_DRAIN = 7
+AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED = 8
+
+
+class IrImageReleaseEventV1(ctypes.Structure):
+    _fields_ = [("reason", ctypes.c_uint32), ("attempted", ctypes.c_uint32),
+                ("result", IrReleaseResultV1)]
+
+
+ams_mel_ir_image_release_observer_open_v1 = _LIBRARY.ams_mel_ir_image_release_observer_open_v1
+ams_mel_ir_image_release_observer_open_v1.argtypes = [IrStreamHandle, ctypes.c_size_t, ctypes.POINTER(IrImageReleaseObserverHandle)]
+ams_mel_ir_image_release_observer_open_v1.restype = ctypes.c_int32
+ams_mel_ir_image_release_observer_poll_v1 = _LIBRARY.ams_mel_ir_image_release_observer_poll_v1
+ams_mel_ir_image_release_observer_poll_v1.argtypes = [IrImageReleaseObserverHandle, ctypes.POINTER(IrImageReleaseEventV1), ctypes.POINTER(ctypes.c_uint64)]
+ams_mel_ir_image_release_observer_poll_v1.restype = ctypes.c_int32
+ams_mel_ir_image_release_observer_close_v1 = _LIBRARY.ams_mel_ir_image_release_observer_close_v1
+ams_mel_ir_image_release_observer_close_v1.argtypes = [ctypes.POINTER(IrImageReleaseObserverHandle)]
+ams_mel_ir_image_release_observer_close_v1.restype = ctypes.c_int32
+ams_mel_ir_frame_snapshot_return_v1 = _LIBRARY.ams_mel_ir_frame_snapshot_return_v1
+ams_mel_ir_frame_snapshot_return_v1.argtypes = [ctypes.POINTER(IrFrameSnapshotHandle), ctypes.c_uint32]
+ams_mel_ir_frame_snapshot_return_v1.restype = ctypes.c_int32
+ams_mel_ir_image_checkout_lease_finalize_v1 = _LIBRARY.ams_mel_ir_image_checkout_lease_finalize_v1
+ams_mel_ir_image_checkout_lease_finalize_v1.argtypes = [ctypes.POINTER(IrImageCheckoutLeaseHandle)]
+ams_mel_ir_image_checkout_lease_finalize_v1.restype = ctypes.c_int32
+
 
 # Domain-owned ABI inventory: exactly the functions bound by this partition.
 BOUND_FUNCTION_NAMES = (
@@ -1841,6 +1877,11 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_image_checkout_lease_close",
     "ams_mel_ir_image_checkout_lease_close_v1",
     "ams_mel_ir_frame_snapshot_close_v1",
+    "ams_mel_ir_image_release_observer_open_v1",
+    "ams_mel_ir_image_release_observer_poll_v1",
+    "ams_mel_ir_image_release_observer_close_v1",
+    "ams_mel_ir_frame_snapshot_return_v1",
+    "ams_mel_ir_image_checkout_lease_finalize_v1",
     "ams_mel_ir_buffer_open",
     "ams_mel_ir_buffer_get_info",
     "ams_mel_ir_buffer_observe_addresses_v1",
@@ -2034,6 +2075,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_track_get_capabilities",
     "ams_mel_ir_track_close",
     "ams_mel_ir_track_close_with_result_v1",
+    "ams_mel_ir_stream_close_with_result_v1",
     "ams_mel_ir_stacked_open",
     "ams_mel_ir_scheduling_open",
     "ams_mel_ir_stacked_enable",
