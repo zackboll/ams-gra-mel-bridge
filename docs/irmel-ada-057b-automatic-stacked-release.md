@@ -95,8 +95,12 @@ Qualification uses deterministic mock providers, not Squall or hardware.
 | Clang 19 ASan, ASan+UBSan, TSan (`ctest --repeat until-fail:3`) | 36/36 in each corrected profile (Stacked, ordinary Image/checkout, shutdown wrapper). The nine ordinary Image/checkout cases were rerun against the final queue refactoring in each profile. |
 | Tests-disabled `ctest -R '^production_shutdown_'` | 25/25; the first configure omitted the paths to separately built IR/RF mock DSOs. |
 | `CTEST_PARALLEL_LEVEL=8 make check` (one invocation) | Build-tree isolation, production shutdown 25/25 and native suite 1,665/1,665 passed. The aggregate stopped at the format check while the last Ada correction was unformatted; no duplicate aggregate run. |
+| `make test-ada` and direct completion of its script | The first run passed the smoke and prior examples, but the new example caught the listener-free exception in the same block as the declaration raising it. After moving the handler to the enclosing block, the compiled example and all remaining script commands passed. `make format-ada`, `make check-ada-format` and `make check-ada-docs-changed` passed (13 declarations inspected). |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | Build and smoke tests exercised in a separate Alire worktree. The first test invocation rejected an environment override; the rerun used the project-defined fixture directory. |
 | `python3 -W error -m unittest test_abi_ir -v` | 45/45. |
 | `cargo test --locked --offline -p ams-mel-sys --test abi --test checkout_abi --test stacked_abi --test stacked_release_abi` | 57/57 after updating the first run's stale 401-export assertion. `cargo fmt --all --check` and sys all-targets Clippy with `-D warnings` passed. |
+| `docs_ci.py build` with the pinned tools | Generated documentation for `6c12673f` (identical public declarations), 5,872/5,890 documented elements, 138 informational warnings. Initial attempts found unqualified compiler/build tools before the pinned GNAT and GPRbuild were placed on PATH. |
+| `python3 scripts/check_mel_api_coverage.py`; `MEL_BASE=origin/main make check-mel-api-coverage-delta` | The strict data validator and the local synthetic merge against `81a066f3` reported only the two `Buffer::release` limitation changes. The task uses declaration-scoped Python/Rust mirrors and composable CMake, mock, C header and private Ada checkpoints. |
 
 First attempts and reruns are kept separately in `/tmp/irmel-ada-057b-qa`.
 The first Ada build encountered a missing native library directory, followed
