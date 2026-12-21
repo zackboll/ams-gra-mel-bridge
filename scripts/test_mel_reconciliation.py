@@ -23,6 +23,43 @@ def has_history():
 
 
 @unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
+class TrackBase(unittest.TestCase):
+    REVIEWED = '98b9a6de4718cfdaabe6033d175913043990e9b6'
+
+    def test_reconstruct_only_pinned_track_source_scope(self):
+        base = repair.TRACK_BASE
+        prior = {name: json.loads(repair.blob(ROOT, base, changes.CHANGES / directory / (name+'.json')))
+                 for name, (directory, _, _) in repair.TRACK_REVIEWS.items()}
+        path, _ = repair.TRACK_KEY
+        source = repair.blob(ROOT, self.REVIEWED, path)
+        review = json.loads(repair.blob(ROOT, self.REVIEWED,
+                                      changes.CHANGES / 'ada/ir' / (repair.TRACK_FIX+'.json')))
+        patch_source = next(s for s in review['sources'] if (s['path'], s['unit']) == repair.TRACK_KEY)
+        proposal = {repair.TRACK_FIX: review}
+        original_read = Path.read_text
+
+        def replay(path_obj, *args, **kwargs):
+            return source.decode() if path_obj == ROOT / path else original_read(path_obj, *args, **kwargs)
+
+        with patch.object(Path, 'read_text', replay):
+            result = repair.track_baseline_tasks(ROOT, base, prior, proposal)
+            self.assertEqual(result, {**prior, repair.TRACK_FIX: dict(review, changes=[], sources=[patch_source])})
+            for field, wrong, diagnostic in (
+                ('predecessors', ['irmel-ada-056f'], 'all and only pinned live tips'),
+                ('affected', patch_source['affected'][:-1], 'exact union of affected IDs'),
+                ('sha256', '0'*64, 'reconciliation source fingerprint mismatch'),
+            ):
+                edited = dict(review, sources=[{**patch_source, field: wrong}])
+                with self.subTest(field=field), self.assertRaisesRegex(ir.Invalid, diagnostic):
+                    repair.track_baseline_tasks(ROOT, base, prior, {repair.TRACK_FIX: edited})
+            forged = {**prior, 'irmel-ada-056f': dict(prior['irmel-ada-056f'], reason='Forged historical review')}
+            with self.assertRaisesRegex(ir.Invalid, 'historical Track review changed: irmel-ada-056f'):
+                repair.track_baseline_tasks(ROOT, base, forged, proposal)
+            with self.assertRaisesRegex(ir.Invalid, 'unexpected Track reconciliation baseline'):
+                repair.track_baseline_tasks(ROOT, base+'^', prior, proposal)
+
+
+@unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
 class ExactBase(unittest.TestCase):
     REVIEWED = '38d08342a297a0feadd69572a30714aa9e707947'
 

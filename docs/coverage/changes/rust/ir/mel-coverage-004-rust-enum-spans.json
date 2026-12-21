@@ -505,8 +505,7 @@
       "unit": "mock:namespace.MockTrackChannel",
       "sha256": "d7d67aa2e54a1f1eabeb207789835edfddf7f5e05111a380c120fd372a14d748",
       "predecessors": [
-        "irmel-ada-056f",
-        "rust-ir-051"
+        "irmel-ada-056g"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",

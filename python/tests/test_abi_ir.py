@@ -48,6 +48,8 @@ class AbiTests(unittest.TestCase):
              [pointer(_native_ir.IrSchedulingHandle), pointer(raw), pointer(handle)]),
             (_native_ir.ams_mel_ir_track_close_with_result_v1,
              [pointer(_native_ir.IrTrackHandle), pointer(raw), pointer(handle)]),
+            (_native_ir.ams_mel_ir_stream_close_with_result_v1,
+             [pointer(_native_ir.IrStreamHandle), pointer(raw), pointer(handle)]),
             (_native_ir.ams_mel_ir_detach_observation_read_v1, [handle, ctypes.c_uint32, pointer(raw)]),
             (_native_ir.ams_mel_ir_detach_observation_close_v1, [pointer(handle)]),
         ):

@@ -11,8 +11,8 @@ import mel_changes as changes
 import mel_delta
 import mel_evidence
 import mel_facets
+import mel_reconciliation as repair
 from mel_inventory import ROOT, DOC, inventory, ir, load, upstream
-from mel_reconciliation import export_base
 from mel_reports import ledger
 from mel_rust_abi import PATH as SYS
 import mel_rust_enum_spans as span
@@ -20,7 +20,8 @@ import mel_rust_enums as enums
 import mel_scopes
 
 BASE = '38d08342a297a0feadd69572a30714aa9e707947'
-INTEGRATION_BASE = '9149fe6f77a91e7e3c8f2839138a23f8b42c1187'
+INTEGRATION_BASE = '98b9a6de4718cfdaabe6033d175913043990e9b6'
+TRACK_REVIEW = DOC / 'changes/ada/ir/irmel-ada-056g.json'
 TASK = 'mel-coverage-004-rust-enum-spans'
 NOTE = 'docs/'+TASK+'.md'
 RECORD = DOC / 'changes/rust/ir' / (TASK+'.json')
@@ -32,7 +33,7 @@ STRUCTS = tuple(TYPES+n for n in ('HotRegion', 'CandidateObjectHeader', 'Candida
 
 def historical_fixture(revision=BASE):
     try:
-        return subprocess.run(['git', '-C', str(ROOT), 'cat-file', '-e', revision+'^{tree}'],
+        return subprocess.run(['git', '--no-replace-objects', '-C', str(ROOT), 'cat-file', '-e', revision+'^{tree}'],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode == 0
     except FileNotFoundError:
         return False
@@ -187,7 +188,7 @@ class RustEnumSpanReconstruction(unittest.TestCase):
     def test_original_diagnostics_use_immutable_code_and_records(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            export_base(ROOT, BASE, root)
+            repair.export_base(ROOT, BASE, root)
             records, legacy = inventory(*upstream(root))
             sources = mel_evidence.Sources(root)
             old = load(root / PRIOR)
@@ -215,35 +216,58 @@ class RustEnumSpanReconstruction(unittest.TestCase):
     def test_reconstruction_and_independent_scoped_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            export_base(ROOT, INTEGRATION_BASE, root)
+            subprocess.run(['git', 'clone', '-q', '--shared', '--no-checkout', ROOT, root], check=True)
+            mel_delta.git('checkout', '-q', '--detach', INTEGRATION_BASE, root=root)
             (root / RECORD).write_bytes((ROOT / RECORD).read_bytes())
             (root / NOTE).write_bytes((ROOT / NOTE).read_bytes())
-            after = checker.validate(root)
-            expected = ledger(after[0], after[2])
-            prior = {name: value for name, value in after[3].items() if name != TASK}
-            # #371 and #370 changed the same class-level evidence unit. Like
-            # the official historical delta, reconstruct the base's decisions
-            # without pretending its obsolete source fingerprints still match.
-            with self.assertRaisesRegex(ir.Invalid, 'contradictory evidence.*MockTrackChannel'):
-                changes.resolve(prior, after[0], root)
-            base_decisions, _ = changes.resolve(prior, after[0], root, historical=True)
-            previous = mel_evidence.classifications(root, after[0], after[1], base_decisions, historical=True)
-            delta = mel_delta.delta(ledger(after[0], previous), expected)
-            self.assertEqual({(c['layer'], c['id']) for c in delta['changes']},
-                             {('rust', key) for key in (ENUM, *STRUCTS)})
+            records, legacy, layers, tasks = checker.validate(root)
+            expected = ledger(records, layers)
+            inputs = records, legacy, tasks
+            _, _, previous = mel_delta.baseline(root, INTEGRATION_BASE, inventory=inputs)
+            delta = mel_delta.delta(previous, expected)
+            self.assertCountEqual(
+                [(c['layer'], c['metric'], c['id'], c['previous']['status'],
+                  c['previous']['qualification'], c['proposed']['status'], c['proposed']['qualification'])
+                 for c in delta['changes']],
+                [('rust', 'representation', ENUM, 'unverified', 'not_established', 'complete', 'mock_profile'),
+                 *(('rust', 'representation', key, 'partial', 'mock_profile', 'complete', 'mock_profile')
+                   for key in STRUCTS)])
             for key in ('denominator_changes', 'exclusion_changes', 'regressions'):
                 self.assertEqual(delta['stats'][key], 0)
-            self.assertEqual(delta['stats']['unverified_promotions'], 1)  # Only the verified enum transition.
-            for suffix in ('HotRegion', 'CandidateObjectHeader', 'CandidateObjectMessage'):
-                key = TYPES+suffix
+            self.assertEqual(delta['stats']['unverified_promotions'], 1)
+
+            prior = {name: tasks[name] for name in mel_delta.reviews(repair.TRACK_BASE, root)}
+            with self.assertRaisesRegex(ir.Invalid, 'contradictory evidence.*MockTrackChannel'):
+                changes.resolve(prior, records, root)
+            _, _, before_image = mel_delta.baseline(root, repair.TRACK_BASE, inventory=inputs)
+            image_delta = mel_delta.delta(before_image, previous)['changes']
+            self.assertCountEqual([(c['layer'], c['id']) for c in image_delta],
+                                  [(layer, 'ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)')
+                                   for layer in ('native', 'ada')])
+            for c in image_delta:
+                self.assertEqual(c['previous']['status'], c['proposed']['status'])
+                self.assertEqual(c['previous']['qualification'], c['proposed']['qualification'])
+                self.assertNotEqual(c['previous']['limitation'], c['proposed']['limitation'])
+
+            reviewed = repair.blob(root, INTEGRATION_BASE, TRACK_REVIEW)
+            self.assertEqual((root / TRACK_REVIEW).read_bytes(), reviewed)
+            joined, successor = (next(s for s in task['sources'] if (s['path'], s['unit']) == repair.TRACK_KEY)
+                                 for task in (json.loads(reviewed), tasks[TASK]))
+            self.assertEqual(successor, dict(joined, predecessors=[repair.TRACK_FIX]))
+            (root / TRACK_REVIEW).write_bytes(reviewed + b'\n')
+            with self.assertRaisesRegex(ir.Invalid, 'immutable historical transition: .*irmel-ada-056g'):
+                mel_delta.baseline(root, INTEGRATION_BASE, inventory=inputs)
+            (root / TRACK_REVIEW).write_bytes(reviewed)
+
+            for key in STRUCTS:
                 # Reconstruct with the selected task's nested projection missing
                 # (including when the aggregate child status is complete).
-                audit = next(c['audit'] for c in after[3][TASK]['changes'] if c['id'] == key)
+                audit = next(c['audit'] for c in tasks[TASK]['changes'] if c['id'] == key)
                 child = audit['nested'][0]
-                rows = {k: after[2]['rust'][k] for k in (key, audit['operation'], *audit['nested'])}
+                rows = {k: layers['rust'][k] for k in (key, audit['operation'], *audit['nested'])}
                 for override, overrides in (({}, {'nested': []}), ({child: dict(rows[child], status='partial')}, {})):
                     with self.assertRaisesRegex(ir.Invalid, 'missing nested evidence: '+key):
-                        mel_facets.validate('rust', {**rows, **override}, after[0], after[1],
+                        mel_facets.validate('rust', {**rows, **override}, records, legacy,
                                             {key: {**audit, **overrides}}, mel_evidence.Sources(root))
 
             # Independent native source-only revalidation of a new CMake test
@@ -264,7 +288,21 @@ class RustEnumSpanReconstruction(unittest.TestCase):
             sibling.write_text(json.dumps(record)+'\n')
             together = checker.validate(root)
             self.assertEqual(ledger(together[0], together[2]), expected)
-            self.assertEqual(together[3][TASK], after[3][TASK])
+            self.assertEqual(together[3][TASK], tasks[TASK])
             sibling.unlink()
             with self.assertRaisesRegex(ir.Invalid, 'composable source requires review.*fixture_scoped_sibling'):
                 checker.validate(root)
+
+            # Outside the pinned Track base, historical reconstruction cannot
+            # ignore a contradictory source fork, even with no new decisions.
+            sibling.write_text(json.dumps(record)+'\n')
+            fork_name = 'fixture-scoped-fork'
+            fork = sibling.with_name(fork_name+'.json')
+            fork.write_text(json.dumps(dict(record, task=fork_name,
+                                           sources=[dict(record['sources'][0], sha256='0'*64)]))+'\n')
+            mel_delta.git('add', path, note, str(sibling.relative_to(root)), str(fork.relative_to(root)), root=root)
+            mel_delta.git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                          '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Unresolved source fork fixture', root=root)
+            unresolved = changes.read(root / changes.CHANGES)
+            with self.assertRaisesRegex(ir.Invalid, 'contradictory evidence.*fixture_scoped_sibling'):
+                mel_delta.baseline(root, 'HEAD', inventory=(records, legacy, unresolved))

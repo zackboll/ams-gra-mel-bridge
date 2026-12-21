@@ -93,14 +93,7 @@ def tip(key, nodes, *, shared_source=False, declaration=False, retain_affected=F
     return next(iter(leaves))
 
 
-def resolve(tasks, records, root, *, historical=False):
-    """Resolve the decision graph and, for live validation, the source graph.
-
-    An old ledger has no live source attestation: its evidence may name a
-    fingerprint fork resolved by the candidate. Validate source entry shape
-    and ancestry even in that case, but require a single compatible source tip
-    only in the live integrated tree. Decision forks always fail closed.
-    """
+def resolve(tasks, records, root):
     cells, checkpoints = defaultdict(dict), defaultdict(dict)
     task_sources = defaultdict(list)
     historical_python = python_migration.retired(root)
@@ -175,10 +168,7 @@ def resolve(tasks, records, root, *, historical=False):
                 task_sources[name].append(entry)
     scoped_migration.check_units(root, checkpoints)
     decisions = {key: (tip(key, nodes), nodes) for key, nodes in cells.items()}
-    if historical:
-        for key, nodes in checkpoints.items():
-            lineage(key, nodes)
-    sources = {} if historical else {key: tip(key, nodes, shared_source=True,
+    sources = {key: tip(key, nodes, shared_source=True,
                         declaration=key[0] == rust_abi.PATH or key[0] in python_abi.PATHS,
                         retain_affected=key[0] in mel_scopes.COMPOSABLE and key[1] != 'file')
                for key, nodes in checkpoints.items()}

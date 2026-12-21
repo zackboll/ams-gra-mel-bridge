@@ -170,7 +170,7 @@ package body AMS.MEL.IR.Instrumentation is
       Raw : aliased C.IR_Detach_Result_V1;
    begin
       if C.IR_Instrumentation_Close_With_Result
-           (Channel.Handle'Access, Raw'Access, Observation.Handle'Access)
+           (Channel.Handle'Access, Raw'Access, Observation.Owner.Handle'Access)
         /= C.Success
       then
          raise Provider_Error with "could not reserve Instrumentation detach observation";

@@ -143,3 +143,73 @@ or callback quiescence. Track callback registration limitations are unchanged.
 The collection checker intentionally supports the reviewed syntax of this path,
 not arbitrary Rust dataflow, macro expansion or equivalent refactors. Relevant
 scope changes require reviewed requalification, not merely refreshed hashes.
+
+## R1 — reconcile with merged Image detach outcomes (#373)
+
+The refreshed base is `98b9a6de4718cfdaabe6033d175913043990e9b6` (tree
+`b4fcfab8d921486cf2bccc6d141b4e18f6d81730`). Strict
+`python3 -W error scripts/check_mel_api_coverage.py` passed on its unchanged
+tree before the merge. The original proposal and #373 had independently joined
+`irmel-ada-056f` and `rust-ir-051` for `mock:namespace.MockTrackChannel` in
+`native/tests/mock_provider.cpp`. Both joins covered the same 12 affected IDs.
+R1 retains #373's pinned #371 reconstruction and removes the general historical
+source-graph relaxation described above. Ordinary history resolves source
+tips strictly again, as it does decision tips; all existing exact-base repairs
+and historical records remain unchanged. No new reconstruction exception is
+introduced.
+
+The Rust task retains its Track mock attestation alongside the candidate
+representation evidence, now as a successor of the live `irmel-ada-056g`
+checkpoint. Re-extracting the integrated class yields the same SHA-256,
+`d7d67aa2e54a1f1eabeb207789835edfddf7f5e05111a380c120fd372a14d748`,
+and the full affected-ID set is preserved. It is the only direct scope
+overlap. Verified against current source and live predecessors: 16 C ABI
+declaration units, three native mock units, and 20 Rust sys declaration
+closures on the files shared by the two records. No whole-file review was
+added or refreshed.
+
+The exact-main delta control passed on the pinned #373 fixture plus the Rust
+record. It requires the four Rust representation transitions in the table
+above and nothing else: IR 15/117 → 19/117, all-domain 25/320 → 29/320, IR
+operations 46/84 unchanged, and Track inherited 8/8 unchanged. It also requires
+the unchanged #371 fork to fail strict resolution, the pinned repair to
+reconstruct only the native and Ada detach limitation updates introduced by
+#373, an ordinary source fork to fail history-aware reconstruction, and any
+edit to the merged Ada evidence record to fail the immutable-history check.
+Missing Track join predecessors, affected IDs or fingerprints, missing nested
+evidence, and a scoped addition without review are rejected; an independently
+reviewed scope composes with the Rust task. The focused reconstruction run
+passed 3/3, and `cargo +1.98.1 test --locked --offline -p ams-mel-ir --lib`
+with the `ir_track::metadata::tests::candidate_` and `report_` filters passed
+2/2 each against the integrated native inputs.
+
+The original PR #372 hosted qualification (10/10) is prior evidence for
+`688cb208771096acc8446057b0ef91095b2bfbad`, not a fresh R1 result. Compared
+with refreshed main, R1 changes neither runtime inputs nor hosted policy:
+native `850e84741fcd7c1a9dbc00908cd76bea345bd4aa`, Ada
+`afe7d90484a7da2b180f771604715c7f0380b643`, Python
+`95603e9512f55ac6efdf6fff1f6a36ff2ffddd41`, Rust
+`01b4e5812343979196f344d0ff86582d1bff5a33`, Rust sys
+`99dbc33f1b920d119eeed2bce84c27cf0bee56df`, and `.github`
+`bf8ecd3e859aa90596a7ce9d85c2194534dba640`. The native build inputs match
+qualified #373 HEAD `dcd5dc9aec340d6d2486c75c258358913f68130f`. Its
+tests-disabled Release ELF has SONAME `libams_mel_c.so.0`; counting its
+versioned exports yields 396, including the Image addition. The sorted export
+list SHA-256 is `31f0a34bb488bd56df286fe47d6bcd3bb9ef9f2f304958cb3b52ab18d7da97df`.
+The full compiler and sanitizer matrices are reused on matching inputs, not
+rerun or claimed as new passes on the changed baseline.
+
+R1's remaining qualification gates are `make test-policy` (which includes
+`make check-mel-api-coverage`), the exact-main history-aware delta, two
+independent ten-report generations, the pinned documentation-source
+regressions, and a pinned documentation build with separate verification.
+Exact commit and artifact identities and gate exit codes are recorded with
+the qualification on the existing [PR #372](https://github.com/zackboll/ams-gra-mel-bridge/pull/372),
+not in committed generated reports.
+
+All merged Ada detach decisions and limitations stand, including Image's
+supported acquisition boundaries, inherited pending Stop cleanup without
+historical Stop Returns, and no claim of provider callback quiescence,
+unload, or Session shutdown. Rust remains qualified only for the existing
+mock representation profile; it gains no callback registration guarantee,
+real-provider qualification, or API/ABI changes.

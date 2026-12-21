@@ -296,7 +296,7 @@ package body AMS.MEL.IR.Stacked_Image is
       Raw : aliased C.IR_Detach_Result_V1;
    begin
       if C.IR_Stacked_Close_With_Result
-           (Channel.Handle'Access, Raw'Access, Observation.Handle'Access)
+           (Channel.Handle'Access, Raw'Access, Observation.Owner.Handle'Access)
         /= C.Success
       then
          raise Provider_Error with "could not reserve Stacked detach observation";

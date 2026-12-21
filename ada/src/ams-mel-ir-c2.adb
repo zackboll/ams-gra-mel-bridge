@@ -669,7 +669,8 @@ package body AMS.MEL.IR.C2 is
    is
       Raw : aliased C.IR_Detach_Result_V1;
    begin
-      if C.IR_C2_Close_With_Result (Channel.Handle'Access, Raw'Access, Observation.Handle'Access)
+      if C.IR_C2_Close_With_Result
+           (Channel.Handle'Access, Raw'Access, Observation.Owner.Handle'Access)
         /= C.Success
       then
          raise Provider_Error with "could not reserve C2 detach observation";

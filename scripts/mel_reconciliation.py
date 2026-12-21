@@ -13,6 +13,7 @@ import check_mel_api_coverage as checker
 import mel_changes as changes
 import mel_reports as reports
 import mel_scoped_migration as scoped_migration
+import mel_scopes
 from mel_inventory import require, sha
 
 BASE = '63ea7b2cfd2a657c27e6b5637e6d44cc5db11a80'
@@ -60,6 +61,17 @@ CMAKE = Reconciliation(
     }, ENUM_TASK, frozenset(('rust', 'ir:type:ams::iface::irmel::'+name)
                             for name in ('IRSTTrackReport', 'IrstTrackState', 'IrstTrackMode')))
 
+TRACK_BASE = '9149fe6f77a91e7e3c8f2839138a23f8b42c1187'
+TRACK_TREE = '7578606e4b511b7a67e0dcfd60df13353cca79ee'
+TRACK_KEY = SOURCE, 'mock:namespace.MockTrackChannel'
+TRACK_FIX = 'irmel-ada-056g'
+TRACK_REVIEWS = {
+    'irmel-ada-056f': ('ada/ir', '3f188c39c1295eb661171bcb7ad91ef737ec8f5c84c3cb9b6053d99a1b14ca7d',
+                      'd7d67aa2e54a1f1eabeb207789835edfddf7f5e05111a380c120fd372a14d748'),
+    'rust-ir-051': ('rust/ir', 'b71dcec6d78215758adb6bc537c5cf139c4a958935ccc875145f5b413da4a1f1',
+                    'fc2d7bb329db719019b7e866efbcf6a65f85239cf558edbf7d82f293f91b58e5'),
+}
+
 
 def git(root, *args):
     return subprocess.check_output(['git', '--no-replace-objects', '-C', root, *args])
@@ -95,6 +107,32 @@ def validate_join(prior, join, source_sha, reviewed, key=None):
     require(set(patch['affected']) == affected and len(patch['affected']) == len(affected),
             'reconciliation must retain the exact union of affected IDs')
     require(patch['sha256'] == source_sha, 'reconciliation source fingerprint mismatch')
+
+
+def track_baseline_tasks(root, base, prior, current_tasks):
+    """Repair only the pinned Track source fork, never import candidate decisions."""
+    require(base == TRACK_BASE and git(root, 'rev-parse', base+'^{tree}').decode().strip() == TRACK_TREE,
+            'unexpected Track reconciliation baseline identity')
+    reviewed = {}
+    for name, (directory, record_digest, unit_digest) in TRACK_REVIEWS.items():
+        record = blob(root, base, changes.CHANGES / directory / (name+'.json'))
+        require(sha(record) == record_digest and json.loads(record) == prior[name],
+                'historical Track review changed: '+name)
+        reviewed[name] = unit_digest
+    path, unit = TRACK_KEY
+    historical = mel_scopes.hashes(mel_scopes.scoped_parts(path, blob(root, base, path).decode()))
+    candidate = mel_scopes.hashes(mel_scopes.scoped_parts(path, (root / path).read_text()))
+    source_sha = historical[unit]
+    require(source_sha == reviewed['irmel-ada-056f'] == candidate[unit],
+            'Track mock scope changed after its historical reconciliation')
+    patches = [s for s in current_tasks.get(TRACK_FIX, {}).get('sources', [])
+               if (s['path'], s['unit']) == TRACK_KEY]
+    join = {'changes': [], 'sources': patches}
+    validate_join(prior, join, source_sha, reviewed, TRACK_KEY)
+    # The historic comparison uses decisions only; resolve still validates the
+    # task shape, all predecessor edges and affected-ID union. No candidate
+    # classification or unrelated source checkpoint enters this snapshot.
+    return {**prior, TRACK_FIX: {**current_tasks[TRACK_FIX], **join}}
 
 
 def check_objects(root, base, current):
