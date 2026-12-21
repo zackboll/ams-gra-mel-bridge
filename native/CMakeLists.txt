@@ -981,6 +981,10 @@ if(AMS_MEL_BUILD_TESTS)
     add_test(NAME ir_stream_contract COMMAND test_ir_stream)
     add_test(NAME ir_float32_contract COMMAND test_ir_stream float32)
     add_test(NAME ir_frame_release_result COMMAND test_ir_stream release-result)
+    foreach(case IN ITEMS copy saturated reentry unknown throw unattempted malformed)
+        add_test(NAME ir_image_automatic_release_${case} COMMAND test_ir_stream automatic-release ${case})
+        set_tests_properties(ir_image_automatic_release_${case} PROPERTIES TIMEOUT 30)
+    endforeach()
     foreach(case IN ITEMS invalid control acquisition return-bad-pointer return-not-supported
                           return-not-implemented return-high-bit return-max return-throw disable
                           stopped stopped-disable failed-stop guard queued lease lease-refuse
@@ -1483,7 +1487,8 @@ if(AMS_MEL_BUILD_TESTS)
             wait-close enable-callback admission-failure fail throw not-supported no-registration no-receiver
             full-acquisition drain-fail drain-provider-fail hold-exhaustion unregister-reentry
             disable-reentry destruction-reentry close-reentry
-            result-success result-refusal result-unknown result-throw result-uncertain)
+            result-success result-refusal result-unknown result-throw result-uncertain
+            automatic-reentry automatic-refusal)
         add_test(NAME image_checkout_${case} COMMAND test_image_checkout ${case})
         set_tests_properties(image_checkout_${case} PROPERTIES TIMEOUT 30)
     endforeach()

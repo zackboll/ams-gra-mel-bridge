@@ -4206,8 +4206,136 @@ static int test_image_detach_in_progress(void)
     return detach_shutdown(&session, 0);
 }
 
+static int test_automatic_image_release(const char *which)
+{
+    const int reentry = !strcmp(which, "reentry");
+    const int malformed = !strcmp(which, "malformed");
+    const int unknown = !strcmp(which, "unknown");
+    const int throws = !strcmp(which, "throw");
+    const int unattempted = !strcmp(which, "unattempted");
+    const int saturated = !strcmp(which, "saturated");
+    const int retained = unknown || throws || unattempted || malformed;
+    const char *scenario = reentry ? "handoff-reentry-chain" :
+        unknown ? "release053-frame-unknown" : throws ? "release053-frame-throw" :
+        malformed ? "callback-reject-malformed" :
+        "release053-frame-deferred";
+    ams_mel_session *session = NULL;
+    ams_mel_ir_stream *stream = NULL;
+    ams_mel_ir_image_release_observer *observer = NULL, *duplicate = NULL;
+    ams_mel_ir_stream_config_v1 config = configuration();
+    char log_path[] = "/tmp/image-release-057a-XXXXXX";
+    const int fd = mkstemp(log_path);
+    CHECK(fd >= 0 && !close(fd));
+    CHECK(!setenv("AMS_MEL_TEST_LIFETIME_LOG", log_path, 1));
+    config.queue_capacity = reentry ? 1 : 2;
+    CHECK(open_stream(scenario, &session, &stream, &config) == EXIT_SUCCESS);
+    void *pin = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_NOLOAD);
+    CHECK(pin);
+    CHECK(ams_mel_ir_image_release_observer_open_v1(stream, 0, &observer) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(ams_mel_ir_image_release_observer_open_v1(stream, saturated ? 1 : 8, &observer) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_image_release_observer_open_v1(stream, 1, &duplicate) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(!duplicate);
+    ams_mel_ir_image_release_event_v1 event = {.reason = 99};
+    uint64_t lost = 99;
+    CHECK(ams_mel_ir_image_release_observer_poll_v1(observer, &event, &lost) == AMS_MEL_TIMEOUT);
+    CHECK(event.reason == 99 && !lost);
+    const unsigned long releases = mock_pool_releases();
+    const unsigned long failures = mock_failed_release_attempts();
+    const unsigned long destructor_releases = mock_destructor_driven_releases();
+    CHECK(ams_mel_ir_stream_start(stream, NULL, 0, NULL) == AMS_MEL_OK);
+    if (reentry) {
+        mock_reentry_configure(3);
+        CHECK(ams_mel_mock_pool_produce_once() == 1);
+        ams_mel_ir_frame_snapshot *lease = NULL;
+        CHECK(ams_mel_ir_stream_receive_snapshot(stream, 0, &lease, NULL, 0, NULL) == AMS_MEL_OK);
+        CHECK(ams_mel_mock_pool_produce_once() == 1);
+        CHECK(ams_mel_ir_frame_snapshot_return_v1(&lease, 0) == AMS_MEL_INVALID_ARGUMENT && lease);
+        CHECK(ams_mel_ir_frame_snapshot_return_v1(&lease, AMS_MEL_IR_IMAGE_RELEASE_SNAPSHOT_CLEANUP) == AMS_MEL_OK);
+        CHECK(!lease && mock_reentry_callbacks() == 3 && mock_max_release_depth() == 1);
+        CHECK(mock_pool_releases() == releases + 4);
+    } else if (unattempted) {
+        ams_mel_ir_frame_snapshot *lease = NULL;
+        CHECK(ams_mel_ir_stream_receive_snapshot(stream, 0, &lease, NULL, 0, NULL) == AMS_MEL_OK);
+        CHECK(!setenv("AMS_MEL_TEST_RELEASE_SLOTS", "exhaust", 1));
+        CHECK(ams_mel_ir_frame_snapshot_return_v1(&lease, AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(!lease);
+        CHECK(!unsetenv("AMS_MEL_TEST_RELEASE_SLOTS"));
+    } else if (malformed) {
+        CHECK(ams_mel_mock_pool_produce_once() == 1);
+        uint8_t bytes[64];
+        ams_mel_ir_frame_v1 frame = {.pixels = bytes, .pixel_capacity = sizeof bytes};
+        CHECK(ams_mel_ir_stream_receive(stream, 0, &frame, NULL, 0, NULL) == AMS_MEL_OK);
+        CHECK(ams_mel_mock_pool_produce_once() == 1); /* Second checkout has unsupported layout. */
+    } else {
+        uint8_t bytes[64];
+        ams_mel_ir_frame_v1 frame = {.pixels = bytes, .pixel_capacity = sizeof bytes};
+        CHECK(ams_mel_ir_stream_receive(stream, 0, &frame, NULL, 0, NULL) ==
+              (unknown || throws ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK));
+    }
+
+    if (unattempted) {
+        /* A second independent checkout is still eligible through the
+         * original queue-drain executor, even with retained ownership. */
+        CHECK(mock_pool_releases() == releases);
+    }
+    CHECK(ams_mel_ir_stream_close(&stream, NULL, 0, NULL) ==
+          (retained ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK));
+    CHECK(!stream);
+    CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(mock_failed_release_attempts() == failures + (unknown || throws || malformed));
+    CHECK(mock_destructor_driven_releases() == destructor_releases);
+    FILE *log = fopen(log_path, "r");
+    CHECK(log);
+    char line[256];
+    unsigned returns = 0;
+    while (fgets(line, sizeof line, log))
+        if (!strcmp(line, "buffer_released\n")) ++returns;
+    CHECK(!fclose(log));
+    CHECK(returns == (reentry ? 5U : retained && !malformed ? 1U : 2U));
+    CHECK(!dlclose(pin));
+    CHECK(ams_mel_shutdown(retained ? 0 : 2000, NULL, 0, NULL) == (retained ? AMS_MEL_TIMEOUT : AMS_MEL_OK));
+
+    CHECK(ams_mel_ir_image_release_observer_poll_v1(observer, &event, &lost) == AMS_MEL_OK);
+    CHECK(event.reason == (reentry ? AMS_MEL_IR_IMAGE_RELEASE_SNAPSHOT_CLEANUP :
+                           unattempted ? AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED :
+                           AMS_MEL_IR_IMAGE_RELEASE_OWNED_COPY));
+    CHECK(event.attempted == (uint32_t)!unattempted);
+    CHECK(event.result.release_kind == (unknown ? AMS_MEL_IR_RELEASE_REFUSED :
+          throws ? AMS_MEL_IR_RELEASE_EXCEPTION : unattempted ? AMS_MEL_IR_RELEASE_UNCERTAIN :
+          AMS_MEL_IR_RELEASE_SUCCEEDED));
+    CHECK(event.result.has_provider_return == (uint32_t)(!throws && !unattempted));
+    CHECK(event.result.provider_return == (unknown ? UINT32_MAX : 0));
+    CHECK(event.result.image_cleanup == AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED);
+    CHECK(lost == (uint64_t)saturated);
+    if (reentry) {
+        for (unsigned i = 0; i < 3; ++i) {
+            CHECK(ams_mel_ir_image_release_observer_poll_v1(observer, &event, &lost) == AMS_MEL_OK);
+            CHECK(event.reason == AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW && event.attempted == 1);
+            CHECK(event.result.release_kind == AMS_MEL_IR_RELEASE_SUCCEEDED);
+        }
+    }
+    if (malformed) {
+        CHECK(ams_mel_ir_image_release_observer_poll_v1(observer, &event, &lost) == AMS_MEL_OK);
+        CHECK(event.reason == AMS_MEL_IR_IMAGE_RELEASE_MALFORMED && event.attempted == 1);
+        CHECK(event.result.release_kind == AMS_MEL_IR_RELEASE_REFUSED && event.result.has_provider_return);
+        CHECK(event.result.provider_return == AMS_MEL_IR_RETURN_FAIL);
+    } else if (!saturated && !unknown && !throws) {
+        CHECK(ams_mel_ir_image_release_observer_poll_v1(observer, &event, &lost) == AMS_MEL_OK);
+        CHECK(event.reason == AMS_MEL_IR_IMAGE_RELEASE_QUEUE_DRAIN && event.attempted == 1);
+        CHECK(event.result.release_kind == AMS_MEL_IR_RELEASE_SUCCEEDED);
+    }
+    CHECK(ams_mel_ir_image_release_observer_poll_v1(observer, &event, &lost) == AMS_MEL_TIMEOUT);
+    CHECK(lost == (uint64_t)saturated);
+    CHECK(ams_mel_ir_image_release_observer_close_v1(&observer) == AMS_MEL_OK && !observer);
+    CHECK(ams_mel_ir_image_release_observer_close_v1(&observer) == AMS_MEL_OK);
+    CHECK(!unlink(log_path));
+    return EXIT_SUCCESS;
+}
+
 int main(int argc, char **argv)
 {
+    if (argc == 3 && !strcmp(argv[1], "automatic-release"))
+        return test_automatic_image_release(argv[2]);
     if (argc == 2 && !strcmp(argv[1], "float32")) return test_float32();
     if (argc == 3 && !strcmp(argv[1], "detach-result")) {
         const char *which = argv[2];

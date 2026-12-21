@@ -499,7 +499,7 @@ package AMS.MEL.IR.Image is
 
    type Release_Kind is
      (No_Operation, Released, Provider_Refused, Provider_Exception, Uncertain, Local_Rejection);
-   --  Outcome for one explicit lease close, independent of Image teardown.
+   --  Outcome for one checkout return, independent of Image teardown.
    --  @enum No_Operation No checkout required release, including an already-closed lease.
    --  @enum Released The provider returned Success for this checkout.
    --  @enum Provider_Refused The provider returned a non-Success value; ownership is uncertain.
@@ -519,6 +519,73 @@ package AMS.MEL.IR.Image is
 
    type Release_Result is private;
    --  Independently copyable result, holding no provider storage or native handle.
+
+   type Automatic_Release_Reason is
+     (Owned_Copy,
+      Snapshot_Cleanup,
+      Callback_Rejected,
+      Malformed_Frame,
+      Queue_Overflow,
+      Admission_Stopped,
+      Queue_Drain,
+      Lease_Finalized);
+   --  Reason the bridge returned or declined to return an ordinary Image checkout.
+   --  @enum Owned_Copy A frame was returned after copying its payload.
+   --  @enum Snapshot_Cleanup Private snapshot cleanup after conversion or copy failure.
+   --  @enum Callback_Rejected Delivery rejected without a more specific classification.
+   --  @enum Malformed_Frame Invalid, unsupported or null delivery.
+   --  @enum Queue_Overflow A delivery was dropped by the frame or checkout queue.
+   --  @enum Admission_Stopped The delivery was outside the current admission interval.
+   --  @enum Queue_Drain Disposal of a queued frame or checkout during Close.
+   --  @enum Lease_Finalized A frame or opaque checkout lease was implicitly finalized.
+
+   type Automatic_Release_Event is private;
+   --  Copied observation, with no references to provider objects or payloads.
+
+   function Reason (Event : Automatic_Release_Event) return Automatic_Release_Reason;
+   --  Identifies the path that originated the automatic return.
+   --  @param Event Observation to inspect.
+   --  @return Reason for this event.
+
+   function Release_Attempted (Event : Automatic_Release_Event) return Boolean;
+   --  Reports whether the bridge entered the provider release call.
+   --  @param Event Observation to inspect.
+   --  @return True if the call returned or threw (or was entered but its result is uncertain).
+
+   function Result (Event : Automatic_Release_Event) return Release_Result;
+   --  Gives the definitive result when available, not the success of callback delivery.
+   --  @param Event Observation to inspect.
+   --  @return Individual result; Image_Cleanup is always Not_Observed.
+
+   type Release_Observer is limited private;
+   --  Owns only a finite queue of copied observations; remains readable after Image and Session
+   --  Close. Serialize operations on this same observer. Finalization discards unread records.
+
+   function Observe_Automatic_Releases
+     (Object : Image_Stream; Queue_Capacity : Positive) return Release_Observer;
+   --  Subscribes to future publication of ordinary Image (including control-only) automatic
+   --  release outcomes. No provider calls are made. Explicit lease closes are not observed.
+   --  @param Object Live Image owner. Do not race subscription with closing that owner.
+   --  @param Queue_Capacity Maximum retained records. Drop incoming when full or contended.
+   --  @return Independent observer; only one live observer is allowed per Image.
+   --  @exception Provider_Error Invalid owner, duplicate observer or failure to allocate queue.
+
+   procedure Poll
+     (Observer : Release_Observer;
+      Event    : out Automatic_Release_Event;
+      Found    : out Boolean;
+      Lost     : out Interfaces.Unsigned_64);
+   --  Removes the oldest published observation, if any, without waiting for an event. Publication
+   --  order need not match callback arrival order. An empty queue does not establish quiescence.
+   --  @param Observer Open observer to poll, even after the Image owner closes.
+   --  @param Event Copied observation if Found; otherwise ignore it.
+   --  @param Found True if an observation was removed.
+   --  @param Lost Cumulative number of dropped observations, saturating at Unsigned_64'Last.
+   --  @exception Provider_Error Observer is closed or the native poll failed.
+
+   procedure Close (Observer : in out Release_Observer);
+   --  Discards the observation queue without affecting any provider work. Idempotent.
+   --  @param Observer Observer to dispose.
 
    function Outcome (Result : Release_Result) return Release_Kind;
    --  Classifies the hand-back of this checkout, not the Image lifecycle.
@@ -1116,6 +1183,22 @@ private
       Present : Boolean := False;
       Code    : Release_Return_Code := 0;
       Cleanup : Image_Cleanup_Kind := Not_Observed;
+   end record;
+
+   type Automatic_Release_Event is record
+      Origin  : Automatic_Release_Reason := Callback_Rejected;
+      Tried   : Boolean := False;
+      Release : Release_Result;
+   end record;
+
+   type Release_Observer_Owner is new Ada.Finalization.Limited_Controlled with record
+      Handle : aliased AMS.MEL_C_API.Image_Release_Observer_Handle :=
+        AMS.MEL_C_API.Null_Image_Release_Observer;
+   end record;
+   overriding
+   procedure Finalize (Observer : in out Release_Observer_Owner);
+   type Release_Observer is limited record
+      Owner : Release_Observer_Owner;
    end record;
 
    function Decode_Release
