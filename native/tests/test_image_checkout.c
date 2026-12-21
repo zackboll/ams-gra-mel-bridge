@@ -105,6 +105,79 @@ static void *wait_receive(void *unused)
     CHECK(ams_mel_ir_image_checkout_receive(receiver, 10000, &lease, ARGS) == AMS_MEL_STREAM_STOPPED);
     CHECK(!lease); return NULL;
 }
+
+static void automatic_checkout(ams_mel_ir_image_release_observer **observer, int refusal)
+{
+    ams_mel_ir_image_release_event_v1 event;
+    ams_mel_ir_image_checkout_lease *lease = NULL;
+    ams_mel_ir_release_result_v1 explicit;
+    uint64_t lost;
+    const unsigned calls = events("application_checkout_released\n");
+    deliver(1, 1);
+    CHECK(ams_mel_ir_image_release_observer_poll_v1(*observer, &event, &lost) == AMS_MEL_OK);
+    CHECK(event.reason == AMS_MEL_IR_IMAGE_RELEASE_MALFORMED && !event.attempted && !lost);
+    CHECK(event.result.release_kind == AMS_MEL_IR_RELEASE_NO_OPERATION && !event.result.has_provider_return);
+    CHECK(events("application_checkout_released\n") == calls);
+
+    deliver(refusal ? 1 : 3, 0); /* Two accepted; the third immediately returns. */
+    CALL(ams_mel_ir_image_checkout_receive, receiver, 0, &lease);
+    if (refusal) {
+        CHECK(ams_mel_ir_image_checkout_lease_finalize_v1(&lease) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(!lease && events("application_checkout_released\n") == calls + 1);
+        CHECK(ams_mel_ir_image_release_observer_poll_v1(*observer, &event, &lost) == AMS_MEL_OK);
+        CHECK(event.reason == AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED && event.attempted == 1 && !lost);
+        CHECK(event.result.release_kind == AMS_MEL_IR_RELEASE_REFUSED && event.result.has_provider_return);
+        CHECK(event.result.provider_return == AMS_MEL_IR_RETURN_NOT_SUPPORTED);
+        blocked();
+        CALL(ams_mel_ir_image_checkout_close, &receiver);
+        CALL(ams_mel_session_close, &session);
+        CALL(ams_mel_ir_channel_close, &view);
+        CHECK(ams_mel_shutdown(0, ARGS) == AMS_MEL_TIMEOUT);
+    } else {
+        CALL(ams_mel_ir_image_checkout_lease_close_v1, &lease, &explicit);
+        CHECK(explicit.release_kind == AMS_MEL_IR_RELEASE_SUCCEEDED && explicit.has_provider_return);
+        CHECK(ams_mel_ir_image_release_observer_poll_v1(*observer, &event, &lost) == AMS_MEL_OK);
+        CHECK(event.reason == AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW && event.attempted == 1 && !lost);
+        CHECK(event.result.release_kind == AMS_MEL_IR_RELEASE_SUCCEEDED);
+        CHECK(ams_mel_ir_image_release_observer_poll_v1(*observer, &event, &lost) == AMS_MEL_TIMEOUT);
+        CALL(ams_mel_ir_image_checkout_receive, receiver, 0, &lease);
+        release_hook(barrier);
+        pthread_t thread;
+        CHECK(!pthread_create(&thread, NULL, close_lease, &lease));
+        CHECK(!pthread_mutex_lock(&mutex));
+        while (!entered) CHECK(!pthread_cond_wait(&ready, &mutex));
+        /* Reentry-style callback-side deferral: no provider call or event yet. */
+        CHECK(!setenv("AMS_MEL_TEST_ENQUEUE_ALLOCATION", "fail", 1));
+        deliver(1, 0);
+        CHECK(!unsetenv("AMS_MEL_TEST_ENQUEUE_ALLOCATION"));
+        CHECK(ams_mel_ir_image_release_observer_poll_v1(*observer, &event, &lost) == AMS_MEL_TIMEOUT);
+        CHECK(events("application_checkout_released\n") == calls + 3);
+        CHECK(ams_mel_ir_image_release_observer_close_v1(observer) == AMS_MEL_OK);
+        CHECK(ams_mel_ir_image_release_observer_open_v1(image, 4, observer) == AMS_MEL_OK);
+        resume = 1;
+        CHECK(!pthread_cond_broadcast(&ready)); CHECK(!pthread_mutex_unlock(&mutex));
+        CHECK(!pthread_join(thread, NULL));
+        CHECK(events("application_checkout_released\n") == calls + 4);
+        CHECK(ams_mel_ir_image_release_observer_poll_v1(*observer, &event, &lost) == AMS_MEL_OK);
+        CHECK(event.reason == AMS_MEL_IR_IMAGE_RELEASE_CALLBACK_REJECTED && event.attempted == 1 && !lost);
+        CHECK(event.result.release_kind == AMS_MEL_IR_RELEASE_SUCCEEDED);
+        CALL(ams_mel_ir_channel_disable, view, &result);
+        deliver(1, 0);
+        CHECK(ams_mel_ir_image_release_observer_poll_v1(*observer, &event, &lost) == AMS_MEL_OK);
+        CHECK(event.reason == AMS_MEL_IR_IMAGE_RELEASE_ADMISSION_STOPPED && event.attempted == 1);
+        CALL(ams_mel_ir_image_checkout_close, &receiver);
+        CALL(ams_mel_ir_channel_unregister_buffer, view, buffer, &result);
+        CALL(ams_mel_ir_buffer_close, &buffer);
+        CHECK(events("application_checkout_released\n") == calls + 5);
+        CALL(ams_mel_ir_stream_close, &image);
+        CALL(ams_mel_ir_channel_close, &view);
+        CALL(ams_mel_session_close, &session);
+        CHECK(ams_mel_shutdown(2000, ARGS) == AMS_MEL_OK);
+    }
+    CHECK(ams_mel_ir_image_release_observer_poll_v1(*observer, &event, &lost) == AMS_MEL_TIMEOUT);
+    CHECK(!lost && ams_mel_ir_image_release_observer_close_v1(observer) == AMS_MEL_OK);
+}
+
 int main(int argc, char **argv)
 {
     char scenario[128]; void *pin, *symbol;
@@ -114,7 +187,9 @@ int main(int argc, char **argv)
     ams_mel_ir_image_checkout_counters_v1 counters;
     const char *which; int fd;
     CHECK(argc == 2); which = argv[1];
-    CHECK(snprintf(scenario, sizeof scenario, "checkout021-%s", which) > 0);
+    const int automatic = !strncmp(which, "automatic-", 10);
+    const int automatic_refusal = !strcmp(which, "automatic-refusal");
+    CHECK(snprintf(scenario, sizeof scenario, "checkout021-%s", automatic_refusal ? "result-refusal" : which) > 0);
     fd = mkstemp(log_path); CHECK(fd >= 0 && !close(fd));
     CHECK(!setenv("AMS_MEL_TEST_LIFETIME_LOG", log_path, 1));
     pin = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_LOCAL); CHECK(pin);
@@ -175,6 +250,12 @@ int main(int argc, char **argv)
     CALL(ams_mel_ir_stream_start, image);
     /* enable's synchronous callback is rejected until Running is published. */
     CHECK(ams_mel_ir_image_checkout_receive(receiver, 0, &first, ARGS) == AMS_MEL_TIMEOUT);
+    if (automatic) {
+        ams_mel_ir_image_release_observer *observer = NULL;
+        CHECK(ams_mel_ir_image_release_observer_open_v1(image, 4, &observer) == AMS_MEL_OK);
+        automatic_checkout(&observer, automatic_refusal);
+        CHECK(!dlclose(pin)); CHECK(!unlink(log_path)); return 0;
+    }
     if (!strcmp(which, "admission-failure")) {
         CHECK(!setenv("AMS_MEL_TEST_ENQUEUE_ALLOCATION", "fail", 1)); deliver(1, 0);
         CHECK(!unsetenv("AMS_MEL_TEST_ENQUEUE_ALLOCATION"));

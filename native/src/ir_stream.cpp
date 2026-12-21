@@ -636,6 +636,17 @@ void image_detach_blocked(ImageStreamState& state, bool uncertain = false) noexc
 void retain_image_with_uncertain_cleanup(const std::shared_ptr<ImageStreamState>& state) noexcept;
 } // namespace
 
+/* No graph, DSO or callback references. Only the public handle owns this
+ * queue; a publisher can pin it briefly while copying one value. */
+struct ImageReleaseEvents {
+    explicit ImageReleaseEvents(std::size_t capacity) : events(capacity) {}
+
+    std::mutex mutex;
+    std::vector<ams_mel_ir_image_release_event_v1> events;
+    std::size_t head{}, size{};
+    std::atomic<std::uint64_t> lost{};
+};
+
 struct CallbackState {
     explicit CallbackState(layout::Acquisition profile = {}) : acquisition{profile} {}
     const layout::Acquisition acquisition;
@@ -650,9 +661,36 @@ struct CallbackState {
     struct DeferredRelease {
         std::shared_ptr<irmel::Buffer> buffer;
         bool already_counted{};
+        std::uint32_t reason{};
     };
     static constexpr std::size_t application_limit = 16U;
     std::mutex mutex;
+    std::weak_ptr<ImageReleaseEvents> release_observer;
+
+    // Caller holds mutex. Poll never acquires this mutex, and a publisher
+    // never waits for Poll. The single producer critical section also
+    // serializes saturating updates to the atomic loss count.
+    void observe_release(std::uint32_t reason, bool attempted,
+                         ams_mel_ir_release_result_v1 result) noexcept
+    {
+        if (!reason) return; // Explicit closes are not automatic returns.
+        if (const auto observer = release_observer.lock()) {
+            std::unique_lock lock{observer->mutex, std::try_to_lock};
+            if (lock && observer->size < observer->events.size()) {
+                observer->events[(observer->head + observer->size) % observer->events.size()] =
+                    {reason, attempted ? 1U : 0U, result};
+                ++observer->size;
+            } else {
+                auto lost = observer->lost.load(std::memory_order_relaxed);
+                if (lost != UINT64_MAX) observer->lost.store(lost + 1U, std::memory_order_relaxed);
+            }
+        }
+    }
+
+    void observe_unattempted(std::uint32_t reason) noexcept
+    {
+        observe_release(reason, false, {AMS_MEL_IR_RELEASE_UNCERTAIN, 0, 0, 0});
+    }
     std::condition_variable ready;
     std::deque<QueuedFrame> queue;
     std::size_t capacity{};
@@ -824,9 +862,10 @@ struct CallbackState {
     }
 
     bool defer_release(const std::shared_ptr<irmel::Buffer>& buffer,
-                       std::size_t hold_slot, bool already_counted) noexcept
+                       std::size_t hold_slot, bool already_counted, std::uint32_t reason) noexcept
     {
         if (free_deferred_releases.empty()) {
+            observe_unattempted(reason);
             if (control_only) {
                 park_buffer(buffer);
                 uncertain_release.store(true, std::memory_order_release);
@@ -845,6 +884,7 @@ struct CallbackState {
         free_deferred_releases.pop_back();
         deferred_releases[index].buffer = buffer;
         deferred_releases[index].already_counted = already_counted;
+        deferred_releases[index].reason = reason;
         pending_deferred_releases.push_back(index);
         ++release_obligations;
         if (!skip_release_handoff_failpoint()) return_retention_slot(hold_slot);
@@ -865,7 +905,8 @@ struct CallbackState {
     bool release_buffer(std::shared_ptr<irmel::Buffer> buffer,
                         std::size_t hold_slot, bool already_counted,
                         bool callback_side,
-                        ams_mel_ir_release_result_v1 *observation = nullptr) noexcept;
+                        ams_mel_ir_release_result_v1 *observation = nullptr,
+                        std::uint32_t reason = 0) noexcept;
 
     /* Set as soon as any Buffer belonging to this stream reaches uncertain
      * ownership, from ANY path including a callback-side rejection. It is an
@@ -985,10 +1026,11 @@ struct CallbackState {
             CallbackState& state;
             std::shared_ptr<irmel::Buffer> value;
             std::size_t retention{no_retention_slot};
+            std::uint32_t reason{AMS_MEL_IR_IMAGE_RELEASE_CALLBACK_REJECTED};
             ~Releaser() noexcept
             {
                 if (!value) return;
-                (void)state.release_buffer(std::move(value), retention, false, true);
+                (void)state.release_buffer(std::move(value), retention, false, true, nullptr, reason);
             }
         } release{*this, std::move(incoming), no_retention_slot};
         const auto& buffer = release.value;
@@ -1016,6 +1058,7 @@ struct CallbackState {
              * This arm is a plain malformed/unsupported rejection. */
             if (!buffer) {
                 std::lock_guard lock{mutex};
+                observe_release(AMS_MEL_IR_IMAGE_RELEASE_MALFORMED, false, {});
                 increment(counters.frames_received);
                 increment(counters.malformed_or_unsupported_frames);
                 if (control_only) increment(checkout_counters.callbacks_rejected);
@@ -1052,6 +1095,7 @@ struct CallbackState {
                 (void)park_buffer(unattempted);
                 {
                     std::lock_guard lock{mutex};
+                    observe_unattempted(release.reason);
                     increment(counters.malformed_or_unsupported_frames);
                     if (control_only) increment(checkout_counters.callbacks_rejected);
                 }
@@ -1082,10 +1126,14 @@ struct CallbackState {
                         ready.notify_all();
                         return;
                     }
+                    release.reason = AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW;
                     increment(checkout_counters.queue_overflow);
                 } else if (checkout_open && lifecycle == Lifecycle::Running &&
                            free_retention_slots.size() < 2U) {
+                    release.reason = AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW;
                     increment(checkout_counters.queue_overflow);
+                } else if (lifecycle != Lifecycle::Running || (checkout_installed && !checkout_open)) {
+                    release.reason = AMS_MEL_IR_IMAGE_RELEASE_ADMISSION_STOPPED;
                 }
                 increment(checkout_counters.callbacks_rejected);
                 increment(counters.malformed_or_unsupported_frames);
@@ -1093,7 +1141,11 @@ struct CallbackState {
             }
             // No layout is required for disabled or registration-time reentry.
             // The armed releaser still returns the exact checkout once.
-            if (!acquisition_admitted) return;
+            if (!acquisition_admitted) {
+                release.reason = AMS_MEL_IR_IMAGE_RELEASE_ADMISSION_STOPPED;
+                return;
+            }
+            release.reason = AMS_MEL_IR_IMAGE_RELEASE_MALFORMED;
             // Open matched the capability depth; bpp comes only from this frame.
             const auto representation = acquisition.admit({header.getFormat(), acquisition.depth,
                 header.getBitsPerPixel(), header.getWidth(), header.getHeight(),
@@ -1139,8 +1191,12 @@ struct CallbackState {
             /* Both rejection arms leave release.value armed, so the buffer is
              * handed straight back to the provider when this call returns. */
             // A callback crossing a complete Disable/Start must not enter the new queue epoch.
-            if (!acquisition_admitted || !accepting || epoch != acquisition_epoch) return;
+            if (!acquisition_admitted || !accepting || epoch != acquisition_epoch) {
+                release.reason = AMS_MEL_IR_IMAGE_RELEASE_ADMISSION_STOPPED;
+                return;
+            }
             if (queue.size() >= capacity) {
+                release.reason = AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW;
                 increment(counters.frames_dropped_queue_full);
                 return;
             }
@@ -1168,6 +1224,7 @@ struct CallbackState {
              * frame cannot be consumed between steps 3 and 4 and the two
              * owners can never both release. */
             frame.retention = release.retention;
+            release.reason = AMS_MEL_IR_IMAGE_RELEASE_CALLBACK_REJECTED;
             enqueue_allocation_failpoint();
             queue.push_back(std::move(frame));
             queue.back().buffer = std::move(release.value);
@@ -1187,16 +1244,19 @@ struct CallbackState {
 bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
                                    std::size_t hold_slot, bool already_counted,
                                    bool callback_side,
-                                   ams_mel_ir_release_result_v1 *observation) noexcept
+                                   ams_mel_ir_release_result_v1 *observation,
+                                   std::uint32_t reason) noexcept
 {
     if (!buffer) return true;
     if (observation) observation->release_kind = AMS_MEL_IR_RELEASE_UNCERTAIN;
     bool original_result = true;
     bool original = true;
+    bool attempted = false;
     try {
         std::unique_lock lock{mutex};
         if (exhaust_release_slots_failpoint()) {
             (void)park_buffer(buffer);
+            observe_unattempted(reason);
             lock.unlock();
             retain_uncertain_buffer(std::move(buffer), no_retention_slot,
                                     already_counted);
@@ -1209,7 +1269,7 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
                  * exact wrapper is instead transferred allocation-free into a
                  * preallocated deferred slot and the outer executor will drain
                  * it iteratively after returning from provider code. */
-                return defer_release(buffer, hold_slot, already_counted);
+                return defer_release(buffer, hold_slot, already_counted, reason);
             }
             release_executor_wait_observed();
             release_ready.wait(lock, [this] { return !release_executor_owned; });
@@ -1218,11 +1278,13 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
                  * attempted; park its wrapper while the already-poisoned graph
                  * remains retained. This is not ordinary congestion. */
                 (void)park_buffer(buffer);
+                observe_unattempted(reason);
                 return false;
             }
         }
         if (free_uncertain_slots.empty()) {
             (void)park_buffer(buffer);
+            observe_unattempted(reason);
             return false;
         }
         const std::size_t first_slot = free_uncertain_slots.back();
@@ -1237,18 +1299,17 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
 
         for (;;) {
             bool ok = false;
+            ams_mel_ir_release_result_v1 result{};
+            attempted = true;
             try {
                 const auto returned = operation->release();
                 ok = returned == irmel::Return::Success;
-                if (original && observation) {
-                    observation->has_provider_return = 1;
-                    observation->provider_return = static_cast<std::uint32_t>(returned);
-                    observation->release_kind = ok ? AMS_MEL_IR_RELEASE_SUCCEEDED : AMS_MEL_IR_RELEASE_REFUSED;
-                }
+                result = {ok ? AMS_MEL_IR_RELEASE_SUCCEEDED : AMS_MEL_IR_RELEASE_REFUSED,
+                          1U, static_cast<std::uint32_t>(returned), 0U};
             } catch (...) {
-                ok = false;
-                if (original && observation) observation->release_kind = AMS_MEL_IR_RELEASE_EXCEPTION;
+                result.release_kind = AMS_MEL_IR_RELEASE_EXCEPTION;
             }
+            if (original && observation) *observation = result;
             if (!ok) {
                 if (original) original_result = false;
                 lock.lock();
@@ -1260,6 +1321,7 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
                  * post-callback-drain teardown window as every other uncertain
                  * release path. retain_uncertain_buffer repeats the store. */
                 uncertain_release.store(true, std::memory_order_release);
+                observe_release(std::exchange(reason, 0U), true, result);
                 if (release_obligations != 0U) --release_obligations;
                 if (surrender_release_executor_failpoint()) {
                     release_executor_owned = false;
@@ -1280,6 +1342,7 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
                 const std::size_t index = pending_deferred_releases.back();
                 pending_deferred_releases.pop_back();
                 if (free_uncertain_slots.empty()) {
+                    observe_unattempted(std::exchange(deferred_releases[index].reason, 0U));
                     if (park_buffer(deferred_releases[index].buffer)) {
                         deferred_releases[index].already_counted = false;
                         deferred_releases[index].buffer.reset();
@@ -1296,6 +1359,8 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
                 free_uncertain_slots.pop_back();
                 uncertain_slots[operation_slot] = operation;
                 already_counted = deferred_releases[index].already_counted;
+                reason = std::exchange(deferred_releases[index].reason, 0U);
+                attempted = false;
                 deferred_releases[index].already_counted = false;
                 free_deferred_releases.push_back(index);
                 original = false;
@@ -1304,6 +1369,7 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
             }
 
             lock.lock();
+            observe_release(std::exchange(reason, 0U), true, result);
             uncertain_slots[operation_slot].reset();
             free_uncertain_slots.push_back(operation_slot);
             if (premature_destruction_gate_failpoint()) {
@@ -1342,6 +1408,7 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
             const std::size_t index = pending_deferred_releases.back();
             pending_deferred_releases.pop_back();
             if (free_uncertain_slots.empty()) {
+                observe_unattempted(std::exchange(deferred_releases[index].reason, 0U));
                 if (park_buffer(deferred_releases[index].buffer)) {
                     deferred_releases[index].already_counted = false;
                     deferred_releases[index].buffer.reset();
@@ -1358,6 +1425,8 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
             free_uncertain_slots.pop_back();
             uncertain_slots[operation_slot] = operation;
             already_counted = deferred_releases[index].already_counted;
+            reason = std::exchange(deferred_releases[index].reason, 0U);
+            attempted = false;
             deferred_releases[index].already_counted = false;
             free_deferred_releases.push_back(index);
             original = false;
@@ -1374,6 +1443,7 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
         if (auto state = owner.lock()) image_stream_retain_failed(state);
         try {
             std::lock_guard lock{mutex};
+            observe_release(reason, attempted, {AMS_MEL_IR_RELEASE_UNCERTAIN, 0, 0, 0});
             accepting = false;
             lifecycle = Lifecycle::Failed;
             release_executor_owned = false;
@@ -1756,13 +1826,14 @@ namespace {
 bool release_retained_buffer(const std::shared_ptr<ImageStreamState>& state,
                              std::shared_ptr<irmel::Buffer> buffer,
                              std::size_t retention,
-                             ams_mel_ir_release_result_v1 *observation = nullptr) noexcept
+                             ams_mel_ir_release_result_v1 *observation,
+                             std::uint32_t reason) noexcept
 {
     /* Transfer the caller's owner, rather than keeping an outer copy that
      * could perform final destruction after release_buffer retires its permit.
      * Failed exact wrappers remain in their reserved uncertain slots. */
     return state->callback->release_buffer(
-        std::move(buffer), retention, true, false, observation);
+        std::move(buffer), retention, true, false, observation, reason);
 }
 
 /* Drains and releases every still-queued frame. Ownership is moved out under
@@ -1780,7 +1851,7 @@ bool discard_queued_frames(const std::shared_ptr<ImageStreamState>& state) noexc
     bool ok = true;
     for (auto& frame : discarded)
         if (!release_retained_buffer(state, std::move(frame.buffer),
-                                     frame.retention)) ok = false;
+                                     frame.retention, nullptr, AMS_MEL_IR_IMAGE_RELEASE_QUEUE_DRAIN)) ok = false;
     return ok;
 }
 
@@ -1972,6 +2043,56 @@ struct ams_mel_ir_frame_snapshot {
     std::shared_ptr<ImageStreamState> state;
 };
 
+struct ams_mel_ir_image_release_observer {
+    std::shared_ptr<ImageReleaseEvents> queue;
+};
+
+extern "C" ams_mel_status_t ams_mel_ir_image_release_observer_open_v1(
+    ams_mel_ir_stream *image, std::size_t capacity,
+    ams_mel_ir_image_release_observer **output) noexcept
+{
+    if (!image || !output || *output || !capacity) return AMS_MEL_INVALID_ARGUMENT;
+    try {
+        auto observer = std::make_unique<ams_mel_ir_image_release_observer>();
+        observer->queue = std::make_shared<ImageReleaseEvents>(capacity);
+        auto& callback = *image->state->callback;
+        std::lock_guard lock{callback.mutex};
+        if (!callback.release_observer.expired()) return AMS_MEL_INVALID_ARGUMENT;
+        callback.release_observer = observer->queue;
+        *output = observer.release();
+        return AMS_MEL_OK;
+    } catch (...) {
+        return AMS_MEL_INTERNAL_ERROR;
+    }
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_image_release_observer_poll_v1(
+    ams_mel_ir_image_release_observer *observer, ams_mel_ir_image_release_event_v1 *event,
+    std::uint64_t *lost) noexcept
+{
+    if (!observer || !event || !lost) return AMS_MEL_INVALID_ARGUMENT;
+    try {
+        auto& queue = *observer->queue;
+        std::lock_guard lock{queue.mutex};
+        *lost = queue.lost.load(std::memory_order_relaxed);
+        if (!queue.size) return AMS_MEL_TIMEOUT;
+        *event = queue.events[queue.head];
+        queue.head = (queue.head + 1U) % queue.events.size();
+        --queue.size;
+        return AMS_MEL_OK;
+    } catch (...) {
+        return AMS_MEL_INTERNAL_ERROR;
+    }
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_image_release_observer_close_v1(
+    ams_mel_ir_image_release_observer **observer) noexcept
+{
+    if (!observer) return AMS_MEL_INVALID_ARGUMENT;
+    delete std::exchange(*observer, nullptr);
+    return AMS_MEL_OK;
+}
+
 struct ams_mel_ir_image_checkout {
     std::shared_ptr<ImageStreamState> state;
 };
@@ -2088,16 +2209,26 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_get_counters(
 
 namespace {
 ams_mel_status_t close_checkout_lease(ams_mel_ir_image_checkout_lease **handle,
-                                      ams_mel_ir_release_result_v1& observation) noexcept
+                                      ams_mel_ir_release_result_v1& observation,
+                                      std::uint32_t reason = 0) noexcept
 {
     if (!*handle) return AMS_MEL_OK;
     std::unique_ptr<ams_mel_ir_image_checkout_lease> lease{std::exchange(*handle, nullptr)};
     const bool ok = lease->state->callback->release_buffer(std::move(lease->item.buffer),
-        lease->item.retention, true, false, &observation);
+        lease->item.retention, true, false, &observation, reason);
     if (ok || observation.release_kind == AMS_MEL_IR_RELEASE_SUCCEEDED) return AMS_MEL_OK;
     return observation.release_kind == AMS_MEL_IR_RELEASE_EXCEPTION
         ? AMS_MEL_PROVIDER_EXCEPTION : AMS_MEL_PROVIDER_FAILED;
 }
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_image_checkout_lease_finalize_v1(
+    ams_mel_ir_image_checkout_lease **lease) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    if (!lease) return AMS_MEL_INVALID_ARGUMENT;
+    ams_mel_ir_release_result_v1 observation{};
+    return close_checkout_lease(lease, observation, AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED);
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_image_checkout_lease_close(
@@ -2149,7 +2280,8 @@ extern "C" ams_mel_status_t ams_mel_ir_image_checkout_close(
             callback.checkout_head = (callback.checkout_head + 1U) % callback.checkouts.size();
             --callback.checkout_size;
             lock.unlock();
-            if (!callback.release_buffer(std::move(item.buffer), item.retention, true, false)) ok = false;
+            if (!callback.release_buffer(std::move(item.buffer), item.retention, true, false,
+                                         nullptr, AMS_MEL_IR_IMAGE_RELEASE_QUEUE_DRAIN)) ok = false;
             lock.lock();
         }
         return ok ? AMS_MEL_OK : AMS_MEL_PROVIDER_FAILED;
@@ -3192,7 +3324,8 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_receive(
         return AMS_MEL_INTERNAL_ERROR;
     }
     if (consumed && !release_retained_buffer(stream->state, std::move(consumed),
-                                             consumed_retention)) {
+                                             consumed_retention, nullptr,
+                                             AMS_MEL_IR_IMAGE_RELEASE_OWNED_COPY)) {
         diagnostic("provider buffer release failed; provider graph retained",
                    out, capacity, required);
         return AMS_MEL_PROVIDER_FAILED;
@@ -3327,7 +3460,8 @@ extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_view(
 
 namespace {
 bool close_frame_snapshot(ams_mel_ir_frame_snapshot **snapshot,
-                          ams_mel_ir_release_result_v1 *observation) noexcept
+                          ams_mel_ir_release_result_v1 *observation,
+                          std::uint32_t reason = 0) noexcept
 {
     /* Closing a null handle succeeds, so explicit Close stays idempotent. */
     if (!*snapshot) return true;
@@ -3352,7 +3486,7 @@ bool close_frame_snapshot(ams_mel_ir_frame_snapshot **snapshot,
      * A failed release leaves ownership uncertain, so the graph is retained
      * rather than freed and the caller is told the truth. */
     const bool released = release_retained_buffer(state, std::move(buffer),
-                                                  retention, observation);
+                                                  retention, observation, reason);
     image_cleanup_barrier("snapshot-completion");
 #ifdef AMS_MEL_ENABLE_TEST_FAILPOINTS
     if (released && std::getenv("AMS_MEL_TEST_SKIP_FINAL_SNAPSHOT_CLEANUP")) {
@@ -3377,6 +3511,17 @@ bool close_frame_snapshot(ams_mel_ir_frame_snapshot **snapshot,
     }
     return released && cleanup != ImageCleanupOutcome::Failed;
 }
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_return_v1(
+    ams_mel_ir_frame_snapshot **snapshot, std::uint32_t reason) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    if (!snapshot || (reason != AMS_MEL_IR_IMAGE_RELEASE_OWNED_COPY &&
+                      reason != AMS_MEL_IR_IMAGE_RELEASE_SNAPSHOT_CLEANUP &&
+                      reason != AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED))
+        return AMS_MEL_INVALID_ARGUMENT;
+    return close_frame_snapshot(snapshot, nullptr, reason) ? AMS_MEL_OK : AMS_MEL_PROVIDER_FAILED;
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_close(

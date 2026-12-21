@@ -139,13 +139,13 @@ package body AMS.MEL.IR.Image is
          return Result;
       end;
    end Copy_String;
-   procedure Close (Handle : aliased in out C.Frame_Snapshot_Handle) is
-      D       : aliased Diagnostic := [others => Interfaces.C.nul];
-      R       : aliased C.Size_T := 0;
+   procedure Return_Snapshot
+     (Handle : aliased in out C.Frame_Snapshot_Handle; Origin : Interfaces.Unsigned_32)
+   is
       Ignored : Interfaces.Integer_32;
    begin
-      Ignored := C.IR_Frame_Snapshot_Close (Handle'Access, D'Address, D'Length, R'Access);
-   end Close;
+      Ignored := C.IR_Frame_Snapshot_Return_V1 (Handle'Access, Origin);
+   end Return_Snapshot;
    function Open
      (Parent : Session; Config : Image_Config; Agreement : Acquisition_Agreement)
       return Image_Stream
@@ -518,12 +518,12 @@ package body AMS.MEL.IR.Image is
             Result.Nav := Meta.Nav;
             Result.Band := Meta.Band;
             Borrow_Pixels (Meta.Payload, Meta.Payload_Size, Copy_Into'Access);
-            Close (Handle);
+            Return_Snapshot (Handle, C.IR_Image_Release_Owned_Copy);
             return Result;
          end;
       exception
          when others =>
-            Close (Handle);
+            Return_Snapshot (Handle, C.IR_Image_Release_Snapshot_Cleanup);
             raise;
       end;
    end Receive;
@@ -860,7 +860,7 @@ package body AMS.MEL.IR.Image is
          exception
             when others =>
                --  A metadata conversion failure must not leak the snapshot.
-               Close (Result.Owner.Handle);
+               Return_Snapshot (Result.Owner.Handle, C.IR_Image_Release_Snapshot_Cleanup);
                raise;
          end;
       end return;
@@ -896,6 +896,85 @@ package body AMS.MEL.IR.Image is
 
    function Outcome (Result : Release_Result) return Release_Kind
    is (Result.Kind);
+
+   function Reason (Event : Automatic_Release_Event) return Automatic_Release_Reason
+   is (Event.Origin);
+
+   function Release_Attempted (Event : Automatic_Release_Event) return Boolean
+   is (Event.Tried);
+
+   function Result (Event : Automatic_Release_Event) return Release_Result
+   is (Event.Release);
+
+   function Observe_Automatic_Releases
+     (Object : Image_Stream; Queue_Capacity : Positive) return Release_Observer is
+   begin
+      return Observer : Release_Observer do
+         if C.IR_Image_Release_Observer_Open_V1
+              (Object.Handle, C.Size_T (Queue_Capacity), Observer.Owner.Handle'Access)
+           /= C.Success
+         then
+            raise Provider_Error with "Cannot open Image release observer";
+         end if;
+      end return;
+   end Observe_Automatic_Releases;
+
+   procedure Poll
+     (Observer : Release_Observer;
+      Event    : out Automatic_Release_Event;
+      Found    : out Boolean;
+      Lost     : out Interfaces.Unsigned_64)
+   is
+      Raw    : aliased C.IR_Image_Release_Event_V1;
+      Count  : aliased Interfaces.Unsigned_64;
+      Status : constant Interfaces.Integer_32 :=
+        C.IR_Image_Release_Observer_Poll_V1 (Observer.Owner.Handle, Raw'Access, Count'Access);
+   begin
+      Found := Status = C.Success;
+      case Status is
+         when C.Success =>
+            Event :=
+              (Origin  =>
+                 (case Raw.Reason is
+                    when C.IR_Image_Release_Owned_Copy        => Owned_Copy,
+                    when C.IR_Image_Release_Snapshot_Cleanup  => Snapshot_Cleanup,
+                    when C.IR_Image_Release_Callback_Rejected => Callback_Rejected,
+                    when C.IR_Image_Release_Malformed         => Malformed_Frame,
+                    when C.IR_Image_Release_Queue_Overflow    => Queue_Overflow,
+                    when C.IR_Image_Release_Admission_Stopped => Admission_Stopped,
+                    when C.IR_Image_Release_Queue_Drain       => Queue_Drain,
+                    when C.IR_Image_Release_Lease_Finalized   => Lease_Finalized,
+                    when others                               =>
+                      raise Provider_Error with "Unknown Image release reason"),
+               Tried   => Raw.Attempted = 1,
+               Release => Decode_Release (Status, Raw.Result));
+
+         when C.Timeout =>
+            Event := (others => <>);
+
+         when others    =>
+            raise Provider_Error with "Cannot poll Image release observer";
+      end case;
+      Lost := Count;
+   end Poll;
+
+   procedure Close (Observer : in out Release_Observer) is
+      Ignored : constant Interfaces.Integer_32 :=
+        C.IR_Image_Release_Observer_Close_V1 (Observer.Owner.Handle'Access);
+   begin
+      null;
+   end Close;
+
+   overriding
+   procedure Finalize (Observer : in out Release_Observer_Owner) is
+      Ignored : constant Interfaces.Integer_32 :=
+        C.IR_Image_Release_Observer_Close_V1 (Observer.Handle'Access);
+   begin
+      null;
+   exception
+      when others =>
+         null;
+   end Finalize;
 
    function Has_Provider_Return (Result : Release_Result) return Boolean
    is (Result.Present);
@@ -951,7 +1030,6 @@ package body AMS.MEL.IR.Image is
 
    overriding
    procedure Finalize (Frame : in out Frame_Lease_Owner) is
-      Ignored : Interfaces.Integer_32;
    begin
       --  Finalization must not propagate an exception, so a provider release
       --  failure is deliberately not reported here. Memory safety is still
@@ -959,7 +1037,7 @@ package body AMS.MEL.IR.Image is
       --  the Buffer object and its host storage rather than freeing storage
       --  whose ownership is uncertain. Use the explicit Close when the
       --  release outcome matters.
-      Ignored := C.IR_Frame_Snapshot_Close (Frame.Handle'Access, System.Null_Address, 0, null);
+      Return_Snapshot (Frame.Handle, C.IR_Image_Release_Lease_Finalized);
       Frame.Data.Payload := System.Null_Address;
       Frame.Data.Payload_Size := 0;
    exception

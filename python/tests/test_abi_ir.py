@@ -81,6 +81,39 @@ class AbiTests(unittest.TestCase):
                                           _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
             self.assertIs(fn.restype, ctypes.c_int32)
 
+    def test_image_release_observer_abi(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            executable = Path(tmp) / "image_release_observer_layout"
+            subprocess.run(
+                [os.environ.get("CC", "cc"), "-std=c11", "-pedantic-errors", "-Wall", "-Wextra",
+                 "-Werror", "-I" + str(root / "native/include"),
+                 str(root / "native/tests/image_release_observer_layout_probe.c"),
+                 "-o", str(executable)], check=True,
+            )
+            actual = list(map(int, subprocess.check_output([str(executable)], text=True).split()))
+        raw = _native_ir.IrImageReleaseEventV1
+        tags = [getattr(_native_ir, "AMS_MEL_IR_IMAGE_RELEASE_" + suffix) for suffix in (
+            "OWNED_COPY", "SNAPSHOT_CLEANUP", "CALLBACK_REJECTED", "MALFORMED", "QUEUE_OVERFLOW",
+            "ADMISSION_STOPPED", "QUEUE_DRAIN", "LEASE_FINALIZED")]
+        self.assertEqual(actual, [ctypes.sizeof(raw), ctypes.alignment(raw)] +
+                         [getattr(raw, field).offset for field, _ in raw._fields_] + tags)
+        handle = _native_ir.IrImageReleaseObserverHandle
+        pointer = ctypes.POINTER
+        for fn, args in (
+            (_native_ir.ams_mel_ir_image_release_observer_open_v1,
+             [_native_ir.IrStreamHandle, ctypes.c_size_t, pointer(handle)]),
+            (_native_ir.ams_mel_ir_image_release_observer_poll_v1,
+             [handle, pointer(raw), pointer(ctypes.c_uint64)]),
+            (_native_ir.ams_mel_ir_image_release_observer_close_v1, [pointer(handle)]),
+            (_native_ir.ams_mel_ir_frame_snapshot_return_v1,
+             [pointer(_native_ir.IrFrameSnapshotHandle), ctypes.c_uint32]),
+            (_native_ir.ams_mel_ir_image_checkout_lease_finalize_v1,
+             [pointer(_native_ir.IrImageCheckoutLeaseHandle)]),
+        ):
+            self.assertEqual(fn.argtypes, args)
+            self.assertIs(fn.restype, ctypes.c_int32)
+
     def test_buffer_addresses_layout(self) -> None:
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:

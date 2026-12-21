@@ -207,6 +207,51 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_image_checkout_lease_close_v1(
     ams_mel_ir_image_checkout_lease **lease, ams_mel_ir_release_result_v1 *result,
     char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 typedef struct ams_mel_ir_frame_snapshot ams_mel_ir_frame_snapshot;
+typedef struct ams_mel_ir_image_release_observer ams_mel_ir_image_release_observer;
+
+#define AMS_MEL_IR_IMAGE_RELEASE_OWNED_COPY UINT32_C(1)
+#define AMS_MEL_IR_IMAGE_RELEASE_SNAPSHOT_CLEANUP UINT32_C(2)
+#define AMS_MEL_IR_IMAGE_RELEASE_CALLBACK_REJECTED UINT32_C(3)
+#define AMS_MEL_IR_IMAGE_RELEASE_MALFORMED UINT32_C(4)
+#define AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW UINT32_C(5)
+#define AMS_MEL_IR_IMAGE_RELEASE_ADMISSION_STOPPED UINT32_C(6)
+#define AMS_MEL_IR_IMAGE_RELEASE_QUEUE_DRAIN UINT32_C(7)
+#define AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED UINT32_C(8)
+
+typedef struct ams_mel_ir_image_release_event_v1 {
+    uint32_t reason;
+    uint32_t attempted; /* Exactly 0 or 1; a null delivery is NO_OPERATION. */
+    ams_mel_ir_release_result_v1 result; /* Image cleanup is always NOT_OBSERVED. */
+} ams_mel_ir_image_release_event_v1;
+
+/* One live observer per ordinary Image (including control-only Image).
+ * Open on a live handle; capacity must be positive and output must contain
+ * NULL. Failure leaves output unchanged. No provider calls or registrations.
+ * Poll removes the oldest published value; TIMEOUT means currently empty and
+ * leaves event untouched. Both OK and TIMEOUT write the cumulative number of
+ * dropped incoming observations (saturates at UINT64_MAX). Poll never waits
+ * for a record. Only automatic outcomes published while subscribed are kept;
+ * ordering is publication order, not callback arrival order. External callers
+ * must serialize operations on each public observer handle. The observer owns
+ * only data and remains readable after Image/Session close. Close discards the
+ * queue, clears the handle (NULL is idempotent), and does not affect returns. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_image_release_observer_open_v1(
+    ams_mel_ir_stream *image, size_t capacity,
+    ams_mel_ir_image_release_observer **output) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_image_release_observer_poll_v1(
+    ams_mel_ir_image_release_observer *observer, ams_mel_ir_image_release_event_v1 *event,
+    uint64_t *lost) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_image_release_observer_close_v1(
+    ams_mel_ir_image_release_observer **observer) AMS_MEL_NOEXCEPT;
+
+/* Automatic-return entry points for language binding cleanup. Snapshot reason
+ * must be OWNED_COPY, SNAPSHOT_CLEANUP or LEASE_FINALIZED. Checkout finalization
+ * always uses LEASE_FINALIZED. A null owner is idempotent; provider failure does
+ * not prevent consumption. These do not replay an explicit close result. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_frame_snapshot_return_v1(
+    ams_mel_ir_frame_snapshot **snapshot, uint32_t reason) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_image_checkout_lease_finalize_v1(
+    ams_mel_ir_image_checkout_lease **lease) AMS_MEL_NOEXCEPT;
 typedef struct ams_mel_ir_image_metadata ams_mel_ir_image_metadata;
 typedef struct ams_mel_ir_image_metadata_event ams_mel_ir_image_metadata_event;
 typedef struct ams_mel_ir_navigation_request ams_mel_ir_navigation_request;

@@ -6867,6 +6867,51 @@ pub struct AmsMelIrReleaseResultV1 {
     pub provider_return: u32,
     pub image_cleanup: u32,
 }
+
+/// Data-only observation queue; does not own an Image or provider.
+#[repr(C)]
+pub struct AmsMelIrImageReleaseObserver {
+    _private: [u8; 0],
+}
+pub const AMS_MEL_IR_IMAGE_RELEASE_OWNED_COPY: u32 = 1;
+pub const AMS_MEL_IR_IMAGE_RELEASE_SNAPSHOT_CLEANUP: u32 = 2;
+pub const AMS_MEL_IR_IMAGE_RELEASE_CALLBACK_REJECTED: u32 = 3;
+pub const AMS_MEL_IR_IMAGE_RELEASE_MALFORMED: u32 = 4;
+pub const AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW: u32 = 5;
+pub const AMS_MEL_IR_IMAGE_RELEASE_ADMISSION_STOPPED: u32 = 6;
+pub const AMS_MEL_IR_IMAGE_RELEASE_QUEUE_DRAIN: u32 = 7;
+pub const AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED: u32 = 8;
+#[repr(C)]
+#[derive(Debug, Default, Clone, Copy)]
+pub struct AmsMelIrImageReleaseEventV1 {
+    pub reason: u32,
+    pub attempted: u32,
+    pub result: AmsMelIrReleaseResultV1,
+}
+
+extern "C" {
+    pub fn ams_mel_ir_image_release_observer_open_v1(
+        image: *mut AmsMelIrStream,
+        capacity: usize,
+        output: *mut *mut AmsMelIrImageReleaseObserver,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_image_release_observer_poll_v1(
+        observer: *mut AmsMelIrImageReleaseObserver,
+        event: *mut AmsMelIrImageReleaseEventV1,
+        lost: *mut u64,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_image_release_observer_close_v1(
+        observer: *mut *mut AmsMelIrImageReleaseObserver,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_frame_snapshot_return_v1(
+        snapshot: *mut *mut AmsMelIrFrameSnapshot,
+        reason: u32,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_image_checkout_lease_finalize_v1(
+        lease: *mut *mut AmsMelIrImageCheckoutLease,
+    ) -> AmsMelStatus;
+}
+
 extern "C" {
     pub fn ams_mel_ir_image_checkout_open(
         image: *mut AmsMelIrStream,
