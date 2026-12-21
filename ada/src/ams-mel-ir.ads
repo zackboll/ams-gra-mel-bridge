@@ -425,18 +425,38 @@ package AMS.MEL.IR is
    --  Discard the ticket without affecting cleanup. An empty owner is a no-op.
    --  @param Observation Ticket to discard; serialize against all access to it.
 
+   procedure Close_With_Result
+     (Object      : in out Image_Stream;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation);
+   --  Close an ordinary Image owner using the existing cleanup path. A completed
+   --  Stop is not replayed; a pending Stop cleanup can be observed through Close.
+   --  Queued frames are discarded, but acquired leases remain valid. A detach
+   --  Return does not report Buffer release or Session shutdown.
+   --  @param Object Stream to close; serialize owner access as for Close.
+   --  @param Result Snapshot of owner disposition, detach and cleanup. Unresolved
+   --  Buffer registrations reject Close without discarding frames.
+   --  @param Observation Initially empty; receives a ticket if Close consumes the
+   --  stream with cleanup still pending.
+   --  @exception Provider_Error The bridge could not deliver a result.
+
 private
    type Detach_Attempt is record
       Kind : Detach_State := Unavailable;
       Code : Interfaces.Unsigned_32 := 0;
    end record;
    function To_Detach_Result (Raw : AMS.MEL_C_API.IR_Detach_Result_V1) return Detach_Result;
-   type Detach_Observation is new Ada.Finalization.Limited_Controlled with record
+   type Detach_Observation_Owner is new Ada.Finalization.Limited_Controlled with record
       Handle : aliased AMS.MEL_C_API.Detach_Observation_Handle :=
         AMS.MEL_C_API.Null_Detach_Observation;
    end record;
    overriding
-   procedure Finalize (Observation : in out Detach_Observation);
+   procedure Finalize (Owner : in out Detach_Observation_Owner);
+   --  Only the component needs finalization. A tagged observation would make
+   --  Image Close_With_Result primitive for two different tagged types.
+   type Detach_Observation is limited record
+      Owner : Detach_Observation_Owner;
+   end record;
    function Attach_Image
      (Parent    : Session;
       Config    : Image_Config;

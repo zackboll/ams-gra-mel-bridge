@@ -3,6 +3,7 @@
 #include "internal.hpp"
 #include "internal/ir_channel.hpp"
 #include "internal/ir_channel_return.hpp"
+#include "internal/ir_detach_observation.hpp"
 #include "internal/ir_stream.hpp"
 #include "internal/ir_image_layout.hpp"
 #include "internal/common_channel_requests.hpp"
@@ -601,6 +602,40 @@ enum class Lifecycle {
     Failed
 };
 
+namespace {
+/* Called with the teardown mutex held. The ticket stores values only and is
+ * published only after the legacy handoff has committed to consuming Close. */
+void publish_image_detach(ImageStreamState& state) noexcept
+{
+    if (!state.public_owner_closed || !state.detach_observer) return;
+    auto value = state.detach_snapshot;
+    value.owner_disposition = AMS_MEL_IR_DETACH_OWNER_CONSUMED;
+    value.disable_failed = state.disable_failed || state.cleanup_disable_failed;
+    try { ams_mel::internal::publish_detach(state.detach_observer, value); }
+    catch (...) {} // Observation must not interfere with cleanup or retention.
+    if (value.cleanup_state != AMS_MEL_IR_DETACH_CLEANUP_PENDING)
+        state.detach_observer.reset();
+}
+
+void image_detach_blocked(ImageStreamState& state, bool uncertain = false) noexcept
+{
+    /* An in-flight cleanup publishes its own exact provider outcome, including
+     * any release uncertainty encountered at the post-drain recheck. */
+    if (!state.detach_observer || state.cleanup_in_progress ||
+        (state.detach_snapshot.cleanup_state != AMS_MEL_IR_DETACH_CLEANUP_PENDING &&
+         state.detach_snapshot.cleanup_state != AMS_MEL_IR_DETACH_CLEANUP_NOT_OBSERVED)) return;
+    if (uncertain) state.detach_snapshot.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+    else state.detach_snapshot.detach_state = AMS_MEL_IR_DETACH_NO_ATTEMPT;
+    state.detach_snapshot.cleanup_state = uncertain ? AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN
+                                                    : AMS_MEL_IR_DETACH_CLEANUP_RETAINED;
+    publish_image_detach(state);
+}
+
+/* Existing fail-closed paths whose request accounting can no longer prove a
+ * cleanup owner. Keep retention independent of observer synchronization. */
+void retain_image_with_uncertain_cleanup(const std::shared_ptr<ImageStreamState>& state) noexcept;
+} // namespace
+
 struct CallbackState {
     explicit CallbackState(layout::Acquisition profile = {}) : acquisition{profile} {}
     const layout::Acquisition acquisition;
@@ -799,7 +834,10 @@ struct CallbackState {
                 increment(checkout_counters.releases_uncertain);
                 lifecycle = Lifecycle::Failed;
                 ready.notify_all();
-                if (auto state = owner.lock()) image_stream_retain_failed(state);
+                if (auto state = owner.lock()) {
+                    image_stream_retain_failed(state);
+                    image_detach_blocked(*state);
+                }
             }
             return false;
         }
@@ -895,6 +933,7 @@ struct CallbackState {
             lifecycle = Lifecycle::Failed;
             accepting = false;
             ready.notify_all();
+            if (auto state = owner.lock()) image_detach_blocked(*state);
             /* Deterministically forces the historical allocating-park failure
              * at exactly the point where the old design could still lose the
              * wrapper. By now the wrapper is already owned by its slot. */
@@ -1340,6 +1379,7 @@ bool CallbackState::release_buffer(std::shared_ptr<irmel::Buffer> buffer,
             release_executor_owned = false;
             ready.notify_all();
             release_ready.notify_all();
+            if (auto state = owner.lock()) image_detach_blocked(*state);
         } catch (...) {}
         return false;
     }
@@ -1515,7 +1555,7 @@ bool finish_image_request(const std::shared_ptr<ImageStreamState>& stream,
         if (after_decrement) after_decrement();
         return finish_deferred_cleanup_from_external_owner(stream) != ImageCleanupOutcome::Failed;
     } catch (...) {
-        image_stream_retain_failed(stream);
+        retain_image_with_uncertain_cleanup(stream);
         return false;
     }
 }
@@ -1543,7 +1583,7 @@ bool finish_acquisition_transition(const std::shared_ptr<ImageStreamState>& stat
         return discarded && finished &&
             !state->callback->uncertain_release.load(std::memory_order_acquire);
     } catch (...) {
-        image_stream_retain_failed(state);
+        retain_image_with_uncertain_cleanup(state);
         return false;
     }
 }
@@ -1631,7 +1671,7 @@ CommonChannelAccess common_from_stream(const ams_mel_ir_stream *owner)
                     if (!acquisition) return finish_image_request(claimed);
                     claimed->callback->ready.notify_all();
                     return finish_acquisition_transition(claimed);
-                }, image_stream_retain_failed, result,
+                }, retain_image_with_uncertain_cleanup, result,
                 acquisition ? &state->acquisition_transition : &state->application_buffers.operation,
                 acquisition, acquisition ? +[](ImageStreamState& claimed) noexcept {
                     claimed.acquisition_transition = true;
@@ -1776,8 +1816,10 @@ ImageCleanupOutcome finish_deferred_cleanup_from_external_owner(
                     if (close_public_owner) state->public_owner_closed = true;
                     return ImageCleanupOutcome::NotRequired;
                 }
-                if (callback.uncertain_release.load(std::memory_order_acquire))
+                if (callback.uncertain_release.load(std::memory_order_acquire)) {
+                    image_detach_blocked(*state);
                     return ImageCleanupOutcome::Failed;
+                }
                 if (state->cleanup_failed) {
                     const bool retain = state->public_owner_closed;
                     lock.unlock();
@@ -1802,8 +1844,10 @@ ImageCleanupOutcome finish_deferred_cleanup_from_external_owner(
                                 (!callback.release_executor_owned || premature_destruction_gate_failpoint())) ||
                                callback.uncertain_release.load(std::memory_order_acquire);
                     });
-                    if (callback.uncertain_release.load(std::memory_order_acquire))
+                    if (callback.uncertain_release.load(std::memory_order_acquire)) {
+                        image_detach_blocked(*state);
                         return ImageCleanupOutcome::Failed;
+                    }
                 }
             }
             /* This is not a pre-detach callback-quiescence requirement. Entry can
@@ -1828,7 +1872,7 @@ ImageCleanupOutcome finish_deferred_cleanup_from_external_owner(
          * to a callback. Fail closed without another throwing mutex attempt;
          * this graph is permanently rooted, never retried as healthy work. */
         state->callback->uncertain_release.store(true, std::memory_order_release);
-        image_stream_retain_failed(state);
+        retain_image_with_uncertain_cleanup(state);
         return ImageCleanupOutcome::Failed;
     }
 }
@@ -2255,6 +2299,17 @@ void image_stream_retain_failed(const std::shared_ptr<ImageStreamState>& state) 
         head, state.get(), std::memory_order_release, std::memory_order_relaxed));
 }
 
+namespace {
+void retain_image_with_uncertain_cleanup(const std::shared_ptr<ImageStreamState>& state) noexcept
+{
+    image_stream_retain_failed(state);
+    try {
+        std::lock_guard lock{state->callback->mutex};
+        image_detach_blocked(*state, !state->callback->uncertain_release.load(std::memory_order_acquire));
+    } catch (...) {}
+}
+} // namespace
+
 /* Physical provider teardown. Reports NotRequired while requests remain
  * outstanding; the final Navigation request completion performs it instead.
  * Never called with the frame callback mutex held.
@@ -2288,7 +2343,23 @@ ImageCleanupOutcome image_stream_cleanup(
     std::shared_ptr<OdmState> odm;
     std::shared_ptr<LosQuaternionState> los_quaternion;
     bool disable_needed = false;
+    bool disable_failed = false;
     bool owner_closed = false;
+    bool claimed = false;
+    std::uint32_t detach_state = AMS_MEL_IR_DETACH_PENDING;
+    std::uint32_t provider_return = 0;
+    const auto record_detach = [&] {
+        stream.cleanup_disable_failed |= disable_failed;
+        stream.detach_snapshot.detach_state = detach_state;
+        stream.detach_snapshot.provider_return = provider_return;
+    };
+    const auto publish_progress = [&]() noexcept {
+        try {
+            std::lock_guard lock{stream.callback->mutex};
+            record_detach();
+            publish_image_detach(stream);
+        } catch (...) {} // The cleanup owner still records the terminal result.
+    };
     try {
         {
             std::unique_lock lock{stream.callback->mutex};
@@ -2334,6 +2405,8 @@ ImageCleanupOutcome image_stream_cleanup(
             }
             if (!stream.channel) return ImageCleanupOutcome::NotRequired;
             stream.cleanup_in_progress = true;
+            claimed = true;
+            stream.detach_snapshot = ams_mel::internal::detach_pending;
             failed = stream.callback->lifecycle == Lifecycle::Failed || stream.disable_failed;
             owner_closed = stream.public_owner_closed;
             disable_needed = stream.enable_attempted;
@@ -2363,19 +2436,26 @@ ImageCleanupOutcome image_stream_cleanup(
 
         if (disable_needed) {
             try {
-                if (channel->disable() != irmel::Return::Success) failed = true;
+                disable_failed = channel->disable() != irmel::Return::Success;
             } catch (...) {
-                failed = true;
+                disable_failed = true;
             }
+            failed = failed || disable_failed;
         }
 
+        detach_state = AMS_MEL_IR_DETACH_IN_PROGRESS;
+        publish_progress();
         bool detached = false;
+        detach_state = AMS_MEL_IR_DETACH_EXCEPTION;
         try {
-            detached = stream.session->control->detachChannel(channel) ==
-                       irmel::Return::Success;
+            const auto returned = stream.session->control->detachChannel(channel);
+            detached = returned == irmel::Return::Success;
+            provider_return = static_cast<std::uint32_t>(returned);
+            detach_state = AMS_MEL_IR_DETACH_RETURNED;
         } catch (...) {
             failed = true;
         }
+        publish_progress();
         image_cleanup_barrier(detached ? "detach-ok" : "detach-failed");
         if (!detached) {
             // The provider can still enter callbacks. Fail all queues without
@@ -2395,6 +2475,9 @@ ImageCleanupOutcome image_stream_cleanup(
                 stream.callback->lifecycle = Lifecycle::Failed;
                 stream.callback->ready.notify_all();
                 stream.cleanup_failed = true;
+                record_detach();
+                stream.detach_snapshot.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_RETAINED;
+                publish_image_detach(stream);
                 stream.cleanup_in_progress = false;
                 stream.cleanup_done.notify_all();
             }
@@ -2512,6 +2595,9 @@ ImageCleanupOutcome image_stream_cleanup(
                 stream.cleanup_ok = false;
                 stream.cleanup_complete = true;
                 stream.cleanup_failed = true;
+                record_detach();
+                stream.detach_snapshot.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_RETAINED;
+                publish_image_detach(stream);
                 stream.cleanup_in_progress = false;
                 stream.cleanup_done.notify_all();
             }
@@ -2542,6 +2628,10 @@ ImageCleanupOutcome image_stream_cleanup(
              * is a terminal cleanup even when disable() failed. */
             stream.cleanup_ok = !failed;
             stream.cleanup_complete = true;
+            record_detach();
+            stream.detach_snapshot.cleanup_state = failed ? AMS_MEL_IR_DETACH_CLEANUP_FAILED
+                                                          : AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED;
+            publish_image_detach(stream);
             stream.cleanup_in_progress = false;
             stream.cleanup_done.notify_all();
         }
@@ -2557,6 +2647,14 @@ ImageCleanupOutcome image_stream_cleanup(
             stream.callback->accepting = false;
             stream.callback->lifecycle = Lifecycle::Failed;
             stream.callback->ready.notify_all();
+            if (claimed) {
+                if (detach_state == AMS_MEL_IR_DETACH_PENDING ||
+                    detach_state == AMS_MEL_IR_DETACH_IN_PROGRESS)
+                    detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+                record_detach();
+                stream.detach_snapshot.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
+                publish_image_detach(stream);
+            }
             stream.cleanup_in_progress = false;
             stream.cleanup_done.notify_all();
         } catch (...) {}
@@ -2866,7 +2964,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
                 diagnostic(status == AMS_MEL_OK ? "" : "control-only Image enable failed", out, capacity, required);
             return status;
         } catch (...) {
-            image_stream_retain_failed(state);
+            retain_image_with_uncertain_cleanup(state);
             diagnostic("Image enable lifecycle failure; graph retained", out, capacity, required);
             return AMS_MEL_INTERNAL_ERROR;
         }
@@ -2997,7 +3095,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_start(
                        out, capacity, required);
         return status;
     } catch (...) {
-        image_stream_retain_failed(state_ptr);
+        retain_image_with_uncertain_cleanup(state_ptr);
         return AMS_MEL_INTERNAL_ERROR;
     }
 }
@@ -3379,9 +3477,47 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_stop(
     }
 }
 
-extern "C" ams_mel_status_t ams_mel_ir_stream_close(
+namespace {
+/* Fill the Close snapshot at the existing handle decision, with the mutex
+ * held. In particular the acquisition transition cannot finish between
+ * publication of public_owner_closed and publication of its ticket. */
+void observe_image_close(ImageStreamState& state, ams_mel_status_t status, bool consumed,
+                         ams_mel_ir_detach_result_v1& result) noexcept
+{
+    if (state.callback->uncertain_release.load(std::memory_order_acquire))
+        image_detach_blocked(state);
+    if (state.detach_snapshot.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_NOT_OBSERVED) {
+        if (state.cleanup_complete) {
+            state.detach_snapshot.cleanup_state = state.cleanup_ok
+                ? AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED
+                : AMS_MEL_IR_DETACH_CLEANUP_FAILED;
+        } else if (consumed) {
+            state.detach_snapshot = ams_mel::internal::detach_pending;
+        } else {
+            state.detach_snapshot.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_RETAINED;
+        }
+    }
+    result = state.detach_snapshot;
+    result.owner_disposition = consumed ? AMS_MEL_IR_DETACH_OWNER_CONSUMED
+                                        : AMS_MEL_IR_DETACH_OWNER_RETAINED;
+    result.disable_failed = state.disable_failed || state.cleanup_disable_failed;
+    if (!consumed && result.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_PENDING) {
+        result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_UNCERTAIN;
+        if (result.detach_state == AMS_MEL_IR_DETACH_PENDING ||
+            result.detach_state == AMS_MEL_IR_DETACH_IN_PROGRESS)
+            result.detach_state = AMS_MEL_IR_DETACH_UNCERTAIN;
+    }
+    if (status != AMS_MEL_OK && result.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED) {
+        result.cleanup_state = AMS_MEL_IR_DETACH_CLEANUP_FAILED;
+        state.detach_snapshot.cleanup_state = result.cleanup_state;
+    }
+    publish_image_detach(state);
+}
+
+ams_mel_status_t close_image_stream(
     ams_mel_ir_stream **stream, char *out, std::size_t capacity,
-    std::size_t *required) noexcept
+    std::size_t *required, ams_mel_ir_detach_result_v1 *result = nullptr,
+    ams_mel_ir_detach_observation **observation = nullptr) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
     diagnostic("", out, capacity, required);
@@ -3389,23 +3525,41 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_close(
         if (!stream || (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;
         ams_mel_ir_stream *owned = *stream;
         if (!owned) return AMS_MEL_OK;
+        const auto state_ptr = owned->state;
+        auto& state = *state_ptr;
+        ams_mel::internal::DetachObservationOwner ticket;
         {
-            std::lock_guard lock{owned->state->callback->mutex};
-            if (owned->state->application_buffers.count) return AMS_MEL_PROVIDER_FAILED;
+            std::lock_guard lock{state.callback->mutex};
+            if (result) result->owner_disposition = AMS_MEL_IR_DETACH_OWNER_REJECTED;
+            if (state.application_buffers.count) return AMS_MEL_PROVIDER_FAILED;
+            if (result) {
+                // Reserve before admission changes. Exclude any historical Stop
+                // Return, but adopt an attempt already owned by a live claimant.
+                ticket.reset(ams_mel::internal::reserve_detach_observation(state.detach_observer));
+                if (!state.cleanup_in_progress) state.detach_snapshot = {};
+            }
         }
         auto status = ams_mel_ir_stream_stop(owned, out, capacity, required);
         {
-            std::lock_guard lock{owned->state->callback->mutex};
-            if (owned->state->application_buffers.count) return AMS_MEL_PROVIDER_FAILED;
-            if (owned->state->acquisition_transition) {
-                owned->state->public_owner_closed = true;
+            std::lock_guard lock{state.callback->mutex};
+            if (state.application_buffers.count) {
+                if (result) state.detach_observer.reset();
+                return AMS_MEL_PROVIDER_FAILED;
+            }
+            if (result) result->owner_disposition = AMS_MEL_IR_DETACH_OWNER_RETAINED;
+            if (state.acquisition_transition) {
+                state.public_owner_closed = true;
+                if (result) {
+                    observe_image_close(state, status, true, *result);
+                    if (result->cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_PENDING)
+                        *observation = ticket.release();
+                }
                 *stream = nullptr;
                 // The transition still owns the graph; never destroy it here.
                 delete owned;
                 return status;
             }
         }
-        auto& state = *owned->state;
         /* Task 030B Close policy. Close is not Stop: once the public stream
          * owner is gone, a frame that was queued but never acquired can never
          * be consumed by that caller, so leaving it queued would strand a
@@ -3423,7 +3577,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_close(
          * Ownership is moved out under the lock and every provider release()
          * runs unlocked, so no provider code is entered while the teardown
          * mutex is held. */
-        if (!discard_queued_frames(owned->state) &&
+        if (!discard_queued_frames(state_ptr) &&
             !suppress_discard_failure_failpoint())
             status = AMS_MEL_PROVIDER_FAILED;
         if (state.callback->uncertain_release.load(std::memory_order_acquire) &&
@@ -3435,7 +3589,7 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_close(
          * completion and its deferred cleanup exactly here, after the logical
          * Stop but before the owner-release decision is committed. */
         image_cleanup_barrier("close-decision");
-        const auto cleanup = finish_deferred_cleanup_from_external_owner(owned->state, true);
+        const auto cleanup = finish_deferred_cleanup_from_external_owner(state_ptr, true);
         if (cleanup == ImageCleanupOutcome::Failed && !suppress_discard_failure_failpoint())
             status = AMS_MEL_PROVIDER_FAILED;
         bool release_owner;
@@ -3452,6 +3606,13 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_close(
             if (state.callback->uncertain_release.load(std::memory_order_acquire) &&
                 !suppress_discard_failure_failpoint())
                 status = AMS_MEL_PROVIDER_FAILED;
+            if (result) {
+                observe_image_close(state, status, release_owner, *result);
+                if (result->cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_PENDING)
+                    *observation = ticket.release();
+                else
+                    state.detach_observer.reset();
+            }
         }
         if (!release_owner) {
             if (status == AMS_MEL_OK && !omit_release_obligation_gate_failpoint())
@@ -3471,4 +3632,24 @@ extern "C" ams_mel_status_t ams_mel_ir_stream_close(
         diagnostic("stream close failed", out, capacity, required);
         return AMS_MEL_INTERNAL_ERROR;
     }
+}
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_ir_stream_close(
+    ams_mel_ir_stream **stream, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    return close_image_stream(stream, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stream_close_with_result_v1(
+    ams_mel_ir_stream **stream, ams_mel_ir_detach_result_v1 *result,
+    ams_mel_ir_detach_observation **observation) noexcept
+{
+    if (!stream || !result || !observation || *observation) return AMS_MEL_INVALID_ARGUMENT;
+    ams_mel_ir_detach_result_v1 value{};
+    const auto status = close_image_stream(stream, nullptr, 0, nullptr, &value, observation);
+    if (status == AMS_MEL_INTERNAL_ERROR) return status;
+    *result = value;
+    return AMS_MEL_OK;
 }

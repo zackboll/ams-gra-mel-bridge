@@ -51,6 +51,7 @@ ams_mel_expect_retained_provider("uncertain or refused detach retains channel an
     ir_scheduling_detach_result_uncertain ir_scheduling_detach_result_uncertain-early
     ir_track_detach_result_deferred-refusal ir_track_detach_result_deferred-throw
     ir_track_detach_result_uncertain ir_track_detach_result_uncertain-early
+    ir_image_detach_result_lease-refuse ir_image_detach_result_request-refuse
     ir_scheduling_foundation_open-detach-fail ir_scheduling_foundation_open-exception-detach-fail
     ir_scheduling_prioritized_detach-fail ir_scheduling_scan_detach-fail ir_scheduling_stare_detach-fail
     ir_scheduling_task_executing_pending-detach-fail ir_scheduling_track_detach-fail
@@ -73,6 +74,7 @@ ams_mel_expect_retained_provider("failed registered-buffer cleanup or uncertain 
     image_checkout_not-supported image_checkout_result-refusal image_checkout_result-throw
     image_checkout_result-uncertain image_checkout_result-unknown image_checkout_throw
     ir_buffer_foundation ir_frame_release_result ir_stack_listener__fail ir_stack_listener__throw
+    ir_image_detach_result_lease-uncertain ir_image_detach_result_post-drain
     ir_stream_contract ir_unpacked_release-fail ir_unpacked_release-throw)
 
 ams_mel_expect_retained_provider("compound contract exercises permanent request or detach failure retention"

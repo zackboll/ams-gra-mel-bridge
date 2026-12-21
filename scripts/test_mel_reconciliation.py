@@ -23,6 +23,37 @@ def has_history():
 
 
 @unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
+class TrackBase(unittest.TestCase):
+    def test_reconstruct_only_pinned_track_source_scope(self):
+        base = repair.TRACK_BASE
+        prior = {name: json.loads(repair.blob(ROOT, base, changes.CHANGES / directory / (name+'.json')))
+                 for name, (directory, _, _) in repair.TRACK_REVIEWS.items()}
+        key = repair.TRACK_KEY
+        affected = sorted({i for task in prior.values() for s in task['sources']
+                           if (s['path'], s['unit']) == key for i in s['affected']})
+        path, unit = key
+        source = repair.blob(ROOT, base, path)
+        patch_source = dict(path=path, unit=unit, sha256=repair.TRACK_REVIEWS['irmel-ada-056f'][2],
+                            predecessors=sorted(prior), affected=affected)
+        proposal = {repair.TRACK_FIX: dict(changes=[{'not': 'a baseline decision'}], sources=[patch_source])}
+        original_read = Path.read_text
+
+        def replay(path_obj, *args, **kwargs):
+            return source.decode() if path_obj == ROOT / path else original_read(path_obj, *args, **kwargs)
+
+        with patch.object(Path, 'read_text', replay):
+            result = repair.track_baseline_tasks(ROOT, base, prior, proposal)
+            self.assertEqual(result[repair.TRACK_FIX], dict(changes=[], sources=[patch_source]))
+            for field, wrong in (('predecessors', ['irmel-ada-056f']), ('affected', affected[:-1]),
+                                 ('sha256', '0'*64)):
+                with self.subTest(field=field), self.assertRaises(ir.Invalid):
+                    repair.track_baseline_tasks(ROOT, base, prior, {repair.TRACK_FIX: dict(sources=[
+                        {**patch_source, field: wrong}])})
+            with self.assertRaisesRegex(ir.Invalid, 'unexpected Track reconciliation baseline'):
+                repair.track_baseline_tasks(ROOT, base+'^', prior, proposal)
+
+
+@unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
 class ExactBase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -365,6 +365,22 @@ package body AMS.MEL.IR is
       end if;
    end Close;
 
+   procedure Close_With_Result
+     (Object      : in out Image_Stream;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation)
+   is
+      Raw : aliased C.IR_Detach_Result_V1;
+   begin
+      if C.IR_Stream_Close_With_Result
+           (Object.Handle'Access, Raw'Access, Observation.Owner.Handle'Access)
+        /= C.Success
+      then
+         raise Provider_Error with "could not observe Image detach";
+      end if;
+      Result := To_Detach_Result (Raw);
+   end Close_With_Result;
+
    overriding
    procedure Finalize (Object : in out Image_Stream) is
       Ignored : Interfaces.Integer_32;
@@ -474,7 +490,9 @@ package body AMS.MEL.IR is
    is
       Raw : aliased C.IR_Detach_Result_V1;
    begin
-      if C.IR_Detach_Observation_Read (Observation.Handle, Timeout_MS, Raw'Access) /= C.Success then
+      if C.IR_Detach_Observation_Read (Observation.Owner.Handle, Timeout_MS, Raw'Access)
+        /= C.Success
+      then
          raise Provider_Error with "could not read deferred detach observation";
       end if;
       return To_Detach_Result (Raw);
@@ -487,19 +505,22 @@ package body AMS.MEL.IR is
 
    procedure Close (Observation : in out Detach_Observation) is
       Ignored : constant Interfaces.Integer_32 :=
-        C.IR_Detach_Observation_Close (Observation.Handle'Access);
+        C.IR_Detach_Observation_Close (Observation.Owner.Handle'Access);
       pragma Unreferenced (Ignored);
    begin
       null;
    end Close;
 
    overriding
-   procedure Finalize (Observation : in out Detach_Observation) is
+   procedure Finalize (Owner : in out Detach_Observation_Owner) is
+      Ignored : constant Interfaces.Integer_32 :=
+        C.IR_Detach_Observation_Close (Owner.Handle'Access);
+      pragma Unreferenced (Ignored);
    begin
-      Close (Observation);
+      null;
    exception
       when others =>
-         Observation.Handle := C.Null_Detach_Observation;
+         Owner.Handle := C.Null_Detach_Observation;
    end Finalize;
 
    overriding
