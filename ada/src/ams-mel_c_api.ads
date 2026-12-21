@@ -199,23 +199,61 @@ private package AMS.MEL_C_API is
    type Frame_Snapshot_Handle is new System.Address;
    Null_Frame_Snapshot             : constant Frame_Snapshot_Handle :=
      Frame_Snapshot_Handle (System.Null_Address);
+
+   type Image_Release_Observer_Handle is new System.Address;
+   Null_Image_Release_Observer        : constant Image_Release_Observer_Handle :=
+     Image_Release_Observer_Handle (System.Null_Address);
+   IR_Image_Release_Owned_Copy        : constant := 1;
+   IR_Image_Release_Snapshot_Cleanup  : constant := 2;
+   IR_Image_Release_Callback_Rejected : constant := 3;
+   IR_Image_Release_Malformed         : constant := 4;
+   IR_Image_Release_Queue_Overflow    : constant := 5;
+   IR_Image_Release_Admission_Stopped : constant := 6;
+   IR_Image_Release_Queue_Drain       : constant := 7;
+   IR_Image_Release_Lease_Finalized   : constant := 8;
+   type IR_Image_Release_Event_V1 is record
+      Reason    : Interfaces.Unsigned_32;
+      Attempted : Interfaces.Unsigned_32;
+      Result    : IR_Release_Result_V1;
+   end record
+   with Convention => C;
+
+   function IR_Image_Release_Observer_Open_V1
+     (Image : Stream_Handle; Capacity : Size_T; Output : access Image_Release_Observer_Handle)
+      return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_image_release_observer_open_v1";
+   function IR_Image_Release_Observer_Poll_V1
+     (Observer : Image_Release_Observer_Handle;
+      Event    : access IR_Image_Release_Event_V1;
+      Lost     : access Interfaces.Unsigned_64) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_image_release_observer_poll_v1";
+   function IR_Image_Release_Observer_Close_V1
+     (Observer : access Image_Release_Observer_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_image_release_observer_close_v1";
+   function IR_Frame_Snapshot_Return_V1
+     (Snapshot : access Frame_Snapshot_Handle; Reason : Interfaces.Unsigned_32)
+      return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_frame_snapshot_return_v1";
+   function IR_Image_Checkout_Lease_Finalize_V1
+     (Lease : access Checkout_Lease_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_image_checkout_lease_finalize_v1";
    type C2_Handle is new System.Address;
-   Null_C2                         : constant C2_Handle := C2_Handle (System.Null_Address);
+   Null_C2                 : constant C2_Handle := C2_Handle (System.Null_Address);
    type Mode_Request_Handle is new System.Address;
-   Null_Mode_Request               : constant Mode_Request_Handle :=
+   Null_Mode_Request       : constant Mode_Request_Handle :=
      Mode_Request_Handle (System.Null_Address);
    type Return_Request_Handle is new System.Address;
-   Null_Return_Request             : constant Return_Request_Handle :=
+   Null_Return_Request     : constant Return_Request_Handle :=
      Return_Request_Handle (System.Null_Address);
    type Track_List_Request_Handle is new System.Address;
-   Null_Track_List_Request         : constant Track_List_Request_Handle :=
+   Null_Track_List_Request : constant Track_List_Request_Handle :=
      Track_List_Request_Handle (System.Null_Address);
    type Comms_Request_Handle is new System.Address;
-   Null_Comms_Request              : constant Comms_Request_Handle :=
+   Null_Comms_Request      : constant Comms_Request_Handle :=
      Comms_Request_Handle (System.Null_Address);
    type Capability_Handle is new System.Address;
    type Capability_List_Handle is new System.Address;
-   Null_Capability_List            : constant Capability_List_Handle :=
+   Null_Capability_List    : constant Capability_List_Handle :=
      Capability_List_Handle (System.Null_Address);
 
    function IR_Capability_List_Create
@@ -2702,6 +2740,12 @@ private package AMS.MEL_C_API is
       Result      : access IR_Detach_Result_V1;
       Observation : access Detach_Observation_Handle) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_track_close_with_result_v1";
+
+   function IR_Stream_Close_With_Result
+     (Handle      : access Stream_Handle;
+      Result      : access IR_Detach_Result_V1;
+      Observation : access Detach_Observation_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stream_close_with_result_v1";
 
    type IR_Task_Info_V1 is record
       System_Time_NS                                           : Interfaces.Integer_64;

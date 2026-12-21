@@ -64,9 +64,9 @@
     {
       "path": "native/tests/test_ir_stream.c",
       "unit": "file",
-      "sha256": "8a0cfe213bef859cc887bdc76f5510c0f83ab1eebd6ced07f015898108ee102e",
+      "sha256": "4a88b277921a0655203100417f27763653640b606bcac29da72467a132133462",
       "predecessors": [
-        "py-mel-049-float32-image-acquisition"
+        "irmel-ada-057a"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
@@ -457,9 +457,9 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "mock:namespace.MockControl",
-      "sha256": "2b7239262337db119a535af3bfe45e3f472891cf0a9829d85fa22e2fd8add7ae",
+      "sha256": "d0ecd9b7de48dbac713b8257eb7d6982de4c993912c71db74d912837bd1cb971",
       "predecessors": [
-        "irmel-ada-056f"
+        "irmel-ada-056g"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
@@ -511,9 +511,9 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "mock:namespace.MockImageChannel",
-      "sha256": "fbd6be71f78e481ceea9f5c1fed7bdcfebed57be33dead9f745173af3f76c8e9",
+      "sha256": "b2830ef9111fe5a22a1823a4f8c88c756218a0901545a1719ae676c2ca177afb",
       "predecessors": [
-        "baseline"
+        "irmel-ada-056g"
       ],
       "affected": [
         "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -744,8 +744,7 @@
       "unit": "mock:namespace.MockTrackChannel",
       "sha256": "41303553cb7f20b2cf8a1d39f05a4846de6ce314b915887f260199a9050b09f4",
       "predecessors": [
-        "irmel-ada-056f",
-        "rust-ir-051"
+        "mel-coverage-004-rust-enum-spans"
       ],
       "affected": [
         "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",

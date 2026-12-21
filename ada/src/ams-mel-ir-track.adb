@@ -162,7 +162,8 @@ package body AMS.MEL.IR.Track is
    is
       Raw : aliased C.IR_Detach_Result_V1;
    begin
-      if C.IR_Track_Close_With_Result (Channel.Handle'Access, Raw'Access, Observation.Handle'Access)
+      if C.IR_Track_Close_With_Result
+           (Channel.Handle'Access, Raw'Access, Observation.Owner.Handle'Access)
         /= C.Success
       then
          raise Provider_Error with "could not reserve Track detach observation";

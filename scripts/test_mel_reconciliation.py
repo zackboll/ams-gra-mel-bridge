@@ -23,7 +23,46 @@ def has_history():
 
 
 @unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
+class TrackBase(unittest.TestCase):
+    REVIEWED = '98b9a6de4718cfdaabe6033d175913043990e9b6'
+
+    def test_reconstruct_only_pinned_track_source_scope(self):
+        base = repair.TRACK_BASE
+        prior = {name: json.loads(repair.blob(ROOT, base, changes.CHANGES / directory / (name+'.json')))
+                 for name, (directory, _, _) in repair.TRACK_REVIEWS.items()}
+        path, _ = repair.TRACK_KEY
+        source = repair.blob(ROOT, self.REVIEWED, path)
+        review = json.loads(repair.blob(ROOT, self.REVIEWED,
+                                      changes.CHANGES / 'ada/ir' / (repair.TRACK_FIX+'.json')))
+        patch_source = next(s for s in review['sources'] if (s['path'], s['unit']) == repair.TRACK_KEY)
+        proposal = {repair.TRACK_FIX: review}
+        original_read = Path.read_text
+
+        def replay(path_obj, *args, **kwargs):
+            return source.decode() if path_obj == ROOT / path else original_read(path_obj, *args, **kwargs)
+
+        with patch.object(Path, 'read_text', replay):
+            result = repair.track_baseline_tasks(ROOT, base, prior, proposal)
+            self.assertEqual(result, {**prior, repair.TRACK_FIX: dict(review, changes=[], sources=[patch_source])})
+            for field, wrong, diagnostic in (
+                ('predecessors', ['irmel-ada-056f'], 'all and only pinned live tips'),
+                ('affected', patch_source['affected'][:-1], 'exact union of affected IDs'),
+                ('sha256', '0'*64, 'reconciliation source fingerprint mismatch'),
+            ):
+                edited = dict(review, sources=[{**patch_source, field: wrong}])
+                with self.subTest(field=field), self.assertRaisesRegex(ir.Invalid, diagnostic):
+                    repair.track_baseline_tasks(ROOT, base, prior, {repair.TRACK_FIX: edited})
+            forged = {**prior, 'irmel-ada-056f': dict(prior['irmel-ada-056f'], reason='Forged historical review')}
+            with self.assertRaisesRegex(ir.Invalid, 'historical Track review changed: irmel-ada-056f'):
+                repair.track_baseline_tasks(ROOT, base, forged, proposal)
+            with self.assertRaisesRegex(ir.Invalid, 'unexpected Track reconciliation baseline'):
+                repair.track_baseline_tasks(ROOT, base+'^', prior, proposal)
+
+
+@unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
 class ExactBase(unittest.TestCase):
+    REVIEWED = '38d08342a297a0feadd69572a30714aa9e707947'
+
     @classmethod
     def setUpClass(cls):
         # Use immutable proposal/baseline objects even when future features add
@@ -31,7 +70,7 @@ class ExactBase(unittest.TestCase):
         cls.prior = {Path(path).stem: json.loads(repair.blob(ROOT, repair.BASE, path))
                      for path in delta.git('ls-tree', '-r', '--name-only', repair.BASE, '--',
                                            str(changes.CHANGES)).splitlines()}
-        cls.joined = repair.blob(ROOT, 'HEAD', repair.JOIN_PATH)
+        cls.joined = repair.blob(ROOT, cls.REVIEWED, repair.JOIN_PATH)
         cls.join = json.loads(cls.joined)
         cls.reviewed = {name: sha(repair.blob(ROOT, ref, repair.SOURCE))
                         for name, (ref, _) in repair.REVIEWS.items()}
@@ -60,7 +99,7 @@ class ExactBase(unittest.TestCase):
                 repair.validate_join(self.prior, dict(self.join, changes=changes_, sources=sources),
                                      repair.SOURCE_SHA, self.reviewed)
         with self.assertRaisesRegex(ir.Invalid, 'exactly the baseline tasks'):
-            repair.baseline_rows(ROOT, repair.BASE, 'HEAD',
+            repair.baseline_rows(ROOT, repair.BASE, self.REVIEWED,
                                  dict(self.prior, **{repair.JOIN: self.join, 'extra': {}}), self.prior.keys())
 
     def test_extra_live_tip_and_forged_review_are_refused(self):
@@ -83,7 +122,7 @@ class ExactBase(unittest.TestCase):
         path = root / repair.JOIN_PATH
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(self.joined)
-        (root / self.join['evidence']).write_bytes(repair.blob(ROOT, 'HEAD', self.join['evidence']))
+        (root / self.join['evidence']).write_bytes(repair.blob(ROOT, self.REVIEWED, self.join['evidence']))
         # The fixture child contains only the source-only join and its note,
         # regardless of how far the real checkout has advanced.
         delta.git('add', '-A', root=root)
@@ -93,11 +132,11 @@ class ExactBase(unittest.TestCase):
 
     def test_wrong_baseline_tree_and_record_are_refused(self):
         with self.assertRaisesRegex(ir.Invalid, 'baseline identity'):
-            repair.check_objects(ROOT, 'HEAD', 'HEAD')
+            repair.check_objects(ROOT, self.REVIEWED, self.REVIEWED)
         with patch.object(repair, 'TREE', '0' * 40), self.assertRaisesRegex(ir.Invalid, 'baseline identity'):
-            repair.check_objects(ROOT, repair.BASE, 'HEAD')
+            repair.check_objects(ROOT, repair.BASE, self.REVIEWED)
         with patch.object(repair, 'JOIN_SHA', '0' * 64), self.assertRaisesRegex(ir.Invalid, 'record changed'):
-            repair.check_objects(ROOT, repair.BASE, 'HEAD')
+            repair.check_objects(ROOT, repair.BASE, self.REVIEWED)
 
     def test_exact_delta_runs_full_strict_validation_of_repaired_snapshot(self):
         root = self.fixture()

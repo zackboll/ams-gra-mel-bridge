@@ -2908,7 +2908,7 @@ public:
         auto future = promise.get_future();
         if (scenario_ == "completion-scale")
             return held_request(std::make_shared<irmel::NavigationReportResp>(rich_navigation_response()), 3);
-        if (scenario_ == "image-control-pending")
+        if (scenario_ == "image-control-pending" || scenario_ == "image-detach056g-request-refuse")
             return held_request(std::make_shared<irmel::NavigationReportResp>(rich_navigation_response()), 3);
         if (scenario_.rfind("image-control-", 0U) == 0U) {
             if (navigation_response_callback_) {
@@ -2938,6 +2938,7 @@ public:
                 std::make_shared<irmel::NavigationReportResp>(value)});
         } else if ((scenario_ == "navigation-hold" ||
                     scenario_ == "late-callback-close" ||
+                    scenario_ == "image-detach056g-both" ||
                     scenario_ == "navigation-hold-detach-fail") &&
                    !navigation_producer_.joinable()) {
             /* Deterministic barrier-driven request. The request stays pending
@@ -3138,7 +3139,7 @@ public:
         }
         if (scenario_ == "enable-fail") return Return::Fail;
         stopping_ = false;
-        if (scenario_.starts_with("release053-frame-")) {
+        if (scenario_.starts_with("release053-frame-") || scenario_ == "image-detach056g-both") {
             // Deliver a fixed batch on the enabling thread. Retention tests
             // must not strand a test-producer thread on intentional failure.
             const unsigned count = scenario_ == "release053-frame-deferred" ? 2U : 1U;
@@ -8797,6 +8798,18 @@ private:
 public:
     Return detachChannel(std::shared_ptr<irmel::Channel> channel) override
     {
+        if (!detach_failed_ && instance_.starts_with("image-detach056g-return-")) {
+            if (!std::dynamic_pointer_cast<MockImageChannel>(channel)) std::abort();
+            detach_failed_ = true;
+            record("channel_detach_failed");
+            if (instance_.ends_with("throw")) throw std::runtime_error("mock Image detach exception");
+            if (instance_.ends_with("bad-pointer")) return Return::BadPointer;
+            if (instance_.ends_with("not-supported")) return Return::NotSupported;
+            if (instance_.ends_with("not-implemented")) return Return::NotImplemented;
+            if (instance_.ends_with("high-bit")) return static_cast<Return>(0x80000051U);
+            if (instance_.ends_with("max")) return static_cast<Return>(UINT32_MAX);
+            std::abort();
+        }
         if (instance_ == "stacked-detach056-boundaries" || instance_ == "c2-detach056b-boundaries" ||
             instance_ == "health-detach056c-boundaries" || instance_ == "instr-detach056d-boundaries" ||
             instance_ == "sched-detach056e-boundaries" || instance_ == "track-detach056f-return-max")
@@ -8942,7 +8955,7 @@ public:
              /* Deterministic Image Navigation completion-vs-Close corrective
                 regression: the first detach fails exactly once, a later Close
                 retry detaches successfully. */
-             instance_ == "navigation-hold-detach-fail" ||
+             instance_ == "navigation-hold-detach-fail" || instance_ == "image-detach056g-request-refuse" ||
              instance_ == "c2-detach-fail" ||
              instance_ == "health-detach-fail" ||
              instance_ == "instr-detach-fail" ||

@@ -110,6 +110,11 @@ AMS_MEL_0.1 {
         ams_mel_ir_frame_snapshot_view;
         ams_mel_ir_frame_snapshot_close;
         ams_mel_ir_frame_snapshot_close_v1;
+        ams_mel_ir_frame_snapshot_return_v1;
+        ams_mel_ir_image_release_observer_open_v1;
+        ams_mel_ir_image_release_observer_poll_v1;
+        ams_mel_ir_image_release_observer_close_v1;
+        ams_mel_ir_image_checkout_lease_finalize_v1;
         ams_mel_ir_stream_get_counters;
         ams_mel_ir_image_metadata_open;
         ams_mel_ir_image_checkout_lease_close_v1;
@@ -211,6 +216,7 @@ AMS_MEL_0.1 {
         ams_mel_ir_track_get_capabilities;
         ams_mel_ir_track_close;
         ams_mel_ir_track_close_with_result_v1;
+        ams_mel_ir_stream_close_with_result_v1;
         ams_mel_ir_stacked_open;
         ams_mel_ir_stacked_enable;
         ams_mel_ir_stacked_get_capabilities;

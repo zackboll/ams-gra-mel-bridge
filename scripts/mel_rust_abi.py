@@ -40,7 +40,7 @@ class Unsupported(ValueError):
     """No declaration-level evidence is available on this input."""
 
 
-def consumer_tokens(text):
+def consumer_tokens(text, *, keep_literals=False):
     """Keep literals opaque and never return comment text as code."""
     pos = 0
     while pos < len(text):
@@ -59,12 +59,12 @@ def consumer_tokens(text):
             if end < 0:
                 raise Unsupported('unterminated raw literal in consumer source')
             pos = end + 1 + len(match[1])
-            yield '"literal"'
+            yield text[match.start():pos] if keep_literals else '"literal"'
         elif token == '"' or token[:2] in ('b"', 'c"') and len(token) == 2:
             raise Unsupported('unterminated literal in consumer source')
         elif not (token.isspace() or token.startswith('//')):
             if token[-1:] in ('"', "'") and (token[0] in ('"', "'") or token[:2] in ('b"', 'c"', "b'")):
-                yield '"literal"'
+                yield token if keep_literals else '"literal"'
             else:
                 yield token
 

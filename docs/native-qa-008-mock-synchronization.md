@@ -172,3 +172,52 @@ their coverage decisions or production interfaces. Correction logs and
 source identities are stored under `build/qa008/correction`, separately
 from the preserved campaigns. A new exact-source documentation build
 must run on a clean committed tree without editing this ledger in flight.
+
+### Completed correction evidence (`8cdbf964`)
+
+`make check`, `make test-python` (1,511 tests), `make test-rust`, the two
+Alire gates, strict coverage, policy, and pinned documentation build/source
+tests (11/11) exited zero. The history-aware delta did not pass at this
+base: #371 contained contradictory `MockTrackChannel` source tips. The
+pinned documentation manifest SHA-256 was
+`4cb8e63b04fe4f2060b227f75c521ced2e57e470e597c23dab2fb7a8567b3cca`.
+GCC and Clang Debug and Release each passed 1,621 native tests. The two
+tests-disabled shutdown paths passed 25/25 each; the 395 versioned exports,
+SONAME, GLIBC imports and `.text` matched the incorporated main, with no
+test-only exports.
+
+| GCC TSan first diagnostic per failed case | Frozen | Pre-integration | Integrated recovery | Correction |
+|---|---:|---:|---:|---:|
+| IR mock Comms race | 5 | 0 | 0 | 0 |
+| Finite IR mock producer leak | 5 | 0 | 0 | 0 |
+| Missing retention declaration | 4 | 0 | 0 | 0 |
+| RF static observation vector race | 2 | 1 | 2 | 1 |
+| Image Checkout test pointer-slot race | 1 | 1 | 1 | 1 |
+| Child-exit / facade worker leak | 4 | 4 | 8 | 4 |
+| RF guard-page SEGV | 5 | 5 | 5 | 5 |
+| RF timeout without a sanitizer diagnostic | 1 | 1 | 1 | 1 |
+| Cross-family exception-message race | 0 | 0 | 1 | 1 |
+| Passed / total | 1,547 / 1,574 | 1,564 / 1,576 | 1,583 / 1,601 | 1,608 / 1,621 |
+
+Full GCC TSan returned 8 in all four runs; none skipped. All six correction
+focused lanes (GCC/Clang ASan, UBSan and TSan) passed 2,100/2,100 each.
+The RF vector signature moved among RF jobs; the correction witness was
+`rf-job-request-v2`. Three RF negative child cases and `ir_image_control_contract`
+still reported a facade worker leak at child exit. The four additional
+recovery leak reports did not recur in the correction; this is not a fix.
+The cross-family exception-message destruction/copy race recurred in the
+full run but not the focused repetitions. Its root cause and production
+reachability remain unresolved; it is not evidence of a new Comms route
+race. The RF timeout is unclassified, not waived or treated as a pass.
+F1 remains **PARTIALLY_CORRECTED**. Full Clang sanitizer suites and full
+ASan/UBSan inventories were not run. No real provider was qualified.
+
+### Final integration base
+
+Main `81a066f3dbc12fc8461e3b5d428432318befc845` contains #373 (Image detach),
+#374 (automatic Image release), and #372 (Rust enum-span evidence and
+strict historical reconciliation). QA-008 advances only the shared
+`MockControl`, `MockImageChannel`, `MockTrackChannel`, and IR Stream test
+checkpoints to their live lineage and retains every affected ID. No merged
+record, validator, production interface, or shutdown predicate is edited
+by QA-008. Final verification outputs are separate under `build/qa008/final`.
