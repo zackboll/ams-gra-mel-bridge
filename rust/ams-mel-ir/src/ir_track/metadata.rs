@@ -7,14 +7,15 @@ use std::fmt;
 mod candidate;
 mod report;
 pub use candidate::{
-    CandidateObject, CandidateObjectHeader, CandidateObjectMessage, Directional, HotRegion,
-    HotRegionType, SensorInertialState, Uncertainty,
+    CandidateObject, CandidateObjectHeader, CandidateObjectMessage, CandidateObjectPreProc,
+    CandidateObjectPreProcMessage, Directional, HotRegion, HotRegionType, SensorInertialState,
+    Uncertainty,
 };
 pub use report::{IrstTrackMode, IrstTrackReport, IrstTrackState};
 
 type Stream = sys::AmsMelIrTrackMetadata;
 type Event = sys::AmsMelIrTrackMetadataEvent;
-type View = sys::AmsMelIrTrackMetadataEventV2;
+type View = sys::AmsMelIrTrackMetadataEventV3;
 type EventView =
     unsafe extern "C" fn(*const Event, *mut *const View, *mut c_char, usize, *mut usize) -> i32;
 
@@ -41,7 +42,8 @@ pub enum UnsupportedTrackMetadataKind {
     /// Legacy marker for `CandidateObjectMessage`. Current receivers return
     /// [`TrackMetadataEvent::CandidateObjectMessage`] instead.
     CandidateObjectMessage,
-    /// `CandidateObjectPreProcMessage`.
+    /// Legacy marker for `CandidateObjectPreProcMessage`. Current receivers
+    /// return [`TrackMetadataEvent::CandidateObjectPreProcMessage`] instead.
     CandidateObjectPreProcMessage,
 }
 
@@ -59,8 +61,10 @@ pub enum TrackMetadataEvent {
     /// The independently owned candidate message, with all hot regions and
     /// the meaningful candidate prefix.
     CandidateObjectMessage(CandidateObjectMessage),
-    /// One dequeued event whose kind is known but whose payload is not exposed.
-    /// This is neither a timeout nor a malformed native callback.
+    /// The independently owned PreProc message, with all hot regions and
+    /// the complete PreProc vector.
+    CandidateObjectPreProcMessage(CandidateObjectPreProcMessage),
+    /// Legacy kind-only projection; current receivers return typed events.
     Unsupported(UnsupportedTrackMetadataKind),
 }
 
@@ -71,8 +75,7 @@ pub struct TrackMetadataCounters {
     pub events_received: u64,
     /// Valid incoming events dropped at capacity without evicting older events.
     pub events_dropped_queue_full: u64,
-    /// Callbacks rejected by native payload validation. Rust's kind-only events
-    /// do not increment this counter.
+    /// Callbacks rejected by native payload validation, not Rust conversion errors.
     pub malformed_or_unsupported: u64,
 }
 
@@ -120,7 +123,7 @@ impl TrackChannel {
     /// requests, and candidate PreProc messages. The last two may individually
     /// return `NotSupported` without failing Open; Rust cannot observe those
     /// registration results separately. Successful Open does not guarantee
-    /// request delivery. Synchronous callbacks may already have queued events
+    /// request or PreProc delivery. Synchronous callbacks may already have queued events
     /// on return. Inherited communications metadata is a separate receiver.
     ///
     /// # Errors
@@ -152,8 +155,8 @@ impl TrackMetadataStream {
 
     /// Dequeues one event and releases the native event before returning.
     /// Zero milliseconds polls; a positive value waits up to that many milliseconds
-    /// on an empty active queue. Timeout does not cancel anything. Known kinds
-    /// without a safe conversion return [`TrackMetadataEvent::Unsupported`].
+    /// on an empty active queue. Timeout does not cancel anything. All four
+    /// known kinds return owned typed values.
     ///
     /// # Errors
     /// Empty active queues return [`ErrorKind::Timeout`]. Queued events drain
@@ -168,7 +171,7 @@ impl TrackMetadataStream {
                 // SAFETY: live receiver; output is guarded before native entry.
                 unsafe { sys::ams_mel_ir_track_metadata_receive(raw, timeout_ms, out, d, c, r) }
             },
-            sys::ams_mel_ir_track_metadata_event_view_v2,
+            sys::ams_mel_ir_track_metadata_event_view_v3,
         )
     }
 
@@ -244,7 +247,7 @@ fn receive_with(
         // SAFETY: the event guard owns a live event and output slots are writable.
         unsafe { event_view(event.raw, &mut view, d, c, r) }
     })?;
-    // SAFETY: on success the facade supplies event-owned, initialized v2
+    // SAFETY: on success the facade supplies event-owned, initialized v3
     // backing which remains live through conversion. checked_span rejects null
     // or misaligned views before we read them.
     let view = unsafe { checked_span(view, 1, "Track metadata event view") }?;
@@ -258,40 +261,41 @@ fn receive_with(
 // SAFETY: any structurally valid non-empty active span must point to initialized
 // elements within a single allocation that stays live through this call.
 unsafe fn convert_event(view: &View) -> Result<TrackMetadataEvent, Error> {
-    use UnsupportedTrackMetadataKind as Unsupported;
-    let kind = match view.base.kind {
+    match view.base.base.kind {
         sys::AMS_MEL_IR_TRACK_METADATA_REQUEST_SYSTEM_TRACK_DATA => {
-            let request = view.base.request_system_track_data;
-            return Ok(TrackMetadataEvent::RequestSystemTrackData(
+            let request = view.base.base.request_system_track_data;
+            Ok(TrackMetadataEvent::RequestSystemTrackData(
                 RequestSystemTrackData {
                     system_time_ns: request.system_time_ns,
                     command_id: request.command_id,
                     request_id: request.request_id,
                     track_id: request.track_id,
                 },
-            ));
+            ))
         }
         sys::AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT => {
-            return Ok(TrackMetadataEvent::IrstTrackReport(report::convert_report(
-                &view.base.track_report,
-            )?));
+            Ok(TrackMetadataEvent::IrstTrackReport(report::convert_report(
+                &view.base.base.track_report,
+            )?))
         }
         sys::AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE => {
             // SAFETY: only this tag selects these spans; backing is guaranteed
             // by the caller until both owned copies are complete.
-            let message = unsafe { candidate::convert_candidate(&view.candidate_object_message) }?;
-            return Ok(TrackMetadataEvent::CandidateObjectMessage(message));
+            let message =
+                unsafe { candidate::convert_candidate(&view.base.candidate_object_message) }?;
+            Ok(TrackMetadataEvent::CandidateObjectMessage(message))
         }
         sys::AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_PREPROC_MESSAGE => {
-            Unsupported::CandidateObjectPreProcMessage
+            // SAFETY: only this tag selects these spans; the caller keeps
+            // both live until conversion finishes.
+            let message =
+                unsafe { candidate::convert_preproc(&view.candidate_object_preproc_message) }?;
+            Ok(TrackMetadataEvent::CandidateObjectPreProcMessage(message))
         }
-        other => {
-            return Err(protocol(&format!(
-                "unknown Track metadata event kind {other}"
-            )))
-        }
-    };
-    Ok(TrackMetadataEvent::Unsupported(kind))
+        other => Err(protocol(&format!(
+            "unknown Track metadata event kind {other}"
+        ))),
+    }
 }
 
 #[cfg(test)]

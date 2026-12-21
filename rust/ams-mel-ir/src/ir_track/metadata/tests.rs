@@ -57,13 +57,16 @@ fn exact_integer_extrema() {
     ] {
         let [command_id, request_id, track_id] = ids;
         let view = View {
-            base: sys::AmsMelIrTrackMetadataEventV1 {
-                kind: sys::AMS_MEL_IR_TRACK_METADATA_REQUEST_SYSTEM_TRACK_DATA,
-                request_system_track_data: sys::AmsMelIrRequestSystemTrackDataV1 {
-                    system_time_ns: time,
-                    command_id,
-                    request_id,
-                    track_id,
+            base: sys::AmsMelIrTrackMetadataEventV2 {
+                base: sys::AmsMelIrTrackMetadataEventV1 {
+                    kind: sys::AMS_MEL_IR_TRACK_METADATA_REQUEST_SYSTEM_TRACK_DATA,
+                    request_system_track_data: sys::AmsMelIrRequestSystemTrackDataV1 {
+                        system_time_ns: time,
+                        command_id,
+                        request_id,
+                        track_id,
+                    },
+                    ..Default::default()
                 },
                 ..Default::default()
             },
@@ -130,7 +133,10 @@ unsafe extern "C" fn unknown_view(
 ) -> i32 {
     thread_local! {
         static UNKNOWN: View = View {
-            base: sys::AmsMelIrTrackMetadataEventV1 { kind: u32::MAX, ..Default::default() },
+            base: sys::AmsMelIrTrackMetadataEventV2 {
+                base: sys::AmsMelIrTrackMetadataEventV1 { kind: u32::MAX, ..Default::default() },
+                ..Default::default()
+            },
             ..View::default()
         };
     }
@@ -161,8 +167,8 @@ unsafe extern "C" fn malformed_report_view<const BAD_STATE: bool>(
     thread_local! {
         static BAD_REPORTS: [View; 2] = [4, 0].map(|state| {
             let mut view = View::default();
-            view.base.kind = sys::AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT;
-            view.base.track_report = sys::AmsMelIrTrackReportV1 {
+            view.base.base.kind = sys::AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT;
+            view.base.base.track_report = sys::AmsMelIrTrackReportV1 {
                 state,
                 mode: if state == 0 { 3 } else { 0 },
                 ..Default::default()
@@ -215,11 +221,177 @@ fn event_released_on_view_and_conversion_failure() {
 
 fn candidate_view() -> View {
     View {
-        base: sys::AmsMelIrTrackMetadataEventV1 {
-            kind: sys::AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE,
+        base: sys::AmsMelIrTrackMetadataEventV2 {
+            base: sys::AmsMelIrTrackMetadataEventV1 {
+                kind: sys::AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE,
+                ..Default::default()
+            },
             ..Default::default()
         },
         ..Default::default()
+    }
+}
+
+fn preproc_view() -> View {
+    let mut view = View::default();
+    view.base.base.kind = sys::AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_PREPROC_MESSAGE;
+    view
+}
+
+#[test]
+fn preproc_independent_spans_and_boundaries() {
+    let first = sys::AmsMelIrCandidateObjectPreProcV1 {
+        system_time_ns: i64::MIN,
+        detection_category: u32::MAX,
+        candidate_object_quality: f64::from_bits(0x7ff8_0000_0000_0012),
+        az_sigma: f64::INFINITY,
+        el_sigma: f64::NEG_INFINITY,
+        background_normalizer: -0.0,
+        candidate_object_with_background: sys::AmsMelIrCandidateBackgroundV1 {
+            samples: [i16::MIN, -1, 0, 1, i16::MAX, -2, 2, -3, 3],
+        },
+        ..Default::default()
+    };
+    let last = sys::AmsMelIrCandidateObjectPreProcV1 {
+        system_time_ns: i64::MAX,
+        sensor_index: u32::MAX,
+        edge: 1,
+        ..first
+    };
+    let mut entries = [first; 901];
+    entries[900] = last;
+    let regions = [sys::AmsMelIrHotRegionV1::default(); 2];
+    for (entry_count, hot_count) in [(0, 0), (0, 1), (1, 0), (1, 1), (901, 2)] {
+        let mut view = preproc_view();
+        // Unselected v2 spans must not be read.
+        view.base.candidate_object_message.hot_regions.size = usize::MAX;
+        let raw = &mut view.candidate_object_preproc_message;
+        raw.header.number_of_cos = u16::MAX;
+        raw.hot_regions.size = hot_count;
+        raw.candidate_object_preprocs.size = entry_count;
+        if hot_count != 0 {
+            raw.hot_regions.data = regions.as_ptr();
+        }
+        if entry_count != 0 {
+            raw.candidate_object_preprocs.data = entries.as_ptr();
+        }
+        // SAFETY: both selected spans are empty or point into live backing arrays.
+        let TrackMetadataEvent::CandidateObjectPreProcMessage(message) =
+            (unsafe { convert_event(&view) }).unwrap()
+        else {
+            panic!("expected typed PreProc metadata")
+        };
+        assert_eq!(message.header.number_of_cos, u16::MAX);
+        assert_eq!(message.header.hot_regions.len(), hot_count);
+        for region in message.header.hot_regions {
+            assert_eq!(region.kind, HotRegionType::Invalid);
+        }
+        assert_eq!(message.candidate_object_preprocs.len(), entry_count);
+        for (index, entry) in message.candidate_object_preprocs.iter().enumerate() {
+            let is_last = index == 900;
+            assert_eq!(
+                entry.system_time_ns,
+                if is_last { i64::MAX } else { i64::MIN }
+            );
+            assert_eq!(entry.sensor_index, if is_last { u32::MAX } else { 0 });
+            assert_eq!(entry.edge, is_last);
+            assert_eq!(entry.detection_category, u32::MAX);
+            assert_eq!(
+                entry.candidate_object_quality.to_bits(),
+                0x7ff8_0000_0000_0012
+            );
+            assert_eq!(entry.az_sigma, f64::INFINITY);
+            assert_eq!(entry.el_sigma, f64::NEG_INFINITY);
+            assert_eq!(entry.background_normalizer.to_bits(), (-0.0_f64).to_bits());
+            assert_eq!(
+                entry.candidate_object_with_background,
+                [[i16::MIN, -1, 0], [1, i16::MAX, -2], [2, -3, 3]],
+            );
+        }
+    }
+}
+
+#[test]
+fn preproc_conversion_releases_the_event() {
+    unsafe extern "C" fn view_from_probe(
+        event: *const Event,
+        slot: *mut *const View,
+        out: *mut c_char,
+        capacity: usize,
+        required: *mut usize,
+    ) -> i32 {
+        // SAFETY: slot is writable and the probe event points to the live view.
+        unsafe { slot.write(event.cast()) };
+        diagnostic(out, capacity, required, c"");
+        sys::AMS_MEL_OK
+    }
+    let mut entries = [sys::AmsMelIrCandidateObjectPreProcV1::default(); 2];
+    let mut regions = [sys::AmsMelIrHotRegionV1::default(); 2];
+    let bad_pointer = ptr::dangling::<u8>();
+    let before = releases();
+    for (index, expected) in [
+        Some("Track PreProc span has a null pointer"),
+        Some("Track PreProc span is misaligned"),
+        Some("Track PreProc span length is too large"),
+        Some("Track hot-region span has a null pointer"),
+        Some("Track hot-region span is misaligned"),
+        Some("Track hot-region span length is too large"),
+        Some("unknown Track hot-region type 4"),
+        Some("invalid Track PreProc edge flag 2"),
+        None,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut view = preproc_view();
+        let raw = &mut view.candidate_object_preproc_message;
+        regions[1].kind = if index == 6 {
+            4
+        } else {
+            sys::AMS_MEL_IR_HOT_REGION_MASK
+        };
+        entries[1].edge = if index == 7 { 2 } else { 1 };
+        raw.candidate_object_preprocs.size = entries.len();
+        raw.candidate_object_preprocs.data = entries.as_ptr();
+        raw.hot_regions.size = regions.len();
+        raw.hot_regions.data = regions.as_ptr();
+        raw.header.number_of_cos = 0;
+        match index {
+            0 => raw.candidate_object_preprocs.data = ptr::null(),
+            1 => raw.candidate_object_preprocs.data = bad_pointer.cast(),
+            2 => raw.candidate_object_preprocs.size = i32::MAX as usize + 1,
+            3 => raw.hot_regions.data = ptr::null(),
+            4 => raw.hot_regions.data = bad_pointer.cast(),
+            5 => raw.hot_regions.size = i32::MAX as usize + 1,
+            6..=8 => (),
+            _ => unreachable!(),
+        }
+        let result = receive_with(
+            consume::<Event>,
+            |slot, d, c, r| {
+                // SAFETY: the writable output is guarded and the view lives through receive.
+                unsafe { slot.write(ptr::from_mut(&mut view).cast()) };
+                diagnostic(d, c, r, c"");
+                sys::AMS_MEL_OK
+            },
+            view_from_probe,
+        );
+        if let Some(expected) = expected {
+            let failure = result.unwrap_err();
+            assert_eq!(failure.kind(), &ErrorKind::ProtocolInconsistency);
+            assert!(
+                failure.diagnostic().unwrap().contains(expected),
+                "{failure:?}"
+            );
+        } else {
+            let TrackMetadataEvent::CandidateObjectPreProcMessage(message) = result.unwrap() else {
+                panic!("expected typed PreProc metadata")
+            };
+            assert_eq!(message.header.number_of_cos, 0);
+            assert_eq!(message.header.hot_regions[1].kind, HotRegionType::Mask);
+            assert!(message.candidate_object_preprocs[1].edge);
+        }
+        assert_eq!(releases(), before + index + 1);
     }
 }
 
@@ -242,7 +414,7 @@ fn candidate_prefix_and_float_bits() {
     objects[899].system_time_ns = i64::MAX;
     for (count, hot_count) in [(0, 0), (0, 1), (1, 0), (1, 1), (900, 4)] {
         let mut view = candidate_view();
-        let raw = &mut view.candidate_object_message;
+        let raw = &mut view.base.candidate_object_message;
         raw.header.number_of_cos = count;
         raw.header.stack_frame_index = u16::MAX;
         raw.header.tov_utc_ns = i64::MIN;
@@ -343,7 +515,7 @@ fn candidate_conversion_releases_the_event() {
     .enumerate()
     {
         let mut view = candidate_view();
-        let raw = &mut view.candidate_object_message;
+        let raw = &mut view.base.candidate_object_message;
         match index {
             0 => raw.header.number_of_cos = 1,
             1 => {
@@ -370,7 +542,7 @@ fn candidate_conversion_releases_the_event() {
             8 => {
                 // A selected inline variant must not inspect inactive spans.
                 raw.hot_regions.size = usize::MAX;
-                view.base.kind = sys::AMS_MEL_IR_TRACK_METADATA_REQUEST_SYSTEM_TRACK_DATA;
+                view.base.base.kind = sys::AMS_MEL_IR_TRACK_METADATA_REQUEST_SYSTEM_TRACK_DATA;
             }
             9 => {
                 raw.header.number_of_cos = 1;

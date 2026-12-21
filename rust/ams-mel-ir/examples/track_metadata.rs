@@ -46,6 +46,21 @@ pub(crate) fn run(provider: &Path) -> Result<(), Box<dyn Error>> {
                 message.candidate_objects.len(),
                 message.header.hot_regions.len(),
             ),
+            TrackMetadataEvent::CandidateObjectPreProcMessage(message) => {
+                println!(
+                    "frame={} reported_count={} preprocs={} hot_regions={}",
+                    message.header.stack_frame_index,
+                    message.header.number_of_cos,
+                    message.candidate_object_preprocs.len(),
+                    message.header.hot_regions.len(),
+                );
+                if let Some(entry) = message.candidate_object_preprocs.first() {
+                    println!(
+                        "synthetic patch={:?} edge={}",
+                        entry.candidate_object_with_background, entry.edge,
+                    );
+                }
+            }
             TrackMetadataEvent::RequestSystemTrackData(request) => println!(
                 "command={} request={} track={} system_time_ns={}",
                 request.command_id, request.request_id, request.track_id, request.system_time_ns
