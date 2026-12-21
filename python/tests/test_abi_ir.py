@@ -114,6 +114,36 @@ class AbiTests(unittest.TestCase):
             self.assertEqual(fn.argtypes, args)
             self.assertIs(fn.restype, ctypes.c_int32)
 
+    def test_stacked_release_observer_abi(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            executable = Path(tmp) / "stacked_release_observer_layout"
+            subprocess.run(
+                [os.environ.get("CC", "cc"), "-std=c11", "-pedantic-errors", "-Wall", "-Wextra",
+                 "-Werror", "-I" + str(root / "native/include"),
+                 str(root / "native/tests/stacked_release_observer_layout_probe.c"),
+                 "-o", str(executable)], check=True,
+            )
+            actual = list(map(int, subprocess.check_output([str(executable)], text=True).split()))
+        raw = _native_ir.IrStackedReleaseEventV1
+        reasons = [getattr(_native_ir, "AMS_MEL_IR_STACKED_RELEASE_" + name) for name in (
+            "HEADER_ACCEPTED", "HEADER_COPY_REJECTED", "HEADER_QUEUE_FULL", "INACTIVE_OR_MISMATCHED",
+            "NULL_BUFFER", "DEFERRED", "UNSAFE_ADMISSION", "HEADER_NOT_PUBLISHED")]
+        self.assertEqual(actual, [ctypes.sizeof(raw), ctypes.alignment(raw)] +
+                         [getattr(raw, field).offset for field, _ in raw._fields_] + reasons)
+        handle = _native_ir.IrStackedReleaseObserverHandle
+        pointer = ctypes.POINTER
+        for fn, args in (
+            (_native_ir.ams_mel_ir_stacked_release_observer_open_v1,
+             [_native_ir.IrStackedHandle, ctypes.c_size_t, pointer(handle),
+              _native.CharPointer, ctypes.c_size_t, _native.SizePointer]),
+            (_native_ir.ams_mel_ir_stacked_release_observer_poll_v1,
+             [handle, pointer(raw), pointer(ctypes.c_uint64)]),
+            (_native_ir.ams_mel_ir_stacked_release_observer_close_v1, [pointer(handle)]),
+        ):
+            self.assertEqual(fn.argtypes, args)
+            self.assertIs(fn.restype, ctypes.c_int32)
+
     def test_buffer_addresses_layout(self) -> None:
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:

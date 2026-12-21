@@ -228,6 +228,9 @@ AMS_MEL_0.1 {
         ams_mel_ir_health_close_with_result_v1;
         ams_mel_ir_instrumentation_close_with_result_v1;
         ams_mel_ir_stacked_open_listener;
+        ams_mel_ir_stacked_release_observer_open_v1;
+        ams_mel_ir_stacked_release_observer_poll_v1;
+        ams_mel_ir_stacked_release_observer_close_v1;
         ams_mel_ir_stacked_receive_header;
         ams_mel_ir_stack_header_view;
         ams_mel_ir_stack_header_close;

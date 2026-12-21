@@ -1,6 +1,7 @@
 private with Ada.Finalization;
 private with AMS.MEL_C_API;
 with AMS.MEL.IR.Channel;
+with AMS.MEL.IR.Image;
 
 --  StackedImage channel ownership and common communications, including
 --  sensors with no stack acquisition capability. Open installs no listeners or
@@ -90,6 +91,86 @@ package AMS.MEL.IR.Stacked_Image is
    --  @exception Stream_Stopped The channel is not enabled and its queue is empty.
    --  @exception Provider_Error No listener is installed, or a native operation failed.
 
+   type Automatic_Release_Reason is
+     (Header_Accepted,
+      Header_Copy_Rejected,
+      Header_Queue_Full,
+      Inactive_Or_Mismatched,
+      Null_Buffer,
+      Deferred_Return,
+      Unsafe_Admission,
+      Header_Not_Published);
+   --  Attribution for a StackedImage header delivery, not the listener's Return.
+   --  @enum Header_Accepted The copied header was accepted after returning its Buffer.
+   --  @enum Header_Copy_Rejected The header could not be copied and was rejected.
+   --  @enum Header_Queue_Full The header was rejected because its queue was full.
+   --  @enum Inactive_Or_Mismatched The delivery was outside current channel admission.
+   --  @enum Null_Buffer No checkout accompanied this rejected delivery.
+   --  @enum Deferred_Return Another delivery owned the executor; the header was rejected.
+   --  @enum Unsafe_Admission The checkout was retained without a safe release attempt.
+   --  @enum Header_Not_Published A copied header was rejected after a release failure.
+
+   type Automatic_Release_Event is private;
+   --  Copyable value with no references to header, Buffer, provider or Session storage.
+
+   function Reason (Event : Automatic_Release_Event) return Automatic_Release_Reason;
+   --  @param Event Copied observation to inspect.
+   --  @return Attribution for this delivery.
+
+   function Release_Attempted (Event : Automatic_Release_Event) return Boolean;
+   --  @param Event Copied observation to inspect.
+   --  @return True only if the existing executor called Buffer release.
+
+   type Release_Result is private;
+   --  Independently copied Buffer result, without an Image cleanup or detach result.
+
+   function Outcome (Result : Release_Result) return Image.Release_Kind;
+   --  @param Result Copied release result to inspect.
+   --  @return The individual outcome, using the same domain as ordinary Image release.
+
+   function Has_Provider_Return (Result : Release_Result) return Boolean;
+   --  @param Result Copied release result to inspect.
+   --  @return True if a numeric provider Return is present.
+
+   function Provider_Return (Result : Release_Result) return Image.Release_Return_Code;
+   --  @param Result Copied release result to inspect.
+   --  @return Exact unsigned provider Return, including unknown values.
+   --  @exception Constraint_Error No provider Return is present.
+
+   function Result (Event : Automatic_Release_Event) return Release_Result;
+   --  @param Event Copied observation to inspect.
+   --  @return Independent release result, never the header delivery Return.
+
+   type Release_Observer is limited private;
+   --  Independent data-only queue; finalization discards unread records without
+   --  affecting callbacks. The observer remains readable after Channel and Session Close.
+
+   function Observe_Automatic_Releases
+     (Channel : Stacked_Channel; Queue_Capacity : Positive) return Release_Observer;
+   --  Subscribe without provider calls or replay. At most one live observer per
+   --  listener. Opening after disposal starts a new, empty queue.
+   --  @param Channel Live listener-enabled owner; serialize against other owner operations.
+   --  @param Queue_Capacity Maximum number of copied results waiting to be polled.
+   --  @return Independent observer which does not prolong provider lifetimes.
+   --  @exception Provider_Error Closed owner, missing stack listener, duplicate subscription or allocation failure.
+
+   procedure Poll
+     (Observer : Release_Observer;
+      Event    : out Automatic_Release_Event;
+      Found    : out Boolean;
+      Lost     : out Interfaces.Unsigned_64);
+   --  Remove the oldest published result without waiting for a callback. Empty
+   --  does not mean quiescent, and a pending release does not produce a result.
+   --  @param Observer Open observer; serialize operations on this observer.
+   --  @param Event Copied observation; inspect only when Found is True.
+   --  @param Found True if a result was dequeued.
+   --  @param Lost Cumulative dropped records (full or reader contention), saturating at Unsigned_64'Last.
+   --  @exception Provider_Error The observer is closed or polling failed.
+
+   procedure Close (Observer : in out Release_Observer);
+   --  Discard queued observations without stopping callbacks or releases. Idempotent.
+   --  @param Observer Data-only observer to dispose; serialize against polling.
+
    function Is_Open (Channel : Stacked_Channel) return Boolean;
    --  Test local handle presence, not lifecycle eligibility or provider support.
    --  @param Channel Stacked owner to inspect without provider access.
@@ -142,6 +223,28 @@ package AMS.MEL.IR.Stacked_Image is
    --  @exception Provider_Error The observation slot is occupied or the bridge cannot reserve it.
 
 private
+   type Release_Result is record
+      Kind    : Image.Release_Kind := Image.No_Operation;
+      Present : Boolean := False;
+      Code    : Image.Release_Return_Code := 0;
+   end record;
+
+   type Automatic_Release_Event is record
+      Origin  : Automatic_Release_Reason := Null_Buffer;
+      Tried   : Boolean := False;
+      Release : Release_Result;
+   end record;
+
+   type Release_Observer_Owner is new Ada.Finalization.Limited_Controlled with record
+      Handle : aliased AMS.MEL_C_API.Stacked_Release_Observer_Handle :=
+        AMS.MEL_C_API.Null_Stacked_Release_Observer;
+   end record;
+   overriding
+   procedure Finalize (Observer : in out Release_Observer_Owner);
+   type Release_Observer is limited record
+      Owner : Release_Observer_Owner;
+   end record;
+
    type Stacked_Config is record
       Channel, Platform : UCI_ID;
       Location          : Component_Location;

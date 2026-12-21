@@ -6912,6 +6912,48 @@ extern "C" {
     ) -> AmsMelStatus;
 }
 
+/// Data-only StackedImage release observation queue.
+#[repr(C)]
+pub struct AmsMelIrStackedReleaseObserver {
+    _private: [u8; 0],
+}
+
+pub const AMS_MEL_IR_STACKED_RELEASE_HEADER_ACCEPTED: u32 = 1;
+pub const AMS_MEL_IR_STACKED_RELEASE_HEADER_COPY_REJECTED: u32 = 2;
+pub const AMS_MEL_IR_STACKED_RELEASE_HEADER_QUEUE_FULL: u32 = 3;
+pub const AMS_MEL_IR_STACKED_RELEASE_INACTIVE_OR_MISMATCHED: u32 = 4;
+pub const AMS_MEL_IR_STACKED_RELEASE_NULL_BUFFER: u32 = 5;
+pub const AMS_MEL_IR_STACKED_RELEASE_DEFERRED: u32 = 6;
+pub const AMS_MEL_IR_STACKED_RELEASE_UNSAFE_ADMISSION: u32 = 7;
+pub const AMS_MEL_IR_STACKED_RELEASE_HEADER_NOT_PUBLISHED: u32 = 8;
+
+#[repr(C)]
+#[derive(Debug, Default, Clone, Copy)]
+pub struct AmsMelIrStackedReleaseEventV1 {
+    pub reason: u32,
+    pub attempted: u32,
+    pub result: AmsMelIrReleaseResultV1,
+}
+
+extern "C" {
+    pub fn ams_mel_ir_stacked_release_observer_open_v1(
+        stacked: *mut AmsMelIrStacked,
+        capacity: usize,
+        output: *mut *mut AmsMelIrStackedReleaseObserver,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_stacked_release_observer_poll_v1(
+        observer: *mut AmsMelIrStackedReleaseObserver,
+        event: *mut AmsMelIrStackedReleaseEventV1,
+        lost: *mut u64,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_stacked_release_observer_close_v1(
+        observer: *mut *mut AmsMelIrStackedReleaseObserver,
+    ) -> AmsMelStatus;
+}
+
 extern "C" {
     pub fn ams_mel_ir_image_checkout_open(
         image: *mut AmsMelIrStream,

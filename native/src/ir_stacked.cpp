@@ -11,6 +11,7 @@
 #include "internal/channel_buffer_registration.hpp"
 #include "internal/channel_comms_metadata.hpp"
 #include "internal/ir_detach_observation.hpp"
+#include "internal/release_observer.hpp"
 
 #include <irmel/library/stacked-image/StackedImageChannel.h>
 #include <irmel/library/stacked-image/StackedImageListener.h>
@@ -123,6 +124,7 @@ static_assert(AMS_MEL_IR_CHANNEL_STACKED_IMAGE == 6U);
 enum class Lifecycle { Attached, Enabling, Enabled, Disabling, Failed, Closed };
 
 constexpr std::size_t max_stack_headers = 64U;
+using StackReleaseEvents = ams_mel::internal::ReleaseEvents<ams_mel_ir_stacked_release_event_v1>;
 struct StackInbox {
     explicit StackInbox(std::size_t depth) : queue(depth) {}
     std::vector<std::unique_ptr<ams_mel_ir_stack_header>> queue;
@@ -130,9 +132,26 @@ struct StackInbox {
     std::size_t head{}, size{};
     // Own the exact checkout before any provider release attempt. Reentrant or
     // concurrent deliveries transfer ownership to the running return executor.
-    std::array<std::shared_ptr<irmel::Buffer>, max_stack_headers> returns;
+    struct ReturnSlot {
+        std::shared_ptr<irmel::Buffer> buffer;
+        std::uint32_t reason{};
+    };
+    std::array<ReturnSlot, max_stack_headers> returns;
     std::size_t return_head{}, obligations{};
     bool uncertain{};
+    std::weak_ptr<StackReleaseEvents> release_observer;
+
+    // Caller holds the Stacked state mutex. No pointer enters the event.
+    void observe(std::uint32_t reason, bool attempted, ams_mel_ir_release_result_v1 result) noexcept
+    {
+        if (const auto observer = release_observer.lock())
+            observer->publish({reason, attempted ? 1U : 0U, result});
+    }
+
+    void observe_retained(std::uint32_t reason) noexcept
+    {
+        observe(reason, false, {AMS_MEL_IR_RELEASE_UNCERTAIN, 0U, 0U, 0U});
+    }
 };
 
 /* Owns the complete Stacked provider graph: the Session state (and thus
@@ -215,59 +234,95 @@ public:
     {
         const ams_mel::internal::ProviderCallScope scope;
         auto state = state_.lock();
-        if (!state || !buffer) return irmel::Return::Fail;
+        if (!state) return irmel::Return::Fail;
         auto& inbox = *state->inbox;
         std::unique_lock lock{state->mutex};
+        if (!buffer) {
+            inbox.observe(AMS_MEL_IR_STACKED_RELEASE_NULL_BUFFER, false,
+                          {AMS_MEL_IR_RELEASE_NO_OPERATION, 0U, 0U, 0U});
+            return irmel::Return::Fail;
+        }
         // The finite emergency storage cannot safely surrender an unreturned
         // checkout on overflow. Fail-stop, as in the opaque Image checkout path.
         if (inbox.obligations == inbox.returns.size()) std::abort();
         const auto index = (inbox.return_head + inbox.obligations) % inbox.returns.size();
-        inbox.returns[index] = std::move(buffer);
-        if (inbox.obligations++ || inbox.uncertain) return irmel::Return::Fail;
+        auto& delivery = inbox.returns[index];
+        delivery = {std::move(buffer), AMS_MEL_IR_STACKED_RELEASE_DEFERRED};
+        if (inbox.obligations++ || inbox.uncertain) {
+            // An active executor may still get to this slot. Only an already
+            // poisoned inbox establishes that no attempt will take place.
+            if (inbox.uncertain) inbox.observe_retained(delivery.reason);
+            return irmel::Return::Fail;
+        }
         if (state->cleanup_started || state->application_buffers.operation ||
             !state->application_buffers.count) {
             // An out-of-contract checkout around attachment/unregistration
             // cannot be returned concurrently with provider teardown/storage changes.
             inbox.uncertain = true;
             retain_failed(state);
+            delivery.reason = AMS_MEL_IR_STACKED_RELEASE_UNSAFE_ADMISSION;
+            inbox.observe_retained(delivery.reason);
             inbox.changed.notify_all();
             return irmel::Return::Fail;
         }
 
-        const auto eligible = [&] {
-            return (state->lifecycle == Lifecycle::Enabling ||
-                    state->lifecycle == Lifecycle::Enabled) &&
-                   state->channel.get() == &source && state->application_buffers.count &&
-                   inbox.size < inbox.queue.size();
+        const auto admission = [&] {
+            if ((state->lifecycle != Lifecycle::Enabling && state->lifecycle != Lifecycle::Enabled) ||
+                state->channel.get() != &source || !state->application_buffers.count)
+                return AMS_MEL_IR_STACKED_RELEASE_INACTIVE_OR_MISMATCHED;
+            return inbox.size < inbox.queue.size() ? AMS_MEL_IR_STACKED_RELEASE_HEADER_ACCEPTED
+                                                   : AMS_MEL_IR_STACKED_RELEASE_HEADER_QUEUE_FULL;
         };
-        const bool copy = eligible();
+        delivery.reason = admission();
         lock.unlock();
         std::unique_ptr<ams_mel_ir_stack_header> value;
-        if (copy) {
+        if (delivery.reason == AMS_MEL_IR_STACKED_RELEASE_HEADER_ACCEPTED) {
             try { value = copy_header(header); }
             catch (...) { /* Reject the entire header but still return the Buffer. */ }
+            if (!value) delivery.reason = AMS_MEL_IR_STACKED_RELEASE_HEADER_COPY_REJECTED;
         }
 
+        auto header_reason = delivery.reason;
+        ams_mel_ir_release_result_v1 header_result{};
         auto slot = index;
+        bool first = true;
         for (;;) {
+            auto& obligation = inbox.returns[slot];
+            ams_mel_ir_release_result_v1 result{AMS_MEL_IR_RELEASE_EXCEPTION, 0U, 0U, 0U};
             bool returned = false;
-            try { returned = inbox.returns[slot]->release() == irmel::Return::Success; }
-            catch (...) { /* A throwing release is also ownership-uncertain. */ }
+            try {
+                const auto code = obligation.buffer->release();
+                returned = code == irmel::Return::Success;
+                result = {returned ? AMS_MEL_IR_RELEASE_SUCCEEDED : AMS_MEL_IR_RELEASE_REFUSED,
+                          1U, static_cast<std::uint32_t>(code), 0U};
+            } catch (...) { /* A throwing release is also ownership-uncertain. */ }
             // Neither provider release nor wrapper destruction runs under a lock.
-            if (returned) inbox.returns[slot].reset();
+            if (returned) obligation.buffer.reset();
             lock.lock();
+            // The first result is known now, but whether its copied header is
+            // accepted is not known until the executor has drained its slots.
+            if (first) header_result = result;
+            else inbox.observe(obligation.reason, true, result);
             if (!returned) {
                 inbox.uncertain = true;
                 retain_failed(state);
+                if (value) header_reason = AMS_MEL_IR_STACKED_RELEASE_HEADER_NOT_PUBLISHED;
+                inbox.observe(header_reason, true, header_result);
+                for (std::size_t pending = 1U; pending < inbox.obligations; ++pending)
+                    inbox.observe_retained(inbox.returns[(slot + pending) % inbox.returns.size()].reason);
                 inbox.changed.notify_all();
                 return irmel::Return::Fail;
             }
             inbox.return_head = (slot + 1U) % inbox.returns.size();
             if (!--inbox.obligations) break;
+            first = false;
             slot = inbox.return_head;
             lock.unlock();
         }
-        if (!value || !eligible()) return irmel::Return::Fail;
+        if (value) header_reason = admission();
+        inbox.observe(header_reason, true, header_result);
+        if (!value || header_reason != AMS_MEL_IR_STACKED_RELEASE_HEADER_ACCEPTED)
+            return irmel::Return::Fail;
         inbox.queue[(inbox.head + inbox.size) % inbox.queue.size()] = std::move(value);
         ++inbox.size;
         inbox.changed.notify_one();
@@ -454,6 +509,7 @@ ams_mel_status_t stacked_capability(const std::shared_ptr<StackedState>& state,
 } // namespace
 
 struct ams_mel_ir_stacked { std::shared_ptr<StackedState> state; };
+struct ams_mel_ir_stacked_release_observer { std::shared_ptr<StackReleaseEvents> queue; };
 namespace {
 bool reconcile_application_buffer(ams_mel_ir_buffer& buffer) noexcept
 {
@@ -696,6 +752,49 @@ extern "C" ams_mel_status_t ams_mel_ir_stacked_open_listener(
         return AMS_MEL_INVALID_ARGUMENT;
     }
     return open_stacked(session, config, depth, output, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stacked_release_observer_open_v1(
+    ams_mel_ir_stacked *stacked, std::size_t capacity, ams_mel_ir_stacked_release_observer **output,
+    char *out, std::size_t out_capacity, std::size_t *required) noexcept
+{
+    diagnostic("", out, out_capacity, required);
+    if (!stacked || !output || *output || !capacity || (!out && out_capacity))
+        return AMS_MEL_INVALID_ARGUMENT;
+    auto& state = *stacked->state;
+    if (!state.inbox) {
+        diagnostic("Stacked release observation requires a stack listener", out, out_capacity, required);
+        return AMS_MEL_INVALID_ARGUMENT;
+    }
+    try {
+        auto observer = std::make_unique<ams_mel_ir_stacked_release_observer>();
+        observer->queue = std::make_shared<StackReleaseEvents>(capacity);
+        std::lock_guard lock{state.mutex};
+        if (!state.inbox->release_observer.expired()) {
+            diagnostic("Stacked release observer already open", out, out_capacity, required);
+            return AMS_MEL_INVALID_ARGUMENT;
+        }
+        state.inbox->release_observer = observer->queue;
+        *output = observer.release();
+        return AMS_MEL_OK;
+    } catch (...) { return AMS_MEL_INTERNAL_ERROR; }
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stacked_release_observer_poll_v1(
+    ams_mel_ir_stacked_release_observer *observer, ams_mel_ir_stacked_release_event_v1 *event,
+    std::uint64_t *lost) noexcept
+{
+    if (!observer || !event || !lost) return AMS_MEL_INVALID_ARGUMENT;
+    try { return observer->queue->poll(*event, *lost); }
+    catch (...) { return AMS_MEL_INTERNAL_ERROR; }
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_stacked_release_observer_close_v1(
+    ams_mel_ir_stacked_release_observer **observer) noexcept
+{
+    if (!observer) return AMS_MEL_INVALID_ARGUMENT;
+    delete std::exchange(*observer, nullptr);
+    return AMS_MEL_OK;
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_stacked_enable(
