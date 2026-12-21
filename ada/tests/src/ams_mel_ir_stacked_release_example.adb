@@ -35,11 +35,13 @@ begin
    declare
       Control : S.Stacked_Channel := S.Open (Parent, Config);
    begin
-      declare
-         Unexpected : S.Release_Observer := S.Observe_Automatic_Releases (Control, 3);
       begin
-         S.Close (Unexpected);
-         raise Program_Error with "observer opened on listener-free channel";
+         declare
+            Unexpected : S.Release_Observer := S.Observe_Automatic_Releases (Control, 3);
+         begin
+            S.Close (Unexpected);
+            raise Program_Error with "observer opened on listener-free channel";
+         end;
       exception
          when E : AMS.MEL.Provider_Error =>
             Require

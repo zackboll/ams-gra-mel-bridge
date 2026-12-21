@@ -510,7 +510,7 @@
     {
       "path": "ada/tests/src/ams_mel_ir_stacked_release_example.adb",
       "unit": "ams_mel_ir_stacked_release_example",
-      "sha256": "d7255b1744947bbabf8e0021444a80764af3c101d348c927ba29a35d845c4802",
+      "sha256": "efc65ad6e303d297e6cf2e21ce9f1233a50e878f45d6b1385a39f0d61040d47a",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()"
       ],
@@ -713,7 +713,7 @@
     {
       "path": "native/src/internal/release_observer.hpp",
       "unit": "file",
-      "sha256": "624a6fc441a01aa57ff27484d9781563afc28e92e9e29757b681072dedb2fcd5",
+      "sha256": "c1be10d863809055a34d74ad04dda4c6442d8530a2fee40b367153f81eb4ef04",
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()"
       ],

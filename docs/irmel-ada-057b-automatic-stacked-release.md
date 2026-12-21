@@ -53,6 +53,9 @@ retention. Ordinary `StackedImageListener::onImage` is still the upstream no-op.
 
 ## ABI and completeness assessment
 
+Compared to refreshed `main` at `81a066f3dbc12fc8461e3b5d428432318befc845`,
+the production ELF inventory is **401 → 404** (`nm -D --defined-only`), with
+no removals and unchanged SONAME `libams_mel_c.so.0` (`readelf -d`).
 The only new entry points under `AMS_MEL_0.1` are
 `ams_mel_ir_stacked_release_observer_open_v1`,
 `ams_mel_ir_stacked_release_observer_poll_v1` and
@@ -80,9 +83,28 @@ the permanent retention branch is not a successful hand-back. The missing
 contract is safe acquisition and hand-back of those actual provider callback
 handles, not arbitrary release of host allocations or adding a lossless log.
 No other classifications, denominators or exclusions change.
+The Ada IR operation total stays **76/84 (90.48%)**.
 
 ## Qualification
 
 Qualification uses deterministic mock providers, not Squall or hardware.
+
+| Command or profile | Result |
+| --- | --- |
+| Focused C11 `ctest` for Stacked listener and observer, Image observer and explicit releases, and typed detach | First pass 68/73; four retained-provider cases needed their exact exit-time expectations, and the unsafe-registration case initially expected the wrong unregister status. All five passed on targeted rerun. |
+| Clang 19 ASan, ASan+UBSan, TSan (`ctest --repeat until-fail:3`) | 36/36 in each corrected profile (Stacked, ordinary Image/checkout, shutdown wrapper). The nine ordinary Image/checkout cases were rerun against the final queue refactoring in each profile. |
+| Tests-disabled `ctest -R '^production_shutdown_'` | 25/25; the first configure omitted the paths to separately built IR/RF mock DSOs. |
+| `CTEST_PARALLEL_LEVEL=8 make check` (one invocation) | Build-tree isolation, production shutdown 25/25 and native suite 1,665/1,665 passed. The aggregate stopped at the format check while the last Ada correction was unformatted; no duplicate aggregate run. |
+| `python3 -W error -m unittest test_abi_ir -v` | 45/45. |
+| `cargo test --locked --offline -p ams-mel-sys --test abi --test checkout_abi --test stacked_abi --test stacked_release_abi` | 57/57 after updating the first run's stale 401-export assertion. `cargo fmt --all --check` and sys all-targets Clippy with `-D warnings` passed. |
+
+First attempts and reruns are kept separately in `/tmp/irmel-ada-057b-qa`.
+The first Ada build encountered a missing native library directory, followed
+by fixture exception naming and private child visibility errors during
+development. The initial sanitizer harness missed the shutdown wrapper target;
+ASan also exposed unreachable test handles on intentionally retained paths,
+and ASan+UBSan needed the shared Clang runtime for C-linked drivers. The
+corrected sanitizer runs did not disable leak detection or add race suppressions.
+
 Independent manual review should check slot attribution across the release
 executor, and verify no new observer dependency in the teardown predicates.
