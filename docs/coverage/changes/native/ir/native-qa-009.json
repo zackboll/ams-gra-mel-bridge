@@ -1,0 +1,16 @@
+{
+  "task": "native-qa-009",
+  "evidence": "docs/native-qa-009-ir-concurrency.md",
+  "reason": "Revalidate the Image Checkout C fixture after passing the handle value to an already-entering receiver thread, independently of the owner slot consumed by Close.",
+  "qualification": "Source-only revalidation. The scenario still overlaps Receive with Close and checks the stopped status, lease nonpublication, and provider release and unload ordering.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/tests/test_image_checkout.c",
+      "unit": "file",
+      "sha256": "4700cafa2ac1c4b7ffc88eaa5b836eb2e27830ae6401043c1508fdba2b576a82",
+      "affected": ["ir:operation:ams::iface::irmel::Buffer::release()"],
+      "predecessors": ["irmel-ada-057b"]
+    }
+  ]
+}
