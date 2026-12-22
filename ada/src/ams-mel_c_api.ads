@@ -2663,6 +2663,38 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_stacked_open_listener";
+
+   type Stacked_Release_Observer_Handle is new System.Address;
+   Null_Stacked_Release_Observer : constant Stacked_Release_Observer_Handle :=
+     Stacked_Release_Observer_Handle (System.Null_Address);
+
+   type IR_Stacked_Release_Event_V1 is record
+      Reason    : Interfaces.Unsigned_32;
+      Attempted : Interfaces.Unsigned_32;
+      Result    : IR_Release_Result_V1;
+   end record
+   with Convention => C;
+
+   IR_Release_Uncertain : constant Interfaces.Unsigned_32 := 4;
+
+   function IR_Stacked_Release_Observer_Open_V1
+     (Handle     : Stacked_Handle;
+      Capacity   : Size_T;
+      Output     : access Stacked_Release_Observer_Handle;
+      Diagnostic : System.Address;
+      Length     : Size_T;
+      Required   : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stacked_release_observer_open_v1";
+
+   function IR_Stacked_Release_Observer_Poll_V1
+     (Observer : Stacked_Release_Observer_Handle;
+      Event    : access IR_Stacked_Release_Event_V1;
+      Lost     : access Interfaces.Unsigned_64) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stacked_release_observer_poll_v1";
+
+   function IR_Stacked_Release_Observer_Close_V1
+     (Observer : access Stacked_Release_Observer_Handle) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_stacked_release_observer_close_v1";
    function IR_Stacked_Receive_Header
      (Handle              : Stacked_Handle;
       Timeout_MS          : Interfaces.Unsigned_32;

@@ -61,8 +61,9 @@ pub use ams_mel_ir::{
 };
 
 pub use ams_mel_ir::{
-    CandidateObject, CandidateObjectHeader, CandidateObjectMessage, Directional, HotRegion,
-    HotRegionType, SensorInertialState, Uncertainty,
+    CandidateObject, CandidateObjectHeader, CandidateObjectMessage, CandidateObjectPreProc,
+    CandidateObjectPreProcMessage, Directional, HotRegion, HotRegionType, SensorInertialState,
+    Uncertainty,
 };
 #[doc(inline)]
 pub use ams_mel_ir::{IrstTrackMode, IrstTrackReport, IrstTrackState};

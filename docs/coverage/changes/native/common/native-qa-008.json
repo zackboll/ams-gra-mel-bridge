@@ -699,9 +699,9 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "mock:namespace.MockStackedImageChannel",
-      "sha256": "5c5f9ed2ce17f080e4d0cdaf9527c8d57b1c606cfe7a34b10862cec830464833",
+      "sha256": "ed87d732f8a83b3b53ead3eb9ae8d33b3bc71d9f970079380168b2c8183f1cee",
       "predecessors": [
-        "baseline"
+        "irmel-ada-057b"
       ],
       "affected": [
         "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -744,7 +744,7 @@
       "unit": "mock:namespace.MockTrackChannel",
       "sha256": "41303553cb7f20b2cf8a1d39f05a4846de6ce314b915887f260199a9050b09f4",
       "predecessors": [
-        "mel-coverage-004-rust-enum-spans"
+        "rust-ir-052"
       ],
       "affected": [
         "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
@@ -775,6 +775,7 @@
         "ir:type:ams::iface::irmel::CandidateObject",
         "ir:type:ams::iface::irmel::CandidateObjectHeader",
         "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
         "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
         "ir:type:ams::iface::irmel::FrameHeader",
         "ir:type:ams::iface::irmel::HotRegion",

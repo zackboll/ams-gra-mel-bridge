@@ -8244,6 +8244,8 @@ public:
         if (listener_) {
             const auto found = std::find(stack_buffers_.begin(), stack_buffers_.end(), buffer);
             if (found == stack_buffers_.end()) return Return::Fail;
+            if (scenario_ == "stack-listener:observe-unsafe")
+                publish_observed_stack(*found, true);
             stack_buffers_.erase(found);
             return Return::Success;
         }
@@ -8257,7 +8259,15 @@ public:
         if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         los3d_.enabled(*this, scenario_);
         if (listener_) {
-            if (scenario_.starts_with("stack-listener-thread")) {
+            if (scenario_ == "stack-listener:observe-wrap") {
+                publish_stack();
+            } else if (scenario_ == "stack-listener:observe-saturated") {
+                std::thread producer{[this] { publish_observed_stack(stack_buffers_.at(0)); }};
+                producer.join();
+            } else if (scenario_.starts_with("stack-listener:observe-")) {
+                if (scenario_ != "stack-listener:observe-unsafe")
+                    publish_observed_stack(stack_buffers_.at(0));
+            } else if (scenario_.starts_with("stack-listener-thread")) {
                 std::thread producer{[this] { publish_stack(); }};
                 producer.join();
             } else publish_stack();
@@ -8272,6 +8282,8 @@ public:
     Return disable() override
     {
         record("stacked_disabled");
+        if (scenario_ == "stack-listener:observe-inactive")
+            publish_observed_stack(stack_buffers_.at(0), true);
         if (standalone_disable_scenario(scenario_)) return standalone_disable(scenario_, 6U, *routes);
         if (scenario_ == "common-meta-disable-fail") return Return::Fail;
         if (scenario_ == "stacked-disable-throw")
@@ -8301,6 +8313,47 @@ public:
         return los3d_.install(*this, scenario_, callback);
     }
 private:
+    void publish_observed_stack(const std::shared_ptr<MockBuffer>& host, bool inactive = false)
+    {
+        irmel::StackFrameHeader header{0, 0, 0, mel::UCI_ID{}, mel::UCI_ID{},
+                                      57U, 0, 0, 0, 0, 0, 0};
+        const bool unsafe = scenario_.ends_with("-unsafe");
+        const bool deferred_failure = scenario_.ends_with("-deferred");
+        const bool refused = scenario_.ends_with("-max") || scenario_.ends_with("-refusal");
+        const bool throws = scenario_.ends_with("-throw");
+        const bool malformed = scenario_.ends_with("-malformed");
+        const bool mismatched = scenario_.ends_with("-mismatched");
+        if (malformed) header.setActivityId(mel::UCI_ID{{}, std::string{"a\0b", 3}});
+        if (!inactive && listener_->onImageStack(*this, header, {}) != Return::Fail) std::abort();
+        auto first = std::make_shared<StackReturnBuffer>(host, [this, host, header, unsafe, deferred_failure, throws] {
+            if (unsafe) std::abort();
+            record("stack_observed_first_release");
+            if (deferred_failure) {
+                auto second = std::make_shared<StackReturnBuffer>(host, [] {
+                    record("stack_observed_second_release");
+                }, static_cast<Return>(UINT32_MAX));
+                auto third = std::make_shared<StackReturnBuffer>(host, [] { std::abort(); });
+                if (listener_->onImageStack(*this, header, second) != Return::Fail ||
+                    listener_->onImageStack(*this, header, third) != Return::Fail) std::abort();
+            }
+            stacked_reenter(3U);
+            if (throws) throw std::runtime_error{"mock stack release exception"};
+        }, refused ? static_cast<Return>(scenario_.ends_with("-max") ? UINT32_MAX : 0x80000002U)
+                   : Return::Success);
+        const auto expected = inactive || mismatched || refused || throws || malformed || deferred_failure
+                            ? Return::Fail : Return::Success;
+        if (mismatched) {
+            MockStackedImageChannel other{"stacked-basic", {}};
+            if (listener_->onImageStack(other, header, first) != expected) std::abort();
+        } else if (listener_->onImageStack(*this, header, first) != expected) std::abort();
+        if (scenario_.ends_with("-overflow") || scenario_.ends_with("-saturated")) {
+            auto second = std::make_shared<StackReturnBuffer>(host, [] {
+                record("stack_observed_second_release");
+            });
+            if (listener_->onImageStack(*this, header, second) != Return::Fail) std::abort();
+        }
+    }
+
     void publish_stack()
     {
         if (stack_buffers_.empty()) std::abort();
@@ -8339,7 +8392,7 @@ private:
         const bool failing = scenario_.ends_with(":fail") || scenario_.ends_with(":throw");
         if (scenario_.ends_with(":malformed"))
             header.setActivityId(mel::UCI_ID{{}, std::string{"a\0b", 3}});
-        if (scenario_.ends_with(":reentrant")) {
+        if (scenario_.ends_with(":reentrant") || scenario_ == "stack-listener:observe-wrap") {
             // Each release reenters once, moving the exact next wrapper to
             // the executor. Total delivery exceeds its bounded live reserve.
             auto publish = [&](auto&& next, unsigned left) -> void {
@@ -8379,7 +8432,9 @@ private:
     class StackReturnBuffer final : public irmel::Buffer {
     public:
         StackReturnBuffer(std::shared_ptr<MockBuffer> original, std::function<void()> callback)
-            : original_{std::move(original)}, callback_{std::move(callback)} {}
+            : StackReturnBuffer{std::move(original), std::move(callback), Return::Success} {}
+        StackReturnBuffer(std::shared_ptr<MockBuffer> original, std::function<void()> callback, Return code)
+            : original_{std::move(original)}, callback_{std::move(callback)}, code_{code} {}
         ~StackReturnBuffer() override { if (!returned_) std::abort(); }
         Return init(void *, std::size_t, std::int64_t) override { std::abort(); }
         void *getBufferAddress() const override { std::abort(); }
@@ -8394,11 +8449,12 @@ private:
             if (std::exchange(returned_, true)) std::abort();
             ++stack_returns_;
             if (callback_) callback_();
-            return Return::Success;
+            return code_;
         }
     private:
         std::shared_ptr<MockBuffer> original_;
         std::function<void()> callback_;
+        Return code_;
         bool returned_{};
     };
     MockCommonComms common_comms_{6U};

@@ -78,19 +78,32 @@ def context_has(sources, path, *expected):
         require(available.count(tokens(statement)) == 1, 'missing Rust collection context: '+path+'#'+statement)
 
 
-def conversion(sources):
+def view_version(sources):
+    available = declarations(sources.read(META))
+    versions = [version for version in (2, 3) if available.count(
+        tokens(f'type View = sys::AmsMelIrTrackMetadataEventV{version};')) == 1]
+    require(len(versions) == 1, 'missing or ambiguous Rust Track view version')
+    return versions[0]
+
+
+def conversion(sources, version):
     context_has(sources, CANDIDATE, 'use super::{checked_span, copy_mapped, protocol, sys, Error};')
     context_has(sources, META, 'use super::*;', 'use crate::metadata_owner::{Owned, Release};',
-                'type View = sys::AmsMelIrTrackMetadataEventV2;', 'type Event = sys::AmsMelIrTrackMetadataEvent;')
+                'type Event = sys::AmsMelIrTrackMetadataEvent;')
     context_has(sources, 'rust/ams-mel-ir/src/ir_track.rs', 'use super::*;')
     context_has(sources, LIB, 'use ams_mel_sys as sys;', 'mod metadata_owner;')
     event = statements(body(sources, META, 'convert_event',
                             'unsafe fn convert_event(view: &View) -> Result<TrackMetadataEvent, Error>'))
-    match = tokens('let kind = match view.base.kind')
-    require(len(event) == 3 and event[0] == tokens('use UnsupportedTrackMetadataKind as Unsupported;') and
-            len(event[1]) >= 2 and event[1][:-2] == match and event[1][-1] == ';' and
-            event[2] == tokens('Ok(TrackMetadataEvent::Unsupported(kind))'), 'missing active Rust event dispatch')
-    event_arms = arms(event[1][-2])
+    if version == 2:
+        match = tokens('let kind = match view.base.kind')
+        require(len(event) == 3 and event[0] == tokens('use UnsupportedTrackMetadataKind as Unsupported;') and
+                len(event[1]) >= 2 and event[1][:-2] == match and event[1][-1] == ';' and
+                event[2] == tokens('Ok(TrackMetadataEvent::Unsupported(kind))'), 'missing active Rust event dispatch')
+        event_arms = arms(event[1][-2])
+    else:
+        require(len(event) == 1 and event[0][:-1] == tokens('match view.base.base.kind'),
+                'missing active Rust v3 event dispatch')
+        event_arms = arms(event[0][-1])
     tag_prefix = 'sys::AMS_MEL_IR_TRACK_METADATA_'
     require(tuple(event_arms) == tuple(tokens(tag_prefix+suffix) for suffix in (
         'REQUEST_SYSTEM_TRACK_DATA', 'IRST_TRACK_REPORT', 'CANDIDATE_OBJECT_MESSAGE',
@@ -99,7 +112,30 @@ def conversion(sources):
     exactly(selected, '''{
         let message = unsafe { candidate::convert_candidate(&view.candidate_object_message) }?;
         return Ok(TrackMetadataEvent::CandidateObjectMessage(message));
+    }''' if version == 2 else '''{
+        let message = unsafe { candidate::convert_candidate(&view.base.candidate_object_message) }?;
+        Ok(TrackMetadataEvent::CandidateObjectMessage(message))
     }''', 'missing fallible candidate event dispatch')
+    if version == 3:
+        for tag, expected in (
+            ('REQUEST_SYSTEM_TRACK_DATA', '''{
+                let request = view.base.base.request_system_track_data;
+                Ok(TrackMetadataEvent::RequestSystemTrackData(RequestSystemTrackData {
+                    system_time_ns: request.system_time_ns, command_id: request.command_id,
+                    request_id: request.request_id, track_id: request.track_id,
+                },))
+            }'''),
+            ('IRST_TRACK_REPORT', '''{
+                Ok(TrackMetadataEvent::IrstTrackReport(report::convert_report(&view.base.base.track_report,)?))
+            }'''),
+            ('CANDIDATE_OBJECT_PREPROC_MESSAGE', '''{
+                let message = unsafe { candidate::convert_preproc(&view.candidate_object_preproc_message) }?;
+                Ok(TrackMetadataEvent::CandidateObjectPreProcMessage(message))
+            }'''),
+        ):
+            exactly(event_arms[tokens(tag_prefix+tag)], expected, 'incorrect Rust v3 projection: '+tag)
+        exactly(event_arms[('other',)], 'Err(protocol(&format!("unknown Track metadata event kind {other}")))',
+                'missing Rust v3 unknown tag rejection')
 
     message = body(sources, CANDIDATE, 'convert_candidate',
                    'pub(super) unsafe fn convert_candidate(raw: &sys::AmsMelIrCandidateObjectMessageV1,) '
@@ -162,12 +198,13 @@ def conversion(sources):
         Ok(unsafe { slice::from_raw_parts(data, size) })''', 'Rust converter must map the checked active span')
 
 
-def ownership(sources):
+def ownership(sources, version):
     exactly(body(sources, META, RECEIVE, 'pub fn receive(&mut self, timeout_ms: u32) -> Result<TrackMetadataEvent, Error>'), '''
         let raw = self.live()?;
         receive_with(sys::ams_mel_ir_track_metadata_event_close, |out, d, c, r| {
             unsafe { sys::ams_mel_ir_track_metadata_receive(raw, timeout_ms, out, d, c, r) }
-        }, sys::ams_mel_ir_track_metadata_event_view_v2,)''', 'public Rust receiver bypasses audited owner path')
+        }, sys::ams_mel_ir_track_metadata_event_view_v2,)'''.replace('_view_v2', f'_view_v{version}'),
+            'public Rust receiver bypasses audited owner path')
     exactly(body(sources, META, 'receive_with', '''fn receive_with(
         close: Release<Event>, receive: impl FnOnce(*mut *mut Event, *mut c_char, usize, *mut usize) -> i32,
         event_view: EventView,) -> Result<TrackMetadataEvent, Error>'''), '''
@@ -210,7 +247,7 @@ def loop(statement, head, diagnostic):
     return statements(statement[-1][1:-1])
 
 
-def alternatives(sources, mapping):
+def alternatives(sources, mapping, version):
     test = regression_body(sources, ALTERNATIVES)
     require(len(test) >= 4, 'missing Rust collection alternatives regression')
     ordered = sorted(mapping, key=mapping.get)
@@ -251,7 +288,8 @@ def alternatives(sources, mapping):
         assert_eq!(message.header.tov_utc_ns, i64::MIN);
         assert_eq!(message.header.cfar.to_bits(), 0x7fc0_0012);
         assert_eq!(message.header.hot_regions.len(), hot_count);
-        assert_eq!(message.candidate_objects.len(), usize::from(count));'''))
+        assert_eq!(message.candidate_objects.len(), usize::from(count));'''.replace(
+            'view.candidate_object_message', candidate_path(version))))
     require(cases[:len(setup)] == setup and len(cases) > len(setup),
             'Rust alternatives regression does not convert and assert the active candidate span')
     variants = ', '.join('HotRegionType::'+v for v in ordered)
@@ -277,7 +315,11 @@ def alternatives(sources, mapping):
         }''', 'Rust alternatives regression can bypass a full-span case')
 
 
-def rejection(sources, mapping):
+def candidate_path(version):
+    return 'view.candidate_object_message' if version == 2 else 'view.base.candidate_object_message'
+
+
+def rejection(sources, mapping, version):
     test = regression_body(sources, FAILURE)
     require(len(test) == 7, 'missing Rust collection error/ownership regression')
     exactly(test[0], '''unsafe extern "C" fn view_from_probe(
@@ -308,7 +350,7 @@ def rejection(sources, mapping):
     # `if` block, not its `else`). Compare the setup and postconditions as one
     # sequence around the indexed input selection.
     case_tokens = tuple(part for statement in cases for part in statement)
-    start = tokens('let mut view = candidate_view(); let raw = &mut view.candidate_object_message; match index')
+    start = tokens(f'let mut view = candidate_view(); let raw = &mut {candidate_path(version)}; match index')
     require(case_tokens[:len(start)] == start and len(case_tokens) > len(start),
             'Rust rejection regression does not set up the active candidate event')
     selections = arms(case_tokens[len(start)])
@@ -326,7 +368,7 @@ def rejection(sources, mapping):
         8 => { raw.hot_regions.size = usize::MAX;
                view.base.kind = sys::AMS_MEL_IR_TRACK_METADATA_REQUEST_SYSTEM_TRACK_DATA; }
         _ => unreachable!(),
-    }''')[0]
+    }'''.replace('view.base.kind', 'view.base.base.kind' if version == 3 else 'view.base.kind'))[0]
     require({k: v for k, v in selections.items() if k not in (('7',), ('9',))} == arms(setup),
             'Rust ownership regression can bypass its success or rejection case')
     exactly(selections.get(('7',)), '{ raw.hot_regions.size = 1; raw.hot_regions.data = regions.as_ptr(); }',
@@ -363,15 +405,24 @@ def rejection(sources, mapping):
 
 
 def validate(sources, mapping, checkpoints):
-    conversion(sources)
-    ownership(sources)
+    version = view_version(sources)
+    conversion(sources, version)
+    ownership(sources, version)
     context_has(sources, TESTS, 'use super::*;', 'use std::cell::Cell;', 'use std::ffi::CStr;',
                 'thread_local! { static RELEASES: Cell<usize> = const { Cell::new(0) }; }')
-    exactly(body(sources, TESTS, 'candidate_view', 'fn candidate_view() -> View'), '''View {
+    fixture = '''View {
         base: sys::AmsMelIrTrackMetadataEventV1 {
             kind: sys::AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE, ..Default::default()
         }, ..Default::default()
-    }''', 'Rust collection fixture does not select the active candidate event')
+    }'''
+    if version == 3:
+        fixture = '''View { base: sys::AmsMelIrTrackMetadataEventV2 {
+            base: sys::AmsMelIrTrackMetadataEventV1 {
+                kind: sys::AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE, ..Default::default()
+            }, ..Default::default()
+        }, ..Default::default() }'''
+    exactly(body(sources, TESTS, 'candidate_view', 'fn candidate_view() -> View'), fixture,
+            'Rust collection fixture does not select the active candidate event')
     exactly(body(sources, TESTS, 'consume', '''unsafe extern "C" fn consume<T>(
         slot: *mut *mut T, out: *mut c_char, capacity: usize, required: *mut usize,
     ) -> i32'''), '''
@@ -391,8 +442,8 @@ def validate(sources, mapping, checkpoints):
                 ptr::copy_nonoverlapping(bytes.as_ptr().cast(), out, bytes.len());
             }
         }''', 'Rust regression requires a successful view/receive diagnostic')
-    alternatives(sources, mapping)
-    rejection(sources, mapping)
+    alternatives(sources, mapping, version)
+    rejection(sources, mapping, version)
     for type_name in ('HotRegion', 'CandidateObjectHeader', 'CandidateObjectMessage'):
         export_chain(sources, CANDIDATE, type_name)
     if checkpoints is not None:
@@ -407,7 +458,7 @@ def abi_units(sources):
     abi = sources.rust_abi()
     # Explicit View/Event aliases have been checked above. Do not treat
     # unrelated references elsewhere in crate-root residue as span inputs.
-    roots = {'AmsMelIrTrackMetadataEventV2', 'AmsMelIrTrackMetadataEvent'}
+    roots = {f'AmsMelIrTrackMetadataEventV{view_version(sources)}', 'AmsMelIrTrackMetadataEvent'}
     for path, unit in evidence_units():
         if unit != '@context':
             roots |= abi.references(scope(sources, path, unit))

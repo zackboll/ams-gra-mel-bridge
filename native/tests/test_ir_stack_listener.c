@@ -1,8 +1,11 @@
+#define _POSIX_C_SOURCE 200809L
 #include <ams_mel/abi.h>
 
+#include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #define CHECK(e) do { if (!(e)) { fprintf(stderr, "%d: %s\n", __LINE__, #e); exit(1); } } while (0)
 #define DIAG NULL, 0, NULL
@@ -17,6 +20,11 @@ struct Listener {
     ams_mel_ir_channel *view;
     ams_mel_ir_buffer *buffer;
 };
+
+/* The public handles cannot be consumed after uncertain hand-back. Keep their
+ * addresses reachable through process exit, as an application must do on this
+ * path; the leak checker can still inspect every other allocation. */
+static volatile struct Listener retained_listener;
 
 static ams_mel_ir_buffer *register_buffer(ams_mel_session *session,
                                         ams_mel_ir_channel *view, uint32_t stack_id)
@@ -156,9 +164,193 @@ static void check_header(ams_mel_ir_stack_header **header, uint32_t id)
     CHECK(*header == NULL);
 }
 
+static ams_mel_ir_stacked *hook_owner;
+static ams_mel_ir_stacked_release_observer *hook_observer;
+static int dispose_in_hook;
+static unsigned hook_calls;
+
+static void check_release(ams_mel_ir_stacked_release_observer *observer, uint32_t reason,
+                          uint32_t attempted, uint32_t kind, uint32_t present,
+                          uint32_t code, uint64_t expected_loss)
+{
+    ams_mel_ir_stacked_release_event_v1 event;
+    uint64_t lost = UINT64_MAX;
+    OK(ams_mel_ir_stacked_release_observer_poll_v1(observer, &event, &lost));
+    CHECK(event.reason == reason && event.attempted == attempted && lost == expected_loss);
+    CHECK(event.result.release_kind == kind && event.result.has_provider_return == present);
+    CHECK(event.result.provider_return == code && event.result.image_cleanup == AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED);
+}
+
+static void check_observer_empty(ams_mel_ir_stacked_release_observer *observer, uint64_t expected_loss)
+{
+    ams_mel_ir_stacked_release_event_v1 event = {.reason = UINT32_MAX};
+    uint64_t lost = UINT64_MAX;
+    CHECK(ams_mel_ir_stacked_release_observer_poll_v1(observer, &event, &lost) == AMS_MEL_TIMEOUT);
+    CHECK(event.reason == UINT32_MAX && lost == expected_loss);
+}
+
+static void during_release(void)
+{
+    ams_mel_ir_stack_header *header = NULL;
+    CHECK(ams_mel_ir_stacked_receive_header(hook_owner, 0, &header, DIAG) == AMS_MEL_STREAM_STOPPED);
+    CHECK(!header); /* An early queued header would be readable, even during Enable. */
+    check_release(hook_observer, AMS_MEL_IR_STACKED_RELEASE_NULL_BUFFER, 0,
+                  AMS_MEL_IR_RELEASE_NO_OPERATION, 0, 0, 0);
+    check_observer_empty(hook_observer, 0); /* Even after nested callbacks returned Fail. */
+    if (dispose_in_hook) {
+        OK(ams_mel_ir_stacked_release_observer_close_v1(&hook_observer));
+        CHECK(!hook_observer);
+    }
+    ++hook_calls;
+}
+
+static unsigned count_event(const char *path, const char *event)
+{
+    FILE *log = fopen(path, "r");
+    CHECK(log);
+    char line[160];
+    unsigned count = 0;
+    while (fgets(line, sizeof line, log)) {
+        line[strcspn(line, "\n")] = '\0';
+        if (!strcmp(event, line)) ++count;
+    }
+    CHECK(!ferror(log) && fclose(log) == 0);
+    return count;
+}
+
+static void observe_release_paths(const char *scenario)
+{
+    const int overflow = !strcmp(scenario, "overflow"), saturated = !strcmp(scenario, "saturated");
+    const int malformed = !strcmp(scenario, "malformed"), inactive = !strcmp(scenario, "inactive");
+    const int mismatched = !strcmp(scenario, "mismatched"), unsafe = !strcmp(scenario, "unsafe");
+    const int max = !strcmp(scenario, "max"), refused = !strcmp(scenario, "refusal");
+    const int throws = !strcmp(scenario, "throw"), deferred = !strcmp(scenario, "deferred");
+    const int wrap = !strcmp(scenario, "wrap");
+    const int poisoned = max || refused || throws || deferred || unsafe;
+    dispose_in_hook = !strcmp(scenario, "dispose");
+    char path[] = "/tmp/ams-mel-stack-release.XXXXXX";
+    int fd = mkstemp(path);
+    CHECK(fd >= 0 && close(fd) == 0 && setenv("AMS_MEL_TEST_LIFETIME_LOG", path, 1) == 0);
+    ams_mel_session *session = NULL;
+    char instance[80];
+    CHECK(snprintf(instance, sizeof instance, "stack-listener:observe-%s", scenario) > 0);
+    OK(ams_mel_session_open(AMS_MEL_TEST_MOCK_PROVIDER, instance, "", &session, DIAG));
+    ams_mel_ir_stacked *control = NULL;
+    OK(ams_mel_ir_stacked_open(session, &config, &control, DIAG));
+    char diagnostic[100];
+    size_t required = 0;
+    CHECK(ams_mel_ir_stacked_release_observer_open_v1(control, 1, &hook_observer, diagnostic,
+          sizeof diagnostic, &required) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(!hook_observer && !strcmp(diagnostic, "Stacked release observation requires a stack listener"));
+    CHECK(required == strlen(diagnostic) + 1U);
+    OK(ams_mel_ir_stacked_close(&control, DIAG));
+
+    struct Listener listener = attach(session, 1, UINT32_MAX);
+    hook_owner = listener.owner;
+    const size_t capacity = saturated ? 1U : wrap ? 72U : 8U;
+    CHECK(ams_mel_ir_stacked_release_observer_open_v1(listener.owner, 0, &hook_observer, DIAG) == AMS_MEL_INVALID_ARGUMENT);
+    OK(ams_mel_ir_stacked_release_observer_open_v1(listener.owner, capacity, &hook_observer, DIAG));
+    ams_mel_ir_stacked_release_observer *duplicate = NULL;
+    CHECK(ams_mel_ir_stacked_release_observer_open_v1(listener.owner, 1, &duplicate, DIAG) == AMS_MEL_INVALID_ARGUMENT && !duplicate);
+    check_observer_empty(hook_observer, 0);
+
+    const int hook = overflow || deferred || dispose_in_hook;
+    if (hook) {
+        void *pin = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_LOCAL);
+        CHECK(pin);
+        void (*install)(unsigned, void (*)(void));
+        *(void **)(&install) = dlsym(pin, "mock_stacked_reentry");
+        CHECK(install);
+        install(3, during_release);
+        CHECK(dlclose(pin) == 0);
+    }
+    CHECK(ams_mel_ir_stacked_enable(listener.owner, DIAG) == (poisoned && !unsafe ? AMS_MEL_PROVIDER_FAILED : AMS_MEL_OK));
+    CHECK(hook_calls == (unsigned)hook);
+    if (dispose_in_hook) {
+        CHECK(!hook_observer);
+        OK(ams_mel_ir_stacked_release_observer_open_v1(listener.owner, 1, &hook_observer, DIAG));
+    }
+
+    ams_mel_ir_stack_header *header = NULL;
+    if (poisoned && !unsafe) {
+        CHECK(ams_mel_ir_stacked_receive_header(listener.owner, 0, &header, DIAG) == AMS_MEL_PROVIDER_FAILED);
+    } else if (unsafe || malformed || mismatched) {
+        CHECK(ams_mel_ir_stacked_receive_header(listener.owner, 0, &header, DIAG) == AMS_MEL_TIMEOUT);
+    } else {
+        OK(ams_mel_ir_stacked_receive_header(listener.owner, 0, &header, DIAG));
+        ams_mel_ir_stack_header_v1 value;
+        OK(ams_mel_ir_stack_header_view(header, &value));
+        CHECK(value.stack_id == (wrap ? UINT32_MAX : 57U));
+        OK(ams_mel_ir_stack_header_close(&header));
+        CHECK(ams_mel_ir_stacked_receive_header(listener.owner, 0, &header, DIAG) == AMS_MEL_TIMEOUT);
+    }
+
+    ams_mel_ir_return_t returned;
+    if (!poisoned || unsafe) {
+        OK(ams_mel_ir_channel_disable(listener.view, &returned, DIAG));
+        OK(ams_mel_ir_channel_unregister_buffer(listener.view, listener.buffer, &returned, DIAG));
+    }
+    if (!poisoned) OK(ams_mel_ir_buffer_close(&listener.buffer, DIAG));
+    OK(ams_mel_ir_channel_close(&listener.view, DIAG));
+    ams_mel_ir_detach_result_v1 detach_result;
+    ams_mel_ir_detach_observation *ticket = NULL;
+    OK(ams_mel_ir_stacked_close_with_result_v1(&listener.owner, &detach_result, &ticket));
+    CHECK(!ticket);
+    if (poisoned) {
+        CHECK(listener.owner && detach_result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_REJECTED);
+        CHECK(detach_result.detach_state == AMS_MEL_IR_DETACH_NO_ATTEMPT);
+        CHECK(ams_mel_ir_buffer_close(&listener.buffer, DIAG) == AMS_MEL_PROVIDER_FAILED);
+    } else {
+        CHECK(!listener.owner && detach_result.owner_disposition == AMS_MEL_IR_DETACH_OWNER_CONSUMED);
+        CHECK(detach_result.detach_state == AMS_MEL_IR_DETACH_RETURNED && detach_result.provider_return == 0);
+    }
+    OK(ams_mel_session_close(&session, DIAG));
+    CHECK(ams_mel_shutdown(poisoned ? 0U : 1000U, DIAG) == (poisoned ? AMS_MEL_TIMEOUT : AMS_MEL_OK));
+    CHECK(count_event(path, "stack_observed_first_release") == (unsafe || wrap ? 0U : inactive ? 2U : 1U));
+    CHECK(count_event(path, "stack_observed_second_release") == (unsigned)(overflow || deferred || saturated));
+    CHECK(count_event(path, "channel_detached") == (poisoned ? 1U : 2U));
+    CHECK(count_event(path, "control_destroyed") == (poisoned ? 0U : 1U));
+    CHECK(unlink(path) == 0);
+
+    const uint64_t loss = saturated ? 2U : 0U;
+    if (!hook && !unsafe)
+        check_release(hook_observer, AMS_MEL_IR_STACKED_RELEASE_NULL_BUFFER, 0,
+                      AMS_MEL_IR_RELEASE_NO_OPERATION, 0, 0, loss);
+    if (deferred) {
+        check_release(hook_observer, AMS_MEL_IR_STACKED_RELEASE_DEFERRED, 1, AMS_MEL_IR_RELEASE_REFUSED, 1, UINT32_MAX, 0);
+        check_release(hook_observer, AMS_MEL_IR_STACKED_RELEASE_HEADER_NOT_PUBLISHED, 1, AMS_MEL_IR_RELEASE_SUCCEEDED, 1, 0, 0);
+        check_release(hook_observer, AMS_MEL_IR_STACKED_RELEASE_DEFERRED, 0, AMS_MEL_IR_RELEASE_UNCERTAIN, 0, 0, 0);
+    } else if (unsafe) {
+        check_release(hook_observer, AMS_MEL_IR_STACKED_RELEASE_UNSAFE_ADMISSION, 0, AMS_MEL_IR_RELEASE_UNCERTAIN, 0, 0, 0);
+    } else if (max || refused || throws) {
+        check_release(hook_observer, AMS_MEL_IR_STACKED_RELEASE_HEADER_NOT_PUBLISHED, 1,
+                      throws ? AMS_MEL_IR_RELEASE_EXCEPTION : AMS_MEL_IR_RELEASE_REFUSED,
+                      !throws, max ? UINT32_MAX : refused ? 0x80000002U : 0U, 0);
+    } else if (!saturated && !dispose_in_hook) {
+        if (wrap)
+            for (unsigned i = 0; i < 70; ++i)
+                check_release(hook_observer, AMS_MEL_IR_STACKED_RELEASE_DEFERRED, 1, AMS_MEL_IR_RELEASE_SUCCEEDED, 1, 0, 0);
+        check_release(hook_observer, malformed ? AMS_MEL_IR_STACKED_RELEASE_HEADER_COPY_REJECTED :
+                      mismatched ? AMS_MEL_IR_STACKED_RELEASE_INACTIVE_OR_MISMATCHED : AMS_MEL_IR_STACKED_RELEASE_HEADER_ACCEPTED,
+                      1, AMS_MEL_IR_RELEASE_SUCCEEDED, 1, 0, 0);
+        if (overflow || inactive)
+            check_release(hook_observer, overflow ? AMS_MEL_IR_STACKED_RELEASE_HEADER_QUEUE_FULL : AMS_MEL_IR_STACKED_RELEASE_INACTIVE_OR_MISMATCHED,
+                          1, AMS_MEL_IR_RELEASE_SUCCEEDED, 1, 0, 0);
+    }
+    check_observer_empty(hook_observer, loss);
+    OK(ams_mel_ir_stacked_release_observer_close_v1(&hook_observer));
+    OK(ams_mel_ir_stacked_release_observer_close_v1(&hook_observer));
+    if (poisoned) retained_listener = listener;
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 2);
+    static const char observe[] = "stack-listener:observe-";
+    if (!strncmp(argv[1], observe, sizeof observe - 1U)) {
+        observe_release_paths(argv[1] + sizeof observe - 1U);
+        return 0;
+    }
     ams_mel_session *session = NULL;
     ams_mel_ir_stacked *ordinary = NULL;
     ams_mel_ir_stack_header *first_header = NULL, *other_header = NULL;
@@ -195,6 +387,7 @@ int main(int argc, char **argv)
             OK(ams_mel_ir_channel_close(&first.view, DIAG));
             OK(ams_mel_session_close(&session, DIAG));
             CHECK(ams_mel_shutdown(0, DIAG) == AMS_MEL_TIMEOUT);
+            retained_listener = first;
             return 0;
         }
         OK(ams_mel_ir_stacked_enable(first.owner, DIAG));

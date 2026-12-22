@@ -10,6 +10,7 @@ package body AMS.MEL.IR.Stacked_Image is
    package V renames IR.Channel;
    package US renames Ada.Strings.Unbounded;
    use type Interfaces.Integer_32;
+   use type Interfaces.Unsigned_32;
    use type Interfaces.C.char;
    use type C.Session_Handle;
    use type C.Stacked_Handle;
@@ -41,6 +42,110 @@ package body AMS.MEL.IR.Stacked_Image is
    function String_View (Value : String) return C.String_View_V1
    is (Data => (if Value'Length = 0 then System.Null_Address else Value'Address),
        Size => C.Size_T (Value'Length));
+
+   function Reason (Event : Automatic_Release_Event) return Automatic_Release_Reason
+   is (Event.Origin);
+
+   function Release_Attempted (Event : Automatic_Release_Event) return Boolean
+   is (Event.Tried);
+
+   function Outcome (Result : Release_Result) return Image.Release_Kind
+   is (Result.Kind);
+
+   function Has_Provider_Return (Result : Release_Result) return Boolean
+   is (Result.Present);
+
+   function Provider_Return (Result : Release_Result) return Image.Release_Return_Code
+   is (if Result.Present
+       then Result.Code
+       else raise Constraint_Error with "No provider Return for this release");
+
+   function Result (Event : Automatic_Release_Event) return Release_Result
+   is (Event.Release);
+
+   function Observe_Automatic_Releases
+     (Channel : Stacked_Channel; Queue_Capacity : Positive) return Release_Observer
+   is
+      D : aliased Fixed_Diagnostic := [others => Interfaces.C.nul];
+   begin
+      return Observer : Release_Observer do
+         if C.IR_Stacked_Release_Observer_Open_V1
+              (Channel.Handle,
+               C.Size_T (Queue_Capacity),
+               Observer.Owner.Handle'Access,
+               D'Address,
+               D'Length,
+               null)
+           /= C.Success
+         then
+            raise Provider_Error with Message (D);
+         end if;
+      end return;
+   end Observe_Automatic_Releases;
+
+   procedure Poll
+     (Observer : Release_Observer;
+      Event    : out Automatic_Release_Event;
+      Found    : out Boolean;
+      Lost     : out Interfaces.Unsigned_64)
+   is
+      Raw    : aliased C.IR_Stacked_Release_Event_V1;
+      Count  : aliased Interfaces.Unsigned_64;
+      Status : constant Interfaces.Integer_32 :=
+        C.IR_Stacked_Release_Observer_Poll_V1 (Observer.Owner.Handle, Raw'Access, Count'Access);
+   begin
+      if Status /= C.Success and then Status /= C.Timeout then
+         raise Provider_Error with "Cannot poll Stacked release observer";
+      end if;
+      Lost := Count;
+      Found := Status = C.Success;
+      Event := (others => <>);
+      if Found then
+         Event :=
+           (Origin  =>
+              (case Raw.Reason is
+                 when 1      => Header_Accepted,
+                 when 2      => Header_Copy_Rejected,
+                 when 3      => Header_Queue_Full,
+                 when 4      => Inactive_Or_Mismatched,
+                 when 5      => Null_Buffer,
+                 when 6      => Deferred_Return,
+                 when 7      => Unsafe_Admission,
+                 when 8      => Header_Not_Published,
+                 when others => raise Provider_Error with "Unknown Stacked release reason"),
+            Tried   => Raw.Attempted = 1,
+            Release =>
+              (Kind    =>
+                 (case Raw.Result.Release_Kind is
+                    when C.IR_Release_No_Operation => Image.No_Operation,
+                    when C.IR_Release_Succeeded    => Image.Released,
+                    when C.IR_Release_Refused      => Image.Provider_Refused,
+                    when C.IR_Release_Exception    => Image.Provider_Exception,
+                    when C.IR_Release_Uncertain    => Image.Uncertain,
+                    when others                    =>
+                      raise Provider_Error with "Unknown Stacked release result"),
+               Present => Raw.Result.Has_Provider_Return = 1,
+               Code    => Image.Release_Return_Code (Raw.Result.Provider_Return)));
+      end if;
+   end Poll;
+
+   procedure Close (Observer : in out Release_Observer) is
+      Ignored : constant Interfaces.Integer_32 :=
+        C.IR_Stacked_Release_Observer_Close_V1 (Observer.Owner.Handle'Access);
+   begin
+      null;
+   end Close;
+
+   overriding
+   procedure Finalize (Observer : in out Release_Observer_Owner) is
+      Ignored : constant Interfaces.Integer_32 :=
+        C.IR_Stacked_Release_Observer_Close_V1 (Observer.Handle'Access);
+   begin
+      null;
+   exception
+      when others =>
+         null;
+   end Finalize;
 
    function Create_Config
      (Channel_ID : UCI_ID; Platform_ID : UCI_ID; Sensor_Location : Component_Location)

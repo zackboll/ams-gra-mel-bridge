@@ -247,8 +247,9 @@ pub use ir_scheduling::{
 };
 pub use ir_stacked::{StackedChannel, StackedConfig};
 pub use ir_track::{
-    CandidateObject, CandidateObjectHeader, CandidateObjectMessage, Directional, HotRegion,
-    HotRegionType, SensorInertialState, Uncertainty,
+    CandidateObject, CandidateObjectHeader, CandidateObjectMessage, CandidateObjectPreProc,
+    CandidateObjectPreProcMessage, Directional, HotRegion, HotRegionType, SensorInertialState,
+    Uncertainty,
 };
 pub use ir_track::{
     IrstTrackMode, IrstTrackReport, IrstTrackState, RequestSystemTrackData, TrackChannel,

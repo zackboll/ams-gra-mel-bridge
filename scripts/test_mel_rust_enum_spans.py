@@ -26,6 +26,7 @@ TASK = 'mel-coverage-004-rust-enum-spans'
 NOTE = 'docs/'+TASK+'.md'
 RECORD = DOC / 'changes/rust/ir' / (TASK+'.json')
 PRIOR = DOC / 'changes/rust/ir/rust-ir-051.json'
+V3 = DOC / 'changes/rust/ir/rust-ir-052.json'
 TYPES = 'ir:type:ams::iface::irmel::'
 ENUM = TYPES+'HotRegionTypeEnum'
 STRUCTS = tuple(TYPES+n for n in ('HotRegion', 'CandidateObjectHeader', 'CandidateObjectMessage'))
@@ -43,25 +44,28 @@ class RustEnumSpans(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.records, cls.legacy = inventory(*upstream(ROOT))
-        cls.current = load(ROOT / RECORD)
+        cls.current = load(ROOT / V3)
 
     def setUp(self):
-        self.spec = copy.deepcopy(self.current['changes'][0]['audit'])
+        self.spec = copy.deepcopy(next(c['audit'] for c in self.current['changes'] if c['id'] == ENUM))
         self.facets = mel_facets.facets(self.records[ENUM])
         self.checkpoints = {(s['path'], s['unit']) for s in self.current['sources'] if ENUM in s['affected']}
 
     def sources(self, edits=()):
         edits_by_path = {}
-        for path, old, new in edits:
-            edits_by_path.setdefault(path, []).append((old, new))
+        for path, old, new, *scope_start in edits:
+            edits_by_path.setdefault(path, []).append((old, new, scope_start))
         test = self
 
         class Edited(mel_evidence.Sources):
             def _read(self, path):
                 text = super()._read(path)
-                for old, new in edits_by_path.get(path, ()):
-                    test.assertIn(old, text, path)
-                    text = text.replace(old, new, 1)
+                for old, new, scope_start in edits_by_path.get(path, ()):
+                    # Anchor duplicated conversion/ownership assertions to the
+                    # candidate fixture, not the neighboring PreProc regression.
+                    start = text.index(scope_start[0]) if scope_start else 0
+                    test.assertIn(old, text[start:], path)
+                    text = text[:start] + text[start:].replace(old, new, 1)
                 return text
 
         return Edited(ROOT)
@@ -69,9 +73,9 @@ class RustEnumSpans(unittest.TestCase):
     def validate(self, edits=()):
         enums.validate(self.spec, self.facets, self.sources(edits), True, self.checkpoints)
 
-    def reject(self, path, old, new, diagnostic):
+    def reject(self, path, old, new, diagnostic, *scope_start):
         with self.subTest(path=path, change=new), self.assertRaisesRegex(ir.Invalid, diagnostic):
-            self.validate([(path, old, new)])
+            self.validate([(path, old, new, *scope_start)])
 
     def test_all_variants_and_exact_prefix(self):
         self.assertEqual(enums.raw_values(self.facets.values()), {
@@ -131,8 +135,8 @@ class RustEnumSpans(unittest.TestCase):
              '"Track hot regions", |raw| Ok(HotRegion::default()))? /* copy_hot_region */', 'owned, fallible'),
             (span.CANDIDATE, '"Track hot regions", copy_hot_region)?',
              '"Track hot regions", copy_hot_region).unwrap_or_default()', 'owned, fallible'),
-            (span.META, 'candidate::convert_candidate(&view.candidate_object_message)',
-             'candidate::other_converter(&view.candidate_object_message)', 'fallible candidate event dispatch'),
+            (span.META, 'candidate::convert_candidate(&view.base.candidate_object_message)',
+             'candidate::other_converter(&view.base.candidate_object_message)', 'fallible candidate event dispatch'),
             (span.LIB, 'owned.push(map(value)?);', 'if let Ok(value) = map(value) { owned.push(value); }',
              'element errors must prevent'),
             (span.CANDIDATE, 'other => return Err(protocol(&format!("unknown Track hot-region type {other}"))),',
@@ -145,12 +149,36 @@ class RustEnumSpans(unittest.TestCase):
         ):
             self.reject(path, old, new, diagnostic)
 
+    def test_v3_exact_projection_and_abi(self):
+        self.assertEqual(span.view_version(self.sources()), 3)
+        self.validate()
+        for path, old, new, diagnostic in (
+            (span.META, 'match view.base.base.kind', 'match view.base.kind', 'missing active Rust v3 event dispatch'),
+            (span.META, '&view.base.candidate_object_message', '&view.candidate_object_message', 'fallible candidate event dispatch'),
+            (span.META, '&view.candidate_object_preproc_message', '&view.base.candidate_object_message', 'incorrect Rust v3 projection'),
+            (span.META, '&view.base.base.track_report', '&view.base.track_report', 'incorrect Rust v3 projection'),
+            (span.META, 'let request = view.base.base.request_system_track_data;',
+             'let request = view.base.request_system_track_data;', 'incorrect Rust v3 projection'),
+            (span.META, 'sys::ams_mel_ir_track_metadata_event_view_v3,',
+             'sys::ams_mel_ir_track_metadata_event_view_v2,', 'bypasses audited owner path'),
+            (span.TESTS, 'let raw = &mut view.base.candidate_object_message;',
+             'let raw = &mut view.candidate_object_message;', 'does not convert and assert'),
+        ):
+            self.reject(path, old, new, diagnostic)
+        for name in ('AmsMelIrTrackMetadataEventV3', 'ams_mel_ir_track_metadata_event_view_v3'):
+            key = (SYS, 'abi:'+name)
+            self.checkpoints.remove(key)
+            with self.subTest(name=name), self.assertRaisesRegex(ir.Invalid, 'collection-element ABI declaration scope'):
+                self.validate()
+            self.checkpoints.add(key)
+
     def test_active_regression_assertions_not_keyword_hits(self):
-        for old, new, diagnostic in (
+        for old, new, diagnostic, *scope_start in (
             ('zip(0..4)', 'zip(0..3)', 'initialization of all'),
             ('(900, 4)', '(900, 3)', 'complete backing span'),
             ('(1, 0), (1, 1), (900, 4)]', '(1, 0), (1, 1), (900, 4)].into_iter().take(4)', 'complete backing span'),
-            ('(unsafe { convert_event(&view) }).unwrap()', '(unsafe { unrelated(&view) }).unwrap()', 'active candidate span'),
+            ('(unsafe { convert_event(&view) }).unwrap()', '(unsafe { unrelated(&view) }).unwrap()',
+             'active candidate span', 'fn '+span.ALTERNATIVES+'()'),
             ('assert_eq!(region.kind, kind);', 'assert_eq!(kind, kind); /* assert_eq!(region.kind, kind); */',
              'compare the converted enum'),
             ('if let Some(object) = message.candidate_objects.first()',
@@ -158,13 +186,16 @@ class RustEnumSpans(unittest.TestCase):
             ('kind: 4,', 'kind: 3,', 'inject an unknown discriminant'),
             ('raw.hot_regions.data = regions.as_ptr();\n            }\n            8 =>',
              'raw.hot_regions.data = valid_regions.as_ptr();\n            }\n            8 =>', 'not in the converted span'),
-            ('let result = receive_with(', 'let result = unrelated(', 'assert the actual result'),
-            ('let failure = result.unwrap_err();', 'let failure = fabricate_error(); // result.unwrap_err()', 'assert the actual result'),
-            ('failure.diagnostic().unwrap().contains(expected)', 'expected.contains(expected)', 'assert the actual result'),
+            ('let result = receive_with(', 'let result = unrelated(',
+             'assert the actual result', 'fn '+span.FAILURE+'()'),
+            ('let failure = result.unwrap_err();', 'let failure = fabricate_error(); // result.unwrap_err()',
+             'assert the actual result', 'fn '+span.FAILURE+'()'),
+            ('failure.diagnostic().unwrap().contains(expected)', 'expected.contains(expected)',
+             'assert the actual result', 'fn '+span.FAILURE+'()'),
             ('assert_eq!(releases(), before + index + 1);\n    }\n}\n\n#[test]\nfn report_zero',
              'assert_eq!(releases(), releases());\n    }\n}\n\n#[test]\nfn report_zero', 'assert the actual result'),
         ):
-            self.reject(span.TESTS, old, new, diagnostic)
+            self.reject(span.TESTS, old, new, diagnostic, *scope_start)
 
     def test_fingerprints_and_required_units(self):
         source = next(s for s in self.current['sources'] if (s['path'], s['unit']) == (span.TESTS, span.ALTERNATIVES))
@@ -220,6 +251,9 @@ class RustEnumSpanReconstruction(unittest.TestCase):
             mel_delta.git('checkout', '-q', '--detach', INTEGRATION_BASE, root=root)
             (root / RECORD).write_bytes((ROOT / RECORD).read_bytes())
             (root / NOTE).write_bytes((ROOT / NOTE).read_bytes())
+            # The frozen source still exercises the full v2 lane, including the
+            # exact owner path and the original task's scoped evidence.
+            self.assertEqual(span.view_version(mel_evidence.Sources(root)), 2)
             records, legacy, layers, tasks = checker.validate(root)
             expected = ledger(records, layers)
             inputs = records, legacy, tasks
