@@ -44,6 +44,46 @@ static pthread_cond_t ready = PTHREAD_COND_INITIALIZER;
 static int entered, released;
 static unsigned count(const char *, const char *);
 
+static void independent_graphs(void)
+{
+    ams_mel_session *sessions[2] = {NULL};
+    ams_mel_ir_c2 *senders[2] = {NULL};
+    ams_mel_ir_health *channels[2] = {NULL};
+    ams_mel_ir_channel *views[2] = {NULL};
+    ams_mel_ir_channel_comms_metadata *streams[2] = {NULL};
+    ams_mel_ir_c2_config_v1 c2 = {0};
+    ams_mel_ir_health_config_v1 health_config = {0};
+    c2.channel_type = AMS_MEL_IR_CHANNEL_COMMAND_AND_CONTROL;
+    health_config.channel_type = AMS_MEL_IR_CHANNEL_HEALTH_AND_STATUS;
+    for (unsigned i = 0; i < 2; ++i) {
+        ams_mel_ir_return_t returned = UINT32_MAX;
+        CALL(ams_mel_session_open, AMS_MEL_TEST_MOCK_PROVIDER, "common-meta-parity", "", &sessions[i]);
+        CALL(ams_mel_ir_c2_open, sessions[i], &c2, &senders[i]);
+        CALL(ams_mel_ir_health_open, sessions[i], &health_config, &channels[i]);
+        CALL(ams_mel_ir_channel_from_health, channels[i], &views[i]);
+        CALL(ams_mel_ir_channel_comms_metadata_open, views[i], 4, &streams[i], &returned);
+        CHECK(returned == AMS_MEL_IR_RETURN_SUCCESS);
+    }
+    for (unsigned i = 0; i < 2; ++i) {
+        const ams_mel_ir_channel_comms_test_request_v1 input = {100U + i, 4, 200U + i};
+        ams_mel_ir_channel_comms_request *request = NULL;
+        ams_mel_ir_channel_comms_test_result_v1 result;
+        ams_mel_ir_channel_comms_test_report_v1 report;
+        CALL(ams_mel_ir_c2_submit_comms_test, senders[i], &input, &request);
+        CALL(ams_mel_ir_channel_comms_metadata_receive, streams[i], 0, &report);
+        CHECK(report.command_id == input.command_id && report.request_id == input.request_id);
+        if (i == 0) CHECK(ams_mel_ir_channel_comms_metadata_receive(streams[1], 0, &report,
+            NULL, 0, NULL) == AMS_MEL_TIMEOUT);
+        CALL(ams_mel_ir_channel_comms_request_wait, request, 5000, &result);
+        CALL(ams_mel_ir_channel_comms_request_close, &request);
+        CALL(ams_mel_ir_channel_comms_metadata_close, &streams[i]);
+        CALL(ams_mel_ir_channel_close, &views[i]);
+        CALL(ams_mel_ir_health_close, &channels[i]);
+        CALL(ams_mel_ir_c2_close, &senders[i]);
+        CALL(ams_mel_session_close, &sessions[i]);
+    }
+}
+
 static void barrier(void)
 {
     CHECK(!pthread_mutex_lock(&mutex));
@@ -210,6 +250,10 @@ int main(int argc, char **argv)
     ams_mel_ir_track_config_v1 tc = {0};
     char scenario[80], log[] = "/tmp/ams-comms-log-XXXXXX", base[] = "/tmp/ams-comms-gate-XXXXXX";
     const char *which; unsigned family, i; int fd; void *pin = NULL;
+    if (argc == 2 && !strcmp(argv[1], "independent-graphs")) {
+        independent_graphs();
+        return EXIT_SUCCESS;
+    }
     CHECK(argc == 3); which = argv[2];
     CHECK(open_signature && receive_signature && counters_signature && close_signature);
     CHECK(snprintf(scenario, sizeof scenario, "common-meta-%s", which) > 0);

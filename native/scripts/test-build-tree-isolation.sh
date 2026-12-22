@@ -113,24 +113,28 @@ expect_same 'production CMakeCache.txt' "$before_production_cache" \
 
 note ''
 note '== C. Failpoint separation =='
-# CMAKE_EXPORT_COMPILE_COMMANDS is not enabled, so read the flags CMake
-# generated for the ams_mel_c objects in each tree.  This is deterministic
-# target metadata, not a timestamp comparison.
-failpoint_flags() {
-    find "$1/CMakeFiles/ams_mel_c.dir" -name flags.make -exec \
-        grep -l 'AMS_MEL_ENABLE_TEST_FAILPOINTS' {} + 2>/dev/null | wc -l
+# The completion probe is compiled only when failpoints are enabled. Inspect
+# the actual facade instead of generator-specific flags.make metadata. A symbol
+# read failure must not count as proof that production excludes the probe.
+expect_failpoint() {
+    if ! symbols=$(nm -D --defined-only --format=posix "$1"); then
+        fail "cannot inspect dynamic symbols in $1"
+        return
+    fi
+    if printf '%s\n' "$symbols" | grep -Eq '^ams_mel_test_completion_boundary(@[^ ]+)? '; then
+        actual=present
+    else
+        actual=absent
+    fi
+    if [ "$actual" = "$2" ]; then
+        pass "completion failpoint is $actual in ${1#$root/}"
+    else
+        fail "completion failpoint is $actual in ${1#$root/} (expected $2)"
+    fi
 }
 
-if [ "$(failpoint_flags "$tests")" -gt 0 ]; then
-    pass 'test facade compiles with AMS_MEL_ENABLE_TEST_FAILPOINTS'
-else
-    fail 'test facade is missing AMS_MEL_ENABLE_TEST_FAILPOINTS'
-fi
-if [ "$(failpoint_flags "$production")" -eq 0 ]; then
-    pass 'production facade has no AMS_MEL_ENABLE_TEST_FAILPOINTS'
-else
-    fail 'production facade was built with AMS_MEL_ENABLE_TEST_FAILPOINTS'
-fi
+expect_failpoint "$test_facade" present
+expect_failpoint "$production_facade" absent
 
 note ''
 note '== D. Cross-tree acceptance =='

@@ -67,12 +67,7 @@ inline std::array<bool, Count> owner_waiter_armed{};
 inline void event(Family family, const char *name) noexcept
 {
     ams_mel_test_timeline::record(name, static_cast<int>(family));
-    if (const char *path = std::getenv("AMS_MEL_TEST_LIFETIME_LOG")) {
-        if (FILE *file = std::fopen(path, "a")) {
-            std::fprintf(file, "%s_%u\n", name, static_cast<unsigned>(family));
-            std::fclose(file);
-        } else std::abort();
-    }
+    ams_mel_test_timeline::lifetime(name, static_cast<int>(family));
 }
 inline void boundary(Family family, bool invalid) noexcept
 {

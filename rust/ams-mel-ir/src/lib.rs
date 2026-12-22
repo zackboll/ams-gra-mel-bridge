@@ -162,6 +162,10 @@ pub use ir_buffer::{
     ImageLocation,
 };
 mod ir_comms_metadata;
+mod ir_detach;
+pub use ir_detach::{
+    CloseDisposition, DetachAttempt, DetachCleanup, DetachObservation, DetachResult,
+};
 mod ir_discovery;
 mod ir_health;
 mod ir_health_metadata;

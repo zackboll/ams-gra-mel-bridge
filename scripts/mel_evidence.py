@@ -221,7 +221,28 @@ def native_support(key, item, native, record, audit):
             require(native['status'] == 'complete', 'incomplete native contract: '+key)
 
 
-def classifications(root, records, legacy, decisions=None, checkpoints=None, *, historical=False):
+def owner_status(children):
+    states = set(children)
+    return ('complete' if states == {'complete'} else
+            'partial' if states.intersection(IMPLEMENTED) else
+            'raw_binding_only' if 'raw_binding_only' in states else
+            'missing' if states == {'missing'} else 'unverified')
+
+
+def derive_ada_ir_interfaces(records, rows, limits):
+    children = {}
+    for key, record in records.items():
+        if record['repository'] == 'ir' and not record['reason'] and record['metric'] in ('operation', 'inherited'):
+            children.setdefault(record['interface'], []).append(rows[key]['status'])
+    for key, record in records.items():
+        if record['repository'] == 'ir' and not record['reason'] and record['metric'] == 'interface':
+            # Owner qualification and prose are independent of the derived status.
+            rows[key].update(status=owner_status(children.get(record['interface'], ())))
+            rows[key].update(limits.get(key, {}))
+
+
+def classifications(root, records, legacy, decisions=None, checkpoints=None, *, historical=False,
+                    derive_ada_ir=False):
     # Historical projections use only sealed data. Never run a parent's code or
     # validate its retired source references against the proposed checkout.
     sources = None if historical else Sources(root)
@@ -246,7 +267,9 @@ def classifications(root, records, legacy, decisions=None, checkpoints=None, *, 
         review_path = root / DOC / language / 'review.json'
         require(sha(review_path.read_bytes()) == review_path.with_suffix('.sha256').read_text().strip(),
                 'review anchor: '+language)
-        overrides = {k: dict(item['proposed']) for (lang, k), (_, item, _, _) in decisions.items() if lang == language}
+        proposed = {k: dict(item['proposed']) for (lang, k), (_, item, _, _) in decisions.items() if lang == language}
+        limits = {k: row for k, row in proposed.items() if row.keys() == {'limit'}}
+        overrides = {k: row for k, row in proposed.items() if k not in limits}
         audits = load(review_path.with_name('facets.json'))
         for key, row in overrides.items():
             name, change, owned, historical_claim = decisions[language, key]
@@ -299,12 +322,12 @@ def classifications(root, records, legacy, decisions=None, checkpoints=None, *, 
                 children = [v['status'] for k, v in rows.items() if records[k]['metric'] in ('operation','inherited')
                             and records[k]['interface'] == record['interface'] and
                             records[k]['repository'] == record['repository'] and v['status'] in STATES]
-                state = ('complete' if children and set(children) == {'complete'} else
-                         'partial' if any(s in IMPLEMENTED for s in children) else
-                         'raw_binding_only' if 'raw_binding_only' in children else
-                         'missing' if children and set(children) == {'missing'} else 'unverified')
-                rows[key] = dict(status=state, limit='Interface owner roll-up; consult individual operations.')
+                rows[key] = dict(status=owner_status(children),
+                                 limit='Interface owner roll-up; consult individual operations.')
         require(rows.keys() == records.keys(), 'incomplete layer: '+language)
+        for key, limit in limits.items():
+            if records[key]['metric'] != 'interface':
+                rows[key].update(limit)
         if historical:
             merge_limits(rows, audits)
             continue
@@ -334,6 +357,11 @@ def classifications(root, records, legacy, decisions=None, checkpoints=None, *, 
                         'incomplete inherited path: '+key)
         mel_facets.validate(language, rows, records, legacy, audits, sources)
         merge_limits(rows, audits)
+    if derive_ada_ir:
+        # Reporting only: never use an owner roll-up to validate a claim.
+        limits = {k: item['proposed'] for (lang, k), (_, item, _, _) in decisions.items()
+                  if lang == 'ada' and item['proposed'].keys() == {'limit'}}
+        derive_ada_ir_interfaces(records, layers['ada'], limits)
     return layers
 
 

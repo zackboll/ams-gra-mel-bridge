@@ -56,7 +56,8 @@ def validate(root=ROOT):
     migration.preserve(root, tasks)
     python_migration.preserve(root, tasks)
     scoped_migration.preserve(root, tasks)
-    layers = classifications(root, records, legacy, *changes.resolve(tasks, records, root))
+    layers = classifications(root, records, legacy, *changes.resolve(tasks, records, root),
+                             derive_ada_ir=changes.ADA_IR_ROLLUP in tasks)
     return records, legacy, layers, tasks
 
 

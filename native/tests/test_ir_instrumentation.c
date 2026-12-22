@@ -11,6 +11,7 @@
 #ifndef AMS_MEL_TEST_MOCK_PROVIDER
 #error "mock provider path is required"
 #endif
+#include "mock_retirement.h"
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
@@ -766,6 +767,8 @@ static int test_post_send_failure(const char *failpoint)
     CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
     CHECK(strstr(log, "instrumentation_level_sent") != NULL);
     /* The provider future is retained safely: the library is NOT unloaded. */
+    CHECK(mock_retire_producer(MOCK_INSTRUMENTATION_PRODUCER));
+    CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
     CHECK(strstr(log, "library_unloaded") == NULL);
     CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
     CHECK(unlink(path) == 0);

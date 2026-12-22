@@ -1,0 +1,162 @@
+{
+  "task": "irmel-ada-058",
+  "evidence": "docs/irmel-ada-058-interface-rollup.md",
+  "reason": "Activate Ada IR interface roll-ups derived from applicable child rows and supersede stale live limitation prose without altering implementation evidence or qualification.",
+  "qualification": "Offline reporting correction only. Existing mock-profile and not-established classifications are unchanged; prior runtime qualification stays with its owning tasks.",
+  "changes": [
+    {
+      "layer": "ada",
+      "id": "ir:type:ams::iface::irmel::Buffer",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "Disabled-only host registration across all seven families. Idle standalone host owners expose null, outside or an exact in-allocation byte offset, not arbitrary addresses or image spans. Exact explicit lease results and bounded automatic Image and StackedImage results concern actual callback checkouts only, not standalone or registration descriptors. Unsupported checkout, reuse and storage contracts remain unestablished."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:type:ams::iface::irmel::StackedImageChannel",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "Typed listener-free or opt-in header-listener owner, with disabled-only host registration, common lifecycle and optional LOS3D. No stack storage or pixel delivery. Mock-provider qualification only."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:type:ams::iface::irmel::StackedImageListener",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "Opt-in owned stack headers and bounded automatic Buffer return observations; no public stack payload or pixel lease. The distinct ordinary onImage override is a pinned no-op."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+      "predecessors": ["irmel-ada-049"],
+      "proposed": {"limit": "Owned copies and checked Frame_Lease for tight single-band host Mono8, agreed unpacked unsigned Mono10/12/14/16 in 16-bit containers, and opt-in agreed IEEE binary32. Control-only can admit an opaque Checkout_Lease with no header or pixels. Explicit lease results are separate from bounded, lossy automatic release observations. MEL does not establish encoding, order, layout or readable storage; no packed, multiband, RGB, Bayer, arbitrary stride, device storage or stack delivery on this path."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:operation:ams::iface::irmel::StackedImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "The distinct pinned void override returns without publishing a frame, invoking onImageStack or calling Buffer::release. The bridge does not turn it into a delivery path."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+      "predecessors": ["irmel-ada-050"],
+      "proposed": {"limit": "Bounded FIFO of owned stack headers; successful checkout return precedes accepted header publication. Opt-in bounded, lossy automatic return observations are separate from header delivery. No stack bytes or layout, extent, stride, frame-boundary or reuse contract."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:profile:Control-only Image attachment",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "No acquisition layout or internal pool; pixel receive and Frame_Lease are not supported. Same-Session host registration and an opt-in opaque Checkout_Lease are supported without reading a header, addresses or pixels. Explicit lease results and bounded, lossy automatic release observations do not establish generic hand-back or provider quiescence."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:profile:Mono8 single-band",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "Owned frame copies and checked Frame_Lease for tight single-band Mono8 inside registered host bounds. Explicit lease results and bounded, lossy automatic release observations apply to the checkout, not to the owned copy. No arbitrary pitch, pointer or storage domain."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:profile:Higher-bit-depth monochrome",
+      "predecessors": ["irmel-ada-049"],
+      "proposed": {"limit": "Owned copies and checked Frame_Lease for tight single-band host Mono10/12/14/16 in agreed unpacked unsigned 16-bit containers, and separately opted-in IEEE binary32. Caller and provider must agree on encoding and byte order; Mono/32 alone is not Float32. No packed, multiband, RGB, Bayer, arbitrary stride, device storage or stacked pixels."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:profile:Generic application-managed buffers",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "Same-Session disabled-only host registration across all seven families, including control-only and supported acquisition Image. Checked frame leases, opaque control-only checkout and automatic StackedImage header returns cover defined callbacks only. No arbitrary provider pointers, generic delivered-buffer checkout, or established hand-back and reuse for unsupported storage or ownership-uncertain transitions."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:profile:StackedImage",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "Listener-free attachment or opt-in bounded owned StackFrameHeader delivery using registered host Buffers; successful return precedes accepted header publication. The separate bounded automatic release observer can lose observations. No stack pixel access or public stack lease; ordinary onImage remains a no-op."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:profile:Packed pixel formats",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "No packed pixel acquisition. Bit depth and row alignment do not establish packing, bit order or padding; no inferred byte count or decoder."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:profile:RGB",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "No RGB acquisition. Represented enums are not storage contracts; control-only attachment does not use pixel layouts."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:profile:Bayer",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "No Bayer acquisition. Represented enums are not storage contracts; control-only attachment does not use pixel layouts."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:profile:Multiband",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "No multiband acquisition. Ordinary readable host acquisition requires a single band; control-only attachment does not use pixel layouts."}
+    },
+    {
+      "layer": "ada",
+      "id": "ir:profile:GPU/RDMA buffers",
+      "predecessors": ["baseline"],
+      "proposed": {"limit": "No public GPU or RDMA acquisition or device memory access. Checked CPU host offsets and opaque checkout are not proof of device addressability, safe reuse or interoperability."}
+    }
+  ],
+  "sources": [
+    {
+      "path": "ada/tests/src/ams_mel_ir_checkout_example.adb",
+      "unit": "ams_mel_ir_checkout_example",
+      "sha256": "80484fbdec532e19899d57d522b7b35a0b9a0b1a5e234570d857391822112812",
+      "affected": ["ir:profile:Control-only Image attachment", "ir:profile:Generic application-managed buffers", "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_image_lease_tests.adb",
+      "unit": "file",
+      "sha256": "d4ccaba0deecf4b944a6c39f8c4af5c99f37ed5eaf28699315ff4759cca1fb3a",
+      "affected": ["ir:profile:Mono8 single-band"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_unpacked_example.adb",
+      "unit": "ams_mel_ir_unpacked_example",
+      "sha256": "0aceed944bc142ee0397b6e6ca472da00d8cc881559711a9449dcd0d5d2d6f6a",
+      "affected": ["ir:profile:Higher-bit-depth monochrome"],
+      "predecessors": ["irmel-ada-048"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_float32_example.adb",
+      "unit": "ams_mel_ir_float32_example",
+      "sha256": "0e8b68f6ad862de9ca50c319103ead5d675c6d2b45d88d2c04ebbec33af7d6b0",
+      "affected": ["ir:profile:Higher-bit-depth monochrome"],
+      "predecessors": ["irmel-ada-055"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_automatic_release_example.adb",
+      "unit": "ams_mel_ir_automatic_release_example",
+      "sha256": "9c6ea6acc832a7e94adaf36cc818737d65c8309e7a5553baa664ff9904baf456",
+      "affected": ["ir:type:ams::iface::irmel::Buffer", "ir:profile:Control-only Image attachment", "ir:profile:Mono8 single-band", "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"],
+      "predecessors": ["irmel-ada-057a"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_stack_listener_example.adb",
+      "unit": "ams_mel_ir_stack_listener_example",
+      "sha256": "f91872e996f68b978a302cc5eca8ca102bdfb8bee3946f1686bfc629f81b192b",
+      "affected": ["ir:profile:StackedImage", "ir:operation:ams::iface::irmel::StackedImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)", "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)"],
+      "predecessors": ["irmel-ada-050-r1"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_stacked_release_example.adb",
+      "unit": "ams_mel_ir_stacked_release_example",
+      "sha256": "efc65ad6e303d297e6cf2e21ce9f1233a50e878f45d6b1385a39f0d61040d47a",
+      "affected": ["ir:profile:StackedImage", "ir:type:ams::iface::irmel::StackedImageChannel", "ir:type:ams::iface::irmel::StackedImageListener", "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)"],
+      "predecessors": ["irmel-ada-057b"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_channel_lifecycle_example.adb",
+      "unit": "file",
+      "sha256": "f11a22720a305e9aba9fade9b07153edcb3e744139b4a5fdebfe9f68098a4de5",
+      "affected": ["ir:profile:Generic application-managed buffers"],
+      "predecessors": ["irmel-ada-055"]
+    }
+  ]
+}
