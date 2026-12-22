@@ -33,3 +33,89 @@ available. Dataclass, Rust, Ada and native audit behavior is unchanged.
 The values describe bookkeeping only. They do not establish GPU allocation,
 device-memory access, RDMA transport, access to provider addresses or
 qualification with a commercial provider or real hardware.
+
+## Coverage and source identities
+
+The official history-aware replay and a full before/after effective ledger
+comparison found one decision change: `ir:type:ams::iface::irmel::BufferFlag`
+for Python, from `unverified / not_established` to `complete / mock_profile`.
+The validator recorded one `unverified_promotions` event, one qualification
+change and one limitation change, with zero regressions, denominator or
+exclusion changes. Every other cell is identical.
+
+| Complete representations | Refreshed main | Audit |
+| --- | ---: | ---: |
+| Python IR | 13/117 | 14/117 |
+| Python all-domain pool | 17/320 | 18/320 |
+| All three binding languages combined | 241/960 | 242/960 |
+
+| Source | Commit | Tree |
+| --- | --- | --- |
+| Refreshed main (includes PR #376 merge `8901d8aebcaeb6bf27ba680ad95a245c8279dd06`) | `9766206b41f0469162e0347165acb03432dd10f0` | `f15cf84acda21a7cdd75f89e2ce7c71724e8234f` |
+| Frozen audit | `06de7561ec3e23753029894308957c996af83360` | `e364185cf4bc86a61476ea88a80077b194336441` |
+| Existing PR #377 compiled fixture source | `c56d3805a0f816b8cce39270adee8c0c2b398a98` | `b13bb0e71dc11e70f75d7fae3a63fc8efe2b7742` |
+
+All three have the same native tree `919e01d35df9104b47c0c5ebd772fa68bd01330c`
+and package tree `f7ab30e4f5fbd6977ca4d70d954488810726b446`. The ABI header
+blob (`6383454ba2c9f972362c221e55133b6432aa7cca`), export-map blob
+(`74d0ce6e937d17e611cd4db2921483949af6c0f6`), canonical enum source blob
+(`cdd5c81797180c5ea20454314fb100dd415839d7`), ctypes IR partition blob
+(`92334c86243985d4ce3a6ac01eb463e5ce513965`), domain export blob
+(`eaf74b56215acebced109f9f20702b8e20f7706c`) and flat export blob
+(`9789188c1d64f73d7af7c87660ae22f559fb0188`) are unchanged. There is no
+change to production source, public API, provider behavior or ABI.
+
+Reused Linux x86-64 Debug binaries from `/home/zboll/git/ams-irmel-ada-057b/native`:
+compiled-test facade SHA-256 `1a1613b0156cb23048c74b2c0c1b4fd48a12df0f4905e7564c00b49a21c60104`,
+IR mock SHA-256 `858e94c1a7fdeaeed367f9181654d919a99e48c7cb92882d3c5f4e92eefcb597`,
+production facade SHA-256 `58c8e247743a50bec2f88b78d20f0303a1a2491882f6efcc1b2418d4ce305b3b`.
+The production facade lists 404 defined `ams_mel_*` exports and SONAME
+`libams_mel_c.so.0` without RPATH/RUNPATH. No identical library rebuild or
+unrelated language or sanitizer suite was run for this audit.
+
+The existing compiled mock round-trips flags in order, including duplicates,
+and `foundation-unknown-flag` fails with `PROVIDER_FAILED` (11), preserving
+provider Return `0`. The injected native-copy test independently rejects
+unknown values as protocol inconsistencies. The new focused tests check
+canonical flat/IR identity, exact membership including aliases, order, numeric
+reconstruction and `ValueError` for unknown integers; no acceptance behavior
+is changed. Nine source controls include one positive and eight negative
+methods (with mutations of the pinned facet set, Python and ABI discriminants,
+canonical base and export, source dependencies, source freshness and complete
+membership and order). Mutations are confined to temporary source fixtures.
+
+## Local qualification
+
+Commands, exit codes, logs and generated artifacts are retained under
+`/tmp/py-mel-053/` (`gates-started.tsv`, `gates.tsv`, and the per-gate logs).
+The main report and frozen report ledger SHA-256 values are respectively
+`0563d0be0ec983cbf332a9db94104bdbc28cca5a9f1ded9830a4c530015dbdf8` and
+`217eca25fb8801854a92cde03301450ab7890fd5b9839f921ac52df27143bc00`.
+Generated reports remain ignored build artifacts.
+
+| Command | Exit and result |
+| --- | --- |
+| Main: `python3 scripts/check_mel_api_coverage.py` and `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Both 0; no base transitions. The first foreground delta exceeded the tool's 30 s limit and was run to completion in the background. |
+| `python3 -W error -m unittest -v test_ir_buffer test_buffer_abi test_public_modules test_import_identity test_package_layout test_abi_ir` | 0; 123/123, with Python 3.13.5 and compiled C11 ABI probes (GCC 14.2). |
+| `python3 -W error -m unittest discover -s scripts -p test_mel_python_enums.py -v` | 0; 9/9. |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` and full-ledger comparison | Both 0; exact one-cell transition above. |
+| `make generate-mel-api-coverage` and `PYTHONPATH=scripts python3 -W error /tmp/py-mel-053/verify-reports.py` | Both 0; regenerated ten artifacts and independently compared their exact bytes. |
+| `python3 -W error scripts/check_doc_source_integrity.py`, `python3 scripts/check_final_newlines.py`, `git diff --check origin/main HEAD` | All 0; 827 vendor files and 8 workflows verified. |
+
+Development attempts rejected the valid enum before the declaration-binding
+check accounted for class bindings and existing abbreviated ABI spellings;
+those attempts are not qualifying passes. The final validator does not special
+case a declaration or weaken the existing source/checkpoint enforcement.
+
+The first committed campaign caught an existing prioritized enum control
+that asserts the duplicate-target diagnostic. The explicit duplicate check
+now preserves that diagnostic while maintaining the same rejection and
+adding numeric/source checks. The affected preexisting control passes on
+`06de756`; the failed reproduction and superseded campaign are preserved
+as `diagnose-prioritized.log` and `mel-coverage.log` under `/tmp/py-mel-053/`.
+Corrected qualification logs are under `/tmp/py-mel-053/r2/`.
+
+Full `make check-mel-api-coverage` and `make test-policy` qualification on
+`06de756` was still running when this note was recorded. No aggregate or
+hosted CI pass is claimed. See `/tmp/py-mel-053/resume.md` and the R2 gate
+ledger for continuation and final disposition before delivery.
