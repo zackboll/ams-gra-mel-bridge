@@ -157,3 +157,7 @@ mock SHA-256 is
 `575c8232085d8500c187e96df55366d46c3626017a4cd5a835bf90df77e91a04`.
 The full native compiler/sanitizer matrices, Ada and Python runtime suites
 were not repeated locally. Independent technical review is required.
+
+Runtime-test logs are separate from release evidence: the exact comparison
+base, delivered trees, report hashes and documentation manifest are recorded
+in the pull request so that the documentation build can remain commit-bound.
