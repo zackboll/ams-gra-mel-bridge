@@ -194,6 +194,44 @@ wrapper cases. The allocation-operator override executable is in the normal
 and full GCC TSan runs, not the focused sanitizer selection. No test was
 disabled, no assertion weakened, and no sanitizer suppression added.
 
+## Coverage delta and integration
+
+The new task record revalidates only the existing
+`native/tests/test_image_checkout.c#file` checkpoint, following
+`irmel-ada-057b` and keeping `Buffer::release()` as the affected identity.
+`changes: []`: no status credit. Strict coverage data validation on the
+detached exact main passed. On the local two-parent synthetic integration of
+main and `c2d6ae1e`, the history-aware `make check-mel-api-coverage-delta`
+with PR-shaped inputs passed: zero changed declarations, regressions,
+denominator/exclusion changes, unverified promotions, qualification changes
+or limitation changes. Proposed ledger SHA-256:
+`0563d0be0ec983cbf332a9db94104bdbc28cca5a9f1ded9830a4c530015dbdf8`.
+The synthetic tree matches the candidate tree for that run. It is local
+evidence, not a claim about a delivered PR or a hosted check.
+
+## Separate blocker: Python CameraProtect child process
+
+The ordinary Python campaign observed a failure in the CameraProtect
+`finalize-observer` child. The fixture and all of its production, Python and
+mock inputs are unchanged. The targeted diagnostic used separately built
+exact-main and candidate GCC Debug facades and IR mock DSOs. The exact-main
+child independently exited on `SIGSEGV` (4 of 30 starts), as did the candidate
+(2 of 30 starts), with no child output from those starts. The raw test and
+repeat logs are `test-python.log`, `python-baseline.driver` and
+`python-camera-protect-{main,candidate}/`. Do not infer a cause, conflate
+this with F-R1-2, or use a passing repeat to replace a failed gate. A separate
+follow-up should capture the native child stack and distinguish the Python
+observer and mock DSO lifetimes before changing either. No CameraProtect
+code or expectation was changed in QA-009.
+
+The first `make check` completed the native, isolation, formatter and Ada
+runs but returned exit 2 at the final-newline check. The two new text files
+were corrected and `scripts/check_final_newlines.py` passed. The initial
+aggregate remains a failed gate; the separately logged aggregate rerun is
+`make-check-after-newline.log`. The full Python gate and any other gate
+without a final status are not delivery passes. No branch has been pushed,
+and no PR, review or hosted CI result is claimed.
+
 ## Remaining backlog and limits
 
 No RF qualification is claimed. The RF teardown/static-vector race,
