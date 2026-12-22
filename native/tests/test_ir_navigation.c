@@ -12,6 +12,7 @@
 #ifndef AMS_MEL_TEST_MOCK_PROVIDER
 #error "mock provider path is required"
 #endif
+#include "mock_retirement.h"
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
@@ -384,6 +385,8 @@ static int test_post_send_failure(const char *failpoint)
     CHECK(wait_for_log_marker(path, "navigation_completed", log, sizeof log) == EXIT_SUCCESS);
     CHECK(strstr(log, "navigation_sent") != NULL);
     CHECK(strstr(log, "navigation_completed") != NULL);
+    CHECK(mock_retire_producer(MOCK_NAVIGATION_PRODUCER));
+    CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
     CHECK(strstr(log, "channel_destroyed") == NULL);
     CHECK(strstr(log, "library_unloaded") == NULL);
     CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);

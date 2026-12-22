@@ -1133,6 +1133,8 @@ static int test_cleanup_failure(const char *scenario)
     return EXIT_SUCCESS;
 }
 
+#include "mock_retirement.h"
+
 static int test_release_failure(const char *scenario)
 {
     ams_mel_session *session = NULL; ams_mel_ir_stream *stream = NULL;
@@ -1155,6 +1157,7 @@ static int test_release_failure(const char *scenario)
     CHECK(ams_mel_ir_stream_close(&stream, NULL, 0, NULL) == AMS_MEL_PROVIDER_FAILED);
     CHECK(stream == NULL);
     CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(mock_retire_producer(MOCK_IMAGE_PRODUCER));
     return EXIT_SUCCESS;
 }
 
