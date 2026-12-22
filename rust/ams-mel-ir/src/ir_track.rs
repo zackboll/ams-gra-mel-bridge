@@ -234,61 +234,7 @@ fn close_recorded(
         &mut *mut sys::AmsMelIrDetachObservation,
     ) -> i32,
 ) -> Result<(DetachResult, DetachObservation), Error> {
-    let original = mem::replace(raw, ptr::null_mut());
-    let mut output = original;
-    let mut snapshot = sys::AmsMelIrDetachResultV1::default();
-    let mut observation = DetachObservation::empty();
-    let status = close(&mut output, &mut snapshot, &mut observation.raw);
-    if status != sys::AMS_MEL_OK {
-        if output != original || observation.is_open() {
-            return Err(protocol("failed Track Close changed an owner slot"));
-        }
-        if status == sys::AMS_MEL_INTERNAL_ERROR {
-            // Typed Track only propagates INTERNAL_ERROR before admission
-            // changes (e.g. failure to reserve the deferred observation).
-            *raw = original;
-        }
-        return Err(error_from_status(status, None, None));
-    }
-    let result = DetachResult::decode(snapshot)?;
-    let valid = match (result.disposition, result.attempt, result.cleanup) {
-        (CloseDisposition::Absent, DetachAttempt::NotAttempted, DetachCleanup::NotObserved) => {
-            original.is_null() && output.is_null() && !observation.is_open()
-        }
-        (CloseDisposition::Rejected, DetachAttempt::NotAttempted, DetachCleanup::NotObserved)
-        | (
-            CloseDisposition::Retained,
-            DetachAttempt::Returned(_) | DetachAttempt::ProviderException,
-            DetachCleanup::Retained,
-        ) => !original.is_null() && output == original && !observation.is_open(),
-        (CloseDisposition::Retained, _, DetachCleanup::Uncertain) => {
-            !original.is_null() && output == original && !observation.is_open()
-        }
-        (CloseDisposition::Consumed, DetachAttempt::Pending, DetachCleanup::Pending)
-        | (CloseDisposition::Consumed, DetachAttempt::Uncertain, DetachCleanup::Uncertain) => {
-            !original.is_null() && output.is_null() && observation.is_open()
-        }
-        (CloseDisposition::Consumed, DetachAttempt::Returned(0), DetachCleanup::Succeeded)
-        | (CloseDisposition::Consumed, DetachAttempt::Returned(0), DetachCleanup::Failed) => {
-            !original.is_null()
-                && output.is_null()
-                && !observation.is_open()
-                && (result.cleanup == DetachCleanup::Failed) == result.disable_failed
-        }
-        _ => false,
-    };
-    if !valid {
-        return Err(protocol(
-            "Track Close snapshot disagrees with owner or observation slot",
-        ));
-    }
-    if result.disposition == CloseDisposition::Rejected
-        || (result.disposition == CloseDisposition::Retained
-            && result.cleanup == DetachCleanup::Retained)
-    {
-        *raw = original;
-    }
-    Ok((result, observation))
+    ir_detach::close_recorded_owner(raw, ir_detach::TypedCloseFamily::Track, close)
 }
 
 fn open_with(

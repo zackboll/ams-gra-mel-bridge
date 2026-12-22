@@ -1689,6 +1689,30 @@ impl ControlChannel {
         })
     }
 
+    /// Closes C2 as in [`Self::close`], reporting the detach attempt separately
+    /// from owner disposition and cleanup. A registered Buffer rejects Close
+    /// without changing admission. An immediate detach refusal or exception
+    /// leaves the owner available for explicit Close retry; uncertainty does not.
+    /// Admitted common and C2 requests can defer cleanup. Only a deferred Close
+    /// returns a live [`DetachObservation`]; it neither retains the provider nor
+    /// cancels work. Successful detach can still report a sticky Disable failure.
+    ///
+    /// # Errors
+    /// Returns an error if result delivery or native output validation fails.
+    /// Inconsistent outputs disarm the owner. Provider outcomes and Buffer
+    /// rejection are reported in the snapshot, not as errors.
+    pub fn close_with_result(&mut self) -> Result<(DetachResult, DetachObservation), Error> {
+        ir_detach::close_recorded_owner(
+            &mut self.raw,
+            ir_detach::TypedCloseFamily::C2,
+            |owner, result, observation| {
+                // SAFETY: unique writable owner; result is writable and the
+                // writable observation slot is initially null.
+                unsafe { sys::ams_mel_ir_c2_close_with_result_v1(owner, result, observation) }
+            },
+        )
+    }
+
     /// Reports whether a native C2 handle remains, not whether Enable succeeded
     /// or the provider/hardware is healthy.
     pub fn is_open(&self) -> bool {
