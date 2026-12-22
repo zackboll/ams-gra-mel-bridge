@@ -72,7 +72,9 @@ cancel nor retry work. Terminal reads work after successful runtime shutdown.
 Neither a provider Return nor aggregate cleanup proves provider destruction,
 callback quiescence, unload or physical effects. The
 [public-only example](../rust/ams-mel-ir/examples/instrumentation_scheduling_detach.rs)
-uses the two existing synthetic profiles and forbids unsafe code.
+uses the two existing synthetic profiles and forbids unsafe code. Pass the mock
+DSO path and either `instrumentation` or `scheduling`; run each profile in a
+separate process because successful runtime shutdown closes admission permanently.
 
 ## Lifecycle differences
 
@@ -142,6 +144,8 @@ attributed conclusively to baseline. Earlier focused development runs exposed
 a mutable-borrow compile error, an incorrect test case selector, and a
 Scheduling failpoint configured before Enable retired its claim. The corrected
 cases use the same existing mock behavior and preserve their first-run logs.
+The first standalone example invocation caught its invalid attempt to reopen
+after shutdown; the CLI now selects one profile per process.
 
 The GCC Debug test artifacts are from clean NATIVE-QA-009 source
 `f59f30f10c890f162c5d4f12c459852c616028d3`. Its complete `native` tree

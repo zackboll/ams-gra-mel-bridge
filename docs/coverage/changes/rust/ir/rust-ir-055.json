@@ -27,7 +27,7 @@
     {
       "path": "rust/ams-mel-ir/examples/instrumentation_scheduling_detach.rs",
       "unit": "file",
-      "sha256": "79a46fd73bd626a773b693ead175e31441e09a135ea844696d09ce6f08740e3b",
+      "sha256": "2953e371f6f9efd388d69d2ce62f93ae9e62106b7ab5127e90f34a7fd496a144",
       "predecessors": [
         "baseline"
       ],

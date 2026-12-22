@@ -9,11 +9,15 @@ use std::{error::Error, path::Path};
 
 #[cfg(not(test))]
 fn main() -> Result<(), Box<dyn Error>> {
-    let provider = std::env::args_os()
-        .nth(1)
-        .ok_or("expected mock provider path")?;
-    run(Path::new(&provider), false)?;
-    run(Path::new(&provider), true)
+    let mut args = std::env::args_os().skip(1);
+    let provider = args.next().ok_or("expected mock provider path")?;
+    // `shutdown` permanently closes provider admission in this process.
+    let scheduling = match args.next().as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("instrumentation") => false,
+        Some("scheduling") => true,
+        _ => return Err("expected instrumentation or scheduling (one profile per process)".into()),
+    };
+    run(Path::new(&provider), scheduling)
 }
 
 pub(crate) fn run(provider: &Path, scheduling: bool) -> Result<(), Box<dyn Error>> {
