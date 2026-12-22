@@ -1,0 +1,51 @@
+{
+  "task": "native-qa-009a",
+  "evidence": "docs/native-qa-009a-camera-protect-test-lifetime.md",
+  "reason": "Revalidate the CameraProtect Python request tests after scoping the resident mock reference to each test-control invocation.",
+  "qualification": "Source-only revalidation. The mock-profile contract and existing assertions are unchanged; the child also checks that the loader no longer has the mock mapped.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "python/tests/test_ir_camera_protect_command.py",
+      "unit": "@context",
+      "sha256": "d77a7d7fe92b3c15885e54bc59e64f6fcdbdaa7e7a03daae472c75c207c0425b",
+      "affected": ["ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_ir_camera_protect_command.py",
+      "unit": "CameraProtectCommandTests.test_exact_fields_and_all_success_alternatives",
+      "sha256": "291bb794dcaa1258e5866723d12ebb674f0caeb19e1c42742af778fe1d91ced7",
+      "affected": ["ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_ir_camera_protect_command.py",
+      "unit": "CameraProtectCommandTests.test_release_control_pins_only_the_invocation",
+      "sha256": "88e1e87f06d33bc7c2894b14bc610f42caba836e68f5f5b280b0356dff78b82e",
+      "affected": ["ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_ir_camera_protect_command.py",
+      "unit": "child",
+      "sha256": "2958ab6407a74f83fc72535e903bf642f86796eda47c114d8bee171f2846ad1b",
+      "affected": ["ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_ir_camera_protect_command.py",
+      "unit": "provider_controls",
+      "sha256": "58aa910cee4f0eae7e00418bfcad26f749705601108b3e3dd081f8092aa9aa7a",
+      "affected": ["ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "python/tests/test_ir_camera_protect_command.py",
+      "unit": "release_pending",
+      "sha256": "35d36ab2ef7d822ed9e1f7e9b1ff99a08d6732fd85d96dcae1aaedba3d9ca0bb",
+      "affected": ["ir:operation:ams::iface::irmel::C2Channel::send(CameraProtectCmd)"],
+      "predecessors": ["baseline"]
+    }
+  ]
+}
