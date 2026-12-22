@@ -86,8 +86,9 @@ membership and order). Mutations are confined to temporary source fixtures.
 
 ## Local qualification
 
-Commands, exit codes, logs and generated artifacts are retained under
-`/tmp/py-mel-053/` (`gates-started.tsv`, `gates.tsv`, and the per-gate logs).
+Commands, exit codes and per-gate logs for the corrected campaign are retained
+under `/tmp/py-mel-053/r2/`; earlier attempts and clean-main baseline logs are
+retained under `/tmp/py-mel-053/`.
 The main report and frozen report ledger SHA-256 values are respectively
 `0563d0be0ec983cbf332a9db94104bdbc28cca5a9f1ded9830a4c530015dbdf8` and
 `217eca25fb8801854a92cde03301450ab7890fd5b9839f921ac52df27143bc00`.
@@ -101,6 +102,11 @@ Generated reports remain ignored build artifacts.
 | `MEL_BASE=origin/main make check-mel-api-coverage-delta` and full-ledger comparison | Both 0; exact one-cell transition above. |
 | `make generate-mel-api-coverage` and `PYTHONPATH=scripts python3 -W error /tmp/py-mel-053/verify-reports.py` | Both 0; regenerated ten artifacts and independently compared their exact bytes. |
 | `python3 -W error scripts/check_doc_source_integrity.py`, `python3 scripts/check_final_newlines.py`, `git diff --check origin/main HEAD` | All 0; 827 vendor files and 8 workflows verified. |
+| `make check-ir-api-coverage` | 0; 103/103 controls passed. |
+| `make check-mel-api-coverage` | 0; 103/103 IR and 137/137 MEL controls passed. |
+| `make test-policy` | 0; the IR and MEL suites and all remaining policy suites passed. |
+| `python3 -W error scripts/check_mel_api_coverage.py` | 0; standalone strict reconstruction passed. |
+| Reused-binary source and digest checks; frozen checkout clean-tree check | Both 0; compiled inputs match the verified source and checksums, and the frozen checkout is clean. |
 
 Development attempts rejected the valid enum before the declaration-binding
 check accounted for class bindings and existing abbreviated ABI spellings;
@@ -115,7 +121,6 @@ adding numeric/source checks. The affected preexisting control passes on
 as `diagnose-prioritized.log` and `mel-coverage.log` under `/tmp/py-mel-053/`.
 Corrected qualification logs are under `/tmp/py-mel-053/r2/`.
 
-Full `make check-mel-api-coverage` and `make test-policy` qualification on
-`06de756` was still running when this note was recorded. No aggregate or
-hosted CI pass is claimed. See `/tmp/py-mel-053/resume.md` and the R2 gate
-ledger for continuation and final disposition before delivery.
+The corrected campaign finished on 2026-12-21 at 22:40:24 EST. All 13
+mandatory gate exits were verified individually in the R2 ledger. These
+are local results; hosted checks and independent technical review are separate.
