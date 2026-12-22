@@ -160,11 +160,63 @@ Counts are first diagnostic per failing CTest case, not distinct threads.
 | RF interval-event-controls timeout | 1 | 1 | 1 |
 | **Passed / total** | **1,608 / 1,621** | **1,648 / 1,668** | **1,644 / 1,668** |
 
-Both exact-main and candidate inventories returned CTest exit 8 (zero
-disabled or skipped). The higher number of sampled retained-worker reports
-is not an increase in missing-retention declarations; the QA-007 predicates,
-test bodies and mock ownership are unchanged. No resolution is inferred for
-fluctuating cases or for the RF vector report absent in the candidate run.
+Both inventories returned CTest exit 8 and registered the same 1,668 case
+names, with zero disabled or skipped. A name-by-name comparison of
+`base-gcc-tsan-full.xml` and `gcc-tsan-full.xml` found **13 shared failures,
+7 exact-main-only failures and 11 candidate-only failures** (31 distinct
+cases). The original JUnit, CTest output and status files are unchanged.
+`gcc-tsan-full-reconciled.json` in the local log directory preserves the
+outcomes and JUnit diagnostics from both sides for every case below.
+
+| Case | Exact main | Candidate |
+|---|---|---|
+| `admission_exception_3` | Exception-message free vs. copy | Pass |
+| `c2_finish_exception_1` | Pass; retention declared | Declared retention; finished unjoined worker |
+| `c2_finish_exception_2` | Pass; retention declared | Declared retention; finished unjoined worker |
+| `common_image-finish` | Pass; retention declared | Declared retention; finished unjoined worker |
+| `common_instrumentation_finish` | Pass; retention declared | Declared retention; finished unjoined worker |
+| `completion_cross_family_exception` | Exception-message free vs. copy | Same signature |
+| `completion_retained_exception` | Pass | Exception-message free vs. copy |
+| `image_checkout_wait-close` | Global `receiver` slot read vs. Close exchange | Pass |
+| `ir_camera_command_c2_finish_failure` | Pass; retention declared | Declared retention; finished unjoined worker |
+| `ir_camera_protect_finish_failure` | Declared retention; finished unjoined worker | Pass |
+| `ir_image_control_contract` | Finished unjoined Navigation worker in `_exit` child; parent `waitpid` assertion | Same signature |
+| `ir_scheduling_scan_detach-fail` | Pass; retention declared | Declared retention; finished unjoined worker |
+| `ir_stacked_foundation_deferred-detach-fail` | Declared retention; finished unjoined worker | Same signature |
+| `rf-job-event-extension` | Pass; retention declared | Declared retention; finished unjoined worker |
+| `rf-job-interval-event-controls` | CTest timeout; no per-case output | Same outcome |
+| `rf-job-interval-spatial` | Declared retention; finished unjoined worker | Pass |
+| `rf-job-pointing` | RF mock static vector destruction vs. `MockC2MEL` teardown | Pass |
+| `rf-job-request` | Pass; retention declared | Declared retention in child; finished unjoined worker and parent `waitpid` assertion |
+| `rf-job-tx-groups` | RF mock static vector destruction vs. `MockC2MEL` teardown | Declared retention in child; finished unjoined worker and parent `waitpid` assertion, plus a parent worker report |
+| `rf-product-rx-extra-large-mid-callback-close` | Guard-page child SIGSEGV handled by TSan; fixture aborted | Same signature |
+| `rf-product-rx-extra-large-pages` | Guard-page child SIGSEGV handled by TSan; fixture aborted | Same signature |
+| `rf-product-rx-extra-large-registration-throw-active` | Guard-page child SIGSEGV handled by TSan; fixture aborted | Same signature |
+| `rf-product-rx-i8` | Declared retention; finished unjoined worker | Pass |
+| `rf-product-rx-large-claim-unique` | Declared retention; finished unjoined worker | Pass |
+| `rf-product-rx-large-mid-callback-close` | Guard-page child SIGSEGV handled by TSan; fixture aborted | Same signature |
+| `rf-product-rx-large-registration-throw-active` | Guard-page child SIGSEGV handled by TSan; fixture aborted | Same signature |
+| `rf-product-rx-medium` | Pass; retention declared | Declared retention; finished unjoined worker |
+| `rf-product-rx-negative-no-exact-lvalue` | Finished unjoined worker in negative-control child | Same signature |
+| `rf-product-rx-negative-no-library-pin` | Finished unjoined worker in negative-control child | Same signature |
+| `rf-product-rx-negative-old-close-order` | Finished unjoined worker in negative-control child | Same signature |
+| `rf-product-rx-sync-callback` | Pass; retention declared | Declared retention; finished unjoined worker |
+
+Of the eleven candidate-only failures, ten reported finished unjoined workers
+with declared retention (six IR, four RF); **all ten already emitted the
+retention diagnostic on exact main**. The other one reproduced the exception
+signature classified above. `rf-job-tx-groups` failed on both runs, but with
+different diagnostics; a missing static-vector report in this run does not
+resolve the race. The guard-page stacks point to the intentional volatile
+read in `require_inaccessible`, not an unexpected product payload read.
+
+None of the candidate-only failures ran `test_image_checkout`, the only
+CTest executable containing the changed translation unit. Their stacks
+refer to the unchanged completion, retention and RF paths, not to the
+checkout waiter or Close. No candidate-only failure is attributable to the
+pointer-slot correction in the retained evidence. This is not a claim about
+the relative frequency of any of these intermittent diagnostics. Each
+failure, including retained-worker cases, remains counted as a failure.
 
 ## Qualification ledger
 
@@ -209,7 +261,7 @@ or limitation changes. Proposed ledger SHA-256:
 The synthetic tree matches the candidate tree for that run. It is local
 evidence, not a claim about a delivered PR or a hosted check.
 
-## Separate blocker: Python CameraProtect child process
+## Original Python gate failure: CameraProtect child process
 
 The ordinary Python campaign ran 1,518 tests and returned Make exit 2:
 the CameraProtect `finalize-observer` child returned `-11` with no output.
@@ -219,27 +271,117 @@ exact-main and candidate GCC Debug facades and IR mock DSOs. The exact-main
 child independently exited on `SIGSEGV` (4 of 30 starts), as did the candidate
 (2 of 30 starts), with no child output from those starts. The raw test and
 repeat logs are `test-python.log`, `python-baseline.driver` and
-`python-camera-protect-{main,candidate}/`. Do not infer a cause, conflate
-this with F-R1-2, or use a passing repeat to replace a failed gate. A separate
-exact-main run captured a core (`python-camera-protect-core/gdb.log`): the
-faulting PC is unresolved and the IR mock DSO is absent from the loaded
-object list. This is a lead, not a complete call stack or proof of the
-mechanism. A follow-up should distinguish the Python observer and mock DSO
-lifetimes before changing either. No CameraProtect code or expectation was
-changed in QA-009.
+`python-camera-protect-{main,candidate}/`. The observed frequencies do not
+establish equivalence, and the launches do not identify the mechanism of
+every crash. Do not conflate this with F-R1-2 or use a passing repeat to
+replace a failed gate.
+
+One separately captured **exact-main** core does identify a mechanism.
+The mock DSO is absent from the loaded-object list and the fault was an
+instruction fetch (`SEGV_MAPERR`, `si_addr == RIP`). The saved `libffi`
+call target and the stack return site both give the same load bias for the
+exact-main mock ELF (Build ID `216fb179f76941957d9166969a2468c1e61a1870`).
+Loading just its symbols into GDB recovers `ctypes` → `libffi` →
+`mock_completion_release_family(8, 2)` → the CameraProtect `held_request`
+callable → `std::promise::set_value`. The fault PC, DSO offset `0x151222`,
+is the instruction immediately after the futex wake call in the inlined
+promise result publication. The timestamp-matched fixture log records C2,
+Control and manager destruction followed by `library_unloaded`. The stack,
+mapping, disassembly and fixture log are preserved together in
+`python-camera-protect-core/recovered-stack.log`. This crash occurred while
+returning into the unmapped mock, not inside the Python observer finalizer.
+
+**Separate baseline corrective task: CameraProtect test-control DSO
+lifetime.** The original test dropped its lookup `dlopen` reference and
+called the raw release function after closing both parents. Publishing the
+last held future can allow the workers to release their native graph before
+the out-of-band test-control call has returned.
+[NATIVE-QA-009A](native-qa-009a-camera-protect-test-lifetime.md),
+merged as PR #384, corrected the test caller's code-residency ownership with
+a temporary `RTLD_NOLOAD` reference scoped to invocation. It preserves the
+observer-finalization, no-cancellation and retained-admission assertions,
+checks native retention before acquiring the reference, and verifies actual
+unload after releasing it. Its ordering regression and native call-site audit
+are recorded separately. QA-009 does not change CameraProtect code, fixtures,
+or expectations relative to refreshed main.
 
 The first `make check` completed the native, isolation, formatter and Ada
 runs but returned exit 2 at the final-newline check. The two new text files
 were corrected and `scripts/check_final_newlines.py` passed. The initial
-aggregate remains a failed gate; the separately logged aggregate rerun is
-`make-check-after-newline.log`. `make -o test-native test-rust` reused the
-finished, isolated default test build from the aggregate and passed (1,200
-passed, 19 ignored, zero failed). The Python command used that same build;
-the later `compileall` recipe was not reached after the failure. No shell
-or qualification driver is authorized to push automatically. The Python
-failure blocks delivery; any other gate without a final status is also not
-a delivery pass. No branch has been pushed, and no PR, review or hosted CI
-result is claimed.
+failure is retained; the separately logged `make check` rerun passed, including
+build-tree isolation, 1,668 native cases, the Ada format check, the Ada suite
+and the newline check. `make check` does not run the mandatory Python suite.
+
+| Other qualification gate | Observed result |
+|---|---|
+| `make test-policy` | Exit 0 (`test-policy.status`). |
+| `make -o test-native test-rust` | Exit 0, 1,200 passed, 19 ignored, zero failed. Reused the qualified default native test build. |
+| `alr -n -C ada build`, `alr -n -C ada/tests run` | Exit 0 for both. |
+| `make -o test-native test-python` | Exit 2; the CameraProtect failure above. Used the qualified default native test build. The recipe's `compileall` did not run; `python3 -W error -m compileall -q python/ams_mel` subsequently passed separately and does not replace the failed gate. |
+| Standalone coverage validation, exact-main delta and report generation | Exit 0 for `python3 scripts/check_mel_api_coverage.py` on both sides, `MEL_BASE=c2695eebc2f95e8b1f35d652f59fc92fcc28c01c make check-mel-api-coverage-delta` and `make generate-mel-api-coverage`. |
+| Commit-bound docs build/verification and PR-shaped synthetic delta | Both exited 0 for the earlier ledger HEAD `83381a13` (not `2b7bb9f4` or a delivery revision), with the same zero decision changes and ledger hash as above. Docs manifest SHA-256 `f27903f96efb26949fa33d358a1c791a690256fa06704accd782a1848a6b192f`. |
+
+`qualification-final.log` identifies the previous candidate as
+`2b7bb9f4d1eba1763a220b173935d51ac169e1a3` (tree
+`c9f13b860a4316becc9cb3a536f68a3433e2e4d7`). Its trailer is
+`NATIVE-QA-009-QUALIFICATION-COMPLETE rc=1`: the original mandatory Python
+gate failed. That qualification is complete, not passing; its logs and status
+files remain intact. Later results apply to different inputs and do not
+rewrite that failure or any TSan outcome.
+
+## Final integration and evidence reuse
+
+Refreshed `origin/main` was `662d2beb64cdcfca7e497964a42183cf9c93801b`
+(tree `b14aaab9cdc79b4ac69617b6a1f27455173f9f87`). The normal merge from
+`2b7bb9f4` is `5e35c69a23c01b07bdc16e50789ffb222f63dd5d` (tree
+`75b7a4bcb2ad92094e07737f35b99903cecf2cdb`). These are the exact runtime
+inputs for delivery; the final ledger commit changes only this note. The
+mainline additions since the original freeze were:
+
+| Mainline addition | Affected inputs and disposition |
+|---|---|
+| #380, `8c189821b859315a3bf38d8ba5a78ecf058163fc` | Safe Rust Track detach outcomes/observation, re-exports, tests, example and task-owned coverage. The Rust workspace gate was rerun; these public Rust additions are already on main and are not a QA-009 API change. |
+| #381, `33885153f0a0cd7a96c173f892ec8dd3a8910845` | Ada IR owner rollups and profile-limit coverage policy, scripts and tests. No Ada code or ABI changed. The integrated policy and history-aware coverage checks include the merged rollup. |
+| #384, `662d2beb64cdcfca7e497964a42183cf9c93801b` | CameraProtect Python fixture, source-only checkpoints and task note. Production Python is unchanged. The full Python gate was rerun with this correction. |
+
+The native subtree (`36ca5df588d0941f729ca3cf236a8c682c259a13`) matches the
+original runtime candidate exactly; the main native subtree still matches
+the frozen main (`713334d767f8b49b56136150487f609e9355f62e`).
+Ada, the native/Ada build scripts and ordinary CI workflows are unchanged.
+This preserves the completed native four-configuration matrix, focused
+sanitizer and control runs (including their failures), shutdown, isolation,
+Ada and Alire evidence for their original profiles. The full Python gate's
+ordinary native prerequisite ran as part of that gate, not as a new
+matrix or sanitizer campaign. PR #384 does not change the recorded native
+TSan CameraProtect retention/worker outcome.
+
+Against refreshed main, production C headers, implementation, export map,
+build inputs, provider/mock sources and all production binding sources are
+unchanged. `cmp` on the retained tests-disabled GCC Release libraries passed
+again after verifying the exact source identities; the 404 versioned exports,
+ELF version data, GLIBC imports, `.text`, SONAME and absence of test exports
+or RPATH/RUNPATH were rechecked. No production rebuild was needed for this
+comparison (`delivery/source-abi.log`). The only runtime diff against that
+main is the Image Checkout C test translation unit. The only QA-009 coverage
+record is still its `file` checkpoint with predecessor `irmel-ada-057b`;
+the merged CameraProtect checkpoints and all historical records are intact.
+
+| Integrated gate | Observed result at the runtime revision above |
+|---|---|
+| `CMAKE_GENERATOR=Ninja CTEST_PARALLEL_LEVEL=12 make test-python` | Exit 0: 1,668/1,668 native tests, 1,519/1,519 Python tests and `compileall`. The original failing 1,518-test campaign remains separate. |
+| `make -o test-native test-rust`; `cargo fmt --manifest-path rust/Cargo.toml --all -- --check` | Both exit 0. Rust ran against the completed, stable Python-gate test build: 1,208 passed, 19 ignored, zero failed. |
+| `MEL_BASE=662d2beb64cdcfca7e497964a42183cf9c93801b make check-mel-api-coverage-delta` | Exit 0. Only the QA-009 task checkpoint was added. Zero declaration, regression, denominator, exclusion, unverified-promotion, qualification or limitation changes. Proposed ledger SHA-256 `af22123c117478dfb24f8dce49a073d9c7211878fafb4c81775314900a9e040b`, the same as the freshly generated exact-main ledger. |
+| Documentation-source integrity, Ada annotation scope, final newlines and `git diff --check` | Exit 0; no changed public Ada declarations. The original generated-source regression (11/11) remains evidence for its tested revision; the final tree gets a fresh pinned artifact build and internal verification, not a repeat of that historical regression campaign. |
+
+The delivery logs are under
+`/home/zboll/git/ams-native-qa-009/build/qa009/log/delivery/`.
+`policy.driver` records strict coverage (`make test-policy`), exact-main
+data validation and integrated report generation. `docs-and-tree.driver`
+records the prospective two-parent merge and PR-shaped replay with exact
+base/head/build inputs, plus the pinned documentation build on the final
+ledger commit. `identity.txt` and `docs-summary.json` bind those checks to the
+final HEAD and tree without putting self-referential hashes in this note.
+These are local artifacts, not evidence of hosted CI or independent review.
 
 ## Remaining backlog and limits
 
