@@ -49,8 +49,9 @@ fields in the Ada field order above (LP64 size 40, alignment 8, offsets
 0/8/16/24/32). Null owner or output returns `AMS_MEL_INVALID_ARGUMENT` without
 an output write; a consumed C handle must be treated as null, never dereferenced
 through a stale alias. All existing layouts, signatures, symbol versions and
-the SONAME are unchanged (404 → 405 production exports). Ada private imports, private ctypes, and Rust sys
-mirror the ABI; no safe Rust or public Python query is added.
+the SONAME are unchanged (404 → 405 production exports). Ada private imports,
+private ctypes, and Rust sys mirror the ABI; no safe Rust or public Python
+query is added.
 
 ## Coverage boundary
 
@@ -98,6 +99,13 @@ checks. Open PR #382 was documentation/evidence for another operation.
 | Clang 19 ASan + UBSan (including C++ vptr), `detect_leaks=0`, `halt_on_error=1` | 76/76 passed: bounds, layout, Float32, release, automatic release, unpacked and registration/acquisition selection. |
 | Clang 19 TSan, `halt_on_error=1` | 12/12 passed: the ten bounds cases plus Float32 and frame release result. No full-repository TSan rerun. |
 | GCC Release, tests-disabled production shutdown build, `^production_shutdown_(image\|reentry\|unpacked\|float32-lease)` | 7/7 passed using separately built mocks. |
+| `make check` | Passed: build isolation (25 selected CTest cases), 1,678 native CTest cases, and full direct-GPR Ada regressions including the new example and the existing unpacked and Float32 examples. |
+| `alr -n -C ada build`; `alr -n -C ada/tests run`; separate `alr -n -C ada/tests exec -- ...` for the new example | Crate build, Ada smoke suite, and compiled bounds example passed from a separate source export. |
+| `cargo test --manifest-path rust/Cargo.toml --workspace` | 1,215 passed, 20 ignored. Production symbol inspection matched the complete map and found no removals. |
+| `python3 -W error -m unittest discover -s python/tests -v`; `python3 -W error -m compileall -q python/ams_mel` | 1,520 tests passed against the stable test facade; package byte-compilation passed. |
+| `python3 scripts/check_mel_api_coverage.py`; `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed on incorporated main `6fdef202`: four limitation cells for two getters, zero other changes. Ledger SHA-256 `d7c27fac9ec0e917109bd6e758f27aa8288f926220cb03d4e3a7f2d77d53172e`. |
+| `make test-docs-ci`; `python3 -W error scripts/check_doc_source_integrity.py` | 152 documentation controls passed; 827 vendor files and eight workflows verified. |
+| `docs/tools/docs_ci.py build` with GNAT 16.1.0, GNATdoc 26.0.0, enhancer 0.1.8, and Rust 1.98.1 | Passed source-derived generation and verification at `8f644758`, before this qualification-only prose update. Both Ada declarations appear in the published API. The 138 GNATdoc warnings are informational. |
 | `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`, `cargo fmt --manifest-path rust/Cargo.toml --all -- --check` | Passed; two documented public declarations, zero invalid annotations. GNATformat emits the existing imported C-project warning. |
 
 The first focused run stopped at the intentionally retained release-refusal
@@ -112,7 +120,17 @@ uses `-fsanitize=address,undefined -fno-omit-frame-pointer` in both compiler
 flags and sets `CMAKE_C_STANDARD_LIBRARIES` to the Clang 19 C++ UBSan archive
 followed by `-lstdc++`, without changing repository flags. The first
 production-shutdown configure attempt predated the RF mock build and
-correctly rejected the missing separate DSO. No existing finding from
+correctly rejected the missing separate DSO. The initial Rust aggregate run
+found the stale hard-coded export count; the updated exact inventory test is
+also covered by the task's successor checkpoint. A policy and documentation
+attempt made before that checkpoint correctly rejected the stale evidence.
+The first pinned documentation attempt used the wrong local enhancer version;
+the pinned toolchain requires enhancer 0.1.8. The first Python aggregate run
+overlapped a facade relink by `make check`, causing four child loader errors
+(`file too short` / `invalid ELF header`); the isolated lifetime rerun passed
+once the DSO was stable. The first separate Alire example invocation passed an
+environment override owned by Alire; removing it let Alire resolve the provider
+directory itself. No existing finding from
 [NATIVE-QA-009](native-qa-009-ir-concurrency.md#remaining-backlog-and-limits)
 is changed; no LeakSanitizer or general provider-retirement claim is made.
 
