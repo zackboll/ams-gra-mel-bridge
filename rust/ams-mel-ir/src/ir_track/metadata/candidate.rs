@@ -1,4 +1,4 @@
-//! Owned projection of the active v2 Track candidate payload.
+//! Owned projections of the two Track candidate payloads.
 use super::{checked_span, copy_mapped, protocol, sys, Error};
 use crate::{Quaternion, RowCol};
 
@@ -22,7 +22,7 @@ pub struct Uncertainty {
     pub platform_uncertainties: u32,
 }
 
-/// Message-level sensor inertial state. Values are not normalized or converted.
+/// Sensor inertial state. Values are not normalized or converted.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SensorInertialState {
     /// Signed system-time count in nanoseconds; no epoch is inferred.
@@ -73,7 +73,8 @@ pub struct HotRegion {
 /// Candidate header with the full, ordered hot-region collection.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CandidateObjectHeader {
-    /// Number of meaningful entries in the candidate array.
+    /// Reported candidate count. Selects the meaningful fixed-array prefix in
+    /// [`CandidateObjectMessage`], not the vector size in [`CandidateObjectPreProcMessage`].
     pub number_of_cos: u16,
     /// Zero-based frame index within a stack sequence.
     pub stack_frame_index: u16,
@@ -119,6 +120,57 @@ pub struct CandidateObjectMessage {
     /// On receipt its length is exactly `header.number_of_cos`; trailing
     /// storage is not exposed. Entries are not filtered or deduplicated.
     pub candidate_objects: Vec<CandidateObject>,
+}
+
+/// One preprocessed candidate entry, copied without interpreting its measurements.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CandidateObjectPreProc {
+    /// Signed time of validity in nanoseconds; no epoch is inferred.
+    pub system_time_ns: i64,
+    /// Opaque waveband temporal-depth bitfield.
+    pub detection_category: u32,
+    /// Provider's sensor position index, not an index into this message.
+    pub sensor_index: u32,
+    /// Subpixel row and column; no pixel origin is inferred.
+    pub subpixel: RowCol,
+    /// Merged intensity with no inferred units or calibration.
+    pub intensity: f64,
+    /// Sensor-relative line-of-sight XYZ as supplied; not renormalized.
+    pub sensor_relative_unit: Directional,
+    /// Signal-to-interference ratio, with no scale conversion.
+    pub signal_to_interference_ratio: f64,
+    /// Signal-to-noise ratio, with no scale conversion.
+    pub signal_to_noise_ratio: f64,
+    /// Signed 3×3 intensity patch, indexed by row then column.
+    pub candidate_object_with_background: [[i16; 3]; 3],
+    /// Reported clutter, with no inferred scale or units.
+    pub clutter: f64,
+    /// Reported quality; upstream describes 0 to 1 but the value is not clamped or rejected.
+    pub candidate_object_quality: f64,
+    /// Reported signal intensity relative to the threshold, as supplied.
+    pub sir_delta: f64,
+    /// This entry's own inertial state, independent of the message-level state.
+    pub inertial_state: SensorInertialState,
+    /// Whether the provider reports a detection near an obscuration.
+    pub edge: bool,
+    /// Reported azimuth measurement uncertainty, with no inferred units.
+    pub az_sigma: f64,
+    /// Reported elevation measurement uncertainty, with no inferred units.
+    pub el_sigma: f64,
+    /// Reported background-noise statistic used for SIR, not recomputed.
+    pub background_normalizer: f64,
+}
+
+/// Owned inbound PreProc metadata, independent of every native owner.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CandidateObjectPreProcMessage {
+    /// Header and its complete ordered hot-region vector.
+    pub header: CandidateObjectHeader,
+    /// Message-level inertial state.
+    pub inertial_state: SensorInertialState,
+    /// Complete vector in provider order, with duplicates preserved.
+    /// Its length is independent of the hot-region vector and `header.number_of_cos`.
+    pub candidate_object_preprocs: Vec<CandidateObjectPreProc>,
 }
 
 fn copy_directional(raw: sys::AmsMelIrDirectionalV1) -> Directional {
@@ -229,5 +281,87 @@ pub(super) unsafe fn convert_candidate(
         candidate_objects: copy_mapped(candidate_objects, "Track candidate objects", |raw| {
             Ok(copy_candidate_object(raw))
         })?,
+    })
+}
+
+fn copy_candidate_preproc(
+    raw: &sys::AmsMelIrCandidateObjectPreProcV1,
+) -> Result<CandidateObjectPreProc, Error> {
+    let edge = match raw.edge {
+        0 => false,
+        1 => true,
+        other => {
+            return Err(protocol(&format!(
+                "invalid Track PreProc edge flag {other}"
+            )))
+        }
+    };
+    let [a, b, c, d, e, f, g, h, i] = raw.candidate_object_with_background.samples;
+    Ok(CandidateObjectPreProc {
+        system_time_ns: raw.system_time_ns,
+        detection_category: raw.detection_category,
+        sensor_index: raw.sensor_index,
+        subpixel: RowCol {
+            row: raw.subpixel.row,
+            column: raw.subpixel.column,
+        },
+        intensity: raw.intensity,
+        sensor_relative_unit: copy_directional(raw.sensor_relative_unit),
+        signal_to_interference_ratio: raw.signal_to_interference_ratio,
+        signal_to_noise_ratio: raw.signal_to_noise_ratio,
+        candidate_object_with_background: [[a, b, c], [d, e, f], [g, h, i]],
+        clutter: raw.clutter,
+        candidate_object_quality: raw.candidate_object_quality,
+        sir_delta: raw.sir_delta,
+        inertial_state: copy_inertial_state(raw.inertial_state),
+        edge,
+        az_sigma: raw.az_sigma,
+        el_sigma: raw.el_sigma,
+        background_normalizer: raw.background_normalizer,
+    })
+}
+
+// SAFETY: any structurally valid non-empty span must point to initialized
+// elements within a single live allocation for the duration of this call.
+pub(super) unsafe fn convert_preproc(
+    raw: &sys::AmsMelIrCandidateObjectPreProcMessageV1,
+) -> Result<CandidateObjectPreProcMessage, Error> {
+    if raw.hot_regions.size > i32::MAX as usize {
+        return Err(protocol("native Track hot-region span length is too large"));
+    }
+    if raw.candidate_object_preprocs.size > i32::MAX as usize {
+        return Err(protocol("native Track PreProc span length is too large"));
+    }
+    // SAFETY: the caller keeps the selected event backing live through both
+    // copies. checked_span checks pointer shape and the Rust byte-length bound.
+    let (hot_regions, candidate_object_preprocs) = unsafe {
+        (
+            checked_span(
+                raw.hot_regions.data,
+                raw.hot_regions.size,
+                "Track hot-region",
+            )?,
+            checked_span(
+                raw.candidate_object_preprocs.data,
+                raw.candidate_object_preprocs.size,
+                "Track PreProc",
+            )?,
+        )
+    };
+    Ok(CandidateObjectPreProcMessage {
+        header: CandidateObjectHeader {
+            number_of_cos: raw.header.number_of_cos,
+            stack_frame_index: raw.header.stack_frame_index,
+            cfar: raw.header.cfar,
+            validity_flag_bitfield: raw.header.validity_flag_bitfield,
+            tov_utc_ns: raw.header.tov_utc_ns,
+            hot_regions: copy_mapped(hot_regions, "Track hot regions", copy_hot_region)?,
+        },
+        inertial_state: copy_inertial_state(raw.inertial_state),
+        candidate_object_preprocs: copy_mapped(
+            candidate_object_preprocs,
+            "Track PreProc entries",
+            copy_candidate_preproc,
+        )?,
     })
 }

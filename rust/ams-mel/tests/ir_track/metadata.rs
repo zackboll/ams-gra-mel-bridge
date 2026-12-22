@@ -326,6 +326,95 @@ fn registration(case: &str) {
     retired();
 }
 
+fn rich_preproc(stack_frame_index: u16) -> ams_mel_ir::CandidateObjectPreProcMessage {
+    fn xyz(x: f64, y: f64, z: f64) -> Directional {
+        Directional { x, y, z }
+    }
+    fn q(x: f64, y: f64, z: f64, w: f64) -> Quaternion {
+        Quaternion { x, y, z, w }
+    }
+    let entry = |index: u16| -> ams_mel_ir::CandidateObjectPreProc {
+        let step = f64::from(index);
+        let bits = u32::from(index);
+        let offset = i16::try_from(index).unwrap() * 100;
+        CandidateObjectPreProc {
+            system_time_ns: -2_000_000_000_000 - i64::from(index) * 13,
+            detection_category: 0x3333_0000 + bits,
+            sensor_index: 0x4444_0000 + bits,
+            subpixel: RowCol {
+                row: 400.5 + step,
+                column: 900.25 + step,
+            },
+            intensity: 5000.125 + step,
+            sensor_relative_unit: xyz(0.4 + step, -0.5 - step, 0.6 + step),
+            signal_to_interference_ratio: 60.5 + step,
+            signal_to_noise_ratio: -70.75 - step,
+            candidate_object_with_background: [
+                [1000 + offset, -1001 - offset, 1002 + offset],
+                [-1003 - offset, 1004 + offset, -1005 - offset],
+                [1006 + offset, -1007 - offset, 1008 + offset],
+            ],
+            clutter: -80.375 - step,
+            candidate_object_quality: 1.5 + step,
+            sir_delta: -90.625 - step,
+            inertial_state: SensorInertialState {
+                system_time_ns: -3_344_556_677_889_900 - i64::from(index),
+                q_xyzw: q(0.75 + step, -0.8125 - step, 0.875 + step, -0.9375 - step),
+                q_ecef_xyzw: q(-1.0625 - step, 1.125 + step, -1.1875 - step, 1.25 + step),
+                sensor_position: xyz(111111.5 + step, -222222.25 - step, 333333.125 + step),
+                sensor_velocity: xyz(-77.125 - step, 88.25 + step, -99.375 - step),
+                uncertainties: Uncertainty {
+                    sensor_uncertainties: 0xa1b2_c300 + bits,
+                    platform_uncertainties: 0xd4e5_f600 + bits,
+                },
+            },
+            edge: index == 1,
+            az_sigma: 0.03125 + step,
+            el_sigma: -0.015625 - step,
+            background_normalizer: 123.4375 + step,
+        }
+    };
+    CandidateObjectPreProcMessage {
+        header: CandidateObjectHeader {
+            number_of_cos: 3,
+            stack_frame_index,
+            cfar: 2.7183e-6,
+            validity_flag_bitfield: 0x5a3c,
+            tov_utc_ns: -9_988_776_655_443_322,
+            hot_regions: vec![
+                HotRegion {
+                    kind: HotRegionType::Solar,
+                    size: 2001,
+                    top: 2002,
+                    left: 2003,
+                    right: 2004,
+                    bottom: 2005,
+                },
+                HotRegion {
+                    kind: HotRegionType::Mask,
+                    size: 3001,
+                    top: 3002,
+                    left: 3003,
+                    right: 3004,
+                    bottom: 3005,
+                },
+            ],
+        },
+        inertial_state: SensorInertialState {
+            system_time_ns: -5_544_332_211_009_988,
+            q_xyzw: q(0.0625, -0.125, 0.1875, -0.25),
+            q_ecef_xyzw: q(-0.3125, 0.375, -0.4375, 0.5),
+            sensor_position: xyz(7654321.5, -8765432.25, 9876543.125),
+            sensor_velocity: xyz(-44.625, 55.75, -66.875),
+            uncertainties: Uncertainty {
+                sensor_uncertainties: 0xbadf_00d1,
+                platform_uncertainties: 0xfeed_bee2,
+            },
+        },
+        candidate_object_preprocs: vec![entry(0), entry(1)],
+    }
+}
+
 fn mixed_after_parents() {
     let (session, mut track) = fixture("track-preproc-mixed");
     let mut stream = track.open_metadata(4).unwrap();
@@ -338,21 +427,44 @@ fn mixed_after_parents() {
     assert!(stream.is_open());
     let candidate = stream.receive(0).unwrap();
     let snapshot: ams_mel_ir::TrackMetadataEvent = stream.receive(0).unwrap();
-    assert_eq!(
-        stream.receive(0).unwrap(),
-        TrackMetadataEvent::Unsupported(
-            UnsupportedTrackMetadataKind::CandidateObjectPreProcMessage
-        )
-    );
+    let preproc: ams_mel_ir::TrackMetadataEvent = stream.receive(0).unwrap();
     expect_status(stream.receive(0), ErrorKind::StreamStopped);
     counters(&stream, 4, 0, 0);
     stream.close().unwrap();
+    shutdown(5_000).unwrap();
+    fn require_event_traits<T: Clone + std::fmt::Debug + PartialEq + Send + Sync>(_: &T) {}
+    require_event_traits(&preproc);
+    assert_eq!(
+        preproc.clone(),
+        TrackMetadataEvent::CandidateObjectPreProcMessage(rich_preproc(0xc0de))
+    );
     assert_eq!(report, REPORT);
     assert_eq!(
         candidate,
         TrackMetadataEvent::CandidateObjectMessage(rich_candidate(0xbeef))
     );
     assert_eq!(snapshot, TrackMetadataEvent::RequestSystemTrackData(RICH));
+}
+
+fn preproc_capacity() {
+    let (session, mut track) = fixture("track-preproc-overflow");
+    let mut stream = track.open_metadata(2).unwrap();
+    assert_registrations([1, 0, 1, 1]);
+    counters(&stream, 6, 4, 0);
+    for index in 0..2 {
+        assert_eq!(
+            stream.receive(0).unwrap(),
+            TrackMetadataEvent::CandidateObjectPreProcMessage(rich_preproc(index))
+        );
+    }
+    expect_status(stream.receive(0), ErrorKind::Timeout);
+    expect_status(stream.receive(10), ErrorKind::Timeout);
+    counters(&stream, 6, 4, 0);
+    track.close().unwrap();
+    expect_status(stream.receive(0), ErrorKind::StreamStopped);
+    drop(stream);
+    session.close().unwrap();
+    retired();
 }
 
 fn candidate_mock(case: &str) {
@@ -550,6 +662,7 @@ pub(super) fn run(case: &str) {
         "track-metadata-fifo" => fifo(),
         "track-metadata-zero" | "track-metadata-null" => zero_and_null(case),
         "track-metadata-mixed" => mixed_after_parents(),
+        "track-metadata-preproc-capacity" => preproc_capacity(),
         "track-metadata-independent" => independence(),
         _ if case.starts_with("track-metadata-candidate-") => candidate_mock(case),
         "track-metadata-requests" => outstanding_requests(),
@@ -598,6 +711,11 @@ fn track_metadata_registration_results() {
 fn track_metadata_mixed_after_parents() {
     check_child("track-metadata-mixed");
     check_child("track-metadata-example");
+}
+
+#[test]
+fn track_metadata_preproc_capacity() {
+    check_child("track-metadata-preproc-capacity");
 }
 
 #[test]

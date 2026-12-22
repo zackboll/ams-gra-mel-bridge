@@ -1,0 +1,2823 @@
+{
+  "task": "rust-ir-052",
+  "reason": "Expose all published PreProc metadata over the existing v3 Track FIFO and revalidate the existing active candidate conversion and event ownership evidence.",
+  "qualification": "Synthetic compiled mock and focused Rust FFI boundary regressions only; see the qualification commands and results in the task note.",
+  "evidence": "docs/rust-ir-052-track-preproc-metadata.md",
+  "changes": [
+    {
+      "layer": "rust",
+      "id": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "public": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+        "symbol": "open_metadata",
+        "dispatch": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+        "abi": "ams_mel_ir_track_metadata_open",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "task": "docs/rust-ir-052-track-preproc-metadata.md",
+        "limit": "Optional PreProc registration uses the shared one-shot Track FIFO only. It cannot be registered independently and NotSupported is not separately observable. Other registration failures can prevent receiver publication."
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "public": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+        "symbol": "open_metadata",
+        "dispatch": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+        "abi": "ams_mel_ir_track_metadata_open",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "task": "docs/rust-ir-051-candidate-object-metadata.md",
+        "limit": "Native one-shot shared FIFO registers candidate only if advertised and refuses Open on any advertised failure. No independent candidate registration; later registration failure can prevent receiver publication."
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "public": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+        "symbol": "open_metadata",
+        "dispatch": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+        "abi": "ams_mel_ir_track_metadata_open",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "task": "docs/rust-ir-049-track-metadata-foundation.md",
+        "limit": "Shared one-shot Track FIFO only. RequestSystemTrackData cannot be registered independently and optional NotSupported is not separately observable. All delivered metadata families share the same queue capacity."
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "public": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+        "symbol": "open_metadata",
+        "dispatch": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+        "abi": "ams_mel_ir_track_metadata_open",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "task": "docs/rust-ir-050-track-report.md",
+        "limit": "Required report registration is part of the one-shot shared FIFO only; failure of any subsequent registration prevents publishing the receiver even after the report registration succeeded. No independent report registration."
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)"
+      },
+      "audit": {
+        "contract": "Owns the complete header with its hot-region vector, message navigation and independently sized ordered PreProc vector, including duplicates.",
+        "limitations": "Inbound snapshots only; no provider mutation, units inference or numeric normalization.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "nested": [
+          "ir:type:ams::iface::irmel::CandidateObjectHeader",
+          "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+          "ir:type:ams::iface::irmel::SensorInertialState"
+        ],
+        "public": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "symbol": "CandidateObjectPreProcMessage",
+        "conversion": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "probe": "mixed_after_parents",
+        "facets": {
+          "5588c286f9093e89267b": {
+            "state": "represented",
+            "target": "header"
+          },
+          "ac9b58acb19274f0dfa2": {
+            "state": "represented",
+            "target": "inertial_state"
+          },
+          "254ab9e5aba4863d6b6b": {
+            "state": "represented",
+            "target": "candidate_object_preprocs"
+          },
+          "0d79184970ac5b346fb8": {
+            "state": "represented",
+            "target": "header"
+          },
+          "f4c6cdb9e300a27edd3b": {
+            "state": "represented",
+            "target": "inertial_state"
+          },
+          "487e8412dfb31562517e": {
+            "state": "represented",
+            "target": "candidate_object_preprocs"
+          }
+        }
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)"
+      },
+      "audit": {
+        "contract": "All 17 published fields including the complete signed row-major 3-by-3 patch, Boolean and independent per-entry navigation.",
+        "limitations": "Inbound snapshots only; no provider mutation, units inference or numeric normalization.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "nested": [
+          "ir:type:ams::iface::irmel::IR_Directional",
+          "ir:type:ams::iface::irmel::RowCol",
+          "ir:type:ams::iface::irmel::SensorInertialState"
+        ],
+        "public": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "symbol": "CandidateObjectPreProc",
+        "conversion": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "probe": "mixed_after_parents",
+        "facets": {
+          "abb12b7dcd8991e2f617": {
+            "state": "represented",
+            "target": "system_time_ns"
+          },
+          "3839f90e16ef17a7fe6b": {
+            "state": "represented",
+            "target": "system_time_ns"
+          },
+          "5aa2829204ea1a446a58": {
+            "state": "represented",
+            "target": "detection_category"
+          },
+          "3c5dffa4737e5be948da": {
+            "state": "represented",
+            "target": "detection_category"
+          },
+          "de1b71f9c9abcf201b49": {
+            "state": "represented",
+            "target": "sensor_index"
+          },
+          "831241ae7064187291d2": {
+            "state": "represented",
+            "target": "sensor_index"
+          },
+          "36cd785361de867f0adc": {
+            "state": "represented",
+            "target": "subpixel"
+          },
+          "1cbd61a5d4cf8963ae8e": {
+            "state": "represented",
+            "target": "subpixel"
+          },
+          "199bac03e62ce07ccfa1": {
+            "state": "represented",
+            "target": "intensity"
+          },
+          "4b849e1f0fb886a8f2c8": {
+            "state": "represented",
+            "target": "intensity"
+          },
+          "16625e8b8d32aa4f090f": {
+            "state": "represented",
+            "target": "sensor_relative_unit"
+          },
+          "20d39a406a5775613533": {
+            "state": "represented",
+            "target": "sensor_relative_unit"
+          },
+          "eaae653f8b8eed4457ae": {
+            "state": "represented",
+            "target": "signal_to_interference_ratio"
+          },
+          "e21c652a55620a7d6f42": {
+            "state": "represented",
+            "target": "signal_to_interference_ratio"
+          },
+          "b48dfcd05f3c2f3c40f1": {
+            "state": "represented",
+            "target": "signal_to_noise_ratio"
+          },
+          "4439e6652538fc21745b": {
+            "state": "represented",
+            "target": "signal_to_noise_ratio"
+          },
+          "c918ea0d8f69992c52af": {
+            "state": "represented",
+            "target": "candidate_object_with_background"
+          },
+          "1681aabda0f9e5605f70": {
+            "state": "represented",
+            "target": "candidate_object_with_background"
+          },
+          "8e32b6203675f0c9b246": {
+            "state": "represented",
+            "target": "clutter"
+          },
+          "bb2d617d5f96d79b18bb": {
+            "state": "represented",
+            "target": "clutter"
+          },
+          "144b1c1cef2a43c79d58": {
+            "state": "represented",
+            "target": "candidate_object_quality"
+          },
+          "847d0a40e46223e7abac": {
+            "state": "represented",
+            "target": "candidate_object_quality"
+          },
+          "ddc3275f0643d97b1b0b": {
+            "state": "represented",
+            "target": "sir_delta"
+          },
+          "e733f4777ef8586521bb": {
+            "state": "represented",
+            "target": "sir_delta"
+          },
+          "4122c5507ce6af90fff4": {
+            "state": "represented",
+            "target": "inertial_state"
+          },
+          "d29fbdf1ecb641c4d6b7": {
+            "state": "represented",
+            "target": "inertial_state"
+          },
+          "afe2a8297515123c151d": {
+            "state": "represented",
+            "target": "edge"
+          },
+          "f07884236ec5066d73ac": {
+            "state": "represented",
+            "target": "edge"
+          },
+          "b96a71742bd46a6d5894": {
+            "state": "represented",
+            "target": "az_sigma"
+          },
+          "f851da3155d7d4bd96f5": {
+            "state": "represented",
+            "target": "az_sigma"
+          },
+          "1ebad239503b318a3194": {
+            "state": "represented",
+            "target": "el_sigma"
+          },
+          "d12387904131b12a686c": {
+            "state": "represented",
+            "target": "el_sigma"
+          },
+          "1be14d873f81cc47f65c": {
+            "state": "represented",
+            "target": "background_normalizer"
+          },
+          "753ae876a54bc4ea2926": {
+            "state": "represented",
+            "target": "background_normalizer"
+          }
+        }
+      }
+    },
+    {
+      "layer": "rust",
+      "id": "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "via": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)"
+      },
+      "audit": {
+        "contract": "All four published hot-region types with exact discriminants through the owned candidate span; unknown values reject.",
+        "limitations": "Inbound mock-profile projection; no mutable provider object, independent registration, or real-provider claim.",
+        "operation": "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "nested": [],
+        "public": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "symbol": "HotRegionType",
+        "conversion": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+        "test": "rust/ams-mel/tests/ir_track/metadata.rs",
+        "probe": "mixed_after_parents",
+        "facets": {
+          "2c39d57ae27f956c352b": {
+            "state": "represented",
+            "target": "Invalid"
+          },
+          "88364a1a3f079f2c8eb5": {
+            "state": "represented",
+            "target": "Flare"
+          },
+          "abb677b41435c3dc9bce": {
+            "state": "represented",
+            "target": "Solar"
+          },
+          "d5105a8c8b5d619bd625": {
+            "state": "represented",
+            "target": "Mask"
+          }
+        },
+        "enum": {
+          "field": "kind",
+          "converter": "copy_hot_region",
+          "test": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+          "alternatives": "candidate_prefix_and_float_bits",
+          "unknown": "candidate_conversion_releases_the_event",
+          "unknown_fixture": "candidate_view",
+          "upstream_prefix": "HOTREGIONTYPE_",
+          "regression": "track_candidate_span"
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_candidate_background_v1",
+      "sha256": "55121016baa1890233aea209c5cf7a1e2c4b97200a6c6ce69764ab488023143b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_candidate_object_header_v1",
+      "sha256": "45cfefc3f09fcc9cf216cf263b5e1f3f28b220d874fd48b8e08a94097adce24e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_candidate_object_preproc_message_v1",
+      "sha256": "f4ffab988ddb77727dcd6d124a3965d6c97fe7ad016bbc3533df09e5720c43a1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_candidate_object_preproc_span_v1",
+      "sha256": "d558d0c5d0716ea4a5e6624efc9bbc83fb76067ef37425a7caaa6a1a9a064683",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_candidate_object_preproc_v1",
+      "sha256": "4b3967fcca1061d67d9e424cf7cfdd4cd521b4bda2af3b3428a4862ddc591d1b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_hot_region_span_v1",
+      "sha256": "b2e16c20d8f44d58448592d21e71bc874d25e7a358d586b1d198ca682686ac7f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_hot_region_v1",
+      "sha256": "d92d293e8b63bc0603339c6e70d6b0c2446b63394281688e46cf1abdb651c96f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_sensor_inertial_state_v1",
+      "sha256": "b830659a6c366b1b5484bbe191834628e09ee2e072f4542fbe44001905ab9e6c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_close",
+      "sha256": "4f6b4c6aa0db7d2dd0a03690aaba5e09670bc40424c69e1f4fabb1fcd65a1037",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_event_close",
+      "sha256": "be77acb78ca2a720cfbab13305995906de01957a3b9894cec09b05ed5b4a6e31",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_event_v1",
+      "sha256": "faa078372e70187e061b4fa7ccdcc1b0d4ec7a42c8f283b91eabbbbf63455479",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_event_v2",
+      "sha256": "6c97f917dc05d5742f562327a02edfb4b8756ab55c67c18573c0ab9c688bf780",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_event_v3",
+      "sha256": "deafa66ed6d57444a3165b6790d9e1d04462f93aec97cd7917bceb4a4740aa99",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_event_view_v3",
+      "sha256": "a8847eca8a449623b0cbf7c6f266f2a483687f30fef94ecfcd4e1c02cc177748",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_get_counters",
+      "sha256": "7d28e870eb8687a64b9b2f784593d91e042e820c57b934b77dd5310253016dd5",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_open",
+      "sha256": "3ca74dcc669b0ca302316d52fc4bf4e62b377e7f7f5e090e75086a6aea7e8532",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_track_metadata_receive",
+      "sha256": "2ef3ba27a6b38067c4ff2600ebfdbfacb0fcda8b04809eb187a05d29760addf7",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_metadata_event_view_v3",
+      "sha256": "41dd7fec85214cd2d8379cdab88380e5f2c1f3149044701da6eb5bc389aaf60a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.copy_candidate_preproc",
+      "sha256": "40f426537fd6a777c43cf99694fa0a10cacc57c4859b1e0b88bf6a22f837f447",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.copy_candidate_preproc_message",
+      "sha256": "6e7ecf5011974f857c1d2125cb052a601481ca9fe68356a754df7cf7be631ffa",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "namespace.copy_hot_regions",
+      "sha256": "c73563c374fcddfebee86cdba945c777062f4dfe901b305d40ace0615ec58873",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.MockTrackChannel",
+      "sha256": "d7d67aa2e54a1f1eabeb207789835edfddf7f5e05111a380c120fd372a14d748",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.rich_candidate_object_message",
+      "sha256": "73b736f7703551a2a97893a06dd27851bf8ff87d39dcd0bacf7a431707f716ef",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.rich_candidate_preproc_message",
+      "sha256": "0a3d704a2d17b782e32ef98098e8c0b4a6be6ca188aba084335c17a74bd8e198",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.rich_request_system_track_data",
+      "sha256": "4e0cefaa10d39c0ab2aeabf5a158d9fc68928e54213501aaa7433d3507d08792",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.rich_track_report",
+      "sha256": "8d3e135cbc5386126f541355e47fdf449823b30440ee2d3c852c8957d08529a1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/examples/track_metadata.rs",
+      "unit": "file",
+      "sha256": "246359fcf8f37b94eeb4a19de8fd33303e71ab6668dad4fad129d1c08a7ce807",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "@context",
+      "sha256": "00517bd2dc7d022ba120d023f1d5a49f21a3c434150a2edb30f6614c4d0576c1",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "@context",
+      "sha256": "080bf744a995f0db486c77f54dd6425eed4c255953339c16c80c2f6e27f982d5",
+      "affected": [
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "convert_event",
+      "sha256": "c052314b31754c1279bbb43fc2110abcf0b9aa32c8c6c5514010174d24e269f3",
+      "affected": [
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "impl TrackChannel.open_metadata",
+      "sha256": "499ed061e5e4f34f016e9b84f71d4c3e3b757d22d2a863fb5abb9738d5b84e60",
+      "affected": [
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "impl TrackMetadataStream.close",
+      "sha256": "0a2132d85567d8013f04140873bb7819ac3600e6542658fc6e1b5672ad7a618f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "impl TrackMetadataStream.counters",
+      "sha256": "f06dd934f4ec4282ecf9f748d53165154698a835ae8a05942e458a256bb00f73",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "impl TrackMetadataStream.live",
+      "sha256": "1ad969b1b9590cb4104b23c224d9c741bd5a0f68ed5cf11d8e30d858eaa185ce",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "impl TrackMetadataStream.receive",
+      "sha256": "6533735fd313893418b83245a6a0a96a1881afffe69ad2ff391f951655532835",
+      "affected": [
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "open_with",
+      "sha256": "e4d376f1449b2874be9db246612dbd48c229c10b93b8ad42b66b8349fa139d0b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata.rs",
+      "unit": "receive_with",
+      "sha256": "8448c66e11d617af1262bce938a325091469201790060524ae744782e91cdd65",
+      "affected": [
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "@context",
+      "sha256": "1cdf6b1deb510956069159776d6240c0e7bb33d461f2e9eb15dc423957395316",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "convert_candidate",
+      "sha256": "b26d055cee20fd5f317dcfdd66dd393ed8bc42485db333eea312e9b29b4f8826",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "convert_preproc",
+      "sha256": "af10bca4849e16b14287011bd34dad33de18aa029e8d811ebbfd2cc9c9195c91",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "copy_candidate_object",
+      "sha256": "d60dd450ddbb9147c07d7abf5bc83a3674d68bf3f41ad5add14524e6af06d9b3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "copy_candidate_preproc",
+      "sha256": "d66d8e4641b25003fc43b8ca2125fe6db9c4554f5ce4d53df244a32ef8107d53",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "copy_directional",
+      "sha256": "87a4e52f10fd7fcb3d50eb1dfff82f6282c1699ae581feabd76b58a63a9fdf6d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "copy_hot_region",
+      "sha256": "253d6e0e592350536777a5fa455c8dedc94ca0c88c9a258b25ea3fee0b383fa8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "copy_inertial_state",
+      "sha256": "6efa58956ab9cdc680774731f81696685b697cbbab400bc22513ffb1321ff193",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/candidate.rs",
+      "unit": "copy_quaternion",
+      "sha256": "813b8984e89e3fadf0afde3fa6f95f1e7a3fdd2d09a4dbf8b9c949a7b5c8c118",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "@context",
+      "sha256": "05883e81ee02fc12bcf2c661edc8507e45b67e14ea3bc3381cdea066b08f2869",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "candidate_conversion_releases_the_event",
+      "sha256": "5d211095521420629f370b09cdf36ed0b5808943bda2cfa6f43f20809afb7976",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "candidate_prefix_and_float_bits",
+      "sha256": "0c4be80c49bf95ee25add3bd536575eb0cd4e11fa4a2b13c4809a543c7ee37fb",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "candidate_view",
+      "sha256": "dbe9cfcb5778762794c6d59db6c4686d2acdf7659c4025fe326866ed57fcc695",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "consume",
+      "sha256": "f89640d617bbccd074ec4fed93f5389c56386608888de154f1961205bd70c0bd",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "diagnostic",
+      "sha256": "87721ef63918c1b8bef6c340352a52ef972678f0bec1d5e9b16922710574d9d1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "exact_integer_extrema",
+      "sha256": "9fe3f911a5bd3c6b24d15fba4a5ce30ef2b6c28227157c675b6be4eed40ef452",
+      "affected": [
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "malformed_report_view",
+      "sha256": "5d827cae9a6b54d804602321ebef2cb77e186c90392854e7a899fcd3aded524f",
+      "affected": [
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "preproc_conversion_releases_the_event",
+      "sha256": "dc533460f0b19c12a1dd106449a4ef45758007efa72d5fb5ad93b62eabbadec0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "preproc_independent_spans_and_boundaries",
+      "sha256": "c6bbe3a43db4361ee2ee257f796127648750b265844276d9286cc9a676eb93e4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "preproc_view",
+      "sha256": "7639c0145f7c579f942caa08c3ce00f1e807dbc1bad4146569d4926892c0f806",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "releases",
+      "sha256": "03be8e9ea3f582913089c43dca808ff0139c4bf12264aece310aa0a897c1886a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track/metadata/tests.rs",
+      "unit": "unknown_view",
+      "sha256": "65e73d96001f8d1ce13079a50970e1242013142ae19ebe5a0bd51c7676bbbc73",
+      "affected": [
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "@context",
+      "sha256": "a8572bf06640e4a3016269117e20b7961a187d891988fb39a233001c29ccf272",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "call_with_diagnostic",
+      "sha256": "c0d22cbea068ee9daac9703bda21b8b249a0629c706156e972fc24156b8e970a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "checked_span",
+      "sha256": "36c4f2859ae3c2286eccbea023c3731f11fabd15510d8bc30226599b3dc14657",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "copy_mapped",
+      "sha256": "bc6b5c6bebde6aed4e31fea0ead3095ff651a2cac7313e08ff587511a0121ce6",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "protocol",
+      "sha256": "027c4ed1dddbbc4a1d2ef5c2340b1bb6096ede29fd363dde5f48577fec8c92d8",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "reserve_owned",
+      "sha256": "5bd33af91e44aec44bc20d782d028b15a61a96fd5811f5a7e28f1c9d139dbc6e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/metadata_owner.rs",
+      "unit": "@context",
+      "sha256": "0c31e742816d5146ebabcf1813dadf5761a4dcff0aeba88fc105ae75b717ed7e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/metadata_owner.rs",
+      "unit": "impl<T> Drop for Owned<T>.drop",
+      "sha256": "daaba968edf5524f9099cd0aeb973af4e8cecb7bd3d18f0e8443035ef33824cd",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/metadata_owner.rs",
+      "unit": "impl<T> Owned<T>.empty",
+      "sha256": "7f6fdbd3dba5c794453dca297676dc03a41d8570b6c6acfb9601a35a949c8f6f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/metadata_owner.rs",
+      "unit": "impl<T> Owned<T>.is_open",
+      "sha256": "cb9ae0120fb720fb938a57005ba08c4d6cfae7bbc9351c9bc10d16192b4aaecc",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/metadata_owner.rs",
+      "unit": "impl<T> Owned<T>.release",
+      "sha256": "c7fcd5dbb881bbe6ab99d2a05c7dfd5669e26bcef0aab80bbb90767327169da7",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HOT_REGION_FLARE",
+      "sha256": "9b96feed071a895e1e578d82eea63cc9868caf0e3d35410ec8412c508179b822",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_HOT_REGION_FLARE": "f4bdeb46f6b16c72c715e8ca276c01931b444d4ca6227c8b1f8d5d2f7e4dffda"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HOT_REGION_INVALID",
+      "sha256": "9ef0174a1250943728d43e3ae4650e30266feae6e7452153b1bec00318d362ce",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_HOT_REGION_INVALID": "18ec5560b9cab223736f337625b8c2804a749a04cfbfbc22ab778e7cf2ac4aec"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HOT_REGION_MASK",
+      "sha256": "00eec9b4c01dc5c638969c65d8f966404dcd50d33a2119937029fa8b15eb735a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_HOT_REGION_MASK": "024a7fb619604115077e0da7381014715f14fb7d10c312400b742a40d5794cb6"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HOT_REGION_SOLAR",
+      "sha256": "6d8f1e9e913100a5b46d52e4b1699b77754759f60742facf781c5fa7169eeac1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_HOT_REGION_SOLAR": "48651832730f6f6623a08b4a8029d50ef3183151fe6d783a27e837f29336b4b2"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_MAX_CANDIDATE_OBJECTS",
+      "sha256": "9aae5f10dbc68e3a9f2555bacd396c92e3142bfe284f557f948e49e0819a394e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_MAX_CANDIDATE_OBJECTS": "d3fb66c11b4d7851d16581e27328b98022455181b6191b9b72e97ceea6303a53"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE",
+      "sha256": "bebe438829fc51a0d35cd8495e41abcd8c92370cb046f837213fe55fce59e840",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_MESSAGE": "26e0e704a2d3c37c999e87ae88dc38fd542866dbb9e3e9a342baaf1dce202e3e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_PREPROC_MESSAGE",
+      "sha256": "1b83ca6ff3ccdee3519d1066266af4b14b64ca4daee4940bb928dff429f8db39",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_METADATA_CANDIDATE_OBJECT_PREPROC_MESSAGE": "4fa8dc6abd204b7841a4a32cf6f15538583ff36411da4056facd7aea215d1575"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT",
+      "sha256": "e34a5b9bac89187602dbe0065c6b937f1488746f0c2d1f0d6813becb46a12944",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_METADATA_IRST_TRACK_REPORT": "14c688a2b9d616c37fe615e23d33ab8b2deac2730e3652bc42f875f9a8d7dbee"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_TRACK_METADATA_REQUEST_SYSTEM_TRACK_DATA",
+      "sha256": "271f723adfbe66e502b8a290054bea2e89cb1adf37eba6d94aa223f7f9ef8dc9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AMS_MEL_IR_TRACK_METADATA_REQUEST_SYSTEM_TRACK_DATA": "ec4be6347542261b5f8dad9d6c24471e80fcb3967cb8f6c0fde6d3f3fefd6e50"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_OK",
+      "sha256": "598c4cd81db4e4901da76caeb27592ced2e0f44ca5296bda4fbc6cfa0afdc412",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AMS_MEL_OK": "be8fe8029ab416baaf3b2a80e2fc1395a8c43901974b5162b58efe71f0491f23",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrC2MetadataCountersV1",
+      "sha256": "855729c3e2a100b9065d722652d94b910b054bb2c0431a3034f8355aad0410c6",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "dependencies": {
+        "AmsMelIrC2MetadataCountersV1": "19adece5083fedcf56b34d7cf34dc4ba6c8e3420e27b38b456abfe51a52467a9"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrCandidateBackgroundV1",
+      "sha256": "c34175dc4bddcdd087efdec09e89203b2f7e531996e59f42b2f588311649f95e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateBackgroundV1": "359717c98216f964049db0779a1245369a7d8171a63c2f0767d39eaa9c114a66"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrCandidateObjectMessageV1",
+      "sha256": "e3f654935c43c9dd0e4a07994cb445186658242606a40d688e8e21dae8234377",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateObjectHeaderV1": "0f3dfe254262086b634c006a77610ad309745f5ec6d78c66e16b405b68b7ace2",
+        "AmsMelIrCandidateObjectMessageV1": "352feb000f2382d797ccc0c3c8af2fcbb83ba5463b8f05b931e77687a785b23d",
+        "AmsMelIrCandidateObjectSpanV1": "1f79e9084129b392ca7ff745e9d411716fed1abaf1e16834b49fbfe70b673c49",
+        "AmsMelIrCandidateObjectV1": "5103ad683b0361e6f2380c0c71b149e7066dcf3055c82f31de59b1fbb55cf6e5",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrHotRegionSpanV1": "de42b137b94974dce1602a319dcc4d7476d724d6aae76bbe724cbc2fa2872f7a",
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrCandidateObjectPreProcMessageV1",
+      "sha256": "69a0daf35417f6bcb4a51f281bf81bb66911456592c0bc3a1da300a322bc939a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateBackgroundV1": "359717c98216f964049db0779a1245369a7d8171a63c2f0767d39eaa9c114a66",
+        "AmsMelIrCandidateObjectHeaderV1": "0f3dfe254262086b634c006a77610ad309745f5ec6d78c66e16b405b68b7ace2",
+        "AmsMelIrCandidateObjectPreProcMessageV1": "7642b24a0df690d3fc14d4c58c449cbf0cb316263ae6af95d66b2bb8fcef9c57",
+        "AmsMelIrCandidateObjectPreProcSpanV1": "431909937c7636e427340b98b0a9e2827a0c0e2d659c7ee553ba9334b0fce62f",
+        "AmsMelIrCandidateObjectPreProcV1": "68a83712e6a799ac94e2239d122c131faae13f8e8c37dc6a38e1dea00d1c6e37",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrHotRegionSpanV1": "de42b137b94974dce1602a319dcc4d7476d724d6aae76bbe724cbc2fa2872f7a",
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrCandidateObjectPreProcV1",
+      "sha256": "9907de600a4dc888d26970434535b62ff98643b16481dfb3ace1603c0a9d3503",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateBackgroundV1": "359717c98216f964049db0779a1245369a7d8171a63c2f0767d39eaa9c114a66",
+        "AmsMelIrCandidateObjectPreProcV1": "68a83712e6a799ac94e2239d122c131faae13f8e8c37dc6a38e1dea00d1c6e37",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrCandidateObjectV1",
+      "sha256": "f8de78b341fcc628b98cd23fd917aefc114a8178453cf438b8ba50b46b6ef7cc",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateObjectV1": "5103ad683b0361e6f2380c0c71b149e7066dcf3055c82f31de59b1fbb55cf6e5",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrDirectionalV1",
+      "sha256": "900528471c1b5a5a3973c933c7fbb97020c535be83bdaef4d628451667b29e98",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "dependencies": {
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrHotRegionV1",
+      "sha256": "3059e7c3d3fcc0a4ff787c8c184b756e70c49022c30f971a32c88ea23b4a1d48",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrQuaternionV1",
+      "sha256": "525da341937ba442d9d00ad4bb7a9edaae3f6968f19c0b1d1545332f5b532b7b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "dependencies": {
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrRequestSystemTrackDataV1",
+      "sha256": "254a5a79a3e3a2f30e055b5619ec881d8a274df181274ffcbce88fdcc14f5bb9",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "dependencies": {
+        "AmsMelIrRequestSystemTrackDataV1": "70bdf30e36b3655654a9832be56f4db6a390dbec0d029e1d5fd2b2ec500786f5"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrSensorInertialStateV1",
+      "sha256": "e579e3b7e4d8cb4af337ed7613ce7c8cf8802063e909793e5a8c75ad8d13456f",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackMetadata",
+      "sha256": "ce6b45f06976d5405ccb22b9eb054dd0bbb3991bbf478e4e535a361c3c24d966",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "dependencies": {
+        "AmsMelIrTrackMetadata": "95c321a14d7b07763f97e0b096214e7f424598e6be3f954bbe2154f2de3c85d6"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackMetadataEvent",
+      "sha256": "61c8f0810990f670049be9187ffd4adeff6943d7392ecc0d736be982622062b3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AmsMelIrTrackMetadataEvent": "3b34a1266cfd3188e61f2c524c0c0f70c380b48e37ec92c31a27d5ed5213d617"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackMetadataEventV1",
+      "sha256": "952a60f6cdf6be76bca81f0d67134075828a06f22da45f9958f2531947c5c5fa",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AmsMelIrRequestSystemTrackDataV1": "70bdf30e36b3655654a9832be56f4db6a390dbec0d029e1d5fd2b2ec500786f5",
+        "AmsMelIrTrackMetadataEventV1": "a0aa14ab47e358f39c9e5ad6f175650a3138db13ef893fb6704680a4645f6805",
+        "AmsMelIrTrackReportV1": "f8d7bed8c803ab2e49380ce23f1f98432ccc03fff2d23d65137d3721bdfb428a",
+        "AmsMelNorthEastDownV1": "3f4e1e215dc88f4170a95f3421c6ca7c25a1735b89a084d667d0c4557bcdaff4"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackMetadataEventV2",
+      "sha256": "523d2b2986d963b35e10c899070581feeecde2f88b8fcf6c710267fedb17f0ba",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateObjectHeaderV1": "0f3dfe254262086b634c006a77610ad309745f5ec6d78c66e16b405b68b7ace2",
+        "AmsMelIrCandidateObjectMessageV1": "352feb000f2382d797ccc0c3c8af2fcbb83ba5463b8f05b931e77687a785b23d",
+        "AmsMelIrCandidateObjectSpanV1": "1f79e9084129b392ca7ff745e9d411716fed1abaf1e16834b49fbfe70b673c49",
+        "AmsMelIrCandidateObjectV1": "5103ad683b0361e6f2380c0c71b149e7066dcf3055c82f31de59b1fbb55cf6e5",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrHotRegionSpanV1": "de42b137b94974dce1602a319dcc4d7476d724d6aae76bbe724cbc2fa2872f7a",
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrRequestSystemTrackDataV1": "70bdf30e36b3655654a9832be56f4db6a390dbec0d029e1d5fd2b2ec500786f5",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrTrackMetadataEventV1": "a0aa14ab47e358f39c9e5ad6f175650a3138db13ef893fb6704680a4645f6805",
+        "AmsMelIrTrackMetadataEventV2": "94c314edff9257c95ffa7f789c599d55bf014ccf0676837a8a9b142e813a8b27",
+        "AmsMelIrTrackReportV1": "f8d7bed8c803ab2e49380ce23f1f98432ccc03fff2d23d65137d3721bdfb428a",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222",
+        "AmsMelNorthEastDownV1": "3f4e1e215dc88f4170a95f3421c6ca7c25a1735b89a084d667d0c4557bcdaff4"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackMetadataEventV3",
+      "sha256": "0225f3ab4bc7f0f02f1fa4bc841b31c7a2fd203c68f9e613abc093ce1d44202b",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateBackgroundV1": "359717c98216f964049db0779a1245369a7d8171a63c2f0767d39eaa9c114a66",
+        "AmsMelIrCandidateObjectHeaderV1": "0f3dfe254262086b634c006a77610ad309745f5ec6d78c66e16b405b68b7ace2",
+        "AmsMelIrCandidateObjectMessageV1": "352feb000f2382d797ccc0c3c8af2fcbb83ba5463b8f05b931e77687a785b23d",
+        "AmsMelIrCandidateObjectPreProcMessageV1": "7642b24a0df690d3fc14d4c58c449cbf0cb316263ae6af95d66b2bb8fcef9c57",
+        "AmsMelIrCandidateObjectPreProcSpanV1": "431909937c7636e427340b98b0a9e2827a0c0e2d659c7ee553ba9334b0fce62f",
+        "AmsMelIrCandidateObjectPreProcV1": "68a83712e6a799ac94e2239d122c131faae13f8e8c37dc6a38e1dea00d1c6e37",
+        "AmsMelIrCandidateObjectSpanV1": "1f79e9084129b392ca7ff745e9d411716fed1abaf1e16834b49fbfe70b673c49",
+        "AmsMelIrCandidateObjectV1": "5103ad683b0361e6f2380c0c71b149e7066dcf3055c82f31de59b1fbb55cf6e5",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrHotRegionSpanV1": "de42b137b94974dce1602a319dcc4d7476d724d6aae76bbe724cbc2fa2872f7a",
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrRequestSystemTrackDataV1": "70bdf30e36b3655654a9832be56f4db6a390dbec0d029e1d5fd2b2ec500786f5",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrTrackMetadataEventV1": "a0aa14ab47e358f39c9e5ad6f175650a3138db13ef893fb6704680a4645f6805",
+        "AmsMelIrTrackMetadataEventV2": "94c314edff9257c95ffa7f789c599d55bf014ccf0676837a8a9b142e813a8b27",
+        "AmsMelIrTrackMetadataEventV3": "f581e2c49648f3419782a0c9c89eeb00c3e0d1477623a92ea37ce6c669eb024f",
+        "AmsMelIrTrackReportV1": "f8d7bed8c803ab2e49380ce23f1f98432ccc03fff2d23d65137d3721bdfb428a",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222",
+        "AmsMelNorthEastDownV1": "3f4e1e215dc88f4170a95f3421c6ca7c25a1735b89a084d667d0c4557bcdaff4"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrackReportV1",
+      "sha256": "98b82803268b80527df05ef27f5dd7d10f55dc62e91a6eba767c2864e4bdfb85",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "dependencies": {
+        "AmsMelIrTrackReportV1": "f8d7bed8c803ab2e49380ce23f1f98432ccc03fff2d23d65137d3721bdfb428a",
+        "AmsMelNorthEastDownV1": "3f4e1e215dc88f4170a95f3421c6ca7c25a1735b89a084d667d0c4557bcdaff4"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_metadata_close",
+      "sha256": "cb212744eeda9023bce1f94a7b47ca828201ff6b5804321321706027e9872c7e",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "dependencies": {
+        "AmsMelIrTrackMetadata": "95c321a14d7b07763f97e0b096214e7f424598e6be3f954bbe2154f2de3c85d6",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_metadata_close": "7195f2ddff9d2fb44a59dda186130698c349e4e8f0c794753ffa47e314afbc35"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_metadata_event_close",
+      "sha256": "6051f16d9d1505f4d37eb80a1e32bfab07fe94b9bd2f053a182fc9501acf83ca",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AmsMelIrTrackMetadataEvent": "3b34a1266cfd3188e61f2c524c0c0f70c380b48e37ec92c31a27d5ed5213d617",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_metadata_event_close": "f39c780d035d85cbafd2a6cae662d852fcc0f1d3a73a970df9e10bba1f43bba8"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_metadata_event_view_v2",
+      "sha256": "fa2f826a5ffc54871ecebd275959cf2a576c7d32222b4ca7bf36b4d602069085",
+      "affected": [
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateObjectHeaderV1": "0f3dfe254262086b634c006a77610ad309745f5ec6d78c66e16b405b68b7ace2",
+        "AmsMelIrCandidateObjectMessageV1": "352feb000f2382d797ccc0c3c8af2fcbb83ba5463b8f05b931e77687a785b23d",
+        "AmsMelIrCandidateObjectSpanV1": "1f79e9084129b392ca7ff745e9d411716fed1abaf1e16834b49fbfe70b673c49",
+        "AmsMelIrCandidateObjectV1": "5103ad683b0361e6f2380c0c71b149e7066dcf3055c82f31de59b1fbb55cf6e5",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrHotRegionSpanV1": "de42b137b94974dce1602a319dcc4d7476d724d6aae76bbe724cbc2fa2872f7a",
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrRequestSystemTrackDataV1": "70bdf30e36b3655654a9832be56f4db6a390dbec0d029e1d5fd2b2ec500786f5",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrTrackMetadataEvent": "3b34a1266cfd3188e61f2c524c0c0f70c380b48e37ec92c31a27d5ed5213d617",
+        "AmsMelIrTrackMetadataEventV1": "a0aa14ab47e358f39c9e5ad6f175650a3138db13ef893fb6704680a4645f6805",
+        "AmsMelIrTrackMetadataEventV2": "94c314edff9257c95ffa7f789c599d55bf014ccf0676837a8a9b142e813a8b27",
+        "AmsMelIrTrackReportV1": "f8d7bed8c803ab2e49380ce23f1f98432ccc03fff2d23d65137d3721bdfb428a",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222",
+        "AmsMelNorthEastDownV1": "3f4e1e215dc88f4170a95f3421c6ca7c25a1735b89a084d667d0c4557bcdaff4",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_metadata_event_view_v2": "c32a7c9e211efef1a61e1bf4950f63909c0605a678e5948ae0e4cd68417e617e"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_metadata_event_view_v3",
+      "sha256": "3c2989582d66dd057f014ed526b31c9c9c5f7b4dbf8c458308f77523e0476a0a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ],
+      "dependencies": {
+        "AmsMelIrCandidateBackgroundV1": "359717c98216f964049db0779a1245369a7d8171a63c2f0767d39eaa9c114a66",
+        "AmsMelIrCandidateObjectHeaderV1": "0f3dfe254262086b634c006a77610ad309745f5ec6d78c66e16b405b68b7ace2",
+        "AmsMelIrCandidateObjectMessageV1": "352feb000f2382d797ccc0c3c8af2fcbb83ba5463b8f05b931e77687a785b23d",
+        "AmsMelIrCandidateObjectPreProcMessageV1": "7642b24a0df690d3fc14d4c58c449cbf0cb316263ae6af95d66b2bb8fcef9c57",
+        "AmsMelIrCandidateObjectPreProcSpanV1": "431909937c7636e427340b98b0a9e2827a0c0e2d659c7ee553ba9334b0fce62f",
+        "AmsMelIrCandidateObjectPreProcV1": "68a83712e6a799ac94e2239d122c131faae13f8e8c37dc6a38e1dea00d1c6e37",
+        "AmsMelIrCandidateObjectSpanV1": "1f79e9084129b392ca7ff745e9d411716fed1abaf1e16834b49fbfe70b673c49",
+        "AmsMelIrCandidateObjectV1": "5103ad683b0361e6f2380c0c71b149e7066dcf3055c82f31de59b1fbb55cf6e5",
+        "AmsMelIrDirectionalV1": "bde3825c745dc474d8b01e7d43bcce87ae0868c9cbde4e00f81d31a005833b0b",
+        "AmsMelIrHotRegionSpanV1": "de42b137b94974dce1602a319dcc4d7476d724d6aae76bbe724cbc2fa2872f7a",
+        "AmsMelIrHotRegionV1": "029f6f525c8aa40b5feb8326c39c68a24705897ac1de6ac4ecd0a7a829dbe172",
+        "AmsMelIrQuaternionV1": "fba9b61b72d1e0703d23e8857bd8eefd4d4bc493abe7b9d538420aa716cacc14",
+        "AmsMelIrRequestSystemTrackDataV1": "70bdf30e36b3655654a9832be56f4db6a390dbec0d029e1d5fd2b2ec500786f5",
+        "AmsMelIrRowColV1": "96b4e330019b50d4f78961416dde5a1b92baf7ed049a16e7fc4fda47e44806b1",
+        "AmsMelIrSensorInertialStateV1": "1e3ca33b6f017763b5a1bb0ad2c6c9652da2e8dd43e3438e233194dc2549e874",
+        "AmsMelIrTrackMetadataEvent": "3b34a1266cfd3188e61f2c524c0c0f70c380b48e37ec92c31a27d5ed5213d617",
+        "AmsMelIrTrackMetadataEventV1": "a0aa14ab47e358f39c9e5ad6f175650a3138db13ef893fb6704680a4645f6805",
+        "AmsMelIrTrackMetadataEventV2": "94c314edff9257c95ffa7f789c599d55bf014ccf0676837a8a9b142e813a8b27",
+        "AmsMelIrTrackMetadataEventV3": "f581e2c49648f3419782a0c9c89eeb00c3e0d1477623a92ea37ce6c669eb024f",
+        "AmsMelIrTrackReportV1": "f8d7bed8c803ab2e49380ce23f1f98432ccc03fff2d23d65137d3721bdfb428a",
+        "AmsMelIrUncertaintyV1": "ceae720855b3eea5960b54b5254126eb39eca025cf34e18f2c153770e2dd7222",
+        "AmsMelNorthEastDownV1": "3f4e1e215dc88f4170a95f3421c6ca7c25a1735b89a084d667d0c4557bcdaff4",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_metadata_event_view_v3": "171256f7f60c5b1ff0965a4c96a477f84df5ed99e917f7276de61e8c10dabcbc"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_metadata_get_counters",
+      "sha256": "7a0fdfe19fa3e757148fef7b56b9dc4cf4738f8ca6adb9cce1a32b9017a7a5a5",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "dependencies": {
+        "AmsMelIrC2MetadataCountersV1": "19adece5083fedcf56b34d7cf34dc4ba6c8e3420e27b38b456abfe51a52467a9",
+        "AmsMelIrTrackMetadata": "95c321a14d7b07763f97e0b096214e7f424598e6be3f954bbe2154f2de3c85d6",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_metadata_get_counters": "74ab66e0f97ebe9130fc5563fa2ef6c5444a31c81cc3a031ee6f82af6cc2756a"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_metadata_open",
+      "sha256": "8781fc10c10e63a9ab82d6455d3c948413657cd5eacb10c7a7f44ab48ecba7de",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ],
+      "dependencies": {
+        "AmsMelIrTrack": "620b3fe7fa43e3f562d87b76f865efa4e8d53c92094b90a1f76a3af1c7f53919",
+        "AmsMelIrTrackMetadata": "95c321a14d7b07763f97e0b096214e7f424598e6be3f954bbe2154f2de3c85d6",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_metadata_open": "067dc0a28685409359dce1b6f4ee589b3c6e67076a78037e5f76a9852796c3f1"
+      }
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_metadata_receive",
+      "sha256": "8d3aab68f8a8bf1c346009a5a382addd70f325d1ab815b3ec18b1210cfde2d76",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ],
+      "dependencies": {
+        "AmsMelIrTrackMetadata": "95c321a14d7b07763f97e0b096214e7f424598e6be3f954bbe2154f2de3c85d6",
+        "AmsMelIrTrackMetadataEvent": "3b34a1266cfd3188e61f2c524c0c0f70c380b48e37ec92c31a27d5ed5213d617",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_metadata_receive": "153c0ff5bb772a0ab72e62814aac1eb59702fc57c97577085d63ca0c40d216a7"
+      }
+    },
+    {
+      "path": "rust/ams-mel/src/lib.rs",
+      "unit": "@context",
+      "sha256": "6b2fe5e943f401727cb24678820f0029d55c4a00db318d051769ffbe7bdbf393",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "check_child",
+      "sha256": "0aa68171d0e346afea9f2bdc8702139f587ec37251dcd15fd6aebebc3fade90d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track.rs",
+      "unit": "child",
+      "sha256": "55f888f4bd0ca10f73f495d9e5138a0f00a43912c50dc0fa313cfbe70fc24dde",
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "assert_registrations",
+      "sha256": "dfad71b470f1f377e24e88adac52bd28f6943d925f189482ad4e5ee6035f52cd",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "candidate_mock",
+      "sha256": "d497cffce0e500bdd5b6730828f9fe62e9c70a06925ed9fa1974d56f314527fa",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "counters",
+      "sha256": "0c453a2c36234efe4a9e054ac840cafe8badfe09ca47c84fb6b883cfd3a818fd",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "fifo",
+      "sha256": "460a9442724591c197194a33b24d5b93345e77eaed9aaed48f3021c4690dc949",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "fixture",
+      "sha256": "898ace4dc069af465548be3c0cac052e84ddec07420f940f16d3bd19769ab0bc",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "independence",
+      "sha256": "4ae65378e2d826e2e3cb313c77ad82e1e680d3b28788e3a1c00ce87cac7b7719",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "mixed_after_parents",
+      "sha256": "a060cd15c732184b3da0ea7b66046f1544135e8271fb8a677ddb47a38b5f960c",
+      "affected": [
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "outstanding_requests",
+      "sha256": "399b0bac77b8849f9b560723ffec0f30dab1e7baa2109d922622dc9f46b36dac",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "preproc_capacity",
+      "sha256": "94a0b35bebbf8815e2fc3c3905af22629da41331fd6a69780af79520f89224b0",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "registration",
+      "sha256": "41dcf01dd9a9873484ee28cad7a916197222d1b9c329c4b18fefcbd1badb8586",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "report_after_failed_detach",
+      "sha256": "b71b39c1fed1d0bfc724958163cda2446cb66ee7343680700c8ec77f57a3118c",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "retired",
+      "sha256": "39b27faf58d50a5ccac7482a0b2a1bf1c3debcee8e01e37f2f2469c931b45667",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "rich_candidate",
+      "sha256": "94c87d03295f732b86ed48bf3e8cdabcaf5c96fb9fb96b7d17a7239419e283b3",
+      "affected": [
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "rich_preproc",
+      "sha256": "3b9b71c22f8d536d5d9f29bf7b30b6db3b9b7de444d843feaff18001d1b923ba",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "run",
+      "sha256": "d3963272a71fcac6b62d5f05a4b2bcc1e40aa42b60ee8bc4cef2359b95dbc4c9",
+      "affected": [
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ],
+      "predecessors": [
+        "rust-ir-051"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "track_metadata_mixed_after_parents",
+      "sha256": "47d8cea28c5370d6b16844b1b3ceda9961a20c6752eeab62d865d190b32e6fe3",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "mel-coverage-004-rust-enum-spans"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "track_metadata_preproc_capacity",
+      "sha256": "87f5e922e16cdae5bd8d2830a235a817507d6be3d6af297ded42feca960f2a35",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/metadata.rs",
+      "unit": "track_metadata_registration_results",
+      "sha256": "85d5481fa8ccfd467e5f917d72eb4708746a9b74e3b259edba5361fa1d71fe8d",
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData"
+      ],
+      "predecessors": [
+        "rust-ir-050"
+      ]
+    }
+  ]
+}
