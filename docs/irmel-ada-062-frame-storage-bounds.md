@@ -49,7 +49,7 @@ fields in the Ada field order above (LP64 size 40, alignment 8, offsets
 0/8/16/24/32). Null owner or output returns `AMS_MEL_INVALID_ARGUMENT` without
 an output write; a consumed C handle must be treated as null, never dereferenced
 through a stale alias. All existing layouts, signatures, symbol versions and
-the SONAME are unchanged. Ada private imports, private ctypes, and Rust sys
+the SONAME are unchanged (404 → 405 production exports). Ada private imports, private ctypes, and Rust sys
 mirror the ABI; no safe Rust or public Python query is added.
 
 ## Coverage boundary
