@@ -81,8 +81,19 @@
     },
     {
       "path": "rust/ams-mel-ir/src/ir_detach.rs",
+      "unit": "#[cfg(test)] mod tests.detach_observation_decodes_pre_attempt_c2_uncertainty",
+      "sha256": "d6f3b2fc398ccd125ef9b3b797a1987402456011abe93f1a71297e7c3f811971",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_detach.rs",
       "unit": "#[cfg(test)] mod tests.detach_snapshot_decodes_only_consistent_active_fields",
-      "sha256": "fc4d0441a307e2144b00086e21087a477153c3ab1df4e3f9d590a125b29cde31",
+      "sha256": "5b3cc66d98fd1c7b47168ba41b213c6f2239b945a26d7d8443f1a43d14cb70ab",
       "predecessors": [
         "rust-ir-053"
       ],
@@ -94,6 +105,17 @@
       "path": "rust/ams-mel-ir/src/ir_detach.rs",
       "unit": "#[cfg(test)] mod tests.typed_close_family_validation_disarms_without_replaying",
       "sha256": "cac9208607a6d9bd03239a6502a18baa60d3b397554d4fa641de4882e67ccef9",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_detach.rs",
+      "unit": "#[cfg(test)] mod tests.typed_close_rejects_deferred_only_pre_attempt_uncertainty",
+      "sha256": "fdd188292ecb0aec27999f61e8f587dbafd4e74b5447472f27ea213159b365a9",
       "predecessors": [
         "baseline"
       ],
@@ -170,7 +192,7 @@
     {
       "path": "rust/ams-mel-ir/src/ir_detach.rs",
       "unit": "impl DetachObservation.wait",
-      "sha256": "e9e128769448cf412c70ebd59f72822eb70da78eaec2b57632b090eb8b23bab4",
+      "sha256": "a2c7eee3f578b3fc5b686370c70ed247497bee6fb237daca51d2dcb32df6decb",
       "predecessors": [
         "rust-ir-053"
       ],
@@ -181,9 +203,20 @@
     {
       "path": "rust/ams-mel-ir/src/ir_detach.rs",
       "unit": "impl DetachResult.decode",
-      "sha256": "c4104767693b2b74bb3576571a3b7f8010962d059b315b11e3fb91a4050a9fc3",
+      "sha256": "a33f786a2ef97a851442595ea451157e762ae5160f1b690135ace0694a24dc72",
       "predecessors": [
         "rust-ir-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_detach.rs",
+      "unit": "impl DetachResult.decode_observation",
+      "sha256": "14f763348bb5f95a62b7e78f23406945f4b13ae9a141f173ed11b9a9bac69050",
+      "predecessors": [
+        "baseline"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"

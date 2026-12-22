@@ -127,11 +127,12 @@ impl DetachResult {
                 | DetachAttempt::ProviderException,
                 DetachCleanup::Pending,
             )
-            // C2 can record uncertainty before entering provider detach.
-            | (CloseDisposition::Retained, DetachAttempt::NotAttempted, DetachCleanup::Uncertain)
+            // C2 can fail before provider detach, either during immediate Close
+            // (retained) or after deferred cleanup has taken the cell (consumed).
             | (
                 CloseDisposition::Consumed | CloseDisposition::Retained,
-                DetachAttempt::Uncertain
+                DetachAttempt::NotAttempted
+                | DetachAttempt::Uncertain
                 | DetachAttempt::Returned(_)
                 | DetachAttempt::ProviderException,
                 DetachCleanup::Uncertain,
@@ -167,6 +168,19 @@ impl DetachResult {
             cleanup,
             disable_failed,
         })
+    }
+
+    fn decode_observation(raw: sys::AmsMelIrDetachResultV1, is_open: bool) -> Result<Self, Error> {
+        let result = Self::decode(raw)?;
+        let expected = if is_open {
+            CloseDisposition::Consumed
+        } else {
+            CloseDisposition::Unknown
+        };
+        if result.disposition != expected {
+            return Err(protocol("detach snapshot disagrees with observation slot"));
+        }
+        Ok(result)
     }
 }
 
@@ -326,16 +340,7 @@ impl DetachObservation {
         if status != sys::AMS_MEL_OK {
             return Err(error_from_status(status, None, None));
         }
-        let result = DetachResult::decode(raw)?;
-        let expected = if self.is_open() {
-            CloseDisposition::Consumed
-        } else {
-            CloseDisposition::Unknown
-        };
-        if result.disposition != expected {
-            return Err(protocol("detach snapshot disagrees with observation slot"));
-        }
-        Ok(result)
+        DetachResult::decode_observation(raw, self.is_open())
     }
 
     /// Releases only the observation. Repeated Close is a no-op.
@@ -370,6 +375,78 @@ mod tests {
     use super::*;
 
     #[test]
+    fn detach_observation_decodes_pre_attempt_c2_uncertainty() {
+        for disable_failed in [false, true] {
+            let mut raw = sys::AmsMelIrDetachResultV1 {
+                owner_disposition: 3,
+                detach_state: 0,
+                cleanup_state: 5,
+                provider_return: 0,
+                disable_failed: u32::from(disable_failed),
+            };
+            let expected = DetachResult {
+                disposition: CloseDisposition::Consumed,
+                attempt: DetachAttempt::NotAttempted,
+                cleanup: DetachCleanup::Uncertain,
+                disable_failed,
+            };
+            assert_eq!(DetachResult::decode(raw).unwrap(), expected);
+            assert_eq!(
+                DetachResult::decode_observation(raw, true).unwrap(),
+                expected
+            );
+            assert_eq!(
+                DetachResult::decode_observation(raw, false)
+                    .unwrap_err()
+                    .kind(),
+                &ErrorKind::ProtocolInconsistency
+            );
+            raw.owner_disposition = 2;
+            assert_eq!(
+                DetachResult::decode_observation(raw, true)
+                    .unwrap_err()
+                    .kind(),
+                &ErrorKind::ProtocolInconsistency
+            );
+        }
+    }
+
+    #[test]
+    fn typed_close_rejects_deferred_only_pre_attempt_uncertainty() {
+        let original = ptr::dangling_mut::<u8>();
+        for family in [
+            TypedCloseFamily::C2,
+            TypedCloseFamily::Track,
+            TypedCloseFamily::Health,
+        ] {
+            for disable_failed in [0, 1] {
+                for output in [ptr::null_mut(), original] {
+                    let mut owner = original;
+                    let result =
+                        close_recorded_owner(&mut owner, family, |slot, result, ticket| {
+                            assert_eq!(*slot, original);
+                            assert!(ticket.is_null());
+                            *slot = output;
+                            *result = sys::AmsMelIrDetachResultV1 {
+                                owner_disposition: 3,
+                                detach_state: 0,
+                                cleanup_state: 5,
+                                provider_return: 0,
+                                disable_failed,
+                            };
+                            sys::AMS_MEL_OK
+                        });
+                    assert_eq!(
+                        result.unwrap_err().kind(),
+                        &ErrorKind::ProtocolInconsistency
+                    );
+                    assert!(owner.is_null());
+                }
+            }
+        }
+    }
+
+    #[test]
     fn detach_snapshot_decodes_only_consistent_active_fields() {
         let decode =
             |[owner_disposition, detach_state, provider_return, cleanup_state, disable_failed]: [u32; 5]| {
@@ -395,7 +472,7 @@ mod tests {
             [3, 3, 1, 2, 0],
             [2, 3, 0, 4, 0],
             [3, 5, 0, 1, 0],
-            [3, 0, 0, 5, 0],
+            [3, 0, 0, 5, 2],
             [3, 3, 0, 2, 1],
         ] {
             assert_eq!(

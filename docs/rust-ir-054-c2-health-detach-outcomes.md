@@ -132,3 +132,62 @@ used isolated copies: facade SHA-256
 `e4d3ba45a1255396311c7173d0d016dae6b697cdc430f2c2b2b80aadef9c4c80` and
 IR mock SHA-256 `e2baa6139b5b104c0095064dcfbc54d8b672863c46e97cc6e9028fcea66bb843`.
 No fresh full native, Ada, Python or historical sanitizer matrix is claimed.
+
+## RUST-IR-054-R1 — Deferred C2 pre-attempt uncertainty
+
+PR #383 review found that the accepted `Retained / NotAttempted / Uncertain`
+snapshot did not cover the corresponding deferred C2 path. In `ir_c2.cpp`,
+deferred `cleanup` starts from `detach_pending` (`Consumed`). Once
+`cleanup_unrecorded` takes the cell, it sets `NO_ATTEMPT` and copies the sticky
+Disable flag. An exception before the provider call boundary (for example,
+acquiring the metadata mutex) reaches the wrapper's catch, which preserves
+`NO_ATTEMPT` and publishes `CLEANUP_UNCERTAIN` with the consumed disposition.
+This is distinct from failure before taking the cell, when `abandon_deferred`
+can publish `Consumed / Uncertain / Uncertain`.
+
+The shared decoder now accepts `Consumed / NotAttempted / Uncertain` with
+either valid Disable flag. The observation reader still requires `Consumed`
+with a live cell and `Unknown` without one. The initial typed Close owner-slot
+validation is unchanged: the new snapshot is not an initial result for C2,
+Health or Track and cannot restore or retry an owner. Observation disposal
+only releases result data. Legacy Close, Drop, native code, ABI declarations,
+mock profiles and exact `u32` Return decoding are unchanged.
+
+The new private synthetic regression failed with `ProtocolInconsistency`
+before the decoder correction (Cargo exit 101). After the correction it
+passes through both the general decoder and the same observation validator
+used by `wait`. It preserves all fields, rejects mismatched observation slots,
+and covers both Disable flag values. The separate initial Close control
+rejects the exact tuple across all three families, checking both a cleared
+and an unchanged native owner slot. No native failpoint was added.
+
+R1 integrated `662d2beb64cdcfca7e497964a42183cf9c93801b` (PR #384). Its only
+changes since the previous base are a CameraProtect Python test, its source-only
+coverage record and its qualification note. Those inputs are taken unchanged
+from main; they do not overlap the Rust evidence lineage. The native tree and
+both reused artifact hashes match the preceding qualification. This revision
+refreshes only the decoder, observation and focused test checkpoints in the
+unmerged RUST-IR-054 record. The proposed decision is unchanged:
+`partial / mock_profile` and the same limitation and counts.
+
+Fresh locked/offline `cargo test -p ams-mel-ir --lib ir_detach::tests` and
+`--lib typed_close` passed (4 and 3 cases respectively, with overlap).
+`cargo test -p ams-mel --test ir_c2_health_detach --test ir_health --test ir_track`
+passed (49 test parents, 3 ignored child entries). `cargo fmt --all -- --check`,
+`cargo check --workspace --all-targets`, `cargo clippy --workspace --all-targets -- -D warnings`,
+and both strict Rustdoc invocations above passed. Focused ASan with leak
+detection passed the private filters and the typed C2/Health and Track suites.
+The broader ASan invocation including the unchanged legacy `ir_health` suite
+exited 101: its deliberate Drop-retention child completed its assertions but
+LeakSanitizer reported 1,728 bytes in 15 allocations at process exit. The exact
+legacy case on reviewed HEAD `37fe6f57e8af35564dbfa690a5db0a06da1a6c61`, with
+the same native binaries and sanitizer settings, reproduced that report and
+exit 101. No suppression or test change was made; this is not a claim that the
+broader suite is leak-clean. The native compiler/sanitizer matrices and the full
+Rust, Ada and Python suites were not rerun for R1.
+
+R1 qualification logs and exit markers are preserved in
+`/tmp/rust-ir-054-r1-qualification`, separately from the original qualification.
+The PR qualification update records the exact delivered identities and results
+for the policy, history-aware coverage, deterministic reports and pinned
+documentation checks.
