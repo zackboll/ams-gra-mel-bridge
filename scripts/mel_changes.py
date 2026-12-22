@@ -16,6 +16,8 @@ CHANGES = DOC / 'changes'
 BASE = '0583557467a1afd7211df0199f0edc3169d8133a'
 LEDGER_SHA = 'c864b58b2a32f45fd363aef29415e1b7fa3685aed008e4d30111344cd95ad96d'
 INPUT_SHA = '03896768832902e27380d483acfb7a05a4207148430a0924288145efdfb6fc81'
+# Presence in the snapshot's immutable task set selects the reporting policy.
+ADA_IR_ROLLUP = 'irmel-ada-058'
 
 
 def frozen(root):
@@ -109,16 +111,27 @@ def resolve(tasks, records, root):
         for item in task['changes']:
             key, layer = item['id'], item['layer']
             record = records[key]
+            row = item['proposed']
+            limit_only = row.keys() == {'limit'}
             require(set(item) in ({'id','layer','predecessors','proposed'},
                                   {'id','layer','predecessors','proposed','audit'}) and
-                    layer in LANGS and not record['reason'] and record['metric'] in
-                    ('operation','representation','inherited','acquisition') and
+                    layer in LANGS and not record['reason'] and
                     name not in cells[layer, key], 'invalid or duplicate decision: '+key)
-            row = item['proposed']
-            require(row['status'] in STATES and row['qualification'] in ('mock_profile','not_established')
-                    and (row['qualification'] == 'not_established' or row['status'] in ('complete','partial'))
-                    and (row['status'] not in ('partial','unverified') or row['limit'].strip()),
-                    'invalid classification or qualification: '+key)
+            if limit_only:
+                require(ADA_IR_ROLLUP in tasks and layer == 'ada' and record['repository'] == 'ir' and
+                        record['metric'] in ('operation', 'acquisition', 'interface') and 'audit' not in item and
+                        isinstance(row['limit'], str) and row['limit'].strip() and
+                        (record['metric'] == 'interface' or isinstance(item['predecessors'], list) and
+                         len(item['predecessors']) == 1),
+                        'invalid Ada IR limitation successor: '+key)
+            else:
+                require(name != ADA_IR_ROLLUP, 'reporting transition cannot change coverage evidence: '+key)
+                require(record['metric'] in ('operation','representation','inherited','acquisition'),
+                        'invalid decision metric: '+key)
+                require(row['status'] in STATES and row['qualification'] in ('mock_profile','not_established')
+                        and (row['qualification'] == 'not_established' or row['status'] in ('complete','partial'))
+                        and (row['status'] not in ('partial','unverified') or row['limit'].strip()),
+                        'invalid classification or qualification: '+key)
             if 'audit' in item:
                 require(record['metric'] == 'representation', 'audit on non-value: '+key)
             cells[layer, key][name] = item
@@ -174,11 +187,22 @@ def resolve(tasks, records, root):
                for key, nodes in checkpoints.items()}
     selected = {}
     for key, (name, nodes) in decisions.items():
+        decision = nodes[name]
+        if decision['proposed'].keys() == {'limit'} and records[key[1]]['metric'] != 'interface':
+            # Inherit the closest full decision (and its evidence owner), or
+            # leave the baseline classification and evidence in place.
+            limit = decision['proposed']
+            owner = name
+            while owner != 'baseline' and nodes[owner]['proposed'].keys() == {'limit'}:
+                owner, = nodes[owner]['predecessors']
+            if owner != 'baseline':
+                name = owner
+                decision = dict(nodes[name], proposed={**nodes[name]['proposed'], **limit})
         owned = {(s['path'], s['unit']) for s in task_sources[name] if key[1] in s['affected']}
         # Only the exact task records already sealed by the Python crosswalk
         # retain their historical qualification rules. A successor never does.
         mapped = historical_python.get(name)
         historical_claim = (key[0] == 'python' and mapped is not None and
                             python_migration.record_hash(tasks[name]) == mapped['record_sha256'])
-        selected[key] = (name, nodes[name], owned, historical_claim)
+        selected[key] = (name, decision, owned, historical_claim)
     return selected, sources

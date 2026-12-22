@@ -15,6 +15,8 @@ use std::{
 mod buffer_registration;
 #[path = "ir_track/comms_metadata.rs"]
 mod comms_metadata;
+#[path = "ir_track/detach.rs"]
+mod detach;
 #[path = "ir_track/disable.rs"]
 mod disable;
 #[path = "../../ams-mel-ir/examples/track_foundation.rs"]
@@ -615,6 +617,9 @@ fn child() {
         "rejections" => provider_rejections(),
         "retained-rollback" => retained_attach_rollback(),
         "retained-deferred" => retained_deferred_detach(),
+        _ if case.starts_with("typed-detach-") || case.starts_with("retained-typed-detach-") => {
+            detach::run(&case)
+        }
         _ if case.starts_with("track-metadata-") => metadata::run(&case),
         _ if case.starts_with("comms-metadata-") || case == "retained-comms-metadata" => {
             comms_metadata::run(&case)
@@ -638,7 +643,7 @@ fn child() {
     ] {
         assert_eq!(count(event), 0, "{event}");
     }
-    if !case.starts_with("track-metadata-") {
+    if !case.starts_with("track-metadata-") && case != "typed-detach-metadata" {
         for event in metadata::REGISTRATIONS {
             assert_eq!(count(event), 0, "{event}");
         }
