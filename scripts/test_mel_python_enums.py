@@ -76,7 +76,8 @@ class BufferFlagEvidence(unittest.TestCase):
                 audit = copy.deepcopy(self.change['audit'])
                 audit['facets'][self.ids['Host']]['target'] = host
                 audit['facets'][self.ids['GPU']]['target'] = gpu
-                with self.assertRaisesRegex(ir.Invalid, 'incorrect Python enum facet'):
+                diagnostic = 'duplicate target' if host == gpu else 'incorrect Python enum facet'
+                with self.assertRaisesRegex(ir.Invalid, diagnostic):
                     self.check(self.sources, audit=audit)
 
     def test_incorrect_numeric_mapping_in_member_partition_and_header(self):

@@ -94,6 +94,8 @@ def validate(spec, upstream, sources, complete, checkpoints=None):
     values = raw_values(upstream.values())
     normalized = {name.replace('_', '').upper(): name for name in values}
     require(len(normalized) == len(values), 'ambiguous upstream Python enum names: '+symbol)
+    targets = [entry['target'] for entry in spec['facets'].values() if entry['state'] == 'represented']
+    require(len(targets) == len(set(targets)), 'incomplete public enum: duplicate target in '+symbol)
     mapped = {}
     for facet, text in upstream.items():
         entry = spec['facets'][facet]
@@ -104,7 +106,7 @@ def validate(spec, upstream, sources, complete, checkpoints=None):
         # an expanded friendly name for an abbreviated upstream alternative).
         parts = constants.get(target, '').split('_')
         spellings = [target.replace('_', ''), *(''.join(parts[i:]) for i in range(1, len(parts)))]
-        require(target in members and target not in mapped and any(normalized.get(s) == name for s in spellings),
+        require(target in members and any(normalized.get(s) == name for s in spellings),
                 'incorrect Python enum facet: '+text)
         require(members[target] == values[name], 'incorrect pinned Python enum value: '+target)
         mapped[target] = name
