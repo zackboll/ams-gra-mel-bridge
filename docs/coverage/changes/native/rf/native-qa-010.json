@@ -1,0 +1,36 @@
+{
+  "task": "native-qa-010",
+  "evidence": "docs/native-qa-010-rf-sanitizer-qualification.md",
+  "reason": "Revalidate RF mock teardown, guard-page observation and the C11 Job teardown and interval-event fixtures without changing any public interface or coverage decision.",
+  "qualification": "Source-only revalidation. The fixtures retain real provider unload, per-owner observations, kernel page protection checks, and byte-for-byte comparisons. No complete sanitizer qualification is claimed.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/tests/mock_rf_provider.cpp",
+      "unit": "file",
+      "sha256": "530558e6d712022be41b2a4819f4a6316b59640e018d9ac606d262f41a31bd21",
+      "predecessors": ["rfmel-ada-001-provider-version"],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)",
+        "rf:operation:ams::iface::rfmel::fnC2MEL::fnC2MEL(std::string_view)",
+        "rf:operation:ams::iface::rfmel::VirtualAperture::requestJob(JobRequest&)"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_job_v2.c",
+      "unit": "file",
+      "sha256": "491b602db6b46a45a3e832c467d4cb7c7714c4982df69ff226454d64b530bdd8",
+      "predecessors": ["baseline"],
+      "affected": ["rf:operation:ams::iface::rfmel::VirtualAperture::requestJob(JobRequest&)"]
+    },
+    {
+      "path": "native/tests/test_rf_job_interval_event_controls.c",
+      "unit": "file",
+      "sha256": "93705e71780115497310f0e583dc31bcca97e33afe846ce60a44dd857ea618dd",
+      "predecessors": ["baseline"],
+      "affected": ["rf:operation:ams::iface::rfmel::JobDetail::addJobIntervals(const std::vector<JobInterval>&)"]
+    }
+  ]
+}

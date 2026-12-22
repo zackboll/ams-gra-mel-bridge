@@ -47,8 +47,7 @@
 #include <string>
 #include <string_view>
 #include <sys/mman.h>
-#include <sys/wait.h>
-#include <csignal>
+#include <sys/uio.h>
 #include <thread>
 #include <unistd.h>
 #include <variant>
@@ -420,21 +419,19 @@ std::shared_ptr<rfmel::ProductRxMetadata> rich_metadata()
 constexpr std::size_t owned_page_size = 4096U;
 constexpr std::size_t owned_samples = 6U;
 
-/* Process-isolated memory-permission observation. The child performs only
- * one volatile load and _exit; it never enters provider or bridge locks. */
+/* Ask the kernel to read exactly one byte from this process. A readable byte
+ * would return 1; the guard must yield EFAULT. This does not generate a
+ * userspace SIGSEGV for the sanitizer's signal handler to translate, and
+ * leaves the actual callback reads and page protections unchanged. */
 void require_inaccessible(const void *address)
 {
-    const pid_t child = fork();
-    if (child < 0) std::abort();
-    if (child == 0) {
-        const auto value = *static_cast<const volatile unsigned char *>(address);
-        _exit(value == 0U ? 0 : 1);
-    }
-    int status = 0;
-    pid_t result;
-    do { result = waitpid(child, &status, 0); } while (result < 0 && errno == EINTR);
-    if (result != child || !WIFSIGNALED(status) || WTERMSIG(status) != SIGSEGV)
-        std::abort();
+    unsigned char byte{};
+    const iovec local{&byte, 1U};
+    const iovec remote{const_cast<void *>(address), 1U};
+    ssize_t result;
+    do { result = process_vm_readv(getpid(), &local, 1U, &remote, 1U, 0U); }
+    while (result < 0 && errno == EINTR);
+    if (result != -1 || errno != EFAULT) std::abort();
 }
 
 void fill_rich(ComplexI16 *samples) noexcept
@@ -1272,7 +1269,17 @@ unsigned job_cleanup_shutdowns{};
 unsigned job_cleanup_destructions{};
 /* Test-only identity survives object destruction without retaining the graph. */
 struct C2OwnerObservation { unsigned shutdowns{}, destructions{}; };
-std::vector<C2OwnerObservation> c2_owner_observations;
+struct C2OwnerObservations {
+    std::vector<C2OwnerObservation> entries;
+
+    ~C2OwnerObservations()
+    {
+        // Release the observed elements under the same mutex as their final
+        // writes. The loader keeps the DSO live but is not the observation lock.
+        std::lock_guard lock{job_cleanup_mutex};
+        std::vector<C2OwnerObservation>{}.swap(entries);
+    }
+} c2_owner_observations;
 
 bool f1_case(const char *value)
 {
@@ -2220,15 +2227,15 @@ public:
     explicit MockC2MEL(std::string configuration) : configuration_{std::move(configuration)}
     {
         std::lock_guard lock{job_cleanup_mutex};
-        c2_owner_observations.emplace_back();
-        owner_ = c2_owner_observations.size();
+        c2_owner_observations.entries.emplace_back();
+        owner_ = c2_owner_observations.entries.size();
     }
     ~MockC2MEL() override
     {
         record("rf_c2_destroyed");
         std::lock_guard lock{job_cleanup_mutex};
         ++job_cleanup_destructions;
-        ++c2_owner_observations[owner_ - 1].destructions;
+        ++c2_owner_observations.entries[owner_ - 1].destructions;
         job_cleanup_changed.notify_all();
     }
     mel::RequestFor<rfmel::VirtualAperture> requestVirtualAperture(
@@ -2305,7 +2312,7 @@ public:
         {
             std::lock_guard lock{job_cleanup_mutex};
             ++job_cleanup_shutdowns;
-            ++c2_owner_observations[owner_ - 1].shutdowns;
+            ++c2_owner_observations.entries[owner_ - 1].shutdowns;
         }
         job_cleanup_changed.notify_all();
         if (configuration_ == "c2:shutdown-throw" || configuration_ == "c2:va-shutdown-throw" ||
@@ -2567,14 +2574,14 @@ extern "C" __attribute__((visibility("default"))) unsigned mock_rf_job_shutdown_
 extern "C" __attribute__((visibility("default"))) std::size_t mock_rf_c2_last_owner(void)
 {
     std::lock_guard lock{job_cleanup_mutex};
-    return c2_owner_observations.size();
+    return c2_owner_observations.entries.size();
 }
 extern "C" __attribute__((visibility("default"))) unsigned mock_rf_c2_owner_count(
     std::size_t owner, unsigned destruction)
 {
     std::lock_guard lock{job_cleanup_mutex};
-    if (!owner || owner > c2_owner_observations.size()) return std::numeric_limits<unsigned>::max();
-    const auto& value = c2_owner_observations[owner - 1];
+    if (!owner || owner > c2_owner_observations.entries.size()) return std::numeric_limits<unsigned>::max();
+    const auto& value = c2_owner_observations.entries[owner - 1];
     return destruction ? value.destructions : value.shutdowns;
 }
 extern "C" __attribute__((visibility("default"))) unsigned mock_rf_job_wait_shutdown_after(unsigned baseline)

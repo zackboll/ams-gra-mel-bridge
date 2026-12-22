@@ -1,4 +1,4 @@
-#define _POSIX_C_SOURCE 200809L
+#define _GNU_SOURCE
 #include <ams_mel/abi.h>
 #include "unload_quiescence.h"
 #include <dlfcn.h>
@@ -8,6 +8,8 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
+
+extern int ams_mel_test_unload_quiescence(unsigned, unsigned, uint64_t *);
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL %s:%d %s: %s\n",__FILE__,__LINE__,#x,diag); exit(1); } } while (0)
 #define D diag, sizeof diag, &required
 static char diag[512], log_path[]="/tmp/ams-f1-XXXXXX", log_text[32768];
@@ -282,6 +284,18 @@ int main(int argc, char **argv)
         const char *s=logfile(), *commands=strstr(s,"rf_job_command_destroyed\n"), *destroyed=strstr(s,"rf_va_destroyed\n"), *shutdown=strstr(s,"rf_c2_shutdown\n");
         CHECK(commands && destroyed && shutdown && commands<destroyed && destroyed<shutdown);
         CHECK(dlclose(observation)==0);
+        if(abandon) {
+            // Drop the real observer pin before waiting. The worker can be
+            // the last loader owner; a destructor log alone is not proof
+            // that its dlclose returned. Do not seal between test scenarios.
+            CHECK(ams_mel_test_unload_quiescence(1U,3000U,NULL)==1);
+            CHECK(dlopen(AMS_MEL_TEST_MOCK_RF_PROVIDER,RTLD_NOW|RTLD_NOLOAD)==NULL);
+            s=logfile();
+            const char *c2_destroyed=strstr(s,"rf_c2_destroyed\n"), *unloaded=strstr(s,"library_unloaded\n");
+            shutdown=strstr(s,"rf_c2_shutdown\n");
+            CHECK(shutdown && c2_destroyed && unloaded && shutdown<c2_destroyed && c2_destroyed<unloaded);
+            CHECK(count("rf_c2_destroyed\n")==1 && count("library_unloaded\n")==1);
+        }
         CHECK(unsetenv("AMS_MEL_TEST_F1_CASE")==0);
     }
     retention(argv[0]); CHECK(unlink(log_path)==0);
