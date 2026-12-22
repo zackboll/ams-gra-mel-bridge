@@ -16,9 +16,9 @@ use std::rc::Rc;
 use ams_mel_sys as sys;
 
 use crate::{
-    call_with_diagnostic, capability_snapshot, channel_view_from, protocol, raw_uci_id,
-    string_view, ChannelCapability, ChannelView, ComponentLocation, Error, ErrorKind,
-    HealthMetadataStream, Session, UciId,
+    call_with_diagnostic, capability_snapshot, channel_view_from, ir_detach, protocol, raw_uci_id,
+    string_view, ChannelCapability, ChannelView, ComponentLocation, DetachObservation,
+    DetachResult, Error, ErrorKind, HealthMetadataStream, Session, UciId,
 };
 
 const CLOSED: &str = "IR Health channel is closed";
@@ -399,6 +399,30 @@ impl HealthStatusChannel {
             ));
         }
         Ok(())
+    }
+
+    /// Closes Health as in [`Self::close`], reporting the detach attempt
+    /// separately from owner disposition and cleanup. A registered Buffer
+    /// rejects Close without changing admission. Immediate detach refusal or
+    /// exception permits explicit Close retry; uncertainty disarms the owner.
+    /// Admitted work can defer cleanup and return a live [`DetachObservation`].
+    /// It neither retains the provider nor cancels work. A sticky Disable
+    /// failure can be reported even before deferred detach starts.
+    ///
+    /// # Errors
+    /// Returns an error if result delivery or native output validation fails.
+    /// Inconsistent outputs disarm the owner. Provider outcomes and Buffer
+    /// rejection are reported in the snapshot, not as errors.
+    pub fn close_with_result(&mut self) -> Result<(DetachResult, DetachObservation), Error> {
+        ir_detach::close_recorded_owner(
+            &mut self.raw,
+            ir_detach::TypedCloseFamily::Health,
+            |owner, result, observation| {
+                // SAFETY: unique writable owner; result is writable and the
+                // writable observation slot is initially null.
+                unsafe { sys::ams_mel_ir_health_close_with_result_v1(owner, result, observation) }
+            },
+        )
     }
 
     fn live(&self) -> Result<*mut sys::AmsMelIrHealth, Error> {

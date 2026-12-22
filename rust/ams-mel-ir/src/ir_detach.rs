@@ -127,6 +127,8 @@ impl DetachResult {
                 | DetachAttempt::ProviderException,
                 DetachCleanup::Pending,
             )
+            // C2 can record uncertainty before entering provider detach.
+            | (CloseDisposition::Retained, DetachAttempt::NotAttempted, DetachCleanup::Uncertain)
             | (
                 CloseDisposition::Consumed | CloseDisposition::Retained,
                 DetachAttempt::Uncertain
@@ -166,6 +168,101 @@ impl DetachResult {
             disable_failed,
         })
     }
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum TypedCloseFamily {
+    Track,
+    C2,
+    Health,
+}
+
+/// Moves the original owner out before dispatch. Only an unchanged slot and
+/// a documented rejection or retryable outcome can re-arm it.
+pub(super) fn close_recorded_owner<T>(
+    raw: &mut *mut T,
+    family: TypedCloseFamily,
+    close: impl FnOnce(
+        &mut *mut T,
+        &mut sys::AmsMelIrDetachResultV1,
+        &mut *mut sys::AmsMelIrDetachObservation,
+    ) -> i32,
+) -> Result<(DetachResult, DetachObservation), Error> {
+    use CloseDisposition::{Absent, Consumed, Rejected, Retained};
+    use DetachAttempt::{NotAttempted, ProviderException, Returned};
+
+    let original = mem::replace(raw, ptr::null_mut());
+    let mut output = original;
+    let mut snapshot = sys::AmsMelIrDetachResultV1::default();
+    let mut observation = DetachObservation::empty();
+    let status = close(&mut output, &mut snapshot, &mut observation.raw);
+    if status != sys::AMS_MEL_OK {
+        if output != original || observation.is_open() {
+            return Err(protocol("failed typed Close changed an owner slot"));
+        }
+        if status == sys::AMS_MEL_INTERNAL_ERROR {
+            // These exports propagate INTERNAL_ERROR only before admission
+            // changes (e.g. failure to reserve the deferred observation).
+            *raw = original;
+        }
+        return Err(error_from_status(status, None, None));
+    }
+
+    let result = DetachResult::decode(snapshot)?;
+    let ticket = observation.is_open();
+    let unchanged = !original.is_null() && output == original && !ticket;
+    let consumed = !original.is_null() && output.is_null();
+    let retry = match (result.disposition, result.attempt, result.cleanup) {
+        (Absent, NotAttempted, DetachCleanup::NotObserved)
+            if original.is_null() && output.is_null() && !ticket =>
+        {
+            false
+        }
+        (Rejected, NotAttempted, DetachCleanup::NotObserved)
+        | (Retained, Returned(_) | ProviderException, DetachCleanup::Retained)
+            if unchanged =>
+        {
+            true
+        }
+        (Retained, attempt, DetachCleanup::Uncertain)
+            if unchanged && (attempt != NotAttempted || matches!(family, TypedCloseFamily::C2)) =>
+        {
+            false
+        }
+        (Consumed, DetachAttempt::Pending, DetachCleanup::Pending)
+            if consumed
+                && ticket
+                && (!result.disable_failed || matches!(family, TypedCloseFamily::Health)) =>
+        {
+            false
+        }
+        (Consumed, DetachAttempt::Uncertain, DetachCleanup::Uncertain)
+            if consumed
+                && match family {
+                    TypedCloseFamily::Track => ticket,
+                    TypedCloseFamily::C2 => false,
+                    TypedCloseFamily::Health => !ticket,
+                } =>
+        {
+            false
+        }
+        (Consumed, Returned(0), DetachCleanup::Succeeded | DetachCleanup::Failed)
+            if consumed
+                && !ticket
+                && (result.cleanup == DetachCleanup::Failed) == result.disable_failed =>
+        {
+            false
+        }
+        _ => {
+            return Err(protocol(
+                "typed Close snapshot disagrees with owner or observation slot",
+            ))
+        }
+    };
+    if retry {
+        *raw = original;
+    }
+    Ok((result, observation))
 }
 
 /// Unique observer of deferred Close. It owns only result data and
@@ -298,6 +395,7 @@ mod tests {
             [3, 3, 1, 2, 0],
             [2, 3, 0, 4, 0],
             [3, 5, 0, 1, 0],
+            [3, 0, 0, 5, 0],
             [3, 3, 0, 2, 1],
         ] {
             assert_eq!(
@@ -307,12 +405,54 @@ mod tests {
             );
         }
         for (fields, attempt) in [
+            ([2, 0, u32::MAX, 5, 0], DetachAttempt::NotAttempted),
             ([3, 4, u32::MAX, 4, 0], DetachAttempt::ProviderException),
             ([3, 3, u32::MAX, 1, 0], DetachAttempt::Returned(u32::MAX)),
             ([3, 3, 0, 5, 1], DetachAttempt::Returned(0)),
             ([3, 4, 0, 5, 0], DetachAttempt::ProviderException),
         ] {
             assert_eq!(decode(fields).unwrap().attempt, attempt);
+        }
+    }
+
+    #[test]
+    fn typed_close_family_validation_disarms_without_replaying() {
+        let original = ptr::dangling_mut::<u8>();
+        for (family, disposition, attempt, accepted) in [
+            (TypedCloseFamily::C2, 2, 0, true),
+            (TypedCloseFamily::C2, 2, 5, true),
+            (TypedCloseFamily::Health, 2, 5, true),
+            (TypedCloseFamily::Health, 2, 0, false),
+            (TypedCloseFamily::Track, 2, 0, false),
+            (TypedCloseFamily::Health, 3, 5, true),
+            (TypedCloseFamily::C2, 3, 5, false),
+            (TypedCloseFamily::Track, 3, 5, false),
+            (TypedCloseFamily::C2, 2, 1, false),
+        ] {
+            let mut owner = original;
+            let result = close_recorded_owner(&mut owner, family, |slot, result, ticket| {
+                assert_eq!(*slot, original);
+                assert!(ticket.is_null());
+                if disposition == 3 {
+                    *slot = ptr::null_mut();
+                }
+                result.owner_disposition = disposition;
+                result.detach_state = attempt;
+                result.cleanup_state = 5;
+                sys::AMS_MEL_OK
+            });
+            assert!(owner.is_null());
+            match result {
+                Ok((result, observation)) => {
+                    assert!(accepted);
+                    assert_eq!(result.cleanup, DetachCleanup::Uncertain);
+                    assert!(!observation.is_open());
+                }
+                Err(error) => {
+                    assert!(!accepted);
+                    assert_eq!(error.kind(), &ErrorKind::ProtocolInconsistency);
+                }
+            }
         }
     }
 }
