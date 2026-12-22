@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+import _ctypes
 import copy
 import ctypes as c
 import dataclasses as dc
@@ -56,17 +58,23 @@ def completion_probe():
     return values[2]
 
 
+@contextmanager
 def provider_controls():
+    # Inspect an already resident mock; do not load an absent provider.
     library = c.CDLL(str(provider()), mode=os.RTLD_NOW | os.RTLD_NOLOAD)
-    release = library.mock_completion_release_family
-    release.argtypes, release.restype = [c.c_uint, c.c_uint], c.c_int
-    last = library.mock_camera_protect_last_command
-    last.argtypes = [c.POINTER(c.c_uint64), c.POINTER(c.c_uint)]
-    last.restype = c.c_int
-    # Drop this test's dlopen reference while native owners retain the DSO.
-    import _ctypes
-    _ctypes.dlclose(library._handle)
-    return release, last
+    try:
+        yield library
+    finally:
+        _ctypes.dlclose(library._handle)
+
+
+def release_pending(count):
+    # The last promise can let the workers release their native graph while
+    # this control is still executing. Pin its code until the call returns.
+    with provider_controls() as library:
+        release = library.mock_completion_release_family
+        release.argtypes, release.restype = [c.c_uint, c.c_uint], c.c_int
+        return release(8, count)
 
 
 class CameraProtectCommandTests(unittest.TestCase):
@@ -98,13 +106,17 @@ class CameraProtectCommandTests(unittest.TestCase):
                                    ('protect-unsupported', m.CameraProtectStatus.UNSUPPORTED)):
             with self.subTest(scenario=scenario):
                 session, channel = self.open(scenario)
-                _, last = provider_controls()
                 for ns in (-(1 << 63), (1 << 63) - 1, -1, 0):
                     for flag in (False, True):
                         command = m.CameraProtectCommand(0xFFFFFFFF, ns, flag)
                         request = self.request(channel, command)
                         values, sends = (c.c_uint64 * 3)(), c.c_uint()
-                        self.assertEqual(last(values, c.byref(sends)), 1)
+                        with provider_controls() as library:
+                            last = library.mock_camera_protect_last_command
+                            last.argtypes = [c.POINTER(c.c_uint64), c.POINTER(c.c_uint)]
+                            last.restype = c.c_int
+                            seen = last(values, c.byref(sends))
+                        self.assertEqual(seen, 1)
                         self.assertEqual(tuple(values), (0xFFFFFFFF, ns & ((1 << 64) - 1), int(flag)))
                         expected = m.CameraProtectCompleted(m.CameraProtectResponse(0xFFFFFFFF, ns, response))
                         self.assertEqual(request.wait(5000), expected)
@@ -487,6 +499,36 @@ class CameraProtectCommandTests(unittest.TestCase):
                                      env=dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path)))
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
+    def test_release_control_pins_only_the_invocation(self):
+        for error in (None, RuntimeError('control invocation failed')):
+            with self.subTest(error=error):
+                trace = mock.Mock()
+                library = trace.open.return_value
+                library._handle = 123
+
+                def release(family, count):
+                    # Without a scoped reference the close would already be
+                    # visible here, just as the final promise is published.
+                    trace.close.assert_not_called()
+                    if error is not None:
+                        raise error
+                    return 1
+
+                library.mock_completion_release_family.side_effect = release
+                with mock.patch.object(c, 'CDLL', trace.open), \
+                        mock.patch.object(_ctypes, 'dlclose', trace.close):
+                    if error is None:
+                        self.assertEqual(release_pending(2), 1)
+                    else:
+                        with self.assertRaises(RuntimeError) as caught:
+                            release_pending(2)
+                        self.assertIs(caught.exception, error)
+                self.assertEqual(trace.mock_calls, [
+                    mock.call.open(str(provider()), mode=os.RTLD_NOW | os.RTLD_NOLOAD),
+                    mock.call.open().mock_completion_release_family(8, 2),
+                    mock.call.close(library._handle),
+                ])
+
 
 def child(case):
     test = unittest.TestCase()
@@ -498,7 +540,6 @@ def child(case):
         session = m.Session.open(provider(), 'protect-held', '', max_async_requests=2)
         channel = session.open_control_channel(control.ControlChannelTests.config())
         channel.enable()
-        release, _ = provider_controls()
         first = channel.submit_camera_protect(COMMAND)
         second = channel.submit_camera_protect(m.CameraProtectCommand(7, -9, False))
         for request in (first, second):
@@ -530,7 +571,7 @@ def child(case):
             session.close()
         for event in ('c2_channel_destroyed', 'control_destroyed', 'library_unloaded'):
             test.assertNotIn(event, log.read_text().splitlines())
-        test.assertEqual(release(8, 2), 1)
+        test.assertEqual(release_pending(2), 1)
         expected = m.CameraProtectCompleted(m.CameraProtectResponse(7, -9, m.CameraProtectStatus.OK))
         test.assertEqual(second.wait(5000), expected)
         test.assertEqual(second.wait(), expected)
@@ -544,6 +585,9 @@ def child(case):
             test.assertEqual(events.count(event), 1)
         test.assertLess(events.index('c2_channel_destroyed'), events.index('control_destroyed'))
         test.assertLess(events.index('control_destroyed'), events.index('library_unloaded'))
+        with test.assertRaises(OSError):
+            with provider_controls():
+                pass  # The mock must no longer be mapped, not just report unload.
         test.assertEqual(expected.response.response_time_ns, -9)
 
 
