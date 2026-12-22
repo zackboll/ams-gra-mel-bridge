@@ -99,10 +99,10 @@ static void *close_lease(void *raw)
     CALL(ams_mel_ir_image_checkout_lease_close, lease, &value);
     CHECK(value == AMS_MEL_IR_RETURN_SUCCESS); return NULL;
 }
-static void *wait_receive(void *unused)
+static void *wait_receive(void *handle)
 {
-    ams_mel_ir_image_checkout_lease *lease = NULL; (void)unused;
-    CHECK(ams_mel_ir_image_checkout_receive(receiver, 10000, &lease, ARGS) == AMS_MEL_STREAM_STOPPED);
+    ams_mel_ir_image_checkout_lease *lease = NULL;
+    CHECK(ams_mel_ir_image_checkout_receive(handle, 10000, &lease, ARGS) == AMS_MEL_STREAM_STOPPED);
     CHECK(!lease); return NULL;
 }
 
@@ -265,7 +265,8 @@ int main(int argc, char **argv)
         pthread_t thread; char marker[] = "/tmp/checkout021-wait-XXXXXX";
         fd = mkstemp(marker); CHECK(fd >= 0 && !close(fd) && !unlink(marker));
         CHECK(!setenv("AMS_MEL_TEST_CHECKOUT_WAIT", marker, 1));
-        CHECK(!pthread_create(&thread, NULL, wait_receive, NULL));
+        /* Give the waiter the handle value, not the slot consumed by Close. */
+        CHECK(!pthread_create(&thread, NULL, wait_receive, receiver));
         for (unsigned i = 0; access(marker, F_OK) && i < 10000; ++i) {
             struct timespec delay = {0, 1000000}; nanosleep(&delay, NULL);
         }
