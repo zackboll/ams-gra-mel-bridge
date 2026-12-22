@@ -221,3 +221,59 @@ strict historical reconciliation). QA-008 advances only the shared
 checkpoints to their live lineage and retains every affected ID. No merged
 record, validator, production interface, or shutdown predicate is edited
 by QA-008. Final verification outputs are separate under `build/qa008/final`.
+
+### R1 — PR #378 integration with PRs #375–#377
+
+The normal merge `f5adb71e6b60dcbd2f6fa5942deeaf68f3adb6c7` incorporates
+`9766206b41f0469162e0347165acb03432dd10f0` into the previous PR head
+`f7ce9e89197346f6077b622bc748c37b55b71170`. The Stacked mock delivers
+the inactive-observer scenario from #377 and passes its owning Control's
+route registry to the standalone-disable fixture from QA-008. CMake
+keeps both sets of test registrations and retains generator-independent
+failpoint checks. The retention manifest, public headers and production
+shutdown harness match refreshed main. The Rust Track metadata and Python
+ForeignKey correction are unchanged from their merged versions.
+
+Only the existing QA-008 evidence record changed: `MockStackedImageChannel`
+and the existing IR Stream C test checkpoint follow `irmel-ada-057b`;
+`MockTrackChannel` follows `rust-ir-052` and carries forward its
+`CandidateObjectPreProc` identity. The last two checkpoint digests were
+unchanged from the previous PR head. No new whole-file checkpoint, historical
+rewrite, or status/qualification decision was added. The first two strict
+data attempts exposed the Track and IR Stream forks; both logs are retained.
+`MEL_BASE=origin/main make check-mel-api-coverage-delta` passed with zero
+semantic changes and the same proposed ledger digest as the untouched main
+self-comparison: `0563d0be0ec983cbf332a9db94104bdbc28cca5a9f1ded9830a4c530015dbdf8`.
+
+Compared with the previous head, the runtime inputs that changed were the
+Stacked fixture and production observer (including its shared Image queue),
+the Ada example and ABI mirrors/tests, and the Rust Track bindings/fixtures
+and Python ForeignKey audit. The route implementation outside Stacked,
+finite producer retirement, diagnostic sink, shutdown implementation and
+isolation script did not change in R1. Earlier standalone stress, compiler
+matrix and broad sanitizer results still describe their original trees; R1
+does not repeat them or claim that they measured the combined tree. The
+historical log checksum manifest verified unchanged.
+
+| R1 qualification | Actual result |
+| --- | --- |
+| GCC Debug CTest focused on Comms isolation and concurrency, finite producers, Stacked listener/observer, cross-family retention and shutdown wrapper | 127/127 passed. |
+| Clang 19 ASan+UBSan, same focus, leak detection enabled | 127/127 passed. Seven additional ordinary Image observer cases passed; two checkout cases were initially not run because their target was not built. Both passed after building `test_image_checkout` and running only the two missing cases. |
+| Clang 19 TSan, same focus, `setarch x86_64 -R` and `halt_on_error=1` | 126/127 passed. `completion_cross_family_exception` again reported destruction of an exception message racing with a worker copy. A targeted run on untouched refreshed main reproduced the same signature (Navigation worker on main, Track worker on the candidate). This does not establish root cause or production reachability. |
+| GCC Release tests-disabled shutdown, independently built mock DSOs | 25/25 on each path; witness counted 273 successful opens and zero failures on pidfd, and zero successes and 273 forced `EINVAL` failures on fallback. |
+| GCC Release tests-disabled ABI, compared to refreshed main | All 404 public versioned exports, ELF version info, GLIBC imports, SONAME `libams_mel_c.so.0` and `.text` matched. No test exports. Public declarations are byte-identical; the C11 Stacked observer probe matched (size 24, alignment 4, offsets 0/4/8, reasons 1–8). |
+| `CTEST_PARALLEL_LEVEL=8 CMAKE_GENERATOR=Ninja make check`; separate `Unix Makefiles` `make test-build-isolation` | Both passed; 1,668/1,668 native tests, failpoint isolation and 25/25 tests-disabled shutdown cases under each generator. The Ninja aggregate also passed Ada smoke, examples, formatting, newline and whitespace checks. |
+| `make -o test-native test-rust` (offline Cargo); `make -o test-native test-python` using the already qualified isolated trees | Rust: 1,200 passed, 19 ignored, zero failed. Python: 1,518 passed plus compileall. The initial combined language invocation overlapped a relink in the Ninja aggregate, causing 14 Python child ELF-load errors; the Python-only retry used the finished Makefiles tree. Rust did not fail and was not repeated. |
+| `alr -n -C ada build`; `alr -n -C ada/tests run` | Both passed in the separate Alire worktree. |
+| `make format-ada`; `make check-ada-format`; `make check-ada-docs-changed` | Passed. The formatter changed no tracked source; no public Ada declarations differ from refreshed main. |
+| `make test-policy` (includes `make check-mel-api-coverage`) | Passed: strict validation, 103 IR coverage controls, 128 MEL controls and the remaining policy/documentation checks. |
+| Pinned `docs_ci.py build` (includes artifact verification) | Passed on clean runtime/evidence head `ba8309c02a0c91185db235ed676b4fe1fd01600d`, before this ledger-only update; 5,872/5,890 documented elements, 138 informational warnings. Manifest SHA-256: `d1298084bad8d1f3188200e1574d5dcf37e93e04fae90ef2d74655060132a0aa`. |
+| Pinned `make test-documentation-source` | 11/11 passed on the same runtime/evidence head. The first attempt stopped before running tests because the enhancer path was a symlink; the retry used a local copy of the same pinned environment. The symlink rejection was not changed. |
+
+The historical Image Checkout pointer-slot race, Image child-exit worker
+report, RF observations and unclassified timeout remain open under their
+original classifications. F1 remains **PARTIALLY_CORRECTED**. No sanitizer
+suppressions, weakened assertions, exclusions or waivers were added. No
+real provider or hardware was qualified. R1 raw logs, including failed
+attempts and baseline comparison, are separate in
+`/tmp/native-qa-008-r1.gqyZ2b/logs`.
