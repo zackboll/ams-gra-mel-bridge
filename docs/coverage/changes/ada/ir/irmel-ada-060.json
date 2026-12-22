@@ -1,0 +1,128 @@
+{
+  "task": "irmel-ada-060",
+  "evidence": "docs/irmel-ada-060-attachment-configuration-contract.md",
+  "reason": "Revalidate the seven existing typed attachment paths against the pinned configuration contract and document outstanding upstream questions without changing coverage decisions.",
+  "qualification": "Offline contract and unchanged source-unit review only. Existing public Ada lifecycle evidence is cited, not rerun. No additional mock, provider, or hardware qualification.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "ada/src/ams-mel-ir.adb",
+      "unit": "ams.mel.ir.open_image_stream",
+      "sha256": "bc19eb36a0fd6fadaac7c91b168e1233968cab6446e6edc93f7f515cf4a16b02",
+      "predecessors": ["irmel-ada-051"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "ada/src/ams-mel-ir.adb",
+      "unit": "ams.mel.ir.open_image_control",
+      "sha256": "14d2e671b31d3ddeacd43fd147e93948e2fbf3a048b95ee23d4243bdd7764558",
+      "predecessors": ["irmel-ada-051"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-c2.adb",
+      "unit": "ams.mel.ir.c2.open",
+      "sha256": "6e39dae3080ea7ca38c634aa4d5a4bf7d1aabc3179e6cdcb266eb6af34c3a877",
+      "predecessors": ["irmel-ada-051"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-health_status.adb",
+      "unit": "ams.mel.ir.health_status.open",
+      "sha256": "181095b3284e8994f6a8c6ecbcadf7528be6363263ec9c095a0b48ecbe7616cb",
+      "predecessors": ["irmel-ada-051"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-instrumentation.adb",
+      "unit": "ams.mel.ir.instrumentation.open",
+      "sha256": "9fa293edad8f3e474f5d04083e5e955ec671546ccbda3d4078dc7ef99e2ae0ce",
+      "predecessors": ["irmel-ada-051"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-scheduling.adb",
+      "unit": "ams.mel.ir.scheduling.open",
+      "sha256": "96a902427b27444f84e11090c275821f942a8dee6869199e21327c3cc68cfa78",
+      "predecessors": ["irmel-ada-051"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-stacked_image.adb",
+      "unit": "ams.mel.ir.stacked_image.open",
+      "sha256": "7ee860ffcf11b7dfd5b70f3bad5a8855acd071f3cd3386ae74d6f49e28e0ef0e",
+      "predecessors": ["irmel-ada-051"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-stacked_image.adb",
+      "unit": "ams.mel.ir.stacked_image.open_with_listener",
+      "sha256": "c837f59b2d58e302ad23c9bb0d30ffd41e858479ee70f44b73e71f214698f6b6",
+      "predecessors": ["irmel-ada-051"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-track.adb",
+      "unit": "ams.mel.ir.track.open",
+      "sha256": "f9c7d854006e6290a76bb967ce863a5a38d23ddedc20c43ea1074b239a532b9e",
+      "predecessors": ["irmel-ada-051"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "native/src/ir_c2.cpp",
+      "unit": "ams_mel_ir_c2_open",
+      "sha256": "084b07157d5476f33b8c1b983f0892b9ea48c18979ce24c262b7df7c3d3e7824",
+      "predecessors": ["baseline"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "ams_mel_ir_health_open",
+      "sha256": "ebd8c69658c3b2972d0be3c1049d1b829cf2985670ca09801900364655b9960e",
+      "predecessors": ["baseline"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "native/src/ir_instrumentation.cpp",
+      "unit": "ams_mel_ir_instrumentation_open",
+      "sha256": "d10a356afb165e5312db4681c31f17f191835908cf99affc1f92534b7b217bad",
+      "predecessors": ["baseline"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "native/src/ir_scheduling.cpp",
+      "unit": "ams_mel_ir_scheduling_open",
+      "sha256": "8aa9cdd685cb4b89e3750520f44c50024240c3748a7c62303efb4646d2465137",
+      "predecessors": ["baseline"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.open_stacked",
+      "sha256": "f27f7c46224de9e62cf8d6c7227d2b7a46ca836361db38496832a9ec1e2d57e4",
+      "predecessors": ["py-mel-050-stacked-image-headers"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "open_image",
+      "sha256": "49f03af605066a90613c0d60a60ce09c97c18f547a70b93a93f3efc4b243548c",
+      "predecessors": ["py-mel-049-float32-image-acquisition"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "native/src/ir_track.cpp",
+      "unit": "ams_mel_ir_track_open",
+      "sha256": "2182bc490414a9c96f1a263a8c7cbae4029219fface44da313615180295df7a4",
+      "predecessors": ["rust-ir-045"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_channel_lifecycle_example.adb",
+      "unit": "file",
+      "sha256": "f11a22720a305e9aba9fade9b07153edcb3e744139b4a5fdebfe9f68098a4de5",
+      "predecessors": ["irmel-ada-058"],
+      "affected": ["ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)", "ir:type:ams::iface::irmel::Config"]
+    }
+  ]
+}
