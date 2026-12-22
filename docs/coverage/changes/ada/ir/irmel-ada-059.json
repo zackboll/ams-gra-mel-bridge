@@ -1,0 +1,30 @@
+{
+  "task": "irmel-ada-059",
+  "evidence": "docs/irmel-ada-059-nuc-temperature-error-contract.md",
+  "reason": "Revalidate the shared NUC conversion boundary while the pinned TempPoint temperature error remains inaccessible upstream; no coverage decision changes.",
+  "qualification": "Offline source and contract audit only; no runtime qualification or new coverage credit.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/src/ir_nuc.cpp",
+      "unit": "namespace ams_mel::internal.copy_nuc_temp_data",
+      "sha256": "15c58d9ac59b9e3fc97e77d4cd546aebe016a3f3496ef83da9151a12affa38ac",
+      "affected": ["ir:type:ams::iface::irmel::TempPoint", "ir:type:ams::iface::irmel::NUC_TempData"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-nuc_conversion.adb",
+      "unit": "ams.mel.ir.nuc_conversion.copy",
+      "sha256": "16cecde141df10f8d7c23cadca586dec3c878e381b996a06bad1b11d5bfeaa9d",
+      "affected": ["ir:type:ams::iface::irmel::TempPoint", "ir:type:ams::iface::irmel::NUC_TempData"],
+      "predecessors": ["baseline"]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-nuc.ads",
+      "unit": "file",
+      "sha256": "2085b42bacea22eb26bd18b3635c95d7ea4d581aee812000866f6dcc399ce148",
+      "affected": ["ir:type:ams::iface::irmel::TempPoint", "ir:type:ams::iface::irmel::NUC_TempData"],
+      "predecessors": ["baseline"]
+    }
+  ]
+}
