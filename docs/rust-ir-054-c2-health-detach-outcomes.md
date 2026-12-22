@@ -77,3 +77,58 @@ StackedImage typed outcomes, arbitrary Control/channel pairing, open rollback,
 automatic Buffer-return observers, outbound Track, and real providers and
 hardware remain out of scope. No representation or operation promotion,
 denominator or exclusion change is requested.
+
+The exact-main history-aware delta confirmed one limitation change and no other
+decision or count changes. Rust IR remains **46/84 complete operations**,
+**21/117 complete representations**, and **53/56 complete inherited exposures**.
+The validator allows one primary ABI carrier for this Rust operation (Track);
+the same record independently scopes both new safe methods, their regression
+bodies, the shared slot and decoder controls, and the existing C2 and Health
+Rust sys declarations with their transitive declaration reviews.
+
+## Local qualification
+
+Intake main was `8c189821b859315a3bf38d8ba5a78ecf058163fc`; the final base is
+`33885153f0a0cd7a96c173f892ec8dd3a8910845` (tree
+`da2d4e8d846855ef912c2826b6335c1f40976d66`, PR #381). That intervening merge
+changed coverage and documentation inputs, not native or Rust inputs. Logs and
+completion markers are in `/tmp/rust-ir-054-qualification`. Test commands below
+use `/home/zboll/git/ams-rust-ir-054/rust/Cargo.toml` and locked, offline Cargo.
+
+| Fresh check | Result |
+| --- | --- |
+| `cargo test -p ams-mel --test ir_c2_health_detach --test ir_track` | 35 C2/Health child scenarios through 3 test parents; 33 Track test parents, including the 15 typed-detach child scenarios. Two subprocess entries ignored by the top-level harness. |
+| `cargo test -p ams-mel-ir --lib detach` and `--lib typed_close` | Both filters passed: shared decoder, family-specific validation and existing Track slot regression. |
+| CTest `-R '^ir_(c2_detach_result_\|health_detach_result_\|detach_result_layout$)'` | 38/38 compiled C11 cases, including receiver retirement and Health LFStatus registration reentry. |
+| Focused Rust ASan | Both integration binaries and both private filters passed, with `RUSTC_BOOTSTRAP=1`, `RUSTFLAGS=-Zsanitizer=address`, `--target x86_64-unknown-linux-gnu` and `ASAN_OPTIONS=detect_leaks=1:halt_on_error=1`. Native C++ and Rust std were not instrumented. Intentionally retained cases exit their isolated subprocess without certifying graph reclamation. |
+| `cargo test --workspace` | 1,212 passed, 0 failed, 20 ignored, including doctests. |
+| `cargo fmt --all -- --check`, `cargo check --workspace --all-targets`, `cargo clippy --workspace --all-targets -- -D warnings` | Passed. |
+| `cargo doc --workspace --no-deps`; `cargo doc -p ams-mel -p ams-mel-ir --no-deps` | Passed with `RUSTDOCFLAGS='-D warnings'` for the workspace and `-D warnings -D missing-docs` for the safe crates. |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed against exact #381 main; one Rust limitation change only. |
+| `make generate-mel-api-coverage` twice | All ten reports were byte-identical. SHA-256 of the sorted per-report manifest: `f0066720a57df19bfd4df0bb4036cf8654691c837947c02fc0a1c9c2f60ab316`. |
+
+The two initial focused Rust attempts found a missing private import and a test
+that incorrectly expected the NUC queue to contain only one item. Both were
+fixed before the successful runs. The tests use existing mock profiles and
+completion barriers; in particular the existing C2 throw profile's ready
+KeepAlive is parked at the facade completion boundary to exercise deferred
+throw deterministically without changing the native fixture. C2's fixture
+provides `UINT32_MAX` but not a separate high-bit pattern; Health qualifies
+both `0x80000051` and `UINT32_MAX`, and both use the same exact `u32` decoder.
+No command delivery API or new mock behavior was added.
+
+### Native artifact reuse
+
+The GCC 14.2.0 Debug, test-enabled CMake build at
+`/tmp/native-qa-008-r2.1A9Dbj/native` came from clean QA-008 source commit
+`6c8f0738d8e48b48d7093bf2efd8a6541cb88746`. Its `native` tree
+`713334d767f8b49b56136150487f609e9355f62e` matches both intake and final main
+and the candidate, including `native/src` (`2c33c9a72cf3eb6eab25ac94902cc52270829c5d`),
+`native/tests` (`49fe206d651c850abe3544dc73b756cbce8ddfb3`), and
+`native/CMakeLists.txt` (`3972eee2d190573c8886f4d0fb2d48dab31f2390`). The
+facade and IR mock were reused. The selected C11 binaries, RF mock and
+missing-symbol fixtures were built in that same CMake tree as needed. Cargo
+used isolated copies: facade SHA-256
+`e4d3ba45a1255396311c7173d0d016dae6b697cdc430f2c2b2b80aadef9c4c80` and
+IR mock SHA-256 `e2baa6139b5b104c0095064dcfbc54d8b672863c46e97cc6e9028fcea66bb843`.
+No fresh full native, Ada, Python or historical sanitizer matrix is claimed.
