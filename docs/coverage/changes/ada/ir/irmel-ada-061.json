@@ -1,0 +1,97 @@
+{
+  "task": "irmel-ada-061",
+  "evidence": "docs/irmel-ada-061-image-storage-contract.md",
+  "reason": "Review existing host storage admission, address observation, checkout return and stack delivery against published contracts; plan bounded checkout storage observation without changing any decision.",
+  "qualification": "Offline contract and unchanged source-unit review only. Existing compiled C11 and public Ada evidence is cited, not rerun. No additional mock, provider or hardware qualification.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/src/ir_buffer.cpp",
+      "unit": "ams_mel_ir_buffer_observe_addresses_v1",
+      "sha256": "dc282513bab7de6f3172b29119f9d5eb6da11a74dbcb51b9d344e387b51049c1",
+      "predecessors": ["irmel-ada-052"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ]
+    },
+    {
+      "path": "native/src/internal/ir_image_layout.hpp",
+      "unit": "namespace ams_mel::internal::image.contains",
+      "sha256": "c7d05cc93f83c39a4af3b427a7f9772153f4d696ec2152b24de644847fd9475a",
+      "predecessors": ["irmel-ada-049"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "struct CallbackState.image",
+      "sha256": "26950208525278434de00800641bef7195c775bff06c7956957cab385186a616",
+      "predecessors": ["irmel-ada-057b"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_stream.cpp",
+      "unit": "CallbackState.release_buffer",
+      "sha256": "c168f3540da1504aadc97425460e0166086b5d87d448664c77e9992c03059af4",
+      "predecessors": ["irmel-ada-057b"],
+      "affected": ["ir:operation:ams::iface::irmel::Buffer::release()"]
+    },
+    {
+      "path": "native/src/ir_stacked.cpp",
+      "unit": "namespace.class StackListener final : public irmel::StackedImageListener.onImageStack",
+      "sha256": "09391c96c4aef7bbc9670ac2aee03a1765bd3afb8517058c1c9acba09b58a67d",
+      "predecessors": ["irmel-ada-057b"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-buffer.adb",
+      "unit": "ams.mel.ir.buffer.observe_addresses",
+      "sha256": "484eb802ec07211fa7b58a3a5c65f039de63325ef39ca135ae722a0edb4d40f9",
+      "predecessors": ["irmel-ada-052"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image.adb",
+      "unit": "ams.mel.ir.image.acquire_frame",
+      "sha256": "23242295c18cdaeaf79a6524daa1af04725237134a86a2394859e18d362fa003",
+      "predecessors": ["irmel-ada-057b"],
+      "affected": ["ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"]
+    },
+    {
+      "path": "native/tests/test_ir_stream.c",
+      "unit": "file",
+      "sha256": "4a88b277921a0655203100417f27763653640b606bcac29da72467a132133462",
+      "predecessors": ["native-qa-008"],
+      "affected": ["ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_float32_example.adb",
+      "unit": "ams_mel_ir_float32_example",
+      "sha256": "0e8b68f6ad862de9ca50c319103ead5d675c6d2b45d88d2c04ebbec33af7d6b0",
+      "predecessors": ["irmel-ada-058"],
+      "affected": ["ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_stack_listener_example.adb",
+      "unit": "ams_mel_ir_stack_listener_example",
+      "sha256": "f91872e996f68b978a302cc5eca8ca102bdfb8bee3946f1686bfc629f81b192b",
+      "predecessors": ["irmel-ada-058"],
+      "affected": ["ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)"]
+    }
+  ]
+}
