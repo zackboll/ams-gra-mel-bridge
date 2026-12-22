@@ -27,25 +27,29 @@ def fixture_source_review(repo, name, language, domain, review):
     """Attest only additive test-fixture source edits, with no coverage credit."""
     import mel_changes
     import mel_scopes
-    from mel_inventory import DOC, load
 
     tasks = mel_changes.read(repo / mel_changes.CHANGES)
-    frozen = load(repo / DOC / 'scopes.json')
+    digests = {}
+    for path in sorted({path for path, _, _ in review}):
+        before = subprocess.check_output(['git', '-C', str(repo), 'show', 'HEAD:' + path], text=True)
+        before = mel_scopes.units(path, before)
+        after = mel_scopes.units(path, (repo / path).read_text())
+        changed = {unit for unit in before.keys() | after.keys() if before.get(unit) != after.get(unit)}
+        if changed != {unit for p, unit, _ in review if p == path} or not changed <= after.keys():
+            raise ValueError('fixture review does not match changed source units: ' + path)
+        digests.update({(path, unit): after[unit] for unit in changed})
     sources = []
     for path, unit, baseline_ids in review:
-        if unit not in frozen[path]:
-            raise ValueError('fixture source baseline changed: ' + path)
         nodes = {task: entry for task, record in tasks.items()
                  for entry in record['sources']
                  if (entry['path'], entry['unit']) == (path, unit)}
-        superseded = {prior for entry in nodes.values() for prior in entry['predecessors']}
-        predecessors = sorted(nodes.keys() - superseded) or ['baseline']
+        _, tips = mel_changes.lineage((path, unit), nodes)
+        predecessors = sorted(tips) or ['baseline']
         affected = set(baseline_ids)
         for entry in nodes.values():
             affected.update(entry['affected'])
         sources.append(dict(path=path, unit=unit, predecessors=predecessors,
-                            affected=sorted(affected),
-                            sha256=mel_scopes.units(path, (repo / path).read_text())[unit]))
+                            affected=sorted(affected), sha256=digests[path, unit]))
     task = dict(task=name, reason='Add an independent public documentation fixture without changing MEL behavior.',
                 qualification='Disposable source-local resize regression only; no coverage promotion.',
                 evidence='docs/tests/README-qualification.md', changes=[], sources=sources)
@@ -176,29 +180,32 @@ class SameSourceParityTests(unittest.TestCase):
         git('checkout', '-q', '--detach', self.result['identity']['commit'])
         git('config', 'user.name', 'Resize Regression Fixture')
         git('config', 'user.email', 'fixture@example.invalid')
-        # Same failure shape as PY-MEL-018: a new public value produces a new
-        # HTML page. Do not hardcode historical/global page counts.
-        path = repo / 'python/ams_mel/common.py'
+        # Common owns the export; the flat ams_mel name is composed from it.
+        common = 'python/ams_mel/common.py'
+        types = 'python/ams_mel/_types.py'
+        value_name = 'ResizeQualificationValue'
+        python_doc = 'A documented value in a disposable source fixture.'
+        path = repo / common
         text = path.read_text()
+        self.assertEqual(text.count('from ._types import (\n'), 1)
         self.assertEqual(text.count('__all__ = [\n'), 1)
-        path.write_text(text.replace('__all__ = [\n', '__all__ = [\n    "ResizeQualificationValue",\n') +
-                        '\nclass ResizeQualificationValue:\n'
-                        '    """A documented value in a disposable source fixture."""\n'
-                        '\n')
-        path = repo / 'python/ams_mel/__init__.py'
-        text = path.read_text()
-        self.assertEqual(text.count('__all__ = [\n'), 1)
-        path.write_text(text.replace('__all__ = [\n', '__all__ = [\n    "ResizeQualificationValue",\n') +
-                        '\nfrom .common import ResizeQualificationValue\n')
-        fixture_source_review(repo, 'resize-fixture-python', 'python', 'ir', [
-            ('python/ams_mel/common.py', '@context', []),
-            ('python/ams_mel/__init__.py', '@context', [])])
+        path.write_text(text.replace('from ._types import (\n', f'from ._types import (\n    {value_name},\n')
+                        .replace('__all__ = [\n', f'__all__ = [\n    "{value_name}",\n'))
+        path = repo / types
+        path.write_text(path.read_text() + f'\n\nclass {value_name}:\n    """{python_doc}"""\n')
+        # The source-only record uses the existing Common value ID; the probe
+        # is not an upstream MEL value and earns no coverage decision.
+        common_value = 'common:type:ams::iface::mel::ComponentLocation'
+        fixture_source_review(repo, 'resize-fixture-python', 'python', 'common', [
+            (common, 'export:' + value_name, [common_value]), (types, '@context', [])])
         git('add', '-A')
         git('commit', '-qm', 'Python-only public documentation addition')
         publications = [self.actual]
         summaries = []
         for stage in ('python', 'ada-rust'):
             if stage == 'ada-rust':
+                ada_name = 'AMS.MEL.RF.Resize_Probe.Resize_Qualification_Count'
+                rust_doc = 'A value in a disposable documentation fixture.'
                 path = repo / 'ada/src/ams-mel-rf-resize_probe.ads'
                 self.assertFalse(path.exists())
                 path.write_text('package AMS.MEL.RF.Resize_Probe is\n'
@@ -206,11 +213,9 @@ class SameSourceParityTests(unittest.TestCase):
                                 '   --  Count values in a disposable documentation fixture.\n'
                                 'end AMS.MEL.RF.Resize_Probe;\n')
                 path = repo / 'rust/ams-mel-common/src/lib.rs'
-                path.write_text(path.read_text() + '\n/// A value in a disposable documentation fixture.\n'
-                                'pub struct ResizeQualificationValue;\n')
+                path.write_text(path.read_text() + f'\n/// {rust_doc}\npub struct {value_name};\n')
                 fixture_source_review(repo, 'resize-fixture-rust', 'rust', 'common', [
-                    ('rust/ams-mel-common/src/lib.rs', 'file',
-                     ['common:type:ams::iface::mel::ComponentLocation'])])
+                    ('rust/ams-mel-common/src/lib.rs', 'file', [common_value])])
                 git('add', '-A')
                 git('commit', '-qm', 'Independent documented Ada and Rust additions')
             directory = self.workspace / stage
@@ -226,6 +231,14 @@ class SameSourceParityTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact four-file'):
                 parity.compare(publications[-1], actual)
             if stage == 'python':
+                reference = json.loads((directory / 'python-reference.json').read_bytes())['report']['inventory']
+                export, = [entry for entry in reference['exports'] if entry['name'] == value_name]
+                self.assertEqual(export['definition_module'], 'ams_mel._types')
+                self.assertEqual([m['name'] for m in reference['public_modules'] if value_name in m['exports']],
+                                 ['ams_mel.common'])
+                page = f'python/api/{value_name}.html'
+                self.assertNotIn(page, publications[-1])
+                self.assertIn(python_doc.encode(), actual[page])
                 self.assertGreater(sum(n.startswith('python/') and n.endswith('.html') for n in actual),
                                    sum(n.startswith('python/') and n.endswith('.html') for n in publications[-1]))
                 self.assertEqual({n: d for n, d in actual.items() if not n.startswith('python/')},
@@ -234,6 +247,13 @@ class SameSourceParityTests(unittest.TestCase):
                 for prefix in ('api/', 'rust/'):
                     self.assertNotEqual({n: d for n, d in actual.items() if n.startswith(prefix)},
                                         {n: d for n, d in publications[-1].items() if n.startswith(prefix)})
+                search = 'api/gnatdoc-search-index.json'
+                before_names = {entry['name'] for entry in json.loads(publications[-1][search])['records']}
+                self.assertNotIn(ada_name, before_names)
+                self.assertIn(ada_name, {entry['name'] for entry in json.loads(actual[search])['records']})
+                page = f'rust/ams_mel_common/struct.{value_name}.html'
+                self.assertNotIn(page, publications[-1])
+                self.assertIn(rust_doc.encode(), actual[page])
             publications.append(actual)
             summaries.append(result)
         evidence = os.environ.get('MEL_RESIZE_REGRESSION_EVIDENCE')
