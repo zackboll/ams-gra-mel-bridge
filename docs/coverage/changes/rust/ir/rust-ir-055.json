@@ -1,0 +1,693 @@
+{
+  "task": "rust-ir-055",
+  "reason": "Qualify typed Instrumentation and Scheduling Close on their original attachments without changing the shared coverage classification.",
+  "qualification": "Process-isolated compiled mock profile regressions, native detach and layout contracts, and private Rust initial-slot and decoder controls; no real providers or hardware.",
+  "evidence": "docs/rust-ir-055-instrumentation-scheduling-detach-outcomes.md",
+  "changes": [
+    {
+      "layer": "rust",
+      "id": "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_track_close_with_result_v1",
+        "dispatch": "rust/ams-mel-ir/src/ir_track.rs",
+        "limit": "Safe Track, C2, Health, Instrumentation and Scheduling Close expose exact per-attempt detach and deferred observation on their original attachments in mock profiles. Ordinary Image and StackedImage typed detach are outstanding; no arbitrary Control/channel pairing or typed open rollback.",
+        "public": "rust/ams-mel-ir/src/ir_track.rs",
+        "qualification": "mock_profile",
+        "status": "partial",
+        "symbol": "close_with_result",
+        "task": "docs/rust-ir-055-instrumentation-scheduling-detach-outcomes.md",
+        "test": "rust/ams-mel/tests/ir_track/detach.rs"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "rust/ams-mel-ir/examples/instrumentation_scheduling_detach.rs",
+      "unit": "file",
+      "sha256": "79a46fd73bd626a773b693ead175e31441e09a135ea844696d09ce6f08740e3b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_detach.rs",
+      "unit": "#[cfg(test)] mod tests.typed_close_instrumentation_scheduling_disarm_inconsistent_outputs",
+      "sha256": "3c6f4403c275e1a7f55c66443a4ed5ed285e572530ad778454ac6e3f1890bbc8",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_detach.rs",
+      "unit": "#[cfg(test)] mod tests.typed_close_instrumentation_scheduling_validate_initial_ticket",
+      "sha256": "4cde5ba25885acf1dbd28ba46a67fc1d107731b963f3960ebb2b40e35338ce66",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_detach.rs",
+      "unit": "#[cfg(test)] mod tests.typed_close_rejects_deferred_only_pre_attempt_uncertainty",
+      "sha256": "bb5ea9dc5d8a02ec28ddd3be94ff532924befd1df69cb63f6e8af81b37dec019",
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_detach.rs",
+      "unit": "@context",
+      "sha256": "e3120317f88d0e89f1f370237a16d97678ef0a5c6936efe7228e33d1115f212c",
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_detach.rs",
+      "unit": "close_recorded_owner",
+      "sha256": "78d68ca24ce25fab7ded6010c976496b226d25328f42d39a901962df83e4d81c",
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_detach.rs",
+      "unit": "typed_close_retry",
+      "sha256": "de2e84f3c92e415ab0680d4a2c5afc1d1b46e15362aa10dedf64c6c6a207bebe",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_instrumentation.rs",
+      "unit": "impl InstrumentationChannel.close_with_result",
+      "sha256": "bbfd6995cee7b4b5b05c1c7099a01a4130e1453e6591ae27f59260ce527ac4de",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_scheduling.rs",
+      "unit": "impl SchedulingChannel.close_with_result",
+      "sha256": "4d36d18e87f5e514c278a5c1d9c5aefb0a1aa769d434cfa00f0b8f48f7e07829",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "close_recorded",
+      "sha256": "6a4747a1ebc9f13082f1952d5a14c9bd2809d9e02c8fb6dc886d56a418cc26ed",
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_track.rs",
+      "unit": "impl TrackChannel.close_with_result",
+      "sha256": "5f9c8f9d7509b45f1e13124e8d1794b188cceb454074caa98731580b7b115292",
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_INTERNAL_ERROR",
+      "sha256": "9e5a5367bf48430675105ad7e27497e3543e2a3a6cdb99f45b9451825bf4acf6",
+      "dependencies": {
+        "AMS_MEL_INTERNAL_ERROR": "b326757d64deb831740c404e23e92110bcdb48fffd0f2195741cc25f514e313c",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      },
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_OK",
+      "sha256": "598c4cd81db4e4901da76caeb27592ced2e0f44ca5296bda4fbc6cfa0afdc412",
+      "dependencies": {
+        "AMS_MEL_OK": "be8fe8029ab416baaf3b2a80e2fc1395a8c43901974b5162b58efe71f0491f23",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      },
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrDetachObservation",
+      "sha256": "e4c888921795efaba90b398a2c1f82e13c5303fc55d1099d44fb04f8350279a7",
+      "dependencies": {
+        "AmsMelIrDetachObservation": "42b9511de2148408ec837cf851136fc25f1034ef318e4cbb1076c3290b0af925"
+      },
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrDetachResultV1",
+      "sha256": "9726ef28cbcffaeb64b73c438459578faff2fb9890b411d287186a6b8a9ea5eb",
+      "dependencies": {
+        "AmsMelIrDetachResultV1": "2e1b5cf630ee35105119815383999b5dc519d107ef9aa531987b6ded5ce56d6f"
+      },
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrTrack",
+      "sha256": "e44f405ef70714ed978c7bd26a7328068ffafafd10f3944236f08592dbab467a",
+      "dependencies": {
+        "AmsMelIrTrack": "620b3fe7fa43e3f562d87b76f865efa4e8d53c92094b90a1f76a3af1c7f53919"
+      },
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_detach_observation_close_v1",
+      "sha256": "ca277cb44fd393cf2f74f451a17484a65f4590f66d7cdb5bfabcbe7bf4ed8a85",
+      "dependencies": {
+        "AmsMelIrDetachObservation": "42b9511de2148408ec837cf851136fc25f1034ef318e4cbb1076c3290b0af925",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_detach_observation_close_v1": "cc685c18fba6098ff418755ac182e724eee74e39d0db97bc042e56a2355eb9f3"
+      },
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_detach_observation_read_v1",
+      "sha256": "cc2c9c525961666a499252b958429c9e58d05afbc977a914bdc0ed3c8c1626bd",
+      "dependencies": {
+        "AmsMelIrDetachObservation": "42b9511de2148408ec837cf851136fc25f1034ef318e4cbb1076c3290b0af925",
+        "AmsMelIrDetachResultV1": "2e1b5cf630ee35105119815383999b5dc519d107ef9aa531987b6ded5ce56d6f",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_detach_observation_read_v1": "d4ac4682e1d0f6811ba167f2fbdad66cd62c7b83480d68c5c7281e613ab81851"
+      },
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_instrumentation_close_with_result_v1",
+      "sha256": "1b289398b37d78252745b2c72be935e79a784bd6e7dc5aab59bfbfce57289a30",
+      "dependencies": {
+        "AmsMelIrDetachObservation": "42b9511de2148408ec837cf851136fc25f1034ef318e4cbb1076c3290b0af925",
+        "AmsMelIrDetachResultV1": "2e1b5cf630ee35105119815383999b5dc519d107ef9aa531987b6ded5ce56d6f",
+        "AmsMelIrInstrumentation": "f71c06b8e8450d5e4c144b46bc4fdc30928f077f7a21f02f4f70bc4391c46fc4",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_instrumentation_close_with_result_v1": "1816f1c185a4e52dffaf3344c7aa07e747070afaa7d85e31d4d79156d2ffb354"
+      },
+      "predecessors": [
+        "irmel-ada-056d"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_scheduling_close_with_result_v1",
+      "sha256": "058f50b08e30c3619c883297e16ce95d355cd628a84bd549d7d6109a035c9e36",
+      "dependencies": {
+        "AmsMelIrDetachObservation": "42b9511de2148408ec837cf851136fc25f1034ef318e4cbb1076c3290b0af925",
+        "AmsMelIrDetachResultV1": "2e1b5cf630ee35105119815383999b5dc519d107ef9aa531987b6ded5ce56d6f",
+        "AmsMelIrScheduling": "4637aba0183b14f272d2233bd9c15e9b18a8814d0bc2e24896fd556383e1599d",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_scheduling_close_with_result_v1": "ead6f0bb2ab70a745adb1d00fddf972cec1cf49c2683ec29230491e845ce6150"
+      },
+      "predecessors": [
+        "irmel-ada-056e"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_track_close_with_result_v1",
+      "sha256": "f0b17d84623a4371739ad7e2e4e7200e3f2b8564b86b4e16f82c571ab5e1d019",
+      "dependencies": {
+        "AmsMelIrDetachObservation": "42b9511de2148408ec837cf851136fc25f1034ef318e4cbb1076c3290b0af925",
+        "AmsMelIrDetachResultV1": "2e1b5cf630ee35105119815383999b5dc519d107ef9aa531987b6ded5ce56d6f",
+        "AmsMelIrTrack": "620b3fe7fa43e3f562d87b76f865efa4e8d53c92094b90a1f76a3af1c7f53919",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_track_close_with_result_v1": "d33d8ec4716c8c4183285611c18cffdc12d0b33d7c72025c18512b5d4805de72"
+      },
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "@context",
+      "sha256": "eab7975f060505919c4839e2d8f388dd205e0a72518683bc20b8aca94c50733c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "buffer_guard",
+      "sha256": "dfd4ff38f973e40d26076671ae760c53240fce02ad21731869ece054c1211c2e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "check_children",
+      "sha256": "e12f806f182d609e5994166a09772d1c75bda54cbcfa0e8d3a8140854221f237",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "child",
+      "sha256": "173fc95487041e58e056757ff61e5151baee8c8e7d4d69fdbbea07e2049a1d9a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "count",
+      "sha256": "e71cafcd30dfce786968317e918f6ac5b4e55323791cda73f8d18f0948229289",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "deferred",
+      "sha256": "be07a8703e5d1dfb628442c2dc440a4b73b828b689b498e5cee0d42e6ea0d0ec",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "detached",
+      "sha256": "fb938135cad3fd8abba0ecc325a10df8b58ddaa8660d9c3167740f8f5daf0a24",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "immediate",
+      "sha256": "7700d6dbff9755dd3fb0056769f8b5e05ed77c9751610880eccf5a30b2864c44",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "immediate_case",
+      "sha256": "c6dbf372397d470dd4b04baae94e42e373799bc2c9fd8a9c9eacb265917ca02f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Drop for Pin.drop",
+      "sha256": "263cfd8afa7a8479b7df890c506c1d4121507b3492c0a716b8faef36e790c287",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Family.basic",
+      "sha256": "85559cef42cb0f0f2508250bcfe302b84964f964c5995f9a9421d6f70a3af8f5",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Family.calls",
+      "sha256": "46d1914efb57023b1a0a46a866279f9daee3cbf13f95d7ec6510651b44eac587",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Family.disable_fail",
+      "sha256": "76a06cb8a866e1913157ba0640b25162ed4c35c8d7878237161e1693c95c21b4",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Family.open",
+      "sha256": "6faaea7d7f9ca05eaea1fa41b11065d44e8b4554f9fbc7eed44df4c4401fa9d3",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Family.profile",
+      "sha256": "7eb1317eea4feb546757f5f26fa612bdc25ada9980a5f674546c2d2a827b592b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Owner for InstrumentationChannel.close",
+      "sha256": "201c199f5fccdefde440a774e55052b7a4b0844d3fb887c9c4a4f709ecd3d87e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Owner for InstrumentationChannel.close_with_result",
+      "sha256": "ef04addf19afefbb843d11800564d9d8183a196a1831d3ba95911ac8726d7242",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Owner for InstrumentationChannel.enable",
+      "sha256": "56b3b2384adf5beb8e9a263aad14200f78080ddfe0362742de10a4d0ce272b84",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Owner for InstrumentationChannel.is_open",
+      "sha256": "4cb8c1a823df4a6b52a26f1a54c943e75a471316ea20c32acb475858b1a1ce6e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Owner for InstrumentationChannel.view",
+      "sha256": "9befe8a7d9e9b24d9be2f806997a5d60868c173416dad5c211d1ef6f41807b66",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Owner for SchedulingChannel.close",
+      "sha256": "b3e7022c7f925741be3ce8938863634f186a49dbc8763259b440e49895f37dba",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Owner for SchedulingChannel.close_with_result",
+      "sha256": "9c49455a0eca02ab52df62e819d9ed737e78bd993fadfd8b3ea8dcfd8357b4e0",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Owner for SchedulingChannel.enable",
+      "sha256": "d81ebf0b46e7a66ac979197371c8f167245b0a527c8c8b8afc80473113d9062c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Owner for SchedulingChannel.is_open",
+      "sha256": "f6b6ab5a4c4a3a01d31784f268ee430900488b5025f00db1b984fbacb3ce91df",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Owner for SchedulingChannel.view",
+      "sha256": "6f2846674fd49900e3a18e367891572e13ba7d51713df7fc3bdef2d6fc7629bc",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Pin.barrier",
+      "sha256": "d08eea54de49acea475d58a4eac6c70a7db4f7d4c199ceda9cdd6e050fe5970c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Pin.loaded",
+      "sha256": "a11b2037bd8e1127e97d0ee90752d36e4f24452d32a204ea6d31afa634ed536e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "impl Pin.release",
+      "sha256": "2ec8b3c5ddedc721bb9073d575a5c9ae3e517792641f7c7866aebbdfd6e3488a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "legacy",
+      "sha256": "e97257939446b7b8fac0baf55e1d50cf5d1ff16a43f12183fbad306978016602",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "provider",
+      "sha256": "87d5fdda4b86cec8d544ba3f80b23c42f31d95d061f81c2e64597d202885322b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "snapshot",
+      "sha256": "e5ea8034f8bf1bd89b0f2f39e78ef51b7a062ccd7c1820ddd4340fe0609266ea",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "typed_detach_deferred_failure_and_uncertainty",
+      "sha256": "f6433adcb97344d72079d24e117a385c36aef839c4fabad80374bef428783273",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "typed_detach_deferred_phases_and_disposal",
+      "sha256": "08fbebbfaddedafee1bde3565de9322c9f25030d85e3b4361b974cbc8a8bfdf5",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_instrumentation_scheduling_detach.rs",
+      "unit": "typed_detach_immediate_retry_and_buffer",
+      "sha256": "bc2b71dc9003d87645db256abf99f5b9b6d992f96239ed60b0b3da0e3d828386",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_track/detach.rs",
+      "unit": "immediate",
+      "sha256": "f10ebd89da5e0eb6476ac7035ea5a3438658b9e12af395aba8751ed2dcc744b4",
+      "predecessors": [
+        "rust-ir-054"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    }
+  ]
+}
