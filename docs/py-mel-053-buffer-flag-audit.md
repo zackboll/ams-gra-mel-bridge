@@ -124,3 +124,44 @@ Corrected qualification logs are under `/tmp/py-mel-053/r2/`.
 The corrected campaign finished on 2026-12-21 at 22:40:24 EST. All 13
 mandatory gate exits were verified individually in the R2 ledger. These
 are local results; hosted checks and independent technical review are separate.
+
+## Refreshed integration qualification
+
+| Source | Commit | Tree |
+| --- | --- | --- |
+| Refreshed main (through PR #384) | `662d2beb64cdcfca7e497964a42183cf9c93801b` | `b14aaab9cdc79b4ac69617b6a1f27455173f9f87` |
+| Frozen refreshed integration | `5281eee583002c7221240c0571aa812c6d119299` | `86d7fdaa334852ecf1b7ab0585d5c93b0dc60430` |
+| Delivery base (through PR #387) | `6fdef202c39ebed61608a028f534b47a709be59c` | `26a8e5f5b5770b2a8ce59e092abb1db3019b2d12` |
+| Delivery integration before this note update | `d05e65784ffd53e0d0eb42636a791733b99eda4a` | `510c925111cc19c9abaa371d302cb1e7542250d6` |
+
+The first refresh changed the coverage engine and native mock sources.
+All 15 integration gate exits were 0 (`/tmp/py-mel-053/integration-662d2be/`).
+Clean-main strict validation and history-aware replay passed with zero
+transitions. The combined `make check-mel-api-coverage test-policy` invocation
+passed 103 IR and 141 MEL controls and all remaining policy suites. Standalone
+strict reconstruction, comparison of all ten generated reports, the full
+before/after ledger comparison, source integrity, newlines, whitespace checks,
+and clean-tree checks passed. Nine enum evidence controls and all 123 focused
+Python runtime and ABI tests passed with fresh test fixtures.
+
+The refreshed test fixtures were built with CMake/Ninja in Debug mode using
+`-DAMS_MEL_BUILD_TESTS=ON` and targets `ams_mel_c`, `mock_ir_provider`, and
+`mock_rf_provider`. SHA-256: test facade
+`7e204f64609aa56ca2128338d6d639d57bb33b33cafc6f6e332278906299b417`, IR mock
+`872077a3d44a0c25e6b803ecc95e162e2948bf287743e51a372140d680df1f7e`, RF mock
+`66b3b5f04b9457de2dc0b22eb66bf0609e51600da436194b91ecb6ba5ecafaef`.
+The refreshed main and candidate report ledgers had SHA-256 values
+`af22123c117478dfb24f8dce49a073d9c7211878fafb4c81775314900a9e040b` and
+`99858fd6e6f791731d8254fb97f9257f6665a92ef3773ce6f33b9b542d3bd8e8`.
+
+The delivery refresh added unrelated Ada/native evidence and Rust coverage
+and implementation, but did not change the Python package, focused test
+sources, compiled test-fixture inputs, coverage tools or policy test sources.
+The existing runtime and policy-suite results were retained. On the delivery
+integration, the clean-main strict check, clean-main history-aware delta and
+report generation, candidate history-aware delta and report verification,
+all nine enum controls, full-ledger comparison, integrity, whitespace,
+newlines and clean-tree checks exited 0 (`/tmp/py-mel-053/delivery-6fdef20/`).
+The delivery clean-main replay had zero transitions. The candidate again
+changed only Python `BufferFlag`: IR **13/117 → 14/117**, pooled Python
+**17/320 → 18/320**, with no regressions, denominator or exclusion changes.
