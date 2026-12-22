@@ -3709,6 +3709,43 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_open_listener(
     size_t queue_capacity, ams_mel_ir_stacked **out_stacked, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 
+typedef struct ams_mel_ir_stacked_release_observer ams_mel_ir_stacked_release_observer;
+
+#define AMS_MEL_IR_STACKED_RELEASE_HEADER_ACCEPTED UINT32_C(1)
+#define AMS_MEL_IR_STACKED_RELEASE_HEADER_COPY_REJECTED UINT32_C(2)
+#define AMS_MEL_IR_STACKED_RELEASE_HEADER_QUEUE_FULL UINT32_C(3)
+#define AMS_MEL_IR_STACKED_RELEASE_INACTIVE_OR_MISMATCHED UINT32_C(4)
+#define AMS_MEL_IR_STACKED_RELEASE_NULL_BUFFER UINT32_C(5)
+#define AMS_MEL_IR_STACKED_RELEASE_DEFERRED UINT32_C(6)
+#define AMS_MEL_IR_STACKED_RELEASE_UNSAFE_ADMISSION UINT32_C(7)
+#define AMS_MEL_IR_STACKED_RELEASE_HEADER_NOT_PUBLISHED UINT32_C(8)
+
+typedef struct ams_mel_ir_stacked_release_event_v1 {
+    uint32_t reason;    /* Stacked delivery attribution, never the listener's Return. */
+    uint32_t attempted; /* Exactly 0 or 1. */
+    ams_mel_ir_release_result_v1 result; /* Cleanup is always NOT_OBSERVED. */
+} ams_mel_ir_stacked_release_event_v1;
+
+/* One observer per live listener-enabled owner. INVALID_ARGUMENT rejects a
+ * listener-free owner with a diagnostic. Open takes a positive capacity and
+ * initially NULL output; failure leaves output unchanged. No provider calls.
+ * Poll removes the oldest published copy, or returns TIMEOUT without changing
+ * event. Both write cumulative loss (drop incoming on full or reader contention,
+ * saturating at UINT64_MAX). Empty does not imply quiescence. Deferred deliveries
+ * report actual releases or definitive no-attempt, not pending work. A copied
+ * header prevented from publication by release failure is HEADER_NOT_PUBLISHED.
+ * Serialize Open with owner operations and serialize access to each observer
+ * handle. The observer owns data only, readable after channel and Session
+ * Close. Close clears the handle (NULL is idempotent), without affecting returns. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_release_observer_open_v1(
+    ams_mel_ir_stacked *stacked, size_t capacity, ams_mel_ir_stacked_release_observer **output,
+    char *diagnostic, size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_release_observer_poll_v1(
+    ams_mel_ir_stacked_release_observer *observer, ams_mel_ir_stacked_release_event_v1 *event,
+    uint64_t *lost) AMS_MEL_NOEXCEPT;
+AMS_MEL_API ams_mel_status_t ams_mel_ir_stacked_release_observer_close_v1(
+    ams_mel_ir_stacked_release_observer **observer) AMS_MEL_NOEXCEPT;
+
 /* Zero timeout polls. Queued headers drain after Disable; an empty disabled
  * queue returns STREAM_STOPPED. An ordinary (listener-free) owner is invalid.
  * On error the initially NULL output is not modified. */

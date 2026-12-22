@@ -1,6 +1,7 @@
 #include "internal/shutdown.hpp"
 #include <ams_mel/abi.h>
 #include "internal.hpp"
+#include "internal/release_observer.hpp"
 #include "internal/ir_channel.hpp"
 #include "internal/ir_channel_return.hpp"
 #include "internal/ir_detach_observation.hpp"
@@ -636,15 +637,9 @@ void image_detach_blocked(ImageStreamState& state, bool uncertain = false) noexc
 void retain_image_with_uncertain_cleanup(const std::shared_ptr<ImageStreamState>& state) noexcept;
 } // namespace
 
-/* No graph, DSO or callback references. Only the public handle owns this
- * queue; a publisher can pin it briefly while copying one value. */
 struct ImageReleaseEvents {
-    explicit ImageReleaseEvents(std::size_t capacity) : events(capacity) {}
-
-    std::mutex mutex;
-    std::vector<ams_mel_ir_image_release_event_v1> events;
-    std::size_t head{}, size{};
-    std::atomic<std::uint64_t> lost{};
+    explicit ImageReleaseEvents(std::size_t capacity) : queue(capacity) {}
+    ams_mel::internal::ReleaseEvents<ams_mel_ir_image_release_event_v1> queue;
 };
 
 struct CallbackState {
@@ -674,17 +669,8 @@ struct CallbackState {
                          ams_mel_ir_release_result_v1 result) noexcept
     {
         if (!reason) return; // Explicit closes are not automatic returns.
-        if (const auto observer = release_observer.lock()) {
-            std::unique_lock lock{observer->mutex, std::try_to_lock};
-            if (lock && observer->size < observer->events.size()) {
-                observer->events[(observer->head + observer->size) % observer->events.size()] =
-                    {reason, attempted ? 1U : 0U, result};
-                ++observer->size;
-            } else {
-                auto lost = observer->lost.load(std::memory_order_relaxed);
-                if (lost != UINT64_MAX) observer->lost.store(lost + 1U, std::memory_order_relaxed);
-            }
-        }
+        if (const auto observer = release_observer.lock())
+            observer->queue.publish({reason, attempted ? 1U : 0U, result});
     }
 
     void observe_unattempted(std::uint32_t reason) noexcept
@@ -2044,7 +2030,7 @@ struct ams_mel_ir_frame_snapshot {
 };
 
 struct ams_mel_ir_image_release_observer {
-    std::shared_ptr<ImageReleaseEvents> queue;
+    std::shared_ptr<ImageReleaseEvents> events;
 };
 
 extern "C" ams_mel_status_t ams_mel_ir_image_release_observer_open_v1(
@@ -2054,11 +2040,11 @@ extern "C" ams_mel_status_t ams_mel_ir_image_release_observer_open_v1(
     if (!image || !output || *output || !capacity) return AMS_MEL_INVALID_ARGUMENT;
     try {
         auto observer = std::make_unique<ams_mel_ir_image_release_observer>();
-        observer->queue = std::make_shared<ImageReleaseEvents>(capacity);
+        observer->events = std::make_shared<ImageReleaseEvents>(capacity);
         auto& callback = *image->state->callback;
         std::lock_guard lock{callback.mutex};
         if (!callback.release_observer.expired()) return AMS_MEL_INVALID_ARGUMENT;
-        callback.release_observer = observer->queue;
+        callback.release_observer = observer->events;
         *output = observer.release();
         return AMS_MEL_OK;
     } catch (...) {
@@ -2072,14 +2058,7 @@ extern "C" ams_mel_status_t ams_mel_ir_image_release_observer_poll_v1(
 {
     if (!observer || !event || !lost) return AMS_MEL_INVALID_ARGUMENT;
     try {
-        auto& queue = *observer->queue;
-        std::lock_guard lock{queue.mutex};
-        *lost = queue.lost.load(std::memory_order_relaxed);
-        if (!queue.size) return AMS_MEL_TIMEOUT;
-        *event = queue.events[queue.head];
-        queue.head = (queue.head + 1U) % queue.events.size();
-        --queue.size;
-        return AMS_MEL_OK;
+        return observer->events->queue.poll(*event, *lost);
     } catch (...) {
         return AMS_MEL_INTERNAL_ERROR;
     }

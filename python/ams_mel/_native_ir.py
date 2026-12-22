@@ -1867,6 +1867,32 @@ ams_mel_ir_image_checkout_lease_finalize_v1 = _LIBRARY.ams_mel_ir_image_checkout
 ams_mel_ir_image_checkout_lease_finalize_v1.argtypes = [ctypes.POINTER(IrImageCheckoutLeaseHandle)]
 ams_mel_ir_image_checkout_lease_finalize_v1.restype = ctypes.c_int32
 
+IrStackedReleaseObserverHandle = ctypes.c_void_p
+AMS_MEL_IR_STACKED_RELEASE_HEADER_ACCEPTED = 1
+AMS_MEL_IR_STACKED_RELEASE_HEADER_COPY_REJECTED = 2
+AMS_MEL_IR_STACKED_RELEASE_HEADER_QUEUE_FULL = 3
+AMS_MEL_IR_STACKED_RELEASE_INACTIVE_OR_MISMATCHED = 4
+AMS_MEL_IR_STACKED_RELEASE_NULL_BUFFER = 5
+AMS_MEL_IR_STACKED_RELEASE_DEFERRED = 6
+AMS_MEL_IR_STACKED_RELEASE_UNSAFE_ADMISSION = 7
+AMS_MEL_IR_STACKED_RELEASE_HEADER_NOT_PUBLISHED = 8
+
+
+class IrStackedReleaseEventV1(ctypes.Structure):
+    _fields_ = [("reason", ctypes.c_uint32), ("attempted", ctypes.c_uint32),
+                ("result", IrReleaseResultV1)]
+
+
+ams_mel_ir_stacked_release_observer_open_v1 = _LIBRARY.ams_mel_ir_stacked_release_observer_open_v1
+ams_mel_ir_stacked_release_observer_open_v1.argtypes = [IrStackedHandle, ctypes.c_size_t, ctypes.POINTER(IrStackedReleaseObserverHandle), *_CHANNEL_DIAGNOSTIC]
+ams_mel_ir_stacked_release_observer_open_v1.restype = ctypes.c_int32
+ams_mel_ir_stacked_release_observer_poll_v1 = _LIBRARY.ams_mel_ir_stacked_release_observer_poll_v1
+ams_mel_ir_stacked_release_observer_poll_v1.argtypes = [IrStackedReleaseObserverHandle, ctypes.POINTER(IrStackedReleaseEventV1), ctypes.POINTER(ctypes.c_uint64)]
+ams_mel_ir_stacked_release_observer_poll_v1.restype = ctypes.c_int32
+ams_mel_ir_stacked_release_observer_close_v1 = _LIBRARY.ams_mel_ir_stacked_release_observer_close_v1
+ams_mel_ir_stacked_release_observer_close_v1.argtypes = [ctypes.POINTER(IrStackedReleaseObserverHandle)]
+ams_mel_ir_stacked_release_observer_close_v1.restype = ctypes.c_int32
+
 
 # Domain-owned ABI inventory: exactly the functions bound by this partition.
 BOUND_FUNCTION_NAMES = (
@@ -2090,6 +2116,9 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_health_close_with_result_v1",
     "ams_mel_ir_instrumentation_close_with_result_v1",
     "ams_mel_ir_stacked_open_listener",
+    "ams_mel_ir_stacked_release_observer_open_v1",
+    "ams_mel_ir_stacked_release_observer_poll_v1",
+    "ams_mel_ir_stacked_release_observer_close_v1",
     "ams_mel_ir_stacked_receive_header",
     "ams_mel_ir_stack_header_view",
     "ams_mel_ir_stack_header_close",
