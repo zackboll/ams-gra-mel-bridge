@@ -208,6 +208,18 @@ withdrawing an audit; never award complete without it. Incomplete new audits
 may stay unverified with an explicit limit, without supplying partial facets.
 See `scripts/test_mel_changes.py` for executable #322/#323 examples.
 
+The [IRMEL-ADA-058 reporting transition](../irmel-ada-058-interface-rollup.md)
+applies only to snapshots containing that task record. Ada IR owner status then
+comes from applicable declared operations and inherited exposures, not from a
+frozen owner label. It does not confer qualification or validate child evidence.
+For Ada IR operation, acquisition and interface rows, a `proposed` object
+containing only `limit` is a prose-only successor. It cannot change evidence
+or qualification. For operations and profiles it must name exactly one
+predecessor and inherits the last full decision, or the frozen baseline. A
+full successor still needs its own evidence and must name the live prose tip.
+Interface rows accept only
+prose successors; their statuses are not editable decisions.
+
 Run `python3 scripts/mel_scopes.py path/to/file ...` to inspect current units.
 Each `sources` entry names `path`, `unit`, `sha256`, `affected` (stable ID
 array), `predecessors`. Include each relevant public body, dispatch, conversion
