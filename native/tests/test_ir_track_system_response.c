@@ -859,6 +859,7 @@ static int test_deferred_detach_failure(void)
     CHECK(strstr(log, "channel_detach_failed") != NULL);
     /* The graph is retained permanently: nothing was destroyed or unloaded. */
     CHECK(mock_retire_producer(MOCK_TRACK_RESPONSE_PRODUCER));
+    CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
     CHECK(strstr(log, "track_channel_destroyed") == NULL);
     CHECK(strstr(log, "library_unloaded") == NULL);
     CHECK(unsetenv("AMS_MEL_TEST_TRACK_RESPONSE_BARRIER") == 0);

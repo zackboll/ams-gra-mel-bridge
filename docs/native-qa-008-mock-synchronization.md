@@ -277,3 +277,34 @@ suppressions, weakened assertions, exclusions or waivers were added. No
 real provider or hardware was qualified. R1 raw logs, including failed
 attempts and baseline comparison, are separate in
 `/tmp/native-qa-008-r1.gqyZ2b/logs`.
+
+### R2 — Refresh the retention witness after producer retirement
+
+The C2 Mode, Navigation, Instrumentation and Track SystemTrackDataResponse
+C11 tests now reread the lifetime log after the successful mock producer
+retirement call has also released its temporary DSO pin. Their existing final
+destruction and unload checks now inspect the post-retirement log rather than
+the earlier snapshot. The pre-retirement assertions, send/completion markers,
+C2 duplicate-retirement check, retained-provider manifest and shutdown
+requirements are unchanged. No mock or production source changed in R2.
+
+The existing `native-qa-008` coverage record refreshes only the four affected
+C test checkpoints, preserving their predecessor and affected-ID lists.
+There is no new checkpoint or coverage decision. The exact-main delta is
+checked with the official history-aware target on the synthetic integration
+tree, against the same main SHA as R1 (`9766206b41f0469162e0347165acb03432dd10f0`).
+
+Fresh Ninja Debug builds ran
+`ctest -R '^ir_(c2|navigation|instrumentation|track_system_response)_contract$'`
+with the normal shutdown wrapper: GCC **4/4**, Clang 19 ASan+UBSan **4/4**
+(leak detection enabled), and Clang 19 TSan **4/4** (`setarch x86_64 -R`,
+`halt_on_error=1`). The four contracts include C2, Navigation and
+Instrumentation post-send allocation/worker-launch failures and the Track
+deferred-detach refusal. No suppressions or exclusions were added. R2 does
+not reclassify the historical TSan findings or change F1's
+**PARTIALLY_CORRECTED** status.
+
+R1's ABI comparison (404 versioned exports), production shutdown, binding,
+build-isolation and broader qualification evidence is retained for its
+unchanged inputs. The full historical sanitizer campaigns were not repeated.
+R2 logs and JUnit files are in `/tmp/native-qa-008-r2.1A9Dbj/logs`.

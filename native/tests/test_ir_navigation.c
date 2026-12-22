@@ -386,6 +386,7 @@ static int test_post_send_failure(const char *failpoint)
     CHECK(strstr(log, "navigation_sent") != NULL);
     CHECK(strstr(log, "navigation_completed") != NULL);
     CHECK(mock_retire_producer(MOCK_NAVIGATION_PRODUCER));
+    CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
     CHECK(strstr(log, "channel_destroyed") == NULL);
     CHECK(strstr(log, "library_unloaded") == NULL);
     CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);

@@ -1060,6 +1060,7 @@ static int test_post_send_failure(const char *failpoint)
           EXIT_SUCCESS);
     CHECK(mock_retire_producer(MOCK_C2_MODE_PRODUCER));
     CHECK(!mock_retire_producer(MOCK_C2_MODE_PRODUCER));
+    CHECK(read_log(path, log, sizeof log) == EXIT_SUCCESS);
     CHECK(strstr(log, "mode_sent") != NULL);
     CHECK(strstr(log, "mode_completed") != NULL);
     CHECK(strstr(log, "c2_channel_destroyed") == NULL);
