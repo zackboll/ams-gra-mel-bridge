@@ -105,7 +105,9 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
             if base == reconciliation.TRACK_BASE:
                 prior = reconciliation.track_baseline_tasks(root, base, prior, current_tasks)
             decisions, _ = tasks.resolve(prior, records, root)
-            rows = reports.ledger(records, evidence.classifications(root, records, legacy, decisions, historical=True))
+            layers = evidence.classifications(root, records, legacy, decisions, historical=True,
+                                              derive_ada_ir=tasks.ADA_IR_ROLLUP in prior)
+            rows = reports.ledger(records, layers)
     return base, base, rows
 
 
