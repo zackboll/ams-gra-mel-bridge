@@ -1746,6 +1746,18 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_frame_snapshot_view";
+   type IR_Frame_Storage_Bounds_V1 is record
+      Allocation_Bytes,
+      Buffer_Capacity_Bytes,
+      Buffer_Offset_Bytes,
+      Image_Offset_Bytes,
+      Image_Bytes : Interfaces.Unsigned_64;
+   end record
+   with Convention => C;
+   function IR_Frame_Snapshot_Storage_Bounds_V1
+     (Handle : Frame_Snapshot_Handle; Output : access IR_Frame_Storage_Bounds_V1)
+      return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_frame_snapshot_storage_bounds_v1";
    function IR_Frame_Snapshot_Close
      (Handle              : access Frame_Snapshot_Handle;
       Diagnostic          : System.Address;

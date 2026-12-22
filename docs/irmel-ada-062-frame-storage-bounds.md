@@ -1,0 +1,120 @@
+# IRMEL-ADA-062 — Validated frame lease storage bounds
+
+`AMS.MEL.IR.Image.Storage_Bounds (Lease)` returns `Frame_Storage_Bounds`, an
+ordinary Ada value with five `Interfaces.Unsigned_64` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `Allocation_Bytes` | Size of the matched registered host allocation. |
+| `Buffer_Capacity_Bytes` | Positive `Buffer::getSize()` report at admission, not the image extent. |
+| `Buffer_Offset_Bytes` | Zero-based offset of `getBufferAddress()` from the allocation base. Always zero under the existing admission rule. |
+| `Image_Offset_Bytes` | Zero-based offset of `getImageAddress()` from the same base. Zero is a valid value, not a sentinel. |
+| `Image_Bytes` | Exact validated readable image extent, equal to `Representation (Lease).Payload_Bytes`. |
+
+Use `Representation` for actual frame dimensions, row pitch, encoding and byte
+order. Storage offsets are unrelated to the sensor row and column offsets. A
+closed or consumed lease raises `Provider_Error`; an independently held
+internal lease can still be queried after logical stream and Session closure.
+Do not race a query against Close of the same lease. The returned value holds
+no address, provider reference, allocation claim or release obligation and can
+be saved across lease closure and provider shutdown. It grants no new read
+capability. Neither `Full_Frame` nor opaque `Checkout_Lease` has this query.
+
+The [compiled public Ada example](../ada/tests/src/ams_mel_ir_frame_storage_bounds_example.adb)
+registers 32 bytes and checks an actual 4 × 3 Mono8 image with reported capacity
+17, offsets 0 and 5, and extent 12. The final image byte is byte 16 (zero-based),
+not the end of the allocation. It also checks the pixel oracle and separate
+sensor offsets, rejects queries on consumed owners, and uses a saved value
+after successful shutdown. The
+[C11 regression](../native/tests/test_ir_frame_storage_bounds.c) additionally
+checks a 2 × 3 subframe, equal starts, malformed deliveries, getter/release
+counts, and one-shot refusal/exception with retained provider ownership.
+
+## Admission and ABI
+
+The ordinary Image callback uses its existing profile and extent calculation.
+While matching the host registration, it checks the address range without
+forming out-of-allocation pointers. The Buffer address must equal the
+registered base; the signed capacity must be positive and fit the registration;
+and the image start and full nonempty extent must fit the capacity. The
+containment check yields the scalars directly, with no second layout calculation.
+Malformed deliveries are rejected before queue publication. Scalars travel
+with the existing queued frame into its retained snapshot. Queries perform no
+provider call, allocation, release, or new retention. Close, deferred cleanup,
+registration and automatic release observations use the existing paths.
+
+The sole new export is `ams_mel_ir_frame_snapshot_storage_bounds_v1` at
+`AMS_MEL_0.1`. It copies `ams_mel_ir_frame_storage_bounds_v1`: five `uint64_t`
+fields in the Ada field order above (LP64 size 40, alignment 8, offsets
+0/8/16/24/32). Null owner or output returns `AMS_MEL_INVALID_ARGUMENT` without
+an output write; a consumed C handle must be treated as null, never dereferenced
+through a stale alias. All existing layouts, signatures, symbol versions and
+the SONAME are unchanged. Ada private imports, private ctypes, and Rust sys
+mirror the ABI; no safe Rust or public Python query is added.
+
+## Coverage boundary
+
+Both Buffer address operations remain **partial** for native and Ada. The
+existing standalone Host_Buffer address classification is unchanged. The new
+projection applies only to validated registered-host ordinary frame leases,
+not arbitrary provider addresses, opaque checkouts, stacked images, GPU/RDMA,
+packed or multiband acquisition. The ABI getter is a saved-value projection;
+it is not a second dispatch of either upstream getter. The existing direct
+operation evidence remains in place; the task record also scopes the callback,
+containment, query, bindings and regression evidence for the new projection.
+There are no operation/representation promotions or denominator, exclusion, or
+qualification-class changes. Ada IR remains 76/84 operations, 114/117
+representations and 56/56 inherited exposures complete.
+
+## Provider interoperability
+
+The [opt-in public Ada witness](../ada/tests/src/ams_mel_ir_gige_storage_bounds_example.adb)
+passed against the separately built SDK-free GigE provider at
+`f647d1839d81e1bcddbc4a0b17ea3b35cc4c3dde`. Its published
+`examples/deployment.json` selects `camera-test-a`, backend `synthetic`,
+profile `mono_free_running_v1`, device `synthetic-0`. Discovery identified
+the 64 × 48 single-band Mono8 profile; the observed allocation, reported
+capacity, and image extent were all 3,072 bytes. Both offsets were zero.
+The provider was built from a Git archive using CMake/Ninja Release with
+`BUILD_TESTING=OFF`, target `gige_mel_provider`; only the synthetic provider
+was loaded, with `GIGE_MEL_DEPLOYMENT_CONFIG` pointing at that archived
+configuration. No provider-repository edits, optional camera SDK, physical
+camera, Squall or hardware qualification were involved.
+
+## Qualification
+
+Main was refreshed from `dfcadf8301dd256d588414930c829c5fb399122f`
+(already including #386) to `6fdef202c39ebed61608a028f534b47a709be59c`.
+Open PR #387 touched the checkout test, not the added tests; it merged into
+the latter baseline. Its checkout test/QA note/record did not change the
+inputs of the focused bounds, GPR example, sanitizer or SDK-free provider
+checks. Open PR #382 was documentation/evidence for another operation.
+
+| Isolated check | Result |
+| --- | --- |
+| GCC Release CTest `^ir_(frame_storage_bounds\|image_layout\|float32_contract\|frame_release_result\|image_automatic_release)` | 20/20 passed. |
+| `gprbuild -p -P ada/tests/ams_mel_tests.gpr ams_mel_ir_frame_storage_bounds_example.adb`, run with production facade and separate mock provider | Passed. |
+| `python3 -W error -m unittest test_abi_ir` (production facade) and `cargo test --manifest-path rust/Cargo.toml -p ams-mel-sys --test frame_storage_bounds_abi` | 46 Python tests and one Rust test passed; fixed-width layout checked against compiled C11. Ada verifies all five values through the private C import. |
+| Clang 19 ASan + UBSan (including C++ vptr), `detect_leaks=0`, `halt_on_error=1` | 76/76 passed: bounds, layout, Float32, release, automatic release, unpacked and registration/acquisition selection. |
+| Clang 19 TSan, `halt_on_error=1` | 12/12 passed: the ten bounds cases plus Float32 and frame release result. No full-repository TSan rerun. |
+| GCC Release, tests-disabled production shutdown build, `^production_shutdown_(image\|reentry\|unpacked\|float32-lease)` | 7/7 passed using separately built mocks. |
+| `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`, `cargo fmt --manifest-path rust/Cargo.toml --all -- --check` | Passed; two documented public declarations, zero invalid annotations. GNATformat emits the existing imported C-project warning. |
+
+The first focused run stopped at the intentionally retained release-refusal
+case during normal process-exit drain. Like the production shutdown retention
+fixture, the dedicated child now checks bounded shutdown/retention before
+calling `_Exit`, and CTest enforces a timeout. The first sanitizer builds
+exposed a missing final newline in the new C source. ASan/UBSan link attempts
+then exposed missing C++ UBSan runtime symbols for the C linker, duplicate
+runtime definitions when linked wholesale, unevaluated CMake linker flag
+syntax, and missing `libstdc++` for the C runtime link. The passing Clang run
+uses `-fsanitize=address,undefined -fno-omit-frame-pointer` in both compiler
+flags and sets `CMAKE_C_STANDARD_LIBRARIES` to the Clang 19 C++ UBSan archive
+followed by `-lstdc++`, without changing repository flags. The first
+production-shutdown configure attempt predated the RF mock build and
+correctly rejected the missing separate DSO. No existing finding from
+[NATIVE-QA-009](native-qa-009-ir-concurrency.md#remaining-backlog-and-limits)
+is changed; no LeakSanitizer or general provider-retirement claim is made.
+
+Independent technical review is requested. Scoped hashes record evidence
+inputs; they are not approval or proof of full MEL fidelity.

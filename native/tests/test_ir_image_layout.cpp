@@ -99,8 +99,10 @@ int main()
     std::array<std::uint8_t, 16> storage{};
     const auto base = reinterpret_cast<std::uintptr_t>(storage.data());
     const HostRange host{base, storage.size()};
-    CHECK(contains(host, base, 16, base + 4, frame->payload_bytes));
-    CHECK(contains(host, base, 12, base, frame->payload_bytes));
+    const auto distinct = contains(host, base, 16, base + 4, frame->payload_bytes);
+    CHECK(distinct && distinct->image_offset_bytes == 4);
+    const auto equal = contains(host, base, 12, base, frame->payload_bytes);
+    CHECK(equal && equal->image_offset_bytes == 0);
     CHECK(!contains(host, base, 15, base + 4, frame->payload_bytes));
     CHECK(!contains(host, base, 16, base + 5, frame->payload_bytes));
     CHECK(!contains(host, base, 17, base, 12));

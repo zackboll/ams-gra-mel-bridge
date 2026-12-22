@@ -1059,6 +1059,23 @@ package body AMS.MEL.IR.Image is
       return Frame.Owner.Data.Layout;
    end Representation;
 
+   function Storage_Bounds (Lease : Frame_Lease) return Frame_Storage_Bounds is
+      Bounds : aliased C.IR_Frame_Storage_Bounds_V1;
+   begin
+      if Payload_Byte_Count (Lease) = 0 then
+         raise Provider_Error with "empty or closed image frame";
+      end if;
+      if C.IR_Frame_Snapshot_Storage_Bounds_V1 (Lease.Owner.Handle, Bounds'Access) /= C.Success then
+         raise Provider_Error with "could not query image frame storage bounds";
+      end if;
+      return
+        (Bounds.Allocation_Bytes,
+         Bounds.Buffer_Capacity_Bytes,
+         Bounds.Buffer_Offset_Bytes,
+         Bounds.Image_Offset_Bytes,
+         Bounds.Image_Bytes);
+   end Storage_Bounds;
+
    function Alignment (Frame : Frame_Lease) return Bit_Alignment is
    begin
       if Payload_Byte_Count (Frame) = 0 then

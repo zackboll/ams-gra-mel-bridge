@@ -457,6 +457,7 @@ bool park_pre_release_buffer(const std::shared_ptr<irmel::Buffer>& buffer) noexc
 struct QueuedFrame {
     ams_mel_ir_frame_snapshot_v1 view{};
     ams_mel_ir_representation_v1 representation{};
+    ams_mel_ir_frame_storage_bounds_v1 storage_bounds{};
     std::string location_key;
     std::string location_system_name;
     std::vector<std::uint32_t> flags;
@@ -1153,6 +1154,7 @@ struct CallbackState {
             }
             const auto base = reinterpret_cast<std::uintptr_t>(base_pointer);
             const auto image = reinterpret_cast<std::uintptr_t>(image_pointer);
+            std::optional<layout::StorageBounds> bounds;
             {
                 std::lock_guard lock{mutex};
                 const auto graph = owner.lock();
@@ -1160,11 +1162,12 @@ struct CallbackState {
                     increment(counters.malformed_or_unsupported_frames);
                     return;
                 }
-                if (std::none_of(registered_ranges.begin(), registered_ranges.end(),
-                        [&](const auto& range) {
-                            return layout::contains(range, base, signed_size, image,
-                                                    representation->payload_bytes);
-                        })) {
+                for (const auto& range : registered_ranges) {
+                    bounds = layout::contains(range, base, signed_size, image,
+                                              representation->payload_bytes);
+                    if (bounds) break;
+                }
+                if (!bounds) {
                     increment(counters.malformed_or_unsupported_frames);
                     return;
                 }
@@ -1172,6 +1175,9 @@ struct CallbackState {
 
             QueuedFrame frame = snapshot_frame(header,
                 static_cast<const std::uint8_t *>(image_pointer), *representation);
+            frame.storage_bounds = {bounds->allocation_bytes, bounds->buffer_capacity_bytes,
+                                    bounds->buffer_offset_bytes, bounds->image_offset_bytes,
+                                    bounds->image_bytes};
 
             std::lock_guard lock{mutex};
             /* Both rejection arms leave release.value armed, so the buffer is
@@ -3434,6 +3440,14 @@ extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_view(
     diagnostic("", out, capacity, required);
     if (!snapshot || !view || (!out && capacity != 0U)) return AMS_MEL_INVALID_ARGUMENT;
     *view = &snapshot->frame.view;
+    return AMS_MEL_OK;
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_frame_snapshot_storage_bounds_v1(
+    const ams_mel_ir_frame_snapshot *snapshot, ams_mel_ir_frame_storage_bounds_v1 *out_bounds) noexcept
+{
+    if (!snapshot || !out_bounds) return AMS_MEL_INVALID_ARGUMENT;
+    *out_bounds = snapshot->frame.storage_bounds;
     return AMS_MEL_OK;
 }
 
