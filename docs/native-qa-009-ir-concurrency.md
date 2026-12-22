@@ -211,8 +211,9 @@ evidence, not a claim about a delivered PR or a hosted check.
 
 ## Separate blocker: Python CameraProtect child process
 
-The ordinary Python campaign observed a failure in the CameraProtect
-`finalize-observer` child. The fixture and all of its production, Python and
+The ordinary Python campaign ran 1,518 tests and returned Make exit 2:
+the CameraProtect `finalize-observer` child returned `-11` with no output.
+The fixture and all of its production, Python and
 mock inputs are unchanged. The targeted diagnostic used separately built
 exact-main and candidate GCC Debug facades and IR mock DSOs. The exact-main
 child independently exited on `SIGSEGV` (4 of 30 starts), as did the candidate
@@ -220,17 +221,25 @@ child independently exited on `SIGSEGV` (4 of 30 starts), as did the candidate
 repeat logs are `test-python.log`, `python-baseline.driver` and
 `python-camera-protect-{main,candidate}/`. Do not infer a cause, conflate
 this with F-R1-2, or use a passing repeat to replace a failed gate. A separate
-follow-up should capture the native child stack and distinguish the Python
-observer and mock DSO lifetimes before changing either. No CameraProtect
-code or expectation was changed in QA-009.
+exact-main run captured a core (`python-camera-protect-core/gdb.log`): the
+faulting PC is unresolved and the IR mock DSO is absent from the loaded
+object list. This is a lead, not a complete call stack or proof of the
+mechanism. A follow-up should distinguish the Python observer and mock DSO
+lifetimes before changing either. No CameraProtect code or expectation was
+changed in QA-009.
 
 The first `make check` completed the native, isolation, formatter and Ada
 runs but returned exit 2 at the final-newline check. The two new text files
 were corrected and `scripts/check_final_newlines.py` passed. The initial
 aggregate remains a failed gate; the separately logged aggregate rerun is
-`make-check-after-newline.log`. The full Python gate and any other gate
-without a final status are not delivery passes. No branch has been pushed,
-and no PR, review or hosted CI result is claimed.
+`make-check-after-newline.log`. `make -o test-native test-rust` reused the
+finished, isolated default test build from the aggregate and passed (1,200
+passed, 19 ignored, zero failed). The Python command used that same build;
+the later `compileall` recipe was not reached after the failure. No shell
+or qualification driver is authorized to push automatically. The Python
+failure blocks delivery; any other gate without a final status is also not
+a delivery pass. No branch has been pushed, and no PR, review or hosted CI
+result is claimed.
 
 ## Remaining backlog and limits
 
