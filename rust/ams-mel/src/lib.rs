@@ -66,6 +66,10 @@ pub use ams_mel_ir::{
     Uncertainty,
 };
 #[doc(inline)]
+pub use ams_mel_ir::{
+    CloseDisposition, DetachAttempt, DetachCleanup, DetachObservation, DetachResult,
+};
+#[doc(inline)]
 pub use ams_mel_ir::{IrstTrackMode, IrstTrackReport, IrstTrackState};
 
 #[doc(inline)]

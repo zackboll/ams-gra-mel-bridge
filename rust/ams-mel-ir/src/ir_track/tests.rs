@@ -1,6 +1,90 @@
 use super::*;
 
 #[test]
+fn typed_close_rejects_inconsistent_outputs_and_disarms_uncertain_owner() {
+    let original = ptr::dangling_mut::<sys::AmsMelIrTrack>();
+    let other = original.wrapping_byte_add(1);
+    let null = ptr::null_mut();
+    for (status, output, flags, retained, expected) in [
+        (
+            sys::AMS_MEL_INTERNAL_ERROR,
+            original,
+            [0; 5],
+            true,
+            Some(ErrorKind::InternalError),
+        ),
+        (
+            sys::AMS_MEL_INTERNAL_ERROR,
+            null,
+            [0; 5],
+            false,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (
+            sys::AMS_MEL_OK,
+            original,
+            [0; 5],
+            false,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (sys::AMS_MEL_OK, original, [1, 0, 0, 0, 0], true, None),
+        (
+            sys::AMS_MEL_OK,
+            other,
+            [1, 0, 0, 0, 0],
+            false,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (sys::AMS_MEL_OK, original, [2, 3, 8, 4, 0], true, None),
+        (sys::AMS_MEL_OK, original, [2, 5, 0, 5, 0], false, None),
+        (sys::AMS_MEL_OK, original, [2, 3, 0, 5, 0], false, None),
+        (
+            sys::AMS_MEL_OK,
+            null,
+            [2, 4, 0, 4, 0],
+            false,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (
+            sys::AMS_MEL_OK,
+            null,
+            [3, 1, 0, 1, 0],
+            false,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (
+            sys::AMS_MEL_OK,
+            null,
+            [3, 3, 0, 3, 0],
+            false,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (sys::AMS_MEL_OK, null, [3, 3, 0, 3, 1], false, None),
+    ] {
+        let mut owner = original; // Sentinels are never passed to native code.
+        let result = close_recorded(&mut owner, |slot, result, ticket| {
+            assert_eq!(*slot, original);
+            assert!(ticket.is_null());
+            *slot = output;
+            *result = sys::AmsMelIrDetachResultV1 {
+                owner_disposition: flags[0],
+                detach_state: flags[1],
+                provider_return: flags[2],
+                cleanup_state: flags[3],
+                disable_failed: flags[4],
+            };
+            status
+        });
+        assert_eq!(
+            result.err().as_ref().map(Error::kind),
+            expected.as_ref(),
+            "{flags:?}"
+        );
+        assert_eq!(owner, if retained { original } else { null }, "{flags:?}");
+    }
+}
+
+#[test]
 fn configuration_and_atomic_publication() {
     let config = TrackConfig::new(
         UciId::new([0x81; 16], "channel-α").unwrap(),
