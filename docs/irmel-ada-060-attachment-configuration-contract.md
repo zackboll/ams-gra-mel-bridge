@@ -342,6 +342,7 @@ changes. No new runtime or sanitizer campaign is needed for this assessment.
 | Local command or check | Result |
 | --- | --- |
 | `make generate-mel-api-coverage`; read `build/coverage/ledger.json` | Baseline totals reproduced; named operation and representation are partial. |
+| `make test-policy` (includes `make check-mel-api-coverage`) | Passed: 103 legacy-IR controls, 132 integrated-MEL controls, the strict integrated validator, and 357 policy/documentation tests. |
 | `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed: exact base above, zero changed rows, no count, qualification, exclusion or limitation changes. Proposed ledger SHA-256 `af22123c117478dfb24f8dce49a073d9c7211878fafb4c81775314900a9e040b`. |
 | `python3 -W error scripts/check_doc_source_integrity.py`; task-note link check | Passed: 827 vendor files, eight workflows, and all 13 local link targets. Seven upstream destinations were checked by remote/API evidence. |
 | `make check-ada-format`; `cargo fmt --manifest-path rust/Cargo.toml --all -- --check`; `python3 scripts/check_final_newlines.py`; `git diff --check` | Passed. GNATformat reports the existing imported C project warning (no C sources in that GPR project). |
