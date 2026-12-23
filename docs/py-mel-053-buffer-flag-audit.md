@@ -165,3 +165,40 @@ newlines and clean-tree checks exited 0 (`/tmp/py-mel-053/delivery-6fdef20/`).
 The delivery clean-main replay had zero transitions. The candidate again
 changed only Python `BufferFlag`: IR **13/117 → 14/117**, pooled Python
 **17/320 → 18/320**, with no regressions, denominator or exclusion changes.
+
+## R1 — Require the exact C ABI declaration scopes
+
+The P2 finding at reviewed HEAD `2b6da08f9ed607373cd1a9f0dbf2a96a71c3f704`
+concerned source ownership, not the numeric comparison. The task record already
+owned the three `cabi:` checkpoints. The enum validator read and compared the
+header constants but did not require those checkpoint identities from this
+decision. The global `mel_scoped_migration.expected` validator rejected stale
+header bytes (including a whitespace-only change that retained the numeric
+value), but the frozen, composable header review could not prove that a
+particular enum claim attested each declaration.
+
+Before the fix, `python3 -W error -m unittest discover -s scripts -p
+test_mel_python_enums.py -v` ran 12 controls and failed five subtests: omission
+of each of the three checkpoints passed the decision validator, and full
+strict validation accepted both omission and substitution by the unrelated
+same-value `AMS_MEL_IR_BUFFER_IMAGE_NULL` scope. The stale-header control and
+the existing semantic controls passed. The pre-fix log is retained at
+`/tmp/py-mel-053/r1/before-fix-confirmed.log`.
+
+The generic direct-constant path now requires both the exact Python `decl:`
+scope and the matching header `cabi:` scope, derived from the same member
+expression already checked against C and upstream values. Literal members do
+not gain a header dependency. Freshness remains with the composable-source
+validator; ordinary Python declaration, conversion, export, and numeric
+checks are unchanged.
+
+The append-only `py-mel-053-r1-c-abi-enum-scopes` record re-attests the existing
+Scheduling `TaskKind` and `TrackListResponse` decisions with 17 and four
+additional header scopes, respectively. It preserves their predecessor
+decisions, mappings, qualifications, limitations and regression evidence.
+The validator retains the previous header-scope policy only for byte-equivalent
+claims in the digest-pinned `mel-coverage-002-python-prioritized-audit` record,
+which is needed to reconstruct older Git snapshots without changing them.
+Successors must supply the exact declaration scopes. No frozen inventory or
+merged record was edited. No production Python, ABI, Ada, Rust or provider
+source changed.

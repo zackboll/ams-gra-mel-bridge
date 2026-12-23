@@ -31,7 +31,7 @@ def raw_constant(index, key):
     return [element.id for element in target.elts].index(name)
 
 
-def validate(spec, upstream, sources, complete, checkpoints=None):
+def validate(spec, upstream, sources, complete, checkpoints=None, *, require_header_scopes=True):
     path, symbol = spec['public'], spec['symbol']
     require(all(re.fullmatch(r'python/ams_mel/_(?!native|ffi)\w+\.py', p)
                 for p in (path, spec['conversion'])) and spec['test'].startswith('python/tests/test_') and
@@ -88,6 +88,8 @@ def validate(spec, upstream, sources, complete, checkpoints=None):
                                sources.fragments(header).get(unit, ''))
         require(c_value and int(c_value[1]) == numeric, 'incorrect Python/C ABI enum value: '+member)
         required.add((index.owner[key], PREFIX+key))
+        if require_header_scopes:
+            required.add((header, unit))
         constants[member] = value.attr
         members[member] = numeric
 
