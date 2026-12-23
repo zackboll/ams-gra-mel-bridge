@@ -156,3 +156,10 @@ The historical results above are unchanged. See
 [NATIVE-QA-010A](native-qa-010a-rf-mock-lifetime.md) for the separate ownership
 analysis, corrections, regression evidence, and qualification on the combined
 branch. The original failing gates are not reclassified as passes.
+
+The follow-up passed both mandatory RF ASan/LeakSanitizer lanes: **179/179
+per compiler**, no skips or sanitizer diagnostics, both CTest exits 0. This
+clears the historical LSAN blocker on the combined branch; the nonzero TSan
+lanes remain failures. No full TSan, real-provider, or hardware qualification
+is claimed. The exact delivery identity and independent review request are
+recorded separately on the combined PR.
