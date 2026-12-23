@@ -15,7 +15,7 @@ or either QA-010 task record at intake.
 The 375 original files in `/home/zboll/git/ams-native-qa-010/build/qa010/log`
 were verified against `final-review/original-logs.sha256` in the sibling
 directory. `final-review/disposition.md` remains unchanged (SHA-256
-`4b0272158513315061436d57cce0bde302aeb8a89a69cee663c7ec41ce8b56dc`).
+`4b0272158513315061436d57cce0bde302aeb8a88a69cee663c7ec41ce8b56dc`).
 The original RF ASan lanes each failed
 30/178 with LSan (CTest exit 8): 29 also failed on frozen main with identical
 per-test totals; interval-status was not selected in the baseline ASan lane.
