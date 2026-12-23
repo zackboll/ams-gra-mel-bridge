@@ -30,6 +30,7 @@
 #include <atomic>
 #include <cerrno>
 #include <chrono>
+#include <array>
 #include <condition_variable>
 #include <cstdint>
 #include <cstdlib>
@@ -37,6 +38,7 @@
 #include <fcntl.h>
 #include <functional>
 #include <future>
+#include <list>
 #include <limits>
 #include <map>
 #include <memory>
@@ -379,9 +381,13 @@ std::atomic<unsigned> endpoints_destroyed{};
 std::atomic<unsigned> creates{};
 std::atomic<std::uint64_t> next_endpoint_id{UINT64_C(0x8000000000000011)};
 
-/* How the provider holds a registered callback. Deliberately never freed so
- * it can outlive its endpoint (late-callback tests). */
+std::atomic<unsigned> live_callback_holders{};
+
+/* The endpoint and any admitted emitter share the holder. A late producer
+ * can outlive the endpoint without keeping the endpoint or DataMEL alive. */
 struct RetainedCallback {
+    RetainedCallback() { ++live_callback_holders; }
+    ~RetainedCallback() { --live_callback_holders; }
     DataReadyCallback copy;
     DataReadyCallback *reference{};
     JobDataFormat format{JobDataFormat::ComplexINT16};
@@ -464,6 +470,8 @@ Packet vita_packet(std::size_t payload_words, unsigned seed)
     if (builder.finalize() != payload_words + 8U) std::abort();
     return packet;
 }
+
+void forget_endpoint(std::uint64_t id);
 
 class MockProductRxEndpoint final : public rfmel::ProductRxEndpoint {
 public:
@@ -551,6 +559,7 @@ public:
     }
     ~MockProductRxEndpoint() override
     {
+        forget_endpoint(id_);
         endpoints_destroyed.fetch_add(1U);
         if (owned_ != nullptr) {
             /* Stale reads of endpoint-owned storage now fault. */
@@ -630,21 +639,19 @@ private:
 
 /* Live endpoints by ID (weak) for the test emitters. */
 std::mutex endpoints_mutex;
-std::map<std::uint64_t, std::weak_ptr<MockProductRxEndpoint>> *live_endpoints =
-    new std::map<std::uint64_t, std::weak_ptr<MockProductRxEndpoint>>;
+std::map<std::uint64_t, std::weak_ptr<MockProductRxEndpoint>> live_endpoints;
 
-/* Every provider-held callback by endpoint ID. Leaked on purpose: a provider
- * may keep a callback after the endpoint is gone (late-callback tests). */
-std::mutex retained_mutex;
-std::map<std::uint64_t, std::shared_ptr<RetainedCallback>> *retained_by_id =
-    new std::map<std::uint64_t, std::shared_ptr<RetainedCallback>>;
-std::atomic<std::uint64_t> last_endpoint_id{};
-
-void remember(std::uint64_t id, const std::shared_ptr<RetainedCallback>& held)
+void forget_endpoint(std::uint64_t id)
 {
-    std::lock_guard lock{retained_mutex};
-    (*retained_by_id)[id] = held;
+    std::lock_guard lock{endpoints_mutex};
+    live_endpoints.erase(id);
 }
+
+/* Only the registration-throw fixtures arm after endpoint destruction. Their
+ * one-shot handoff holds a callback, not a graph or a loader reference. */
+std::mutex retained_mutex;
+std::map<std::uint64_t, std::shared_ptr<RetainedCallback>> late_handoffs;
+std::atomic<std::uint64_t> last_endpoint_id{};
 
 
 /* "throw-active" gate: setDataReadyCallback starts a provider callback
@@ -670,7 +677,10 @@ void MockProductRxEndpoint::setDataReadyCallback(DataReadyCallback& callback)
         std::lock_guard lock{mutex_};
         retained_ = held;
     }
-    remember(id_, held);
+    if (mode_ == "throw-after" || mode_ == "throw-active") {
+        std::lock_guard lock{retained_mutex};
+        late_handoffs.emplace(id_, held);
+    }
     if (mode_ == "throw-after")
         throw std::runtime_error("mock registration exception after retaining a reference");
     if (mode_ == "throw-active") {
@@ -681,7 +691,7 @@ void MockProductRxEndpoint::setDataReadyCallback(DataReadyCallback& callback)
          * pointer to endpoint-owned storage: never the endpoint itself. */
         void *const samples = owned_;
         const auto format = format_;
-        std::thread{[held, samples, done, format]() {
+        std::thread{[held, samples, done, format]() mutable {
             DataReadyCallback& target = held->reference ? *held->reference : held->copy;
             if (format == JobDataFormat::AMSVitaExtraLarge)
                 target(rich_metadata(), rfmel::JobDataPointer{static_cast<rfmel::DataPacketExtraLarge *>(samples)}, 3U);
@@ -699,6 +709,7 @@ void MockProductRxEndpoint::setDataReadyCallback(DataReadyCallback& callback)
             else if (format == JobDataFormat::DirectINT16)
                 target(rich_metadata(), rfmel::JobDataPointer{static_cast<std::int16_t *>(samples)}, owned_samples);
             else target(rich_metadata(), rfmel::JobDataPointer{static_cast<ComplexI16 *>(samples)}, owned_samples);
+            held.reset();
             write_byte(done, 'K');
         }}.detach();
         char byte;
@@ -756,28 +767,30 @@ std::shared_ptr<rfmel::ProductRxEndpoint> make_endpoint(const std::string& mode,
     auto endpoint = std::make_shared<MockProductRxEndpoint>(
         next_endpoint_id.fetch_add(1U), format, mode);
     last_endpoint_id.store(endpoint->id());
-    std::lock_guard lock{endpoints_mutex};
-    (*live_endpoints)[endpoint->id()] = endpoint;
+    {
+        std::lock_guard lock{endpoints_mutex};
+        live_endpoints.emplace(endpoint->id(), endpoint);
+    }
     return endpoint;
 }
 
 std::shared_ptr<MockProductRxEndpoint> find_endpoint(std::uint64_t id)
 {
     std::lock_guard lock{endpoints_mutex};
-    const auto found = live_endpoints->find(id);
-    return found == live_endpoints->end() ? nullptr : found->second.lock();
+    const auto found = live_endpoints.find(id);
+    return found == live_endpoints.end() ? nullptr : found->second.lock();
 }
 
-/* Never destroyed: destroying a promise would break a future that a bridge
- * worker may still be waiting on during process exit. */
+/* Finite producers are owned by the release gate until publication. The
+ * bridge child claim keeps their DataMEL and DSO alive independently of the
+ * test's public handles. The never-ready producer never goes into this gate. */
 struct Pending {
     std::promise<CreateResult> promise;
     std::string mode;
     JobDataFormat format;
 };
 std::mutex pending_mutex;
-std::vector<Pending> *delayed_creates = new std::vector<Pending>;
-std::vector<Pending> *never_creates = new std::vector<Pending>;
+std::list<Pending> delayed_creates;
 std::atomic<std::size_t> last_region_size{};
 
 std::pair<std::string, std::string> split_rx(const std::string& name)
@@ -790,7 +803,8 @@ std::pair<std::string, std::string> split_rx(const std::string& name)
 
 mel::RequestFor<rfmel::ProductRxEndpoint> rx_create(const std::string& name,
                                                     JobDataFormat format,
-                                                    std::size_t region_size, char *region)
+                                                    std::size_t region_size, char *region,
+                                                    std::vector<std::promise<CreateResult>>& never_creates)
 {
     creates.fetch_add(1U);
     record("rf_rx_create");
@@ -833,10 +847,14 @@ mel::RequestFor<rfmel::ProductRxEndpoint> rx_create(const std::string& name,
             static_cast<JobDataFormat>(static_cast<unsigned>(format) ^ 2U))});
     } else if (create == "getter-throw") {
         promise.set_value(CreateResult{make_endpoint("getter-throw", format)});
-    } else if (create == "delayed" || create == "never") {
+    } else if (create == "delayed") {
         std::lock_guard lock{pending_mutex};
-        (create == "delayed" ? delayed_creates : never_creates)
-            ->push_back(Pending{std::move(promise), mode, format});
+        delayed_creates.push_back(Pending{std::move(promise), mode, format});
+    } else if (create == "never") {
+        // Its pending child keeps this particular DataMEL alive. Do not
+        // destroy this producer at process exit and break the waiting future.
+        std::lock_guard lock{pending_mutex};
+        never_creates.push_back(std::move(promise));
     } else {
         promise.set_value(CreateResult{make_endpoint(mode, format)});
     }
@@ -844,23 +862,16 @@ mel::RequestFor<rfmel::ProductRxEndpoint> rx_create(const std::string& name,
 }
 /* The provider-owned sample buffer reused by successive emissions. */
 std::mutex buffer_mutex;
-std::vector<ComplexI16> *reuse_buffer = new std::vector<ComplexI16>(64U);
+std::array<ComplexI16, 64U> reuse_buffer;
 
-/* This fixture may unload after all its delayed futures have been released.
- * Remove heap roots explicitly for leak qualification, while the caller's
- * loader pin still protects provider-owned control-block deleters. Other
- * fixtures (especially rx:never) must not dispose of these roots. */
+/* The production shutdown fixture invokes this after its fence, while its
+ * observation pin is still live. Verify retirement; do not force cleanup. */
 extern "C" __attribute__((visibility("default"))) void mock_rf_shutdown_fixture_cleanup()
 {
-    std::scoped_lock lock{pending_mutex, endpoints_mutex, retained_mutex, buffer_mutex};
-    if (!never_creates->empty() || !retained_by_id->empty()) std::abort();
-    for (const auto& item : *delayed_creates)
-        if (!item.mode.empty()) std::abort();
-    delete std::exchange(delayed_creates, nullptr);
-    delete std::exchange(never_creates, nullptr);
-    delete std::exchange(live_endpoints, nullptr);
-    delete std::exchange(retained_by_id, nullptr);
-    delete std::exchange(reuse_buffer, nullptr);
+    std::scoped_lock lock{pending_mutex, endpoints_mutex, retained_mutex};
+    if (!delayed_creates.empty() || !live_endpoints.empty() || !late_handoffs.empty() ||
+        live_callback_holders.load() != 0U)
+        std::abort();
 }
 
 /* Invokes a provider-held callback WITHOUT holding the endpoint: like a real
@@ -901,7 +912,7 @@ public:
         JobDataFormat format, std::size_t region_size, char *region) override
     {
         if (scenario_->shut_down) record("rf_call_after_shutdown");
-        return rx_create(scenario_->name, format, region_size, region);
+        return rx_create(scenario_->name, format, region_size, region, never_creates_);
     }
     mel::RequestFor<rfmel::ExternalEndpoint> registerExternalRxEndpoint(
         JobDataFormat, const rfmel::RDMAExternalEndpointParams&) override
@@ -946,6 +957,7 @@ public:
 private:
     std::shared_ptr<Scenario> scenario_;
     MockRFMFAInfo info_;
+    std::vector<std::promise<CreateResult>> never_creates_;
 };
 
 struct UnloadRecorder {
@@ -2640,18 +2652,34 @@ extern "C" __attribute__((visibility("default"))) std::size_t mock_rf_rx_last_re
 extern "C" __attribute__((visibility("default"))) std::uint64_t mock_rf_rx_last_endpoint_id(void)
 { return last_endpoint_id.load(); }
 
+/* An observer, not a pin or a reclamation operation. Tests snapshot it only
+ * after the relevant producer/endpoint has reached its observed boundary. */
+extern "C" __attribute__((visibility("default"))) std::size_t mock_rf_rx_live_index_size(void)
+{
+    std::lock_guard lock{endpoints_mutex};
+    return live_endpoints.size();
+}
+extern "C" __attribute__((visibility("default"))) std::size_t mock_rf_rx_pending_releases(void)
+{
+    std::lock_guard lock{pending_mutex};
+    return delayed_creates.size();
+}
+extern "C" __attribute__((visibility("default"))) unsigned mock_rf_rx_live_callback_holders(void)
+{ return live_callback_holders.load(); }
+
 extern "C" __attribute__((visibility("default"))) unsigned mock_rf_rx_empty_invocations(void)
 { return empty_invocations.load(); }
 
-/* Completes every delayed create with a ComplexINT16 endpoint. */
+/* Completes each finite promise with its requested format. The caller pins
+ * the DSO through return, including destruction of the consumed producer. */
 extern "C" __attribute__((visibility("default"))) unsigned mock_rf_rx_release(void)
 {
     std::lock_guard lock{pending_mutex};
     unsigned released = 0;
-    for (auto& item : *delayed_creates) {
-        if (item.mode.empty()) continue;
+    while (!delayed_creates.empty()) {
+        auto& item = delayed_creates.front();
         item.promise.set_value(CreateResult{make_endpoint(item.mode, item.format)});
-        item.mode.clear();
+        delayed_creates.pop_front();
         ++released;
     }
     return released;
@@ -3019,7 +3047,7 @@ extern "C" __attribute__((visibility("default"))) int mock_rf_rx_emit(
     case EmitRich:
     case EmitRichAlternate: {
         std::lock_guard lock{buffer_mutex};
-        std::vector<ComplexI16>& buffer = *reuse_buffer;
+        auto& buffer = reuse_buffer;
         if (kind == EmitRich) {
             const std::int16_t values[6][2] = {{10, 20}, {30, 40}, {-5, 6},
                 {INT16_MIN, INT16_MAX}, {INT16_MAX, INT16_MIN}, {-1, 0}};
@@ -3089,14 +3117,19 @@ extern "C" __attribute__((visibility("default"))) int mock_rf_rx_arm_late(
     std::uint64_t id, int gate_fd, int done_fd)
 {
     std::shared_ptr<RetainedCallback> held;
-    {
-        std::lock_guard lock{retained_mutex};
-        const auto found = retained_by_id->find(id);
-        if (found == retained_by_id->end()) return 0;
-        held = found->second;
+    if (const auto endpoint = find_endpoint(id)) held = endpoint->retained();
+    std::unique_lock handoff{retained_mutex, std::defer_lock};
+    decltype(late_handoffs)::iterator saved;
+    if (!held) {
+        handoff.lock();
+        saved = late_handoffs.find(id);
+        if (saved == late_handoffs.end()) return 0;
+        held = saved->second;
     }
     void *const page = mmap(nullptr, 4096U, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (page == MAP_FAILED) return 0;
+    const auto unmap = [](void *p) { if (munmap(p, 4096U) != 0) std::abort(); };
+    std::unique_ptr<void, decltype(unmap)> samples{page};
     /* Handshake: arm returns only after the provider thread is running, so
      * the late thread is parked inside read() before the test may drop its
      * pin (and, under the no-library-pin negative control, before the DSO
@@ -3105,39 +3138,44 @@ extern "C" __attribute__((visibility("default"))) int mock_rf_rx_arm_late(
     std::promise<void> started;
     std::future<void> running = started.get_future();
     try {
-        std::thread{[held, gate_fd, done_fd, page, format, started = std::move(started)]() mutable {
+        std::thread{[held, gate_fd, done_fd, samples = std::move(samples), format,
+                     started = std::move(started)]() mutable {
             char byte;
             ssize_t result;
             started.set_value();
             do { result = read(gate_fd, &byte, 1U); } while (result < 0 && errno == EINTR);
             DataReadyCallback& target = held->reference ? *held->reference : held->copy;
-            if (!target) { write_byte(done_fd, 'E'); return; }
-            try {
+            char outcome = 'E';
+            if (target) try {
+                void *const address = samples.get();
                 if (format == JobDataFormat::AMSVitaExtraLarge)
-                    target(nullptr, rfmel::JobDataPointer{static_cast<rfmel::DataPacketExtraLarge *>(page)}, 1024U);
+                    target(nullptr, rfmel::JobDataPointer{static_cast<rfmel::DataPacketExtraLarge *>(address)}, 1024U);
                 else if (format == JobDataFormat::AMSVitaLarge)
-                    target(nullptr, rfmel::JobDataPointer{static_cast<rfmel::DataPacketLarge *>(page)}, 1024U);
+                    target(nullptr, rfmel::JobDataPointer{static_cast<rfmel::DataPacketLarge *>(address)}, 1024U);
                 else if (format == JobDataFormat::AMSVitaMedium)
-                    target(nullptr, rfmel::JobDataPointer{static_cast<rfmel::DataPacketMedium *>(page)}, 1024U);
+                    target(nullptr, rfmel::JobDataPointer{static_cast<rfmel::DataPacketMedium *>(address)}, 1024U);
                 else if (format == JobDataFormat::AMSVitaSmall)
-                    target(nullptr, rfmel::JobDataPointer{static_cast<rfmel::DataPacketSmall *>(page)}, 1024U);
+                    target(nullptr, rfmel::JobDataPointer{static_cast<rfmel::DataPacketSmall *>(address)}, 1024U);
                 else if (format == JobDataFormat::ComplexINT8)
-                    target(nullptr, rfmel::JobDataPointer{static_cast<ComplexI8 *>(page)}, 1024U);
+                    target(nullptr, rfmel::JobDataPointer{static_cast<ComplexI8 *>(address)}, 1024U);
                 else if (format == JobDataFormat::DirectINT8)
-                    target(nullptr, rfmel::JobDataPointer{static_cast<std::int8_t *>(page)}, 1024U);
+                    target(nullptr, rfmel::JobDataPointer{static_cast<std::int8_t *>(address)}, 1024U);
                 else if (format == JobDataFormat::DirectINT16)
-                    target(nullptr, rfmel::JobDataPointer{static_cast<std::int16_t *>(page)}, 1024U);
-                else target(nullptr, rfmel::JobDataPointer{static_cast<ComplexI16 *>(page)}, 1024U);
+                    target(nullptr, rfmel::JobDataPointer{static_cast<std::int16_t *>(address)}, 1024U);
+                else target(nullptr, rfmel::JobDataPointer{static_cast<ComplexI16 *>(address)}, 1024U);
+                outcome = 'K';
             } catch (...) {
-                write_byte(done_fd, 'X');
-                return;
+                outcome = 'X';
             }
-            write_byte(done_fd, 'K');
+            held.reset();
+            samples.reset();
+            write_byte(done_fd, outcome);
         }}.detach();
         running.wait();
     } catch (...) {
         return 0;
     }
+    if (handoff.owns_lock()) late_handoffs.erase(saved);
     return 1;
 }
 

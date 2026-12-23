@@ -149,3 +149,10 @@ interceptor backlog remains; this task measured successful functional
 retirement on both paths, not TSan accounting on every runtime. No complete
 sanitizer, real-provider, RF hardware, or other-platform qualification is
 claimed.
+
+## QA-010A follow-up
+
+The historical results above are unchanged. See
+[NATIVE-QA-010A](native-qa-010a-rf-mock-lifetime.md) for the separate ownership
+analysis, corrections, regression evidence, and qualification on the combined
+branch. The original failing gates are not reclassified as passes.
