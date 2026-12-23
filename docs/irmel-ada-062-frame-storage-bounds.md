@@ -134,5 +134,38 @@ directory itself. No existing finding from
 [NATIVE-QA-009](native-qa-009-ir-concurrency.md#remaining-backlog-and-limits)
 is changed; no LeakSanitizer or general provider-retirement claim is made.
 
+### R1 — ABI inventory policy correction
+
+The [hosted policy job for PR #390](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51101286009/job/157796825263)
+failed on reviewed head `484916d8`. The local policy rerun reproduced its sole
+failure: `test_production_imports_match_their_identities` saw 405 imports but
+still expected 404. R1 updates only that exact expected count; the import
+identity and export-map checks are unchanged. No scoped evidence needed a refresh.
+
+R1 first validated against `6fdef202`, then incorporated refreshed `origin/main`
+at `5d91e642` (#382, NUC documentation and coverage evidence only). The C
+prototypes, Rust declaration inventory and versioned export map showed no
+removals or changes to existing identities. `nm -D --defined-only` on the
+previously qualified production library matched all 405 map entries. The sole
+addition over main is `ams_mel_ir_frame_snapshot_storage_bounds_v1` at
+`AMS_MEL_0.1`.
+
+- `python3 -W error -m unittest discover -s scripts -p test_mel_rust_abi.py -v`:
+  all 14 tests passed, including exact inventory and negative controls.
+- `python3 scripts/check_mel_api_coverage.py` and
+  `MEL_BASE=origin/main make check-mel-api-coverage-delta`: passed on `5d91e642`.
+  The same four limitation cells changed over main, with the same ledger digest.
+- `make test-policy` (includes `make check-mel-api-coverage`): passed on
+  `6fdef202`, including all 132 MEL policy controls and the corrected regression.
+- `make check-ada-format`, `cargo fmt --manifest-path rust/Cargo.toml --all -- --check`,
+  `git diff --check`, `python3 scripts/check_final_newlines.py`, and
+  `python3 -W error scripts/check_doc_source_integrity.py`: passed.
+
+Apart from the two files merged from #382, the diff from `484916d8` is limited
+to the policy test and this note. Production and runtime test inputs are
+byte-identical. Prior native, Ada (including Alire), Python, Rust runtime,
+sanitizer, shutdown and SDK-free GigE results above carry forward; those
+campaigns were not repeated for R1.
+
 Independent technical review is requested. Scoped hashes record evidence
 inputs; they are not approval or proof of full MEL fidelity.
