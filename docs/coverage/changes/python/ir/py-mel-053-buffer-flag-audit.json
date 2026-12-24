@@ -1,0 +1,301 @@
+{
+  "changes": [
+    {
+      "audit": {
+        "contract": "The canonical Python IntEnum preserves all three ordered pinned uint32 alternatives and rejects unknown discriminants on reconstruction.",
+        "conversion": "python/ams_mel/_buffer.py",
+        "converter": "HostBuffer.flags",
+        "facets": {
+          "2e9c2f7521bb997b73ec": {
+            "state": "represented",
+            "target": "HOST"
+          },
+          "45fcdb52b0e44c6c252b": {
+            "state": "represented",
+            "target": "GPU"
+          },
+          "9e510555ce8b3efb1d0c": {
+            "state": "represented",
+            "target": "RDMA"
+          }
+        },
+        "limitations": "Published bookkeeping alternatives only; no GPU allocation, device-memory access, RDMA transport or provider addresses.",
+        "nested": [],
+        "operation": "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const",
+        "probe": "test_buffer_flag_membership_and_reconstruction",
+        "public": "python/ams_mel/_buffer.py",
+        "symbol": "BufferFlag",
+        "test": "python/tests/test_ir_buffer.py"
+      },
+      "id": "ir:type:ams::iface::irmel::BufferFlag",
+      "layer": "python",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "proposed": {
+        "qualification": "mock_profile",
+        "status": "complete",
+        "via": "ir:operation:ams::iface::irmel::Buffer::getFlags(std::vector<BufferFlag>&) const"
+      }
+    }
+  ],
+  "evidence": "docs/py-mel-053-buffer-flag-audit.md",
+  "qualification": "Linux LP64 compiled-mock Buffer conversion and C11 ABI evidence; no real-provider or hardware qualification.",
+  "reason": "Establish the declaration-specific mapping and exact pinned values of the existing Python BufferFlag representation.",
+  "sources": [
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "native/include/ams_mel/abi.h",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "e1511ea0e361ab10b8001ba92ab75a02d89266fa6a0f9e1d87b0429844ed044a",
+      "unit": "cabi:AMS_MEL_IR_BUFFER_GPU"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "native/include/ams_mel/abi.h",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5ed2512479a25ff222de568820a027a284e3775224b5c276d06288cdc7e4c9ed",
+      "unit": "cabi:AMS_MEL_IR_BUFFER_HOST"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "native/include/ams_mel/abi.h",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "a9bceead36c0a0f304f05e4df095db4362efebc54d1a6f992e17861934e503c8",
+      "unit": "cabi:AMS_MEL_IR_BUFFER_RDMA"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "sha256": "7c6b904c8620afbf4289d13ee647308e3ad1c81deca6b52ca62e0929da07c71a",
+      "unit": "@context"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/_buffer.py",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "sha256": "f7f7a5818c943ce03e3f8e63a1adfea7cbe92a45327981bcbb36517a9c82fc85",
+      "unit": "HostBuffer.flags"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "dependencies": {
+        "common.AMS_MEL_BUFFER_TOO_SMALL": "2ace3495ea4fc554c8fd04895cadf358ab3c40b1a9c3d44d926640226038074b"
+      },
+      "path": "python/ams_mel/_native_common.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "2504d65c9e25a9dc52e5a51c014d284115f10f6f61b75d0ce46fd86025fc9e25",
+      "unit": "decl:common.AMS_MEL_BUFFER_TOO_SMALL"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "dependencies": {
+        "common.AMS_MEL_OK": "cee1ea20244a8e714eaffd90fccfeb03032488256bc10894dfb714cb6326a41b"
+      },
+      "path": "python/ams_mel/_native_common.py",
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ],
+      "sha256": "3d4700e11ec8620b9567d18af9fdca344d7afd6a58f112410839d5a4b1121fcb",
+      "unit": "decl:common.AMS_MEL_OK"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "dependencies": {
+        "ir.AMS_MEL_IR_BUFFER_GPU": "aa21fd4900fffc12cbb987de6273230c0e1254b96b408504e0f699fe40c5e4ba"
+      },
+      "path": "python/ams_mel/_native_ir.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "d1bcc1878e762bca5c06860a37127a2d33249d4f5d36ed6e4ffbba6f8f6f2ded",
+      "unit": "decl:ir.AMS_MEL_IR_BUFFER_GPU"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "dependencies": {
+        "ir.AMS_MEL_IR_BUFFER_HOST": "55d63b76c848798bce62d99f169741662a455d6e64bc6e53bc59bed9d1c9da1b"
+      },
+      "path": "python/ams_mel/_native_ir.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "5a1ea61d91873375bebbc0a77b5be6f856bf9badd9c2c5cec735bb650e623910",
+      "unit": "decl:ir.AMS_MEL_IR_BUFFER_HOST"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "dependencies": {
+        "ir.AMS_MEL_IR_BUFFER_IMAGE_IN_STORAGE": "90dbf290827f48aa5a7e6dd434c7fad33158448d95abe83166159378d6c0221f"
+      },
+      "path": "python/ams_mel/_native_ir.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "72ec58f0d121b0088fa501d34fed96b4bf6981d0069ad10a14caecefcce0b9db",
+      "unit": "decl:ir.AMS_MEL_IR_BUFFER_IMAGE_IN_STORAGE"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "dependencies": {
+        "ir.AMS_MEL_IR_BUFFER_IMAGE_NULL": "640f7894a75d417f688e531b7c57d6e04bcb472e8aebbadf134ab1c077e7f255"
+      },
+      "path": "python/ams_mel/_native_ir.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "1aabb4577aab1b801fee0996e3e69ce8ec6eda153135ff62f980056335d443b7",
+      "unit": "decl:ir.AMS_MEL_IR_BUFFER_IMAGE_NULL"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "dependencies": {
+        "ir.AMS_MEL_IR_BUFFER_IMAGE_OUTSIDE_STORAGE": "047fec02a82ece12410001d6a76f4642463d99ebc4151a3b018b7a7982d00ce6"
+      },
+      "path": "python/ams_mel/_native_ir.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "32e773a3671c23e6796abf0f425bb5f4eb51555759a115bd0037b0a2086333b6",
+      "unit": "decl:ir.AMS_MEL_IR_BUFFER_IMAGE_OUTSIDE_STORAGE"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "dependencies": {
+        "ir.AMS_MEL_IR_BUFFER_RDMA": "4270b345ee9c61a6f6f2ddf559015085877d274160061389a0259a4caf34c0a2"
+      },
+      "path": "python/ams_mel/_native_ir.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "6243c8024f526bbd00c1813f8a2670ce5318273916916146b03da9b223242608",
+      "unit": "decl:ir.AMS_MEL_IR_BUFFER_RDMA"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._CHANNEL_DIAGNOSTIC": "8f6607c6c50b1df040e4a819e9a250f7b9bcf40995bbb2c174879463e1b7ae51",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrBufferHandle": "cb0767c36261d52d233d34bc9ab4874a7e9c20649af30a876ffd6fbf0e074d79",
+        "ir.ams_mel_ir_buffer_get_flags": "35de1492be53336febf9e67a45eeb47cf20ce12d65edbb8c66dda5bee0f59f78"
+      },
+      "path": "python/ams_mel/_native_ir.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "4d43ffb2c70850605b7ccc16758401e0ab9cd18c04ea0de3d9c8e5251eba964b",
+      "unit": "decl:ir.ams_mel_ir_buffer_get_flags"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/ams_mel/ir.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "13916a04f9d750cc392b20e6f0d79dc97bfce3e97120ac7b7ec61d74cf7e9121",
+      "unit": "export:BufferFlag"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "sha256": "99a88745f2c90447d605d058ea96a54e85264626f810047eb0aa0ad7f4ac1539",
+      "unit": "CompiledMockTests.test_construction_storage_and_flags"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "sha256": "22c9e56799e6dedb3536241d1bc1dc2ed3a6fd9136c83cf57d9ac311188f3955",
+      "unit": "CompiledMockTests.test_operation_failures"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ],
+      "sha256": "e46c35e088a41200549b9d2ee72caecfb5a3672d58efa01179f36a8dd8b8bb32",
+      "unit": "OperationBoundaryTests.test_flags_reject_bad_copies"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "c35eb6c1284732ebeb855ee10964e7a1d5914d0395611b412d3d301d77176d83",
+      "unit": "PublicSurfaceTests.test_buffer_flag_membership_and_reconstruction"
+    },
+    {
+      "affected": [
+        "ir:type:ams::iface::irmel::BufferFlag"
+      ],
+      "path": "python/tests/test_ir_buffer.py",
+      "predecessors": [
+        "baseline"
+      ],
+      "sha256": "7227b1602a45aa84e6f1526e1ec37dec459fa54272d4f117c314ba86e58d91e7",
+      "unit": "PublicSurfaceTests.test_buffer_flag_rejects_unknown_values"
+    }
+  ],
+  "task": "py-mel-053-buffer-flag-audit"
+}
