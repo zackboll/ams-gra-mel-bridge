@@ -469,6 +469,32 @@ impl SchedulingChannel {
         })
     }
 
+    /// Closes the original attachment and reports the exact detach outcome.
+    /// Outstanding Buffer registrations or operations reject Close without
+    /// changing admission. Immediate detach refusal or exception can leave a
+    /// Close-only owner for explicit retry, without replaying Close Disable.
+    /// Successful detach consumes the owner even if Disable failed. Uncertainty
+    /// permanently disarms the owner. Observing deferred cleanup does not own
+    /// or cancel the work.
+    ///
+    /// # Errors
+    /// Returns an error if snapshot delivery or validation fails. Inconsistent
+    /// outputs disarm the owner; Buffer rejection and provider outcomes are
+    /// reported in the snapshot rather than as errors.
+    pub fn close_with_result(&mut self) -> Result<(DetachResult, DetachObservation), Error> {
+        ir_detach::close_recorded_owner(
+            &mut self.raw,
+            ir_detach::TypedCloseFamily::Scheduling,
+            |owner, result, observation| {
+                // SAFETY: unique writable owner, writable result and empty
+                // observation slot, as required by the native v1 contract.
+                unsafe {
+                    sys::ams_mel_ir_scheduling_close_with_result_v1(owner, result, observation)
+                }
+            },
+        )
+    }
+
     fn live(&self) -> Result<*mut sys::AmsMelIrScheduling, Error> {
         if self.is_open() {
             Ok(self.raw)
