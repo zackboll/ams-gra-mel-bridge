@@ -55,7 +55,7 @@ help:
 	  'make check-mel-api-coverage-current Strictly validate current-tree MEL evidence' \
 	  'make generate-mel-api-coverage Regenerate reports from verified evidence' \
 	  'make test-mel-api-coverage Exercise MEL coverage regression controls' \
-	  'make test-policy [MEL_POLICY_WORKERS=2] Run complete local policy qualification' \
+	  'make test-policy [MEL_POLICY_WORKERS=2] Run local policy qualification (2 workers require a clean checkout)' \
 	  'make check-mel-api-coverage-delta MEL_BASE=<commit> Check integration against merged inventory' \
 	  'make format-ada       Format Ada crate sources with GNATformat' \
 	  'make check-ada-format Verify Ada crate sources are GNATformat-clean' \
@@ -93,7 +93,11 @@ test-minimal-ir-ada:
 
 .PHONY: check-ir-api-coverage
 .PHONY: check-mel-api-coverage check-mel-api-coverage-current generate-mel-api-coverage test-mel-api-coverage
+MEL_POLICY_WORKERS ?= 1
 check-mel-api-coverage:
+ifeq ($(MEL_POLICY_WORKERS),2)
+	@python3 -W error scripts/mel_policy.py local-preflight
+endif
 	@$(MAKE) check-ir-api-coverage
 	@$(MAKE) test-mel-api-coverage
 	@$(MAKE) check-mel-api-coverage-current
@@ -104,7 +108,6 @@ check-mel-api-coverage-current:
 generate-mel-api-coverage:
 	@python3 scripts/check_mel_api_coverage.py --write
 
-MEL_POLICY_WORKERS ?= 1
 test-mel-api-coverage:
 	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
 	 python3 -W error scripts/mel_policy.py local --workers "$(MEL_POLICY_WORKERS)" --output "$$tmp/report.json"

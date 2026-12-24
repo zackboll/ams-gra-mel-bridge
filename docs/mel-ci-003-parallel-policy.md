@@ -42,7 +42,7 @@ Run from the repository root with full Git history:
 
 ```sh
 make test-policy                         # complete local suite, sequential by default
-make test-policy MEL_POLICY_WORKERS=2    # same suite; at most two MEL workers
+make test-policy MEL_POLICY_WORKERS=2    # same suite; two MEL workers, clean checkout only
 make check-mel-api-coverage-current      # strict evidence check, no regressions
 MEL_BASE=origin/main make check-mel-api-coverage-delta
 PYTHONPATH=scripts python3 -W error -m unittest -v \
@@ -54,11 +54,16 @@ python3 -W error scripts/mel_policy.py run --count 4 --index 0 \
 
 Indexes are zero-based; the output file must not exist. Do not start concurrent
 direct `run` commands in the same checkout. The optional two-worker Make mode
-creates separate temporary clones with their own Git indexes and writable object
-stores, borrows immutable Git objects, copies live non-ignored source files,
-and gives each worker its own `TMPDIR`. Do not change the checkout or prune Git
-objects during a run. Hosted runners each get a separate full-history checkout
-and private temporary directory. Some historical tests `merge-tree --write-tree`
+requires a clean, full committed checkout. It rejects staged or unstaged changes,
+non-ignored untracked files, and index flags that can hide changes (`skip-worktree`
+or `assume-unchanged`). Commit or stash your changes (including untracked inputs),
+or use sequential `make test-policy` to qualify the live checkout. Put qualification
+inputs in Git; ignored build products and local state are not copied to workers.
+Each worker checks out the same pinned commit in a separate temporary clone with
+its own Git index, writable object store and `TMPDIR`, borrowing immutable Git
+objects. Do not change the checkout or prune Git objects during a run. Hosted
+runners each get a separate full-history checkout and private temporary directory.
+Some historical tests `merge-tree --write-tree`
 in their checkout; others create disposable repos, alternate indexes, or exported
 historical trees. Class fixtures and patches of evidence readers are process-local.
 

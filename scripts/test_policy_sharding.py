@@ -147,29 +147,94 @@ class Gate(unittest.TestCase):
 
 
 class Repository(unittest.TestCase):
-    def test_checkout_preserves_live_sources_but_isolates_git_writes(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            repo, clone = root / 'source', root / 'clone'
-            repo.mkdir()
-            policy.git(repo, 'init', '-q')
-            tracked = repo / 'file'
-            tracked.write_text('committed')
-            policy.git(repo, 'add', 'file')
-            policy.git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
-                       '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture')
-            tracked.write_text('live')
-            (repo / 'untracked').write_text('also live')
-            policy.checkout(repo, clone)
-            self.assertEqual((clone / 'file').read_text(), 'live')
-            self.assertEqual((clone / 'untracked').read_text(), 'also live')
-            self.assertEqual(policy.git(clone, 'show', 'HEAD:file'), b'committed')
-            (clone / 'file').write_text('private')
-            blob = policy.git(clone, 'hash-object', '-w', 'file').decode().strip()
-            self.assertEqual(tracked.read_text(), 'live')
-            with self.assertRaises(subprocess.CalledProcessError):
-                policy.git(repo, 'cat-file', '-e', blob)
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.repo = self.root / 'source'
+        self.repo.mkdir()
+        policy.git(self.repo, 'init', '-q')
+        self.tracked = self.repo / 'file'
+        self.tracked.write_text('committed\n')
+        (self.repo / '.gitignore').write_text('/build/\n')
+        policy.git(self.repo, 'add', 'file', '.gitignore')
+        self.commit('fixture')
+        self.enterContext(patch.object(policy, 'ROOT', self.repo))
+        self.enterContext(patch.dict(os.environ, GITHUB_SHA=''))
 
+    def commit(self, message):
+        policy.git(self.repo, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                   '-c', 'commit.gpgsign=false', 'commit', '-qm', message)
+
+    def test_clean_checkout_uses_pinned_index_and_isolates_git_writes(self):
+        (self.repo / 'build').mkdir()
+        (self.repo / 'build/report.json').write_text('{}\n')
+        commit = policy.local_revision()['commit']
+        inventory = policy.git(self.repo, 'ls-files', '--stage', '-z')
+        # Advancing the source ref must not switch a worker to a later commit.
+        self.tracked.write_text('later commit\n')
+        policy.git(self.repo, 'add', 'file')
+        self.commit('later')
+        clone = self.root / 'clone'
+        policy.checkout(self.repo, clone, commit)
+        self.assertEqual(policy.git(clone, 'rev-parse', 'HEAD').strip(), commit.encode())
+        self.assertEqual(policy.git(clone, 'ls-files', '--stage', '-z'), inventory)
+        self.assertEqual(policy.git(clone, 'status', '--porcelain'), b'')
+        self.assertFalse((clone / 'build').exists())
+        self.assertEqual((clone / 'file').read_text(), 'committed\n')
+        (clone / 'file').write_text('private\n')
+        blob = policy.git(clone, 'hash-object', '-w', 'file').decode().strip()
+        self.assertEqual(self.tracked.read_text(), 'later commit\n')
+        with self.assertRaises(subprocess.CalledProcessError):
+            policy.git(self.repo, 'cat-file', '-e', blob)
+
+    def test_parallel_rejects_dirty_inputs_before_discovery(self):
+        added = self.repo / 'new-source'
+        for state, path in (('A ', added), ('M ', self.tracked), ('D ', self.tracked),
+                            (' M', self.tracked), ('??', added)):
+            with self.subTest(state=state):
+                if state == 'D ':
+                    policy.git(self.repo, 'rm', path.name)
+                else:
+                    path.write_text('local input\n')
+                    if state in ('A ', 'M '):
+                        policy.git(self.repo, 'add', path.name)
+                self.assertEqual(policy.git(self.repo, 'status', '--porcelain=v1'),
+                                 f'{state} {path.name}\n'.encode())
+                output = self.root / 'report.json'
+                with (patch.object(policy, 'discover') as discover,
+                      patch.object(policy, 'checkout') as checkout,
+                      self.assertRaisesRegex(ValueError, 'clean committed checkout.*MEL_POLICY_WORKERS=1')):
+                    policy.local(2, output)
+                discover.assert_not_called()
+                checkout.assert_not_called()
+                self.assertFalse(output.exists())
+                policy.git(self.repo, 'reset', '--hard', 'HEAD')
+                added.unlink(missing_ok=True)
+
+    def test_parallel_rejects_git_flags_that_can_hide_edits(self):
+        for flag in ('assume-unchanged', 'skip-worktree'):
+            with self.subTest(flag=flag):
+                policy.git(self.repo, 'update-index', '--' + flag, 'file')
+                with self.assertRaisesRegex(ValueError, flag):
+                    policy.local_revision()
+                policy.git(self.repo, 'update-index', '--no-' + flag, 'file')
+
+    def test_sequential_still_uses_live_inputs(self):
+        tracked = self.tracked
+        tracked.write_text('live\n')
+
+        class LiveInput(unittest.TestCase):
+            def test_input(self):
+                self.assertEqual(tracked.read_text(), 'live\n')
+
+        output = self.root / 'report.json'
+        with patch.object(policy, 'discover', return_value=[LiveInput('test_input')]):
+            policy.local(1, output)
+        self.assertEqual(policy.read_json(output)['tests_run'], 1)
+
+
+class History(unittest.TestCase):
     def test_cli_rejects_shallow_history(self):
         command = [sys.executable, '-W', 'error', str(policy.ROOT / 'scripts/mel_policy.py'), 'plan', '--count', '1']
         with tempfile.TemporaryDirectory() as directory:

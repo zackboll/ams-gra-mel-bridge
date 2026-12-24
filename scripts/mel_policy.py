@@ -7,7 +7,6 @@ import math
 import os
 from pathlib import Path
 import resource
-import shutil
 import statistics
 import subprocess
 import sys
@@ -241,33 +240,41 @@ def aggregate(directory, bins, revision):
     print(f'Policy inventory verified: {sum(map(len, bins))} tests in {count} shards.')
 
 
-def checkout(source, target):
-    """Private index and object writes; borrow immutable history, copy live sources."""
+def local_revision():
+    revision = identity()
+    guidance = ('commit or stash changes (including untracked inputs), or run '
+                'make test-policy MEL_POLICY_WORKERS=1')
+    status = git(ROOT, 'status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none')
+    require(not status, f'local parallel MEL policy requires a clean committed checkout; {guidance}')
+    # Git status can hide edits to skip-worktree or assume-unchanged paths.
+    entries = git(ROOT, 'ls-files', '-v', '-z').split(b'\0')
+    require(not any(entry[:1] == b'S' or entry[:1].islower() for entry in entries),
+            'local parallel MEL policy requires a full checkout without skip-worktree or '
+            'assume-unchanged paths; use a fresh full checkout or run make test-policy MEL_POLICY_WORKERS=1')
+    return revision
+
+
+def checkout(source, target, commit):
+    """Check out the pinned commit with private index and object writes."""
     subprocess.run(['git', 'clone', '--quiet', '--shared', '--no-checkout', str(source), str(target)], check=True)
-    git(target, 'reset', '--quiet', '--mixed', git(source, 'rev-parse', 'HEAD').decode().strip())
-    files = git(source, 'ls-files', '-z', '--cached', '--others', '--exclude-standard').split(b'\0')
-    for relative in sorted(set(filter(None, files))):
-        path = Path(os.fsdecode(relative))
-        original, copy = source / path, target / path
-        if original.is_file() or original.is_symlink():
-            copy.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(original, copy, follow_symlinks=False)
+    git(target, 'checkout', '--quiet', '--detach', commit)
 
 
-def local(cases, workers, output):
+def local(workers, output):
     require(1 <= workers <= MAX_LOCAL_WORKERS, 'local MEL workers must be 1 or 2')
+    revision = local_revision() if workers > 1 else identity()
+    cases = discover()
     if workers == 1:
         run_shard(cases, expected(cases, 1)[0], 0, output)
         return
     bins, _ = expected(cases, workers)
-    revision = identity()
     with tempfile.TemporaryDirectory(prefix='mel-policy-') as temporary:
         top = Path(temporary)
 
         def worker(index):
             repo, temp = top / f'repo-{index}', top / f'tmp-{index}'
             report = top / f'shard-{index}.json'
-            checkout(ROOT, repo)
+            checkout(ROOT, repo, revision['commit'])
             temp.mkdir()
             return subprocess.run([sys.executable, '-W', 'error', 'scripts/mel_policy.py', 'run',
                                    '--count', str(workers), '--index', str(index), '--output', str(report)],
@@ -294,6 +301,7 @@ def main():
         if name == 'aggregate':
             cmd.add_argument('--directory', type=Path, required=True)
     commands.add_parser('check-jobs')
+    commands.add_parser('local-preflight')
     cmd = commands.add_parser('local')
     cmd.add_argument('--workers', type=int, required=True)
     cmd.add_argument('--output', type=Path, required=True)
@@ -304,6 +312,10 @@ def main():
     try:
         if args.command == 'check-jobs':
             check_jobs(json.loads(os.environ['POLICY_NEEDS'], object_pairs_hook=unique_object))
+        elif args.command == 'local-preflight':
+            local_revision()
+        elif args.command == 'local':
+            local(args.workers, args.output)
         elif args.command == 'measure':
             code, metrics = measured(lambda: subprocess.call(args.argv))
             write_json(args.output, dict(exit_code=code, **metrics))
@@ -311,16 +323,13 @@ def main():
         else:
             revision = identity()
             cases = discover()
-            if args.command == 'local':
-                local(cases, args.workers, args.output)
+            bins, loads = expected(cases, args.count)
+            if args.command == 'plan':
+                print(json.dumps(dict(shards=bins, weights=loads), indent=2))
+            elif args.command == 'run':
+                run_shard(cases, bins, args.index, args.output)
             else:
-                bins, loads = expected(cases, args.count)
-                if args.command == 'plan':
-                    print(json.dumps(dict(shards=bins, weights=loads), indent=2))
-                elif args.command == 'run':
-                    run_shard(cases, bins, args.index, args.output)
-                else:
-                    aggregate(args.directory, bins, revision)
+                aggregate(args.directory, bins, revision)
     except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError) as exc:
         print(f'MEL policy: {exc}', file=sys.stderr)
         return 1
