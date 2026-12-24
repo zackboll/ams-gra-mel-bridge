@@ -10,7 +10,7 @@ on:
         description: MEL policy shard count (performance qualification)
         type: choice
         options: ['4', '6', '8']
-        default: '6'
+        default: '4'
 
 permissions:
   contents: read
@@ -87,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        index: ${{ fromJSON(inputs.mel_shards == '4' && '[0,1,2,3]' || inputs.mel_shards == '8' && '[0,1,2,3,4,5,6,7]' || '[0,1,2,3,4,5]') }}
+        index: ${{ fromJSON(inputs.mel_shards == '8' && '[0,1,2,3,4,5,6,7]' || inputs.mel_shards == '6' && '[0,1,2,3,4,5]' || '[0,1,2,3]') }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -95,7 +95,7 @@ jobs:
           persist-credentials: false
       - name: Run the assigned MEL regression tests
         env:
-          COUNT: ${{ inputs.mel_shards || '6' }}
+          COUNT: ${{ inputs.mel_shards || '4' }}
           INDEX: ${{ matrix.index }}
         run: |
           export TMPDIR="$RUNNER_TEMP/mel-policy-tmp"
@@ -129,7 +129,7 @@ jobs:
           path: ${{ runner.temp }}/mel-policy-reports
       - name: Verify exactly-once execution against independent discovery
         env:
-          COUNT: ${{ inputs.mel_shards || '6' }}
+          COUNT: ${{ inputs.mel_shards || '4' }}
         run: python3 -W error scripts/mel_policy.py aggregate --count "$COUNT" --directory "$RUNNER_TEMP/mel-policy-reports"
       - name: Download validated current-tree reports
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0

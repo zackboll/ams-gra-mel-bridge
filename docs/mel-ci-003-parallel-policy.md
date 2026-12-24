@@ -47,8 +47,8 @@ make check-mel-api-coverage-current      # strict evidence check, no regressions
 MEL_BASE=origin/main make check-mel-api-coverage-delta
 PYTHONPATH=scripts python3 -W error -m unittest -v \
   test_mel_composable_sources.HistoricalReplay.test_cmake_362_364
-python3 -W error scripts/mel_policy.py plan --count 6
-python3 -W error scripts/mel_policy.py run --count 6 --index 0 \
+python3 -W error scripts/mel_policy.py plan --count 4
+python3 -W error scripts/mel_policy.py run --count 4 --index 0 \
   --output build/policy/shard-0.json
 ```
 
@@ -74,9 +74,131 @@ sharding; a separate optimization could profile its repeated strict validations,
 but this change does not reduce their number or alter their assertions.
 
 The initial scheduling estimates for four, six, and eight shards are 193, 144,
-and 144 seconds respectively before overhead. Six is the initial candidate:
-eight adds runners without reducing that estimated floor, whereas four uses
-fewer runners at the cost of a longer estimated last shard. The optional hosted
-`workflow_dispatch` shard count is for qualification; it does not skip tests.
-Hosted results, baseline profiling and exact-delta comparisons are recorded
-separately from these estimates.
+and 144 seconds respectively before overhead. They are not speedup claims:
+class setup can repeat across shards, and runner provisioning and queueing are
+outside these estimates. The optional hosted `workflow_dispatch` shard count
+is for qualification; it does not skip tests.
+
+### Refreshed-main local baseline
+
+Base: `02c16dac43bfe7ab6425630279bd5d2a41513f06`. Unmodified `make test-policy`
+in a full-history clone passed in 850.0 seconds: 849.1 CPU seconds (99.9% of
+one core on average) and 206.8 MiB peak sampled process-tree RSS. Host Python
+was 3.13.5, Git 2.47.3, and Linux 6.12. RSS is the sum over the observed tree
+at 100 ms intervals, not unique physical pages or total runner utilization.
+The regular unittest commands were unchanged; a local `TextTestResult` hook
+recorded start/stop times and canonical IDs, with Git Trace2 recording nested
+Git activity. Per-test measurements exclude class setup/teardown; total
+suite time includes it. The baseline logs and raw samples are local profiling
+outputs, not checked-in coverage reports.
+
+| Suite (canonical module prefix) | Tests | Sequential elapsed (s) |
+| --- | ---: | ---: |
+| `test_ir_api_coverage` | 103 | 60.506 |
+| `test_mel_*.py` | 132 | 746.287 |
+| `test_doc_source_integrity` | 18 | 0.162 |
+| `pol002_source_tests` | 18 | 9.089 |
+| `test_qualify_history` | 28 | 1.095 |
+| `pol002_epoch_tests` | 65 | 6.668 |
+| `test_bootstrap_ci_policy` | 76 | 7.478 |
+| `test_documentation_qualification_workflows` | 15 | 0.209 |
+| `test_docs_ci` | 27 | 0.686 |
+| `test_rustdoc_publication` | 17 | 0.560 |
+| `test_python_api_reference` | 32 | 3.101 |
+| `test_python_publication` | 10 | 0.030 |
+| `test_qualify_python_reference` | 16 | 0.033 |
+| `test_rustdoc_001_foundation` | 9 | 0.026 |
+| `test_static_subtype_audit` | 13 | 0.119 |
+| `test_doc_coverage` | 13 | 0.018 |
+
+There are 592 baseline tests (including 357 outside MEL/IR); unittest runs
+invoked by negative-control fixtures do not add to that top-level inventory.
+`make test-policy-controls` adds 11 regressions, with the original 357 retained.
+The canonical MEL IDs are the keys of `scripts/mel_policy_weights.json`;
+`plan --count 1` lists the current canonical inventory in discovery order.
+The hosted shard artifacts contain every executed MEL ID and duration.
+
+| Independent test (canonical ID) | Body (s) | Top-level Git elapsed (s) |
+| --- | ---: | ---: |
+| `test_mel_python_declarations.SafeClaims.test_safe_claim_in_production_validator` | 134.09 | 0.00 |
+| `test_mel_composable_sources.HistoricalReplay.test_mock_provider_357_358` | 92.24 | 1.04 |
+| `test_mel_composable_sources.HistoricalReplay.test_independent_cmake_successors_of_repaired_main` | 77.44 | 0.76 |
+| `test_mel_composable_sources.HistoricalReplay.test_cmake_362_364` | 68.91 | 1.14 |
+| `test_mel_rust_enum_spans.RustEnumSpanReconstruction.test_reconstruction_and_independent_scoped_evidence` | 47.90 | 0.86 |
+| `test_mel_ada_ir_rollup.Policy.test_parallel_records_and_same_cell_successor` | 31.05 | 0.00 |
+| `test_mel_reconciliation.ExactBase.test_exact_delta_runs_full_strict_validation_of_repaired_snapshot` | 28.53 | 1.03 |
+| `test_mel_changes.Records.test_real_git_every_order` | 26.64 | 3.54 |
+
+The mock replay made 238 top-level Git calls; the two CMake replays made 251
+and 298. The summed Git times exclude Python validation and reconstruction,
+tar extraction, and Git-independent setup. The replay cost is predominantly
+validation/reconstruction, not the `merge-tree` calls themselves.
+
+### Correctness validation
+
+- Sequential discovery, direct shard assignments at 2/4/6/8 and collected
+  shard inventories are checked by canonical ID, not just test count. Existing
+  MEL, IR and remaining policy test bodies are unchanged. The bootstrap
+  workflow assertions now require the specific aggregate dependencies instead
+  of forbidding every `needs`, and still forbid conditional qualification.
+- `make test-policy MEL_POLICY_WORKERS=2` passed: IR 103, MEL 66 + 66,
+  strict current-tree validation and all 368 remaining controls. The new
+  controls cover a real historical CMake replay with a missing Git input,
+  warnings, skips, class setup failure, missing/duplicate/stale reports,
+  and unsuccessful/absent dependency status. The failed replay leaves a
+  failed report which the aggregate independently rejects.
+- `MEL_BASE=origin/main make check-mel-api-coverage-delta` produced byte-identical
+  JSON and Markdown on the baseline and candidate against the exact same main.
+  The JSON SHA-256 was `2a3a4ed728043fe94515fdbd57b9c208c40ca19b8fb2f7f62218bbaa5095025c`.
+  No denominator, exclusion, qualification, limitation, or classification changed.
+- `make generate-mel-api-coverage`, final-newline and dependency/deployment
+  guards, and `git diff --check` passed. No historical or layer-lock files or
+  generated reports are changed. Independent manual technical review is required.
+
+### Hosted comparison
+
+The PR #395 [baseline run](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51509918846)
+tested merge result `36661fb077def412874b2fb5bd684499491d585b`. Its tree
+`1c14c7b2b46c57eeef86cb03c651ec2c017fc2fb` is exactly the refreshed-main tree.
+It ran the 132 MEL tests in 1019.132 seconds and the 103 IR tests in 63.008
+seconds. The two sequential references illustrate hosted runtime variation.
+
+Policy path is workflow creation to successful `policy`; Bootstrap wall is
+creation to the last Bootstrap job completion (not the separate documentation
+workflow). Runner-minutes sum actual started-to-completed intervals, not billed
+minute rounding. Queue is job creation to runner start; the aggregate only
+becomes eligible after its dependency jobs finish. Peak RSS is the largest
+sampled policy workload process tree on one runner; old hosted jobs did not have
+resource instrumentation. These are single samples, with overlapping workflows,
+not a controlled runner benchmark.
+
+| Hosted run | Policy path (s) | Bootstrap wall (s) | Policy / Bootstrap runner-min | Peak RSS (MiB) | Work queue / aggregate queue (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [PR #393 sequential](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51505033493) | 907 | 907 | 15.1 / 62.7 | not recorded | 2 / — |
+| [PR #395 sequential, exact tree](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51509918846) | 1300 | 1300 | 20.1 / 69.5 | not recorded | 96 / — |
+| [Four shards](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51514323418) | 405 | 444 | 24.3 / 67.9 | 290.6 | 3 / 9 |
+| [Six shards](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51514328610) | 471 | 536 | 23.5 / 69.3 | 284.4 | 3–158 / 65 |
+| [Eight shards](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51514905697) | 322 | — | 24.9 / — | 260.9 | 3–113 / 3 |
+
+All three comparison aggregates succeeded. Independently downloaded JSON
+reports from each run match the canonical MEL IDs from sequential refreshed-main
+execution exactly once (132/132). Longest measured MEL workload was 374, 228,
+and 188 seconds respectively. Mean CPU utilization across the shard workers was
+100.3%, 100.1%, and 100.2% of one logical CPU. Setup through checkout took
+4–9 seconds on four shards, 3–8 on six, and 3–9 on eight. This includes the
+observable runner provisioning/checkout steps, not GitHub's internal pool time
+which is indistinguishable from queueing via the API. GitHub does not expose a
+repository-specific hosted concurrency limit here; the observed queue is the
+practical runner-budget signal.
+
+**Default: four shards.** In the comparison, four reduced the hosted policy path
+by 55.3% vs PR #393 and 68.8% vs the exact-tree PR #395. Eight was 83 seconds
+faster than four in this sample, but doubles the number of MEL runners, queued
+some for nearly two minutes, and buys less than two minutes beyond an already
+substantial reduction. Six did not improve end-to-end latency over four on the
+observed queue. Four adds about 9.3 policy runner-minutes vs PR #393 while
+saving over eight minutes before the policy decision; that tradeoff justifies
+the added workflow jobs for this repository. Larger matrices remain available
+for measurement, not enabled by default. GitHub reported no required contexts
+or active main rulesets via the read-only checks; no settings were altered and
+the workflow still exposes the single `policy` gate.

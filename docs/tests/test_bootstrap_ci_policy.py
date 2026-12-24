@@ -282,6 +282,9 @@ class PolicyTests(unittest.TestCase):
                     self.assertEqual(len(matching), 1, command)
                     self.assertNotRegex(matching[0], r"(?m)^        if:")
         self.assertIn("fail-fast: false", jobs["policy-mel"])
+        self.assertIn("|| '[0,1,2,3]')", jobs["policy-mel"])
+        for name in ("policy-mel", "policy"):
+            self.assertIn("COUNT: ${{ inputs.mel_shards || '4' }}", jobs[name])
         self.assertIn("if-no-files-found: error", jobs["policy-mel"])
         self.assertLess(jobs["policy"].index("check-jobs"), jobs["policy"].index("download-artifact@"))
         self.assertLess(jobs["policy"].index("download-artifact@"), jobs["policy"].index(" aggregate "))
