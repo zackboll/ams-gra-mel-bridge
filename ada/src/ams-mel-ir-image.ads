@@ -635,6 +635,28 @@ package AMS.MEL.IR.Image is
    --  @param Frame Open lease to inspect.
    --  @return Independent value that remains valid after lease Close.
    --  @exception Provider_Error Lease is closed or has no valid payload.
+
+   type Frame_Storage_Bounds is record
+      Allocation_Bytes,
+      Buffer_Capacity_Bytes,
+      Buffer_Offset_Bytes,
+      Image_Offset_Bytes,
+      Image_Bytes : Interfaces.Unsigned_64;
+   end record;
+   --  Copied bounds for validated host storage, with no reference to the allocation.
+   --  @field Allocation_Bytes Size of the registered host allocation in bytes.
+   --  @field Buffer_Capacity_Bytes Buffer capacity reported at admission, in bytes.
+   --  @field Buffer_Offset_Bytes Zero-based byte offset from the allocation base; zero for admitted frames.
+   --  @field Image_Offset_Bytes Zero-based byte offset from the allocation base, unrelated to sensor coordinates.
+   --  @field Image_Bytes Exact validated readable image extent, excluding prefix and trailing capacity.
+
+   function Storage_Bounds (Lease : Frame_Lease) return Frame_Storage_Bounds;
+   --  Copies admission-time bounds without calling the provider or granting storage access.
+   --  Use Representation for dimensions, pitch, sample encoding and byte order.
+   --  @param Lease Live validated frame lease; do not race Close.
+   --  @return Independent value that remains valid after lease and Session closure.
+   --  @exception Provider_Error Lease is closed or has no valid payload.
+
    function Float32_Bits (Frame : Full_Frame; Row, Column : Positive) return Interfaces.Unsigned_32;
    --  Read one binary32 encoding without evaluating it as a floating-point value.
    --  @param Frame Owned Float32 frame.

@@ -3616,6 +3616,11 @@ extern "C" {
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
 
+    pub fn ams_mel_ir_frame_snapshot_storage_bounds_v1(
+        snapshot: *const AmsMelIrFrameSnapshot,
+        out_bounds: *mut AmsMelIrFrameStorageBoundsV1,
+    ) -> AmsMelStatus;
+
     pub fn ams_mel_ir_frame_snapshot_close(
         snapshot: *mut *mut AmsMelIrFrameSnapshot,
         diagnostic: *mut c_char,
@@ -6866,6 +6871,16 @@ pub struct AmsMelIrReleaseResultV1 {
     pub has_provider_return: u32,
     pub provider_return: u32,
     pub image_cleanup: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct AmsMelIrFrameStorageBoundsV1 {
+    pub allocation_bytes: u64,
+    pub buffer_capacity_bytes: u64,
+    pub buffer_offset_bytes: u64,
+    pub image_offset_bytes: u64,
+    pub image_bytes: u64,
 }
 
 /// Data-only observation queue; does not own an Image or provider.

@@ -189,6 +189,8 @@ pub(super) enum TypedCloseFamily {
     Track,
     C2,
     Health,
+    Instrumentation,
+    Scheduling,
 }
 
 /// Moves the original owner out before dispatch. Only an unchanged slot and
@@ -202,17 +204,21 @@ pub(super) fn close_recorded_owner<T>(
         &mut *mut sys::AmsMelIrDetachObservation,
     ) -> i32,
 ) -> Result<(DetachResult, DetachObservation), Error> {
-    use CloseDisposition::{Absent, Consumed, Rejected, Retained};
-    use DetachAttempt::{NotAttempted, ProviderException, Returned};
-
     let original = mem::replace(raw, ptr::null_mut());
     let mut output = original;
     let mut snapshot = sys::AmsMelIrDetachResultV1::default();
     let mut observation = DetachObservation::empty();
     let status = close(&mut output, &mut snapshot, &mut observation.raw);
     if status != sys::AMS_MEL_OK {
-        if output != original || observation.is_open() {
-            return Err(protocol("failed typed Close changed an owner slot"));
+        if output != original
+            || observation.is_open()
+            || snapshot.owner_disposition != 0
+            || snapshot.detach_state != 0
+            || snapshot.provider_return != 0
+            || snapshot.cleanup_state != 0
+            || snapshot.disable_failed != 0
+        {
+            return Err(protocol("failed typed Close changed an output"));
         }
         if status == sys::AMS_MEL_INTERNAL_ERROR {
             // These exports propagate INTERNAL_ERROR only before admission
@@ -223,10 +229,28 @@ pub(super) fn close_recorded_owner<T>(
     }
 
     let result = DetachResult::decode(snapshot)?;
-    let ticket = observation.is_open();
+    if typed_close_retry(family, result, original, output, observation.is_open())? {
+        *raw = original;
+    }
+    Ok((result, observation))
+}
+
+// A live observation is not authority to restore a public owner. Check the
+// initial snapshot against both output slots separately from observation reads.
+fn typed_close_retry<T>(
+    family: TypedCloseFamily,
+    result: DetachResult,
+    original: *mut T,
+    output: *mut T,
+    ticket: bool,
+) -> Result<bool, Error> {
+    use CloseDisposition::{Absent, Consumed, Rejected, Retained};
+    use DetachAttempt::{NotAttempted, ProviderException, Returned};
+    use TypedCloseFamily::{Health, Instrumentation, Scheduling, Track, C2};
+
     let unchanged = !original.is_null() && output == original && !ticket;
     let consumed = !original.is_null() && output.is_null();
-    let retry = match (result.disposition, result.attempt, result.cleanup) {
+    Ok(match (result.disposition, result.attempt, result.cleanup) {
         (Absent, NotAttempted, DetachCleanup::NotObserved)
             if original.is_null() && output.is_null() && !ticket =>
         {
@@ -239,23 +263,26 @@ pub(super) fn close_recorded_owner<T>(
             true
         }
         (Retained, attempt, DetachCleanup::Uncertain)
-            if unchanged && (attempt != NotAttempted || matches!(family, TypedCloseFamily::C2)) =>
+            if unchanged && (attempt != NotAttempted || matches!(family, C2)) =>
         {
             false
         }
         (Consumed, DetachAttempt::Pending, DetachCleanup::Pending)
             if consumed
                 && ticket
-                && (!result.disable_failed || matches!(family, TypedCloseFamily::Health)) =>
+                && (!result.disable_failed
+                    || matches!(family, Health | Instrumentation | Scheduling)) =>
         {
             false
         }
         (Consumed, DetachAttempt::Uncertain, DetachCleanup::Uncertain)
             if consumed
                 && match family {
-                    TypedCloseFamily::Track => ticket,
-                    TypedCloseFamily::C2 => false,
-                    TypedCloseFamily::Health => !ticket,
+                    // Claim bookkeeping may have failed *before* Close hands
+                    // off the cell. The initial result is already terminal.
+                    Track | Instrumentation | Scheduling => ticket,
+                    C2 => false,
+                    Health => !ticket,
                 } =>
         {
             false
@@ -272,11 +299,7 @@ pub(super) fn close_recorded_owner<T>(
                 "typed Close snapshot disagrees with owner or observation slot",
             ))
         }
-    };
-    if retry {
-        *raw = original;
-    }
-    Ok((result, observation))
+    })
 }
 
 /// Unique observer of deferred Close. It owns only result data and
@@ -375,6 +398,109 @@ mod tests {
     use super::*;
 
     #[test]
+    fn typed_close_instrumentation_scheduling_validate_initial_ticket() {
+        let original = ptr::dangling_mut::<u8>();
+        let unexpected = ptr::dangling_mut::<u16>().cast::<u8>();
+        for family in [
+            TypedCloseFamily::Instrumentation,
+            TypedCloseFamily::Scheduling,
+        ] {
+            for disable_failed in [0, 1] {
+                for (detach_state, cleanup_state, attempt, cleanup) in [
+                    (1, 1, DetachAttempt::Pending, DetachCleanup::Pending),
+                    (5, 5, DetachAttempt::Uncertain, DetachCleanup::Uncertain),
+                ] {
+                    let raw = sys::AmsMelIrDetachResultV1 {
+                        owner_disposition: 3,
+                        detach_state,
+                        cleanup_state,
+                        disable_failed,
+                        ..Default::default()
+                    };
+                    let result = DetachResult::decode_observation(raw, true).unwrap();
+                    assert_eq!(result.attempt, attempt);
+                    assert_eq!(result.cleanup, cleanup);
+                    assert_eq!(result.disable_failed, disable_failed == 1);
+                    assert!(
+                        !typed_close_retry(family, result, original, ptr::null_mut(), true)
+                            .unwrap()
+                    );
+                    // Neither an unexpected slot nor the original slot can be
+                    // re-armed by a consumed result. A ticket is required.
+                    for (input, output, ticket) in [
+                        (original, ptr::null_mut(), false),
+                        (original, original, true),
+                        (original, unexpected, true),
+                        (ptr::null_mut(), ptr::null_mut(), true),
+                    ] {
+                        assert_eq!(
+                            typed_close_retry(family, result, input, output, ticket)
+                                .unwrap_err()
+                                .kind(),
+                            &ErrorKind::ProtocolInconsistency
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn typed_close_instrumentation_scheduling_disarm_inconsistent_outputs() {
+        let original = ptr::dangling_mut::<u8>();
+        let unexpected = ptr::dangling_mut::<u16>().cast::<u8>();
+        for family in [
+            TypedCloseFamily::Instrumentation,
+            TypedCloseFamily::Scheduling,
+        ] {
+            for (status, output, fields, expected_error) in [
+                (sys::AMS_MEL_OK, unexpected, [1, 0, 0, 0, 0], true),
+                (sys::AMS_MEL_OK, unexpected, [2, 3, 2, 4, 0], true),
+                (sys::AMS_MEL_OK, original, [2, 3, 0, 4, 0], true),
+                (sys::AMS_MEL_OK, original, [2, 7, 0, 4, 0], true),
+                (sys::AMS_MEL_OK, original, [2, 4, 0, 4, 2], true),
+                (sys::AMS_MEL_OK, original, [2, 5, 0, 5, 0], false),
+                (sys::AMS_MEL_OK, original, [2, 3, 0, 5, 1], false),
+                (sys::AMS_MEL_OK, original, [2, 4, 0, 5, 1], false),
+                (sys::AMS_MEL_INTERNAL_ERROR, original, [2, 5, 0, 5, 0], true),
+                (sys::AMS_MEL_INTERNAL_ERROR, unexpected, [0; 5], true),
+            ] {
+                let mut raw = original;
+                let first = close_recorded_owner(&mut raw, family, |slot, snapshot, ticket| {
+                    assert_eq!(*slot, original);
+                    assert!(ticket.is_null());
+                    *slot = output;
+                    let [owner_disposition, detach_state, provider_return, cleanup_state, disable_failed] =
+                        fields;
+                    *snapshot = sys::AmsMelIrDetachResultV1 {
+                        owner_disposition,
+                        detach_state,
+                        provider_return,
+                        cleanup_state,
+                        disable_failed,
+                    };
+                    status
+                });
+                if expected_error {
+                    assert_eq!(first.unwrap_err().kind(), &ErrorKind::ProtocolInconsistency);
+                } else {
+                    let (result, ticket) = first.unwrap();
+                    assert_eq!(result.disposition, CloseDisposition::Retained);
+                    assert_eq!(result.cleanup, DetachCleanup::Uncertain);
+                    assert!(!ticket.is_open());
+                }
+                assert!(raw.is_null());
+                let (again, _) = close_recorded_owner(&mut raw, family, |slot, _, _| {
+                    assert!(slot.is_null(), "no owner may reach Close again");
+                    sys::AMS_MEL_OK
+                })
+                .unwrap();
+                assert_eq!(again.disposition, CloseDisposition::Absent);
+            }
+        }
+    }
+
+    #[test]
     fn detach_observation_decodes_pre_attempt_c2_uncertainty() {
         for disable_failed in [false, true] {
             let mut raw = sys::AmsMelIrDetachResultV1 {
@@ -418,6 +544,8 @@ mod tests {
             TypedCloseFamily::C2,
             TypedCloseFamily::Track,
             TypedCloseFamily::Health,
+            TypedCloseFamily::Instrumentation,
+            TypedCloseFamily::Scheduling,
         ] {
             for disable_failed in [0, 1] {
                 for output in [ptr::null_mut(), original] {

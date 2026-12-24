@@ -2466,8 +2466,8 @@ public:
                 CommonCommsRoutes *routes = nullptr)
     {
         record(removing ? "application_unregister_entered" : "application_register_entered");
-        const auto expected_size = scenario == "registration020-pixel-binary32" ||
-            scenario == "registration020-pixel-big" ? 49 : 16;
+        const auto expected_size = scenario.starts_with("registration020-pixel-bounds-") ? 32 :
+            scenario == "registration020-pixel-binary32" || scenario == "registration020-pixel-big" ? 49 : 16;
         if (!buffer || buffer->getSize() != expected_size || buffer->getContext() != -20)
             throw std::runtime_error("application Buffer descriptor changed");
         auto entry = registrations_.find(buffer.get());
@@ -2569,7 +2569,8 @@ public:
     void *getBufferAddress() const override
     {
         auto *base = static_cast<std::uint8_t *>(stale_address_ ? stale_address_ : original_->getBufferAddress());
-        return mode_ == "bad-base" ? base + 1 : base;
+        if (mode_.starts_with("bounds-")) record("bounds_get_buffer_address");
+        return mode_ == "bad-base" || mode_ == "bounds-bad-base" ? base + 1 : base;
     }
     void *getImageAddress() const override
     {
@@ -2580,12 +2581,26 @@ public:
             callback_barrier->ready.wait(lock, [] { return callback_barrier->disable_called; });
         }
         auto *base = static_cast<std::uint8_t *>(stale_address_ ? stale_address_ : original_->getBufferAddress());
+        if (mode_.starts_with("bounds-")) {
+            record("bounds_get_image_address");
+            if (mode_ == "bounds-equal") return base;
+            // One past the real 32-byte allocation is representable, but not readable.
+            return base + (mode_ == "bounds-offset" ? 32 : 5);
+        }
         if (mode_ == "exact") return base;
         if (mode_ == "binary32" || mode_ == "truncated32") return base + 1;
         return mode_ == "null" ? nullptr : base + (mode_ == "span" ? 5 : 4);
     }
     std::int64_t getSize() const override
     {
+        if (mode_.starts_with("bounds-")) {
+            record("bounds_get_size");
+            if (mode_ == "bounds-equal") return original_->getSize();
+            if (mode_ == "bounds-capacity") return original_->getSize() + 1;
+            if (mode_ == "bounds-zero-capacity") return 0;
+            if (mode_ == "bounds-short") return 16;
+            return 17;
+        }
         if (mode_ == "negative") return -1;
         if (mode_ == "short") return 15;
         if (mode_ == "truncated32") return 48;
@@ -2600,8 +2615,9 @@ public:
         if (std::exchange(released_, true)) std::abort();
         record("pixel_released");
         if (auto hook = std::exchange(checkout_release_hook, nullptr)) hook();
-        if (mode_ == "release-throw") throw std::runtime_error("pixel release");
-        return mode_ == "release-fail" ? Return::Fail : Return::Success;
+        if (mode_ == "release-throw" || mode_ == "bounds-release-throw")
+            throw std::runtime_error("pixel release");
+        return mode_ == "release-fail" || mode_ == "bounds-release-fail" ? Return::Fail : Return::Success;
     }
 };
 
@@ -2724,7 +2740,8 @@ ApplicationRegistration application_registration_;
     {
         if (!busy_[original.get()].expired()) return; // still queued or leased
         auto *bytes = static_cast<std::uint8_t *>(original->getBufferAddress());
-        const auto offset = binary32() ? 1U : mode() == "pixel-exact" ? 0U : 4U;
+        const auto offset = binary32() ? 1U : mode() == "pixel-exact" || fault == "bounds-equal" ? 0U :
+            fault.starts_with("bounds-") ? 5U : 4U;
         if (binary32()) {
             if (original->getSize() < 49) std::abort();
             constexpr std::uint32_t words[] = {0x3fc00000, 0xc0100000, 0, 0x80000000,
@@ -2740,7 +2757,7 @@ ApplicationRegistration application_registration_;
         }
         // A stale descriptor reports a removed address without touching its bytes.
         const auto checkout_mode = binary32() ? (fault == "short" ? "truncated32" : "binary32") :
-            offset ? fault : "exact";
+            offset || fault == "bounds-equal" ? fault : "exact";
         auto checkout = std::make_shared<PixelCheckout>(original, checkout_mode,
             std::exchange(stale_address_, nullptr));
         busy_[original.get()] = checkout;
@@ -2750,9 +2767,9 @@ ApplicationRegistration application_registration_;
         if (fault == "packed") bpp = 12;
         if (fault == "float") bpp = 32;
         if (fault == "octet") bpp = 8;
-        if (fault == "zero") width = 0;
+        if (fault == "zero" || fault == "bounds-dimensions") width = 0;
         if (fault == "overflow") width = height = UINT32_MAX;
-        if (mode() == "pixel-subframe") width = 2;
+        if (mode() == "pixel-subframe" || fault == "bounds-subframe") width = 2;
         irmel::FrameHeader header{std::chrono::nanoseconds{1}, std::chrono::nanoseconds{2},
             width, height, bpp, fault == "bands" ? 2U : 1U, 0.25, 0.125, {},
             fault == "rgb" ? irmel::PixelFormat::RGB : irmel::PixelFormat::Mono, id, 2U, 4U,
@@ -3096,7 +3113,10 @@ public:
             } else if (mode().starts_with("pixel-")) {
                 unsigned id = cycle_ * 32;
                 for (const auto& app : applications_) deliver(app, ++id, mode().substr(6));
-                deliver(buffers_.front(), cycle_ * 32, binary32() ? mode().substr(6) : "");
+                const auto selected = mode();
+                deliver(buffers_.front(), cycle_ * 32,
+                    binary32() || selected.starts_with("pixel-bounds-release-") ? selected.substr(6) :
+                    selected.starts_with("pixel-bounds-") ? "bounds-equal" : "");
                 if (bad_pixel_callback_) {
                     auto value = rich_bad_pixels();
                     bad_pixel_callback_(*this, &value);
@@ -3254,7 +3274,13 @@ public:
             capability.setChannelTypes({irmel::ChannelType::IRSTImage});
             capability.setChanID(channel_id_);
         }
-        if (binary32()) {
+        if (acquisition_test() && mode().starts_with("pixel-bounds-")) {
+            capability.setWidth(4);
+            capability.setHeight(3);
+            capability.setRowPitch(4);
+            capability.setImageSize(12);
+            capability.setBufferSize(32);
+        } else if (binary32()) {
             capability.setChanID(mode() == "pixel-wrong-id" ? metadata_id(9, "other") : channel_id_);
             capability.setBitDepth(32);
             capability.setWidth(4);

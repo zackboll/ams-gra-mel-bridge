@@ -206,6 +206,31 @@ impl InstrumentationChannel {
         })
     }
 
+    /// Closes the original attachment and reports the exact detach outcome.
+    /// An outstanding Buffer registration or operation rejects Close without
+    /// changing admission. Immediate detach refusal or exception can leave a
+    /// Close-only owner for explicit retry, which repeats an owed Close Disable.
+    /// Disable failure is sticky; uncertainty permanently disarms the owner.
+    /// A live observation of deferred cleanup does not own or cancel the work.
+    ///
+    /// # Errors
+    /// Returns an error if snapshot delivery or validation fails. Inconsistent
+    /// outputs disarm the owner; Buffer rejection and provider outcomes are
+    /// reported in the snapshot rather than as errors.
+    pub fn close_with_result(&mut self) -> Result<(DetachResult, DetachObservation), Error> {
+        ir_detach::close_recorded_owner(
+            &mut self.raw,
+            ir_detach::TypedCloseFamily::Instrumentation,
+            |owner, result, observation| {
+                // SAFETY: unique writable owner, writable result and empty
+                // observation slot, as required by the native v1 contract.
+                unsafe {
+                    sys::ams_mel_ir_instrumentation_close_with_result_v1(owner, result, observation)
+                }
+            },
+        )
+    }
+
     fn live(&self) -> Result<*mut sys::AmsMelIrInstrumentation, Error> {
         if self.is_open() {
             Ok(self.raw)

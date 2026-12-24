@@ -591,6 +591,19 @@ ams_mel_ir_stream_receive_snapshot_v2.restype = ctypes.c_int32
 ams_mel_ir_frame_snapshot_view = _LIBRARY.ams_mel_ir_frame_snapshot_view
 ams_mel_ir_frame_snapshot_view.argtypes = [IrFrameSnapshotHandle,ctypes.POINTER(ctypes.POINTER(IrFrameSnapshotV1)),CharPointer,ctypes.c_size_t,SizePointer]
 ams_mel_ir_frame_snapshot_view.restype = ctypes.c_int32
+
+class IrFrameStorageBoundsV1(ctypes.Structure):
+    _fields_ = [
+        ("allocation_bytes", ctypes.c_uint64),
+        ("buffer_capacity_bytes", ctypes.c_uint64),
+        ("buffer_offset_bytes", ctypes.c_uint64),
+        ("image_offset_bytes", ctypes.c_uint64),
+        ("image_bytes", ctypes.c_uint64),
+    ]
+
+ams_mel_ir_frame_snapshot_storage_bounds_v1 = _LIBRARY.ams_mel_ir_frame_snapshot_storage_bounds_v1
+ams_mel_ir_frame_snapshot_storage_bounds_v1.argtypes = [IrFrameSnapshotHandle, ctypes.POINTER(IrFrameStorageBoundsV1)]
+ams_mel_ir_frame_snapshot_storage_bounds_v1.restype = ctypes.c_int32
 ams_mel_ir_frame_snapshot_close = _LIBRARY.ams_mel_ir_frame_snapshot_close
 ams_mel_ir_frame_snapshot_close.argtypes = [ctypes.POINTER(IrFrameSnapshotHandle),CharPointer,ctypes.c_size_t,SizePointer]
 ams_mel_ir_frame_snapshot_close.restype = ctypes.c_int32
@@ -2007,6 +2020,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_stream_receive_snapshot",
     "ams_mel_ir_stream_receive_snapshot_v2",
     "ams_mel_ir_frame_snapshot_view",
+    "ams_mel_ir_frame_snapshot_storage_bounds_v1",
     "ams_mel_ir_frame_snapshot_close",
     "ams_mel_ir_stream_get_counters",
     "ams_mel_ir_stream_stop",

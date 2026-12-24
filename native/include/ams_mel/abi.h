@@ -2534,6 +2534,24 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_frame_snapshot_view(
     const ams_mel_ir_frame_snapshot *snapshot,
     const ams_mel_ir_frame_snapshot_v1 **out_view, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
+typedef struct ams_mel_ir_frame_storage_bounds_v1 {
+    uint64_t allocation_bytes;      /* Registered host allocation size. */
+    uint64_t buffer_capacity_bytes; /* Capacity reported at admission. */
+    uint64_t buffer_offset_bytes;   /* From the allocation base; zero for admitted frames. */
+    uint64_t image_offset_bytes;    /* From the allocation base, not a sensor coordinate. */
+    uint64_t image_bytes;           /* Exact validated readable image extent. */
+} ams_mel_ir_frame_storage_bounds_v1;
+
+/* Copies admission-time scalars from a live validated frame snapshot. The
+ * copy does not grant storage access or retain any owner. No provider call
+ * is made. Serialize with snapshot return/close; a live snapshot remains
+ * queryable after logical parent closure. NULL arguments are invalid and
+ * leave the output untouched. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_frame_snapshot_storage_bounds_v1(
+    const ams_mel_ir_frame_snapshot *snapshot,
+    ams_mel_ir_frame_storage_bounds_v1 *out_bounds) AMS_MEL_NOEXCEPT;
+
 AMS_MEL_API ams_mel_status_t ams_mel_ir_frame_snapshot_close(
     ams_mel_ir_frame_snapshot **snapshot, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;

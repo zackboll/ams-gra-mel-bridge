@@ -18,6 +18,7 @@ gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr"
 gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr" ams_mel_ir_detach_result_example.adb
 gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr" ams_mel_ir_automatic_release_example.adb
 gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr" ams_mel_ir_stacked_release_example.adb
+gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr" ams_mel_ir_frame_storage_bounds_example.adb
 # The executable links the production facade but exercises test-only
 # failpoints, so resolve the contract-test facade at run time.  The test project
 # emits DT_RUNPATH, which LD_LIBRARY_PATH overrides.
@@ -26,6 +27,9 @@ export LD_LIBRARY_PATH
 AMS_MEL_TEST_PROVIDER_DIR="${AMS_MEL_TEST_PROVIDER_DIR:-$root/native/build-tests/test-providers}"
 export AMS_MEL_TEST_PROVIDER_DIR
 "$root/ada/tests/bin/ams_mel_smoke"
+LD_LIBRARY_PATH="$root/native/build/lib" \
+    "$root/ada/tests/bin/ams_mel_ir_frame_storage_bounds_example" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_channel_lifecycle_example" \
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 LD_LIBRARY_PATH="$root/native/build/lib" \
