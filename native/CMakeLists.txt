@@ -7,6 +7,24 @@ find_package(Threads REQUIRED)
 
 option(AMS_MEL_BUILD_TESTS "Build native facade and mock-provider tests" OFF)
 option(AMS_MEL_BUILD_SHUTDOWN_REGRESSION "Test shutdown against the uninstrumented facade" OFF)
+set(AMS_MEL_TEST_SANITIZER "" CACHE STRING "Native qualification sanitizer (address, undefined, address,undefined, or thread)")
+if(AMS_MEL_TEST_SANITIZER)
+    if(NOT (AMS_MEL_BUILD_TESTS OR AMS_MEL_BUILD_SHUTDOWN_REGRESSION)
+       OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
+       OR NOT CMAKE_C_COMPILER_ID STREQUAL CMAKE_CXX_COMPILER_ID
+       OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$"
+       OR NOT AMS_MEL_TEST_SANITIZER MATCHES "^(address|undefined|address,undefined|thread)$")
+        message(FATAL_ERROR "AMS_MEL_TEST_SANITIZER requires Linux, matching GCC or Clang drivers, a supported sanitizer and enabled qualification tests")
+    endif()
+    add_compile_options("-fsanitize=${AMS_MEL_TEST_SANITIZER}"
+        -fno-omit-frame-pointer -fno-sanitize-recover=all)
+    add_link_options("-fsanitize=${AMS_MEL_TEST_SANITIZER}")
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        # C11 test mains also load instrumented C++ DSOs. Use the C++ driver
+        # at link time only so it pulls in the C++ sanitizer support.
+        add_link_options("$<$<LINK_LANGUAGE:C>:--driver-mode=g++>")
+    endif()
+endif()
 # Scripts use this marker to reset build trees created before runtime-path
 # sanitization was introduced.
 set(AMS_MEL_SANITIZED_BUILD_ENVIRONMENT ON CACHE BOOL
@@ -2183,6 +2201,25 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_ir_buffer_allocation mock_ir_provider)
     ams_mel_warnings(test_ir_buffer_allocation)
     add_test(NAME ir_buffer_allocation COMMAND test_ir_buffer_allocation)
+
+    if(AMS_MEL_TEST_SANITIZER STREQUAL "thread" AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        # These four fixtures intentionally replace global new/delete for the
+        # executable and its DSOs. Clang's static TSan C++ archive supplies
+        # strong definitions of the same symbols; its shared TSan runtime
+        # allows the fixture overrides while retaining malloc/free interception.
+        execute_process(COMMAND "${CMAKE_CXX_COMPILER}" "-print-file-name=libclang_rt.tsan-${CMAKE_SYSTEM_PROCESSOR}.so"
+            OUTPUT_VARIABLE ams_mel_tsan_runtime OUTPUT_STRIP_TRAILING_WHITESPACE
+            COMMAND_ERROR_IS_FATAL ANY)
+        if(NOT IS_ABSOLUTE "${ams_mel_tsan_runtime}" OR NOT EXISTS "${ams_mel_tsan_runtime}")
+            message(FATAL_ERROR "Shared Clang TSan runtime not found: ${ams_mel_tsan_runtime}")
+        endif()
+        get_filename_component(ams_mel_tsan_runtime_dir "${ams_mel_tsan_runtime}" DIRECTORY)
+        foreach(allocation_test IN ITEMS test_diagnostic_allocation test_image_checkout_allocation
+                test_ir_buffer_allocation test_ir_discovery_allocation)
+            target_link_options(${allocation_test} PRIVATE -shared-libsan)
+            set_property(TARGET ${allocation_test} APPEND PROPERTY BUILD_RPATH "${ams_mel_tsan_runtime_dir}")
+        endforeach()
+    endif()
     add_executable(test_waveform_stream_headers tests/waveform_stream_header_probe.cpp)
     target_compile_features(test_waveform_stream_headers PRIVATE cxx_std_20)
     target_include_directories(test_waveform_stream_headers SYSTEM PRIVATE ${ams_mel_rf_data_vendor_roots})
