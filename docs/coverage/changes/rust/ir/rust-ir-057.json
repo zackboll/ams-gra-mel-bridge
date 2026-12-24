@@ -1,0 +1,1205 @@
+{
+  "task": "rust-ir-057",
+  "reason": "Qualify exact opaque checkout release and automatic ordinary Image observations without changing Rust Buffer release classification.",
+  "qualification": "Process-isolated compiled mocks, private result/ownership decoder controls, observer compile-fail controls, and compiled native release contracts; no real-provider or hardware qualification.",
+  "evidence": "docs/rust-ir-057-image-release-observations.md",
+  "changes": [
+    {
+      "layer": "rust",
+      "id": "ir:operation:ams::iface::irmel::Buffer::release()",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "abi": "ams_mel_ir_image_checkout_lease_close_v1",
+        "dispatch": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+        "limit": "Exact explicit opaque Image checkout release and bounded automatic ordinary Image release observations on the existing ownership and acquisition paths. No public Rust FrameLease typed release, StackedImage automatic header release observation, unsupported memory or acquisition profiles, arbitrary Buffer release, or real-provider/hardware qualification.",
+        "public": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+        "qualification": "mock_profile",
+        "status": "partial",
+        "symbol": "close_with_result",
+        "task": "docs/rust-ir-057-image-release-observations.md",
+        "test": "rust/ams-mel-ir/tests/image_checkout.rs"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "rust/ams-mel-ir/examples/image_release_observations.rs",
+      "unit": "file",
+      "sha256": "9ac3552580f7485fca675bb0a70889936ada27e5b8c70e64aa0c9ab26c1e3b56",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+      "unit": "#[cfg(test)] mod tests.typed_close_validates_delivery_and_ownership_together",
+      "sha256": "fdeefe56117608df07238e6ac3ac3731436c589f7b46caabdbd9cd5cfcab3f6d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+      "unit": "@context",
+      "sha256": "12cc1a01a4493a1d66e71fe0a39db668f9282c976a15c5fe1978920e2f6ef21c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+      "unit": "impl Drop for ImageCheckoutLease.drop",
+      "sha256": "f7eb495983e9e75ab77ad5f046d414906e13b831cc86d55c58aa101db4e8beec",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+      "unit": "impl ImageCheckoutLease.close",
+      "sha256": "7c5393ad415e95880ba462b2e2cd9cb0adf06a88bc54c32ba348ba5699380d49",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+      "unit": "impl ImageCheckoutLease.close_recorded",
+      "sha256": "6e4e4d0480955346d82c9e94d3b77b1c441583136d6706793ac6fedd29b6b84e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+      "unit": "impl ImageCheckoutLease.close_with",
+      "sha256": "db6e3f98240454bc401e13a261f27e086571a8d97ec2e32ecb571a07e604e167",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+      "unit": "impl ImageCheckoutLease.close_with_result",
+      "sha256": "dcec6d46e722aa1a097c4a454463b2896cd8181bc6eb6822453c95b5fac42159",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_checkout.rs",
+      "unit": "reconcile_close",
+      "sha256": "8963a5ac91057380c40b7a25b64ec00704a6c74f5b3827490b8770ea23c05498",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_release.rs",
+      "unit": "#[cfg(test)] mod tests.decodes_all_reasons_and_attempt_outcomes",
+      "sha256": "98d0dbec9eab90ae6d6187abbf29d099b325575190acf545f01a7a45f5cad905",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_release.rs",
+      "unit": "#[cfg(test)] mod tests.rejects_invalid_fields_and_checks_empty_poll",
+      "sha256": "bc092a7d7be48dd043b9d961950d9d7024ca1cef849479c29aee96af31cae4a1",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_release.rs",
+      "unit": "@context",
+      "sha256": "ae00792a671b2fc30de92f260f501007fdc45914ae3acac91e3549843ee227e6",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_release.rs",
+      "unit": "decode_event",
+      "sha256": "db39db15fb085fd2007d4317acdb440042d80759877aac0f59713c28d94c358d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_release.rs",
+      "unit": "decode_poll",
+      "sha256": "c138a65c3d681ef1be4f35bcbf8310de793d2793eada857ab8eede0278964ff2",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_release.rs",
+      "unit": "impl Drop for ImageReleaseObserver.drop",
+      "sha256": "2666ba0be7b97160ce0fd53d95fd6157f1b5a6b02670d294a947f8db39605761",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_release.rs",
+      "unit": "impl ImageReleaseObserver.close",
+      "sha256": "e9ef5d7c062cab8238e7aaa3e58b01416fa1a41211a59abba285acbee581607d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_release.rs",
+      "unit": "impl ImageReleaseObserver.is_open",
+      "sha256": "ee43a3c8b3944306b41937ebeca86781cd7a7979239e5851db06fcf000d064a5",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_release.rs",
+      "unit": "impl ImageReleaseObserver.poll",
+      "sha256": "fabbc15f991ab0e7631ca985cd61132a58d59ef6d570617362a72314baafbb22",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_image_release.rs",
+      "unit": "impl ImageStream.observe_automatic_releases",
+      "sha256": "00e18f879a3b5533b4f6bb54ea44f46816eac986f0c346462f28e32cd6ad248b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_release.rs",
+      "unit": "#[cfg(test)] mod tests.exact_outcomes_and_independent_cleanup",
+      "sha256": "e755c1ad46925c819ec88a790a6cf04153e43503c8b30298a3a9bd578efdf34f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_release.rs",
+      "unit": "#[cfg(test)] mod tests.rejects_inconsistent_release_fields",
+      "sha256": "ef7b2ccb431288d2589f49fc3704bc0097910e91b65c0d945e2783a790019c1f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_release.rs",
+      "unit": "@context",
+      "sha256": "bbdb777c2b4c9237eb4dd148c41fdd72b45ff10ab68d9758ff617b68b40995c7",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_release.rs",
+      "unit": "decode_release_result",
+      "sha256": "15bb966a5850adc53c32f3cda7bedf2d4e3ff857c954b33756a1d495ce8d2289",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/ir_release.rs",
+      "unit": "impl ReleaseOutcome.provider_return",
+      "sha256": "b572153657252ce1ef52f2cb57c1e3fb6ecf710dc16853e6cff7c75ec262ec69",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "@context",
+      "sha256": "64242b0e43befb9ca7be9185db0bffaf4b2decee8cbda070d71dd64549b45805",
+      "predecessors": [
+        "rust-ir-053"
+      ],
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "common:type:ams::iface::mel::NorthEastDown",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)",
+        "ir:type:ams::iface::irmel::CandidateObject",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProc",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::IRSTTrackReport",
+        "ir:type:ams::iface::irmel::IR_Directional",
+        "ir:type:ams::iface::irmel::IrstTrackMode",
+        "ir:type:ams::iface::irmel::IrstTrackState",
+        "ir:type:ams::iface::irmel::RequestSystemTrackData",
+        "ir:type:ams::iface::irmel::SensorInertialState",
+        "ir:type:ams::iface::irmel::Uncertainty"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "impl ImageStream.receive",
+      "sha256": "319115d192a9207aa007cf0f17c44e59e19c1cf1195eb6b4ff9d77c2cbde7232",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/src/lib.rs",
+      "unit": "receive_raw",
+      "sha256": "1be69bee139fffbf53bfa8e9d2043ad1821880d9ae25a41ddebf09dcd1545db8",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "@context",
+      "sha256": "217a0cb5ebc8f0bb859dfd8097280f64926790e55c6f35cc01c6c1ca657f1091",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "assert_poll",
+      "sha256": "d9834cfb0d18b35023f93ac12b065dd71d35a881750bfc9ba1e3d26914aecf5f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "blocked",
+      "sha256": "43a88de7f38123c34d45cb641df77a67aef2bcadb74fc79671ea597dd4efdf62",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "count",
+      "sha256": "4cf9f731030511eb9cde6bac18af001ccbd760304b6de2f25bb8679b8da73899",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "events",
+      "sha256": "0378fa44748538fa18f1df6cdcb816cbf200bcd0e3b68e327adad76e023b2663",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "ids",
+      "sha256": "39a133776020cd3cb46047f0bfc28464c6d80f8de903b83ef33ca151ae8dbb34",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "impl Drop for Mock.drop",
+      "sha256": "d93e107109c82fdfe9fbfb7bd20075c1195ce513896cf8e59e8bbea151e1c34b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "impl Mock.deliver",
+      "sha256": "44cf36b51899436d3ce555dcaa14e4bc015ad036405963ce2a6b508a1ad2786a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "impl Mock.delivery",
+      "sha256": "516ff657a7806cd4b21f4da63fdbeec4e8d8cc1903428d95e2345bcd60cb0107",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "impl Mock.open",
+      "sha256": "99172be034dc48f9ce074bd326be601c827384ea2230d6b6e99f165c6ce0e08c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "impl Mock.produce_image",
+      "sha256": "776d91e6bd62f13dc4d76fde0e2e29b570ffdbaeaeab30a1fe2a8ec42fb67e54",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "open",
+      "sha256": "073a0123e05e3cbca0cf81ffcf764f8172f0def90904f5374ee526e2dbbc031b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "provider",
+      "sha256": "87d5fdda4b86cec8d544ba3f80b23c42f31d95d061f81c2e64597d202885322b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "registered",
+      "sha256": "3083d848eb487db07c1894e8d68506c48e96657fcd829aa073bf6f4e9e3880b3",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_checkout_outcome",
+      "sha256": "5afc19392e769d75ecbe2e0a813f197d94c9c2ece3fff71b0dc291a7aba1157e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_child",
+      "sha256": "165b46e36ab8b58b3b16b21a573eab978be45b80749b405a5447f70147449c5f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_malformed",
+      "sha256": "87fa999ba4a7f5baebe87a5508a07c41403713971575ea605abf04bd0d614cae",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_observer_checkout_fifo_loss_and_replacement",
+      "sha256": "9355e05bfcca101a7d1995c82d326d804c5a75090d957c434490c4f7b63dbb90",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_observer_distinguishes_malformed_buffer_from_null_delivery",
+      "sha256": "292008a84e961628dcfdecce9c08e6e59878e19e823db2c69946fb72edda895d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_observer_finalized_failure_does_not_retry",
+      "sha256": "45402da72164201c7678e4af16b9f747810e933046c615af20c1aaa2dc9770c3",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_observer_owned_copy_and_drain_survive_shutdown",
+      "sha256": "a4a6101e693d629380bf2d37d2de30e251b3384521a4d2f4625ea9b777320a94",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_owned_copy",
+      "sha256": "68731ecf84072c55806dc4949a52e767d411bd5dcc3d9e69d3a991d6093bc4bb",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_queue",
+      "sha256": "126eb536055680734a0718bc751d6efddb2c5abd3212f76916fa84f6c5acd1c3",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_rejected",
+      "sha256": "3dc653a93db54cab3bc9c7737544e16d74c66663e4d40e64a48a771ae8b95588",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_typed_retained_outcomes_preserve_exact_returns",
+      "sha256": "721947ea7816b33a9fe85569f7127df4119aa51413fb1d813bb3ebe9d5c11558",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "release_typed_success_unregisters_without_replay",
+      "sha256": "ef3b3632ff9acee476e346ad6265d7efb06a1682763df259c3abe20b8e921a36",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "result",
+      "sha256": "0cad9ace81d0ac04ddf8bf806a0d6f02140412cf9caa45969c8611c2d012a93f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-ir/tests/image_checkout.rs",
+      "unit": "run_release",
+      "sha256": "67ef8e1098d3ba6fb9ec2454bd68aae597d17a067b969a42e77e0f0b96f3b5d7",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_INTERNAL_ERROR",
+      "sha256": "9e5a5367bf48430675105ad7e27497e3543e2a3a6cdb99f45b9451825bf4acf6",
+      "dependencies": {
+        "AMS_MEL_INTERNAL_ERROR": "b326757d64deb831740c404e23e92110bcdb48fffd0f2195741cc25f514e313c",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      },
+      "predecessors": [
+        "rust-ir-056"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_INVALID_ARGUMENT",
+      "sha256": "9dc8963b8e1004e62b258a7eecd38d93d02d440d934d92e0b3a314eba52fb3a8",
+      "dependencies": {
+        "AMS_MEL_INVALID_ARGUMENT": "12964c1494d944544277f306c01af0c3c57ba93e5fd8f5ac2f8d2777ac902b5f",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      },
+      "predecessors": [
+        "rust-ir-048"
+      ],
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_RELEASE_ADMISSION_STOPPED",
+      "sha256": "6f242c951d662b534cc8ea145551215d92404c129fded750a3b3aee895c9a7e8",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_RELEASE_ADMISSION_STOPPED": "b2538cb935d278ca1da66104233d82493a375beec0abafd2f25a3894a151ffe7"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_RELEASE_CALLBACK_REJECTED",
+      "sha256": "1f04cf988e0fef901bbbda88d731ab73fc9b7000369e1ebb1294b7bdf86bd7ee",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_RELEASE_CALLBACK_REJECTED": "ed747902fe01cdf27e32af9fbc66b5cde6717decfb6ad30aac916817af1708b7"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED",
+      "sha256": "23ddf1df4affac9b914da3f594865e1e31cb2d7f0d6d9a01c8a1f5d40f20c5f0",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_RELEASE_LEASE_FINALIZED": "013ee7fe9e02356d358cd1fb0fd27ee433017a8040677a447cb1d6c65724a905"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_RELEASE_MALFORMED",
+      "sha256": "c2acfb6ccc518530b45ca44ff645aa23f9c767085f1e3870d893d7d13769769e",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_RELEASE_MALFORMED": "972236e569889f14b8e40186388ccf98b5c0aedbde42644ac64c0a6484c09565"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_RELEASE_OWNED_COPY",
+      "sha256": "6e42ebd5d55c109ef5fb4dbffef6ade07c544088543dca0e3706dd2dce05ad0d",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_RELEASE_OWNED_COPY": "0e1619e6f529b7de3445baebdb6dae012563060b1dd5f0cefc35979950d84a52"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_RELEASE_QUEUE_DRAIN",
+      "sha256": "a2ffadfd67767fab0b29493832c9a38e793cc0c53e390ca0492ebbcb67156be4",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_RELEASE_QUEUE_DRAIN": "38f94dc08177c49aa1c3bbd932c00b8bced0b25a1c3fb05a962f214d235a65f1"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW",
+      "sha256": "272a08f39130a461110726e0b04800c8752c1e7aac18ad4e3aff259791dc0791",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_RELEASE_QUEUE_OVERFLOW": "7849d3d5f753141a1755d9ae5732e07a590a0b20a2100f3240808f4ddde850f7"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_RELEASE_SNAPSHOT_CLEANUP",
+      "sha256": "1c7bc98242f24fbca7fd1bfef9d2e6621f42fd1ed79ca468ab1ce2820f78e0c1",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_RELEASE_SNAPSHOT_CLEANUP": "1b3253bc13535c49cd245f0390c183ca1a0b4b968bce9c5cc24c57bb3d7c5b5f"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED",
+      "sha256": "17990ff707e3c0aac6b1b75ea7e382974488d277775029c58045ca2e787b6976",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED": "d9acd0ce7e451b0bf9fed86b95bfe176858934061d5c44c053c2fe0a7947e759"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_CLEANUP_FAILED",
+      "sha256": "38f2189514d546095e737ff2e55a46d207f6689be67a269c72fd0dfe51871efe",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_CLEANUP_FAILED": "70aca72a6198d9d8c4a9791e3f77293976b8e3710e6ea13a4e8c74f915296903"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED",
+      "sha256": "c7b732242d191e65f02a17c5cd6f420fd19829e12ecb61fe1c6c8d4be2d8edb4",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_CLEANUP_NOT_OBSERVED": "b91890bd192f06f952cedc681b67bab859e9eb3ef24e6347c5ce7fc6882fe938"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED",
+      "sha256": "90d88c797ddace6d7765d4cd0c779803e25ac78e63b1f16eba4d15d0ea7b91d1",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_CLEANUP_SUCCEEDED": "9fe6e10523e7cb3ccc227e3594e27a58ff0b5d5c4e6aa170e1e000d837e5d93f"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_EXCEPTION",
+      "sha256": "0dbfa85a8fc4a796b2a0cbb4a7b1b0d551d866894e0663122a3718600e1f260d",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_EXCEPTION": "4d3753a70e133cf729fc463645cd3201cf5ed5085072f6e7a8c5d175f3eab678"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_NO_OPERATION",
+      "sha256": "ff65a450c915432996baf9b06a03f0784a5590a76b1a598f8a5b50dfb64786a3",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_NO_OPERATION": "b1acd8fa5749f2a88241aebd313136d99a1973a584cb9fc8ac704831d21b3088"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_REFUSED",
+      "sha256": "efe6a071f81dd9549efd60a6cd3d52734e1407e492131696cd00e58e8145dd17",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_REFUSED": "9624a5294df4e19c4d50a54e901493ea297a352f7ffcc591511b460b199f1553"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_SUCCEEDED",
+      "sha256": "961acd50181016c3424e4649d54ea742b55609853b1b95a59087016d689189dd",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_SUCCEEDED": "a8e09ee55d42b28701ad0103f5ba5cc4c3dc63318a0e4cdc5c27b41114069e43"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RELEASE_UNCERTAIN",
+      "sha256": "f8ba88c3a5a104751ec759ffa508dccc8b1824ef84ab0449a13b49672dcabcf8",
+      "dependencies": {
+        "AMS_MEL_IR_RELEASE_UNCERTAIN": "c52044e5c0968b659ff6b4f6f299b0240133ef91c5b7bf0f907c23efa26f5d44"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_RETURN_SUCCESS",
+      "sha256": "6852a53999e2a1764b2cc3335fc0ac1c4ab28f3e0108717b353e996061f99956",
+      "dependencies": {
+        "AMS_MEL_IR_RETURN_SUCCESS": "f6d9fbabae5153c9913fef37d94825bbd666dc1846dc8963220c47874744a1fd",
+        "AmsMelIrReturn": "7b980ad6042c76ae2dd57ae9a10dec25bdfd3e3f2c555a0145b57ae907bb66d6"
+      },
+      "predecessors": [
+        "rust-ir-048"
+      ],
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_OK",
+      "sha256": "598c4cd81db4e4901da76caeb27592ced2e0f44ca5296bda4fbc6cfa0afdc412",
+      "dependencies": {
+        "AMS_MEL_OK": "be8fe8029ab416baaf3b2a80e2fc1395a8c43901974b5162b58efe71f0491f23",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      },
+      "predecessors": [
+        "rust-ir-056"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_PROVIDER_FAILED",
+      "sha256": "1145e2f2eaa51a7fde2bfa4852805a394cda9b616f6f0658eb162391e896d294",
+      "dependencies": {
+        "AMS_MEL_PROVIDER_FAILED": "d252b4207d51d5b63643f30c1697d9c42dd19ad3ad879dd2ea3bed2e26294350",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      },
+      "predecessors": [
+        "rust-ir-048"
+      ],
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_TIMEOUT",
+      "sha256": "e6e41f6ff60a541dd57419d3a4f7a1ff6b4d8f2c21ce67b83066af394eadbdd1",
+      "dependencies": {
+        "AMS_MEL_TIMEOUT": "8f28bd71744756c56f74ac08afca135a67047e3e3da37a7d09500159b55529e9",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3"
+      },
+      "predecessors": [
+        "rust-ir-048"
+      ],
+      "affected": [
+        "TrackChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrImageCheckout",
+      "sha256": "5c35be015048bb4ffbffcf1e554b99810e137ef855ab32c12206ca966b98e5fd",
+      "dependencies": {
+        "AmsMelIrImageCheckout": "9a8044ec0ef274e5793f77b4e15c5b2d65aaa4ed3a404644d3c9dc8bec450775"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrImageCheckoutLease",
+      "sha256": "f9e405925c2f8cc53507664696b93624a7d3188674345c1c0596f9d33ba71262",
+      "dependencies": {
+        "AmsMelIrImageCheckoutLease": "d1a276d2dd31b960336b427ff13a9ca6092aae253e901572105f5cec680ca59a"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrImageReleaseEventV1",
+      "sha256": "39472a1c1a43995d13802cbd2a70aa5949db50e467240bb16038b75ff8ef39f2",
+      "dependencies": {
+        "AmsMelIrImageReleaseEventV1": "4116408f352379344de818d152250ba97d02379003f406a4764275c59472cf11",
+        "AmsMelIrReleaseResultV1": "ed7f875f9b4bf8fac10ff19ae74756b267b8600b148bc7725b5e91a91cf446b5"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrImageReleaseObserver",
+      "sha256": "2e5dc70009f48f891bcb41eeb325babeb5caf138debabf6deb909cbbb3c3c411",
+      "dependencies": {
+        "AmsMelIrImageReleaseObserver": "4d262be7413ebbfae6a4dbe0f352811287079a8d251ff3ace9c3200df90b95a5"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AmsMelIrReleaseResultV1",
+      "sha256": "14158824ac29a87eb841ef8a7b21a70ce2e1347cfbb8d58de48742e6438710b8",
+      "dependencies": {
+        "AmsMelIrReleaseResultV1": "ed7f875f9b4bf8fac10ff19ae74756b267b8600b148bc7725b5e91a91cf446b5"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_image_checkout_lease_close",
+      "sha256": "8a32e3f38d75690d3fe36d333a7e6677628543541f7b48c99a20e6ae83fb195a",
+      "dependencies": {
+        "AmsMelIrImageCheckoutLease": "d1a276d2dd31b960336b427ff13a9ca6092aae253e901572105f5cec680ca59a",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_image_checkout_lease_close": "2b5d926445ac2c11d658243fe08325b31c98e21e478b62314a787413b15949a7"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_image_checkout_lease_close_v1",
+      "sha256": "79d5eeac2bca62239fae525b6231d2750036460070c7dca7fab870dd64910c6d",
+      "dependencies": {
+        "AmsMelIrImageCheckoutLease": "d1a276d2dd31b960336b427ff13a9ca6092aae253e901572105f5cec680ca59a",
+        "AmsMelIrReleaseResultV1": "ed7f875f9b4bf8fac10ff19ae74756b267b8600b148bc7725b5e91a91cf446b5",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_image_checkout_lease_close_v1": "0ba0b48578842be24b8f3347829ebe4a883badab47f37935447a418b7b78a967"
+      },
+      "predecessors": [
+        "irmel-ada-053"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_image_checkout_lease_finalize_v1",
+      "sha256": "1a1632d818e3dcc18afa518b0d663f1840fede1761499b779a7cdde0a24cb9dd",
+      "dependencies": {
+        "AmsMelIrImageCheckoutLease": "d1a276d2dd31b960336b427ff13a9ca6092aae253e901572105f5cec680ca59a",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_image_checkout_lease_finalize_v1": "499fa47719df9b4b3f3f50dce1ff12f97c07c5b970962e586ba84731943cd670"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_image_release_observer_close_v1",
+      "sha256": "b047d8ef09b21e6d8f7bfa09c27f8f51bcf3c3a169bc39ee281cc164e3987ff3",
+      "dependencies": {
+        "AmsMelIrImageReleaseObserver": "4d262be7413ebbfae6a4dbe0f352811287079a8d251ff3ace9c3200df90b95a5",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_image_release_observer_close_v1": "e3f11f527274fdbb1484318df328f41a148d69ba327c1469849d179513c936f9"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_image_release_observer_open_v1",
+      "sha256": "6528c32964f3283534e519e3b6508447fbfe7b03deb51eda6f4d4e303d2928d3",
+      "dependencies": {
+        "AmsMelIrImageReleaseObserver": "4d262be7413ebbfae6a4dbe0f352811287079a8d251ff3ace9c3200df90b95a5",
+        "AmsMelIrStream": "40ddd102d7e80748cf51a1564c95af6fdfffd96ff6b017038ff5679dfac25374",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_image_release_observer_open_v1": "05656893dbe7c00a00269561e23ff252d86a9bb36fcb11b4337ee7bb649802f9"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_image_release_observer_poll_v1",
+      "sha256": "b8a1cb37040e5cefa33e08f3f128ba73eb685c94e398298830ed0a411ddb9855",
+      "dependencies": {
+        "AmsMelIrImageReleaseEventV1": "4116408f352379344de818d152250ba97d02379003f406a4764275c59472cf11",
+        "AmsMelIrImageReleaseObserver": "4d262be7413ebbfae6a4dbe0f352811287079a8d251ff3ace9c3200df90b95a5",
+        "AmsMelIrReleaseResultV1": "ed7f875f9b4bf8fac10ff19ae74756b267b8600b148bc7725b5e91a91cf446b5",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_image_release_observer_poll_v1": "3328c72e307a5a4c2eebce4401e7b249db5e074efa11b320651e57c4105a0500"
+      },
+      "predecessors": [
+        "irmel-ada-057a"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_stream_receive",
+      "sha256": "fc164698890681c6d6400f8d738f9ab9e27c789d4d02d4fc3d7f4af4fe7fba56",
+      "dependencies": {
+        "AmsMelIrFrameV1": "ec91c3887e214deff2a317247ff1242941973b6c8c96342ab8edbcbe726dc36e",
+        "AmsMelIrStream": "40ddd102d7e80748cf51a1564c95af6fdfffd96ff6b017038ff5679dfac25374",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_stream_receive": "525d70e3d0e52f036592ae69b56d3c69e6d23f96cf686ba5f56db791c0ba61f0"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/src/lib.rs",
+      "unit": "@context",
+      "sha256": "6d0ad332f64caf6eac0b75bff0cc34b8422c96802e96558cc5dfb7ecdffc5352",
+      "predecessors": [
+        "rust-ir-056"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_image_checkout_exports.rs",
+      "unit": "release_exports_have_the_same_concrete_types",
+      "sha256": "245da009403211c9616db480c5312f6126dcbe7491c69e1e40adf5cd2cdfdf06",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,9 @@
 //! FFI here; every checkout and lifecycle operation uses the public binding.
 use ams_mel_ir::{
     ChannelView, ComponentLocation, ErrorKind, HostBuffer, ImageCheckoutCounters,
-    ImageCheckoutReceiver, ImageConfig, ImageControlConfig, ImageStream, Session, UciId,
+    ImageCheckoutReceiver, ImageConfig, ImageControlConfig, ImageReleaseEvent,
+    ImageReleaseObserver, ImageReleasePoll, ImageReleaseReason, ImageStream, ReleaseCleanup,
+    ReleaseOutcome, ReleaseResult, Session, UciId,
 };
 use ams_mel_sys as sys;
 use std::{
@@ -152,6 +154,366 @@ fn uncertain_releases_consume_the_public_owner_without_destruction_or_retry() {
 #[test]
 fn genuine_synchronous_release_reentry_and_deferred_rejection() {
     run("reentry");
+}
+
+const RELEASE_CHILD: &str = "AMS_MEL_RUST057_CHILD";
+
+fn run_release(case: &str, retained: bool) {
+    let log = env::temp_dir().join(format!("rust057-{}-{case}.log", std::process::id()));
+    fs::write(&log, "").unwrap();
+    let mut command = Command::new(env::current_exe().unwrap());
+    command
+        .args(["--exact", "release_child", "--nocapture"])
+        .env(RELEASE_CHILD, case)
+        .env(LOG, &log);
+    if case.ends_with("uncertain") {
+        command.env("AMS_MEL_TEST_RELEASE_SLOTS", "exhaust");
+    }
+    if retained {
+        // These children verify intentional retention, not leak freedom.
+        let options = env::var("ASAN_OPTIONS").unwrap_or_default();
+        command.env("ASAN_OPTIONS", format!("{options}:detect_leaks=0"));
+    }
+    let output = command.output().unwrap();
+    assert!(
+        output.status.success(),
+        "{case}: {}\n{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr),
+        fs::read_to_string(&log).unwrap()
+    );
+    fs::remove_file(log).unwrap();
+}
+
+#[test]
+fn release_typed_success_unregisters_without_replay() {
+    run_release("explicit-success", false);
+}
+
+#[test]
+fn release_typed_retained_outcomes_preserve_exact_returns() {
+    for case in [
+        "explicit-fail",
+        "explicit-not-supported",
+        "explicit-unknown",
+        "explicit-throw",
+        "explicit-uncertain",
+        "legacy-unknown",
+    ] {
+        run_release(case, true);
+    }
+}
+
+#[test]
+fn release_observer_checkout_fifo_loss_and_replacement() {
+    run_release("queue", false);
+    run_release("rejected", false);
+}
+
+#[test]
+fn release_observer_finalized_failure_does_not_retry() {
+    for case in [
+        "automatic-unknown",
+        "automatic-throw",
+        "automatic-uncertain",
+    ] {
+        run_release(case, true);
+    }
+}
+
+#[test]
+fn release_observer_owned_copy_and_drain_survive_shutdown() {
+    run_release("copy", false);
+}
+
+#[test]
+fn release_observer_distinguishes_malformed_buffer_from_null_delivery() {
+    run_release("malformed", true);
+}
+
+#[test]
+fn release_child() {
+    let Ok(case) = env::var(RELEASE_CHILD) else {
+        return;
+    };
+    match case.as_str() {
+        "queue" => release_queue(),
+        "rejected" => release_rejected(),
+        "copy" => release_owned_copy(),
+        "malformed" => release_malformed(),
+        _ => release_checkout_outcome(&case),
+    }
+    assert_eq!(count("foundation_release_forbidden"), 0);
+}
+
+fn result(outcome: ReleaseOutcome) -> ReleaseResult {
+    ReleaseResult {
+        outcome,
+        image_cleanup: ReleaseCleanup::NotObserved,
+    }
+}
+
+fn assert_poll(
+    observer: &mut ImageReleaseObserver,
+    lost: u64,
+    event: Option<(ImageReleaseReason, bool, ReleaseOutcome)>,
+) {
+    assert_eq!(
+        observer.poll().unwrap(),
+        ImageReleasePoll {
+            lost,
+            event: event.map(|(reason, attempted, outcome)| ImageReleaseEvent {
+                reason,
+                attempted,
+                result: result(outcome)
+            }),
+        }
+    );
+}
+
+fn release_checkout_outcome(case: &str) {
+    use ReleaseOutcome::*;
+    let (profile, outcome) = match case {
+        "explicit-success" => ("result-success", Released),
+        "explicit-fail" => ("fail", ProviderRefused(sys::AMS_MEL_IR_RETURN_FAIL)),
+        "explicit-not-supported" => (
+            "not-supported",
+            ProviderRefused(sys::AMS_MEL_IR_RETURN_NOT_SUPPORTED),
+        ),
+        "explicit-unknown" | "automatic-unknown" | "legacy-unknown" => {
+            ("result-unknown", ProviderRefused(u32::MAX))
+        }
+        "explicit-throw" | "automatic-throw" => ("result-throw", ProviderException),
+        "explicit-uncertain" | "automatic-uncertain" => ("result-uncertain", Uncertain),
+        _ => panic!("unknown release case {case}"),
+    };
+    let (parent, mut image) = open(profile);
+    let mut observer = image.observe_automatic_releases(2).unwrap();
+    let mut receiver = image.open_checkout_receiver(1, 1).unwrap();
+    let (mut channel, mut buffer) = registered(&parent, &image);
+    image.start().unwrap();
+    let mock = Mock::open();
+    mock.deliver(1, false);
+    drop(mock);
+    let mut lease = receiver.receive(0).unwrap();
+    channel.disable().unwrap();
+    blocked(&mut channel, &mut buffer);
+    if case.starts_with("automatic-") {
+        drop(lease);
+        assert_poll(
+            &mut observer,
+            0,
+            Some((
+                ImageReleaseReason::LeaseFinalized,
+                outcome != Uncertain,
+                outcome,
+            )),
+        );
+    } else {
+        if case == "legacy-unknown" {
+            let error = lease.close().unwrap_err();
+            assert_eq!(error.native_status, Some(sys::AMS_MEL_PROVIDER_FAILED));
+            assert_eq!(error.provider_return, None);
+        } else {
+            assert_eq!(lease.close_with_result().unwrap(), result(outcome));
+        }
+        assert!(!lease.is_open());
+        assert_eq!(lease.close_with_result().unwrap(), result(NoOperation));
+        lease.close().unwrap();
+        drop(lease);
+    }
+    assert_poll(&mut observer, 0, None);
+    assert_eq!(
+        count("application_checkout_released"),
+        usize::from(outcome != Uncertain)
+    );
+    if outcome == Released {
+        assert_eq!(count("checkout_destroyed_1"), 1);
+        receiver.close().unwrap();
+        channel.unregister_buffer(&mut buffer).unwrap();
+        buffer.close().unwrap();
+        image.try_close().unwrap();
+        parent.close().unwrap();
+        ams_mel_ir::shutdown(1_000).unwrap();
+        assert_eq!(count("library_unloaded"), 1);
+    } else {
+        blocked(&mut channel, &mut buffer);
+        assert!(buffer.close().is_err());
+        assert!(image.try_close().is_err());
+        drop(receiver);
+        drop(buffer);
+        drop(image);
+        drop(parent);
+        assert_eq!(
+            ams_mel_ir::shutdown(20).unwrap_err().kind(),
+            &ErrorKind::Timeout
+        );
+        for event in [
+            "checkout_destroyed_1",
+            "foundation_buffer_destroyed_with_storage",
+            "library_unloaded",
+        ] {
+            assert_eq!(count(event), 0, "{event}");
+        }
+    }
+    assert_eq!(
+        count("application_checkout_released"),
+        usize::from(outcome != Uncertain)
+    );
+    assert_poll(&mut observer, 0, None);
+}
+
+fn release_queue() {
+    use ImageReleaseReason::*;
+    use ReleaseOutcome::{NoOperation, Released};
+    let (parent, mut image) = open("observer");
+    assert_eq!(
+        image.observe_automatic_releases(0).unwrap_err().kind(),
+        &ErrorKind::InvalidArgument
+    );
+    let mut observer = image.observe_automatic_releases(2).unwrap();
+    assert_eq!(
+        image.observe_automatic_releases(1).unwrap_err().kind(),
+        &ErrorKind::InvalidArgument
+    );
+    assert_poll(&mut observer, 0, None);
+    let mut receiver = image.open_checkout_receiver(1, 2).unwrap();
+    let mock = Mock::open();
+    mock.deliver(1, false); // Attached, not yet running: admission stopped
+    mock.deliver(1, true); // null: malformed, no provider call
+    let (mut channel, mut buffer) = registered(&parent, &image);
+    image.start().unwrap();
+    mock.deliver(2, false); // one queued, one overflow; overflow observation is lost
+    assert_poll(&mut observer, 1, Some((AdmissionStopped, true, Released)));
+    assert_poll(&mut observer, 1, Some((MalformedFrame, false, NoOperation)));
+    assert_poll(&mut observer, 1, None);
+    mock.deliver(1, false);
+    assert_poll(&mut observer, 1, Some((QueueOverflow, true, Released)));
+    let mut explicit = receiver.receive(0).unwrap();
+    explicit.close().unwrap();
+    drop(explicit);
+    assert_poll(&mut observer, 1, None);
+    mock.deliver(1, false);
+    let lease = receiver.receive(0).unwrap();
+    let before = count("application_checkout_released");
+    observer.close().unwrap();
+    observer.close().unwrap();
+    assert!(!observer.is_open());
+    assert_eq!(
+        observer.poll().unwrap_err().kind(),
+        &ErrorKind::StreamStopped
+    );
+    let mut replacement = image.observe_automatic_releases(2).unwrap();
+    assert_poll(&mut replacement, 0, None);
+    assert_eq!(count("application_checkout_released"), before);
+    drop(lease);
+    assert_eq!(count("application_checkout_released"), before + 1);
+    assert_poll(&mut replacement, 0, Some((LeaseFinalized, true, Released)));
+    mock.deliver(1, true);
+    drop(replacement); // Discard the unread null-delivery record; do not replay it.
+    let mut replacement = image.observe_automatic_releases(2).unwrap();
+    assert_poll(&mut replacement, 0, None);
+    mock.deliver(1, false);
+    receiver.close().unwrap();
+    drop(mock);
+    channel.disable().unwrap();
+    channel.unregister_buffer(&mut buffer).unwrap();
+    buffer.close().unwrap();
+    image.try_close().unwrap();
+    parent.close().unwrap();
+    ams_mel_ir::shutdown(1_000).unwrap();
+    assert_eq!(count("library_unloaded"), 1);
+    assert_poll(&mut replacement, 0, Some((QueueDrain, true, Released)));
+    assert_poll(&mut replacement, 0, None);
+}
+
+fn release_rejected() {
+    let (parent, mut image) = open("observer-rejected");
+    let mut observer = image.observe_automatic_releases(1).unwrap();
+    image.start().unwrap();
+    let mock = Mock::open();
+    mock.deliver(1, false); // Running but no checkout receiver was installed.
+    drop(mock);
+    assert_poll(
+        &mut observer,
+        0,
+        Some((
+            ImageReleaseReason::CallbackRejected,
+            true,
+            ReleaseOutcome::Released,
+        )),
+    );
+    assert_poll(&mut observer, 0, None);
+    image.close().unwrap();
+    parent.close().unwrap();
+    ams_mel_ir::shutdown(1_000).unwrap();
+}
+
+fn release_owned_copy() {
+    use ImageReleaseReason::{OwnedCopy, QueueDrain};
+    let parent = Session::open(provider(), "release053-frame-deferred", "").unwrap();
+    let (id, platform, location) = ids();
+    let mut image = parent
+        .open_image_stream(&ImageConfig::new(id, platform, location))
+        .unwrap();
+    let mut observer = image.observe_automatic_releases(2).unwrap();
+    image.start().unwrap(); // Fixed synchronous batch of two mock frames.
+    let frame = image.receive(0).unwrap();
+    assert_eq!((frame.width, frame.height), (4, 3));
+    image.close().unwrap();
+    parent.close().unwrap();
+    ams_mel_ir::shutdown(1_000).unwrap();
+    assert_eq!(count("library_unloaded"), 1);
+    assert_eq!(frame.pixels.len(), 12);
+    for reason in [OwnedCopy, QueueDrain] {
+        assert_poll(
+            &mut observer,
+            0,
+            Some((reason, true, ReleaseOutcome::Released)),
+        );
+    }
+    assert_poll(&mut observer, 0, None);
+}
+
+fn release_malformed() {
+    let parent = Session::open(provider(), "callback-reject-malformed", "").unwrap();
+    let (id, platform, location) = ids();
+    let mut image = parent
+        .open_image_stream(&ImageConfig::new(id, platform, location))
+        .unwrap();
+    let mut observer = image.observe_automatic_releases(2).unwrap();
+    image.start().unwrap();
+    let mock = Mock::open();
+    mock.produce_image();
+    image.receive(0).unwrap();
+    mock.produce_image(); // Second Buffer has an unsupported frame layout.
+    drop(mock);
+    assert_poll(
+        &mut observer,
+        0,
+        Some((
+            ImageReleaseReason::OwnedCopy,
+            true,
+            ReleaseOutcome::Released,
+        )),
+    );
+    assert_poll(
+        &mut observer,
+        0,
+        Some((
+            ImageReleaseReason::MalformedFrame,
+            true,
+            ReleaseOutcome::ProviderRefused(sys::AMS_MEL_IR_RETURN_FAIL),
+        )),
+    );
+    assert_poll(&mut observer, 0, None);
+    assert!(image.close().is_err());
+    drop(parent);
+    assert_eq!(
+        ams_mel_ir::shutdown(20).unwrap_err().kind(),
+        &ErrorKind::Timeout
+    );
+    assert_eq!(count("library_unloaded"), 0);
 }
 
 #[test]
@@ -544,6 +906,19 @@ impl Mock {
         let symbol = unsafe { dlsym(self.0, c"mock_checkout_deliver".as_ptr()) };
         assert!(!symbol.is_null());
         unsafe { std::mem::transmute::<*mut c_void, Deliver>(symbol) }
+    }
+
+    fn produce_image(&self) {
+        // SAFETY: the compiled fixture exports this exact signature. The pin
+        // keeps it live; the test drives the callback on this thread only.
+        unsafe {
+            let symbol = dlsym(self.0, c"ams_mel_mock_pool_produce_once".as_ptr());
+            assert!(!symbol.is_null());
+            assert_eq!(
+                std::mem::transmute::<*mut c_void, unsafe extern "C" fn() -> i32>(symbol)(),
+                1
+            );
+        }
     }
 
     fn deliver(&self, count: u32, null: bool) {
