@@ -8236,6 +8236,8 @@ public:
     {
         c2_send_boundary(13);
         record("keepalive_sent");
+        if (scenario_ == "stack-listener:interop")
+            return ready_request(std::make_shared<Return>(publish_interop_batch()));
         if (scenario_ == "stacked-keepalive-throw")
             throw std::runtime_error("mock Stacked keepalive send exception");
         if (scenario_ == "stacked-ada-common")
@@ -8285,7 +8287,9 @@ public:
         if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         los3d_.enabled(*this, scenario_);
         if (listener_) {
-            if (scenario_ == "stack-listener:observe-wrap") {
+            if (scenario_.starts_with("stack-listener:interop")) {
+                return publish_interop_batch();
+            } else if (scenario_ == "stack-listener:observe-wrap") {
                 publish_stack();
             } else if (scenario_ == "stack-listener:observe-saturated") {
                 std::thread producer{[this] { publish_observed_stack(stack_buffers_.at(0)); }};
@@ -8308,6 +8312,11 @@ public:
     Return disable() override
     {
         record("stacked_disabled");
+        if (scenario_ == "stack-listener:interop" && !stack_buffers_.empty()) {
+            // Deliver while the bridge is Disabling, even if the FIFO is full.
+            if (publish_interop_stack(stack_buffers_.front(), Return::Success) != Return::Fail)
+                std::abort();
+        }
         if (scenario_ == "stack-listener:observe-inactive")
             publish_observed_stack(stack_buffers_.at(0), true);
         if (standalone_disable_scenario(scenario_)) return standalone_disable(scenario_, 6U, *routes);
@@ -8339,6 +8348,44 @@ public:
         return los3d_.install(*this, scenario_, callback);
     }
 private:
+    Return publish_interop_batch()
+    {
+        if (!listener_ || stack_buffers_.size() < 2U) return Return::Fail;
+        // Model a provider that stops a batch on the first non-success. The
+        // fixture's keep-alive drives a further batch without a lifecycle reset.
+        for (std::size_t i = 0; i < stack_buffers_.size(); ++i) {
+            auto code = Return::Success;
+            if (i + 1U == stack_buffers_.size()) {
+                if (scenario_.ends_with("-refusal")) code = static_cast<Return>(UINT32_MAX);
+                if (scenario_.ends_with("-throw")) code = Return::Fail;
+            }
+            const auto callback = publish_interop_stack(stack_buffers_[i], code);
+            if (callback != Return::Success) return callback;
+        }
+        return Return::Success;
+    }
+
+    Return publish_interop_stack(const std::shared_ptr<MockBuffer>& host, Return code)
+    {
+        // Unique header IDs across batches, but the same registered Buffers
+        // are genuinely checked out again after each successful release.
+        irmel::StackFrameHeader header{0xfedcU, 9U, 0xabcdU,
+            mel::UCI_ID{{0x80, 0x7f}, "cap-\xce\xbc"}, mel::UCI_ID{{0, 0xff}, ""},
+            ++interop_id_, 0xfedcba98U, 0x8000U, 0xffffU, 24U, 17U, 0x80000001U};
+        host->begin_callback();
+        ++callback_buffers;
+        ++buffers_outstanding;
+        auto checkout = std::make_shared<StackReturnBuffer>(host, [host, code] {
+            record("stack_interop_release_attempt");
+            if (code == Return::Success && host->release() != Return::Success) std::abort();
+            if (code == Return::Fail) throw std::runtime_error{"mock overflow release exception"};
+        }, code);
+        const auto result = listener_->onImageStack(*this, header, checkout);
+        if (code == Return::Success && checkout.use_count() != 1) std::abort();
+        if (result != Return::Success) record("stack_interop_callback_fail");
+        return result;
+    }
+
     void publish_observed_stack(const std::shared_ptr<MockBuffer>& host, bool inactive = false)
     {
         irmel::StackFrameHeader header{0, 0, 0, mel::UCI_ID{}, mel::UCI_ID{},
@@ -8376,7 +8423,7 @@ private:
             auto second = std::make_shared<StackReturnBuffer>(host, [] {
                 record("stack_observed_second_release");
             });
-            if (listener_->onImageStack(*this, header, second) != Return::Fail) std::abort();
+            if (listener_->onImageStack(*this, header, second) != Return::Success) std::abort();
         }
     }
 
@@ -8438,8 +8485,7 @@ private:
         ++callback_buffers;
         ++buffers_outstanding;
         const auto received = listener_->onImageStack(*this, header, host);
-        const bool full = scenario_.ends_with(":fifo") && ordinal >= 2U;
-        if (received != (failing || full || scenario_.ends_with(":malformed") ? Return::Fail : Return::Success) ||
+        if (received != (failing || scenario_.ends_with(":malformed") ? Return::Fail : Return::Success) ||
             buffer_releases.load() != previous + 1U) std::abort();
         if (failing || scenario_.ends_with(":malformed")) return;
         // Capacity one in the overflow fixture: the second event still returns
@@ -8449,7 +8495,7 @@ private:
             host->begin_callback();
             ++callback_buffers;
             ++buffers_outstanding;
-            if (listener_->onImageStack(*this, header, host) != Return::Fail ||
+            if (listener_->onImageStack(*this, header, host) != Return::Success ||
                 buffer_releases.load() != previous + 2U) std::abort();
         }
     }
@@ -8485,6 +8531,7 @@ private:
     };
     MockCommonComms common_comms_{6U};
     std::string scenario_;
+    std::uint32_t interop_id_{};
     std::shared_ptr<irmel::StackedImageListener> listener_;
     std::vector<std::shared_ptr<MockBuffer>> stack_buffers_;
 };
