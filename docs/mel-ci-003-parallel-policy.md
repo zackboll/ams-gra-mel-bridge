@@ -5,7 +5,7 @@
 Bootstrap still qualifies the integration checkout. `policy-current` runs the
 final-newline and dependency/deployment guards, strict MEL validation, the exact
 integration delta with the original event and SHA inputs, report generation,
-the tracked-tree diff check, and the original coverage artifact upload. `policy-ir`
+the tracked-tree diff check, and stages the coverage reports. `policy-ir`
 runs the unchanged IR audit and unittest suite. `policy-controls` runs the other
 existing policy and documentation-source controls plus scheduler regressions.
 `policy-mel` runs the MEL regressions on separate hosted runners. No coverage
@@ -26,7 +26,9 @@ wall time; shard-level wall time also includes class/module fixtures.
 The sole aggregate check is `policy`. It runs even if a dependency does not
 succeed, requires an exact dependency set and successful job results, downloads
 reports from the current run attempt, rediscovers the tests, then checks the
-full per-index assignment and ordered execution inventory. Missing, duplicate,
+full per-index assignment and ordered execution inventory. Only then does it
+publish the original `mel-coverage-<SHA>` artifact and coverage job summary.
+Missing, duplicate,
 foreign, stale, failed and skipped results cannot stand in for executed tests.
 Rerun **all jobs**, not just failed jobs, to produce a fresh, complete report
 set for the new attempt. Unittest still owns execution, fixture errors,

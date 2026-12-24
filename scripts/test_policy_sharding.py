@@ -105,14 +105,17 @@ class Gate(unittest.TestCase):
                     policy.check_jobs(dict(jobs, **{name: {'result': status}}))
 
     def test_failed_git_replay_reaches_the_aggregate(self):
-        class Replay(unittest.TestCase):
-            def test_replay(self):
-                policy.git(policy.ROOT, 'cat-file', '-e', 'absent-policy-test-replay^{commit}')
+        import test_mel_composable_sources as sources
 
-        case = Replay('test_replay')
+        case = sources.HistoricalReplay('test_cmake_362_364')
         self.bins[0] = [case.id()]
         self.path(0).unlink()
-        with patch.object(policy, 'identity', return_value=self.identity):
+        base, _, right, merged = sources.CMAKE_PR
+        # Exercise the real historical test and its Git merge command with a
+        # missing input. No changes to preserved objects or the historical test.
+        revisions = (base, 'absent-policy-test-replay', right, merged)
+        with (patch.object(policy, 'identity', return_value=self.identity),
+              patch.object(sources, 'CMAKE_PR', revisions)):
             with self.assertRaisesRegex(ValueError, 'failed, skipped'):
                 policy.run_shard([case], self.bins, 0, self.path(0))
         self.assertIn('not_passed', self.path(0).read_text())

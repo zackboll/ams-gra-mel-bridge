@@ -255,6 +255,40 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(run(newline_steps[0]), "python3 scripts/check_final_newlines.py")
         self.assertNotRegex(newline_steps[0], r"(?m)^        (?:if|shell|working-directory):")
 
+    def test_parallel_policy_gate_contract(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        parts = re.split(r"(?m)^  ([\w-]+):\n", workflow.split("\njobs:\n", 1)[1])
+        jobs = dict(zip(parts[1::2], parts[2::2]))
+        required = {
+            "policy-current": ("check_doc_source_integrity.py", "make check-mel-api-coverage-current",
+                               "make check-mel-api-coverage-delta", "make generate-mel-api-coverage",
+                               "git diff --exit-code HEAD", "name: policy-current-${{ github.run_attempt }}"),
+            "policy-ir": ("make check-ir-api-coverage",),
+            "policy-controls": ("make test-policy-controls",),
+            "policy-mel": ("scripts/mel_policy.py run",),
+            "policy": ("scripts/mel_policy.py check-jobs", "scripts/mel_policy.py aggregate",
+                       "name: mel-coverage-${{ github.sha }}"),
+        }
+        for name, commands in required.items():
+            with self.subTest(job=name):
+                job = jobs[name]
+                self.assertIn("fetch-depth: 0", job)
+                self.assertIn("persist-credentials: false", job)
+                self.assertNotRegex(job, r"(?m)^\s*(?:ref|repository|permissions|paths|paths-ignore):")
+                if name != "policy":
+                    self.assertNotRegex(job, r"(?m)^    if:")
+                for command in commands:
+                    matching = [step for step in job.split("\n      - ")[1:] if command in step]
+                    self.assertEqual(len(matching), 1, command)
+                    self.assertNotRegex(matching[0], r"(?m)^        if:")
+        self.assertIn("fail-fast: false", jobs["policy-mel"])
+        self.assertIn("if-no-files-found: error", jobs["policy-mel"])
+        self.assertLess(jobs["policy"].index("check-jobs"), jobs["policy"].index("download-artifact@"))
+        self.assertLess(jobs["policy"].index("download-artifact@"), jobs["policy"].index(" aggregate "))
+        self.assertLess(jobs["policy"].index(" aggregate "), jobs["policy"].index("upload-artifact@"))
+        self.assertNotIn("name: mel-coverage-${{ github.sha }}", jobs["policy-current"])
+        self.assertIn("pattern: mel-policy-${{ github.run_attempt }}-*", jobs["policy"])
+
     def test_policy_mutations(self):
         # Run isolated mutated implementations against independent expectations.
         source = (ROOT / "docs/tools/bootstrap_ci_policy.py").read_text()

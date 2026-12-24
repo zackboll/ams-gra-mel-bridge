@@ -39,16 +39,19 @@ jobs:
       - name: Generate MEL reports from validated integration evidence
         run: |
           python3 -W error scripts/mel_policy.py measure --output "$RUNNER_TEMP/policy-report.json" make generate-mel-api-coverage
-          cat build/coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
           git diff --exit-code HEAD
-      - name: Publish MEL coverage and exact delta
+          test -s build/coverage/summary.md
+          test -s build/mel-delta.json
+          test -s build/mel-delta.md
+      - name: Stage MEL coverage and exact delta for the aggregate
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: mel-coverage-${{ github.sha }}
+          name: policy-current-${{ github.run_attempt }}
           path: |
             build/coverage/
             build/mel-delta.*
           if-no-files-found: error
+          retention-days: 1
       - name: Record current-tree resource use
         run: cat "$RUNNER_TEMP/policy-current.json" "$RUNNER_TEMP/policy-delta.json" "$RUNNER_TEMP/policy-report.json"
 
@@ -128,6 +131,22 @@ jobs:
         env:
           COUNT: ${{ inputs.mel_shards || '6' }}
         run: python3 -W error scripts/mel_policy.py aggregate --count "$COUNT" --directory "$RUNNER_TEMP/mel-policy-reports"
+      - name: Download validated current-tree reports
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: policy-current-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/policy-current
+      - name: Summarize qualified coverage
+        run: |
+          test -s "$RUNNER_TEMP/policy-current/mel-delta.json"
+          test -s "$RUNNER_TEMP/policy-current/mel-delta.md"
+          cat "$RUNNER_TEMP/policy-current/coverage/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish MEL coverage and exact delta
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: mel-coverage-${{ github.sha }}
+          path: ${{ runner.temp }}/policy-current/
+          if-no-files-found: error
 
   native:
     runs-on: ubuntu-24.04
