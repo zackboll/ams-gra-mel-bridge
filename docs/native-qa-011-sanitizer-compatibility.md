@@ -240,10 +240,8 @@ pidfd ordinarily and `EINVAL` under the launcher.
 
 | Production diagnostic | Case | Observation |
 | --- | --- | --- |
-| gcc production fallback | `production_shutdown_retirement` | TSan thread leak; no successful retirement established by this report |
-| gcc production fallback | `production_shutdown_workers-concurrent` | TSan thread leak; no successful retirement established by this report |
-| clang production fallback | `production_shutdown_retirement` | TSan thread leak; no successful retirement established by this report |
-| clang production fallback | `production_shutdown_workers-concurrent` | TSan thread leak; no successful retirement established by this report |
+| GCC and Clang forced fallback | `production_shutdown_retirement` | Finished joinable worker reported by TSan on the clock-join path |
+| GCC and Clang forced fallback | `production_shutdown_workers-concurrent` | Same clock-join accounting signature; not a clean run |
 
 Both deliberately disabled-injection controls failed as intended (exit 1)
 against the same GCC Debug facade. The unmodified fixtures retained
@@ -256,3 +254,68 @@ instrumented production selection is `retirement`, `workers-concurrent`,
 and `repeated`, not all 25 ordinary shutdown cases. Pinned documentation
 manifest and final exact-tree history-aware delta are recorded with the
 delivery identities rather than used to certify a self-changing document.
+
+## Integration against refreshed main
+
+- Qualified base: `e32babb55734d4fca027a39c6c4fe158159da596`.
+- Refreshed base: `5494c97ecc29b7009ed072ef86dc34aa9b5e287e`, tree
+  `773ba4bcba740f22ada67f20052f4e192a2872be`, containing PRs #392 and #393.
+- Integrated runtime candidate: `adbe04fc31c045959975d09b50bf7d6f58fa43cf`,
+  tree `6b0881c80fa4ad31011b509120c7c30f342d6e41`, native subtree
+  `43fc729a9af70236206f5032476061f45b21a044`. The delivery commit adds only
+  this ledger update. Its exact HEAD, tree, coverage result and pinned docs
+  identity are recorded in the PR and in `build/qa011/integration/final-tree`.
+
+The merge preserved both independent edits in `native/CMakeLists.txt` and
+`native/tests/mock_provider.cpp`. Main changed `ir_stacked.cpp`'s handling
+of header-queue saturation, added StackedImage mock behavior and four CTest
+cases, changed the Stacked listener test and retention manifest, and added
+the manual GigE test factory/witness. It also changed Ada StackedImage tests
+and Rust Image/StackedImage detach code, examples and tests, with their two
+source-only coverage records and feature notes. It did not change public
+C headers, vendor inputs, RF code, shutdown implementation, standalone
+probes, toolchain pins, or the Image mock unit touched by QA-011. Strict
+coverage accepts the unchanged QA-011 checkpoints; the Stacked mock unit
+and added CTest registrations are owned by IRMEL-ADA-063.
+
+The original matrix, RF ASan/LSan results, allocation negative controls,
+and standalone diagnostic probes remain evidence for their recorded inputs.
+The RF selection and assertions are unchanged, but the linked facade changed
+at the Stacked slice, so the original leak-enabled RF results are not labeled
+as runs of the new binary. The integration run rebuilds the affected native
+slice, including representative instrumented builds on both toolchains,
+and reruns production parity, ordinary shutdown and language gates. It
+does not repeat the full sanitizer matrix or claim a fresh full sanitizer
+campaign. Original logs and JUnit files remain untouched; 395 original
+evidence files are indexed in `integration/qualified-evidence.sha256`.
+
+The preserved fallback CTest results are **8** for both compilers: two of
+three failed (`retirement`, `workers-concurrent`), and `repeated` passed.
+Both ordinary pidfd and forced-fallback shutdown passed on the qualified
+tree, and the GDB witness observed a real pidfd and forced `-EINVAL`.
+The integration witness ran the same standalone probe under a pseudo-terminal
+so the `clockjoin status=0` line was flushed before TSan exit. Both runtimes
+then diagnosed a thread leak and exited **66**. The symbol inspection and
+the successful `join`/`tryjoin` controls distinguish missing timed-join
+accounting from a failed join. The production fallback runs remain failures,
+not waived tests or evidence that the fallback is sanitizer-clean. F1 is
+partially corrected. No shutdown code or interception policy changed.
+
+### Integration-sensitive gates
+
+| Gate | Result on the integrated runtime candidate |
+| --- | --- |
+| GCC Release full native (`ctest --test-dir build/qa011/integration/gcc-release -j6 --output-on-failure`) | 1,683/1,683 passed; all 145 executable targets; four registrations added, none removed. |
+| GCC TSan `-O1 -g1`, Clang TSan `-O0 -g1`, Clang ASan+UBSan `-O0 -g1` with LSan | Each rebuilt the facade, IR mock and affected C/C++ fixtures and passed 22/22; 1,661 unselected per profile. Covered all four new Stacked tests, existing Stacked automatic release, Image candidate/Hot Region, and the four allocation fixtures. |
+| Tests-disabled GCC Release ABI (`readelf -W --dyn-syms -d -V`, `cmp`) | Refreshed main and candidate DSOs byte-identical; SHA-256 `8c655d1747a96ca7e32c7431be8151dc1e69f807cf84d54905aa628fd808b7d0`. |
+| Tests-disabled ordinary shutdown, with renewed mock DSOs | Pidfd 25/25; forced `EINVAL` fallback 25/25. |
+| Rust workspace (`make -o test-native test-rust`) | 1,226 passed, 22 ignored by the existing Rust suite. |
+| Python (`make -o test-native test-python`) | 1,520 passed against the integrated facade and mocks. |
+| Ada and isolation | `make check-ada-format`, `make test-build-isolation`, `make test-ada`, `alr -n -C ada build`, and `alr -n -C ada/tests run` passed. |
+| Coverage and merge | Strict MEL/IR source validation and exact-main coverage delta passed on the prospective integration tree. No semantic delta; no denominator, exclusion, limitation, qualification or decision changes. The existing QA-011 source-only checkpoint needed no rewrite. |
+
+All commands and JUnit records are under `build/qa011/integration`. The
+initial focused combined-sanitizer build used a comma in its build directory
+name, which GNU ld parsed as a separator in the version-script option. Its
+failure log is retained. The new, hyphenated build path fixed the local
+invocation without changing compiler flags, code, or tests.
