@@ -108,6 +108,7 @@ AMS_MEL_0.1 {
         ams_mel_ir_stream_receive_snapshot;
         ams_mel_ir_stream_receive_snapshot_v2;
         ams_mel_ir_frame_snapshot_view;
+        ams_mel_ir_frame_snapshot_storage_bounds_v1;
         ams_mel_ir_frame_snapshot_close;
         ams_mel_ir_frame_snapshot_close_v1;
         ams_mel_ir_frame_snapshot_return_v1;

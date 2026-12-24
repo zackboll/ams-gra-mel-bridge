@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <utility>
 
 namespace ams_mel::internal::image {
 
@@ -130,14 +131,27 @@ struct HostRange {
     std::size_t size;
 };
 
+struct StorageBounds {
+    std::uint64_t allocation_bytes, buffer_capacity_bytes;
+    std::uint64_t buffer_offset_bytes, image_offset_bytes, image_bytes;
+};
+
 // Compare addresses numerically; never form a pointer beyond an allocation.
-inline bool contains(HostRange registered, std::uintptr_t base, std::int64_t size,
-                     std::uintptr_t image, std::size_t bytes) noexcept
+inline std::optional<StorageBounds> contains(
+    HostRange registered, std::uintptr_t base, std::int64_t size,
+    std::uintptr_t image, std::size_t bytes) noexcept
 {
     if (!base || base != registered.base || size <= 0 || image < base || !bytes ||
-        registered.size > std::numeric_limits<std::uintptr_t>::max() - base) return false;
+        registered.size > std::numeric_limits<std::uintptr_t>::max() - base ||
+        !std::in_range<std::uint64_t>(registered.size)) return std::nullopt;
     const auto capacity = static_cast<std::uint64_t>(size);
-    return capacity <= registered.size && bytes <= capacity && image - base <= capacity - bytes;
+    const auto offset = image - registered.base;
+    if (capacity > registered.size || bytes > capacity || offset > capacity - bytes)
+        return std::nullopt;
+    // The base match fixes Buffer offset at zero. Containment bounds both
+    // the image offset and extent by the positive, uint64-representable capacity.
+    return StorageBounds{static_cast<std::uint64_t>(registered.size), capacity, 0,
+                         static_cast<std::uint64_t>(offset), static_cast<std::uint64_t>(bytes)};
 }
 
 } // namespace ams_mel::internal::image

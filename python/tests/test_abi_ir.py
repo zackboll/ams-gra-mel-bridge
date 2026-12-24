@@ -19,6 +19,24 @@ from ams_mel import _native, _native_ir
 
 
 class AbiTests(unittest.TestCase):
+    def test_frame_storage_bounds_abi(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            executable = Path(tmp) / "frame_storage_bounds_layout"
+            subprocess.run(
+                [os.environ.get("CC", "cc"), "-std=c11", "-pedantic-errors", "-Wall", "-Wextra",
+                 "-Werror", "-I" + str(root / "native/include"),
+                 str(root / "native/tests/frame_storage_bounds_layout_probe.c"), "-o", str(executable)],
+                check=True,
+            )
+            actual = list(map(int, subprocess.check_output([str(executable)], text=True).split()))
+        raw = _native_ir.IrFrameStorageBoundsV1
+        self.assertEqual(actual, [ctypes.sizeof(raw), ctypes.alignment(raw)] +
+                         [getattr(raw, field).offset for field, _ in raw._fields_])
+        fn = _native_ir.ams_mel_ir_frame_snapshot_storage_bounds_v1
+        self.assertEqual(fn.argtypes, [_native_ir.IrFrameSnapshotHandle, ctypes.POINTER(raw)])
+        self.assertIs(fn.restype, ctypes.c_int32)
+
     def test_detach_result_abi(self) -> None:
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:
