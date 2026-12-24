@@ -129,11 +129,12 @@ def run(root, env, *, policy=False):
         _command(root, env, 'make', '-j1', 'check-ir-api-coverage', 'test-mel-api-coverage')
         snapshot.check()
     validated = checker.validate(root)
+    snapshot.check()
     records, _, layers, tasks = validated
     checker._print_summary(checker.summary(records, layers))
     if policy:
         _command(root, env, 'make', '-j1', 'test-policy-controls')
-    snapshot.check()
+        snapshot.check()
     mel_delta._run_validated(root, validated, env)
     snapshot.check(DELTA_ARTIFACTS)
     checker._write_reports(root, records, layers, tasks)

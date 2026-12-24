@@ -84,9 +84,11 @@ class Campaign(unittest.TestCase):
     def test_policy_stages_and_one_validation_per_invocation(self):
         stages = []
 
+        first_head = self.git('rev-parse', 'HEAD')
+
         def delta(root, validated, env):
             self.assertIs(validated, self.validated)
-            self.assertEqual(env['MEL_BASE'], self.git('rev-parse', 'HEAD'))
+            self.assertEqual(env['MEL_BASE'], first_head)
             stages.append('delta')
             self.write_output(qualification.DELTA_ARTIFACTS)
 
@@ -95,7 +97,7 @@ class Campaign(unittest.TestCase):
             self.write_output(qualification.ARTIFACTS - qualification.DELTA_ARTIFACTS)
 
         def command(root, env, *argv):
-            stages.append(argv[-1])
+            stages.append(argv[2:] if argv[0] == 'make' else argv[-1])
             self.assertNotIn('MAKEFLAGS', env)
 
         self.env['MAKEFLAGS'] = '--ignore-errors'
@@ -106,10 +108,13 @@ class Campaign(unittest.TestCase):
                 patch.object(qualification.checker, '_write_reports', side_effect=reports):
             self.run_with_summary_stub(policy=True)
             self.assertEqual(stages, ['scripts/check_final_newlines.py',
-                                      'scripts/check_doc_source_integrity.py', 'test-mel-api-coverage',
-                                      'validate', 'test-policy-controls', 'delta', 'reports'])
+                                      'scripts/check_doc_source_integrity.py',
+                                      ('check-ir-api-coverage', 'test-mel-api-coverage'),
+                                      'validate', ('test-policy-controls',), 'delta', 'reports'])
             for path in qualification.ARTIFACTS:
                 (self.root / path).unlink()
+            self.source.write_text('new committed input\n')
+            self.git('commit', '-qam', 'new input')
             self.run_with_summary_stub()
         self.assertEqual(validate.call_count, 2)
 

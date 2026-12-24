@@ -66,6 +66,8 @@ help:
 	  'make check        Native + Ada formatting/tests and Git whitespace checks' \
 	  'make docs         Build/verify current-Git docs with pinned documentation tools' \
 	  'make test-docs-ci Fast documentation artifact/security and coverage tests' \
+	  'MEL_BASE=origin/main make qualify-policy  Local policy, delta and reports in a fresh worktree' \
+	  'MEL_BASE=origin/main make qualify-mel-api-coverage  Just the live MEL check, delta and reports' \
 	  'make test-squall-ir       Opt-in real Squall IR C, Ada, Rust, and Python integration' \
 	  'make test-squall-ir-c     Opt-in real Squall IR C integration' \
 	  'make test-squall-ir-ada   Opt-in real Squall IR Ada integration' \
