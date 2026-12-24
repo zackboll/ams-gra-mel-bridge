@@ -18,6 +18,8 @@ procedure AMS_MEL_IR_Stacked_Release_Example is
    use type I.Release_Kind;
    use type I.Release_Return_Code;
    use type S.Automatic_Release_Reason;
+   use type C.Command_Return;
+   use type C.Outcome;
 
    ID     : constant IR.UCI_ID := IR.Create_UCI_ID ([others => 0], "stack release example");
    Config : constant S.Stacked_Config :=
@@ -31,7 +33,79 @@ procedure AMS_MEL_IR_Stacked_Release_Example is
          raise Program_Error with Message;
       end if;
    end Require;
+
+   procedure Check_Saturation_Recovery is
+      Session  : AMS.MEL.Session :=
+        AMS.MEL.Open (Ada.Command_Line.Argument (1), "stack-listener:interop");
+      Stack    : S.Stacked_Channel := S.Open_With_Listener (Session, Config, 2);
+      View     : C.View := S.As_Channel (Stack);
+      First    : B.Host_Buffer := B.Open (Session, 32, 40);
+      Second   : B.Host_Buffer := B.Open (Session, 32, 7);
+      Third    : B.Host_Buffer := B.Open (Session, 32, 90);
+      Observer : S.Release_Observer := S.Observe_Automatic_Releases (Stack, 8);
+      Saved    : S.Stack_Header;
+      Event    : S.Automatic_Release_Event;
+      Found    : Boolean;
+      Lost     : Interfaces.Unsigned_64;
+
+      procedure Check_Release (Reason : S.Automatic_Release_Reason) is
+      begin
+         S.Poll (Observer, Event, Found, Lost);
+         Require
+           (Found
+            and then Lost = 0
+            and then S.Reason (Event) = Reason
+            and then S.Release_Attempted (Event)
+            and then S.Outcome (S.Result (Event)) = I.Released
+            and then S.Has_Provider_Return (S.Result (Event))
+            and then S.Provider_Return (S.Result (Event)) = 0,
+            "saturated stack release observation");
+      end Check_Release;
+   begin
+      C.Register_Buffer (View, First);
+      C.Register_Buffer (View, Second);
+      C.Register_Buffer (View, Third);
+      --  This fixture delivers three stacks from Enable; only two fit.
+      S.Enable (Stack);
+      Saved := S.Receive_Header (Stack);
+      Require
+        (Saved.Stack_ID = 1 and then S.Receive_Header (Stack).Stack_ID = 2, "first FIFO batch");
+      --  The mock's keep-alive drives another batch without Disable or Enable.
+      declare
+         Request : C.Return_Request := C.Send_Keep_Alive (View);
+         Result  : constant C.Return_Result := C.Wait (Request, 1_000);
+      begin
+         Require
+           (C.Status (Result) = C.Success and then C.Value (Result) = C.Return_Success,
+            "continued delivery");
+         C.Close (Request);
+      end;
+      Require
+        (S.Receive_Header (Stack).Stack_ID = 4 and then S.Receive_Header (Stack).Stack_ID = 5,
+         "recovered FIFO batch");
+      C.Disable (View);
+      C.Unregister_Buffer (View, First);
+      C.Unregister_Buffer (View, Second);
+      C.Unregister_Buffer (View, Third);
+      B.Close (First);
+      B.Close (Second);
+      B.Close (Third);
+      C.Close (View);
+      S.Close (Stack);
+      AMS.MEL.Close (Session);
+      for Batch in 1 .. 2 loop
+         Check_Release (S.Header_Accepted);
+         Check_Release (S.Header_Accepted);
+         Check_Release (S.Header_Queue_Full);
+      end loop;
+      Check_Release (S.Inactive_Or_Mismatched);
+      S.Poll (Observer, Event, Found, Lost);
+      Require
+        (not Found and then Lost = 0 and then Saved.Stack_ID = 1, "copied results after close");
+      S.Close (Observer);
+   end Check_Saturation_Recovery;
 begin
+   Check_Saturation_Recovery;
    declare
       Control : S.Stacked_Channel := S.Open (Parent, Config);
    begin
