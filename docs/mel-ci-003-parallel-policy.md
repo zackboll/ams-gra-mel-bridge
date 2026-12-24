@@ -229,3 +229,31 @@ the added workflow jobs for this repository. Larger matrices remain available
 for measurement, not enabled by default. GitHub reported no required contexts
 or active main rulesets via the read-only checks; no settings were altered and
 the workflow still exposes the single `policy` gate.
+
+## R1 — Local worker input fidelity
+
+The review of `15c1b33d` found that copying live files over an index reset to
+`HEAD` could make staged additions invisible to `git ls-files` in a worker.
+Two-worker Make qualification now checks for a supported checkout before the IR
+audit, and the scheduler checks again before discovering tests or cloning. Both
+workers check out the pinned, committed revision rather than overlaying live
+files. Sequential mode still qualifies the live checkout. Hosted sharding, its
+aggregate and artifact publication, and the performance evidence above are
+unchanged; the benchmark matrix was not rerun.
+
+- `python3 -W error -m unittest discover -s scripts -p test_policy_sharding.py -v`
+  passed all 13 controls. The clean fixture checks the pinned commit, staged
+  inventory, working-tree content and write isolation. Each of a newly staged
+  source, staged modification, staged deletion, unstaged modification and
+  untracked input is rejected before discovery or worker checkout. The tests
+  also check the index-flag guard and sequential access to an unstaged edit.
+- `make test-policy MEL_POLICY_WORKERS=2` rejected a dirty checkout before the
+  IR audit with instructions to commit, stash, or use one worker. On clean
+  commit `b675697e` it passed the complete suite: 103 IR tests, 132 MEL tests
+  (66 per worker), strict validation and 370 remaining controls. Both live
+  worker indexes matched all 2,652 source index entries byte for byte.
+- `make check-mel-api-coverage-current` and
+  `MEL_BASE=origin/main make check-mel-api-coverage-delta` passed against
+  `02c16dac43bfe7ab6425630279bd5d2a41513f06`. The delta JSON and Markdown were
+  byte-identical to the sequential baseline and prior hosted artifact. There
+  is no coverage or evidence change.
