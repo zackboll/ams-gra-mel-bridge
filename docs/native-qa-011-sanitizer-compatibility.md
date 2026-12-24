@@ -262,9 +262,8 @@ delivery identities rather than used to certify a self-changing document.
   `773ba4bcba740f22ada67f20052f4e192a2872be`, containing PRs #392 and #393.
 - Integrated runtime candidate: `adbe04fc31c045959975d09b50bf7d6f58fa43cf`,
   tree `6b0881c80fa4ad31011b509120c7c30f342d6e41`, native subtree
-  `43fc729a9af70236206f5032476061f45b21a044`. The delivery commit adds only
-  this ledger update. Its exact HEAD, tree, coverage result and pinned docs
-  identity are recorded in the PR and in `build/qa011/integration/final-tree`.
+  `43fc729a9af70236206f5032476061f45b21a044`. See the delivery refresh below
+  for the final base and identity records.
 
 The merge preserved both independent edits in `native/CMakeLists.txt` and
 `native/tests/mock_provider.cpp`. Main changed `ir_stacked.cpp`'s handling
@@ -319,3 +318,19 @@ initial focused combined-sanitizer build used a comma in its build directory
 name, which GNU ld parsed as a separator in the version-script option. Its
 failure log is retained. The new, hyphenated build path fixed the local
 invocation without changing compiler flags, code, or tests.
+
+### Delivery refresh after PR #395
+
+Final base `02c16dac43bfe7ab6425630279bd5d2a41513f06` (tree
+`1c14c7b2b46c57eeef86cb03c651ec2c017fc2fb`) adds a manual GigE Image
+factory and GDB script, a manually selected Ada witness, and that feature's
+coverage record and documentation. The clean merge is
+`4e2ac692705710e69a5e44718bc92ccb8566ecbc` (tree
+`8515f660e77dfe0076f0417051624ccd35d4846c`). No CMake or GPR entry point,
+ordinary test input, production source, toolchain pin, or QA-011 checkpoint
+changed. The new manual witness was not executed as part of QA-011. The
+integration runtime, ABI, and language results above are reused for the
+unchanged build inputs. Ada formatting and source policy are rechecked;
+strict coverage, the exact-main delta and pinned docs are verified on the
+final tree. The delivered HEAD, prospective merge tree and documentation
+manifest are recorded in the PR and `build/qa011/integration/final-395`.
