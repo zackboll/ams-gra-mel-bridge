@@ -2,14 +2,22 @@
 
 TEST_TREE := $(CURDIR)/native/build-tests
 
-.PHONY: test-policy
+.PHONY: test-policy test-policy-controls qualify-policy qualify-mel-api-coverage
 test-policy: check-mel-api-coverage
+# Share the post-coverage recipes without rerunning the live MEL validator.
+test-policy test-policy-controls:
 	@python3 -W error -m unittest discover -s scripts -p test_doc_source_integrity.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_source_tests.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p test_qualify_history.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_epoch_tests.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p test_bootstrap_ci_policy.py -v
 	@$(MAKE) test-docs-ci
+
+qualify-policy:
+	@python3 -B scripts/qualify_mel_coverage.py --policy
+
+qualify-mel-api-coverage:
+	@python3 -B scripts/qualify_mel_coverage.py
 
 .PHONY: test-docs-ci docs
 .PHONY: check-ada-docs-changed
