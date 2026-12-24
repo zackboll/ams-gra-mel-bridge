@@ -62,8 +62,8 @@
     },
     {
       "path": "native/tests/test_diagnostic_allocation.cpp",
-      "unit": "file",
-      "sha256": "3ca62a8b35d12393434edc65b873561ce1e4d0a9ede8721704263f41f3c61c87",
+      "unit": "main",
+      "sha256": "a0468304bfbe3ffd002d48bf29cf0724731d665dc5deb5d4692dd4e4186fb48b",
       "predecessors": [
         "baseline"
       ],
@@ -73,8 +73,8 @@
     },
     {
       "path": "native/tests/test_ir_buffer_allocation.cpp",
-      "unit": "file",
-      "sha256": "d58920b24c1f6f271274445b558d24326a489f331f4850bad43bfac6b373bfcb",
+      "unit": "main",
+      "sha256": "e0aec7f19811c4805491813722fc53209e545db73ebb85a64841ae3fa4747db7",
       "predecessors": [
         "baseline"
       ],
