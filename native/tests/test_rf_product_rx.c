@@ -162,6 +162,9 @@ typedef struct pin {
     counter_fn endpoints_destroyed, creates, release, empty_invocations;
     size_fn last_region_size;
     u64_fn last_endpoint_id;
+    size_fn live_index_size;
+    size_fn pending_releases;
+    counter_fn live_callback_holders;
     emit_fn emit;
     arm_fn arm_late;
     emit_owned_fn emit_owned;
@@ -190,6 +193,9 @@ static pin take_pin(void)
     RESOLVE(empty_invocations, "mock_rf_rx_empty_invocations");
     RESOLVE(last_region_size, "mock_rf_rx_last_region_size");
     RESOLVE(last_endpoint_id, "mock_rf_rx_last_endpoint_id");
+    RESOLVE(live_index_size, "mock_rf_rx_live_index_size");
+    RESOLVE(pending_releases, "mock_rf_rx_pending_releases");
+    RESOLVE(live_callback_holders, "mock_rf_rx_live_callback_holders");
     RESOLVE(emit, "mock_rf_rx_emit");
     RESOLVE(arm_late, "mock_rf_rx_arm_late");
     RESOLVE(emit_owned, "mock_rf_rx_emit_owned");
@@ -774,6 +780,49 @@ static int eventually(int (*predicate)(void *), void *context)
 static int log_has(void *line) { return occurrences((const char *)line) != 0U; }
 static int endpoint_destroyed(void *p) { return ((pin *)p)->endpoints_destroyed() != 0U; }
 static int provider_unmapped(void *unused) { (void)unused; return !provider_mapped(); }
+static int index_empty(void *p) { return ((pin *)p)->live_index_size() == 0U; }
+
+/* Share a DSO but never a child claim. Retire repeated finite producers and
+ * endpoints while the DSO is still mapped, then prove the actual unload. */
+static void test_mock_lifetime(void)
+{
+    const unsigned rounds = 20U;
+    for (unsigned round = 0; round < rounds; ++round) {
+        ams_mel_rf_data *first = open_rx("rx:delayed");
+        ams_mel_rf_data *second = open_rx("rx:delayed");
+        pin p = take_pin();
+        ams_mel_rf_product_rx_request *a = submit(first, 4U, 16U);
+        ams_mel_rf_product_rx_request *b = submit(second, 4U, 16U);
+        ams_mel_rf_product_rx_request_result_v1 result;
+        const unsigned shutdowns = p.shutdown_calls();
+        const unsigned unloads = occurrences("library_unloaded");
+        const unsigned data_destroyed = occurrences("rf_data_destroyed");
+        close_data(&first);
+        CHECK(p.shutdown_calls() == shutdowns && p.pending_releases() == 2U);
+        CHECK(p.live_index_size() == 0U);
+        CHECK(ams_mel_rf_product_rx_request_wait(a, 0U, &result, NULL, 0, NULL) ==
+              AMS_MEL_TIMEOUT);
+        CHECK(p.release() == 2U && p.pending_releases() == 0U && p.release() == 0U);
+        wait_ok(a);
+        wait_ok(b);
+        CHECK(p.live_index_size() == 2U);
+        CHECK(ams_mel_rf_product_rx_request_close(&a, NULL, 0, NULL) == AMS_MEL_OK);
+        CHECK(eventually(endpoint_destroyed, &p));
+        CHECK(p.live_index_size() == 1U && p.endpoints_destroyed() == 1U);
+        /* The second graph and its unclaimed endpoint must remain usable. */
+        CHECK(ams_mel_rf_product_rx_request_wait(b, 0U, &result, NULL, 0, NULL) ==
+              AMS_MEL_OK);
+        CHECK(ams_mel_rf_product_rx_request_close(&b, NULL, 0, NULL) == AMS_MEL_OK);
+        CHECK(eventually(index_empty, &p));
+        CHECK(p.registrations() == 0U && p.live_callback_holders() == 0U);
+        close_data(&second);
+        check_no_forbidden(&p);
+        drop_pin(&p);
+        CHECK(eventually(provider_unmapped, NULL));
+        CHECK(occurrences("library_unloaded") == unloads + 1U);
+        CHECK(occurrences("rf_data_destroyed") == data_destroyed + 2U);
+    }
+}
 
 /* ---------------------------------------------------------- lifecycle */
 static void test_claim_unique(void)
@@ -961,6 +1010,9 @@ static void test_never_ready(void)
     ams_mel_test_rf_rx_failpoint(7U); /* ExpectNeverReady: permanent mock promise */
     ams_mel_rf_product_rx_request *request = submit(data, 4U, 16U);
     ams_mel_rf_product_rx_request_result_v1 result;
+    CHECK(ams_mel_rf_product_rx_request_wait(request, 0U, &result, NULL, 0, NULL) ==
+          AMS_MEL_TIMEOUT);
+    CHECK(p.pending_releases() == 0U && p.release() == 0U);
     CHECK(ams_mel_rf_product_rx_request_wait(request, 0U, &result, NULL, 0, NULL) ==
           AMS_MEL_TIMEOUT);
     CHECK(ams_mel_rf_product_rx_request_close(&request, NULL, 0, NULL) == AMS_MEL_OK);
@@ -1393,6 +1445,13 @@ static int run_late(const char *scenario, int pre_emit)
     CHECK(closed == 1);
     ams_mel_test_rf_rx_observer_close(&observer);
     if (!provider_mapped() || occurrences("library_unloaded") != 0U) return LATE_UNMAPPED;
+    if (pre_emit) {
+        /* Reobserve only after proving residency and invocation without the
+         * test pin. The producer retired its holder before reporting 'K'. */
+        pin observation = take_pin();
+        CHECK(observation.live_index_size() == 0U && observation.live_callback_holders() == 0U);
+        drop_pin(&observation);
+    }
     /* Event A is unchanged after endpoint Close, DataMEL destruction, and a
      * later callback. */
     if (event != NULL) {
@@ -3253,6 +3312,7 @@ int main(int argc, char **argv)
     else if (strcmp(name, "negative-no-exact-lvalue") == 0)
         test_negative_control(2U, "rx:ok:reference", LATE_EMPTY_CALLBACK);
     else if (strcmp(name, "no-callback-unload") == 0) test_no_callback_unload();
+    else if (strcmp(name, "mock-lifetime") == 0) test_mock_lifetime();
     else if (strcmp(name, "multiple-endpoints") == 0) test_multiple_endpoints();
     else if (strcmp(name, "concurrent") == 0) test_concurrent();
     else if (strcmp(name, "receive-close") == 0) test_receive_close();

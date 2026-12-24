@@ -698,7 +698,7 @@ if(AMS_MEL_BUILD_TESTS)
             unclaimed-parent-first never-ready sync-callback registration-throw-before
             registration-throw-after registration-throw-active mid-callback-close
             late-copy late-reference late-move negative-no-library-pin
-            negative-no-exact-lvalue negative-old-close-order no-callback-unload
+            negative-no-exact-lvalue negative-old-close-order no-callback-unload mock-lifetime
             multiple-endpoints concurrent receive-close saturation deferred-shutdown-throw
             worker-shutdown-throw worker-launch-failure)
         add_test(NAME rf-product-rx-${case} COMMAND test_rf_product_rx ${case})

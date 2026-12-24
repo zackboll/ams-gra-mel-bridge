@@ -73,12 +73,15 @@ static double number(unsigned i, unsigned e, unsigned v, unsigned c)
     *(void **)(&fn)=dlsym(lib,"mock_rf_f5_double"); CHECK(fn);
     double result=fn(i,e,v,c); CHECK(dlclose(lib)==0); return result;
 }
-static unsigned byte(unsigned i, unsigned b)
+static void check_activity(unsigned i, ams_mel_u8_span_v1 activity)
 {
     void *lib=dlopen(AMS_MEL_TEST_MOCK_RF_PROVIDER,RTLD_NOW|RTLD_LOCAL);
     unsigned (*fn)(unsigned,unsigned); CHECK(lib);
     *(void **)(&fn)=dlsym(lib,"mock_rf_f5_byte"); CHECK(fn);
-    unsigned result=fn(i,b); CHECK(dlclose(lib)==0); return result;
+    /* Reuse this scoped observer for the whole span. Each byte is still
+     * checked, without a loader round trip for every byte. */
+    for(unsigned b=0;b<activity.size;++b) CHECK(fn(i,b)==activity.data[b]);
+    CHECK(dlclose(lib)==0);
 }
 static int exact(double a, double b)
 { return isnan(a) ? isnan(b) : a==b && !!signbit(a)==!!signbit(b); }
@@ -97,7 +100,7 @@ static void verify(ams_mel_rf_job *job, ams_mel_rf_job_interval_config_span_v4 s
         const ams_mel_rf_job_interval_config_v4 *in=&span.data[i];
         CHECK(scalar(i,0,0)==in->tx_power_mode_id && scalar(i,0,1)==in->execution_type);
         CHECK(scalar(i,0,2)==in->activity_id.size && scalar(i,0,3)==in->stab_points.size);
-        for(unsigned b=0;b<in->activity_id.size;++b) CHECK(byte(i,b)==in->activity_id.data[b]);
+        check_activity(i,in->activity_id);
         for(unsigned e=0;e<in->receive_events.size;++e) {
             const ams_mel_rf_receive_event_config_v3 *ev=&in->receive_events.data[e];
             CHECK(scalar(i,e,4)==ev->polarization.size);

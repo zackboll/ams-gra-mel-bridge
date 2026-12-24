@@ -1,0 +1,42 @@
+{
+  "task": "native-qa-010a",
+  "evidence": "docs/native-qa-010a-rf-mock-lifetime.md",
+  "reason": "Revalidate RF ProductRx mock ownership and add a C11 lifetime witness while preserving all previous coverage evidence.",
+  "qualification": "Source-only revalidation; no coverage credit or change to public behavior, callback residency, or production shutdown requirements.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/tests/mock_rf_provider.cpp",
+      "unit": "file",
+      "sha256": "ba6e05950035fc8f0bb733cc3fe68854d8d7e53767d3f9383cae19e2842bd078",
+      "predecessors": ["native-qa-010"],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)",
+        "rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)",
+        "rf:operation:ams::iface::rfmel::fnC2MEL::fnC2MEL(std::string_view)",
+        "rf:operation:ams::iface::rfmel::VirtualAperture::requestJob(JobRequest&)"
+      ]
+    },
+    {
+      "path": "native/tests/test_rf_product_rx.c",
+      "unit": "file",
+      "sha256": "da20767a0e16e63720fd36147bea628cbe0603bd297c0cbd56ecfd2a3e0dec6c",
+      "predecessors": ["baseline"],
+      "affected": [
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)",
+        "rf:operation:ams::iface::rfmel::ProductRxEndpoint::setDataReadyCallback(std::function<void(std::shared_ptr<ProductRxMetadata>,JobDataPointer,size_t)>&)"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "cmake.test.rf-product-rx-${case}",
+      "sha256": "43056041864a38e0b0fd3678ecc1b15522de9c0cade79fdbd2e3bf073f814803",
+      "predecessors": ["baseline"],
+      "affected": [
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    }
+  ]
+}
