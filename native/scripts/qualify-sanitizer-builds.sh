@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # NATIVE-QA-011 build compatibility and focused runtime checks, not QA-012.
 set -euo pipefail
+trap 'exit 143' TERM
+trap 'exit 130' INT
 trap 'printf "NATIVE-QA-011-QUALIFICATION-COMPLETE rc=%s\n" "$?"' EXIT
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 cd "$root"
