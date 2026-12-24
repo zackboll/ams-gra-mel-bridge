@@ -202,3 +202,27 @@ which is needed to reconstruct older Git snapshots without changing them.
 Successors must supply the exact declaration scopes. No frozen inventory or
 merged record was edited. No production Python, ABI, Ada, Rust or provider
 source changed.
+
+## R2 — Repair the Scheduling policy controls
+
+R1 candidate `aafcf293e53a3663d4f72025755596c478f6ea3b` (tree
+`12e1ae91ed7f689a8729764a7439e41ae56a0d83`) did **not** pass full policy
+qualification. Of 145 MEL controls, two Scheduling subtests failed at the
+wrong gates. Both failures reproduced independently on that exact candidate
+with `PYTHONPATH=scripts python3 -W error -m unittest -v
+test_mel_changes.Records.test_prioritized_task_<suffix>`, using the full
+suffixes below. The original suite log is retained at
+`/tmp/py-mel-053/r1/policy.log`, and the independent reproducers are under
+`/tmp/py-mel-053/r2/`.
+
+| Test suffix | R1 rejection | R2 fixture correction |
+| --- | --- | --- |
+| `rejects_incomplete_declaration_closures` | `ABI revalidation omits previously affected IDs` | The fixture no longer alters the predecessor in place. It adds a source-only successor of every live declaration tip with the union of the lineage's affected IDs. Resolution succeeds with the intentionally incomplete, recomputed closure; verification against real source rejects that exact Python or Rust declaration. |
+| `requires_scoped_python_evidence` | `invalid predecessors` | The fixture resolves the live graph and first accepts the complete decision. It then removes only the decision's ownership of the exact declaration or export tuple, leaving the globally reviewed checkpoint and its lineage intact. The relevant Python ownership check rejects the omission. |
+
+In R1, replacing the historical `decl:ir.IrPrioritizedTrackListCmdV1` digest
+made its unchanged successor look like an ABI change that omitted the
+predecessor's other two affected IDs. Removing the historical checkpoint
+instead left the successor with a missing predecessor. R2 changes only the
+controls and this note. All lineage, affected-ID, closure, and C ABI scope
+requirements remain unchanged.
