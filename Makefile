@@ -2,9 +2,14 @@
 
 TEST_TREE := $(CURDIR)/native/build-tests
 
-.PHONY: test-policy
-test-policy: check-mel-api-coverage
+.PHONY: test-policy test-policy-controls
+test-policy:
+	@$(MAKE) check-mel-api-coverage
+	@$(MAKE) test-policy-controls
+
+test-policy-controls:
 	@python3 -W error -m unittest discover -s scripts -p test_doc_source_integrity.py -v
+	@python3 -W error -m unittest discover -s scripts -p test_policy_sharding.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_source_tests.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p test_qualify_history.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_epoch_tests.py -v
@@ -47,8 +52,10 @@ help:
 	  'make test-minimal-ir-ada Opt-in pinned real-provider Ada parity (MINIMAL_MEL_REFERENCE_DIR)' \
 	  'make check-ir-api-coverage Offline pinned IR API audit and regression tests' \
 	  'make check-mel-api-coverage Validate MEL evidence, catalogs and regression controls' \
+	  'make check-mel-api-coverage-current Strictly validate current-tree MEL evidence' \
 	  'make generate-mel-api-coverage Regenerate reports from verified evidence' \
 	  'make test-mel-api-coverage Exercise MEL coverage regression controls' \
+	  'make test-policy [MEL_POLICY_WORKERS=2] Run complete local policy qualification' \
 	  'make check-mel-api-coverage-delta MEL_BASE=<commit> Check integration against merged inventory' \
 	  'make format-ada       Format Ada crate sources with GNATformat' \
 	  'make check-ada-format Verify Ada crate sources are GNATformat-clean' \
@@ -85,15 +92,22 @@ test-minimal-ir-ada:
 	@sh integration/minimal-mel-example/run-ada.sh
 
 .PHONY: check-ir-api-coverage
-.PHONY: check-mel-api-coverage generate-mel-api-coverage test-mel-api-coverage
-check-mel-api-coverage: check-ir-api-coverage test-mel-api-coverage
+.PHONY: check-mel-api-coverage check-mel-api-coverage-current generate-mel-api-coverage test-mel-api-coverage
+check-mel-api-coverage:
+	@$(MAKE) check-ir-api-coverage
+	@$(MAKE) test-mel-api-coverage
+	@$(MAKE) check-mel-api-coverage-current
+
+check-mel-api-coverage-current:
 	@python3 scripts/check_mel_api_coverage.py
 
 generate-mel-api-coverage:
 	@python3 scripts/check_mel_api_coverage.py --write
 
+MEL_POLICY_WORKERS ?= 1
 test-mel-api-coverage:
-	@python3 -W error -m unittest discover -s scripts -p 'test_mel_*.py' -v
+	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
+	 python3 -W error scripts/mel_policy.py local --workers "$(MEL_POLICY_WORKERS)" --output "$$tmp/report.json"
 
 .PHONY: check-mel-api-coverage-delta
 check-mel-api-coverage-delta:

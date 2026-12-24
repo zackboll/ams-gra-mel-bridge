@@ -228,8 +228,11 @@ class PolicyTests(unittest.TestCase):
     def test_workflow_contract(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("push:\n    branches: [main]\n  pull_request:\n  workflow_dispatch:", workflow)
-        for forbidden in ("paths-ignore:", "pull_request_target", "needs:", "continue-on-error:", "secrets."):
+        for forbidden in ("paths-ignore:", "pull_request_target", "continue-on-error:", "secrets."):
             self.assertNotIn(forbidden, workflow)
+        self.assertEqual(re.findall(r"(?m)^    needs:.*$", workflow),
+                         ["    needs: [policy-current, policy-ir, policy-mel, policy-controls]"])
+        self.assertIn("  policy:\n    if: ${{ always() }}\n    needs:", workflow)
         self.assertIn("fetch-depth: 0", workflow)
         self.assertIn("github.event.pull_request.base.sha", workflow)
         self.assertIn("bootstrap_ci_policy.py --fetch --verify-only", workflow)
@@ -241,7 +244,7 @@ class PolicyTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         header, jobs = workflow.split("\njobs:\n")
         self.assertNotRegex(header, r"(?m)^\s*(?:paths(?:-ignore)?|defaults):")
-        job = re.split(r"(?m)^  [\w-]+:", jobs.split("  policy:\n", 1)[1], maxsplit=1)[0]
+        job = re.split(r"(?m)^  [\w-]+:", jobs.split("  policy-current:\n", 1)[1], maxsplit=1)[0]
         self.assertNotRegex(job, r"(?m)^    (?:if|needs|continue-on-error|defaults):")
         sequence = steps(job)
         self.assertTrue(sequence[0].startswith("        uses: actions/checkout@"))

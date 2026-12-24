@@ -5,12 +5,18 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      mel_shards:
+        description: MEL policy shard count (performance qualification)
+        type: choice
+        options: ['4', '6', '8']
+        default: '6'
 
 permissions:
   contents: read
 
 jobs:
-  policy:
+  policy-current:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -21,18 +27,18 @@ jobs:
         run: python3 scripts/check_final_newlines.py
       - name: Check dependency integrity and deployment boundaries
         run: python3 scripts/check_doc_source_integrity.py
-      - name: Test ordinary development and retained security controls
-        run: make test-policy
+      - name: Validate current-tree MEL evidence
+        run: python3 -W error scripts/mel_policy.py measure --output "$RUNNER_TEMP/policy-current.json" make check-mel-api-coverage-current
       - name: Check coverage transitions on the integration tree
         env:
           MEL_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           MEL_HEAD: ${{ github.event.pull_request.head.sha }}
           MEL_BUILD: ${{ github.sha }}
           MEL_PR: ${{ github.event.pull_request.number }}
-        run: make check-mel-api-coverage-delta
+        run: python3 -W error scripts/mel_policy.py measure --output "$RUNNER_TEMP/policy-delta.json" make check-mel-api-coverage-delta
       - name: Generate MEL reports from validated integration evidence
         run: |
-          make generate-mel-api-coverage
+          python3 -W error scripts/mel_policy.py measure --output "$RUNNER_TEMP/policy-report.json" make generate-mel-api-coverage
           cat build/coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
           git diff --exit-code HEAD
       - name: Publish MEL coverage and exact delta
@@ -43,6 +49,85 @@ jobs:
             build/coverage/
             build/mel-delta.*
           if-no-files-found: error
+      - name: Record current-tree resource use
+        run: cat "$RUNNER_TEMP/policy-current.json" "$RUNNER_TEMP/policy-delta.json" "$RUNNER_TEMP/policy-report.json"
+
+  policy-ir:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run the IR audit and regression suite
+        run: python3 -W error scripts/mel_policy.py measure --output "$RUNNER_TEMP/policy-ir.json" make check-ir-api-coverage
+      - name: Record IR resource use
+        if: ${{ !cancelled() }}
+        run: cat "$RUNNER_TEMP/policy-ir.json"
+
+  policy-controls:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run remaining policy and documentation-source controls
+        run: python3 -W error scripts/mel_policy.py measure --output "$RUNNER_TEMP/policy-controls.json" make test-policy-controls
+      - name: Record policy-control resource use
+        if: ${{ !cancelled() }}
+        run: cat "$RUNNER_TEMP/policy-controls.json"
+
+  policy-mel:
+    name: policy-mel (${{ matrix.index }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        index: ${{ fromJSON(inputs.mel_shards == '4' && '[0,1,2,3]' || inputs.mel_shards == '8' && '[0,1,2,3,4,5,6,7]' || '[0,1,2,3,4,5]') }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run the assigned MEL regression tests
+        env:
+          COUNT: ${{ inputs.mel_shards || '6' }}
+          INDEX: ${{ matrix.index }}
+        run: |
+          export TMPDIR="$RUNNER_TEMP/mel-policy-tmp"
+          mkdir "$TMPDIR"
+          python3 -W error scripts/mel_policy.py run --count "$COUNT" --index "$INDEX" --output "$RUNNER_TEMP/mel-policy/report.json"
+      - name: Publish this shard's test inventory and timings
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: mel-policy-${{ github.run_attempt }}-${{ matrix.index }}
+          path: ${{ runner.temp }}/mel-policy/report.json
+          if-no-files-found: error
+
+  policy:
+    if: ${{ always() }}
+    needs: [policy-current, policy-ir, policy-mel, policy-controls]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require success from every policy dependency
+        env:
+          POLICY_NEEDS: ${{ toJSON(needs) }}
+        run: python3 -W error scripts/mel_policy.py check-jobs
+      - name: Download shard reports from this run attempt
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: mel-policy-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/mel-policy-reports
+      - name: Verify exactly-once execution against independent discovery
+        env:
+          COUNT: ${{ inputs.mel_shards || '6' }}
+        run: python3 -W error scripts/mel_policy.py aggregate --count "$COUNT" --directory "$RUNNER_TEMP/mel-policy-reports"
 
   native:
     runs-on: ubuntu-24.04
