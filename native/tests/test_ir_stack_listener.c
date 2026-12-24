@@ -343,9 +343,132 @@ static void observe_release_paths(const char *scenario)
     if (poisoned) retained_listener = listener;
 }
 
+static void drive_interop_batch(ams_mel_ir_channel *view)
+{
+    ams_mel_ir_return_request *request = NULL;
+    ams_mel_ir_return_result_v1 result;
+    OK(ams_mel_ir_channel_send_keepalive(view, &request, DIAG));
+    OK(ams_mel_ir_return_request_wait(request, 1000, &result, DIAG));
+    CHECK(result.value == AMS_MEL_IR_RETURN_SUCCESS);
+    OK(ams_mel_ir_return_request_close(&request, DIAG));
+}
+
+static void check_image_isolation(ams_mel_session *session, ams_mel_ir_stacked *stack)
+{
+    const ams_mel_ir_stream_config_v1 image_config = {
+        .channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE,
+        .buffer_count = 3, .buffer_size = 64, .queue_capacity = 3
+    };
+    ams_mel_ir_stream *image = NULL;
+    ams_mel_ir_stack_header *header = NULL;
+    uint8_t pixels[64];
+    ams_mel_ir_frame_v1 frame = {.pixels = pixels, .pixel_capacity = sizeof pixels};
+    CHECK(ams_mel_ir_stacked_receive_header(stack, 0, &header, DIAG) == AMS_MEL_TIMEOUT && !header);
+    OK(ams_mel_ir_stream_open(session, &image_config, &image, DIAG));
+    OK(ams_mel_ir_stream_start(image, DIAG));
+    for (uint32_t id = 1U; id <= 3U; ++id) {
+        OK(ams_mel_ir_stream_receive(image, 1000, &frame, DIAG));
+        CHECK(frame.frame_id == id && frame.pixel_required == 12U);
+    }
+    OK(ams_mel_ir_stream_close(&image, DIAG));
+    CHECK(ams_mel_ir_stacked_receive_header(stack, 0, &header, DIAG) == AMS_MEL_TIMEOUT && !header);
+}
+
+static void check_interop_queue(const char *scenario)
+{
+    const int refused = !strcmp(scenario, "refusal"), throws = !strcmp(scenario, "throw");
+    const int failed = refused || throws;
+    const unsigned depth = !strcmp(scenario, "one") ? 1U : 2U;
+    char path[] = "/tmp/ams-mel-stack-interop.XXXXXX";
+    const int fd = mkstemp(path);
+    CHECK(fd >= 0 && close(fd) == 0 && setenv("AMS_MEL_TEST_LIFETIME_LOG", path, 1) == 0);
+    ams_mel_session *session = NULL;
+    OK(ams_mel_session_open(AMS_MEL_TEST_MOCK_PROVIDER, refused ? "stack-listener:interop-refusal" :
+                            throws ? "stack-listener:interop-throw" : "stack-listener:interop",
+                            "", &session, DIAG));
+    struct Listener listener = attach(session, depth, 40);
+    ams_mel_ir_buffer *second = register_buffer(session, listener.view, 7);
+    ams_mel_ir_buffer *third = register_buffer(session, listener.view, 90);
+    ams_mel_ir_stacked_release_observer *observer = NULL;
+    OK(ams_mel_ir_stacked_release_observer_open_v1(listener.owner, 16, &observer, DIAG));
+    if (failed) {
+        CHECK(ams_mel_ir_stacked_enable(listener.owner, DIAG) == AMS_MEL_PROVIDER_FAILED);
+        for (unsigned i = 0; i < depth; ++i)
+            check_release(observer, AMS_MEL_IR_STACKED_RELEASE_HEADER_ACCEPTED, 1,
+                          AMS_MEL_IR_RELEASE_SUCCEEDED, 1, 0, 0);
+        check_release(observer, AMS_MEL_IR_STACKED_RELEASE_HEADER_QUEUE_FULL, 1,
+                      throws ? AMS_MEL_IR_RELEASE_EXCEPTION : AMS_MEL_IR_RELEASE_REFUSED,
+                      !throws, refused ? UINT32_MAX : 0U, 0);
+        check_observer_empty(observer, 0);
+        ams_mel_ir_stack_header *header = NULL;
+        CHECK(ams_mel_ir_stacked_receive_header(listener.owner, 0, &header, DIAG) ==
+              AMS_MEL_PROVIDER_FAILED && !header);
+        ams_mel_ir_return_t code;
+        CHECK(ams_mel_ir_channel_unregister_buffer(listener.view, third, &code, DIAG) == AMS_MEL_PROVIDER_FAILED);
+        CHECK(ams_mel_ir_stacked_close(&listener.owner, DIAG) == AMS_MEL_PROVIDER_FAILED);
+        OK(ams_mel_ir_channel_close(&listener.view, DIAG));
+        OK(ams_mel_session_close(&session, DIAG));
+        CHECK(ams_mel_shutdown(0, DIAG) == AMS_MEL_TIMEOUT);
+        // The bridge deliberately retains uncertain checkouts and registrations.
+        static ams_mel_ir_buffer *volatile retained_buffers[2];
+        retained_buffers[0] = second;
+        retained_buffers[1] = third;
+        CHECK(retained_buffers[0] && retained_buffers[1]);
+        retained_listener = listener;
+    } else {
+        ams_mel_ir_stack_header *saved[6] = {0};
+        ams_mel_ir_stack_header *empty = NULL;
+        OK(ams_mel_ir_stacked_enable(listener.owner, DIAG));
+        for (unsigned batch = 0; batch < 3U; ++batch) {
+            if (batch) drive_interop_batch(listener.view);
+            if (batch == 2U) {
+                // Leave the FIFO saturated for shutdown, then drain after Disable.
+                ams_mel_ir_return_t code;
+                OK(ams_mel_ir_channel_disable(listener.view, &code, DIAG));
+            }
+            for (unsigned i = 0; i < depth; ++i)
+                OK(ams_mel_ir_stacked_receive_header(listener.owner, 0, &saved[batch * depth + i], DIAG));
+            CHECK(ams_mel_ir_stacked_receive_header(listener.owner, 0, &empty, DIAG) ==
+                  (batch == 2U ? AMS_MEL_STREAM_STOPPED : AMS_MEL_TIMEOUT) && !empty);
+            if (batch == 0U) check_image_isolation(session, listener.owner);
+        }
+        ams_mel_ir_return_t code;
+        OK(ams_mel_ir_channel_unregister_buffer(listener.view, listener.buffer, &code, DIAG));
+        OK(ams_mel_ir_channel_unregister_buffer(listener.view, second, &code, DIAG));
+        OK(ams_mel_ir_channel_unregister_buffer(listener.view, third, &code, DIAG));
+        OK(ams_mel_ir_buffer_close(&listener.buffer, DIAG));
+        OK(ams_mel_ir_buffer_close(&second, DIAG));
+        OK(ams_mel_ir_buffer_close(&third, DIAG));
+        OK(ams_mel_ir_channel_close(&listener.view, DIAG));
+        OK(ams_mel_ir_stacked_close(&listener.owner, DIAG));
+        OK(ams_mel_session_close(&session, DIAG));
+        OK(ams_mel_shutdown(1000, DIAG));
+        for (unsigned batch = 0; batch < 3U; ++batch) {
+            for (unsigned i = 0; i < 3U; ++i) {
+                if (i < depth) check_header(&saved[batch * depth + i], 3U * batch + i + 1U);
+                check_release(observer, i < depth ? AMS_MEL_IR_STACKED_RELEASE_HEADER_ACCEPTED :
+                              AMS_MEL_IR_STACKED_RELEASE_HEADER_QUEUE_FULL, 1,
+                              AMS_MEL_IR_RELEASE_SUCCEEDED, 1, 0, 0);
+            }
+        }
+        check_release(observer, AMS_MEL_IR_STACKED_RELEASE_INACTIVE_OR_MISMATCHED, 1,
+                      AMS_MEL_IR_RELEASE_SUCCEEDED, 1, 0, 0);
+        check_observer_empty(observer, 0);
+    }
+    OK(ams_mel_ir_stacked_release_observer_close_v1(&observer));
+    CHECK(count_event(path, "stack_interop_release_attempt") == (failed ? 3U : 10U));
+    CHECK(count_event(path, "stack_interop_callback_fail") == 1U);
+    CHECK(unlink(path) == 0);
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 2);
+    static const char interop[] = "interop-";
+    if (!strncmp(argv[1], interop, sizeof interop - 1U)) {
+        check_interop_queue(argv[1] + sizeof interop - 1U);
+        return 0;
+    }
     static const char observe[] = "stack-listener:observe-";
     if (!strncmp(argv[1], observe, sizeof observe - 1U)) {
         observe_release_paths(argv[1] + sizeof observe - 1U);
