@@ -141,8 +141,9 @@ validation/reconstruction, not the `merge-tree` calls themselves.
   MEL, IR and remaining policy test bodies are unchanged. The bootstrap
   workflow assertions now require the specific aggregate dependencies instead
   of forbidding every `needs`, and still forbid conditional qualification.
-- `make test-policy MEL_POLICY_WORKERS=2` passed: IR 103, MEL 66 + 66,
-  strict current-tree validation and all 368 remaining controls. The new
+- `make test-policy` and `make test-policy MEL_POLICY_WORKERS=2` passed:
+  IR 103, MEL 132 (66 + 66 in the parallel run), strict current-tree
+  validation and all 368 remaining controls. The new
   controls cover a real historical CMake replay with a missing Git input,
   warnings, skips, class setup failure, missing/duplicate/stale reports,
   and unsuccessful/absent dependency status. The failed replay leaves a
@@ -161,7 +162,9 @@ The PR #395 [baseline run](https://github.com/zackboll/ams-gra-mel-bridge/action
 tested merge result `36661fb077def412874b2fb5bd684499491d585b`. Its tree
 `1c14c7b2b46c57eeef86cb03c651ec2c017fc2fb` is exactly the refreshed-main tree.
 It ran the 132 MEL tests in 1019.132 seconds and the 103 IR tests in 63.008
-seconds. The two sequential references illustrate hosted runtime variation.
+seconds. The [refreshed-main push](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51513046063)
+also passed on the exact commit; it ran MEL in 1239.595 seconds and IR in
+85.968 seconds. The sequential references illustrate hosted runtime variation.
 
 Policy path is workflow creation to successful `policy`; Bootstrap wall is
 creation to the last Bootstrap job completion (not the separate documentation
@@ -176,9 +179,11 @@ not a controlled runner benchmark.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [PR #393 sequential](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51505033493) | 907 | 907 | 15.1 / 62.7 | not recorded | 2 / — |
 | [PR #395 sequential, exact tree](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51509918846) | 1300 | 1300 | 20.1 / 69.5 | not recorded | 96 / — |
+| [Refreshed-main push, sequential](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51513046063) | 1461 | 1461 | 24.3 / 72.7 | not recorded | 3 / — |
 | [Four shards](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51514323418) | 405 | 444 | 24.3 / 67.9 | 290.6 | 3 / 9 |
 | [Six shards](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51514328610) | 471 | 536 | 23.5 / 69.3 | 284.4 | 3–158 / 65 |
-| [Eight shards](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51514905697) | 322 | — | 24.9 / — | 260.9 | 3–113 / 3 |
+| [Eight shards](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51514905697) | 322 | 552 | 24.9 / 72.3 | 260.9 | 3–113 / 3 |
+| [Selected four-shard PR workflow](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51516082558) | 297 | 483 | 21.3 / 67.2 | 291.6 | 2–3 / 3 |
 
 All three comparison aggregates succeeded. Independently downloaded JSON
 reports from each run match the canonical MEL IDs from sequential refreshed-main
@@ -191,8 +196,25 @@ which is indistinguishable from queueing via the API. GitHub does not expose a
 repository-specific hosted concurrency limit here; the observed queue is the
 practical runner-budget signal.
 
+A [four-shard PR run](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51516082558)
+with the selected default and publish-after-gate workflow passed in 297 seconds
+(67.3% below PR #393; 79.7% below the refreshed-main push). It used 21.3 policy
+runner-minutes and peaked at 291.6 MiB; policy job queues were 2–3 seconds. The
+aggregate verified all 132 IDs and published the complete artifact. Both
+downloaded exact-main delta files matched the local baseline byte for byte.
+The longest individual test in this run was `test_safe_claim_in_production_validator`
+at 160.4 seconds, still the largest single-test cost.
+
+A [second six-shard run](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51515177297)
+on the updated workflow reached policy in 351 seconds (23.2 policy runner-minutes).
+It verified inventory and then published the original artifact. Downloaded staged
+and published files were identical, including both exact-main delta files.
+This shows that six can beat four with a shorter queue; it does not establish a
+stable advantage across the observed runs.
+
 **Default: four shards.** In the comparison, four reduced the hosted policy path
-by 55.3% vs PR #393 and 68.8% vs the exact-tree PR #395. Eight was 83 seconds
+by 55.3% vs PR #393, 68.8% vs the exact-tree PR #395, and 72.3% vs the
+refreshed-main push. Eight was 83 seconds
 faster than four in this sample, but doubles the number of MEL runners, queued
 some for nearly two minutes, and buys less than two minutes beyond an already
 substantial reduction. Six did not improve end-to-end latency over four on the
