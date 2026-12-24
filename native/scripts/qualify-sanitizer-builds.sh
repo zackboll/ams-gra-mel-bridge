@@ -10,7 +10,8 @@ base=$(git rev-parse "${2:?usage: bash qualify-sanitizer-builds.sh NEW_OUTPUT_DI
 out=$(realpath -m -- "${1:?new output directory required}")
 mkdir -- "$out"
 head=$(git rev-parse HEAD)
-[[ -z $(git status --porcelain) ]]
+working_tree=$(git status --porcelain)
+[[ -z $working_tree ]]
 git merge-base --is-ancestor "$base" "$head"
 export LC_ALL=C
 unset LD_RUN_PATH LD_LIBRARY_PATH CFLAGS CXXFLAGS LDFLAGS ASAN_OPTIONS LSAN_OPTIONS UBSAN_OPTIONS TSAN_OPTIONS
@@ -28,16 +29,16 @@ tsan_focus='completion_(cross_family_exception|retained_exception)$|ir_image_con
 run() {
     local label=$1 rc=0
     shift
-    { printf 'Command:'; printf ' %q' "$@"; printf '\n'; "$@"; } >"$out/$label.log" 2>&1 || rc=$?
-    printf '%s\n' "$rc" >"$out/$label.status"
+    { printf 'Command:' && printf ' %q' "$@" && printf '\n' && "$@"; } >"$out/$label.log" 2>&1 || rc=$?
+    printf '%s\n' "$rc" >"$out/$label.status" || return 1
     printf '%s rc=%s\n' "$label" "$rc"
     return "$rc"
 }
 
 inventory() {
     local build=$1
-    ctest --test-dir "$build" --show-only=json-v1 >"$build/ctest-inventory.json"
-    ninja -C "$build" -t targets all | awk '/: (C|CXX)_EXECUTABLE_LINKER/ {sub(/:$/, "", $1); print $1}' | sort >"$build/executable-targets.txt"
+    ctest --test-dir "$build" --show-only=json-v1 >"$build/ctest-inventory.json" || return
+    ninja -C "$build" -t targets all | awk '/: (C|CXX)_EXECUTABLE_LINKER/ {sub(/:$/, "", $1); print $1}' | sort >"$build/executable-targets.txt" || return
     [[ -s $build/executable-targets.txt ]]
 }
 
@@ -47,7 +48,7 @@ check_inventory() {
     while IFS= read -r executable; do
         [[ -x $candidate/$executable ]] || { echo "Missing executable: $executable"; return 1; }
     done <"$candidate/executable-targets.txt"
-    python3 - "$out/baseline/ctest-inventory.json" "$candidate/ctest-inventory.json" <<'PY'
+    python3 -I - "$out/baseline/ctest-inventory.json" "$candidate/ctest-inventory.json" <<'PY'
 import json
 import sys
 
@@ -62,43 +63,19 @@ print(f'{len(candidate)} identical registered test names')
 PY
 }
 
-summarize() {
-    python3 - "$@" <<'PY'
-import json
-import re
-import sys
-import xml.etree.ElementTree as ET
-
-inventory, selection, junit = sys.argv[1:]
-registered = {test['name'] for test in json.load(open(inventory, encoding='utf-8'))['tests']}
-selected = {name for name in registered if re.search(selection, name)}
-cases = list(ET.parse(junit).iter('testcase'))
-assert selected and selected == {case.get('name') for case in cases} and len(cases) == len(selected)
-skipped = sum(case.find('skipped') is not None for case in cases)
-passed = sum(case.get('status') == 'run' and case.find('failure') is None
-             and case.find('skipped') is None for case in cases)
-failed = sum(case.get('status') == 'fail' for case in cases)
-not_run = skipped + passed + failed
-diagnostics = ('AddressSanitizer', 'LeakSanitizer', 'ThreadSanitizer',
-               'UndefinedBehaviorSanitizer', 'runtime error:')
-unexpected = [case.get('name') for case in cases if case.get('status') == 'run'
-              and case.find('failure') is None and case.find('skipped') is None
-              and any(marker in case.findtext('system-out', '') for marker in diagnostics)]
-print(f'registered={len(registered)} selected={len(selected)} executed={passed + failed} '
-      f'passed={passed} failed={failed} skipped={skipped} '
-      f'selected_not_run={len(selected) - not_run} unselected={len(registered - selected)}')
-assert not unexpected, ('sanitizer diagnostic in passing test', unexpected)
-assert skipped == 0 and not_run == len(selected), 'incomplete execution'
-PY
-}
-
 tests() {
-    local label=$1 regex=$2 status=0
+    local label=$1 regex=$2 status=0 mode=required
     shift 2
+    if [[ $label == historical ]]; then mode=historical; fi
     run "$lane-$label" "$@" ctest --test-dir "$build" --no-tests=error --output-on-failure \
         -j "$test_jobs" -R "$regex" --output-junit "$out/$lane-$label.xml" || status=$?
-    run "$lane-$label-counts" summarize "$build/ctest-inventory.json" "$regex" "$out/$lane-$label.xml" || return
-    return "$status"
+    # The raw CTest result is retained above. The validator is the only place
+    # that can classify CTest 8 as a diagnostic rather than a gate failure.
+    run "$lane-$label-counts" python3 -I "$root/native/scripts/validate-sanitizer-results.py" \
+        "$build/ctest-inventory.json" "$regex" "$out/$lane-$label.xml" "$status" "$mode" || return
+    if [[ $mode == historical && $status == 8 ]]; then
+        printf '%s historical TSan failures (CTest 8, evidence validated): review required\n' "$lane"
+    fi
 }
 
 {
@@ -166,10 +143,12 @@ for family in gcc clang; do
             elif [[ $variant == tsan ]]; then
                 # Keep historical reports visible and separate from the
                 # mandatory compatibility selection. Never rerun away failures.
-                tests historical "^($tsan_focus)" "${launcher[@]}" || echo "$lane historical reports: review required"
+                tests historical "^($tsan_focus)" "${launcher[@]}" || rc=1
             fi
         fi
     done
 done
-[[ $(git rev-parse HEAD) == "$head" && -z $(git status --porcelain) ]] || rc=1
+final_head=$(git rev-parse HEAD) || rc=1
+working_tree=$(git status --porcelain) || rc=1
+[[ $final_head == "$head" && -z $working_tree ]] || rc=1
 exit "$rc"

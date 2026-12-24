@@ -334,3 +334,36 @@ unchanged build inputs. Ada formatting and source policy are rechecked;
 strict coverage, the exact-main delta and pinned docs are verified on the
 final tree. The delivered HEAD, prospective merge tree and documentation
 manifest are recorded in the PR and `build/qa011/integration/final-395`.
+
+### R1 — Fail-closed qualification reporting
+
+R1 addresses the independent review of PR #396. The runner records the raw
+CTest/launcher status and validates JUnit separately. Only exit `8` with a
+complete, consistent result and a TSan report for each normally failed case
+can remain diagnostic, and only for the `historical` selection. The runner
+retains the nonzero raw status, JUnit and logs and prints `review required`.
+It does not treat a failed mandatory selection as diagnostic.
+
+The validator checks the exact selected test names, rejects duplicates,
+compares suite totals to testcase results, and cross-checks those results
+against the raw exit status. Missing or malformed evidence, incomplete or
+skipped tests, timeouts, abnormal termination, non-TSan failures, TSan
+startup failures, launcher errors, and sanitizer output in passing cases
+fail qualification. The validation itself cannot be disabled by Python's
+optimization environment.
+
+- Focused runner controls: `python3 -W error -m unittest discover -s
+  native/scripts -p test_qualify_sanitizer_builds.py -v`. These run the shell
+  supervisor against isolated tool fixtures and check both process status
+  and the final marker without invoking a native campaign.
+- Read-only replay: the R1 validator accepted all 18 archived matrix JUnit
+  files with their original selection and exit status. Both historical TSan
+  reports still show 9 executed, 5 passed, 4 failed, no skips, and raw CTest
+  `8`. The 395-file original evidence checksum index still matches. The
+  separate forced-fallback TSan failures, partial F1 correction and
+  unresolved F-R1-2 are unchanged.
+- R1 changes only qualification reporting, its controls and this ledger.
+  CMake, compiled sources, native test assertions, production ABI and
+  language inputs are unchanged from `f0d258d8`; those results are reused.
+  The 14-lane matrix was not restarted. Policy, exact-main coverage and
+  pinned documentation artifacts for R1 are recorded in `build/qa011/r1`.
