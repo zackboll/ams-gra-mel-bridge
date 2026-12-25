@@ -128,6 +128,18 @@ failure is **not** a performance sample. The original #357 diff (`63ea7b2c`)
 was used as a selector-only negative control: `native/tests/mock_provider.cpp`
 selects full, and planning prints no local success status.
 
+| PR | Counterfactual base | Replay candidate |
+| --- | --- | --- |
+| #365 | `b8752b8608c7d0abd47aedf3cb7ed780bddc8265` | `de9c1bb3d0a97b2182603c5cfb638a5237a17ce6` |
+| #376 | `cee76cf64562fbc91ee9378333d2d1130514ea91` | `6dfc6e2711607121cf4df2cd5a5bdfd434f20cfb` |
+
+The later runner hardening (runtime raw-source verification, handling for
+executable Python examples, shared publication tests and hidden gitlink
+removals) was validated by the focused regression suite. It does not change
+the selected profiles or the constituent qualification commands for these
+fixtures. The timing figures are for the explicitly pinned benchmark driver,
+not for later documentation or hardening commits.
+
 Wall clock is monotonic elapsed time. CPU seconds are cgroup `cpu.stat`
 usage time for all descendants. Aggregate peak is cgroup v2 `memory.peak`,
 including charged page cache and kernel memory, not per-process peak RSS.
@@ -147,7 +159,10 @@ developer latency, not as a reproducible speed guarantee or hosted estimate.
 | #365, refreshed-main replay, targeted | 652.9 | 756.0 | 1,461.6 | `QUALIFICATION_FAILED`: 1 Python runtime failure |
 | #376, refreshed-main replay, targeted | 656.4 | 758.8 | 1,434.8 | `QUALIFICATION_FAILED`: 2 Python runtime failures |
 | #365, refreshed-main replay, clean targeted repeat | 594.0 | 726.2 | 1,510.0 | `LOCAL_TARGETED_PASS` |
+| #365, refreshed-main replay, full local | 2,206.5 | 3,204.9 | 3,419.2 | `LOCAL_FULL_QUALIFIED` |
 | #376, refreshed-main replay, clean targeted repeat | 591.3 | 723.9 | 1,455.9 | `LOCAL_TARGETED_PASS` |
+| #376, refreshed-main replay, full local | 1,748.5 | 2,680.5 | 1,702.3 | `QUALIFICATION_FAILED` in Ada; no Python or Rust runtime pass |
+| Proposal driver (`88235918`), full local | 1,741.2 | 2,713.1 | 1,673.8 | `QUALIFICATION_FAILED` in Ada; no Python or Rust runtime pass |
 
 The historical #376 pass ran 152 documentation controls, 1,653 native
 CTest cases, 1,517 Python cases including the Common ABI probes, and package
@@ -160,6 +175,9 @@ Clean repeats of both fixtures passed all 152 documentation, 1,683 native
 and 1,520 Python tests and package compilation with the same 12 coverage
 artifacts and no test exclusions, warnings promoted to errors as in the
 original targets, and no cgroup OOM events.
+The passing targeted repeats and clean-main full run had identical Python
+and native CTest case IDs, compared from the verbose logs. The extra native
+executions under build-tree isolation are tracked separately.
 
 Both refreshed-main trials hit `test_stacked_keepalive_throw` (the mock
 reported that it could not append a lifetime event). The #376 fixture also
@@ -187,8 +205,20 @@ Relative to that **refreshed-main** baseline, the successful Python repeats
 were 73.4–73.5% shorter in wall time (about 27 minutes), used 77.5–77.6% less
 CPU time and had 56.6–58.2% lower aggregate peak memory. This is a comparison
 against the optimized main baseline, not a claim that the different profiles
-execute the same total test inventory. Both refreshed-main historical replay
-full arms also passed the consolidated policy stage. Their 12 coverage artifacts match the
+execute the same total test inventory. In the passing **same-fixture #365
+pair**, targeted was 73.1% shorter, used 77.3% less CPU and had 55.8% lower
+aggregate peak memory. Full passed all the policy and mock consumer suites,
+build-tree isolation, and the Rust checks; it also ran the nine profile
+controls in the pinned benchmark driver. There is no successful same-fixture
+full denominator for #376. The #376 full replay and the proposal's
+full campaign passed policy, build-tree isolation and Ada format, but stopped
+in the existing Ada suite with `AMS.MEL.RESOURCE_EXHAUSTED: async request
+limit reached`. Main's same Ada suite passed. There was no memory-limit or
+OOM event, and no diagnosis of that runtime failure is claimed here. These
+attempts are not valid full passes or savings denominators.
+
+Both refreshed-main historical replay full arms passed the consolidated
+policy stage. Their 12 coverage artifacts match the
 corresponding targeted arm byte for byte. Clean main and the proposal's
 coverage-only runs also match byte for byte, with no delta events. This
 confirms the coverage work retained in the Python profile; it does not grant
@@ -201,6 +231,10 @@ through `MEL_BASE=origin/main make -j1 qualify-mel-api-coverage`; the standalone
 `MEL_BASE=origin/main make -j1 check-mel-api-coverage-delta` also passes with
 zero events. Both coverage paths use real inputs. No coverage record is
 needed: this task changes no classified operation, value or evidence source.
+
+Raw benchmark logs, metrics and reproduction scripts are retained in the
+local review archive `/tmp/mel-qual-003/observed-benchmarks.tar.gz`. No
+generated reports or benchmark outputs are committed.
 
 ## Recommended adoption
 
