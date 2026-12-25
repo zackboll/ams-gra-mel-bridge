@@ -1,10 +1,10 @@
 # NATIVE-QA-012 — Final native sanitizer qualification
 
-**Disposition: BLOCKED.** All 14 native matrix lanes executed and their raw
-results validated. Leak-enabled runs found a first-party C test fixture
-ownership defect. This is not `CAMPAIGN_COMPLETE_WITH_LIMITATIONS`; the new
-defect is separate from historical runtime limitations. Follow-on gate
-evidence is reported separately below.
+**Combined disposition: BLOCKED.** All 14 original native matrix lanes ran
+and their raw results were validated. QA-012A corrected and requalified the
+first-party admission observation token defect. The separate Python gate
+failed, and the retained-graph and runtime diagnostics below are not passes.
+The original results and automated exits remain unchanged.
 This is a mock-provider campaign, not real-provider, hardware, or cross-platform
 qualification. A complete run and a clean run are distinct. Neither a test-body
 `PASS` nor a zero validator status overrides a nonzero CTest status.
@@ -98,7 +98,7 @@ The last row includes `rf-job-pointing` (GCC `-O0`) and `rf-job-request`
 assertions still reject sanitizer exit status 66. These counts describe the
 first observed diagnostics, not the number of distinct threads or defects.
 
-## Finding register
+## Original finding register (QA-012)
 
 Historical corrective evidence is distinguished from observations on these
 binaries. In particular `halt_on_error=1` does not establish the absence of
@@ -127,16 +127,40 @@ controls and negative mutations are in the linked records.
 | New LSan: unclosed test admission token | Both ASan and both combined lanes: four `common_{c2,image}-{weak,close-first}` (40 bytes each), both `ir_calibration_status_post_send_*` (16 bytes per process), and ten `admission_retention_{1,3,4,5,6}_*` include allocation from `ams_mel_test_admission` in every stack. No corrective PR. | `NEW_DEFECT` in first-party fixtures: normal early returns and intended graph-retention branches omit token release (op 2). At least the four weak/close-first cases require actual unload and are not expected retention. The token is test-only and owns no provider-dependent state. Propose a narrowly scoped fixture follow-up that releases it after the last observation and preserves all existing assertions. |
 | New LSan: deliberate retention allocations beyond the token | Same four lanes: the ten admission scenarios hold requests, permits and fixture owners by design; LSan reports additional allocations. `ir_buffer_foundation` includes the deliberately retained throwing-Init owner and the fixture's intentionally abandoned live handle after failed Close (2,396 bytes in 30 allocations in both ASan lanes). No corrective PR. | `RETAINED_TEST_SCENARIO` for those traced paths. Buffer's ambiguous-init storage must not be freed on the strength of a failed initialization, and failed Close is not consumption of its handle. Do not reachability-mask these allocations or recast the combined LSan failures as passes. |
 
-The proposed fixture follow-up is confined to
-`native/tests/test_common_channel_view.c`,
-`native/tests/test_completion_cross_family.c`, and
-`native/tests/test_ir_calibration_status.c`. The ownership contract is to
-dispose the independent test observer after its last snapshot; it is not
-permission to resolve an outstanding future, close a provider, or free
-storage on an ambiguous ownership path. Validate with each affected
-executable's ordinary and instrumented cases, including retention assertions;
-replay its applicable structured coverage evidence and rerun any other gates
-that depend on those changed inputs. This report does not change those files.
+## QA-012A correction and targeted qualification
+
+[QA-012A's case-by-case report](native-qa-012a-admission-observation-token-cleanup.md)
+reconciles all 17 original failures to the allocation roots and records the
+ordinary, UBSan and TSan reruns. Three fixture-only calls release the observer
+after its last use without changing provider retention or any original lifetime
+assertion. Each leak-enabled lane originally failed 17/1,683; the targeted
+replay failed 11/60 (raw CTest 8 in each):
+
+| Finding | Original result per leak-enabled lane | QA-012A replay per lane |
+| --- | --- | --- |
+| Four C2/Image weak or close-first cases | Four failures, each 40 bytes / 2 allocations | Four passes; no token or admission-state leak |
+| Two CalibrationStatus post-send retention cases | Two failures, each 16 bytes / 1 allocation | Two passes; no token leak; intended retention unchanged |
+| Ten cross-family post-send retention cases | Ten failures, each with a 16-byte token allocation | Ten failures, each 16 bytes and one allocation smaller, with no token stack; retained Mode/Navigation/Instrumentation/Track paths and fixture owners remain visible |
+| `ir_buffer_foundation` | 2,396 bytes / 30 allocations | Unchanged executable and result; independent ambiguous `init` and refused `Close` scenarios, no token involved |
+
+All 59 selected tests passed in each of the four ordinary profiles and both
+UBSan-only profiles. The four TSan selections reported 2/3 GCC and 4/3 Clang
+failures at `-O0`/`-O1`. The exception-message free-versus-copy signature and
+finished worker in the declared CalibrationStatus finish-failure retention
+remain visible. Previous failures are not overwritten by clean repeats.
+Across the 830 targeted executions, 774 passed and 56 failed, with zero skips
+or omissions. Each selection's evidence validator exited 0; the targeted
+driver exited 8.
+
+Only the three changed C fixture objects and executables were rebuilt in
+each profile. Original build commands, tool/runtime hashes, facade and mock
+hashes and CTest registrations were compared before reuse. No complete
+matrix lane was restarted. Tests-disabled shutdown, ABI, and standalone
+controls did not consume these fixture executables. The structured MEL
+checkpoint is source-only and adds no coverage decision. Original language
+and test evidence is carried forward only where inputs match; a failed gate
+is carried forward as failed. The original report-tree artifact is not a
+documentation attestation for the QA-012A tree.
 
 ## Repository gates at this checkpoint
 
@@ -190,6 +214,44 @@ the successful build followed by a source-control setup error from unset
 `GNATDOC_PREFIX`. The source tests were relaunched with that variable; the
 completed artifact was retained without repeating the build. No deployment
 claim is made and the artifact does not attest to the later report tree.
+
+### QA-012 follow-on gates
+
+All 22 tests-disabled shutdown selections executed all 25 cases and passed
+evidence validation. Every pidfd selection passed. Ordinary, ASan, UBSan and
+combined ASan/UBSan passed on forced fallback as well. The four forced TSan
+fallback results were:
+
+| Profile | Passed | Failed | CTest exit |
+| --- | ---: | ---: | ---: |
+| GCC `-O0` | 21 | 4 | 8 |
+| GCC `-O1` | 20 | 5 | 8 |
+| Clang `-O0` | 20 | 5 | 8 |
+| Clang `-O1` | 17 | 8 | 8 |
+
+All 22 fallback failures reported finished-thread leaks. The matching pidfd
+lanes, GDB retirement witness and standalone join controls support the timed
+join accounting attribution for those stacks. Nonzero CTest results are
+retained. The concurrent exception and unjoined child controls exited 66 on
+both TSan runtimes; the ordered exception, drop-before-copy and joined child
+controls exited 0. No production shutdown input changed in QA-012A.
+
+The original Python gate (`make -o test-native test-python` using the frozen
+GCC Debug test facade and mocks) ran 1,520 cases and failed one (Make exit 2).
+`StackedIsolatedTests.test_stacked_keepalive_throw` observed a child exit
+`-6` while appending `completion_owner_destroyed` to the fixture's temporary
+lifetime log. A focused replay with the same unchanged Python test, facade
+and mocks reproduced that exact failure 9/20 times (11 passed), without
+replacing the full-suite result. The evidence points to late facade-only
+destruction logging overlapping temporary-directory cleanup. An unload
+marker alone does not establish that the log has had its final writer. This
+is a separate unresolved fixture-lifetime blocker; QA-012A does not change
+the Python test, log, or production shutdown contract.
+
+The original Rust gate exited 0 (1,226 passed, 22 ignored). The strict
+report-tree coverage delta exited 0 with the same JSON digest as the tooling
+tree; the pinned report-tree documentation build exited 0. Those two gates
+targeted `f5e5bc71`, not the combined tree.
 
 | Completed lane | Wall seconds | Peak cgroup GiB |
 | --- | ---: | ---: |
