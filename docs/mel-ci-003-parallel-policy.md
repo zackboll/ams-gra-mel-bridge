@@ -257,3 +257,57 @@ unchanged; the benchmark matrix was not rerun.
   `02c16dac43bfe7ab6425630279bd5d2a41513f06`. The delta JSON and Markdown were
   byte-identical to the sequential baseline and prior hosted artifact. There
   is no coverage or evidence change.
+
+## R2 — Integration with MEL-QUAL-002 and refreshed main
+
+Merge `eb5811b4` integrates main `ae39bc941c8f353809f1ad4118b933ab75a53c1e`,
+including MEL-QUAL-002 (PR #398) and NATIVE-QA-011 (PR #396). The only conflict
+was in `Makefile`. `test-policy` keeps its standalone coverage prerequisite;
+both ordinary and consolidated policy use the same `test-policy-controls`
+recipe, including scheduler regressions. Both sets of help entries survive.
+The consolidated driver still uses one strict live validation for the verified
+snapshot, reuses that result for historical delta reconstruction and report
+verification, and does not call the standalone live validator again.
+
+Refreshed-main discovery and the integrated sequential inventory match by ID:
+**140 MEL tests**, including all eight `test_mel_qualification` controls. Two
+independent four-shard plans were identical and assigned every ID exactly once
+(34, 36, 36, 34). The eight new tests use the unchanged deterministic fallback
+weight of one second; no IDs were added to the historical timings. The hosted
+aggregate still verifies reports against fresh discovery rather than a fixed
+total. Hosted workflow code and the earlier 4m57s policy / 8m03s Bootstrap
+measurements are unchanged; the four-, six- and eight-shard campaign was not
+repeated.
+
+All four requested local entry points passed on the integration commit. An
+additional two-worker consolidated run passed without changes to the snapshot
+driver or clean-checkout guard:
+
+| Command | Result |
+| --- | --- |
+| `make test-policy` | 103 IR + 140 MEL + 371 remaining controls |
+| `make test-policy MEL_POLICY_WORKERS=2` | Same 614 tests; 70 MEL tests per worker |
+| `MEL_BASE=origin/main make -j1 qualify-policy` | Same 614 tests, verified delta and reports |
+| `MEL_BASE=origin/main make -j1 qualify-mel-api-coverage` | Verified delta and reports; no policy tests by design |
+| `MEL_BASE=origin/main make -j1 qualify-policy MEL_POLICY_WORKERS=2` | Same 614 tests; 70 MEL tests per worker, verified delta and reports |
+
+The consolidated invocations each used a fresh dedicated worktree. Only the
+MEL regressions fan out in the optional two-worker mode; Make stays serial,
+workers use isolated pinned checkouts, and the consolidated driver still
+verifies the source snapshot at each stage boundary. The four full policy logs
+match refreshed-main MEL discovery by exact ID, with one execution of each.
+The independent scheduler/aggregate (13), snapshot/consolidation (8), and
+Bootstrap contract (77) suites also passed, along with documentation-source
+integrity, final-newline and Git whitespace checks.
+
+`make check-mel-api-coverage-current`, the standalone history-aware delta
+(`MEL_BASE=origin/main make check-mel-api-coverage-delta`), and
+`make generate-mel-api-coverage` passed. The standalone outputs and the
+outputs from both consolidated policy modes and both (integrated and
+refreshed-main) `qualify-mel-api-coverage` runs match byte for byte: ten
+generated reports and both delta files. The 56 delta groups
+are identical, with no changed declarations or new evidence records and all
+six delta counters zero. The ABI, production sources, runtime fixtures, and
+coverage and historical evidence match refreshed main, including the
+NATIVE-QA-011 sanitizer changes and source-only revalidation. No historical
+sanitizer matrix was rerun.
