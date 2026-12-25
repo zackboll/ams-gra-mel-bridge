@@ -40,7 +40,8 @@ class Profiles(unittest.TestCase):
             'native-abi': ['native/tests/mock_provider.cpp', 'native/include/ams_mel.h', 'CMakeLists.txt'],
             'shared-validation': ['docs/coverage/python/ir.json', 'docs/coverage/history/history.json',
                                   '.github/workflows/ci.yml', 'scripts/test_mel_api_coverage.py', 'Makefile',
-                                  'docs/tools/python_api_reference.py', 'docs/tests/future_fixture.py'],
+                                  'docs/tools/python_api_reference.py', 'docs/tests/future_fixture.py',
+                                  'docs/tests/test_python_publication.py'],
             'ambiguous': ['docs/examples/manifest.json', 'rust/Cargo.lock', 'rust/ams-mel-sys/build.rs',
                           'python/tests/shim.so', 'ada/alire.toml', 'unclassified.txt'],
         }

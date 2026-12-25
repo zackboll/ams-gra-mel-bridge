@@ -20,8 +20,7 @@ LANGUAGES = frozenset(('python', 'ada', 'rust'))
 SLUG = r'[a-z0-9]+(?:-[a-z0-9]+)*'
 RECORD = re.compile(rf'docs/coverage/changes/(ada|native|python|rust)/(common|ir|rf)/{SLUG}\.json')
 PROSE = re.compile(rf'docs/(?:py-mel|irmel-ada|rfmel-ada|rust-ir|rust-rf|mel-qual)-{SLUG}\.md')
-PYTHON_DOC_TESTS = frozenset(('docs/tests/test_python_api_reference.py',
-                              'docs/tests/test_python_publication.py'))
+PYTHON_REFERENCE_TEST = 'docs/tests/test_python_api_reference.py'
 PYTHON_DOC_PAGES = frozenset(f'docs/python/{file}.html' for file in (
     'getting-started', 'index', 'ir-workflows', 'ownership-and-errors', 'rf-admin',
 ))
@@ -81,7 +80,7 @@ def kind(change):
     # routine changes: they can change discovery or remove a dependency.
     if change.status == 'D':
         return 'ambiguous'
-    if (path in PYTHON_DOC_TESTS or
+    if (path == PYTHON_REFERENCE_TEST or
             re.fullmatch(r'python/(?:ams_mel|examples|tests)/[a-zA-Z0-9_./-]+\.py', path) or
             re.fullmatch(r'python/tests/(?:abi_probe(?:_common|_ir|_rf)?\.[ch]|public_api_baseline\.json)', path)):
         return 'python'
