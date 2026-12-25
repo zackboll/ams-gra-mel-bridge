@@ -1,0 +1,215 @@
+"""Local-only controls for selection, execution and status boundaries."""
+
+from contextlib import redirect_stdout
+from io import StringIO
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import qualify_local as q
+
+
+class Profiles(unittest.TestCase):
+    def test_hierarchy_and_escalation(self):
+        for language in q.LANGUAGES:
+            with self.subTest(language=language):
+                self.assertEqual(q.select({language, 'evidence', 'documentation'}, {language}), language)
+                self.assertEqual(q.select({language, 'evidence'}, {'native'}), 'full')
+        self.assertEqual(q.select({'evidence', 'documentation'}, {'python'}), 'evidence')
+        self.assertEqual(q.select({'documentation'}, set()), 'documentation')
+        for labels in (set(), {'python', 'ada'}, {'python', 'rust'}, {'rust', 'ada'},
+                       {'python', 'ambiguous'}, {'documentation', 'shared-validation'}, {'native-abi'}):
+            self.assertEqual(q.select(labels, set()), 'full')
+        self.assertEqual(q.select({'python'}, set(), force_full=True), 'full')
+        self.assertEqual(q.select({'python'}, set(), main_base=False), 'full')
+
+    def test_path_and_change_type_boundaries(self):
+        groups = {
+            'python': ['python/tests/abi_probe_common.c', 'python/ams_mel/_native_ir.py',
+                       'docs/tests/test_python_api_reference.py', 'python/examples/run.py'],
+            'ada': ['ada/src/ams-mel.adb', 'ada/tests/src/ams-mel-test.ads'],
+            'rust': ['rust/ams-mel-ir/src/lib.rs', 'rust/ams-mel-sys/tests/abi_probe.c'],
+            'documentation': ['docs/py-mel-051-common-uci-id-audit.md', 'docs/python/ir-workflows.html'],
+            'native-abi': ['native/tests/mock_provider.cpp', 'native/include/ams_mel.h', 'CMakeLists.txt'],
+            'shared-validation': ['docs/coverage/python/ir.json', 'docs/coverage/history/history.json',
+                                  '.github/workflows/ci.yml', 'scripts/test_mel_api_coverage.py', 'Makefile',
+                                  'docs/tools/python_api_reference.py', 'docs/tests/future_fixture.py'],
+            'ambiguous': ['docs/examples/manifest.json', 'rust/Cargo.lock', 'rust/ams-mel-sys/build.rs',
+                          'python/tests/shim.so', 'ada/alire.toml', 'unclassified.txt'],
+        }
+        for expected, paths in groups.items():
+            for path in paths:
+                with self.subTest(path=path):
+                    self.assertEqual(q.kind(q.Change(path, 'M', '100644', '100644')), expected)
+        record = 'docs/coverage/changes/python/ir/task-001.json'
+        self.assertEqual(q.kind(q.Change(record, 'A', '000000', '100644')), 'evidence')
+        self.assertEqual(q.kind(q.Change(record, 'M', '100644', '100644')), 'shared-validation')
+        for status, before, after in (('D', '100644', '000000'), ('T', '100644', '120000'),
+                                      ('M', '100644', '100755')):
+            self.assertEqual(q.kind(q.Change('python/ams_mel/ir.py', status, before, after)), 'ambiguous')
+
+    def test_required_check_matrix(self):
+        common = {'whitespace', 'check_final_newlines', 'check_doc_source_integrity',
+                  'qualify-mel-api-coverage', 'test-docs-ci'}
+        rust = {'rust-check', 'rust-format', 'rust-clippy'}
+        matrix = {
+            'documentation': common,
+            'evidence': {'whitespace', 'qualify-policy'},
+            'python': common | {'test-python'},
+            'ada': common | {'check-ada-format+test-ada'},
+            'rust': common | rust | {'native+test-rust'},
+            'full': {'whitespace', 'qualify-policy', 'test_local_qualification',
+                     'test-build-isolation+check-ada-format+test-ada+test-python+test-rust'} | rust,
+        }
+        for profile, expected in matrix.items():
+            with self.subTest(profile=profile):
+                steps = q.required_steps(profile, 'base', [])
+                self.assertCountEqual([step.name for step in steps], expected)
+                for step in steps:
+                    if step.argv[0] == 'make':
+                        self.assertEqual(step.argv[1:], ('-j1', *step.name.split('+')))
+                    if step.runtime:
+                        self.assertGreater(steps.index(step), 1)
+        with self.assertRaisesRegex(ValueError, 'unknown local qualification profile'):
+            q.required_steps('unknown', 'base', [])
+        spec = q.Change('ada/src/test.ads', 'A', '000000', '100644')
+        for profile in ('ada', 'full'):
+            steps = q.required_steps(profile, 'base-sha', [spec])
+            index = [s.name for s in steps].index('check_ada_doc_annotations')
+            self.assertEqual(steps[index].argv[-2:], ('--base', 'base-sha'))
+            self.assertFalse(any(s.runtime for s in steps[:index+1]))
+
+
+class Campaign(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.git('init', '-q')
+        self.write('python/ams_mel/ir.py', 'original\n')
+        self.write('README.md', 'original\n')
+        self.commit('base')
+        self.base = self.git('rev-parse', 'HEAD')
+        self.git('update-ref', q.MAIN, self.base)
+        self.write('python/ams_mel/ir.py', 'candidate\n')
+        self.write('docs/py-mel-demo.md', 'candidate\n')
+        self.record = 'docs/coverage/changes/python/ir/demo.json'
+        self.write(self.record, json.dumps({'changes': [{'layer': 'python'}],
+                                            'sources': [{'path': 'python/ams_mel/ir.py'}]})+'\n')
+        self.commit('candidate')
+
+    def git(self, *args):
+        return q.git(self.root, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid',
+                     '-c', 'commit.gpgsign=false', *args).decode().strip()
+
+    def write(self, path, data):
+        file = self.root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(data, encoding='utf-8')
+
+    def commit(self, message):
+        self.git('add', '--all')
+        self.git('commit', '-qm', message)
+
+    def plan(self, env=None):
+        with redirect_stdout(StringIO()) as log:
+            q.run(self.root, env or {}, plan_only=True)
+        return log.getvalue()
+
+    def test_real_git_plan(self):
+        output = self.plan()
+        self.assertIn('PROFILE python', output)
+        self.assertIn('HOSTED_CI_PENDING', output)
+        self.assertIn('PLAN_ONLY', output)
+        self.assertNotIn('LOCAL_', output)
+        self.git('rm', '-q', 'python/ams_mel/ir.py')
+        self.write('python/ams_mel/renamed.py', 'candidate\n')
+        self.commit('rename')
+        self.assertIn('PROFILE full', self.plan())
+
+    def test_record_layer_escalates_and_native_fixture_escalates(self):
+        self.write(self.record, json.dumps({'changes': [{'layer': 'rust'}], 'sources': []})+'\n')
+        self.commit('cross-layer')
+        self.assertIn('PROFILE full', self.plan())
+        self.git('reset', '--hard', 'HEAD^')
+        self.write('native/tests/mock_provider.cpp', 'fixture\n')
+        self.commit('native mock')
+        self.assertIn('CHANGE native-abi', self.plan())
+        self.assertIn('PROFILE full', self.plan())
+
+    def test_unverified_inputs_fail_before_any_plan(self):
+        self.git('update-index', '--assume-unchanged', 'README.md')
+        self.write('README.md', 'dirty\n')
+        with self.assertRaisesRegex(ValueError, 'differs from HEAD'):
+            self.plan()
+        self.write('README.md', 'original\n')
+        head = self.git('rev-parse', 'HEAD')
+        self.git('checkout', '-q', '--detach', self.base)
+        with self.assertRaisesRegex(ValueError, 'not integrated'):
+            self.plan({'MEL_BASE': head})
+        with self.assertRaisesRegex(ValueError, 'hosted event'):
+            self.plan({'GITHUB_EVENT_NAME': 'pull_request'})
+
+    def test_each_target_command_runs_before_targeted_status(self):
+        calls = []
+        run = subprocess.run
+
+        def command(argv, **kwargs):
+            if kwargs.get('check') is not True or argv[0] == 'git':
+                return run(argv, **kwargs)
+            calls.append(argv)
+            self.assertNotIn('MAKEFLAGS', kwargs['env'])
+            self.assertNotIn('AMS_MEL_TEST_PROVIDER_DIR', kwargs['env'])
+            if 'qualify-mel-api-coverage' in argv:
+                for artifact in q.ARTIFACTS:
+                    self.write(artifact, 'output\n')
+            if 'test-python' in argv:
+                self.assertNotEqual(kwargs['cwd'], self.root)
+                self.assertEqual(q.git(kwargs['cwd'], 'rev-parse', 'HEAD').strip().decode(),
+                                 self.git('rev-parse', 'HEAD'))
+
+        with patch.object(q.subprocess, 'run', side_effect=command), redirect_stdout(StringIO()) as log:
+            q.run(self.root, {'PATH': os.environ['PATH'], 'MAKEFLAGS': '-in',
+                              'AMS_MEL_TEST_PROVIDER_DIR': '/foreign'})
+        steps = q.required_steps('python', self.base, [])
+        self.assertEqual(calls, [s.argv for s in steps if s.name != 'whitespace'])
+        self.assertEqual(log.getvalue().splitlines()[-1], 'LOCAL_TARGETED_PASS')
+        self.assertNotIn('LOCAL_FULL_QUALIFIED', log.getvalue())
+
+    def test_missing_outputs_and_failed_checks_never_pass(self):
+        run = subprocess.run
+
+        def command(argv, **kwargs):
+            if kwargs.get('check') is not True or argv[0] == 'git':
+                return run(argv, **kwargs)
+            if argv[0] == 'make' and argv[-1] == 'qualify-mel-api-coverage':
+                if failure == 'exit':
+                    raise subprocess.CalledProcessError(7, argv)
+                return None
+            self.assertNotIn('test-python', argv)
+
+        for failure in ('missing', 'exit'):
+            with (self.subTest(failure=failure), patch.object(q.subprocess, 'run', side_effect=command),
+                  patch.object(q, 'ROOT', self.root), patch.object(sys, 'argv', ['qualify_local.py']),
+                  redirect_stdout(StringIO()) as log, self.assertRaisesRegex(SystemExit, 'QUALIFICATION_FAILED')):
+                q.main()
+            self.assertNotIn('LOCAL_TARGETED_PASS', log.getvalue())
+            self.assertNotIn('LOCAL_FULL_QUALIFIED', log.getvalue())
+
+    def test_full_status_is_distinct_and_moving_main_fails(self):
+        with (patch.object(q, 'execute') as execute, redirect_stdout(StringIO()) as log):
+            q.run(self.root, {}, force_full=True)
+        self.assertEqual(execute.call_args.args[2], q.required_steps('full', self.base, []))
+        self.assertEqual(log.getvalue().splitlines()[-1], 'LOCAL_FULL_QUALIFIED')
+        self.assertNotIn('LOCAL_TARGETED_PASS', log.getvalue())
+        with (patch.object(q, 'execute', side_effect=lambda *_: self.git('update-ref', q.MAIN, 'HEAD')),
+              redirect_stdout(StringIO()) as log, self.assertRaisesRegex(ValueError, 'origin/main moved')):
+            q.run(self.root, {'MEL_BASE': self.base})
+        self.assertNotIn('LOCAL_TARGETED_PASS', log.getvalue())
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
