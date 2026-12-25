@@ -2,14 +2,22 @@
 
 TEST_TREE := $(CURDIR)/native/build-tests
 
-.PHONY: test-policy
+.PHONY: test-policy test-policy-controls qualify-policy qualify-mel-api-coverage
 test-policy: check-mel-api-coverage
+# Share the post-coverage recipes without rerunning the live MEL validator.
+test-policy test-policy-controls:
 	@python3 -W error -m unittest discover -s scripts -p test_doc_source_integrity.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_source_tests.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p test_qualify_history.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_epoch_tests.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p test_bootstrap_ci_policy.py -v
 	@$(MAKE) test-docs-ci
+
+qualify-policy:
+	@python3 -B scripts/qualify_mel_coverage.py --policy
+
+qualify-mel-api-coverage:
+	@python3 -B scripts/qualify_mel_coverage.py
 
 .PHONY: test-docs-ci docs
 .PHONY: check-ada-docs-changed
@@ -58,6 +66,8 @@ help:
 	  'make check        Native + Ada formatting/tests and Git whitespace checks' \
 	  'make docs         Build/verify current-Git docs with pinned documentation tools' \
 	  'make test-docs-ci Fast documentation artifact/security and coverage tests' \
+	  'MEL_BASE=origin/main make qualify-policy  Local policy, delta and reports in a fresh worktree' \
+	  'MEL_BASE=origin/main make qualify-mel-api-coverage  Just the live MEL check, delta and reports' \
 	  'make test-squall-ir       Opt-in real Squall IR C, Ada, Rust, and Python integration' \
 	  'make test-squall-ir-c     Opt-in real Squall IR C integration' \
 	  'make test-squall-ir-ada   Opt-in real Squall IR Ada integration' \
