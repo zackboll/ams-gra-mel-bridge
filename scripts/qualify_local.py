@@ -48,7 +48,8 @@ def git(root, *args):
 def changes(root, base, head):
     # Disable rename detection so both old and new dependencies are seen; use
     # raw modes so type/permission changes cannot masquerade as ordinary edits.
-    entries = git(root, 'diff', '--raw', '-z', '--no-renames', '--no-ext-diff', base, head, '--').split(b'\0')
+    entries = git(root, 'diff', '--raw', '-z', '--no-renames', '--no-ext-diff',
+                  '--ignore-submodules=none', base, head, '--').split(b'\0')
     require(entries[-1] == b'' and len(entries) % 2 == 1, 'invalid Git change inventory')
     result = []
     for meta, path in zip(entries[:-1:2], entries[1::2]):

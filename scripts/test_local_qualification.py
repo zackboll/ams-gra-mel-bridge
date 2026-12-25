@@ -218,6 +218,19 @@ class Campaign(unittest.TestCase):
         ):
             q.execute(snapshot, {}, [q.make('test-python', runtime=True)])
 
+    def test_submodule_removal_cannot_be_hidden_by_config(self):
+        # A gitlink can exist in the base even though the candidate Snapshot
+        # does not allow one. Git's local diff setting must not hide its removal.
+        self.git('update-index', '--add', '--cacheinfo', f'160000,{self.base},dependency')
+        self.git('commit', '-qm', 'base with gitlink')
+        self.git('update-ref', q.MAIN, 'HEAD')
+        self.git('update-index', '--force-remove', 'dependency')
+        self.git('commit', '-qm', 'remove gitlink')
+        self.git('config', 'diff.ignoreSubmodules', 'all')
+        result = self.plan()
+        self.assertIn("CHANGE ambiguous D 'dependency'", result)
+        self.assertIn('PROFILE full', result)
+
     def test_full_status_is_distinct_and_moving_main_fails(self):
         with (patch.object(q, 'execute') as execute, redirect_stdout(StringIO()) as log):
             q.run(self.root, {}, force_full=True)
