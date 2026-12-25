@@ -31,8 +31,9 @@ non-permanent paths already released. CalibrationStatus `lifecycle` releases
 its original token and each loop rebind. The other callers already pair release
 with their successful exits: Common Health, Common Instrumentation/Track, C2
 SystemTrackDataResponse, CalibrationConfiguration, CameraCommand,
-CameraProtect, Erase, Scheduling foundation/prioritized/scan/stare/track,
-Stacked foundation and Public Common. Failure-abort behavior is unchanged.
+CameraProtect, Erase, Scheduling foundation/scan/stare/track, Stacked
+foundation and Public Common. The Python Scheduling test context manager
+releases in its `finally` block. Failure-abort behavior is unchanged.
 
 ## Leak-enabled replay: all 17 original failures
 
@@ -132,3 +133,14 @@ documentation/merge attestation. The MEL review record revalidates the
 changed `isolated_post_send` scope from `baseline`, with no decision delta;
 the frozen inventories, Ada binding evidence and production C ABI are not
 rewritten.
+
+The case reconciliation checked all 238 original lane evidence hashes and
+the replay's exact case names, leak totals and diagnostic signatures. From
+the QA-012A evidence root, `sha256sum -c targeted-evidence.sha256` verified
+all 395 indexed files. These are local evidence, not a hosted attestation.
+
+| QA-012A evidence file | SHA-256 |
+| --- | --- |
+| `targeted-evidence.sha256` | `86e13daec9bd719ec57c36abc62c08161f06009184c7b95826e3ba6c4246e724` |
+| `case-reconciliation.json` | `ef8554871b4907dd91e2b639b143babda76e376a15d1a4a3f61e6f68617878d7` |
+| `targeted-results.json` | `5b6ffa73f55d529d7b5989db05c8dca9d5ffbfb3f11b9c587d13d9cafadfd79f` |

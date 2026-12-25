@@ -2,9 +2,9 @@
 
 **Combined disposition: BLOCKED.** All 14 original native matrix lanes ran
 and their raw results were validated. QA-012A corrected and requalified the
-first-party admission observation token defect. The separate Python gate
-failed, and the retained-graph and runtime diagnostics below are not passes.
-The original results and automated exits remain unchanged.
+first-party admission observation token defect. Separate Python and Alire
+test gates failed, and the retained-graph and runtime diagnostics below are
+not passes. The original results and automated exits remain unchanged.
 This is a mock-provider campaign, not real-provider, hardware, or cross-platform
 qualification. A complete run and a clean run are distinct. Neither a test-body
 `PASS` nor a zero validator status overrides a nonzero CTest status.
@@ -248,10 +248,55 @@ marker alone does not establish that the log has had its final writer. This
 is a separate unresolved fixture-lifetime blocker; QA-012A does not change
 the Python test, log, or production shutdown contract.
 
-The original Rust gate exited 0 (1,226 passed, 22 ignored). The strict
+The original `make -j1 check` exited 0 (build isolation, 1,683 ordinary
+native cases, Ada formatting, Ada and IR audit gates). The original Rust
+gate exited 0 (1,226 passed, 22 ignored). The pinned
+`make test-documentation-source` passed all 11 controls. The Alire build
+(`alr -n -s <settings> -C ada build`) exited 0; the Alire test run
+(`alr -n -s <settings> -C ada/tests run`) built successfully but exited 1
+with `AMS.MEL.RESOURCE_EXHAUSTED: async request limit reached` after the
+CameraProtect pass and before the CalibrationConfiguration pass. The latter
+fixture submits again immediately after Wait/Close in a one-permit Session;
+this is a candidate ordering issue, not a proven exception site or a change
+introduced by any of the three C fixture edits. The ordinary `make check`
+success does not override the Alire failure. The strict
 report-tree coverage delta exited 0 with the same JSON digest as the tooling
 tree; the pinned report-tree documentation build exited 0. Those two gates
 targeted `f5e5bc71`, not the combined tree.
+
+Refreshed `origin/main` at `e77a6912f484b4d87d4100c2b557d112f7c0a717`
+(PR #397) changes policy orchestration and its tests, not the native or
+binding build inputs. The conflict-free prospective merge of the QA-012A
+implementation checkpoint `d02f9b39` has tree
+`89c88c6b80248def23cfb36b537d48f58843f0df`. On that checkout,
+`MEL_BASE=e77a6912f484b4d87d4100c2b557d112f7c0a717 make -j1
+qualify-mel-api-coverage` exited 0: one source-only evidence record, zero
+decision changes. Delta JSON SHA-256:
+`c18d42e20c295c1be6a06810958626abec78e102471f01bc1ff3c9fead8f756b`.
+The pinned documentation build also exited 0 for the local prospective
+commit `504d1a7302144badad1e96b475c2bfbf49ab04f9` (non-deployable manifest
+SHA-256 `551075359d53633d428397466214c6c4cb6f60c43e7ad9813dcff086d4fe96da`).
+These checks do not change the failed Python or Alire outcomes and do not
+attest to later report-only edits.
+
+The original completion marker is
+`NATIVE-QA-012-QUALIFICATION-COMPLETE rc=1`. The path-triggered sealer hit
+systemd's start limit while waiting for gate outputs; once every gate was
+finished, the unchanged sealer ran once under a separate unit. No gate or
+matrix lane was restarted. `sha256sum -c evidence.sha256` in the original
+evidence root verified all 738 entries. The automated status is separate
+from the reviewed `BLOCKED` disposition.
+
+| Completed QA-012 evidence | SHA-256 |
+| --- | --- |
+| `evidence.sha256` | `16c5023ab0f0039ba7a54a5ff671a12399e7120673352370038ecd7ba9100766` |
+| `qualification-results.json` | `ec40ceeac87c0eda5c48c19f1e1d6e0396b91ef209110d19306af6a941dbcc79` |
+| `qualification-tables.md` | `09e8452c5e04fd1acbaaf38014268c42bdc8e2655ba0e1256257a45036df807f` |
+
+No PR is ready while the Python and Alire test gates fail. The combined PR
+requires independent manual ChatGPT review of the observer ownership paths,
+the Buffer and TSan attributions, and any future blocker corrections and
+evidence reuse. Do not request automated Codex review or enable auto-merge.
 
 | Completed lane | Wall seconds | Peak cgroup GiB |
 | --- | ---: | ---: |
