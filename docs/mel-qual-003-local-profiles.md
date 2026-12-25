@@ -76,7 +76,7 @@ implementations, changes to previous evidence records, library or build
 manifests, unrecognized paths, and ambiguous modes, source deletions or moves
 select full. An empty change set also selects full. The classifier examines
 the complete base-to-HEAD changes (moves are delete plus add); it never simply
-trusts an author's requested language. A stale, divergent, shallow, dirty,
+trusts an author's requested language. A divergent, shallow, dirty,
 unverifiable or actively changing checkout cannot report a targeted pass.
 `origin/main` means the locally fetched ref; this tool does not contact the
 network to establish freshness. The review must still assess dependency and
@@ -92,6 +92,16 @@ triggers, are unchanged. No branch settings were altered. This pilot does not
 replace pinned documentation builds, real provider, sanitizer, architecture
 matrix or hardware campaigns. A fresh native build may dominate the targeted
 latency; the tool does not add cache attestations or change concurrency limits.
+Use a trusted checkout, toolchain and execution environment. The snapshot
+verification checks actual file bytes and pins both checkouts; it is not a
+sandbox against an altered Makefile, compiler, environment or active writes
+to Git metadata.
+
+The targeted language profiles defer execution of the standalone IR and MEL
+policy regression suites to hosted CI (the existing Ada test target separately
+runs its IR audit). Evidence-only and full local runs still exercise those
+controls. The change is in *where* those suites must run, not in their test
+inventory, inputs, rejection rules or merge authority.
 
 ## Benchmark method
 
@@ -126,6 +136,42 @@ checkouts, GCC 14.2, Python 3.13.5, Git 2.47.3, Make 4.4.1 and Linux 6.12
 on a 32-logical-CPU Ryzen 9 7945HX workstation. Runs overlap and the host is
 shared; caches were not flushed. Treat the wall-time comparison as observed
 developer latency, not as a reproducible speed guarantee or hosted estimate.
+
+### First trial outcomes
+
+| Fixture / local campaign | Elapsed (s) | CPU (s) | Aggregate peak (MiB) | Outcome |
+| --- | ---: | ---: | ---: | --- |
+| #365, exact historical tree, targeted | 16.0 | 15.7 | 78.7 | Failed strict coverage: known CMake lineage conflict; no runtime tests |
+| #376, historical tree with both prerequisite tools, targeted | 648.3 | 746.7 | 1,441.5 | `LOCAL_TARGETED_PASS` |
+| #365, refreshed-main replay, targeted | 652.9 | 756.0 | 1,461.6 | `QUALIFICATION_FAILED`: 1 Python runtime failure |
+| #376, refreshed-main replay, targeted | 656.4 | 758.8 | 1,434.8 | `QUALIFICATION_FAILED`: 2 Python runtime failures |
+
+The historical #376 pass ran 152 documentation controls, 1,653 native
+CTest cases, 1,517 Python cases including the Common ABI probes, and package
+compilation. The refreshed-main targeted trials each ran the same 152
+documentation controls, 1,683 passing native CTest cases and 1,520 Python
+cases. Both executed the UCI_ID and ForeignKey tests, the compiled Common ABI
+comparison and the usual strict coverage, exact-base delta and report checks.
+Neither failed arm reached package compilation or emitted a local pass.
+
+Both refreshed-main trials hit `test_stacked_keepalive_throw` (the mock
+reported that it could not append a lifetime event). The #376 fixture also
+hit `test_mono8_versioned_and_legacy_keep_one_fifo` (unexpected protocol
+inconsistency instead of timeout). The two arms ran the **same candidate
+tree**; these failures are in unchanged tests, not evidence of a profile
+specific semantic difference. Both cases passed in isolation on the exact
+main tree against the freshly compiled main test facade; that diagnostic is
+not a replacement for either complete suite. Failures stay in the inventory;
+no test or mock was patched, skipped or reclassified. Do not calculate
+pass-to-pass savings using a failed or interrupted run.
+
+The profile regression controls pass (`python3 -B -W error
+scripts/test_local_qualification.py`). Final-newline, source integrity and
+Git diff whitespace checks pass. Strict validation and exact-base delta pass
+through `MEL_BASE=origin/main make -j1 qualify-mel-api-coverage`; the standalone
+`MEL_BASE=origin/main make -j1 check-mel-api-coverage-delta` also passes with
+zero events. Both coverage paths use real inputs. No coverage record is
+needed: this task changes no classified operation, value or evidence source.
 
 ## Recommended adoption
 
