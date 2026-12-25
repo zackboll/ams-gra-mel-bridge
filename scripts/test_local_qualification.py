@@ -21,6 +21,7 @@ class Profiles(unittest.TestCase):
                 self.assertEqual(q.select({language, 'evidence', 'documentation'}, {language}), language)
                 self.assertEqual(q.select({language, 'evidence'}, {'native'}), 'full')
         self.assertEqual(q.select({'evidence', 'documentation'}, {'python'}), 'evidence')
+        self.assertEqual(q.select({'evidence-note'}, {'python'}), 'evidence')
         self.assertEqual(q.select({'documentation'}, set()), 'documentation')
         for labels in (set(), {'python', 'ada'}, {'python', 'rust'}, {'rust', 'ada'},
                        {'python', 'ambiguous'}, {'documentation', 'shared-validation'}, {'native-abi'}):
@@ -34,7 +35,8 @@ class Profiles(unittest.TestCase):
                        'docs/tests/test_python_api_reference.py', 'python/examples/run.py'],
             'ada': ['ada/src/ams-mel.adb', 'ada/tests/src/ams-mel-test.ads'],
             'rust': ['rust/ams-mel-ir/src/lib.rs', 'rust/ams-mel-sys/tests/abi_probe.c'],
-            'documentation': ['docs/py-mel-051-common-uci-id-audit.md', 'docs/python/ir-workflows.html'],
+            'documentation': ['docs/python/ir-workflows.html'],
+            'evidence-note': ['docs/py-mel-051-common-uci-id-audit.md'],
             'native-abi': ['native/tests/mock_provider.cpp', 'native/include/ams_mel.h', 'CMakeLists.txt'],
             'shared-validation': ['docs/coverage/python/ir.json', 'docs/coverage/history/history.json',
                                   '.github/workflows/ci.yml', 'scripts/test_mel_api_coverage.py', 'Makefile',
@@ -49,6 +51,8 @@ class Profiles(unittest.TestCase):
         record = 'docs/coverage/changes/python/ir/task-001.json'
         self.assertEqual(q.kind(q.Change(record, 'A', '000000', '100644')), 'evidence')
         self.assertEqual(q.kind(q.Change(record, 'M', '100644', '100644')), 'shared-validation')
+        self.assertEqual(q.kind(q.Change('python/examples/run.py', 'A', '000000', '100755')), 'python')
+        self.assertEqual(q.kind(q.Change('python/examples/run.py', 'M', '100644', '100755')), 'ambiguous')
         for status, before, after in (('D', '100644', '000000'), ('T', '100644', '120000'),
                                       ('M', '100644', '100755')):
             self.assertEqual(q.kind(q.Change('python/ams_mel/ir.py', status, before, after)), 'ambiguous')
@@ -198,6 +202,20 @@ class Campaign(unittest.TestCase):
                 q.main()
             self.assertNotIn('LOCAL_TARGETED_PASS', log.getvalue())
             self.assertNotIn('LOCAL_FULL_QUALIFIED', log.getvalue())
+
+    def test_runtime_checkout_verifies_raw_source_before_build(self):
+        clone = q.mel_policy.checkout
+
+        def modified(source, target, commit):
+            clone(source, target, commit)
+            q.git(target, 'update-index', '--assume-unchanged', 'README.md')
+            (target / 'README.md').write_text('not the checked input\n')
+
+        snapshot = q.Snapshot(self.root, self.base)
+        with patch.object(q.mel_policy, 'checkout', side_effect=modified), self.assertRaisesRegex(
+            ValueError, 'differs from HEAD',
+        ):
+            q.execute(snapshot, {}, [q.make('test-python', runtime=True)])
 
     def test_full_status_is_distinct_and_moving_main_fails(self):
         with (patch.object(q, 'execute') as execute, redirect_stdout(StringIO()) as log):

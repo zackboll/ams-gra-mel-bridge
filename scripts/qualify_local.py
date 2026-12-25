@@ -25,6 +25,7 @@ PYTHON_DOC_TESTS = frozenset(('docs/tests/test_python_api_reference.py',
 PYTHON_DOC_PAGES = frozenset(f'docs/python/{file}.html' for file in (
     'getting-started', 'index', 'ir-workflows', 'ownership-and-errors', 'rf-admin',
 ))
+PYTHON_EXAMPLE = re.compile(r'python/examples/[a-zA-Z0-9_./-]+\.py')
 PLAIN_DOCS = frozenset(('README.md', 'CHANGELOG.md', 'ada/README.md', 'python/README.md'))
 MAKE_ENV = frozenset(('MAKEFLAGS', 'MFLAGS', 'GNUMAKEFLAGS', 'MAKEFILES', 'MAKEOVERRIDES'))
 HOSTED_ENV = ('MEL_HEAD', 'MEL_BUILD', 'MEL_PR', 'GITHUB_EVENT_NAME', 'GITHUB_STEP_SUMMARY')
@@ -61,14 +62,21 @@ def kind(change):
     path = change.path
     if path.startswith('native/') or path in {'CMakeLists.txt', 'CMakePresets.json'}:
         return 'native-abi'
+    if PYTHON_EXAMPLE.fullmatch(path) and (change.status, change.old_mode, change.new_mode) in (
+        ('A', '000000', '100755'), ('M', '100755', '100755'),
+    ):
+        return 'python'
     if (change.old_mode, change.new_mode) != {
         'A': ('000000', '100644'), 'M': ('100644', '100644'), 'D': ('100644', '000000'),
     }.get(change.status):
         return 'ambiguous'
     if RECORD.fullmatch(path) and change.status == 'A':
         return 'evidence'
-    if path in PLAIN_DOCS | PYTHON_DOC_PAGES or PROSE.fullmatch(path):
+    if path in PLAIN_DOCS | PYTHON_DOC_PAGES or (PROSE.fullmatch(path) and change.status == 'A'):
         return 'documentation'
+    if PROSE.fullmatch(path):
+        # An existing task note may be linked from an immutable evidence record.
+        return 'evidence-note' if change.status == 'M' else 'ambiguous'
     # Removals of executable inputs (including one half of a rename) are not
     # routine changes: they can change discovery or remove a dependency.
     if change.status == 'D':
@@ -90,14 +98,14 @@ def kind(change):
 def select(kinds, evidence_languages, *, force_full=False, main_base=True):
     if force_full or not main_base or not kinds:
         return 'full'
-    if kinds - (LANGUAGES | {'documentation', 'evidence'}):
+    if kinds - (LANGUAGES | {'documentation', 'evidence', 'evidence-note'}):
         return 'full'
     languages = kinds & LANGUAGES
     if len(languages) > 1 or (languages and evidence_languages - languages):
         return 'full'
     if languages:
         return next(iter(languages))
-    return 'evidence' if 'evidence' in kinds else 'documentation'
+    return 'evidence' if kinds & {'evidence', 'evidence-note'} else 'documentation'
 
 
 def record_languages(root, head, path):
@@ -105,8 +113,10 @@ def record_languages(root, head, path):
     # layers as well as the primary campaign, which can span several layers.
     try:
         record = json.loads(git(root, 'show', f'{head}:{path}'), object_pairs_hook=mel_policy.unique_object)
-        return ({RECORD.fullmatch(path)[1]} | {decision['layer'] for decision in record['changes']} |
-                {source['path'].split('/', 1)[0] for source in record['sources']})
+        layers = {decision['layer'] for decision in record['changes']}
+        paths = [source['path'] for source in record['sources']]
+        require(all(isinstance(item, str) for item in (*layers, *paths)), 'invalid evidence dependency')
+        return {RECORD.fullmatch(path)[1]} | layers | {path.split('/', 1)[0] for path in paths}
     except (KeyError, TypeError, ValueError):
         return {'ambiguous'}
 
@@ -172,6 +182,9 @@ def execute(snapshot, env, steps):
                 if runtime is None:
                     runtime = Path(temp) / 'runtime'
                     mel_policy.checkout(snapshot.root, runtime, snapshot.identity[1])
+                    staged = Snapshot(runtime, snapshot.base)
+                    require(staged.identity == snapshot.identity, 'runtime qualification snapshot differs')
+                    staged.check()
                 cwd = runtime
             print(f'RUN {step.name}: {shlex.join(step.argv)}', flush=True)
             subprocess.run(step.argv, cwd=cwd, env=env, check=True)
@@ -205,6 +218,13 @@ def run(root, env, *, force_full=False, plan_only=False):
     classified = [(c, kind(c)) for c in changed]
     evidence_languages = set().union(*(record_languages(root, head, c.path) for c, label in classified
                                        if label == 'evidence'))
+    for change, label in classified:
+        if label == 'evidence-note':
+            prefix = change.path.removeprefix('docs/')
+            for language, prefixes in (('python', ('py-mel-',)), ('ada', ('irmel-ada-', 'rfmel-ada-')),
+                                       ('rust', ('rust-ir-', 'rust-rf-'))):
+                if prefix.startswith(prefixes):
+                    evidence_languages.add(language)
     kinds = {label for _, label in classified}
     if evidence_languages - (LANGUAGES | {'native'}):
         kinds.add('ambiguous')
