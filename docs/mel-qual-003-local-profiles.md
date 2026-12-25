@@ -1,0 +1,139 @@
+# MEL-QUAL-003 — Dependency-aware local qualification (proposal)
+
+**Decision requested:** independent manual technical review before any change
+to the default developer workflow. This is an opt-in local tool, not a new
+merge gate. It grants no coverage credit or provider qualification.
+
+## Developer workflow
+
+Fetch main, reconcile it into the candidate, commit the candidate, and use a
+fresh, dedicated full-history worktree. From the new worktree root:
+
+```sh
+make -j1 plan-local-qualification
+make -j1 qualify-local MEL_POLICY_WORKERS=2
+```
+
+Use `make -j1 qualify-local-full MEL_POLICY_WORKERS=2` to force full local
+qualification. Omitting the worker setting retains the existing sequential
+default. The two-worker option affects only the full MEL policy regressions;
+it does not parallelize Make or change the Python test suite. `MEL_BASE`
+defaults to the fetched `origin/main`; a different integrated commit can be
+used for a **full** historical diagnostic, not to shrink the targeted diff.
+Do not use Make dry-run, touch, ignore-error, or skip options for evidence.
+
+`PLAN_ONLY` is not an execution result. Both execution modes print the exact
+base/head/tree, classified paths, required command list, and each command's
+start/result. The terminal outcome is one of:
+
+- `LOCAL_TARGETED_PASS` — only the named targeted profile passed.
+- `LOCAL_FULL_QUALIFIED` — the complete local campaign below passed.
+- `QUALIFICATION_FAILED` — no local pass; retain the failing command and log.
+
+Both local pass modes also report `HOSTED_CI_PENDING`. This means that the
+caller must consult and satisfy the independent hosted checks on the exact PR
+revision; the tool does not query GitHub, infer an approval, or set a check
+conclusion. An interrupted process without a terminal success is not a pass.
+
+The source worktree retains the 12 delta and coverage report files under
+`build/`. Keep logs outside it. A second run requires a fresh worktree (or
+removing the prior outputs from the dedicated worktree); a partial run can
+leave outputs which are not evidence of success. Native/mock, Ada and Rust
+builds run in a disposable checkout of the same commit, without reusing a
+previous local success or copying artifacts from another source tree. Save
+stdout/stderr with the commit identity and terminal status in delivery notes.
+For uncommitted iteration, use existing focused targets such as `make
+test-python` in the development checkout and label them diagnostic runs.
+
+## Profile and dependency rules
+
+Every profile checks Git diff whitespace and performs strict current coverage
+validation, a history-aware delta against the pinned base, and verification
+of the generated reports. Existing prerequisite targets supply the checks;
+no validator, report, test selection inside an existing suite, historical
+input, or hosted workflow is changed.
+
+| Profile | Additional mandatory local work |
+| --- | --- |
+| Documentation | Final newlines, source/deployment-boundary integrity, and all `test-docs-ci` controls. Only narrowly recognized prose and existing Python guide pages qualify; arbitrary paths under `docs/` do not. |
+| Coverage evidence | `qualify-policy`, with the full existing IR/MEL, historical, documentation and remaining policy controls. Append-only records and existing task-note edits without language changes need no native or language runtime build. |
+| Python | Documentation-profile checks plus `test-python`: rebuild the native test facade and mock providers, execute the native CTest inventory and all Python tests (including compiled C ABI probes), then compile the Python package. Python reference, publication, and example policy controls remain in `test-docs-ci`. |
+| Ada | Documentation-profile checks, `check-ada-format`, `test-ada` against production and mock/test-native prerequisites, and the Ada annotation check for changed `ada/src/*.ads`, pinned to the same base. Run `make format-ada` before committing changed Ada sources. |
+| Rust | Documentation-profile checks, production native build and `test-rust` (includes `test-native`), workspace `cargo check`, Clippy with warnings denied, and formatting check. |
+| Shared validation infrastructure | Full local: consolidated `qualify-policy`, the profile regression controls, build-tree isolation, Ada/Python/Rust qualification, including their formatting, lint, compile and ABI checks as applicable. |
+| Native implementation or shared ABI | Same full local campaign, including downstream tests against fresh native artifacts. Native mocks, vendored headers and build rules count as native inputs. |
+
+A single known language absorbs accompanying documentation and append-only
+coverage records for that language, rather than escalating just because there
+are multiple kinds of file. Record classification considers decision layers
+and the roots of cited source checkpoints as well as the record's directory;
+unrecognized or cross-language dependencies escalate. A local Python/Rust C
+ABI *probe* is distinct from a shared ABI change under `native/`. Recognized
+task notes modified in place count as evidence rather than plain prose.
+
+Shared validator/tools/fixtures, CI and Makefile changes, multiple language
+implementations, changes to previous evidence records, library or build
+manifests, unrecognized paths, and ambiguous modes, source deletions or moves
+select full. An empty change set also selects full. The classifier examines
+the complete base-to-HEAD changes (moves are delete plus add); it never simply
+trusts an author's requested language. A stale, divergent, shallow, dirty,
+unverifiable or actively changing checkout cannot report a targeted pass.
+`origin/main` means the locally fetched ref; this tool does not contact the
+network to establish freshness. The review must still assess dependency and
+semantic fidelity; path classification is not a compiler call graph.
+
+Full local qualification is not CI parity. The Bootstrap aggregate `policy`
+and its exact attempt inventory, strict current/delta/report, IR, MEL and
+control jobs; GCC/Clang Debug/Release native matrix and build-tree isolation;
+Ada, Rust and Python jobs; and the separate **Ada, Rust and Python API
+Documentation** build remain required as before. Main-only deploy/live checks,
+and existing non-deploying docs workflows on their push/manual/scheduled
+triggers, are unchanged. No branch settings were altered. This pilot does not
+replace pinned documentation builds, real provider, sanitizer, architecture
+matrix or hardware campaigns. A fresh native build may dominate the targeted
+latency; the tool does not add cache attestations or change concurrency limits.
+
+## Benchmark method
+
+Fetched `origin/main` was `e77a6912f484b4d87d4100c2b557d112f7c0a717`
+(MEL-CI-003, #397), with `23c9de14d04c8d8dc27cf49da42ffb6b14b2e228`
+(MEL-QUAL-002, #398) verified as an ancestor. The clean-main baseline uses
+`MEL_POLICY_WORKERS=2 make -j1 qualify-policy`, then one serial Make call for
+build-tree isolation, Ada format and tests, Python tests and Rust tests,
+followed by Rust check, Clippy and format checks. The paired full trials use
+the explicit full entry point, not the obsolete sequential policy baseline.
+
+The timing pairs use the exact changes from the first-parent diffs of #365
+(`9b078ec6`) and #376 (`8901d8ae`). In private repositories, reverse each
+change against refreshed main plus the driver, commit a counterfactual base,
+and reapply the unmodified diff. The base-to-candidate raw status, modes and
+blob IDs match the originals exactly; both candidates have the same tree
+as the measured driver revision `88235918`. Both arms of a pair check the
+same base and candidate, with the current validators, fixture inventory,
+native code and two-worker execution. These are performance fixtures, not
+rewritten project history and not new coverage decisions. The direct #365
+historical replay failed as expected on the old CMake lineage conflict;
+see [the exact-base repair](mel-coverage-003-cmake-lineage-repair.md). That
+failure is **not** a performance sample. The original #357 diff (`63ea7b2c`)
+was used as a selector-only negative control: `native/tests/mock_provider.cpp`
+selects full, and planning prints no local success status.
+
+Wall clock is monotonic elapsed time. CPU seconds are cgroup `cpu.stat`
+usage time for all descendants. Aggregate peak is cgroup v2 `memory.peak`,
+including charged page cache and kernel memory, not per-process peak RSS.
+Trials use separate systemd user services (4 GiB maximum, no swap), clean
+checkouts, GCC 14.2, Python 3.13.5, Git 2.47.3, Make 4.4.1 and Linux 6.12
+on a 32-logical-CPU Ryzen 9 7945HX workstation. Runs overlap and the host is
+shared; caches were not flushed. Treat the wall-time comparison as observed
+developer latency, not as a reproducible speed guarantee or hosted estimate.
+
+## Recommended adoption
+
+Keep the default gates unchanged until independent review of the classification
+boundaries and measurements. Use the targeted Python profile for a committed
+edit/test/qualification cycle when the printed diff is confined to the
+Python dependency set. Request full qualification on mixed or uncertain work
+and for changes to this policy itself. As the next Python work, batch related
+representation audits with a shared validation profile, preserving separate
+inventory evidence and assertions for each representation; do not start
+another qualification infrastructure task as part of that batch.
