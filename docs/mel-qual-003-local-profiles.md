@@ -137,14 +137,17 @@ on a 32-logical-CPU Ryzen 9 7945HX workstation. Runs overlap and the host is
 shared; caches were not flushed. Treat the wall-time comparison as observed
 developer latency, not as a reproducible speed guarantee or hosted estimate.
 
-### First trial outcomes
+### Measured outcomes
 
 | Fixture / local campaign | Elapsed (s) | CPU (s) | Aggregate peak (MiB) | Outcome |
 | --- | ---: | ---: | ---: | --- |
+| Refreshed `origin/main`, existing optimized full-local commands | 2,229.6 | 3,231.7 | 3,479.4 | All commands passed |
 | #365, exact historical tree, targeted | 16.0 | 15.7 | 78.7 | Failed strict coverage: known CMake lineage conflict; no runtime tests |
 | #376, historical tree with both prerequisite tools, targeted | 648.3 | 746.7 | 1,441.5 | `LOCAL_TARGETED_PASS` |
 | #365, refreshed-main replay, targeted | 652.9 | 756.0 | 1,461.6 | `QUALIFICATION_FAILED`: 1 Python runtime failure |
 | #376, refreshed-main replay, targeted | 656.4 | 758.8 | 1,434.8 | `QUALIFICATION_FAILED`: 2 Python runtime failures |
+| #365, refreshed-main replay, clean targeted repeat | 594.0 | 726.2 | 1,510.0 | `LOCAL_TARGETED_PASS` |
+| #376, refreshed-main replay, clean targeted repeat | 591.3 | 723.9 | 1,455.9 | `LOCAL_TARGETED_PASS` |
 
 The historical #376 pass ran 152 documentation controls, 1,653 native
 CTest cases, 1,517 Python cases including the Common ABI probes, and package
@@ -153,6 +156,10 @@ documentation controls, 1,683 passing native CTest cases and 1,520 Python
 cases. Both executed the UCI_ID and ForeignKey tests, the compiled Common ABI
 comparison and the usual strict coverage, exact-base delta and report checks.
 Neither failed arm reached package compilation or emitted a local pass.
+Clean repeats of both fixtures passed all 152 documentation, 1,683 native
+and 1,520 Python tests and package compilation with the same 12 coverage
+artifacts and no test exclusions, warnings promoted to errors as in the
+original targets, and no cgroup OOM events.
 
 Both refreshed-main trials hit `test_stacked_keepalive_throw` (the mock
 reported that it could not append a lifetime event). The #376 fixture also
@@ -164,6 +171,28 @@ main tree against the freshly compiled main test facade; that diagnostic is
 not a replacement for either complete suite. Failures stay in the inventory;
 no test or mock was patched, skipped or reclassified. Do not calculate
 pass-to-pass savings using a failed or interrupted run.
+
+The optimized clean-main baseline passed the entire local sequence. Its
+consolidated two-worker **policy stage** took 1,062.0 s and passed 614 tests:
+103 IR, 140 MEL (two shards of 70), and 371 remaining controls. The next step
+passed build-tree isolation (including 25 production-shutdown scenarios),
+Ada formatting and mock tests, another 103 IR audit cases in `test-ada`,
+1,683 native CTest cases plus the repeated native executions in the isolation
+control, and 1,520 Python tests and package compilation. The Rust workspace
+reported 1,226 passes (including doctests), zero failures and 22 pre-existing
+ignored cases; workspace check, Clippy and formatting also passed. No cgroup
+OOM or memory-limit events occurred. These are local checks, not CI results.
+
+Relative to that **refreshed-main** baseline, the successful Python repeats
+were 73.4–73.5% shorter in wall time (about 27 minutes), used 77.5–77.6% less
+CPU time and had 56.6–58.2% lower aggregate peak memory. This is a comparison
+against the optimized main baseline, not a claim that the different profiles
+execute the same total test inventory. Both refreshed-main historical replay
+full arms also passed the consolidated policy stage. Their 12 coverage artifacts match the
+corresponding targeted arm byte for byte. Clean main and the proposal's
+coverage-only runs also match byte for byte, with no delta events. This
+confirms the coverage work retained in the Python profile; it does not grant
+a passing Python runtime result for the failed trials.
 
 The profile regression controls pass (`python3 -B -W error
 scripts/test_local_qualification.py`). Final-newline, source integrity and
