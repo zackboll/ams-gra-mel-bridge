@@ -10,7 +10,7 @@ deployment, or qualify hardware. No production or companion source changed.
 
 | Profile | Agreement | SDK-free evidence |
 |---|---|---|
-| Mono8 | Tight unsigned octets | 062/064 synthetic witness; unchanged |
+| Mono8 | Tight unsigned octets | 062/064 synthetic witness rerun on this pin |
 | Mono10 / Mono14 | Explicit unsigned 10/14-in-16 | Bridge mock only; not admitted by the pinned companion |
 | Mono12 | Explicit little-endian, LSB-aligned 12-in-16 | `integers`: product 200, 064 regression |
 | **A: Mono16 + Mono16** | Two unsigned little-endian, full-width agreements | `mono-pair` / `mono-pair-reversed`: 300 + 301 |
@@ -175,7 +175,77 @@ ctest --test-dir "$q/provider-sanitized" --output-on-failure \
   -R '^(provider_multistream|provider_deployment_image_agreements|pixel_representation_contract)$'
 ctest --test-dir "$q/bridge-sanitized" --output-on-failure \
   -R '^ir_(stream_contract|float32_contract|frame_release_result|frame_storage_bounds_)'
+mkdir -p "$q/fixture-sanitized"
+fixture -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer \
+  -L"$q/provider-sanitized" "-Wl,-rpath,$q/provider-sanitized" \
+  -o "$q/fixture-sanitized/libgige_image_profiles.so"
+for mode in $positive $negative; do
+  timeout 30 env LD_PRELOAD="$(c++ -print-file-name=libasan.so)" \
+    LD_LIBRARY_PATH="$q/fixture-sanitized:$q/bridge-sanitized/lib" \
+    "$example" "$q/fixture-sanitized/libgige_image_profiles.so" "$mode"
+done
 ```
+
+For the existing Ada regressions, use the same `gprbuild` command without
+`-largs`, and build `ams_mel_ir_<name>_example.adb` for `float32`, `unpacked`,
+`channel_lifecycle`, `frame_storage_bounds`, `release_result`, `image_buffer`
+and `automatic_release`. Pass the separate mock DSO
+`$bridge/native/build-tests/test-providers/libmock_ir_provider.so` to each.
+For `automatic_release` use the eight modes and matching facade/failpoint
+selection in [`scripts/test_ada.sh`](../scripts/test_ada.sh). Resolve the
+production facade for the other six examples. For the existing Mono8 witness,
+build `ams_mel_ir_gige_storage_bounds_example.adb` in that same GPR project
+and pass `$q/provider/libgige_mel_provider.so` with
+`GIGE_MEL_DEPLOYMENT_CONFIG="$provider/examples/deployment.json"`.
+In the following ABI check,
+`baseline` is the absolute path of a separate checkout of the exact base.
+
+```sh
+cmake -S "$baseline/native" -B "$q/bridge-baseline" \
+  -DCMAKE_BUILD_TYPE=Release -DAMS_MEL_BUILD_TESTS=OFF
+cmake --build "$q/bridge-baseline" -j 4 --target ams_mel_c
+lib=libams_mel_c.so.0.1.0
+cmp "$q/bridge-baseline/lib/$lib" "$bridge/native/build/lib/$lib"
+nm -D --defined-only "$bridge/native/build/lib/$lib" | grep -c '@@AMS_MEL_0.1'
+readelf -d "$bridge/native/build/lib/$lib" | grep SONAME
+PYTHONPATH="$bridge/python" AMS_MEL_NATIVE_LIB="$bridge/native/build/lib/$lib" \
+  python3 -m unittest discover -s "$bridge/python/tests" -p 'test_abi*.py'
+(cd "$bridge/rust" && CARGO_TARGET_DIR="$q/cargo" \
+  AMS_MEL_NATIVE_LIB_DIR="$bridge/native/build/lib" \
+  cargo test --locked --offline -j 3 -p ams-mel-sys)
+make check-ada-docs-changed
+```
+
+In a **fresh** worktree of the committed candidate with refreshed
+`origin/main`, run `MEL_BASE=origin/main make -j1 qualify-policy` (consolidated
+IR/MEL coverage controls, strict current-tree validation, policy controls,
+exact-base delta and verified reports). The shorter exact-tree replay for an
+evidence-only documentation commit is `MEL_BASE=origin/main make -j1
+qualify-mel-api-coverage`. Neither command uses the runtime build directories.
+
+## Local qualification results
+
+| Check | Result |
+|---|---|
+| Compiled public Ada / pinned recording factory | 12/12 modes on the first run (eight delivery, four provider rejections); 35/35 further runs of the seven matrix modes. No provider drops, rejected payloads, callback or receiver failures in positive modes. |
+| Real-provider Buffer debugger oracle | 8/8 first run. Seven bounds windows and eight returns per pair; three/four for the singleton; six/eight for `integers`. No address, size or release calls during bounds queries. A changed mixed-case expected order with the same total and per-product counts failed as intended. |
+| Native C11 and companion contract checks | 116/116 focused bridge tests and 4/4 companion tests. |
+| Focused GCC ASan+UBSan with leak detection | 13/13 bridge and 3/3 provider native tests; 12/12 witness modes with the C++ fixture, provider and facade instrumented. The Ada executable was not ASan-instrumented; it used the instrumented DSOs with the ASan runtime preloaded. No full sanitizer campaign was repeated. |
+| Existing compiled Ada examples | 15/15: Float32, unpacked, Image lifecycle, bounds, explicit release, application Image Buffer, eight automatic release modes, and SDK-free synthetic Mono8. |
+| ABI checks | 98 Python ABI tests and 75 Rust sys tests passed. Release production bridge DSO byte-identical to exact main (SHA-256 `8c655d1747a96ca7e32c7431be8151dc1e69f807cf84d54905aa628fd808b7d0`); **405** `AMS_MEL_0.1` exports and SONAME `libams_mel_c.so.0`, zero delta. Companion Release DSO SHA-256 `ad56a7c131331368d0da76018a7c64f405563a7c5c787eebee912072a19d2f8a`. |
+| Source controls | Pinned `make format-ada` and `make check-ada-format`, `make check-ada-docs-changed` (no changed public declarations), dependency/workflow integrity, final newlines, and `git diff --check` passed. |
+| Strict integrated coverage and exact-main history delta | `make check-mel-api-coverage-current` and `MEL_BASE=origin/main make check-mel-api-coverage-delta` passed. One source-only record; zero declaration, denominator, exclusion, status, qualification, or limitation changes. |
+
+First-attempt logs and `.done` exit-status markers are retained separately in
+`/home/zboll/git/ams-irmel-ada-065-evidence` on the qualification host. The first
+native CTest invocation over-selected lifecycle/registration cases (266
+selected, 209 passed, 57 not run because the lifecycle target was not built).
+The recorded 116-case run builds that target and selects the relevant cases.
+The first formatter command exceeded the caller's 30-second tool timeout;
+running the same pinned targets in a logged background job completed. The
+first documentation source check found missing final newlines in the two new
+evidence files; the next run after fixing them passed. No first-attempt
+witness, debugger, or sanitizer failure was discarded.
 
 ## Coverage and remaining upstream dependencies
 
