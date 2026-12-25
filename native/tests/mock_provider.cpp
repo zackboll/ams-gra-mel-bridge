@@ -3931,18 +3931,20 @@ private:
             if (scenario_ == "unsupported-bayer") format = irmel::PixelFormat::Bayer;
             if (scenario_ == "unsupported-bands") bands = 2U;
             if (scenario_ == "unsupported-format") format = irmel::PixelFormat::RGB;
+            // Construct the flag vector once. Replacing it via setFlags's
+            // vector copy triggers GCC 14's -O1 TSan overread diagnostic.
+            const auto image_flag = id == 1U && scenario_ == "malformed-image-flag"
+                ? static_cast<irmel::ImageFlag>(99U) : irmel::ImageFlag::StareSnapshot;
             irmel::FrameHeader header{std::chrono::nanoseconds{1'000'000 + id},
                 std::chrono::nanoseconds{20'000 + id}, width, height, bpp, bands,
                 0.25, 0.125, {}, format, id, 2U, 4U, irmel::ImageType::Staring,
-                irmel::ImageFlip::Horizontal, {irmel::ImageFlag::StareSnapshot},
+                irmel::ImageFlip::Horizontal, {image_flag},
                 0.5, -0.25, 7U, 9U, {}, {}, 3U};
             if (scenario_ == "full-frame-rich") header = rich_frame_header();
             if (id == 1U && scenario_ == "malformed-image-type")
                 header.setImageType(static_cast<irmel::ImageType>(99U));
             if (id == 1U && scenario_ == "malformed-image-flip")
                 header.setImageFlip(static_cast<irmel::ImageFlip>(99U));
-            if (id == 1U && scenario_ == "malformed-image-flag")
-                header.setFlags({static_cast<irmel::ImageFlag>(99U)});
             if (id == 1U && scenario_ == "malformed-coordinate") {
                 irmel::SensorNavState bad;
                 bad.setCoordinateSystem(static_cast<irmel::CoordinateSystemType>(99U));
