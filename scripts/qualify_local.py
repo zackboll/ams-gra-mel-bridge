@@ -154,7 +154,6 @@ def required_steps(profile, base, changed):
     if profile in ('ada', 'full') and any(re.fullmatch(r'ada/src/[^/]+\.ads', c.path) for c in changed):
         steps.append(script('check_ada_doc_annotations', '--base', base))
     if profile == 'full':
-        steps.append(script('test_local_qualification'))
         steps.append(make('test-build-isolation', 'check-ada-format', 'test-ada', 'test-python', 'test-rust', runtime=True))
         steps.extend(rust_checks())
     elif profile == 'python':

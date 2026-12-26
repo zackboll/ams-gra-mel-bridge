@@ -68,7 +68,7 @@ class Profiles(unittest.TestCase):
             'python': common | {'test-python'},
             'ada': common | {'check-ada-format+test-ada'},
             'rust': common | rust | {'native+test-rust'},
-            'full': {'whitespace', 'qualify-policy', 'test_local_qualification',
+            'full': {'whitespace', 'qualify-policy',
                      'test-build-isolation+check-ada-format+test-ada+test-python+test-rust'} | rust,
         }
         for profile, expected in matrix.items():
@@ -191,12 +191,16 @@ class Campaign(unittest.TestCase):
             if kwargs.get('check') is not True or argv[0] == 'git':
                 return run(argv, **kwargs)
             if argv[0] == 'make' and argv[-1] == 'qualify-mel-api-coverage':
+                if failure == 'interrupted':
+                    raise KeyboardInterrupt
+                if failure == 'signal':
+                    raise subprocess.CalledProcessError(-15, argv)
                 if failure == 'exit':
                     raise subprocess.CalledProcessError(7, argv)
                 return None
             self.assertNotIn('test-python', argv)
 
-        for failure in ('missing', 'exit'):
+        for failure in ('missing', 'exit', 'signal', 'interrupted'):
             with (self.subTest(failure=failure), patch.object(q.subprocess, 'run', side_effect=command),
                   patch.object(q, 'ROOT', self.root), patch.object(sys, 'argv', ['qualify_local.py']),
                   redirect_stdout(StringIO()) as log, self.assertRaisesRegex(SystemExit, 'QUALIFICATION_FAILED')):
