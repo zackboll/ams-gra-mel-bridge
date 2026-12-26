@@ -22,6 +22,16 @@ qualify-policy:
 qualify-mel-api-coverage:
 	@python3 -B scripts/qualify_mel_coverage.py
 
+.PHONY: qualify-local qualify-local-full plan-local-qualification
+qualify-local:
+	@python3 -B scripts/qualify_local.py
+
+qualify-local-full:
+	@python3 -B scripts/qualify_local.py --full
+
+plan-local-qualification:
+	@python3 -B scripts/qualify_local.py --plan
+
 .PHONY: test-docs-ci docs
 .PHONY: check-ada-docs-changed
 check-ada-docs-changed:
@@ -62,6 +72,9 @@ help:
 	  'make generate-mel-api-coverage Regenerate reports from verified evidence' \
 	  'make test-mel-api-coverage Exercise MEL coverage regression controls' \
 	  'make test-policy [MEL_POLICY_WORKERS=2] Run local policy qualification (2 workers require a clean checkout)' \
+	  'make qualify-local Opt-in qualification selected from the clean committed diff to origin/main' \
+	  'make qualify-local-full Force the full local campaign (not hosted qualification)' \
+	  'make plan-local-qualification Show the local profile and checks without running them' \
 	  'make check-mel-api-coverage-delta MEL_BASE=<commit> Check integration against merged inventory' \
 	  'make format-ada       Format Ada crate sources with GNATformat' \
 	  'make check-ada-format Verify Ada crate sources are GNATformat-clean' \
