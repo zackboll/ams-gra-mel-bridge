@@ -14,15 +14,17 @@ import mel_native_scopes
 
 
 COMPOSABLE = {
-    'native/CMakeLists.txt': mel_cmake_scopes.blocks,
+    mel_cmake_scopes.PATH: mel_cmake_scopes.blocks,
     'native/tests/mock_provider.cpp': mel_native_scopes.mock_blocks,
     'native/include/ams_mel/abi.h': mel_native_scopes.abi_blocks,
     mel_ada_declarations.PATH: mel_ada_declarations.blocks,
 }
 
 
-def scoped_parts(path, text):
+def scoped_parts(path, text, *, read=None):
     try:
+        if path == mel_cmake_scopes.PATH:
+            text = mel_cmake_scopes.registration_source(text, read)
         return COMPOSABLE[path](text)
     except (mel_cmake_scopes.Unsupported, mel_native_scopes.Unsupported) as error:
         raise ValueError(f'cannot extract composable evidence for {path}: {error}') from error
@@ -307,7 +309,7 @@ def parts(path, text, historical=False):
         return {'file': [((), text)]}
 
 
-def fragments(path, text):
+def fragments(path, text, *, read=None):
     # Only actual source, never synthetic owner labels, can witness a probe.
     result = parts(path, text)
     if path in COMPOSABLE:
@@ -316,7 +318,7 @@ def fragments(path, text):
         # digest fallback for an adopted path.
         result.setdefault('file', [((), text)])
         try:
-            result.update(scoped_parts(path, text))
+            result.update(scoped_parts(path, text, read=read))
         except ValueError:
             pass  # The pinned scoped validator, not a fragment lookup, fails closed.
     return {name: '\n'.join(body for _, body in group) for name, group in result.items()}
@@ -360,7 +362,7 @@ def validate(sources, expected, replacements, retired=None):
         text = sources.read(path)
         actual = units(path, text)
         if path in COMPOSABLE and any(name not in ('file', '@context') for name in checks):
-            actual.update(hashes(scoped_parts(path, text)))
+            actual.update(hashes(scoped_parts(path, text, read=sources.read)))
         for name, digest in checks.items():
             if actual.get(name) != digest:
                 stale.append(f'{path}#{name}: {actual.get(name, "absent")}')
@@ -393,6 +395,7 @@ if __name__ == '__main__':
                                   for name in sorted(index.declarations)}, indent=2))
                 continue
             text = (ROOT / path).read_text()
-            result = hashes(scoped_parts(path, text)) if path in COMPOSABLE and not legacy else units(path, text)
+            result = (hashes(scoped_parts(path, text, read=lambda p: (ROOT / p).read_text()))
+                      if path in COMPOSABLE and not legacy else units(path, text))
             for name, digest in sorted(result.items()):
                 print(f'{path}#{name}: {digest}')

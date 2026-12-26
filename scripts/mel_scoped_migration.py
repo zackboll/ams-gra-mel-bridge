@@ -60,7 +60,7 @@ def expected(root, sources, frozen, checkpoints):
         require(frozen.pop(path, {}) == anchor['frozen'], 'unexpected frozen scopes for '+path)
         require(checkpoints.get((path, 'file')) == anchor['file_sha256'],
                 'composable source baseline does not match reviewed file: '+path)
-        actual = mel_scopes.hashes(mel_scopes.scoped_parts(path, sources.read(path)))
+        actual = mel_scopes.hashes(mel_scopes.scoped_parts(path, sources.read(path), read=sources.read))
         expected = {**anchor['units'], **{unit: digest for (p, unit), digest in checkpoints.items()
                                         if p == path and unit != 'file'}}
         missing = expected.keys() - actual.keys()

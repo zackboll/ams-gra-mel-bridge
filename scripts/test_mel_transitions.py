@@ -10,6 +10,7 @@ import unittest
 
 import check_mel_api_coverage as checker
 import mel_abi_migration as migration
+import mel_cmake_scopes as cmake_scopes
 import mel_python_abi as python_abi
 import mel_python_migration as python_migration
 import mel_changes as changes
@@ -20,7 +21,6 @@ import mel_inventory as inv
 import mel_reports as reports
 import mel_review
 import mel_rf_audit as rf
-import mel_scoped_migration as scoped_migration
 import mel_scoped_migration as scoped_migration
 from mel_inventory import ROOT, DOC, LANGS, load, sha, ir
 
@@ -131,9 +131,9 @@ class Integration(unittest.TestCase):
         (self.root / path).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / path, self.root / path)
         shutil.copyfile(ROOT / DOC / 'scopes.json', self.root / DOC / 'scopes.json')
-        extra = ((scoped_migration.FILE, *scoped_migration.read(ROOT)) if scoped_migration.PIN else ())
         for path in (migration.FILE, migration.PATH, python_migration.FILE, *python_abi.PATHS,
-                     scoped_migration.FILE, *scoped_migration.read(ROOT)):
+                     scoped_migration.FILE, *scoped_migration.read(ROOT),
+                     *cmake_scopes.REGISTRATION_PATHS):
             (self.root / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, self.root / path)
         for lang in LANGS:

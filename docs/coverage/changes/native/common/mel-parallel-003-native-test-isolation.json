@@ -1,0 +1,19 @@
+{
+  "task": "mel-parallel-003-native-test-isolation",
+  "evidence": "docs/mel-parallel-003-native-test-isolation.md",
+  "reason": "Revalidate the two fixed native registration includes while preserving all historical registration identities and both domains' test contracts.",
+  "qualification": "Source-only CMake context successor; no coverage or qualification decision. See the task note for the exact relocation proof and build comparisons.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "@cmake-context",
+      "sha256": "11741e98c8ed36c98d415f2ad16731be8c9a39e70f5100ec177ed0de5aef5758",
+      "predecessors": ["native-qa-011"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    }
+  ]
+}

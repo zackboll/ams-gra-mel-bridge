@@ -314,7 +314,8 @@ class RustEnumSpanReconstruction(unittest.TestCase):
             name = 'fixture-scoped-sibling'
             note = 'docs/'+name+'.md'
             (root / note).write_text('# Source-only sibling regression fixture\n')
-            digest = mel_scopes.hashes(mel_scopes.scoped_parts(path, source.read_text()))[unit]
+            digest = mel_scopes.hashes(mel_scopes.scoped_parts(
+                path, source.read_text(), read=mel_evidence.Sources(root).read))[unit]
             record = dict(task=name, evidence=note, reason='Independent scoped CMake test registration fixture.',
                           qualification='Lexical composition control only; no new runtime claim.', changes=[],
                           sources=[dict(path=path, unit=unit, sha256=digest, affected=[ENUM], predecessors=['baseline'])])
