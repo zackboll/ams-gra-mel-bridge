@@ -89,3 +89,15 @@ even though no native source is modified. The campaign uses
 policy worker. No native provider, hardware or CI qualification is implied.
 Elapsed time, aggregate memory and gate completion are reported from the
 dedicated campaign, not inferred from historical benchmark values.
+
+### Initial failure retained
+
+Candidate `c03b82a16006edc46792248c0c2ef7a1eb8868c5` (tree
+`81189b43a533bd6b20bcee92e12c0659028406c4`) planned the full profile, passed
+whitespace, and then stopped on the policy final-newline check. The new task
+note and `python/tests/test_ir_imaging_enums.py` lacked terminal newlines.
+The command exited 2 after 1.5 s (aggregate cgroup peak 68.4 MiB); no strict
+coverage, reports, or runtime tests ran in that attempt. The correction adds
+the missing newlines and this record; no tests, assertions or gate rules were
+altered. Original logs and identities are in
+`/tmp/py-mel-054.Aj28Af/qualification-first-failed`.

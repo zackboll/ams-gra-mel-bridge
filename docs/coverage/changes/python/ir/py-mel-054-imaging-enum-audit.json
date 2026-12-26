@@ -2867,7 +2867,7 @@
     {
       "path": "python/tests/test_ir_imaging_enums.py",
       "unit": "ImagingEnumTests.test_bad_pixel_reason_metadata_preserves_zero_and_fails_closed",
-      "sha256": "e824bad965990363a65940505668578ed9d1db4d551814af2ad6980ed8f4555c",
+      "sha256": "8c854dea5c75324bc0d82029cf1f02a71d456e791444f557e6ecc8a5ebf00683",
       "affected": [
         "ir:type:ams::iface::irmel::BadPixelReason"
       ],
