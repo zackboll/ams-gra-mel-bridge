@@ -2579,6 +2579,23 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_image_metadata_open(
     ams_mel_ir_stream *stream, size_t queue_capacity,
     ams_mel_ir_image_metadata **out_metadata, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
+enum {
+    AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST = 1,
+    AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT = 2,
+    AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER = 4,
+    AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE = 8
+};
+
+/* Uses the same owner, queue and one-shot as the legacy (all-four) open.
+ * selection is a nonempty OR of the above flags; other bits are rejected
+ * without consuming the one-shot. Only selected overloads are attempted,
+ * in legacy order. The first refusal/exception fails open without publishing
+ * an owner; any retained callbacks remain safe and inactive. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_image_metadata_open_v2(
+    ams_mel_ir_stream *stream, size_t queue_capacity, uint32_t selection,
+    ams_mel_ir_image_metadata **out_metadata, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 AMS_MEL_API ams_mel_status_t ams_mel_ir_image_metadata_receive(
     ams_mel_ir_image_metadata *metadata, uint32_t timeout_ms,
     ams_mel_ir_image_metadata_event **out_event, char *diagnostic,

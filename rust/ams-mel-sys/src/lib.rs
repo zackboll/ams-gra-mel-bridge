@@ -1020,6 +1020,10 @@ pub struct AmsMelIrC2MetadataEventV1 {
     pub channel_comms_test: AmsMelIrChannelCommsTestReportV1,
 }
 pub const AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST: u32 = 1;
+pub const AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST: u32 = 1;
+pub const AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT: u32 = 2;
+pub const AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER: u32 = 4;
+pub const AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE: u32 = 8;
 pub const AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT: u32 = 2;
 pub const AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER: u32 = 3;
 pub const AMS_MEL_IR_IMAGE_METADATA_NAVIGATION_RESPONSE: u32 = 4;
@@ -3527,6 +3531,15 @@ extern "C" {
     pub fn ams_mel_ir_image_metadata_open(
         stream: *mut AmsMelIrStream,
         queue_capacity: usize,
+        out: *mut *mut AmsMelIrImageMetadata,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_image_metadata_open_v2(
+        stream: *mut AmsMelIrStream,
+        queue_capacity: usize,
+        selection: u32,
         out: *mut *mut AmsMelIrImageMetadata,
         diagnostic: *mut c_char,
         diagnostic_capacity: usize,
