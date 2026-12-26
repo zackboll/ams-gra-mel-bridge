@@ -1,4 +1,4 @@
-"""Local-only controls for selection, execution and status boundaries."""
+"""Policy controls for local profile selection, execution and status boundaries."""
 
 from contextlib import redirect_stdout
 from io import StringIO
@@ -186,11 +186,15 @@ class Campaign(unittest.TestCase):
 
     def test_missing_outputs_and_failed_checks_never_pass(self):
         run = subprocess.run
+        attempted = []
 
         def command(argv, **kwargs):
             if kwargs.get('check') is not True or argv[0] == 'git':
                 return run(argv, **kwargs)
             if argv[0] == 'make' and argv[-1] == 'qualify-mel-api-coverage':
+                attempted.append(failure)
+                if failure == 'missing-command':
+                    raise FileNotFoundError('fixture check is unavailable')
                 if failure == 'interrupted':
                     raise KeyboardInterrupt
                 if failure == 'signal':
@@ -200,13 +204,18 @@ class Campaign(unittest.TestCase):
                 return None
             self.assertNotIn('test-python', argv)
 
-        for failure in ('missing', 'exit', 'signal', 'interrupted'):
+        failures = ('missing', 'missing-command', 'exit', 'signal', 'interrupted')
+        for failure in failures:
             with (self.subTest(failure=failure), patch.object(q.subprocess, 'run', side_effect=command),
                   patch.object(q, 'ROOT', self.root), patch.object(sys, 'argv', ['qualify_local.py']),
+                  patch.dict(os.environ, {'PATH': os.environ['PATH']}, clear=True),
                   redirect_stdout(StringIO()) as log, self.assertRaisesRegex(SystemExit, 'QUALIFICATION_FAILED')):
                 q.main()
             self.assertNotIn('LOCAL_TARGETED_PASS', log.getvalue())
             self.assertNotIn('LOCAL_FULL_QUALIFIED', log.getvalue())
+        # In a hosted shard the fixture must reach the intended failure, not
+        # pass this test merely because the local driver refuses hosted context.
+        self.assertEqual(attempted, list(failures))
 
     def test_runtime_checkout_verifies_raw_source_before_build(self):
         clone = q.mel_policy.checkout
