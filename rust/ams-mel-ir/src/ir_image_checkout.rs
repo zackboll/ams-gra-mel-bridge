@@ -5,7 +5,11 @@ use std::{ffi::c_char, fmt, ptr, ptr::NonNull};
 
 use ams_mel_sys as sys;
 
-use crate::{call_with_diagnostic, protocol, Error, ErrorKind, ImageStream};
+use crate::ir_release::decode_release_result;
+use crate::{
+    call_with_diagnostic, protocol, Error, ErrorKind, ImageStream, ReleaseCleanup, ReleaseOutcome,
+    ReleaseResult,
+};
 
 /// Cumulative, saturating diagnostics from one native snapshot.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -31,8 +35,10 @@ pub struct CheckoutReleaseError {
     pub error: Error,
     /// Exact bridge status when a native call was made.
     pub native_status: Option<i32>,
-    /// Exact numeric provider `Return`, independent of bridge status. The ABI's
-    /// `UINT32_MAX` sentinel maps to `None`, including on provider exception.
+    /// Numeric provider `Return`, independent of bridge status. The legacy
+    /// ABI cannot distinguish an absent Return from a refusal with `u32::MAX`;
+    /// both map to `None`. Use [`ImageCheckoutLease::close_with_result`] for
+    /// exact attribution.
     pub provider_return: Option<u32>,
 }
 
@@ -66,7 +72,7 @@ pub struct ImageCheckoutReceiver {
 /// This is not the registered application [`crate::HostBuffer`] and exposes no
 /// address, bytes, dimensions, header, or layout. Neither the receiver nor the
 /// public Image or Session is borrowed. An outstanding lease blocks unregister.
-/// Prefer explicit [`Self::close`] to inspect the release result. Drop is only
+/// Prefer [`Self::close_with_result`] to inspect the exact result. Drop is only
 /// a best-effort attempt; a failed release can retain the native graph permanently.
 ///
 /// ```compile_fail
@@ -270,6 +276,8 @@ impl ImageCheckoutLease {
     /// Releases the exact callback Buffer, at most once. Already closed leases
     /// succeed without a native call. Provider refusal or exception consumes the
     /// public lease and leaves the uncertain native ownership retained, not retried.
+    /// The legacy error cannot distinguish an absent Return from `u32::MAX`.
+    /// Use [`Self::close_with_result`] when exact attribution is required.
     ///
     /// # Errors
     /// Reports bridge failures and the independent provider Return. Check
@@ -281,6 +289,82 @@ impl ImageCheckoutLease {
             // storage is disjoint and valid for the synchronous call.
             unsafe { sys::ams_mel_ir_image_checkout_lease_close(slot, result, d, c, r) }
         })
+    }
+
+    /// Closes the lease at most once and reports the exact release outcome.
+    /// Refusal, exception and uncertainty are delivered as ordinary results;
+    /// none authorizes a retry. Repeated closure returns `NoOperation` without
+    /// replay. This path does not observe Image cleanup or publish an automatic
+    /// lease-finalization event.
+    ///
+    /// # Errors
+    /// Reports local rejection or inconsistent native output. Only a recognized
+    /// pre-admission rejection with untouched outputs leaves the lease open.
+    pub fn close_with_result(&mut self) -> Result<ReleaseResult, Error> {
+        self.close_recorded(|slot, result, d, c, r| {
+            // SAFETY: this is the unique lease and every output is writable
+            // call-scoped storage. Native consumes or leaves the slot untouched.
+            unsafe { sys::ams_mel_ir_image_checkout_lease_close_v1(slot, result, d, c, r) }
+        })
+    }
+
+    fn close_recorded(
+        &mut self,
+        call: impl FnOnce(
+            &mut *mut sys::AmsMelIrImageCheckoutLease,
+            &mut sys::AmsMelIrReleaseResultV1,
+            *mut c_char,
+            usize,
+            *mut usize,
+        ) -> i32,
+    ) -> Result<ReleaseResult, Error> {
+        let Some(original) = self.handle.take() else {
+            return Ok(ReleaseResult {
+                outcome: ReleaseOutcome::NoOperation,
+                image_cleanup: ReleaseCleanup::NotObserved,
+            });
+        };
+        let mut output = original.as_ptr();
+        // A deliberately invalid tag distinguishes untouched storage from a
+        // real record. Presence, not a sentinel in Return, determines meaning.
+        let mut result = sys::AmsMelIrReleaseResultV1 {
+            release_kind: u32::MAX,
+            ..Default::default()
+        };
+        let mut status = sys::AMS_MEL_OK;
+        let diagnostic = call_with_diagnostic(|d, c, r| {
+            status = call(&mut output, &mut result, d, c, r);
+            status
+        });
+        match status {
+            sys::AMS_MEL_OK if output.is_null() => {
+                diagnostic?;
+                let result = decode_release_result(result)?;
+                if result.image_cleanup != ReleaseCleanup::NotObserved
+                    || result.outcome == ReleaseOutcome::NoOperation
+                {
+                    return Err(protocol("inconsistent result for a live checkout release"));
+                }
+                Ok(result)
+            }
+            sys::AMS_MEL_INVALID_ARGUMENT | sys::AMS_MEL_INTERNAL_ERROR
+                if output == original.as_ptr()
+                    && result.release_kind == u32::MAX
+                    && result.has_provider_return == 0
+                    && result.provider_return == 0
+                    && result.image_cleanup == 0 =>
+            {
+                // Only a local ABI rejection can leave both outputs unchanged.
+                // Restore the original, never a replacement, even if the
+                // diagnostic itself was malformed.
+                self.handle = Some(original);
+                diagnostic?;
+                Err(protocol("checkout rejection lacked an error status"))
+            }
+            _ => Err(protocol(
+                "checkout release returned inconsistent status or ownership",
+            )),
+        }
     }
 
     fn close_with(
@@ -332,18 +416,10 @@ impl ImageCheckoutLease {
 impl Drop for ImageCheckoutLease {
     fn drop(&mut self) {
         if let Some(handle) = self.handle.take() {
-            let mut ignored_return = u32::MAX;
-            // SAFETY: unique validated lease and writable call-scoped Return.
-            // Drop never decodes diagnostics or revisits a consumed handle.
-            unsafe {
-                sys::ams_mel_ir_image_checkout_lease_close(
-                    &mut handle.as_ptr(),
-                    &mut ignored_return,
-                    ptr::null_mut(),
-                    0,
-                    ptr::null_mut(),
-                )
-            };
+            // SAFETY: unique validated lease. The native finalizer uses the
+            // same close helper but marks the release as automatic. Drop
+            // never retries or decodes diagnostics.
+            unsafe { sys::ams_mel_ir_image_checkout_lease_finalize_v1(&mut handle.as_ptr()) };
         }
     }
 }
@@ -620,5 +696,158 @@ mod tests {
         receiver
             .close_with(|_, _, _, _| panic!("attempted another drain"))
             .unwrap();
+    }
+
+    #[test]
+    fn typed_close_validates_delivery_and_ownership_together() {
+        let original = NonNull::dangling();
+        let cleared = ptr::null_mut();
+        let success = sys::AmsMelIrReleaseResultV1 {
+            release_kind: sys::AMS_MEL_IR_RELEASE_SUCCEEDED,
+            has_provider_return: 1,
+            ..Default::default()
+        };
+        let cleanup = sys::AmsMelIrReleaseResultV1 {
+            image_cleanup: sys::AMS_MEL_IR_RELEASE_CLEANUP_DEFERRED,
+            ..success
+        };
+        let no_operation = sys::AmsMelIrReleaseResultV1::default();
+        let bad_return = sys::AmsMelIrReleaseResultV1 {
+            provider_return: 1,
+            ..success
+        };
+        let ok = sys::AMS_MEL_OK;
+        let invalid = sys::AMS_MEL_INVALID_ARGUMENT;
+        let internal = sys::AMS_MEL_INTERNAL_ERROR;
+        let protocol = ErrorKind::ProtocolInconsistency;
+        for (output, status, record, message, expected, open) in [
+            (
+                cleared,
+                ok,
+                Some(success),
+                &b"\0"[..],
+                Ok(ReleaseOutcome::Released),
+                false,
+            ),
+            (
+                cleared,
+                ok,
+                Some(no_operation),
+                &b"\0"[..],
+                Err(protocol.clone()),
+                false,
+            ),
+            (
+                cleared,
+                ok,
+                Some(cleanup),
+                &b"\0"[..],
+                Err(protocol.clone()),
+                false,
+            ),
+            (
+                cleared,
+                ok,
+                Some(bad_return),
+                &b"\0"[..],
+                Err(protocol.clone()),
+                false,
+            ),
+            (cleared, ok, None, &b"\0"[..], Err(protocol.clone()), false),
+            (
+                cleared,
+                ok,
+                Some(success),
+                &b"\xff\0"[..],
+                Err(ErrorKind::InvalidUtf8),
+                false,
+            ),
+            (
+                original.as_ptr(),
+                ok,
+                Some(success),
+                &b"\0"[..],
+                Err(protocol.clone()),
+                false,
+            ),
+            (
+                original.as_ptr(),
+                invalid,
+                None,
+                &b"invalid\0"[..],
+                Err(ErrorKind::InvalidArgument),
+                true,
+            ),
+            (
+                original.as_ptr(),
+                internal,
+                None,
+                &b"internal\0"[..],
+                Err(ErrorKind::InternalError),
+                true,
+            ),
+            (
+                original.as_ptr(),
+                invalid,
+                Some(no_operation),
+                &b"invalid\0"[..],
+                Err(protocol.clone()),
+                false,
+            ),
+            (
+                cleared,
+                invalid,
+                None,
+                &b"invalid\0"[..],
+                Err(protocol.clone()),
+                false,
+            ),
+            (
+                original.as_ptr(),
+                sys::AMS_MEL_PROVIDER_FAILED,
+                None,
+                &b"failed\0"[..],
+                Err(protocol.clone()),
+                false,
+            ),
+            (
+                ptr::without_provenance_mut(8),
+                invalid,
+                None,
+                &b"invalid\0"[..],
+                Err(protocol),
+                false,
+            ),
+        ] {
+            // A fabricated pointer is used only in the seam, never in Drop.
+            let mut lease = std::mem::ManuallyDrop::new(ImageCheckoutLease {
+                handle: Some(original),
+            });
+            let result = lease.close_recorded(|slot, result, d, c, r| {
+                assert_eq!(*slot, original.as_ptr());
+                *slot = output;
+                if let Some(record) = record {
+                    *result = record;
+                }
+                write_diagnostic(d, c, r, message);
+                status
+            });
+            assert_eq!(
+                result
+                    .map(|result| result.outcome)
+                    .map_err(|err| err.kind().clone()),
+                expected
+            );
+            assert_eq!(lease.is_open(), open);
+            if !open {
+                assert_eq!(
+                    lease
+                        .close_recorded(|_, _, _, _, _| panic!("release replayed"))
+                        .unwrap()
+                        .outcome,
+                    ReleaseOutcome::NoOperation
+                );
+            }
+        }
     }
 }

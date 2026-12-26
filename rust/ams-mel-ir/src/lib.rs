@@ -175,6 +175,12 @@ mod metadata_owner;
 pub use ir_image_checkout::{
     CheckoutReleaseError, ImageCheckoutCounters, ImageCheckoutLease, ImageCheckoutReceiver,
 };
+mod ir_image_release;
+pub use ir_image_release::{
+    ImageReleaseEvent, ImageReleaseObserver, ImageReleasePoll, ImageReleaseReason,
+};
+mod ir_release;
+pub use ir_release::{ReleaseCleanup, ReleaseOutcome, ReleaseResult};
 mod ir_image_metadata;
 mod ir_los_quaternion;
 mod ir_navigation;
