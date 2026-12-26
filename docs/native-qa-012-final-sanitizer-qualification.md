@@ -436,8 +436,8 @@ systemd-run --user --unit=native-qa-012-replay --property=Type=exec \
 
 Once the matrix artifacts exist, the shutdown gate is reproducible with the
 existing launcher and standalone witness (copied into the evidence directory,
-with hashes recorded there). Use a fresh shutdown output directory and the
-same systemd resource limits:
+with hashes recorded there). Use a new shutdown output path under an existing
+parent and the same systemd resource limits:
 
 ```bash
 bash "$root/native/scripts/qualify-native-shutdown.sh" \
@@ -445,8 +445,13 @@ bash "$root/native/scripts/qualify-native-shutdown.sh" \
   "$q/nopidfd" "$q/pidfd-probe.c"
 ```
 
-Use the same evidence location to resume an interrupted invocation with the
-same inputs. Completed lanes are checksum-verified and not rerun; a command
+The shutdown runner is **not resumable**: it rejects any existing output path,
+even an empty directory, without replacing its evidence. Keep interrupted and
+completed output untouched. See [QA-012-R1](native-qa-012-r1-runner-evidence-integrity.md).
+
+For the **matrix runner only**, use the same evidence location to resume an
+interrupted invocation with the same inputs. Completed lanes are
+checksum-verified and not rerun; a command
 interrupted while CTest was in progress keeps its partial attempt. If CTest
 completed but finishing the seal did not, validate the original CTest evidence
 before considering another execution. Use a distinct attempt for any later

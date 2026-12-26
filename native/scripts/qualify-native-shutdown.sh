@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # QA-012 tests-disabled shutdown and ABI checks; uses matrix mock DSOs.
+# One run per output directory; shutdown qualification is not resumable.
 set -euo pipefail
 src=${1:?frozen main worktree required}
 candidate=${2:?candidate worktree required}
@@ -8,25 +9,12 @@ out=${4:?new shutdown output directory required}
 launcher=${5:?path to the established nopidfd launcher required}
 pidfd_source=${6:?path to the standalone pidfd probe source required}
 validator=$(dirname -- "$(realpath -- "$0")")/validate-sanitizer-results.py
-mkdir -p -- "$out"
 export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
 unset LD_LIBRARY_PATH LD_RUN_PATH LD_PRELOAD CC CXX CFLAGS CXXFLAGS LDFLAGS ASAN_OPTIONS LSAN_OPTIONS UBSAN_OPTIONS TSAN_OPTIONS
-trap 'exit 143' TERM
 
 run() {
     local name=$1 rc=0
     shift
-    if [[ -f $out/$name.status ]]; then
-        read -r rc <"$out/$name.status"
-        printf '%s retained rc=%s\n' "$name" "$rc"
-        return "$rc"
-    fi
-    if [[ -e $out/$name.log ]]; then
-        mv -- "$out/$name.log" "$(mktemp "$out/$name.interrupted.XXXXXX.log")"
-        if [[ -f $out/$name.xml ]]; then
-            mv -- "$out/$name.xml" "$(mktemp "$out/$name.interrupted.XXXXXX.xml")"
-        fi
-    fi
     { printf 'Command:'; printf ' %q' "$@"; printf '\n'; "$@"; } >"$out/$name.log" 2>&1 || rc=$?
     printf '%s\n' "$rc" >"$out/$name.status.tmp"
     mv -- "$out/$name.status.tmp" "$out/$name.status"
@@ -79,9 +67,7 @@ test_production() {
     fi
     run "$trial" "${command[@]}" ctest --test-dir "$build" --no-tests=error --output-on-failure \
         --output-junit "$out/$trial.xml" -j 3 || status=$?
-    if [[ ! -f $out/$trial.LastTest.log ]]; then
-        cp -- "$build/Testing/Temporary/LastTest.log" "$out/$trial.LastTest.log" || return
-    fi
+    cp -- "$build/Testing/Temporary/LastTest.log" "$out/$trial.LastTest.log" || return
     run "$trial-validation" python3 -I "$validator" "$out/$label.inventory.json" '.*' "$out/$trial.xml" "$status" "$mode" || return
     return "$status"
 }
@@ -115,12 +101,21 @@ finish() {
     exit "$status"
 }
 
+# Claim a new directory atomically; even an empty existing one is not ours.
+if ! mkdir -- "$out"; then
+    printf 'Shutdown qualification requires a new output directory under an existing parent (not resumable): %s\n' "$out" >&2
+    exit 1
+fi
+# Lock the directory inode without creating or truncating a lock file.
+exec 9<"$out"
+if ! flock -xn 9; then
+    printf 'Cannot acquire shutdown qualification output lock: %s\n' "$out" >&2
+    exit 1
+fi
 rc=0
 trap finish EXIT
-exec 9>"$out/.lock"
-flock -n 9
+trap 'exit 143' TERM
 identity=$(source_identity)
-if [[ -f $out/identity.txt ]]; then [[ $(cat "$out/identity.txt") == "$identity" ]]; fi
 printf '%s\n' "$identity" >"$out/identity.txt"
 run production-inputs production_inputs
 run pidfd-probe-build /usr/bin/gcc-14 -std=c11 -O2 -Wall -Wextra -Werror "$pidfd_source" -o "$out/pidfd-probe"
