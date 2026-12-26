@@ -299,6 +299,12 @@ input is `d53f85bdc419a2fc5a28ad6822e8e9543be92451` (tree
   151 MEL cases; the execution log matched the single-shard plan exactly,
   with all 11 profile tests present once. All 13 original shard/aggregate
   controls passed separately, including duplicate, missing and failure cases.
+- The consolidated policy stage of `MEL_POLICY_WORKERS=2 make -j1
+  qualify-local-full` passed all 625 controls. Saved worker reports are bound
+  to the qualified commit and contain 75/76 successful tests, none skipped;
+  the aggregate CLI independently verified all 151 IDs. Their combined
+  inventory is exactly the sequential inventory, including the same 11
+  profile controls. No second explicit profile-test invocation ran.
 - With `MEL_BASE` pinned to refreshed main, standalone
   `make -j1 check-mel-api-coverage-delta` and consolidated
   `make -j1 qualify-mel-api-coverage` passed. All 12 artifacts match the
@@ -311,6 +317,25 @@ input is `d53f85bdc419a2fc5a28ad6822e8e9543be92451` (tree
   successful MEL-QUAL-003 benchmark results above are preserved, not repeated.
 - Long campaigns used detached systemd user services, with the sequential
   and full campaigns serialized. Raw evidence is under `/tmp/mel-qual-003-r1`.
+
+The full two-worker command completed with exit **0** and
+`LOCAL_FULL_QUALIFIED` on the reconciled qualification input above. It passed
+build-tree isolation, all 25 production shutdown scenarios, Ada formatting
+and the complete mock Ada suite (including the earlier failing area), all
+1,683 native cases, all 1,520 Python tests and package compilation, and the
+Rust suite (1,226 passed, 22 pre-existing ignored), workspace check, Clippy,
+and formatting. The full worktree and the independent sequential/report run
+produced identical coverage and delta outputs. The memory cgroup hit its
+4 GiB limit and reclaimed memory without OOM or a kill; no gate was skipped
+or retried by the runner. This qualification is not a new performance trial.
+Only this task note changed after that qualified commit; the base, executable
+inputs, test inventory and invoked checks are unchanged on the delivery commit.
+
+The completed logs, actual shard reports, test ID lists, report hashes and
+terminal status are retained in `/tmp/mel-qual-003-r1/review-evidence.tar.gz`.
+The older failed campaigns and timings remain in the original archive. Hosted
+qualification and independent manual re-review still apply to the delivery
+HEAD; local success does not satisfy them.
 
 ## Recommended adoption
 
