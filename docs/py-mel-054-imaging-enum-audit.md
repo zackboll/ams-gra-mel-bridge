@@ -1,0 +1,91 @@
+# PY-MEL-054 — Python IR imaging enum representation audit
+
+## Inputs and boundary
+
+- Integrated `origin/main`: `14b65ea5268e70a56915b97ce7d40ba565278a1e`
+  (tree `ad67ab0a93b81964d1a6e72688371b95f98aacb0`). MEL-QUAL-003 is integrated
+  by PR #399, merge `9fb9ea4cc7f81dfb0c4459e3dd701147af06570d`.
+- Pinned IR MEL: `8d9224519f12b44e0b28815755c56a32a28d24a0`, tree
+  `bfc72a6a2e1929db9a90c0af78328085fb0ae3ec`. The Git blobs of the vendored
+  `include/irmel/library/irmel-types/CommonIR_MEL.h` and `BandInfo.h` match
+  the pinned IR declaration inventory: `0fc9bd51b6b4b08b58be85b65cd925d7d133f3a3`
+  and `3c30530680a827040049c7e4a3460d9731957329`, respectively.
+- This change adds Python regressions and one task-owned coverage record. It
+  changes no production code, exports, acquisition support, ABI declarations,
+  validators, or hosted workflows. `BufferFlag` and PR #388 are out of scope;
+  there is no dependency on that PR.
+
+## Declaration and path decisions
+
+All six declarations use implicit consecutive ordinals and have no aliases
+or one-past-end sentinels. `Reserved13` is a real enumerator with ordinal **2**.
+The C ABI uses `uint32_t` for the enum aliases, widening upstream `BandType`
+(`uint8_t`) without narrowing the values from capabilities. The canonical
+Python classes are exported by `ams_mel.ir`; every same-named compatibility
+import from `ams_mel` resolves to the very same class. No class is exported
+by `ams_mel.common` or `ams_mel.rf`.
+
+| Upstream declaration | Exact domain and audited consumer paths | Python decision |
+|---|---|---|
+| `CommonIR_MEL.h:430` `PixelFormat` | `Mono=0`, `RGB=1`, `Bayer=2`; C `AMS_MEL_IR_PIXEL_*`. `ChannelCapability.pixel_format` preserves all three and unknown `uint32` codes, including `UINT32_MAX`. Legacy receive and both snapshot paths accept only Mono in their acquisition profiles. RGB, Bayer and multiband pixel acquisition do not follow from the vocabulary. | **Unverified → unverified** (runtime verified; coverage tooling cannot attest the inherited enum and disallows the actual `_ffi.py` converter). |
+| `BandInfo.h:15` `BandType` | `Invalid=0`, `Multiband=1`, `IR_Far=2`, `IR_Near=3`, `IR_Longwave=4`, `IR_Midwave=5`, `IR_Shortwave=6`, `Visible_White=7`, `Visible_Red=8`, `Visible_Green=9`, `Visible_Blue=10`, `UVA=11`, `UVB=12`, `UVC=13`, `UV_Vacuum=14`; C `AMS_MEL_IR_BAND_*`. Capability band conversion preserves all codes, even above `UINT8_MAX`; Image/Health NUC share a converter that accepts all 15 published members (including `Invalid`) and rejects every unpublished code, regardless of capability use. | **Unverified → unverified** (same tooling limits as `PixelFormat`). |
+| `CommonIR_MEL.h:442` `ImageFlip` | `None=0`, `Vertical=1`, `Horizontal=2`, `Both=3`; C `AMS_MEL_IR_FLIP_*`. All four codes map to the matching existing `ImageFlip` string-valued member in the legacy frame and in the shared Mono8/versioned snapshot conversion. Unpublished codes fail closed. Bytes and row/column offsets are not flipped, reordered or reinterpreted. | **Unverified → unverified** (runtime verified; coverage tooling requires a direct `IntEnum`, not this string `Enum`). |
+| `CommonIR_MEL.h:355` `ImageType` | `Staring=0`, `Scanning=1`, `Reserved13=2`; the actual C `AMS_MEL_IR_IMAGE_{STARING,SCANNING,RESERVED13}` declarations. `SnapshotImageType` carries all three; legacy `ImageType` carries only the two existing string-valued members, and legacy conversion rejects `Reserved13`. Both conversion paths reject unpublished codes. The Image/C2 `CameraCommand` send interfaces remain private raw Python bindings; the C commands accept only Staring/Scanning. | **Unverified → partial**; `Reserved13` is not qualified on legacy receive. |
+| `CommonIR_MEL.h:454` `ImageFlag` | `ScanFirst=0`, `ScanLast=1`, `StareSnapshot=2`, `StareRolling=3`; C `AMS_MEL_IR_IMAGE_FLAG_*`. Each snapshot span element maps to one `ImageFlag`, not a mask; order, repeated entries, zero and ordinal three are preserved. Invalid span elements reject the conversion. Legacy `Frame.image_flags` is a separate integer word with bits `1 << ordinal`; the word preserves presence, not order or multiplicity. | **Unverified → complete** for the published individual enum alternatives; no legacy list-fidelity claim. |
+| `CommonIR_MEL.h:92` `BadPixelReason` | The entire published domain is `Unknown=0`, C `AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN`. Metadata conversion preserves the actual enum member, unmodified row/column, tuple order, duplicates and independent reported size/count. Unpublished codes fail closed in both the native bridge and the Python converter; a rejected borrowed event is closed. | **Unverified → complete**. |
+
+The inherited `_Uint32PreservingEnum` rejects negative and above-`uint32`
+inputs rather than masking them. Closed enums reject unpublished ordinal
+values; these tests do not strengthen the existing Enum constructors'
+numeric equality/coercion semantics or the permissiveness of local dataclass
+construction. An already-populated C `uint32_t`/ctypes field cannot represent
+a value outside that width, so width violations are tested at Python enum
+construction, not assigned to an already-narrowed typed field.
+
+The exact `cabi:` names and Python `export:` / `decl:` owners are in
+`docs/coverage/changes/python/ir/py-mel-054-imaging-enum-audit.json`. The
+upstream decision IDs and facet IDs identify the exact catalog declarations;
+the vendored header checkpoints are bound to those audited blobs (no
+look-alike constants from other declarations). All six decisions supersede
+`baseline`; shared source units name their own existing predecessor tips.
+Do not treat unchanged hashes or an operation that carries an enum as proof
+of completeness. A separate infrastructure task could add audited inherited
+`IntEnum` support, exact string-enum code-to-member evidence, and recognize
+scoped capability conversion in `_ffi.py`. This task does not change those
+rules or manufacture evidence to pass them.
+
+## Regression and qualification evidence
+
+- `make -j1 generate-mel-api-coverage` on the clean integrated base passed;
+  the archived effective ledger had all six Python decisions `unverified`.
+- One development test tree: `sh native/scripts/configure-build.sh tests`
+  and `cmake --build native/build-tests --parallel 1` passed.
+- The C++20 syntax-only probe of the pinned headers against `abi.h` passed
+  with `-Wall -Wextra -Wpedantic -Werror` (30 alternative comparisons plus
+  underlying types). `git hash-object` confirmed both upstream blobs.
+- Focused `python3 -W error -m unittest -v` diagnostics on that tree passed:
+  the new `test_ir_imaging_enums` matrix; `test_image_stream.LegacyImageEnumTests`;
+  `test_abi_ir.AbiTests.test_ctypes_declarations_match_compiled_ir_header`
+  (C11, including all fifteen spectral codes, RGB/Bayer, and carrier types);
+  and `test_ir_image_metadata.ImageMetadataBoundaryTests.test_unknown_kind_and_bad_pixel_reason`.
+  A 138-test carrier run passed, covering the final legacy tests, discovery,
+  snapshot, integer representation, Float32, both NUC families and compiled
+  image metadata mocks. The C++ probe and diagnostic logs are retained in
+  `/tmp/py-mel-054.Aj28Af`.
+
+| Python representation metric | Integrated baseline | Candidate decisions |
+|---|---:|---:|
+| IR | 13 / 117 (11.11%) | 15 / 117 (12.82%) |
+| Pooled Common, IR and RF | 17 / 320 (5.31%) | 19 / 320 (5.94%) |
+
+Two complete promotions and one partial decision are proposed; three rows
+remain unverified. Neither denominators nor operation/acquisition coverage
+are intended to change. The committed-candidate qualification supplies the
+official history-aware delta, report hashes and terminal runtime outcome.
+Because this record trusts exact native header/declaration checkpoints, the
+unchanged dependency classifier is expected to require the **full** profile
+even though no native source is modified. The campaign uses
+`make -j1 plan-local-qualification` and `make -j1 qualify-local`, one MEL
+policy worker. No native provider, hardware or CI qualification is implied.
+Elapsed time, aggregate memory and gate completion are reported from the
+dedicated campaign, not inferred from historical benchmark values.

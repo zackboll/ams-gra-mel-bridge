@@ -272,10 +272,12 @@ class ImageMetadataBoundaryTests(unittest.TestCase):
     def test_unknown_kind_and_bad_pixel_reason(self):
         for kind in (0, 5, 0xFFFFFFFF):
             self.rejected(n.IrImageMetadataEventV1(kind=kind))
-        pixels = (n.IrBadPixelV1 * 1)(n.IrBadPixelV1(1, 2, 99))
-        raw = n.IrImageMetadataEventV1(kind=1)
-        raw.bad_pixel_list.pixels = n.IrBadPixelSpanV1(pixels, 1)
-        self.rejected(raw)
+        for reason in (1, 99, 0xFFFFFFFF):
+            with self.subTest(reason=reason):
+                pixels = (n.IrBadPixelV1 * 1)(n.IrBadPixelV1(1, 2, reason))
+                raw = n.IrImageMetadataEventV1(kind=n.AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST)
+                raw.bad_pixel_list.pixels = n.IrBadPixelSpanV1(pixels, 1)
+                self.rejected(raw)
 
     def test_strict_booleans(self):
         for field in ("at_speed", "in_tolerance"):

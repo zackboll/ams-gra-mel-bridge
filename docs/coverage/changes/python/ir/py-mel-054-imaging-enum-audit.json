@@ -1,0 +1,2931 @@
+{
+  "task": "py-mel-054-imaging-enum-audit",
+  "reason": "Independently audit six pinned imaging enumeration representations without changing acquisition or the ABI.",
+  "qualification": "Pinned C++20 declaration comparison, compiled C11 IR ABI and focused Python consumer/mock regression tests. No hardware or production-provider qualification.",
+  "evidence": "docs/py-mel-054-imaging-enum-audit.md",
+  "changes": [
+    {
+      "layer": "python",
+      "id": "ir:type:ams::iface::irmel::PixelFormat",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "unverified",
+        "qualification": "not_established",
+        "limit": "All three published members and unknown uint32 values are verified on capability conversion; acquisition remains Mono-only. Current Python enum evidence requires a direct IntEnum base and disallows the actual _ffi.py conversion owner; neither the runtime class nor scope is changed to fit the validator."
+      }
+    },
+    {
+      "layer": "python",
+      "id": "ir:type:ams::iface::irmel::BandType",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "unverified",
+        "qualification": "not_established",
+        "limit": "All fifteen published members including Invalid are verified on capability and NUC conversions. Capabilities preserve unknown uint32 values; NUC rejects unpublished codes. Current Python enum evidence requires a direct IntEnum base and disallows the _ffi.py capability conversion owner. The binding is unchanged."
+      }
+    },
+    {
+      "layer": "python",
+      "id": "ir:type:ams::iface::irmel::ImageFlip",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "unverified",
+        "qualification": "not_established",
+        "limit": "All four native codes are verified in legacy and snapshot conversions without altering pixel bytes or offsets; unpublished codes fail closed. The enum evidence validator requires a direct IntEnum and cannot attest this public string Enum."
+      }
+    },
+    {
+      "layer": "python",
+      "id": "ir:type:ams::iface::irmel::ImageType",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "partial",
+        "qualification": "mock_profile",
+        "limit": "Both snapshot receive paths preserve all three published alternatives, including Reserved13 (2), without interpreting it. The legacy receive path rejects Reserved13 and has no matching member; CameraCommand submission is private raw binding only.",
+        "via": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      },
+      "audit": {
+        "contract": "Snapshot and representation snapshot support all pinned ordinals; legacy Frame supports only Staring and Scanning. Both image receive conversions reject unpublished codes.",
+        "limitations": "Both snapshot receive paths preserve all three published alternatives, including Reserved13 (2), without interpreting it. The legacy receive path rejects Reserved13 and has no matching member; CameraCommand submission is private raw binding only.",
+        "operation": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "nested": [],
+        "public": "python/ams_mel/_image_snapshot.py",
+        "symbol": "SnapshotImageType",
+        "conversion": "python/ams_mel/_image_snapshot.py",
+        "test": "python/tests/test_image_stream.py",
+        "probe": "SnapshotImageType",
+        "facets": {
+          "6eff4fa472a0631889b7": {
+            "state": "represented",
+            "target": "STARING"
+          },
+          "3fa9ed181230571090f5": {
+            "state": "represented",
+            "target": "SCANNING"
+          },
+          "1896da23fa7ab5921bc2": {
+            "state": "partial",
+            "target": "RESERVED13",
+            "reason": "SnapshotImageType carries the reserved ordinal 2 as-is, but the public legacy receive path rejects it."
+          }
+        }
+      }
+    },
+    {
+      "layer": "python",
+      "id": "ir:type:ams::iface::irmel::ImageFlag",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "limit": "Completeness covers the individual published ordinals, not provider pixel capabilities. Snapshot flags are ordered and retain duplicates; unpublished ordinals are rejected. The older Frame exposes a distinct, lossy integer bitset.",
+        "via": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"
+      },
+      "audit": {
+        "contract": "All four published ordinals are represented individually in native order, including zero, ordinal three and repeats. The legacy flags word can express presence of every alternative, not ordering or multiplicity; it is not ImageFlag.",
+        "limitations": "Completeness covers the individual published ordinals, not provider pixel capabilities. Snapshot flags are ordered and retain duplicates; unpublished ordinals are rejected. The older Frame exposes a distinct, lossy integer bitset.",
+        "operation": "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "nested": [],
+        "public": "python/ams_mel/_image_snapshot.py",
+        "symbol": "ImageFlag",
+        "conversion": "python/ams_mel/_image_snapshot.py",
+        "test": "python/tests/test_image_stream.py",
+        "probe": "ImageFlag",
+        "facets": {
+          "b0e4508596508ad83ac7": {
+            "state": "represented",
+            "target": "SCAN_FIRST"
+          },
+          "763b523c38625e6b3df2": {
+            "state": "represented",
+            "target": "SCAN_LAST"
+          },
+          "5c30a6b2b1437fc650a2": {
+            "state": "represented",
+            "target": "STARE_SNAPSHOT"
+          },
+          "840083b15361d42f5712": {
+            "state": "represented",
+            "target": "STARE_ROLLING"
+          }
+        }
+      }
+    },
+    {
+      "layer": "python",
+      "id": "ir:type:ams::iface::irmel::BadPixelReason",
+      "predecessors": [
+        "baseline"
+      ],
+      "proposed": {
+        "status": "complete",
+        "qualification": "mock_profile",
+        "limit": "Only published Unknown (zero) is valid. No other reason or reserved value exists in the pinned declaration. The bridge rejects unpublished reasons; Python also fails closed on an inconsistent native view.",
+        "via": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)"
+      },
+      "audit": {
+        "contract": "Unknown is copied as the canonical enum member for every pixel, without changing row, column, ordering, duplicates or either independent reported field.",
+        "limitations": "Only published Unknown (zero) is valid. No other reason or reserved value exists in the pinned declaration. The bridge rejects unpublished reasons; Python also fails closed on an inconsistent native view.",
+        "operation": "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "nested": [],
+        "public": "python/ams_mel/_image_types.py",
+        "symbol": "BadPixelReason",
+        "conversion": "python/ams_mel/_image_convert.py",
+        "test": "python/tests/test_ir_image_metadata.py",
+        "probe": "BadPixelReason",
+        "facets": {
+          "7302e41f90c3106234fb": {
+            "state": "represented",
+            "target": "UNKNOWN"
+          }
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN",
+      "sha256": "8a762195b014e223a987bad52fc06708850ca8b0c8b949899e0504617bdae4f1",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_INVALID",
+      "sha256": "a566f581b7cc7a5a47d988f33637c0041462d3b15af52e135eba7767ef13a750",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_IR_FAR",
+      "sha256": "80e38fe4fae6458e83715a3600dec29941c4e5f9e0871f0498457b87e7992663",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_IR_LONGWAVE",
+      "sha256": "f5729a08fce71614db1a161a622d25348974bdbdfe3b847f05b9b1c8c6418e91",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_IR_MIDWAVE",
+      "sha256": "2b2b47b4f19c0b926206eda3e297d25b19231461c021493d4fb2b19cd0a18790",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_IR_NEAR",
+      "sha256": "eeb76253d3bc077daba85debefabaadcb2723368ee633b99c249699a01d11bbf",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_IR_SHORTWAVE",
+      "sha256": "a73d6cfdaf4a86a224ed1d8284670333fc8d0b9f4657c7eee9129352a9cb0935",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_MULTIBAND",
+      "sha256": "26c5d3826f9c1f00b0525b878569eb106e6e93b311c04e5c5cbf178553a0b624",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_UVA",
+      "sha256": "2af5268bd20194214302caacd8151b973a91ae662850c836e87ebd61cce70e26",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_UVB",
+      "sha256": "a701be01950a655865836f0016b926dcf933a47cf1df5e6f587592d5f608718f",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_UVC",
+      "sha256": "b77ab7c0616feb3ce37d850ae15596cd4e7878d0e2d246cd56370afe51669407",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_UV_VACUUM",
+      "sha256": "fbd91d23bf1023d5b05b1c26b4ad41b382770adfffdf20127cb2c140d3eb5015",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_VISIBLE_BLUE",
+      "sha256": "4280a7844e4c145271120a811ef2bf978959283ba0a8507b6bdba0704de24f38",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_VISIBLE_GREEN",
+      "sha256": "9f1575d8eef43679a4fb2a8aeaacbd8b8f32278824b82b703ecf29bdfb9c9233",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_VISIBLE_RED",
+      "sha256": "ee98a15f4beed2c08db145e34c2ee185a0a0519b992dbf56358d25870725f39a",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_BAND_VISIBLE_WHITE",
+      "sha256": "b81601f1085016f95fb94bf21929adde4af0a23759f121125901489520de5517",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_FLIP_BOTH",
+      "sha256": "e5b093ca9da25f5f97798774141002d661753392bd2ce11b4072d88f4aa634cb",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlip"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_FLIP_HORIZONTAL",
+      "sha256": "be8e14fb67378be6b71826a4af5f65345570a097dfab51559ba3350cbc1572d2",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlip"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_FLIP_NONE",
+      "sha256": "69bea88201fc130203e4dac18567c82ced817fb714a59b87561f3f1452a94fe1",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlip"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_FLIP_VERTICAL",
+      "sha256": "54bd6539cfdaee61899b8a1e3dcfc5512d8752bd9af71df0e6918026c7c9fe4e",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlip"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_IMAGE_FLAG_SCAN_FIRST",
+      "sha256": "26895abd903e8b814202ed1ddf9e1095f1c368574119ff5a30e2779572c1eac8",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_IMAGE_FLAG_SCAN_LAST",
+      "sha256": "1e3f92c61c7729762c3411767ce3a939fe0fd00a2eb700d859398a1eb44f0718",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_IMAGE_FLAG_STARE_ROLLING",
+      "sha256": "f6a609c0393e28236e72114f3f208878cdec12c80b10a86cbf10a84afaadee72",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_IMAGE_FLAG_STARE_SNAPSHOT",
+      "sha256": "90c1b1204989eb080a9409a7cf2b0e639daf7c2884de7e111bcdcfb1f788557b",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_IMAGE_RESERVED13",
+      "sha256": "b81c75a722ecfa97180d7cec6a8f6f4eac8b87ffbbf1e0c91c332bcfdb08c19a",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_IMAGE_SCANNING",
+      "sha256": "e3949ef5f1f7808fbf0e98ae9845730bfd28eeb3eb5faf94ec99a28a7bb0186e",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_IMAGE_STARING",
+      "sha256": "f78888452a115db338ae1182d08511c56b3cef78b96a0f53d360b8ce25ee35e3",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_PIXEL_BAYER",
+      "sha256": "487dcf9a9da482f07ce7837e299ce3da54c764c5814c8a604fe05e61bc24841a",
+      "affected": [
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_PIXEL_MONO",
+      "sha256": "132b86bea30ecf53ba95a0776f8b8814183e4192c81ef57189e9fcb4ca515a82",
+      "affected": [
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_PIXEL_RGB",
+      "sha256": "72264cea154758f1c4d73c9e0f4f90983f429e3dbfe8e9456de4200803169d44",
+      "affected": [
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_bad_pixel_list_v1",
+      "sha256": "a01805ab82c226728b2e6b1fd6af02d5bcffa1c5cbffdd7e6167c611d18a71ed",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_bad_pixel_reason_t",
+      "sha256": "3355661485b1631a47280722babb2caa8f8e51085fc1d116ca68e0572b5eb84d",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_bad_pixel_span_v1",
+      "sha256": "92979a99872443df22ffdc404d32b9b3e60e28439215202d3f74b024e57312b5",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_bad_pixel_v1",
+      "sha256": "36ec1381e22e37cd55e9cc36ed96fa038a597d136746e81c6f282c3bdc945717",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_band_info_span_v1",
+      "sha256": "0222a6ed3bcd59fb7c64ff444ce28509dbdb2096ba9f99db8cad89cb73fc76d8",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_band_info_v1",
+      "sha256": "4c3c4bca4c232b4852aae8afc0393411c553f3c7ff260a1c81462f2c750de961",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_band_type_t",
+      "sha256": "a32d497bf4d8c7637ce0d8320d7e95b4f5c797e267117264b27b5792b296fa05",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_c2_submit_camera_command",
+      "sha256": "f8e4935eeee566f760107b7107e2136ce09f965b9f3d68f41f46f537b1a30e74",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_camera_command_v1",
+      "sha256": "84dfd145278300a1de74a1bcfd0728869edd643f84613db8025da06cbd30817b",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_channel_capability_close",
+      "sha256": "0b738effb0578cf06db6b11ba22ee7b43360b762f5c7b0e9b8666f4a833f36d5",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_channel_capability_v1",
+      "sha256": "576325f46ba997aa13976f4401dbe59ffebdbd1e9cc9e59b9bb7d9a50100ffb0",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_channel_capability_view",
+      "sha256": "d4072fdaf81c1590445825852b9a0216fbfead70b86ed0f71d83337771078551",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_channel_get_capabilities",
+      "sha256": "bd05e870342273c64a4170faa95de6047781ff07feff75d85fbb3d46d2acba9a",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_frame_snapshot_close",
+      "sha256": "99103d16aa1c36e964e8d43b416a78c6426c54f125494688cbf26a249383f435",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_frame_snapshot_v1",
+      "sha256": "78b9a6b4b6189358b4cfcbf4e2a266b68de4f574c09dbb41e6247ef13e3f8364",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_frame_snapshot_view",
+      "sha256": "1e96c3ec5e98cbe36d05c94524ffb7975feb24fef7b63c0d75c8369fc5736f85",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_frame_v1",
+      "sha256": "9b3ed529bec5ce4a8e7d76bf28921067b985ea3d960b92e5e557cb9f1d2112d0",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_band_span_v1",
+      "sha256": "40d4b50b73041b8c44bef21ff40ac9a015c7fdcda7fa40399fe5fdda2061bdf5",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_band_v1",
+      "sha256": "9ab2d2c2c3d8989a642de8717a4d6c04c4cd6f2fa9bd9f7888814dc1e6aa51de",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_flag_t",
+      "sha256": "33100b8652e4862d5e460ec9548fff4ba58134a511b81b19c177df52b15feb16",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_flip_t",
+      "sha256": "ccd387aa7e51b19ed3c8235931def553d2e7896d6ffd4c9b74a4e36dbc6a5c7f",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlip"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_metadata_event_close",
+      "sha256": "41379df8ec3eb89fbb69a9c2fde22633df4c73128889a1efc081802cec6c5b7c",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_metadata_event_v1",
+      "sha256": "9a9241221d291635200db99d7c60f93461ea4c6db42eb0a9f48ade1b4b330c5e",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_metadata_event_view",
+      "sha256": "d44e13c25a52a2a4de264cb88a5ab0278abade5f6b0aeac4cf6d351993fc682a",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_metadata_open",
+      "sha256": "395be19bcbf8811ab58433303bc1655e14942c18a1cae440bbd6307273de572a",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_metadata_receive",
+      "sha256": "eccd3857d859fc770b24d3e3328b0a3e91b7366dcbbca10d2be45abecc2a1742",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_type_t",
+      "sha256": "5861e2ac53d88a273f18bd8a61349ca37c8519873f2b181306b548063209e7e3",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_nuc_event_close",
+      "sha256": "4be7d5502ecc4fa4fd6400d661c7920c97b9bcb74877f5652275e37d79f6109b",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_nuc_event_view",
+      "sha256": "4aa90ba763905f0cc599b5eccf4f74b143b816b1f8ed95a09f379e077861b8cd",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_nuc_receive",
+      "sha256": "8885e2344c673fd5359ab70085c7256fc2f752553e12c348f699afd716c586eb",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_nuc_temp_data_event_v1",
+      "sha256": "764c1fe8507cdd8e5520622f683d33eb9e32f3e1ad2c3d46037e51f01f7941d3",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_pixel_format_t",
+      "sha256": "c983ee7804f834a6584dc6915e0ba84c584abce9d6a6e6777515cd332ca04624",
+      "affected": [
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_representation_v1",
+      "sha256": "59eff3a6691697c0e371d953fe27dee8cc1c4aba99966fac74ec020a2083f894",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_stream_receive",
+      "sha256": "431e0b7eec58193d8693f62176cc7def52ef1a3ccb72af149e6d1645f5761053",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_stream_receive_snapshot",
+      "sha256": "0b985d6f4a3dfea362de2d1bde8754a03410e6508543a397ca16b2842e53fd4c",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_stream_receive_snapshot_v2",
+      "sha256": "c2751bf908a14aee2aa0cba74a600bef26de32fbb5e8f14b707e9849679186fa",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_stream_submit_camera_command",
+      "sha256": "8ce4e5d1c6c2002e6fb9acef4db080f9e62fef1273baff1c231d3f86c95ba38d",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_temp_point_span_v1",
+      "sha256": "b4568cfddf299fe98764edff1a80c1a8093ad4aaf8d51533ba46ee65b68b7f38",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_temp_point_v1",
+      "sha256": "c5d0c64ebb73782ee2860776f75912ac72eee59e61e7ff396af45410e2404b44",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_u32_span_v1",
+      "sha256": "fbaf9086b368562c7daa8beaeb35125c1620296249cff685e56c15f749142bb3",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/vendor/ir-mel/include/irmel/library/irmel-types/BandInfo.h",
+      "unit": "file",
+      "sha256": "b74bccaebf6ba96939bf18952668296159fc1fe4ede194230aaab32267b6b8ae",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "native/vendor/ir-mel/include/irmel/library/irmel-types/CommonIR_MEL.h",
+      "unit": "file",
+      "sha256": "b0a01776137dff4826430885f4583020ffa5fd921fc5a18366da58f154ace145",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_capability_from_raw",
+      "sha256": "e4eb83386117fcefdbd9df95e05e9a013feae0a0dc29a68af51214dfb249fc93",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_channel_capabilities",
+      "sha256": "e145ef2a1e0ff7d17f9acb267aa25d2b493894d527a281d0ad1a91304e214a62",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_copy_band_info",
+      "sha256": "ac847efc536b000a90f6b8371c18ccc0d7f5049f6460af898a0adc8261a2f432",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_ffi.py",
+      "unit": "_copy_image_band",
+      "sha256": "da67dae6f592efc931de32c015778ae7df64cea0fc3f55e0de97cc921e41f83c",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.receive",
+      "sha256": "64e72ac3f1b0b3a563acb533c3a4df67dc12bdca01f039b2df3d3ea6204e5808",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.receive_representation_snapshot",
+      "sha256": "4adc3690c013058ddc3ac00b501d2826468f88a3041872e5a08e198f29b31648",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "ImageStream.receive_snapshot",
+      "sha256": "9ce2ba8aed954e45f8e61e16cb01d972ac6ed135bfb3c81e60917a1d541d64e1",
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image.py",
+      "unit": "_frame_from_raw",
+      "sha256": "066b21ecb0d5536950dd5c2222439a9f0bf1a8c2b9f9d873a318d83f605f9856",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_convert.py",
+      "unit": "_event_from_raw",
+      "sha256": "5bf92cd9159d442269baa5b04fbab9dc49c653452273bf0954aff1a5a39f371d",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_convert.py",
+      "unit": "_pixel_from_raw",
+      "sha256": "6da1ee3834bbafd37fae024ec3b0196d959570b2de822bd8fb76a404113e640b",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_metadata.py",
+      "unit": "ImageMetadataStream.receive",
+      "sha256": "3fc9834ab9f62c71a22889d00afa6f77bac78f0d514ede39d87f292541067ead",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_metadata.py",
+      "unit": "_open_metadata",
+      "sha256": "12e368953fef0ca81da22c7aa0df1a810f8d1b3f3015eeb839a19929a65d0993",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "@context",
+      "sha256": "80a5d30e4e847c4849cdc75b86ff44f5d37f669862284d1f35af9e9022b588e4",
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_close_snapshot",
+      "sha256": "7434476f5c45de3ff1ef09b006fd9b8c72c7662a1a07cc479fed3e9329eef807",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_copy_representation_snapshot",
+      "sha256": "f087402b8bb89a67da48281aed00ccbca593813f9fb5a4f6a60fb972414bbec8",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_copy_snapshot",
+      "sha256": "5a59997f689f39643558ffa98970ea0367bafe3122d5bd9978ad554b8cbb9b34",
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_copy_snapshot_fields",
+      "sha256": "89e51d414657550a192c790eaa8cac1abe49bbdf54e5067abd0bbea15750448b",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_image_flag",
+      "sha256": "010bae1274c4a276f2ebf9debcfa0e569e32f866f088762d07101fe132918c74",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_receive_owned_snapshot",
+      "sha256": "7d24111fe5e124035401425438365dcdd45b29bc55c163395a62ac18c6c0b06a",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_receive_representation_snapshot",
+      "sha256": "b6826bf26805009d52d63987fcb3fb5aca18d02a69888d4b6556915cbca16d40",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_snapshot.py",
+      "unit": "_receive_snapshot",
+      "sha256": "a8b04c2685bca1275233a2956949baae636fa6c5d379064042718165c5159941",
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_image_types.py",
+      "unit": "@context",
+      "sha256": "5c6f41895d876a9857cc67b496570a97b88133431d890505ab8580b1e4aa3eba",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_common.py",
+      "unit": "decl:common.AMS_MEL_OK",
+      "sha256": "3d4700e11ec8620b9567d18af9fdca344d7afd6a58f112410839d5a4b1121fcb",
+      "dependencies": {
+        "common.AMS_MEL_OK": "cee1ea20244a8e714eaffd90fccfeb03032488256bc10894dfb714cb6326a41b"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ALIGN_FULL",
+      "sha256": "5d53268e4f4fed202f00002ff9f1b5046a94667699d0e8045661f6cd9d379e01",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ALIGN_FULL": "2a1bd18c08d22d84d414b5a303958e86abf95acc504fc40810a57b2e7ebb926f"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ALIGN_LSB",
+      "sha256": "12306eda85512968489da22721d872de42400b1a6537dca6b3426b22041fc3a7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ALIGN_LSB": "5494b26bc660c3c29b53cca09ea22b90e65b4302a57f3ad043f6e0641ab55830"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ALIGN_MSB",
+      "sha256": "9f87a6e400a5313a07e6caa3a2beef33c3dfd617d0a39bc07588ece056415477",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ALIGN_MSB": "8e678a4f4c6a66fb9004932fde98fbecda8230769b2a771d232bb557c08c35aa"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN",
+      "sha256": "c045ecd593e19dadf389d01336b66d625b8bb207a258aa8ed8b05b62a5cee959",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN": "94c66f4dbd1b95b56f0afba412ecfe2223a9e6b1f7406ccf79c9e5fe96bc7813"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_INVALID",
+      "sha256": "2d253af9b6c4bd817bc42a649a6aa9aee812dca4133c1bc26322a80f8f8154f1",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_INVALID": "799c4b1688433c0fa90fe10ac6ccfd4fac3fc678670fb94147d8efdefb7523e4"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_IR_FAR",
+      "sha256": "a74a0b1df77fd2c20a0867b994c1ebbc887589e043834adb19233b015da3609e",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_IR_FAR": "0f6b1d7e90f313095e7e236ac14bdd7bc301ddbeaa7c592e2bd109923f74640a"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_IR_LONGWAVE",
+      "sha256": "8cbba3c175d7e89766a3c93141f0a5611156fea83a21a9f1f723d6c65496dc4d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_IR_LONGWAVE": "a75af4b6f836a6667663aeaaf331e551beed1a0fdd2e9eeef04c9436b5ba2c24"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_IR_MIDWAVE",
+      "sha256": "5dc3ffe43daab67128238d2a9b45494472def5e641e364ad3b7abc0321e454bd",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_IR_MIDWAVE": "1e0a4e62353114d43fa8026b56f8f66d12041c4d40ca0d706fe55d7121453d1c"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_IR_NEAR",
+      "sha256": "d2cf227eaec9d48d9be0d257e3080f6a191126cb4f45cbe83113411754f69d7a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_IR_NEAR": "8751ce76af008005651e5384840a795ce20d959bac08ca1f21be9b8d69803ea9"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_IR_SHORTWAVE",
+      "sha256": "9f41af40aae997ba492276e075959105847fb72b1484370c6425811210c0571f",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_IR_SHORTWAVE": "e6088851951823b77b5fca9a88bdeb5c3eb6d3f2b54f445ac7377cd063120b20"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_MULTIBAND",
+      "sha256": "145154a98c04f84b33e659a857902cb5d51aa9c0a1e541ce79f987e43dc78dd3",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_MULTIBAND": "e15630fe9631dbcc54dd0db5c67ab4fd3d8f5927c6fe043b3446df9e699a2f2c"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_UVA",
+      "sha256": "832a7539cecdda95821de84faf4f8aecb99e536e29ef71f6b79c5854c3d97bd0",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_UVA": "dd314f384b4fe4f396f1830343f239561412df0a3e3a005b716e988e5422956c"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_UVB",
+      "sha256": "aed86596adee637ca50d5321b64a9ea22d865497aba933e3163b4b5c20d2fb3b",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_UVB": "d75d5146cfd51ee7c97f37b510563a6f4e5d3516ac4cf6a6de0bc8eb5fa8d060"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_UVC",
+      "sha256": "d33b49457e6b8d50007fc5aa5bfc60a1caa3cb2497f58a0af87f830ea92ef738",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_UVC": "f3a0c9a28daf958d0b3cad9cc33cec36ec7632840d55234653f7c1fb9c2a96bf"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_UV_VACUUM",
+      "sha256": "493979487c0eaff0dd58eb7cda1a7b82a62b5e357d0969e88fe2bf8c29363bdc",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_UV_VACUUM": "776429715739432f6fe99c2eb0412abb70a4078e731035dde3b99323e44b798a"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_VISIBLE_BLUE",
+      "sha256": "1b92df653decaa5fa7662fe20f720ebb89ca4215e1a796022ee47c085506f11f",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_VISIBLE_BLUE": "00e74d7ca406926b0d08e881de70065b8524f036bfdfd7f8959051bb7fab1843"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_VISIBLE_GREEN",
+      "sha256": "d892cba605c66d0b4c84df98ed026d1dd47eff3bae45324d88e0ad13d7271988",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_VISIBLE_GREEN": "bb89ef8a47924cc85079f5bd1d28047d0276e4fb5b20d431f457eeeb3651594a"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_VISIBLE_RED",
+      "sha256": "35806ddfd84c9d3dbaf1dad14d0113a83d74b0de244606431f668b6d0fb909b3",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_VISIBLE_RED": "7464bce4393c579edb57e21a30dff15894e9c155d11a8608dd80bf4a02da7d7a"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_BAND_VISIBLE_WHITE",
+      "sha256": "71f20defa59f31240ebc0f09e43330dd28a12f61a2ed9c0c4a086f754c7c3105",
+      "dependencies": {
+        "ir.AMS_MEL_IR_BAND_VISIBLE_WHITE": "9fa3a77652e56a1ef4602551a2481303d82c387fb55405a28b3561c02881714c"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_FLIP_BOTH",
+      "sha256": "7e816f2bb321e43b79964dc7681e3a86b60886feec94fdf1331f4f18fbf92cb8",
+      "dependencies": {
+        "ir.AMS_MEL_IR_FLIP_BOTH": "e77da15aac908aca718e2becf9f2d2f57d2826e2de01932c310c2f51885e694c"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_FLIP_HORIZONTAL",
+      "sha256": "c156f7c694363b1df561552a8a01502fb6f6382dab5dc5535500e77ff8732862",
+      "dependencies": {
+        "ir.AMS_MEL_IR_FLIP_HORIZONTAL": "c6f40cdde3571ef8cc16368c966348f0f10bad2b8fb7d542aef37a7d2bd3bc97"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_FLIP_NONE",
+      "sha256": "126b375f47ca27d9cafe47046b1fde2a82dc7b6d97d06f97665506b58e84a34a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_FLIP_NONE": "9fb088648a723badf694471832e7b57cbffb214e4973692e6d9c88d9f9660eed"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_FLIP_VERTICAL",
+      "sha256": "2a7906c95d6f3cb928fc838f625b5e0016a418ea8394666507d63f10dc3b1446",
+      "dependencies": {
+        "ir.AMS_MEL_IR_FLIP_VERTICAL": "382fbb2fa87498617748640bf9fb02dd1956a73ed8f4c22a41ee0f87a197bbf0"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_FLAG_SCAN_FIRST",
+      "sha256": "7ce7bffeb37fe3d8f2d1b1326c27b899af6612bd11511d2d89a4d00f1756a0c0",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_FLAG_SCAN_FIRST": "e2a6acd071ee71fb38517158a2b8036548fe0a22374fc15606318b4988df5462"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_FLAG_SCAN_LAST",
+      "sha256": "43e28d5cc1812026d1e7773635ee57d64ab6d6d3fb1ee973aa18e3e78cb09938",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_FLAG_SCAN_LAST": "ec854a844a4648204f15d54b912cdeaf488b13f9823d0b9f8e11d2a9d2ed1cc6"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_FLAG_STARE_ROLLING",
+      "sha256": "e8cd69e6edadedc9c039d51e69b1af5300c60859ab8d5662857f16bd202f3ea6",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_FLAG_STARE_ROLLING": "26ab173ce0ab26e6ed04f62908a4a347456cde8cece9aa725b82507c4ddabff4"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_FLAG_STARE_SNAPSHOT",
+      "sha256": "bc9063cac1c7e3559e4149c28f22cd5634ff08315b5efdb7df3c0b27adfed3f9",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_FLAG_STARE_SNAPSHOT": "becb7b10579b40b921a093067017d082f03d637affa0289c4f50cad4f9bdad20"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_RESERVED13",
+      "sha256": "3b1b58ef3062bdb6232a5745b7c3ee2d33995a425fa910a102d494fbdab19fd8",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_RESERVED13": "6f83977fe75046851401d1543b558129704cdad90cf7f490441eeebc94d6e2ed"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_SCANNING",
+      "sha256": "2e58de0ae2235156e9d9896b78c37e7cb6146a5f9fa3e2303b851ed07498d6ef",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_SCANNING": "63a40143fa7ae3fd826a5dcd11626773ba6aa7bd8ee3ad169aa23fc8e0c3c30c"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_STARING",
+      "sha256": "bb4b0c6defb580b3270ddf560bf178dd121e6fe03863ebc7c77fd97ce069b854",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_STARING": "c7fcba47aded4ef53aeb3c2deb00f32dfe60b9c39865621ea73d60137fcb079d"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ORDER_BIG",
+      "sha256": "44cd88dceed96344d4489a41b358ad653e60f751e12c409274cb96133cbf5dc2",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ORDER_BIG": "c6971754d6ada2ba69a530ff905a5b5c6db7fcdce1791025ec8c53d06e4e6f15"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_ORDER_LITTLE",
+      "sha256": "402f0d1757001cb5a8907831738012f5b922da5dfbc4b401805167fb9047889c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_ORDER_LITTLE": "516bd40b5b18a239aa50f98ba1fb793ea2114f926859e9f11851ee9a5abc3b94"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_PIXEL_BAYER",
+      "sha256": "93c2b5be914663761b4fb422b3100e901c2b1b3b2c9c58fb300e339db72d28f4",
+      "dependencies": {
+        "ir.AMS_MEL_IR_PIXEL_BAYER": "b01842deb6d11698ce704135ea2726d178f39f950190f483306e0313fcfbac32"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_PIXEL_MONO",
+      "sha256": "5d48429fb5520a88ead72765e5be48f8841a7770da79b0613cb1686c1585dd42",
+      "dependencies": {
+        "ir.AMS_MEL_IR_PIXEL_MONO": "5e876e2fe1770c52672f07b2de5803c5cce9b239f39861068240ff8d5425da1e"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_PIXEL_RGB",
+      "sha256": "8ab015356071a0d9a7f9d7858a3b1f5628d1a099022919a9465cdd99cab13fac",
+      "dependencies": {
+        "ir.AMS_MEL_IR_PIXEL_RGB": "1770613f8071a0e312bbb62ab851822d4e774d7519aed1fec1b0f581a876d6ae"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-048-higher-bit-depth-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TIGHT_F32",
+      "sha256": "1ae5eb5ca7ca3560003d7335723bc3fe502887a5640e3b001df50a6530d7a95c",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TIGHT_F32": "6e99a3e93bebb6598e88cec20ec91d492ecd39f816582eb81428fb2f76ee6d61"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TIGHT_U16",
+      "sha256": "b0b89537a451ea07ec15ef916857007b8a38cb6f4c1b19b3abe868dfe6aa864d",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TIGHT_U16": "01286cc7cfa00d288522a8514b0f383a1451306726ed7455d948c23266a9d56e"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_TIGHT_U8",
+      "sha256": "3dc3934bb4f2c86646575845a5d9403b5d3845ff6aac4c03ce284e6e369aed02",
+      "dependencies": {
+        "ir.AMS_MEL_IR_TIGHT_U8": "e58edf8a44babd17ebbd937def857974c11dc893c7ee182f196d75bb5430258a"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrBadPixelListV1",
+      "sha256": "7bcf22553782db54339b3661ad8bbfffe30b78e99eee81ad5c4ae1fac2e4944c",
+      "dependencies": {
+        "ir.IrBadPixelListV1": "6d81ab5ffbc6ab8392f628d16ef61c43a59551c28f8405621b1d1f71cfacbd60",
+        "ir.IrBadPixelSpanV1": "6c94b1629b0eb5695f19b7b6206d60c69e46fafc3f87bf6e0e6a9474ecb56292",
+        "ir.IrBadPixelV1": "f6c00e778c5b880e72522e9f74c12d66a0ee7306ac7cf81e700aa1d77a58c307"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrBadPixelSpanV1",
+      "sha256": "f627957f172112646a124b696f1f72e75c9679d6356995340df07c9ff34f20ce",
+      "dependencies": {
+        "ir.IrBadPixelSpanV1": "6c94b1629b0eb5695f19b7b6206d60c69e46fafc3f87bf6e0e6a9474ecb56292",
+        "ir.IrBadPixelV1": "f6c00e778c5b880e72522e9f74c12d66a0ee7306ac7cf81e700aa1d77a58c307"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrBadPixelV1",
+      "sha256": "e48cbec9a5abd054d2d3f70699d93ff642ea5e2f8a9a43dce33fe1a8b380c040",
+      "dependencies": {
+        "ir.IrBadPixelV1": "f6c00e778c5b880e72522e9f74c12d66a0ee7306ac7cf81e700aa1d77a58c307"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrBandInfoSpanV1",
+      "sha256": "c05cd5ff021393150e279f106c8ed362218c96178f8a5a3503a2182cfd999b8d",
+      "dependencies": {
+        "ir.IrBandInfoSpanV1": "1304e43c7b25c517ece628dd9ff501f99ca71a00d4b26455168c4861349f9141",
+        "ir.IrBandInfoV1": "1021b6f63d26a10339e5b756c4f23ddba1c8ee0104f16f8dfc35f0f0ea33c3a6"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrBandInfoV1",
+      "sha256": "c80f1dda29f9f98079709d19101caafeced8a760252826460e7cfbfa90cb110c",
+      "dependencies": {
+        "ir.IrBandInfoV1": "1021b6f63d26a10339e5b756c4f23ddba1c8ee0104f16f8dfc35f0f0ea33c3a6"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrCameraCommandV1",
+      "sha256": "5e2896c7336c5382c7c0a03ae4003b7cfe5bf3467e330dd3d2772cb5c7d9c438",
+      "dependencies": {
+        "ir.IrCameraCommandV1": "bf0389dae3c8f49823178e8fbe601bebdc15007af7eee4716e5f9ab4492d937b"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrChannelCapabilityHandle",
+      "sha256": "03c6578383ea8cf5c14e0f53a1733ecc7657dff0bf47087b1e9e0d16e5472efe",
+      "dependencies": {
+        "ir.IrChannelCapabilityHandle": "d60f8a24e83cd3f74118f329319f4ebf7487ffc98c0da92a48386da01067a873"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrChannelCapabilityV1",
+      "sha256": "75d325b307b43e3c1a47e5589bd6aef823fbd29655d9f5428ccbb598fa7498d8",
+      "dependencies": {
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.U32SpanV1": "e41581ba9fbc5310529dfbccd95ca6cca140279139436172bf3580ce647bd60b",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "ir.IrBandInfoSpanV1": "1304e43c7b25c517ece628dd9ff501f99ca71a00d4b26455168c4861349f9141",
+        "ir.IrBandInfoV1": "1021b6f63d26a10339e5b756c4f23ddba1c8ee0104f16f8dfc35f0f0ea33c3a6",
+        "ir.IrChannelCapabilityV1": "5f9f2273cd65c811deed51290e8a11b7dff07aba4ffa0861fb7e990d5a571277",
+        "ir.IrImageBandSpanV1": "94116714d436b71eb4b16ca2cb90d839965e6ca5a2968be2b88ff4c3e3de60ea",
+        "ir.IrImageBandV1": "a1c8f6fba7bae6c101e4387cbee8f71d8bf2b8af63a1affe6f59f18b27c1d0cb"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrFrameSnapshotHandle",
+      "sha256": "0bb37af92235516d4822c0eb9eece27f6f0837aa1b19206865f3726abc73ac84",
+      "dependencies": {
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrFrameSnapshotV1",
+      "sha256": "46137b0ae1a0724576cb8e6a70a6bf306592388bce98763807c1e131a046d7d0",
+      "dependencies": {
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.U32SpanV1": "e41581ba9fbc5310529dfbccd95ca6cca140279139436172bf3580ce647bd60b",
+        "common.U8SpanV1": "cfc185d87c7fed0f12e3973aeef84a9c30022955e07223154472af8c437785a6",
+        "ir.IrContributingSensorV1": "4dbe0a21206a51f503ba2e29eaf391ea5b66d47c47fcffa3b37e267a45bf2ff3",
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536",
+        "ir.IrFrameSnapshotV1": "238bc333a69521e57f7e5a9e11e830b06d75a97657c7380c5c6799ef5e81ac3d",
+        "ir.IrNavErrorV1": "1ba86931f8a5287b2e9c6e3e74d42a73af97950db41b94d7b4bf25c38aea967d",
+        "ir.IrOrientationV1": "b3479c9d39d54abfa02facb52fe79eb1c73b7e05c5550d2ab29099c3c684d1be",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779",
+        "ir.IrSensorInertialStateSpanV1": "c0175f7abd8931b529e8d88d68d89d67bfe2b5c2a57a43475c562de79b09be03",
+        "ir.IrSensorInertialStateV1": "1ac1d858f7fcf7803b9bba7351bea4080ecd584477f18b66108326d60ac4996f",
+        "ir.IrSensorNavStateSpanV1": "bd7c8e002fcf080e2408d1348c210ca14f72cc0949154978a35a38cb500b64a5",
+        "ir.IrSensorNavStateV1": "be9bc6a56b714cf54eb066d8a0758308228d5e5f5f81767faa6747550dfef124",
+        "ir.IrUncertaintyV1": "fc174f74d0f53575ecf80b68503b2fc22baa26a037d81c5f4ccea6634de4b0f4"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrFrameV1",
+      "sha256": "cbad3a6125dd760274b1899d426bc7bac99842f08b53f957d5868684960070d4",
+      "dependencies": {
+        "ir.IrFrameV1": "a8ef3e9667cdd8521341cea784b45ad3fd78fdcbb8eb152488c1a03d4fce5843"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrImageBandSpanV1",
+      "sha256": "e18eae697e62af45612e8a39c0fb5f29eecd7b1d53af5bce0a40a22c6ab8c59e",
+      "dependencies": {
+        "ir.IrBandInfoSpanV1": "1304e43c7b25c517ece628dd9ff501f99ca71a00d4b26455168c4861349f9141",
+        "ir.IrBandInfoV1": "1021b6f63d26a10339e5b756c4f23ddba1c8ee0104f16f8dfc35f0f0ea33c3a6",
+        "ir.IrImageBandSpanV1": "94116714d436b71eb4b16ca2cb90d839965e6ca5a2968be2b88ff4c3e3de60ea",
+        "ir.IrImageBandV1": "a1c8f6fba7bae6c101e4387cbee8f71d8bf2b8af63a1affe6f59f18b27c1d0cb"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrImageBandV1",
+      "sha256": "72f6ba980d8b513f6c97f8a7da1735a6b55835e72f560a7806ee7557f197bb5e",
+      "dependencies": {
+        "ir.IrBandInfoSpanV1": "1304e43c7b25c517ece628dd9ff501f99ca71a00d4b26455168c4861349f9141",
+        "ir.IrBandInfoV1": "1021b6f63d26a10339e5b756c4f23ddba1c8ee0104f16f8dfc35f0f0ea33c3a6",
+        "ir.IrImageBandV1": "a1c8f6fba7bae6c101e4387cbee8f71d8bf2b8af63a1affe6f59f18b27c1d0cb"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrImageMetadataEventHandle",
+      "sha256": "e9f5e193b5808a6a9e0227e1354481b33edb815e4e07ea1978826adbd3c6c485",
+      "dependencies": {
+        "ir.IrImageMetadataEventHandle": "d5a390940e2152d243e32595abbee28695d801f7fef19249199f57569ce66cfb"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrImageMetadataEventV1",
+      "sha256": "f008281f466d0a720e944361c6de737800f46e4b6f284a7247df58ac6ea0a5c9",
+      "dependencies": {
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "ir.IrAzElV1": "bbf7f0273617dd6014df7c65d60ab31f75c581f711065facb1d6befb7aa62b71",
+        "ir.IrBadPixelListV1": "6d81ab5ffbc6ab8392f628d16ef61c43a59551c28f8405621b1d1f71cfacbd60",
+        "ir.IrBadPixelSpanV1": "6c94b1629b0eb5695f19b7b6206d60c69e46fafc3f87bf6e0e6a9474ecb56292",
+        "ir.IrBadPixelV1": "f6c00e778c5b880e72522e9f74c12d66a0ee7306ac7cf81e700aa1d77a58c307",
+        "ir.IrImageMetadataEventV1": "65132f4e1095c03b36eed8a414431204d9b486500b65f96b44c0d5ca8e88090e",
+        "ir.IrLineOfSightEulerV1": "78dfcbd8951ffb00e7d37a5ccb799b486dd691a3aabe4f030b03730ec969a33e",
+        "ir.IrLineOfSightReportV1": "2d9be48fa7dd75f982c257db3f7b96ae8b0651cbb29a8a0972c1b8c1a4c14256",
+        "ir.IrNavigationResponseV1": "c43e98229bddd44eb5f896646ff0c18b848f312f9a4864ffea33903213ae498e"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrImageMetadataHandle",
+      "sha256": "102f7368847da03bb037c7d5b61e28632001c8698d324e1a1d39b4788bdd252f",
+      "dependencies": {
+        "ir.IrImageMetadataHandle": "9bdfe39ae323bf4b48ee24abcdce550ddb7312593686678299ed2e5afceeccb0"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrNucEventHandle",
+      "sha256": "4120ca40dc78ba3ae8f0fccd1f62fd6fc4ff2ff824155b869bec5d05e077690c",
+      "dependencies": {
+        "ir.IrNucEventHandle": "cc59a64e9d3fa39f9bde6e3cf18c54b53c985b1d09e92a32d6663c0c10d8bec7"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrNucTempDataEventV1",
+      "sha256": "4bda5e51b9a899482b899bcd014be9582f1a2aa87d5254d0fa400b10fff1b098",
+      "dependencies": {
+        "ir.IrBandInfoV1": "1021b6f63d26a10339e5b756c4f23ddba1c8ee0104f16f8dfc35f0f0ea33c3a6",
+        "ir.IrNucTempDataEventV1": "8e30ec98c2fffbd32625c9b374da2cc61cc11764f3c0c121eabfb9ddea47f756",
+        "ir.IrPixelValueV1": "da03952119f6d679ca8ee28639a35469962e3fdd7b6de328b50ec693e6cd3ba9",
+        "ir.IrTempPointSpanV1": "6c31b366d2643784ba799c9e3c3e054c566244110f13ea62bbbbcdb15860bd88",
+        "ir.IrTempPointV1": "c317b07edeeb015e5f9fd5bd3c222e2533900b9e255e8655361fbd4a72ad513d"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrRepresentationV1",
+      "sha256": "728d5814481ecea28d3cbe101cb52aec0f8be21fa5aac84e339d404c6b1995ef",
+      "dependencies": {
+        "ir.IrAcquisitionV1": "bd9efbef44a0c3086bb656424031c098b609e97a5b51da38a6b6716eb8894b6c",
+        "ir.IrRepresentationV1": "a3212d33fc1b6d8f56a3f78d9d0b396a328aec38bf7439b67225dcc61324ce6f"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrSensorInertialStateV1",
+      "sha256": "8430f20676a158629507cd0d76c2e34de4426c26e5dcd4fa04bbe66cb78ec616",
+      "dependencies": {
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779",
+        "ir.IrSensorInertialStateV1": "1ac1d858f7fcf7803b9bba7351bea4080ecd584477f18b66108326d60ac4996f",
+        "ir.IrUncertaintyV1": "fc174f74d0f53575ecf80b68503b2fc22baa26a037d81c5f4ccea6634de4b0f4"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrSensorNavStateV1",
+      "sha256": "1144806e16aeb78494437f820b90f9ff785446431f41b0ec31a8af8081f4f0f5",
+      "dependencies": {
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536",
+        "ir.IrNavErrorV1": "1ba86931f8a5287b2e9c6e3e74d42a73af97950db41b94d7b4bf25c38aea967d",
+        "ir.IrOrientationV1": "b3479c9d39d54abfa02facb52fe79eb1c73b7e05c5550d2ab29099c3c684d1be",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779",
+        "ir.IrSensorNavStateV1": "be9bc6a56b714cf54eb066d8a0758308228d5e5f5f81767faa6747550dfef124"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.IrTempPointV1",
+      "sha256": "ef0702c64b8bcdfe1eba986ab071be17f6b7e052c189d34caf9a96fec7d6ab00",
+      "dependencies": {
+        "ir.IrBandInfoV1": "1021b6f63d26a10339e5b756c4f23ddba1c8ee0104f16f8dfc35f0f0ea33c3a6",
+        "ir.IrPixelValueV1": "da03952119f6d679ca8ee28639a35469962e3fdd7b6de328b50ec693e6cd3ba9",
+        "ir.IrTempPointV1": "c317b07edeeb015e5f9fd5bd3c222e2533900b9e255e8655361fbd4a72ad513d"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_c2_submit_camera_command",
+      "sha256": "29f36ee5a9b95e8326952abcd03c17c19df2104c99893765d00bd8a2e9b78e61",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrC2Handle": "ff38ec845c8e5213b915596132ca8c2eaaa9bf481aa3131ab2d8fcf9631e8210",
+        "ir.IrCameraCommandRequestHandle": "5eb584f7f05abdeaec60310936c8a4d93c30888509ecd90f21700c42919c5ef9",
+        "ir.IrCameraCommandV1": "bf0389dae3c8f49823178e8fbe601bebdc15007af7eee4716e5f9ab4492d937b",
+        "ir.ams_mel_ir_c2_submit_camera_command": "d64ef601b25d579cb020769da4fc8e4d46be319c2f3e1f47d6b76ce53b2d79dd"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_channel_capability_view",
+      "sha256": "b58a56da92903dde48d78b12d6147d63e31be8f32760828c0b8377dd35cbedb6",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.U32SpanV1": "e41581ba9fbc5310529dfbccd95ca6cca140279139436172bf3580ce647bd60b",
+        "common.UciIdV1": "17fd611e06c684c651d2cc991ada46d32f1f2138938a26bfe073d1cc8d2248e6",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrBandInfoSpanV1": "1304e43c7b25c517ece628dd9ff501f99ca71a00d4b26455168c4861349f9141",
+        "ir.IrBandInfoV1": "1021b6f63d26a10339e5b756c4f23ddba1c8ee0104f16f8dfc35f0f0ea33c3a6",
+        "ir.IrChannelCapabilityHandle": "d60f8a24e83cd3f74118f329319f4ebf7487ffc98c0da92a48386da01067a873",
+        "ir.IrChannelCapabilityV1": "5f9f2273cd65c811deed51290e8a11b7dff07aba4ffa0861fb7e990d5a571277",
+        "ir.IrImageBandSpanV1": "94116714d436b71eb4b16ca2cb90d839965e6ca5a2968be2b88ff4c3e3de60ea",
+        "ir.IrImageBandV1": "a1c8f6fba7bae6c101e4387cbee8f71d8bf2b8af63a1affe6f59f18b27c1d0cb",
+        "ir.ams_mel_ir_channel_capability_view": "da48276ea3368d4f82b30a529b055abf7f7e8ac701bdcaa30df82ac3104d6dc2"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_frame_snapshot_close",
+      "sha256": "fdb9258a421dd327dd0df6489e6ff6605c39c124c79e8d02f4cb04c9ddf03b7b",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f",
+        "ir.ams_mel_ir_frame_snapshot_close": "23dffabf7403c161310422825d9a767c2d5801f3bee1e86128315bce3a27aa7c"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_frame_snapshot_view",
+      "sha256": "697c22e76105a129536e230656bd41fdd0d03339b36b077fe662d6cb501ae591",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.ComponentLocationV1": "1d0e8893fc22a1ce847116183685e326f942ecc7500921e78ce874062989078c",
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common.StringViewV1": "3142f1be3333c7365ed6bdd9683e98aff7bf554e6c8c72390ecb7467c89100df",
+        "common.U32SpanV1": "e41581ba9fbc5310529dfbccd95ca6cca140279139436172bf3580ce647bd60b",
+        "common.U8SpanV1": "cfc185d87c7fed0f12e3973aeef84a9c30022955e07223154472af8c437785a6",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrContributingSensorV1": "4dbe0a21206a51f503ba2e29eaf391ea5b66d47c47fcffa3b37e267a45bf2ff3",
+        "ir.IrDirectionalV1": "03cd12c27778969f1b6427cd55b6d24e75ad8cf8c6f5d22ad0c41e5c1f0ef536",
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f",
+        "ir.IrFrameSnapshotV1": "238bc333a69521e57f7e5a9e11e830b06d75a97657c7380c5c6799ef5e81ac3d",
+        "ir.IrNavErrorV1": "1ba86931f8a5287b2e9c6e3e74d42a73af97950db41b94d7b4bf25c38aea967d",
+        "ir.IrOrientationV1": "b3479c9d39d54abfa02facb52fe79eb1c73b7e05c5550d2ab29099c3c684d1be",
+        "ir.IrQuaternionV1": "a1f39d6414a477fa83fa9dcdf0d16c4a46e71a79f4669e61619f1499abf98779",
+        "ir.IrSensorInertialStateSpanV1": "c0175f7abd8931b529e8d88d68d89d67bfe2b5c2a57a43475c562de79b09be03",
+        "ir.IrSensorInertialStateV1": "1ac1d858f7fcf7803b9bba7351bea4080ecd584477f18b66108326d60ac4996f",
+        "ir.IrSensorNavStateSpanV1": "bd7c8e002fcf080e2408d1348c210ca14f72cc0949154978a35a38cb500b64a5",
+        "ir.IrSensorNavStateV1": "be9bc6a56b714cf54eb066d8a0758308228d5e5f5f81767faa6747550dfef124",
+        "ir.IrUncertaintyV1": "fc174f74d0f53575ecf80b68503b2fc22baa26a037d81c5f4ccea6634de4b0f4",
+        "ir.ams_mel_ir_frame_snapshot_view": "4c7a4837f3cf5ea279826534920ea34ee97684519d29078c4ab173b5da588945"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_metadata_event_close",
+      "sha256": "001f3c44268c94c9c65e007aeeaaf462461cb078b9f5089f8fd32a32833749f1",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrImageMetadataEventHandle": "d5a390940e2152d243e32595abbee28695d801f7fef19249199f57569ce66cfb",
+        "ir.ams_mel_ir_image_metadata_event_close": "7e85975a4974838b9eab561955e988745832e19125e0ff61cdee5bd2007048a5"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_metadata_event_view",
+      "sha256": "8a5b57964f1d03a2ebad87c46870d3a7d2ff251578a01deb5f56103ba1c55c6d",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.EulerV1": "8119ba54df12674c53de558524d670e98c4131ca071114f858623243e65858b2",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrAzElV1": "bbf7f0273617dd6014df7c65d60ab31f75c581f711065facb1d6befb7aa62b71",
+        "ir.IrBadPixelListV1": "6d81ab5ffbc6ab8392f628d16ef61c43a59551c28f8405621b1d1f71cfacbd60",
+        "ir.IrBadPixelSpanV1": "6c94b1629b0eb5695f19b7b6206d60c69e46fafc3f87bf6e0e6a9474ecb56292",
+        "ir.IrBadPixelV1": "f6c00e778c5b880e72522e9f74c12d66a0ee7306ac7cf81e700aa1d77a58c307",
+        "ir.IrImageMetadataEventHandle": "d5a390940e2152d243e32595abbee28695d801f7fef19249199f57569ce66cfb",
+        "ir.IrImageMetadataEventV1": "65132f4e1095c03b36eed8a414431204d9b486500b65f96b44c0d5ca8e88090e",
+        "ir.IrLineOfSightEulerV1": "78dfcbd8951ffb00e7d37a5ccb799b486dd691a3aabe4f030b03730ec969a33e",
+        "ir.IrLineOfSightReportV1": "2d9be48fa7dd75f982c257db3f7b96ae8b0651cbb29a8a0972c1b8c1a4c14256",
+        "ir.IrNavigationResponseV1": "c43e98229bddd44eb5f896646ff0c18b848f312f9a4864ffea33903213ae498e",
+        "ir.ams_mel_ir_image_metadata_event_view": "213d458ec17f980267fa1299af7a1a2ff27dca9aeb5055f4a27773d194bd337e"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_metadata_open",
+      "sha256": "1808370d38d34c9dfab95bb571045c34a424fb75796796c64382483a3812c839",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrImageMetadataHandle": "9bdfe39ae323bf4b48ee24abcdce550ddb7312593686678299ed2e5afceeccb0",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_image_metadata_open": "606372b2e2385bc4fc912f75ef73d0f2da03fecbff54855956e0c91dede4f3e2"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_metadata_receive",
+      "sha256": "97570d96350249656d97ca85c43535d7ba7e25446815f08768842ab7300447dd",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrImageMetadataEventHandle": "d5a390940e2152d243e32595abbee28695d801f7fef19249199f57569ce66cfb",
+        "ir.IrImageMetadataHandle": "9bdfe39ae323bf4b48ee24abcdce550ddb7312593686678299ed2e5afceeccb0",
+        "ir.ams_mel_ir_image_metadata_receive": "3504e6bbc74732621b0ea3e030995448168b4cc9721c23e36575ceda671cdbb4"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_nuc_event_close",
+      "sha256": "e15744ef15a660c9f9fd8683207f2b77a2f4056a77f0a41d0970096c0117494e",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrNucEventHandle": "cc59a64e9d3fa39f9bde6e3cf18c54b53c985b1d09e92a32d6663c0c10d8bec7",
+        "ir.ams_mel_ir_nuc_event_close": "734561fd11de79d76b19ca1aab6e5e8c43be885fb192122b8a2ee59459d1bf93"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_nuc_event_view",
+      "sha256": "fa377b2922c908657bf984d047826f7c2f78f33033257fdc1410cd7d03caee8f",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrBandInfoV1": "1021b6f63d26a10339e5b756c4f23ddba1c8ee0104f16f8dfc35f0f0ea33c3a6",
+        "ir.IrNucEventHandle": "cc59a64e9d3fa39f9bde6e3cf18c54b53c985b1d09e92a32d6663c0c10d8bec7",
+        "ir.IrNucTempDataEventV1": "8e30ec98c2fffbd32625c9b374da2cc61cc11764f3c0c121eabfb9ddea47f756",
+        "ir.IrPixelValueV1": "da03952119f6d679ca8ee28639a35469962e3fdd7b6de328b50ec693e6cd3ba9",
+        "ir.IrTempPointSpanV1": "6c31b366d2643784ba799c9e3c3e054c566244110f13ea62bbbbcdb15860bd88",
+        "ir.IrTempPointV1": "c317b07edeeb015e5f9fd5bd3c222e2533900b9e255e8655361fbd4a72ad513d",
+        "ir.ams_mel_ir_nuc_event_view": "f3f950587d124a49731aa1de361bb89a22182a3f0c464170bb72d4e7ceaf4148"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_nuc_receive",
+      "sha256": "c33d1bd52c78caf856b3ca3ad0ebf02c1a1888d5ddcb665095a1d41f92e5d326",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrNucEventHandle": "cc59a64e9d3fa39f9bde6e3cf18c54b53c985b1d09e92a32d6663c0c10d8bec7",
+        "ir.IrNucMetadataHandle": "cdaa41afcfebc9099e2aea14709f37bf8384a0d6c64a1b1e8ea3fb6368d3d78b",
+        "ir.ams_mel_ir_nuc_receive": "7ae8f65f246415b8f0d16ed330b139ab4ccb07ca2c53fedc010dc57baff2e0f5"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stream_receive_snapshot",
+      "sha256": "ecdb218da40e323f2bb640aba57279a3f5151b3eba5ed4640c56eee0992edaa6",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_stream_receive_snapshot": "2102480b3cf3791516aeaea061cb4cdb6a4fbddecf9c2e913796b80f773b617e"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stream_receive_snapshot_v2",
+      "sha256": "aa403fdbaba41f5c19a6614001227a64af777d01f19b3e2017a9da1e3c2f1547",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrAcquisitionV1": "bd9efbef44a0c3086bb656424031c098b609e97a5b51da38a6b6716eb8894b6c",
+        "ir.IrFrameSnapshotHandle": "993a51a1622e380c6a63811a650f01befaa4b7d439070172c04ea3ab6e19129f",
+        "ir.IrRepresentationV1": "a3212d33fc1b6d8f56a3f78d9d0b396a328aec38bf7439b67225dcc61324ce6f",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_stream_receive_snapshot_v2": "b1e76d5e304bf02790dc5feaa09e46ac7b0f1dee73568f4367e16900c4ea3210"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_stream_submit_camera_command",
+      "sha256": "511251a15ca9d3f81c033e2ddc436d483e101d888f8ae343e24775dce691a9e6",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrCameraCommandRequestHandle": "5eb584f7f05abdeaec60310936c8a4d93c30888509ecd90f21700c42919c5ef9",
+        "ir.IrCameraCommandV1": "bf0389dae3c8f49823178e8fbe601bebdc15007af7eee4716e5f9ab4492d937b",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_stream_submit_camera_command": "674fadabda30acd3929db6beb96a6ca6c81a4613d86bf8ef82439e48e1e91bf4"
+      },
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_nuc.py",
+      "unit": "NucStream.receive",
+      "sha256": "29c308c9e73291ed2c9e8bbbb1309f0def2f8b05b0e48c0e3a8e66b8e5436d72",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_nuc.py",
+      "unit": "_point_from_raw",
+      "sha256": "4faae6e3af5a0a7540723228ada2f18362f323720f7a3bbf8134e8171981d371",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_types.py",
+      "unit": "@context",
+      "sha256": "be48947fcf05f8bbd1a34cd058bf074d00d133776da5afbb492297d29c699a5a",
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-051-common-uci-id-audit"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_types.py",
+      "unit": "_Uint32PreservingEnum._missing_",
+      "sha256": "bf401c8ddab10c88f758e96d118c13132f1d300a703e53b7ac355a8736f7cbca",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:BadPixelReason",
+      "sha256": "6619dcd8c538b18bf79b6e17add79271eb535375213618328b3d10d366ac425d",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:BandType",
+      "sha256": "c74b34f9fd2eb9e6f557f01405c5c1523c8f5b5f057035a0c81be6f22d16204d",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageFlag",
+      "sha256": "ba0a8832d8b90a56a119f07591c9d5f1e1866999d2650f001588b5d4a5d7ae52",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageFlip",
+      "sha256": "d94806bcca2357bc33b9c0b73d0545b5de7e03576ee45f56799582df2c03b9ea",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlip"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:ImageType",
+      "sha256": "b758fefb73769c158bbdd12af28b9e6a9aa954ffdc9730f3bcea94f160c2b2ba",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-044-buffer-foundation"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:PixelFormat",
+      "sha256": "d512d9cd4c6f986d3a3efa74e19db8a39148dc8f20e206ebdaa646d44b742179",
+      "affected": [
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/ams_mel/ir.py",
+      "unit": "export:SnapshotImageType",
+      "sha256": "803c381804e623716ab897d88cb2a81339a6a1f3851139ddf936ce7c9958e56a",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "@context",
+      "sha256": "b348107a78157862ba266ba2f22c19cf81b4b9b9435aa9d5d00c858fbcd5650a",
+      "affected": [
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:type:ams::iface::irmel::BadPixelReason",
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "irmel-ada-050"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "main",
+      "sha256": "aa7539bdac38113a9e00c6304d1235af34c1164a21fb550a0aa2d7e1b484d4fb",
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::BadPixelReason",
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_ctypes_declarations_match_compiled_ir_header",
+      "sha256": "7938464c322c6dd07c3509ab5bb28b9805d24a1a0d49f663cc888e2f993658ed",
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::BadPixelReason",
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ]
+    },
+    {
+      "path": "python/tests/test_image_stream.py",
+      "unit": "@context",
+      "sha256": "363fe60aba7df16ff253fd1f4b51d27d9b6e6ada7eef9579f89bb883fea5bb0e",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_image_stream.py",
+      "unit": "LegacyImageEnumTests.test_image_flip_and_type_projection",
+      "sha256": "0ffa7cedbf5756de9177aab073af79c9aa08ee7d22442dde967e431df6358f78",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_image_stream.py",
+      "unit": "LegacyImageEnumTests.test_legacy_flags_word_is_not_an_image_flag",
+      "sha256": "2e447b0cc2845aab718fb64435d8b9719be0cc9a6af4f31b6b4b3043b563d7a3",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_image_stream.py",
+      "unit": "LegacyImageEnumTests.test_unavailable_legacy_image_enumerators",
+      "sha256": "2d5879340f2d981915fe1ce33123ed449d1aacff2fa4c70979311059143521a0",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_metadata.py",
+      "unit": "ImageMetadataBoundaryTests.rejected",
+      "sha256": "d9b56bda17b4bacce05f68e81afedb2f2934cfb410ce1fce85c9ca120a385a0c",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_metadata.py",
+      "unit": "ImageMetadataBoundaryTests.test_unknown_kind_and_bad_pixel_reason",
+      "sha256": "af1ebb1f087a221df3bb919606e832a90e1f70aa9fe74149c84809a4e4df2c23",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_metadata.py",
+      "unit": "ImageMetadataBoundaryTests.view",
+      "sha256": "fc5132cbfdf58bcbabec08756fee33869237a2d54b85204cf8dddb3a32ea7832",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_imaging_enums.py",
+      "unit": "@context",
+      "sha256": "8fdb7f2a222935665d4f0848893c446a23c3d276eb7eac846172c336dc92f674",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason",
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_imaging_enums.py",
+      "unit": "ImagingEnumTests.test_all_snapshot_profiles_preserve_flip_type_and_ordered_flags",
+      "sha256": "e0acf601b4fc894be7554ea917f40c29c63cdda8ee626cd4685ee976c40678c4",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_imaging_enums.py",
+      "unit": "ImagingEnumTests.test_bad_pixel_reason_metadata_preserves_zero_and_fails_closed",
+      "sha256": "e824bad965990363a65940505668578ed9d1db4d551814af2ad6980ed8f4555c",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_imaging_enums.py",
+      "unit": "ImagingEnumTests.test_band_type_capability_and_nuc_have_different_unknown_policies",
+      "sha256": "5aa1c3bf6d895d7d53360fe3a9b037387f888a813830754e3e9c726c00c4d83e",
+      "affected": [
+        "ir:type:ams::iface::irmel::BandType"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_imaging_enums.py",
+      "unit": "ImagingEnumTests.test_canonical_exports_and_exact_alternatives",
+      "sha256": "5b2880afcdaec5711f7ae6428c14ab4b3d25870e70aa547400812f276b346e74",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason",
+        "ir:type:ams::iface::irmel::BandType",
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_imaging_enums.py",
+      "unit": "ImagingEnumTests.test_pixel_format_capability_preserves_all_codes",
+      "sha256": "b5e7581ea7298e4a60713c3dd8213ecc5886b4fc7e4315d5ddad78740f8194a2",
+      "affected": [
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_imaging_enums.py",
+      "unit": "ImagingEnumTests.test_snapshot_rejects_unpublished_codes_and_non_mono_formats",
+      "sha256": "b58a67b4c3ea7a1a5a2cfeb5db0eed76b04f11d24f86d1894a310d59ca64737e",
+      "affected": [
+        "ir:type:ams::iface::irmel::ImageFlag",
+        "ir:type:ams::iface::irmel::ImageFlip",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    }
+  ]
+}
