@@ -77,6 +77,16 @@ cause: Python removed a diagnostic sink early; Ada consumed the result and
 attempted to reuse an admission slot it did not yet own. Neither involves the
 test-only observation token leak corrected in QA-012A.
 
+After `make format-ada`, `make check-ada-format` passed and the focused Ada
+suite passed 40/40. With the same forced ordering, GDB observed the corrected
+caller enter the family-8 owner probe before `(23, 230)`. Releasing the worker
+then allowed submission and the focused executable exited 0. The corrected
+`alr -n -C ada build` and `alr -n -C ada/tests run` both exited 0 in the isolated
+settings and build tree. The earlier check-only attempt included an untracked
+diagnostic driver and failed its formatting check; it did not execute tests.
+The successful format check excludes that driver, which is used only for the
+local focused replay.
+
 ## Buffer Foundation: independent fixture cleanup vs. retained init graph
 
 The original 2,396 bytes / 30 allocations in each leak-enabled profile have
@@ -126,6 +136,9 @@ artifacts, not hosted results. Failed and interrupted attempts remain separate.
 | `cd806a65-alire-tests.log` | `1b9c983f64bd937ad3f058eac28d18055fc5e17f0045de37267a3267a0c10bf3` |
 | `ae39bc94-forced-order-r2.log` | `b1bb6e705e9b4750e8c867ddf47e4bd983c6aa437669cbe1fe5d1c5e8fef2d74` |
 | `cd806a65-forced-order-r2.log` | `aa4965a8969059ffde0b0a7fbb110f887cd731954b2f6d182dbffa47a7d8f762` |
+| `ada-fixed-r2/focused.log` | `d0d2499e7c51990bfc3db0a05166b589ecf8a528e695483391b7c993529d0d09` |
+| `ada-fixed-r2/build.log` | `5a6ef36fd1488c3d5714b5a5018a3c0045fe443c35aeed8cf7727095febae963` |
+| `ada-fixed-r2/tests.log` | `b7353ec22b8f50830e0fea9beb39bdd301820f76b79ecf8108e0b54c758b77e2` |
 | `buffer-r3/gcc-asan/ctest.xml` | `1ae368c65a7daf5023b154f3ef3691e38fc5c4304cb5ee4781c685fd1666ff1a` |
 | `buffer-r3/gcc-asan-ubsan/ctest.xml` | `fa4e81306ee6dcc93356424e1e2d34c1302afcb098cd16c71c2b0462a4768bd0` |
 | `buffer-r3/clang-asan/ctest.xml` | `4683d1907f6f60cbf5666d892e9e29d7af6ca644a3cbb3817c3680bf9122b10b` |

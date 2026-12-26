@@ -1,10 +1,10 @@
 # NATIVE-QA-012 — Final native sanitizer qualification
 
-**Combined disposition: BLOCKED.** All 14 original native matrix lanes ran
-and their raw results were validated. QA-012A corrected and requalified the
-first-party admission observation token defect. Separate Python and Alire
-test gates failed, and the retained-graph and runtime diagnostics below are
-not passes. The original results and automated exits remain unchanged.
+**QA-012/012A historical disposition: BLOCKED.** All 14 original native
+matrix lanes ran and their raw results were validated. QA-012A corrected and
+requalified the first-party admission observation token defect. The original
+Python and Alire failures and all sanitizer results remain unchanged. See
+[QA-012B recovery](#qa-012b-recovery-and-disposition) for the current state.
 This is a mock-provider campaign, not real-provider, hardware, or cross-platform
 qualification. A complete run and a clean run are distinct. Neither a test-body
 `PASS` nor a zero validator status overrides a nonzero CTest status.
@@ -293,10 +293,10 @@ from the reviewed `BLOCKED` disposition.
 | `qualification-results.json` | `ec40ceeac87c0eda5c48c19f1e1d6e0396b91ef209110d19306af6a941dbcc79` |
 | `qualification-tables.md` | `09e8452c5e04fd1acbaaf38014268c42bdc8e2655ba0e1256257a45036df807f` |
 
-No PR is ready while the Python and Alire test gates fail. The combined PR
-requires independent manual ChatGPT review of the observer ownership paths,
-the Buffer and TSan attributions, and any future blocker corrections and
-evidence reuse. Do not request automated Codex review or enable auto-merge.
+At the QA-012A checkpoint no PR was ready while the Python and Alire gates
+failed. The combined PR requires independent manual ChatGPT review of the
+observer ownership paths, Buffer and TSan attributions, blocker corrections,
+and evidence reuse. Do not request automated Codex review or enable auto-merge.
 
 | Completed lane | Wall seconds | Peak cgroup GiB |
 | --- | ---: | ---: |
@@ -321,6 +321,52 @@ attempts remain on disk. The follow-on service is ordered by the sealed
 `matrix-result.json` path, not just service activation: `After=` was insufficient
 to wait for a `Type=exec` service to finish, so the premature attempt was
 stopped and archived in `gates-initial/` before shutdown CTest started.
+
+## QA-012B recovery and disposition
+
+The [recovery report](native-qa-012b-mandatory-gate-recovery.md) identifies the
+exact test and artifact inputs, supported causes, failed attempts and targeted
+replays. The original QA-012 and QA-012A sealed inventories (738 and 395
+files) verified against their recorded SHA-256 manifests; the three corrected
+admission-token fixture sources are unchanged from QA-012A. No native matrix
+lane was restarted.
+
+| Finding | QA-012B disposition |
+| --- | --- |
+| Stacked KeepAlive Python child abort; Common Channel full-gate abort | Corrected fixture log lifetime; 40/40 Stacked KeepAlive, 101/101 combined focused, full Python 1,520/1,520 and byte-compilation. Earlier failures preserved. |
+| Alire `RESOURCE_EXHAUSTED` | Corrected fixture ordering at CalibrationConfiguration `(23, 230)`; forced-order control and 40/40 focused passes, Alire build and smoke exit 0. No host limit, provider logic or admission change. |
+| Buffer Foundation refused Close | Corrected recoverable C fixture cleanup while retaining same-handle refusal and parent-first ownership assertions. Removed 1,195 bytes / 15 allocations in each leak-enabled replay. |
+| Buffer Foundation ambiguous init | Intentional safety retention: 1,201 bytes / 15 allocations, CTest 8 in each of four leak-enabled replays. No published handle, no proven safe teardown. Ten neighboring Buffer cases passed per profile; GCC Debug 11/11. |
+| Ten cross-family post-send graphs | Unchanged QA-012A results and artifacts. The removed 16-byte token allocation in each case is distinct from remaining provider graphs and dependent owners. No changed policy or suppression. |
+| TSan, timed-join and historical unattributed cases | Original and QA-012A raw failures and supported stack-specific dispositions above are unchanged. No expanded attribution or new clean claim. |
+
+The ten retained failures in each of GCC ASan, GCC ASan+UBSan, Clang ASan
+and Clang ASan+UBSan still have the following exact QA-012A results (individual
+case failures, raw selection exit 8). Both failpoint variants listed in each
+row report the same bytes/allocation counts; none has an observer-token stack.
+
+| `admission_retention` case suffixes | Original | QA-012A (carried forward) |
+| --- | ---: | ---: |
+| `1_allocation`, `1_worker-launch` | 6,130 / 28 | 6,114 / 27 |
+| `3_allocation`, `3_worker-launch` | 2,251 / 15 | 2,235 / 14 |
+| `4_allocation`, `4_worker-launch` | 6,362 / 28 | 6,346 / 27 |
+| `5_allocation`, `5_worker-launch` | 6,314 / 28 | 6,298 / 27 |
+| `6_allocation`, `6_worker-launch` | 6,314 / 28 | 6,298 / 27 |
+
+Current main at integration: `c986cc451e463c9966e35f33b0f8ff2a801f87f6`.
+Production native inputs and the mock provider are unchanged. The additional
+upstream manual multichannel example is not part of the ordinary CMake or
+Alire test targets; exact-main coverage and integrated ordinary validation
+still use the merged sources. The original Rust and production ABI/shutdown
+results use unchanged inputs. The local QA-012B evidence root is
+`/home/zboll/git/ams-native-qa-012/build/qa012b`.
+
+Strict coverage and exact-main delta (`MEL_BASE=c986cc451e463c9966e35f33b0f8ff2a801f87f6
+make -j1 qualify-mel-api-coverage`) passed: four source-only task records
+including QA-012A, zero decision or denominator changes. The delta SHA-256
+is `f0858e9ddd51359edee673ad5c21b75202001133c5a9141fcdce97346fa4aba4`.
+The per-profile retention reconciliation is `retention-evidence.json`,
+SHA-256 `9a0f12b89c53db80f26bcb8037530944ac54b26a3d000c3fd39529186c6442f5`.
 
 ## Reproduction and evidence
 
