@@ -10,6 +10,7 @@ test-policy: check-mel-api-coverage
 test-policy-controls:
 	@python3 -W error -m unittest discover -s scripts -p test_doc_source_integrity.py -v
 	@python3 -W error -m unittest discover -s scripts -p test_policy_sharding.py -v
+	@python3 -W error -m unittest discover -s scripts -p test_native_shutdown_qualification.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_source_tests.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p test_qualify_history.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_epoch_tests.py -v

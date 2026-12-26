@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a single QA-011 CTest result before classifying it."""
+"""Validate CTest evidence without waiving a failing test."""
 
 import argparse
 import json
@@ -26,6 +26,8 @@ def validate(inventory, selection, junit, status, mode):
     require(len(registered) == len(names), 'duplicate inventory test name')
     selected = {name for name in registered if re.search(selection, name)}
     require(selected, 'empty expected CTest selection')
+    if mode == 'full-evidence':
+        require(selected == registered, 'full-suite evidence requires all registrations')
 
     # CTest emits a single testsuite with direct testcase children. Reject
     # unexpected formats rather than counting arbitrary nested testcases.
@@ -39,6 +41,7 @@ def validate(inventory, selection, junit, status, mode):
             f'unexpected={sorted(set(reported) - selected, key=str)}')
 
     failures = []
+    abnormal = []
     for case in suite:
         name = case.get('name')
         children = [child.tag for child in case]
@@ -56,8 +59,14 @@ def validate(inventory, selection, junit, status, mode):
                     f'{name}: sanitizer diagnostic in passing test')
         else:
             require(failure is not None, f'{name}: failed status without failure element')
-            require(failure.get('message') == 'Failed' and not len(failure),
-                    f'{name}: CTest did not report a normal test failure ({failure.get("message")})')
+            message = failure.get('message')
+            require(message and not len(failure), f'{name}: invalid CTest failure element')
+            if message != 'Failed':
+                require(mode == 'full-evidence',
+                        f'{name}: CTest did not report a normal test failure ({message})')
+                abnormal.append((name, message))
+            if mode == 'full-evidence' and 'FATAL: ThreadSanitizer:' in text:
+                abnormal.append((name, 'TSan fatal diagnostic; inspect startup and execution'))
             failures.append((name, text))
 
     for key, count in (('tests', len(selected)), ('failures', len(failures)),
@@ -70,6 +79,10 @@ def validate(inventory, selection, junit, status, mode):
           f'selected_not_run=0 unselected={len(registered - selected)}')
     if failures:
         names = ', '.join(name for name, _ in failures)
+        if mode == 'full-evidence':
+            require(not abnormal, f'failed execution requires investigation: {abnormal}')
+            print(f'validated full-suite evidence; CTest failed (not a pass): {names}')
+            return
         require(mode == 'historical', f'required tests failed: {names}')
         for name, text in failures:
             # A TSan startup failure (FATAL) is not an executed diagnostic.
@@ -84,7 +97,7 @@ def main():
     parser.add_argument('selection')
     parser.add_argument('junit', type=Path)
     parser.add_argument('status', type=int)
-    parser.add_argument('mode', choices=('required', 'historical'))
+    parser.add_argument('mode', choices=('required', 'historical', 'full-evidence'))
     args = parser.parse_args()
     try:
         validate(args.inventory, args.selection, args.junit, args.status, args.mode)

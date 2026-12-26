@@ -1083,8 +1083,9 @@ static int run_failure(unsigned type, const char *kind)
         FAILURE_CHECK(f.gate(0, 0, &sent, NULL) && sent == 1);
         FAILURE_CHECK(admission_is(token, 1));
         failure_counts(&f, family, 1);
+        FAILURE_CHECK(ams_mel_test_admission(NULL, 2, &token, NULL, NULL) && !token);
         printf("type=%u %s: sends=1 requests=1 permit=1 workers=0 gets=0; second send refused\n", type, kind);
-        /* No release, rescue, or fixture cleanup: process lifetime retention. */
+        /* No future release, rescue, or graph cleanup: process lifetime retention. */
         FAILURE_CHECK(unlink(f.log_path) == 0);
         return 1;
     }

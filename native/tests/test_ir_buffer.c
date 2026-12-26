@@ -29,6 +29,17 @@ static size_t event_count(const char *path, const char *event)
         ++count;
     return count;
 }
+static void drop_mock_retained_buffer(void)
+{
+    void *pin = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_LOCAL);
+    CHECK(pin);
+    void *symbol = dlsym(pin, "mock_registration_drop_retained");
+    CHECK(symbol);
+    void (*drop)(void);
+    memcpy(&drop, &symbol, sizeof drop);
+    drop();
+    CHECK(dlclose(pin) == 0);
+}
 static void check_preserved_buffer(ams_mel_ir_buffer *b, ams_mel_ir_buffer *saved)
 {
     ams_mel_ir_buffer_info_v1 info;
@@ -296,14 +307,7 @@ static void address_observation(const char *scenario)
     if (retained) {
         CHECK(ams_mel_ir_buffer_close(&b, D) == AMS_MEL_PROVIDER_FAILED && b);
         CHECK(event_count(path, "buffer ") == 0 && event_count(path, "image ") == 0);
-        void *pin = dlopen(AMS_MEL_TEST_MOCK_PROVIDER, RTLD_NOW | RTLD_LOCAL);
-        CHECK(pin);
-        void *symbol = dlsym(pin, "mock_registration_drop_retained");
-        CHECK(symbol);
-        void (*drop)(void);
-        memcpy(&drop, &symbol, sizeof drop);
-        drop();
-        CHECK(dlclose(pin) == 0);
+        drop_mock_retained_buffer();
         CHECK(ams_mel_ir_buffer_observe_addresses_v1(b, &addresses, D) == AMS_MEL_OK);
         CHECK(addresses.buffer_location == AMS_MEL_IR_BUFFER_ADDRESS_IN_STORAGE &&
               addresses.buffer_offset == 0);
@@ -387,15 +391,29 @@ int main(int argc, char **argv)
               !strstr(events, "buffer_released") && !strstr(events, "image_delivered"));
     }
     acquisition_independence();
-    refusal("foundation-init-throw", AMS_MEL_PROVIDER_EXCEPTION, UINT32_MAX);
     {
-        ams_mel_session *s = session("foundation-retained");
+        /* Use the mock's relinquishable extra reference. Close must still
+         * refuse with that reference live after the public Session is gone. */
+        const size_t destroyed = event_count(path, "foundation_buffer_destroyed_with_storage");
+        const size_t unloaded = event_count(path, "library_unloaded");
+        ams_mel_session *s = session("foundation-address052-retained");
         ams_mel_ir_buffer *b = NULL;
         uint32_t result;
         CHECK(ams_mel_ir_buffer_open(s, 16, 0, &b, &result, D) == AMS_MEL_OK);
-        CHECK(ams_mel_session_close(&s, D) == AMS_MEL_OK);
-        CHECK(ams_mel_ir_buffer_close(&b, D) == AMS_MEL_PROVIDER_FAILED && b);
+        ams_mel_ir_buffer *const saved = b;
+        CHECK(ams_mel_session_close(&s, D) == AMS_MEL_OK && !s);
+        CHECK(ams_mel_ir_buffer_close(&b, D) == AMS_MEL_PROVIDER_FAILED && b == saved);
+        CHECK(event_count(path, "foundation_buffer_destroyed_with_storage") == destroyed);
+        CHECK(event_count(path, "library_unloaded") == unloaded);
+        drop_mock_retained_buffer();
+        CHECK(event_count(path, "foundation_buffer_destroyed_with_storage") == destroyed);
+        CHECK(event_count(path, "library_unloaded") == unloaded);
+        CHECK(ams_mel_ir_buffer_close(&b, D) == AMS_MEL_OK && !b);
+        CHECK(event_count(path, "foundation_buffer_destroyed_with_storage") == destroyed + 1);
+        CHECK(event_count(path, "library_unloaded") == unloaded + 1);
     }
+    /* Unlike refused Close, ambiguous init publishes no releasable handle. */
+    refusal("foundation-init-throw", AMS_MEL_PROVIDER_EXCEPTION, UINT32_MAX);
     CHECK(unlink(path) == 0);
     return 0;
 }
