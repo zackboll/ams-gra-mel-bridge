@@ -224,8 +224,8 @@ coverage-only runs also match byte for byte, with no delta events. This
 confirms the coverage work retained in the Python profile; it does not grant
 a passing Python runtime result for the failed trials.
 
-The profile regression controls pass (`python3 -B -W error
-scripts/test_local_qualification.py`). Final-newline, source integrity and
+The original profile regression controls passed before integration into
+ordinary policy discovery (see R1 below). Final-newline, source integrity and
 Git diff whitespace checks pass. Strict validation and exact-base delta pass
 through `MEL_BASE=origin/main make -j1 qualify-mel-api-coverage`; the standalone
 `MEL_BASE=origin/main make -j1 check-mel-api-coverage-delta` also passes with
@@ -235,6 +235,55 @@ needed: this task changes no classified operation, value or evidence source.
 Raw benchmark logs, metrics and reproduction scripts are retained in the
 local review archive `/tmp/mel-qual-003/observed-benchmarks.tar.gz`. No
 generated reports or benchmark outputs are committed.
+
+## R1 — Include profile controls in ordinary policy
+
+The original 11 controls were outside the `test_mel_*.py` inventory and ran
+only as a separate local full-profile step. They now live in
+`scripts/test_mel_local_qualification.py`, under existing MEL unittest
+discovery. Full local selects `qualify-policy` once; there is no separate
+invocation. No workflow, job dependency, historical negative control or
+shard-validation rule changes. The default four-shard plan contains
+37/38/39/37 cases (2/3/3/3 profile controls); the two-worker plan contains
+75/76 cases (6/5 controls). Each of the original 140 MEL IDs is retained
+and each of the 11 profile IDs is assigned once. The same inventory was
+verified for sequential discovery and for the optional six- and eight-shard
+plans. The full policy inventory grows from 614 to 625 tests; the other
+policy jobs and coverage inputs do not change.
+
+The existing failure control now checks a missing output, missing executable,
+nonzero exit, terminated child and interrupt, and verifies that each fixture
+actually reaches the injected failure. It isolates local event variables so
+that a hosted `GITHUB_EVENT_NAME` cannot make the negative control pass before
+it exercises the intended check. All 11 also passed under a simulated hosted
+event. No success token is rendered on any of those failures. Targeted
+Python checks, historic benchmark fixtures and all coverage evidence are
+unchanged; none of the original timings were recomputed.
+
+### Ada failure investigation
+
+Reused the exact-main smoke executable and the two facade/mock directories
+from its successful full-local baseline. Main was still
+`e77a6912f484b4d87d4100c2b557d112f7c0a717`, tree
+`8d39f307bd1a457be4fecc71dbb27c393e3e307a`, and an ancestor of the correction.
+Six sequential smoke runs under a detached systemd user service (4 GiB,
+no swap, no competing qualification campaign) produced exits
+`0, 0, 0, 0, 0, 1`. The failure had the same Ada exception and last successful
+subsuite as the two prior failed campaigns, with no memory-limit or OOM event.
+An additional diagnostic invocation under GDB also failed with that message.
+This is intermittent on exact main, not specific to the profile runner or
+dependent on overlapping qualification campaigns to reproduce.
+
+The source shows a possible scheduling window in the Calibration Configuration
+hold test: it uses one admission slot and submits a new request immediately
+after waiting for and closing the earlier public request. The native worker
+publishes result readiness before its captured input is destroyed, and the
+permit is returned during input destruction, not by the public `Wait` or
+`Close`. The runtime suite and production permit semantics are unchanged;
+no retry, conditional skip, assertion change or configuration override was
+introduced. A clean pass does not establish that this intermittent failure
+has been fixed. The original failed logs and terminal results remain in the
+MEL-QUAL-003 review archive.
 
 ## Recommended adoption
 
