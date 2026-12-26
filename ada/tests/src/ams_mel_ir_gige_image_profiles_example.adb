@@ -14,30 +14,64 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
    subtype Word is Interfaces.Unsigned_32;
    use type Word, Interfaces.Unsigned_64, Interfaces.IEEE_Float_32, Interfaces.C.int, IR.Byte;
    use type IR.UCI_ID, Channel.Channel_Type, Channel.Pixel_Format;
+   use type IR.Close_Disposition, IR.Detach_Cleanup, IR.Detach_State;
    use type Image.Frame_Storage_Bounds, Image.Image_Representation, Image.Bit_Alignment;
    use type Image.Automatic_Release_Reason, Image.Release_Kind, Image.Release_Return_Code;
 
-   --  Only the recording controls use C imports. All acquisition, discovery,
+   --  Only the recording controls/observations use C imports. All acquisition, discovery,
    --  byte access, observation and owner operations use public Ada packages.
    function Deliver (Product, Frame : Interfaces.C.unsigned) return Interfaces.C.int
    with Import, Convention => C, External_Name => "ams_mel_image_profiles_deliver";
    procedure Bounds_Probe (Entering : Interfaces.C.int)
    with Import, Convention => C, External_Name => "ams_mel_image_profiles_bounds_probe";
+   function Receivers_Retired return Interfaces.C.int
+   with Import, Convention => C, External_Name => "ams_mel_image_profiles_retired";
 
-   type Profile is (Mono12, Mono16, Float_A, Float_B);
+   type Profile is (Mono12, Mono16, Mono_Peer, Float_A, Float_B);
    type Fixture is record
       Product, Width, Height, Depth, Bits, Pitch, Extent, Allocation, Row, Column : Positive;
+      Exposure_NS                                                                 :
+        Long_Long_Integer;
       Alignment                                                                   :
         Image.Bit_Alignment;
       Sample                                                                      :
         Image.Sample_Interpretation;
    end record;
    Spec    : constant array (Profile) of Fixture :=
-     [Mono12  =>
-        (200, 10, 3, 12, 16, 20, 60, 79, 9, 8, Image.Least_Significant, Image.Unsigned_Integer),
-      Mono16  => (300, 9, 4, 16, 16, 18, 72, 93, 6, 5, Image.Full_Width, Image.Unsigned_Integer),
-      Float_A => (100, 13, 3, 32, 32, 52, 156, 181, 3, 2, Image.Full_Width, Image.IEEE_Float),
-      Float_B => (200, 13, 3, 32, 32, 52, 156, 197, 3, 2, Image.Full_Width, Image.IEEE_Float)];
+     [Mono12    =>
+        (200,
+         10,
+         3,
+         12,
+         16,
+         20,
+         60,
+         79,
+         9,
+         8,
+         3_000_000,
+         Image.Least_Significant,
+         Image.Unsigned_Integer),
+      Mono16    =>
+        (300, 9, 4, 16, 16, 18, 72, 93, 6, 5, 2_000_000, Image.Full_Width, Image.Unsigned_Integer),
+      Mono_Peer =>
+        (301,
+         7,
+         5,
+         16,
+         16,
+         14,
+         70,
+         109,
+         12,
+         11,
+         4_000_000,
+         Image.Full_Width,
+         Image.Unsigned_Integer),
+      Float_A   =>
+        (100, 13, 3, 32, 32, 52, 156, 181, 3, 2, 1_000_000, Image.Full_Width, Image.IEEE_Float),
+      Float_B   =>
+        (200, 11, 4, 32, 32, 44, 176, 197, 14, 13, 3_000_000, Image.Full_Width, Image.IEEE_Float)];
    type Words is array (Natural range <>) of Word;
    Zero12  : constant Words :=
      [16#0000#,
@@ -103,6 +137,8 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
       16#00D6#];
    Cycle16 : constant Words (0 .. 9) :=
      [0, 1, 16#00FF#, 16#0100#, 16#0FFF#, 16#1000#, 16#7FFF#, 16#8000#, 16#FFFE#, 16#FFFF#];
+   Peer16  : constant Words (0 .. 7) :=
+     [16#FEDC#, 16#1234#, 16#8001#, 16#0ABC#, 16#FFFF#, 16#4000#, 16#0102#, 16#1001#];
    Cycle32 : constant Words (0 .. 12) :=
      [0,
       16#8000_0000#,
@@ -122,8 +158,12 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
    Instance : constant String :=
      (if Mode = "integers"
       then "image-profiles"
-      elsif Mode = "concurrent"
+      elsif Mode in "concurrent" | "concurrent-reversed"
       then "float-profiles"
+      elsif Mode = "mono-pair-reversed"
+      then "mono-pair"
+      elsif Mode = "mixed-reversed"
+      then "mixed"
       else Mode);
 
    procedure Check (Condition : Boolean; Why : String) is
@@ -161,6 +201,19 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
          P'Image & " capabilities");
    end Check_Cap;
 
+   procedure Check_Image_Count (Parent : AMS.MEL.Session; Expected : Positive) is
+      Count : Natural := 0;
+   begin
+      for Cap of IR.Discovery.Capabilities (Parent) loop
+         for Index in 1 .. Channel.Channel_Type_Count (Cap) loop
+            if Channel.Channel_Type_At (Cap, Index) = Channel.IRST_Image then
+               Count := Count + 1;
+            end if;
+         end loop;
+      end loop;
+      Check (Count = Expected, "unexpected number of ordinary Images");
+   end Check_Image_Count;
+
    function Configure (Parent : AMS.MEL.Session; P : Profile) return IR.Image_Config is
       Caps  : constant IR.Discovery.Capability_Vectors.Vector := IR.Discovery.Capabilities (Parent);
       Found : Boolean := False;
@@ -189,16 +242,16 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
       Config : constant IR.Image_Config := Configure (Parent, P);
    begin
       case P is
-         when Mono12            =>
+         when Mono12             =>
             return
               Image.Open
                 (Parent, Config, (Image.Mono12, Image.Little_Endian, Image.Least_Significant));
 
-         when Mono16            =>
+         when Mono16 | Mono_Peer =>
             return
               Image.Open (Parent, Config, (Image.Mono16, Image.Little_Endian, Image.Full_Width));
 
-         when Float_A | Float_B =>
+         when Float_A | Float_B  =>
             return
               Image.Open (Parent, Config, (Identity (P), Image.Little_Endian), Image.Little_Endian);
       end case;
@@ -234,6 +287,14 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
          Unsigned_64 (Spec (P).Extent));
    end Expected_Bounds;
 
+   function Phase_Of (P : Profile; ID : Word) return Natural
+   is (case P is
+         when Mono12    => (if ID in 1_864 | 5_960 then 0 else 1),
+         when Mono16    => Natural (ID mod 10),
+         when Mono_Peer => Natural (ID mod 8),
+         when Float_A   => Natural (ID mod 13),
+         when Float_B   => Natural ((ID + 5) mod 13));
+
    function Expected_Word (P : Profile; Phase, R, C : Natural) return Word is
    begin
       case P is
@@ -242,6 +303,9 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
 
          when Mono16            =>
             return Cycle16 ((C + 3 * R + Phase) mod 10);
+
+         when Mono_Peer         =>
+            return Peer16 ((C + 5 * R + Phase) mod 8);
 
          when Float_A | Float_B =>
             return Cycle32 ((C + 3 * R + Phase) mod 13);
@@ -277,24 +341,39 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
    end Check_Pixels;
 
    procedure Check_Bits
-     (P : Profile; Phase : Natural; Read : not null access function (R, C : Positive) return Word)
+     (P     : Profile;
+      Phase : Natural;
+      Bits  : not null access function (R, C : Positive) return Word;
+      Value : not null access function (R, C : Positive) return Interfaces.IEEE_Float_32)
    is
+      Positive_Seen, Negative_Seen : Boolean := False;
    begin
       for R in 1 .. Spec (P).Height loop
          for C in 1 .. Spec (P).Width loop
-            Check
-              (Read (R, C) = Expected_Word (P, Phase, R - 1, C - 1), P'Image & " binary32 bits");
+            declare
+               Expected : constant Word := Expected_Word (P, Phase, R - 1, C - 1);
+            begin
+               Check (Bits (R, C) = Expected, P'Image & " binary32 bits");
+               if Expected = 16#3FC0_0000# then
+                  Check (Value (R, C) = 1.5, P'Image & " positive finite sample");
+                  Positive_Seen := True;
+               elsif Expected = 16#C020_0000# then
+                  Check (Value (R, C) = -2.5, P'Image & " negative finite sample");
+                  Negative_Seen := True;
+               end if;
+            end;
          end loop;
       end loop;
+      Check (Positive_Seen and Negative_Seen, P'Image & " missing finite references");
    end Check_Bits;
 
    procedure Check_Header
-     (P             : Profile;
-      ID, Actual_ID : Word;
-      Time          : Long_Long_Integer;
-      Row, Column   : Word;
-      Repr          : Image.Image_Representation;
-      Alignment     : Image.Bit_Alignment) is
+     (P              : Profile;
+      ID, Actual_ID  : Word;
+      Time, Exposure : Long_Long_Integer;
+      Row, Column    : Word;
+      Repr           : Image.Image_Representation;
+      Alignment      : Image.Bit_Alignment) is
    begin
       Check
         (Actual_ID = ID
@@ -303,20 +382,20 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
       Check
         (Row = Word (Spec (P).Row)
          and then Column = Word (Spec (P).Column)
+         and then Exposure = Spec (P).Exposure_NS
          and then Repr = Layout (P)
          and then Alignment = Spec (P).Alignment,
-         P'Image & " layout, alignment or sensor offsets");
+         P'Image & " layout, alignment, integration time or offsets");
    end Check_Header;
 
    procedure Check_Lease
-     (P     : Profile;
-      ID    : Word;
-      Phase : Natural;
-      Lease : Image.Frame_Lease;
-      Saved : out Image.Frame_Storage_Bounds)
+     (P : Profile; ID : Word; Lease : Image.Frame_Lease; Saved : out Image.Frame_Storage_Bounds)
    is
       function Bits (R, C : Positive) return Word
       is (Image.Float32_Bits (Lease, R, C));
+      function Value (R, C : Positive) return Interfaces.IEEE_Float_32
+      is (Image.Float32_Value (Lease, R, C));
+      Phase : constant Natural := Phase_Of (P, ID);
    begin
       Bounds_Probe (1);
       Saved := Image.Storage_Bounds (Lease);
@@ -329,38 +408,37 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
          ID,
          Image.Frame_ID (Lease),
          Image.System_Time_NS (Lease),
+         Image.Integration_Time_NS (Lease),
          Image.Row_Offset (Lease),
          Image.Column_Offset (Lease),
          Image.Representation (Lease),
          Image.Alignment (Lease));
       Check_Pixels (P, Phase, Image.Copy_Pixels (Lease));
       if P in Float_A | Float_B then
-         Check_Bits (P, Phase, Bits'Access);
-         Check
-           (Image.Float32_Value (Lease, 1, 1 + (4 + 13 - Phase) mod 13) = 1.5,
-            P'Image & " lease finite sample");
+         Check_Bits (P, Phase, Bits'Access, Value'Access);
       end if;
    end Check_Lease;
 
-   procedure Check_Owned (P : Profile; ID : Word; Phase : Natural; Frame : Image.Full_Frame) is
+   procedure Check_Owned (P : Profile; ID : Word; Frame : Image.Full_Frame) is
       function Bits (R, C : Positive) return Word
       is (Image.Float32_Bits (Frame, R, C));
+      function Value (R, C : Positive) return Interfaces.IEEE_Float_32
+      is (Image.Float32_Value (Frame, R, C));
+      Phase : constant Natural := Phase_Of (P, ID);
    begin
       Check_Header
         (P,
          ID,
          Image.Frame_ID (Frame),
          Image.System_Time_NS (Frame),
+         Image.Integration_Time_NS (Frame),
          Image.Row_Offset (Frame),
          Image.Column_Offset (Frame),
          Image.Representation (Frame),
          Image.Alignment (Frame));
       Check_Pixels (P, Phase, Image.Pixels (Frame));
       if P in Float_A | Float_B then
-         Check_Bits (P, Phase, Bits'Access);
-         Check
-           (Image.Float32_Value (Frame, 1, 1 + (5 + 13 - Phase) mod 13) = -2.5,
-            P'Image & " owned finite sample");
+         Check_Bits (P, Phase, Bits'Access, Value'Access);
       end if;
    end Check_Owned;
 
@@ -418,15 +496,23 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
    end Release_Once;
 
    procedure Stop (Stream : in out IR.Image_Stream) is
-      View : constant Channel.View := Image.As_Channel (Stream);
+      View        : constant Channel.View := Image.As_Channel (Stream);
+      Result      : IR.Detach_Result;
+      Observation : IR.Detach_Observation;
    begin
       Channel.Disable (View);
-      IR.Close (Stream);
-      Check (not IR.Is_Open (Stream), "Image did not close");
+      IR.Close_With_Result (Stream, Result, Observation);
+      Check
+        (not IR.Is_Open (Stream)
+         and then Result.Disposition = IR.Owner_Consumed
+         and then IR.State (Result.Attempt) = IR.Returned
+         and then IR.Provider_Return (Result.Attempt) = 0
+         and then Result.Cleanup = IR.Cleanup_Succeeded
+         and then not Result.Disable_Failed,
+         "Image did not detach cleanly");
    end Stop;
 
-   procedure Run_Integer
-     (Parent : AMS.MEL.Session; P : Profile; First, Second, Third, Fourth : Word)
+   procedure Run_Single (Parent : AMS.MEL.Session; P : Profile; First, Second, Third, Fourth : Word)
    is
       Stream       : IR.Image_Stream := Open_Profile (Parent, P);
       Observer     : Image.Release_Observer := Image.Observe_Automatic_Releases (Stream, 4);
@@ -439,40 +525,40 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
       declare
          Lease : Image.Frame_Lease := Image.Acquire_Frame (Stream, 2_000);
       begin
-         Check_Lease (P, First, 0, Lease, Saved);
+         Check_Lease (P, First, Lease, Saved);
          Release_Once (Lease);
       end;
       Empty (Observer);
       Inject (P, Second);
       Owned := Image.Receive (Stream, 2_000);
-      Check_Owned (P, Second, 1, Owned);
+      Check_Owned (P, Second, Owned);
       Expect (Observer, Image.Owned_Copy);
       Inject (P, Third);
       declare
          Lease : constant Image.Frame_Lease := Image.Acquire_Frame (Stream, 2_000);
       begin
-         Check_Lease (P, Third, 0, Lease, Later);
+         Check_Lease (P, Third, Lease, Later);
       end;
       Expect (Observer, Image.Lease_Finalized);
       Inject (P, Fourth);
       declare
          Lease : Image.Frame_Lease := Image.Acquire_Frame (Stream, 2_000);
       begin
-         Check_Lease (P, Fourth, 1, Lease, Later);
+         Check_Lease (P, Fourth, Lease, Later);
          Release_Once (Lease);
       end;
       Stop (Stream);
       Empty (Observer);
       Image.Close (Observer);
       Check (Saved = Expected_Bounds (P) and then Later = Saved, P'Image & " saved bounds changed");
-      Check_Owned (P, Second, 1, Owned);
+      Check_Owned (P, Second, Owned);
       Ada.Text_IO.Put_Line (P'Image & " passed");
-   end Run_Integer;
+   end Run_Single;
 
    procedure Reject_Client_Agreement
-     (Parent : AMS.MEL.Session; ID : IR.UCI_ID; Order : Image.Explicit_Order)
+     (Parent : AMS.MEL.Session; Target : Profile; ID : IR.UCI_ID; Order : Image.Explicit_Order)
    is
-      Config : constant IR.Image_Config := Configure (Parent, Float_A);
+      Config : constant IR.Image_Config := Configure (Parent, Target);
    begin
       declare
          Stream : IR.Image_Stream := Image.Open (Parent, Config, (ID, Image.Little_Endian), Order);
@@ -481,79 +567,126 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
          raise Program_Error with "contradictory client agreement accepted";
       end;
    exception
-      when Constraint_Error =>
-         null;
+      when E : Constraint_Error =>
+         Check
+           (Ada.Exceptions.Exception_Message (E)
+            = "channel or order differs from Float32 agreement",
+            "unexpected client rejection: " & Ada.Exceptions.Exception_Message (E));
    end Reject_Client_Agreement;
 
-   procedure Run_Concurrent (Parent : AMS.MEL.Session) is
-      A                       : IR.Image_Stream := Open_Profile (Parent, Float_A);
-      B                       : IR.Image_Stream := Open_Profile (Parent, Float_B);
-      Obs_A                   : Image.Release_Observer := Image.Observe_Automatic_Releases (A, 4);
+   procedure Reject_Client_Profile (Parent : AMS.MEL.Session; Target : Profile) is
+      Config : constant IR.Image_Config := Configure (Parent, Target);
+   begin
+      declare
+         Stream : IR.Image_Stream :=
+           Image.Open
+             (Parent, Config, (Image.Mono12, Image.Little_Endian, Image.Least_Significant));
+      begin
+         IR.Close (Stream);
+         raise Program_Error with "contradictory capability depth accepted";
+      end;
+   exception
+      when E : AMS.MEL.Provider_Error =>
+         Check
+           (Ada.Exceptions.Exception_Message (E)
+            = "incompatible monochrome channel, capability, pitch or buffer size",
+            "unexpected capability rejection: " & Ada.Exceptions.Exception_Message (E));
+   end Reject_Client_Profile;
+
+   procedure Check_Wrong_Agreement (Parent : AMS.MEL.Session; Target, Peer : Profile) is
+   begin
+      if Target in Float_A | Float_B then
+         Reject_Client_Agreement (Parent, Target, Identity (Peer), Image.Little_Endian);
+         Reject_Client_Agreement
+           (Parent,
+            Target,
+            IR.Create_UCI_ID (IR.UUID_Value (Identity (Target)), "wrong-label"),
+            Image.Little_Endian);
+         Reject_Client_Agreement (Parent, Target, Identity (Target), Image.Big_Endian);
+      else
+         Reject_Client_Profile (Parent, Target);
+      end if;
+   end Check_Wrong_Agreement;
+
+   procedure Run_Concurrent (Parent : AMS.MEL.Session; First, Second : Profile) is
+      --  The negative attempt for First runs before this subprogram. Check
+      --  Second's contradictory agreement with First already enabled.
+      A     : IR.Image_Stream := Open_Profile (Parent, First);
+      Obs_A : Image.Release_Observer := Image.Observe_Automatic_Releases (A, 4);
+
+      function Open_Peer return IR.Image_Stream is
+      begin
+         Check_Cap (Image.Capabilities (A), First);
+         IR.Start (A);
+         Check_Wrong_Agreement (Parent, Second, First);
+         return Open_Profile (Parent, Second);
+      end Open_Peer;
+
+      B                       : IR.Image_Stream := Open_Peer;
       Obs_B                   : Image.Release_Observer := Image.Observe_Automatic_Releases (B, 4);
       Saved_A, Saved_B, Later : Image.Frame_Storage_Bounds;
       Owned_A, Owned_B        : Image.Full_Frame;
    begin
-      Check_Cap (Image.Capabilities (A), Float_A);
-      Check_Cap (Image.Capabilities (B), Float_B);
-      IR.Start (A);
+      Check_Cap (Image.Capabilities (B), Second);
       IR.Start (B);
-      Inject (Float_A, 26);
+      Inject (First, 26);
       declare
          Held_A : Image.Frame_Lease := Image.Acquire_Frame (A, 2_000);
       begin
-         Check_Lease (Float_A, 26, 0, Held_A, Saved_A);
-         --  Same frame ID and geometry, different timestamps, bits and allocation sizes.
-         Inject (Float_B, 26);
+         Check_Lease (First, 26, Held_A, Saved_A);
+         --  Same frame ID, different timestamps, geometry and payloads.
+         Inject (Second, 26);
          Owned_B := Image.Receive (B, 2_000);
-         Check_Owned (Float_B, 26, 5, Owned_B);
+         Check_Owned (Second, 26, Owned_B);
          Expect (Obs_B, Image.Owned_Copy);
          Empty (Obs_A);
-         Inject (Float_B, 27);
+         Inject (Second, 27);
          declare
             Lease_B : constant Image.Frame_Lease := Image.Acquire_Frame (B, 2_000);
          begin
-            Check_Lease (Float_B, 27, 6, Lease_B, Saved_B);
+            Check_Lease (Second, 27, Lease_B, Saved_B);
          end;
          Expect (Obs_B, Image.Lease_Finalized);
          Empty (Obs_A);
-         Check_Lease (Float_A, 26, 0, Held_A, Later);
+         Check_Lease (First, 26, Held_A, Later);
          Check (Later = Saved_A, "peer delivery changed held A");
          Release_Once (Held_A);
       end;
       Empty (Obs_A);
-      Inject (Float_A, 27);
+      Inject (First, 27);
       Owned_A := Image.Receive (A, 2_000);
-      Check_Owned (Float_A, 27, 1, Owned_A);
+      Check_Owned (First, 27, Owned_A);
       Expect (Obs_A, Image.Owned_Copy);
       Empty (Obs_B);
-      Inject (Float_A, 39);
+      Inject (First, 39);
       declare
          Lease_A : constant Image.Frame_Lease := Image.Acquire_Frame (A, 2_000);
       begin
-         Check_Lease (Float_A, 39, 0, Lease_A, Later);
+         Check_Lease (First, 39, Lease_A, Later);
       end;
       Expect (Obs_A, Image.Lease_Finalized);
-      Inject (Float_A, 40);
+      Empty (Obs_B);
+      Inject (First, 40);
       declare
          Lease_A : Image.Frame_Lease := Image.Acquire_Frame (A, 2_000);
       begin
-         Check_Lease (Float_A, 40, 1, Lease_A, Later);
+         Check_Lease (First, 40, Lease_A, Later);
          Release_Once (Lease_A);
       end;
       Stop (A);
-      Inject (Float_B, 28);
+      Inject (Second, 28);
       declare
          Lease_B : Image.Frame_Lease := Image.Acquire_Frame (B, 2_000);
       begin
-         Check_Lease (Float_B, 28, 7, Lease_B, Later);
+         Check_Lease (Second, 28, Lease_B, Later);
          Release_Once (Lease_B);
       end;
       --  B also reuses its sole Buffer after an explicit close.
-      Inject (Float_B, 40);
+      Inject (Second, 40);
       declare
          Lease_B : Image.Frame_Lease := Image.Acquire_Frame (B, 2_000);
       begin
-         Check_Lease (Float_B, 40, 6, Lease_B, Later);
+         Check_Lease (Second, 40, Lease_B, Later);
          Release_Once (Lease_B);
       end;
       Stop (B);
@@ -562,19 +695,33 @@ procedure AMS_MEL_IR_GigE_Image_Profiles_Example is
       Image.Close (Obs_A);
       Image.Close (Obs_B);
       Check
-        (Saved_A = Expected_Bounds (Float_A)
-         and then Saved_B = Expected_Bounds (Float_B)
+        (Saved_A = Expected_Bounds (First)
+         and then Saved_B = Expected_Bounds (Second)
          and then Later = Saved_B
          and then Saved_A /= Saved_B,
          "saved per-product bounds changed");
-      Check_Owned (Float_A, 27, 1, Owned_A);
-      Check_Owned (Float_B, 26, 5, Owned_B);
-      Ada.Text_IO.Put_Line ("FLOAT_A, FLOAT_B and concurrent products passed");
+      Check_Owned (First, 27, Owned_A);
+      Check_Owned (Second, 26, Owned_B);
+      Ada.Text_IO.Put_Line (Mode & ": " & First'Image & " then " & Second'Image & " passed");
    end Run_Concurrent;
+
+   Provider_Reject : constant Boolean :=
+     Mode
+     in "missing-agreement" | "wrong-agreement" | "wrong-peer-agreement" | "mixed-wrong-agreement";
 begin
    Check
-     (Mode in "integers" | "concurrent" | "missing-agreement" | "wrong-agreement", "unknown mode");
-   if Mode in "missing-agreement" | "wrong-agreement" then
+     (Provider_Reject
+      or else Mode
+              in "integers"
+               | "mono-control"
+               | "mono-pair"
+               | "mono-pair-reversed"
+               | "concurrent"
+               | "concurrent-reversed"
+               | "mixed"
+               | "mixed-reversed",
+      "unknown mode");
+   if Provider_Reject then
       begin
          declare
             Parent : AMS.MEL.Session := AMS.MEL.Open (Ada.Command_Line.Argument (1), Instance);
@@ -597,19 +744,34 @@ begin
          if Mode = "integers" then
             --  The fixture derives timestamps from the frame IDs. Keep each
             --  product monotonic even when revisiting the same reference cycle.
-            Run_Integer (Parent, Mono12, 1_864, 3_229, 5_960, 7_325);
-            Run_Integer (Parent, Mono16, 20, 21, 30, 31);
+            Run_Single (Parent, Mono12, 1_864, 3_229, 5_960, 7_325);
+            Run_Single (Parent, Mono16, 20, 21, 30, 31);
+         elsif Mode = "mono-control" then
+            Check_Image_Count (Parent, 1);
+            Reject_Client_Profile (Parent, Mono16);
+            Run_Single (Parent, Mono16, 20, 21, 30, 31);
          else
-            Reject_Client_Agreement (Parent, Identity (Float_B), Image.Little_Endian);
-            Reject_Client_Agreement
-              (Parent,
-               IR.Create_UCI_ID (IR.UUID_Value (Identity (Float_A)), "wrong-label"),
-               Image.Little_Endian);
-            Reject_Client_Agreement (Parent, Identity (Float_A), Image.Big_Endian);
-            Run_Concurrent (Parent);
+            declare
+               Left     : constant Profile :=
+                 (if Instance = "float-profiles" then Float_A else Mono16);
+               Right    : constant Profile :=
+                 (if Instance = "mono-pair" then Mono_Peer else Float_B);
+               Reversed : constant Boolean :=
+                 Mode in "mono-pair-reversed" | "concurrent-reversed" | "mixed-reversed";
+               First    : constant Profile := (if Reversed then Right else Left);
+               Second   : constant Profile := (if Reversed then Left else Right);
+            begin
+               Check_Image_Count (Parent, 2);
+               Check_Wrong_Agreement (Parent, First, Second);
+               Run_Concurrent (Parent, First, Second);
+            end;
          end if;
          AMS.MEL.Close (Parent);
+         Check (not AMS.MEL.Is_Open (Parent), "Session did not close");
       end;
    end if;
    Check (AMS.MEL.Shutdown (10_000), "Session shutdown timed out");
+   if not Provider_Reject then
+      Check (Receivers_Retired = 1, "recording receiver or device did not retire cleanly");
+   end if;
 end AMS_MEL_IR_GigE_Image_Profiles_Example;
