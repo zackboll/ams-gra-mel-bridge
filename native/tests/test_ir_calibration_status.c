@@ -617,6 +617,7 @@ static int isolated_post_send(const char *failure)
     CHECK(close_owner(&o) == EXIT_SUCCESS);
     CHECK(occurrences(log, "c2_channel_destroyed") == 0U);
     CHECK(occurrences(log, "library_unloaded") == 0U);
+    CHECK(ams_mel_test_admission(NULL, 2, &token, NULL, NULL) && !token);
     CHECK(unlink(log) == 0);
     printf("PASS: isolated C2 CalibrationStatusCmd post-send %s retention\n", failure);
     return EXIT_SUCCESS; /* retained future intentionally never consumed */

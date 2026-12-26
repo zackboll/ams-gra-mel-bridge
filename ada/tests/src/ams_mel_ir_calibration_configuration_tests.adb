@@ -316,6 +316,7 @@ package body AMS_MEL_IR_Calibration_Configuration_Tests is
    procedure Test_Held (Provider_Path : String) is
       package IC renames Interfaces.C;
       use type IC.int;
+      use type Interfaces.Unsigned_64;
       use type System.Address;
       function Dlopen (Path : IC.char_array; Flags : IC.int) return System.Address
       with Import, Convention => C, External_Name => "dlopen";
@@ -326,10 +327,39 @@ package body AMS_MEL_IR_Calibration_Configuration_Tests is
       type Release_Function is access function (Family, Amount : IC.unsigned) return IC.int
       with Convention => C;
       function To_Release is new Ada.Unchecked_Conversion (System.Address, Release_Function);
-      Pin              : constant System.Address := Dlopen (IC.To_C (Provider_Path), 2);
-      Release          : constant Release_Function :=
+      type Counts is array (0 .. 3) of Interfaces.Unsigned_64 with Convention => C;
+      type Boundary_Function is
+        access function
+          (Family, Op : IC.unsigned; Target : Interfaces.Unsigned_64; Values : access Counts)
+           return IC.int
+      with Convention => C;
+      type Owner_Function is
+        access function
+          (Family   : IC.unsigned;
+           Target   : Interfaces.Unsigned_64;
+           Observed : access Interfaces.Unsigned_64) return IC.int
+      with Convention => C;
+      function To_Boundary is new Ada.Unchecked_Conversion (System.Address, Boundary_Function);
+      function To_Owner is new Ada.Unchecked_Conversion (System.Address, Owner_Function);
+      Boundary          : constant Boundary_Function :=
+        To_Boundary (Dlsym (System.Null_Address, IC.To_C ("ams_mel_test_completion_boundary")));
+      Owner             : constant Owner_Function :=
+        To_Owner (Dlsym (System.Null_Address, IC.To_C ("ams_mel_test_completion_owner")));
+      Calibration_Probe : constant IC.unsigned := 8;
+      Pin               : constant System.Address := Dlopen (IC.To_C (Provider_Path), 2);
+      Release           : constant Release_Function :=
         To_Release (Dlsym (Pin, IC.To_C ("mock_completion_release_family")));
-      Calibration_Send : constant IC.unsigned := 9;
+      Calibration_Send  : constant IC.unsigned := 9;
+
+      procedure Await_Permit_Release is
+         Values   : aliased Counts := [others => 0];
+         Observed : aliased Interfaces.Unsigned_64 := 0;
+      begin
+         Require (Boundary /= null and then Owner /= null, "completion-owner probes");
+         Require (Boundary (Calibration_Probe, 3, 0, Values'Access) = 1, "owner snapshot");
+         Require (Owner (Calibration_Probe, Values (2), Observed'Access) = 1, "owner retirement");
+         Require (Observed = Values (2), "exact completion-owner count");
+      end Await_Permit_Release;
 
       procedure Expect_Timeout (Request : CC.Configuration_Request) is
       begin
@@ -375,6 +405,9 @@ package body AMS_MEL_IR_Calibration_Configuration_Tests is
             Check_Rich (CC.Configuration (CC.Wait (Request, 5_000)), 21);
             CC.Close (Request);
          end;
+         --  Wait publishes the result before the worker releases its permit.
+         --  Observe that release before reusing this one-slot Session.
+         Await_Permit_Release;
          declare
             Observer : CC.Configuration_Request :=
               C2.Submit_Calibration_Configuration (Channel, (23, 230));

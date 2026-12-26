@@ -197,6 +197,7 @@ int main(int argc, char **argv)
             CHECK(count(path, "library_unloaded\n") == 1U);
             ams_mel_test_common_close(&common);
         }
+        CHECK(ams_mel_test_admission(NULL, 2, &token, NULL, NULL) && !token);
         CHECK(unlink(path) == 0);
         return 0;
     }
