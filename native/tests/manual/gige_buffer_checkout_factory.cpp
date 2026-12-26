@@ -3,6 +3,7 @@
 #include <gige_mel/provider.hpp>
 #include "recording_multistream_backend.hpp"
 
+#include <atomic>
 #include <cstdio>
 
 namespace {
@@ -10,6 +11,43 @@ namespace rm = recording_multistream;
 namespace b = gige_mel::backend;
 std::shared_ptr<rm::Recording> recording;
 std::weak_ptr<API_Manager> active_manager;
+
+enum class AgreementRefusal : int { not_observed, missing, mismatched };
+std::atomic<AgreementRefusal> agreement_refusal{AgreementRefusal::not_observed};
+
+// Observe the actual provider's reason during the failed init's device close,
+// before the bridge drops its manager. Do not extend the manager's lifetime
+// beyond this call or replace the provider's MEL Control.
+class AgreementDevice final : public rm::Device {
+public:
+    using rm::Device::Device;
+    b::Status close() override {
+        auto result = rm::Device::close();
+        try {
+            if (const auto manager = active_manager.lock()) {
+                const auto diagnostic = gige_mel::provider_statistics(manager).last_error;
+                if (diagnostic == "missing Float32 publication agreement for image product 200")
+                    agreement_refusal = AgreementRefusal::missing;
+                else if (diagnostic == "unknown or mismatched Float32 publication agreement for image product 200")
+                    agreement_refusal = AgreementRefusal::mismatched;
+            }
+        } catch (...) {
+            // Any failure to observe the diagnostic fails the witness only.
+            agreement_refusal = AgreementRefusal::not_observed;
+        }
+        return result;
+    }
+};
+
+class AgreementBackend final : public b::ICameraBackend {
+public:
+    std::string_view id() const noexcept override { return "recording-multistream"; }
+    b::Result<std::vector<b::DeviceInfo>> enumerate() override { return std::vector<b::DeviceInfo>{}; }
+    b::Result<std::shared_ptr<b::ICameraDevice>> open(std::string_view) override {
+        ++recording->opens;
+        return std::shared_ptr<b::ICameraDevice>(std::make_shared<AgreementDevice>(recording));
+    }
+};
 }
 
 extern "C" std::shared_ptr<API_Manager> getAPI_Manager(const std::string& instance)
@@ -40,8 +78,12 @@ extern "C" std::shared_ptr<API_Manager> getAPI_Manager(const std::string& instan
     }
     recording = std::make_shared<rm::Recording>();
     recording->declaration = std::move(topology);
+    const std::shared_ptr<b::ICameraBackend> backend =
+        instance == "missing-agreement" || instance == "wrong-agreement"
+        ? std::shared_ptr<b::ICameraBackend>(std::make_shared<AgreementBackend>())
+        : std::make_shared<rm::Backend>(recording);
     auto manager = gige_mel::make_api_manager({.instance = instance, .device_id = "recording"},
-        std::make_shared<rm::Backend>(recording), std::move(agreements));
+        backend, std::move(agreements));
     active_manager = manager;
     return manager;
 }
@@ -109,4 +151,9 @@ extern "C" int ams_mel_buffer_checkout_retired(unsigned cycles) noexcept
     } catch (...) {
         return 0;
     }
+}
+
+extern "C" int ams_mel_buffer_checkout_agreement_refusal() noexcept
+{
+    return static_cast<int>(agreement_refusal.load());
 }

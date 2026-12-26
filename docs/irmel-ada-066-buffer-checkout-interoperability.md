@@ -4,7 +4,7 @@ This qualifies the existing opaque checkout path, not the bridge-owned
 `Frame_Lease` path from [062](irmel-ada-062-frame-storage-bounds.md) and
 [065](irmel-ada-065-independent-image-channels.md). The [Ada witness][witness]
 uses only public bridge packages for discovery, attachment and ownership. Its
-two C imports drive and observe the recording backend only. The [factory][fixture]
+three C imports drive and observe the recording fixture only. The [factory][fixture]
 uses the companion's existing recording receiver and source vectors. MEL
 Control, ImageChannel, HostBuffer, copy, callback delivery and release are all
 from the unchanged companion provider; there is no mock MEL implementation in
@@ -271,6 +271,79 @@ existing native sanitizer finding nor these harness failures are counted as
 passes. The LSan result matches the
 deliberate retention documented in [PY-MEL-044](py-mel-044-buffer-foundation.md).
 
+## R1 — Negative-control oracle correction
+
+The pre-R1 witness (`d176ff4e`) accepted any `Provider_Error` from the entire
+attempt, including from `Close` after an unexpected success. It could also
+mistake any Session initialization failure for a Float32 agreement rejection.
+R1 checks the exception identity and the exact diagnostic of the operation
+under test. A normal return records `unexpected acceptance` **before** cleanup.
+If cleanup fails, the primary failure is reported with the cleanup exception
+name and message. A live returned lease, receiver or Session is closed once
+through its public owner. A successful registration is reconciled using one
+normal unregister attempt; a lease already held during a failed assertion is
+closed once. No uncertain release is retried or retained graph forced to retire.
+
+| Negative assertion | Existing diagnostic or status required |
+| --- | --- |
+| Default or explicitly closed checkout receiver | `Provider_Error`, `Checkout bridge status 1` (`INVALID_ARGUMENT`) with untouched Return |
+| Empty live receiver | `Timeout_Error`, `No opaque checkout available`; no cleanup exception can satisfy this check |
+| Frame acquisition on control-only or closed Image | `Provider_Error`, respectively `image receive unavailable on control-only attachment` or the binding's `native full IR frame operation failed` fallback for the null owner with no native text |
+| Install checkout on full acquisition | `Provider_Error`, `Checkout bridge status 11` (`PROVIDER_FAILED`) with untouched Return |
+| Duplicate/undersized registration; wrong-channel/held unregister; registered Buffer Close | `Provider_Error`, operation-specific `Buffer … bridge status 11` with untouched Return; a closed Buffer registration must give status `1` |
+| Missing or contradictory Float32 agreement | `Provider_Error`, `Control::init failed`, **and** the pinned provider's exact missing or mismatched publication-agreement diagnostic for product 200, respectively |
+
+The untouched Return is `4294967295`. Where Ada exposes only a status or
+fallback, the prepared lifecycle and arguments isolate the intended guard;
+the witness does not claim those generic diagnostics identify all causes
+uniquely. The Float32 modes use a recording-device close observer to sample
+the real provider's `last_error` while its manager is still available, after
+normal recording-device close. The observer does not change the close result
+or retain the manager. Both failed opens now also require exactly one device
+open and close, expired manager ownership, and zero source start/retire cycles.
+
+Focused requalification reused the same production bridge and pinned provider
+DSOs; only the Ada witness and three recording-fixture variants were rebuilt.
+The commands in [Reproduction](#reproduction) gave Release **8/8**, GDB
+**5/5** with unchanged attribution/getter assertions, and GCC ASan/UBSan with
+LSan and GCC TSan **8/8 each** (use `$positive $negative` for both sanitizer
+loops for R1). `make format-ada`, `make check-ada-format` and
+`make check-ada-docs-changed` passed. The broader leak-enabled native result
+remains **99/100**, not a clean LSan pass. The original integrated policy
+campaign also finished with exit 0. The unchanged native, companion, Python
+and Rust campaigns were not repeated; the Release ABI comparison still
+matches byte for byte with 405 exports and the same SONAME.
+
+The isolated control driver was run with `python3 "$r/negative-controls.py"
+"$b" "$q" "$r/final/controls"` (`r` is
+`/home/zboll/git/ams-irmel-ada-066-r1-qa`). It builds throwaway witness copies
+with the existing GPR project dependency and the same compiler checks. No
+mutations to the witness, bridge or companion were committed. The intended
+refusals passed in the unmodified 8-mode run. The old oracle falsely accepted
+one delivered mock checkout whose release returned `Fail`. All eight R1
+fault controls failed the witness as expected:
+
+- Route the real witness's `Reject_Receive` to a live receiver containing one
+  mock checkout. `checkout021-normal` releases and destroys the checkout and
+  allows normal Buffer cleanup, but the witness still reports unexpected
+  acceptance. `checkout021-fail` and `checkout021-throw` each call release once,
+  retain the checkout and Control, and leave the Buffer nonclosable. Both
+  reports retain the unexpected-acceptance failure and the cleanup diagnostic
+  (`status 11 / Return 2` or `status 6 / untouched Return`). Mock lifetime
+  records verify no second provider release occurs at finalization.
+- In the missing-agreement attempt, use a nonexistent provider library, a
+  `Constraint_Error` with the expected text, an unsupported aperture producing
+  the same bridge diagnostic, or the contradictory agreement producing the
+  other provider diagnostic. All four are rejected by the oracle. A fifth
+  Session control substitutes a valid Float32 open: it closes the returned
+  Session but still reports unexpected acceptance.
+
+The R1 `.log` and `.done` files and per-control lifetime traces are retained
+under `$r` (final run in `$r/final`). Before requalification, the formatter
+rejected an intermediate syntax edit; two disposable-control builds also
+failed on warnings-as-errors or a missing type visibility clause. These are
+retained as failed attempts, not counted as regression results.
+
 ## Semantic coverage and remaining upstream dependencies
 
 One source-only evidence record. Ada IR remains **76/84 operations, 114/117
@@ -294,7 +367,9 @@ or StackedImage payload interoperability is claimed.
 
 Independent manual technical review should check the source-to-callback
 barrier, release attribution order, and the boundary between local refusal
-and uncertain provider ownership. Candidate, base and prospective merge
+and uncertain provider ownership. R1 re-review should also check that
+neither cleanup nor an unrelated refusal can satisfy the negative oracle.
+Candidate, base and prospective merge
 identities are recorded on the PR, not self-referentially in this file.
 
 [provider]: https://github.com/zackboll/ams-gra-gige-mel-provider/tree/49b7f31523e0a5cff5612232d0f3620a5d1d5735

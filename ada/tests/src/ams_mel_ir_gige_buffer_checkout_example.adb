@@ -1,4 +1,5 @@
 with Ada.Command_Line;
+with Ada.Exceptions;
 with Ada.Text_IO;
 with AMS.MEL.IR.Buffer;
 with AMS.MEL.IR.Channel;
@@ -12,17 +13,37 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
    package Checkout renames Image.Checkouts;
    package Channel renames IR.Channel;
    package Buffer renames IR.Buffer;
+   package Exceptions renames Ada.Exceptions;
+   use type Exceptions.Exception_Id;
    use type Interfaces.C.int, Interfaces.Unsigned_32, IR.UCI_ID;
    use type Channel.Pixel_Format, Channel.Channel_Type, Checkout.Diagnostic_Counters;
    use type Image.Release_Kind, Image.Release_Return_Code, Image.Image_Cleanup_Kind;
    use type IR.Close_Disposition, IR.Detach_Cleanup, IR.Detach_State;
 
-   --  These are recording-driver controls only, not bridge or provider APIs.
+   --  These are recording-driver observations only, not bridge or provider APIs.
    function Deliver
      (Product, Frame : Interfaces.C.unsigned; Drop : Interfaces.C.int) return Interfaces.C.int
    with Import, Convention => C, External_Name => "ams_mel_buffer_checkout_deliver";
    function Retired (Cycles : Interfaces.C.unsigned) return Interfaces.C.int
    with Import, Convention => C, External_Name => "ams_mel_buffer_checkout_retired";
+   function Agreement_Refusal return Interfaces.C.int
+   with Import, Convention => C, External_Name => "ams_mel_buffer_checkout_agreement_refusal";
+
+   --  The public Ada checkout and Buffer paths expose a status and the untouched
+   --  Return sentinel for a bridge-local rejection, not the native diagnostic.
+   No_Provider_Return     : constant String := "; provider Return 4294967295";
+   Invalid_Receiver       : constant String := "Checkout bridge status 1" & No_Provider_Return;
+   Incompatible_Receiver  : constant String := "Checkout bridge status 11" & No_Provider_Return;
+   Registration_Refused   : constant String :=
+     "Buffer registration bridge status 11" & No_Provider_Return;
+   Invalid_Buffer         : constant String :=
+     "Buffer registration bridge status 1" & No_Provider_Return;
+   Unregistration_Refused : constant String :=
+     "Buffer unregistration bridge status 11" & No_Provider_Return;
+   Buffer_Close_Refused   : constant String := "Buffer bridge status 11" & No_Provider_Return;
+   No_Acquisition         : constant String :=
+     "image receive unavailable on control-only attachment";
+   Closed_Image           : constant String := "native full IR frame operation failed";
 
    type Profile is (Mono8, Mono16, Float32);
    type Fixture is record
@@ -40,13 +61,63 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
       end if;
    end Check;
 
-   procedure Reject (Action : not null access procedure; What : String) is
+   procedure Unexpected_Acceptance (What : String; Cleanup : access procedure := null)
+   with No_Return;
+
+   procedure Unexpected_Acceptance (What : String; Cleanup : access procedure := null) is
    begin
-      Action.all;
       raise Program_Error with "unexpected acceptance: " & What;
    exception
-      when AMS.MEL.Provider_Error =>
-         null;
+      when Original : Program_Error =>
+         begin
+            if Cleanup /= null then
+               Cleanup.all;
+            end if;
+         exception
+            when Fault : others =>
+               raise Program_Error
+                 with
+                   Exceptions.Exception_Message (Original)
+                   & "; cleanup failed: "
+                   & Exceptions.Exception_Name (Fault)
+                   & ": "
+                   & Exceptions.Exception_Message (Fault);
+         end;
+         raise;
+   end Unexpected_Acceptance;
+
+   procedure Check_Rejection
+     (Actual             : Exceptions.Exception_Occurrence;
+      What, Expected     : String;
+      Opened             : Boolean := False;
+      Expected_Exception : Exceptions.Exception_Id := AMS.MEL.Provider_Error'Identity) is
+   begin
+      if Opened or else Exceptions.Exception_Identity (Actual) /= Expected_Exception then
+         Exceptions.Reraise_Occurrence (Actual);
+      end if;
+      Check
+        (Exceptions.Exception_Message (Actual) = Expected,
+         What
+         & ": expected '"
+         & Expected
+         & "', got '"
+         & Exceptions.Exception_Message (Actual)
+         & "'");
+   end Check_Rejection;
+
+   procedure Reject
+     (Action         : not null access procedure;
+      What, Expected : String;
+      Cleanup        : access procedure := null) is
+   begin
+      begin
+         Action.all;
+      exception
+         when Error : AMS.MEL.Provider_Error =>
+            Check_Rejection (Error, What, Expected);
+            return;
+      end;
+      Unexpected_Acceptance (What, Cleanup);
    end Reject;
 
    function Identity (Instance : String; P : Profile) return IR.UCI_ID is
@@ -133,27 +204,38 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
          P'Image & " unexpected delivery result for frame" & Frame'Image);
    end Inject;
 
-   procedure Reject_Receive (Receiver : Checkout.Checkout_Receiver) is
-      procedure Attempt is
-         Unexpected : Checkout.Checkout_Lease := Checkout.Receive (Receiver, 0);
-      begin
-         Checkout.Close (Unexpected);
-      end Attempt;
+   --  Limited owners are built in place. Only the call in the initialization
+   --  can satisfy the oracle. The flag is set before closing a returned owner.
+   procedure Reject_Receive (Receiver : Checkout.Checkout_Receiver; Empty : Boolean := False) is
+      What   : constant String :=
+        (if Empty
+         then "receive from an empty checkout queue"
+         else "checkout from an unopened or closed receiver");
+      Opened : Boolean := False;
    begin
-      Reject (Attempt'Access, "checkout from an unopened or closed receiver");
+      declare
+         Lease : Checkout.Checkout_Lease := Checkout.Receive (Receiver, 0);
+         procedure Cleanup is
+         begin
+            Checkout.Close (Lease);
+         end Cleanup;
+      begin
+         Opened := True;
+         Unexpected_Acceptance (What, Cleanup'Access);
+      end;
+   exception
+      when Error : others =>
+         Check_Rejection
+           (Error,
+            What,
+            (if Empty then "No opaque checkout available" else Invalid_Receiver),
+            Opened,
+            (if Empty then IR.Timeout_Error'Identity else AMS.MEL.Provider_Error'Identity));
    end Reject_Receive;
 
    procedure Expect_Empty (Receiver : Checkout.Checkout_Receiver) is
    begin
-      declare
-         Unexpected : Checkout.Checkout_Lease := Checkout.Receive (Receiver, 0);
-      begin
-         Checkout.Close (Unexpected);
-         raise Program_Error with "unexpected queued checkout";
-      end;
-   exception
-      when IR.Timeout_Error =>
-         null;
+      Reject_Receive (Receiver, Empty => True);
    end Expect_Empty;
 
    procedure Check_Counts (Receiver : Checkout.Checkout_Receiver; Accepted, Released : Natural) is
@@ -247,11 +329,23 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
          Channel.Register_Buffer (AV, AB);
       end Register_A;
 
-      procedure Read_Frame is
-         Frame : Image.Frame_Lease := Image.Acquire_Frame (A, 0);
+      procedure Reject_Frame (What, Expected : String) is
+         Opened : Boolean := False;
       begin
-         Image.Close (Frame);
-      end Read_Frame;
+         declare
+            Frame : Image.Frame_Lease := Image.Acquire_Frame (A, 0);
+            procedure Cleanup is
+            begin
+               Image.Close (Frame);
+            end Cleanup;
+         begin
+            Opened := True;
+            Unexpected_Acceptance (What, Cleanup'Access);
+         end;
+      exception
+         when Error : AMS.MEL.Provider_Error =>
+            Check_Rejection (Error, What, Expected, Opened);
+      end Reject_Frame;
 
       procedure Close_A_Buffer is
       begin
@@ -270,6 +364,12 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
          Inject (First, 4);
          declare
             Held : Checkout.Checkout_Lease := Checkout.Receive (Receiver, 2_000);
+            procedure Cleanup_Held is
+            begin
+               --  The lease is still ours even if the preceding ownership
+               --  check unexpectedly succeeds. The bridge consumes it once.
+               Checkout.Close (Held);
+            end Cleanup_Held;
          begin
             Check_Counts (Receiver, 3, 2);
             Checkout.Close (Receiver);
@@ -277,15 +377,23 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
             Check (Checkout.Is_Open (Held), "receiver Close consumed an independent lease");
             Inject (First, 5, Drop => True);
             Channel.Disable (AV);
-            Reject (Unregister_A'Access, "unregister while disabled with a held checkout");
-            Reject (Close_A_Buffer'Access, "close registered Buffer with held checkout");
+            Reject
+              (Unregister_A'Access,
+               "unregister while disabled with a held checkout",
+               Unregistration_Refused,
+               Cleanup => Cleanup_Held'Access);
+            Reject
+              (Close_A_Buffer'Access,
+               "close registered Buffer with held checkout",
+               Buffer_Close_Refused,
+               Cleanup => Cleanup_Held'Access);
             Check (Buffer.Is_Open (AB), "refused close consumed the Buffer");
             Explicit_Return (Held);
          end;
          Finish (AV, Receiver, AB, First, -31);
-         Reject (Register_A'Access, "register a closed Buffer");
+         Reject (Register_A'Access, "register a closed Buffer", Invalid_Buffer);
          Detach (A, AV);
-         Reject (Read_Frame'Access, "acquire on a closed Image owner");
+         Reject_Frame ("acquire on a closed Image owner", Closed_Image);
       end Complete_A;
    begin
       Check_Capability (Channel.Capabilities (AV), Identity (Instance, First), First);
@@ -296,7 +404,11 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
       end;
       Buffer.Set_Flags (AB, [Buffer.Host]);
       Register_A;
-      Reject (Register_A'Access, "duplicate registration");
+      Reject
+        (Register_A'Access,
+         "duplicate registration",
+         Registration_Refused,
+         Cleanup => Unregister_A'Access);
       declare
          AR : Checkout.Checkout_Receiver := Checkout.Open (A, 1, 1);
       begin
@@ -312,7 +424,9 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
             begin
                Check_Capability (Channel.Capabilities (BV), Identity (Instance, Peer), Peer);
                Reject
-                 (Cross_Unregister'Access, "unregister the first Buffer using its peer channel");
+                 (Cross_Unregister'Access,
+                  "unregister the first Buffer using its peer channel",
+                  Unregistration_Refused);
                Buffer.Set_Flags (BB, [Buffer.Host]);
                Channel.Register_Buffer (BV, BB);
                declare
@@ -320,7 +434,7 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
                begin
                   IR.Start (A);
                   IR.Start (B);
-                  Reject (Read_Frame'Access, "pixel acquisition on a control-only owner");
+                  Reject_Frame ("pixel acquisition on a control-only owner", No_Acquisition);
                   Inject (First, 1);
                   declare
                      AL : Checkout.Checkout_Lease := Checkout.Receive (AR, 2_000);
@@ -351,7 +465,7 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
             end;
          else
             IR.Start (A);
-            Reject (Read_Frame'Access, "pixel acquisition on a control-only owner");
+            Reject_Frame ("pixel acquisition on a control-only owner", No_Acquisition);
             Inject (First, 1);
             declare
                Lease : Checkout.Checkout_Lease := Checkout.Receive (AR, 2_000);
@@ -381,15 +495,36 @@ procedure AMS_MEL_IR_GigE_Buffer_Checkout_Example is
       begin
          Channel.Register_Buffer (View, Short);
       end Register_Short;
-      procedure Install_Checkout is
-         Receiver : Checkout.Checkout_Receiver := Checkout.Open (Stream, 1, 1);
+      procedure Unregister_Short is
       begin
-         Checkout.Close (Receiver);
-      end Install_Checkout;
+         Channel.Unregister_Buffer (View, Short);
+      end Unregister_Short;
+      procedure Reject_Install is
+         What   : constant String := "opaque receiver on a full-acquisition owner";
+         Opened : Boolean := False;
+      begin
+         declare
+            Receiver : Checkout.Checkout_Receiver := Checkout.Open (Stream, 1, 1);
+            procedure Cleanup is
+            begin
+               Checkout.Close (Receiver);
+            end Cleanup;
+         begin
+            Opened := True;
+            Unexpected_Acceptance (What, Cleanup'Access);
+         end;
+      exception
+         when Error : AMS.MEL.Provider_Error =>
+            Check_Rejection (Error, What, Incompatible_Receiver, Opened);
+      end Reject_Install;
    begin
       Buffer.Set_Flags (Short, [Buffer.Host]);
-      Reject (Register_Short'Access, "undersized application Buffer for full acquisition");
-      Reject (Install_Checkout'Access, "opaque receiver on a full-acquisition owner");
+      Reject
+        (Register_Short'Access,
+         "undersized application Buffer for full acquisition",
+         Registration_Refused,
+         Cleanup => Unregister_Short'Access);
+      Reject_Install;
       Buffer.Close (Short); -- Rejected locally; there is no uncertain registration to retry.
       Detach (Stream, View);
    end Reject_Incompatible_Acquisition;
@@ -398,14 +533,30 @@ begin
    declare
       Path : constant String := Ada.Command_Line.Argument (1);
       Mode : constant String := Ada.Command_Line.Argument (2);
-      procedure Open_Refused is
-         Session : AMS.MEL.Session := AMS.MEL.Open (Path, Mode);
+      procedure Reject_Session is
+         What   : constant String := Mode & " Float32 Session open";
+         Opened : Boolean := False;
       begin
-         AMS.MEL.Close (Session);
-      end Open_Refused;
+         declare
+            Session : AMS.MEL.Session := AMS.MEL.Open (Path, Mode);
+            procedure Cleanup is
+            begin
+               AMS.MEL.Close (Session);
+            end Cleanup;
+         begin
+            Opened := True;
+            Unexpected_Acceptance (What, Cleanup'Access);
+         end;
+      exception
+         when Error : AMS.MEL.Provider_Error =>
+            Check_Rejection (Error, What, "Control::init failed", Opened);
+      end Reject_Session;
    begin
       if Mode in "missing-agreement" | "wrong-agreement" then
-         Reject (Open_Refused'Access, "invalid Float32 provider agreement");
+         Reject_Session;
+         Check
+           (Agreement_Refusal = (if Mode = "missing-agreement" then 1 else 2),
+            Mode & ": did not observe the expected provider Float32 diagnostic");
       else
          declare
             Session : AMS.MEL.Session := AMS.MEL.Open (Path, Mode);
@@ -430,11 +581,13 @@ begin
          end;
       end if;
       Check (AMS.MEL.Shutdown (10_000), "provider shutdown did not complete");
-      if Mode not in "missing-agreement" | "wrong-agreement" then
-         Check
-           (Retired (if Mode = "incompatible-acquisition" then 0 else 1) = 1,
-            "provider manager, device, source receiver or lease was not retired");
-      end if;
+      Check
+        (Retired
+           (if Mode in "incompatible-acquisition" | "missing-agreement" | "wrong-agreement"
+            then 0
+            else 1)
+         = 1,
+         "provider manager, device, source receiver or lease was not retired");
       Ada.Text_IO.Put_Line (Mode & " opaque checkout witness passed");
    end;
 end AMS_MEL_IR_GigE_Buffer_Checkout_Example;
