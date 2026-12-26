@@ -120,7 +120,7 @@ artifacts, not hosted results. Failed and interrupted attempts remain separate.
 | Evidence | SHA-256 |
 | --- | --- |
 | `python-frozen.log` | `df0632886b59ac51919021a9b2fe28c9c416fcf72f633aba55f2637579881a8f` |
-| `python-fixed-full.log` (aborted) | `c27f980fe1a3539aa3972fc883661185ed66abfb7fdf2b81f8276c42176f93a8e` |
+| `python-fixed-full.log` (aborted) | `c27f980fe1a3539aa3972fc883661185ed66abfb7fdf2b81f8276c42176f93a8` |
 | `python-second-full.log` | `c70ffe5c9a18f0a5ef3e976810ad14224e5293a4ab676c46afaf62f6d92836ae` |
 | `ae39bc94-alire-tests.log` | `05f39eb0653d397da23d65d861d6feb1327d1b16cce4f8cab319b7e81c6cc9ac` |
 | `cd806a65-alire-tests.log` | `1b9c983f64bd937ad3f058eac28d18055fc5e17f0045de37267a3267a0c10bf3` |
