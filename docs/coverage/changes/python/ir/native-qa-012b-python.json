@@ -1,0 +1,53 @@
+{
+  "task": "native-qa-012b-python",
+  "evidence": "docs/native-qa-012b-mandatory-gate-recovery.md",
+  "reason": "Revalidate the mock Common and Stacked fixtures after keeping their diagnostic logs live through the completion tail.",
+  "qualification": "Source-only revalidation. The weak-view and ordered provider unload assertions are unchanged and run independently of fixture log cleanup.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "python/tests/test_ir_stacked_foundation.py",
+      "unit": "child",
+      "sha256": "07fb6b09fbad94692352d8d2ae765d57b561f90966ac66927881a8a6e8fc1117",
+      "predecessors": ["baseline"],
+      "affected": ["StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"]
+    },
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "CommonChannelTests.tearDown",
+      "sha256": "58582a4ab7013c416790294a345b33a89b1538165f15be71a72198ed707f1d9d",
+      "predecessors": ["baseline"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "CommonChannelTests.wait_for_completion_tail",
+      "sha256": "581e3df4d8f20c0ba9a8662e9b65ed1842b3f7d84d05f275070e2c259945c36c",
+      "predecessors": ["baseline"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ]
+    },
+    {
+      "path": "python/tests/test_common_channel.py",
+      "unit": "CommonChannelTests.weak_view_after_teardown",
+      "sha256": "5be9be84aee1b3939c66b295c1d39ee1c7d59bfc74ed2bf81bb0e2d9f256c75a",
+      "predecessors": ["native-qa-007-r1-weak-view-lifecycle"],
+      "affected": [
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "C2Channel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()"
+      ]
+    }
+  ]
+}
