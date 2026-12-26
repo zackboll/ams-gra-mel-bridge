@@ -1,0 +1,80 @@
+{
+  "task": "irmel-ada-065",
+  "evidence": "docs/irmel-ada-065-independent-image-channels.md",
+  "reason": "Extend the IRMEL-ADA-064 SDK-free ordinary Image witness to independent same-format and mixed-format pairs and a singleton control; no change to coverage decisions.",
+  "qualification": "Pinned recording provider and public Ada API. No new ledger qualification class, hardware or upstream completeness claim.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "ada/tests/src/ams_mel_ir_gige_image_profiles_example.adb",
+      "unit": "ams_mel_ir_gige_image_profiles_example",
+      "sha256": "46e14175b3e6519bdbbeca0b4d0ac5dd57694086f8e897c4fef6881dce562f0f",
+      "predecessors": ["irmel-ada-064"],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::Control::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_factory.cpp",
+      "unit": "@context",
+      "sha256": "3cfa6c2ee134635d05f43b4800d7833691d76baf71e68a1bd52ac00f5e7aa9d1",
+      "predecessors": ["irmel-ada-064"],
+      "affected": ["ir:profile:Higher-bit-depth monochrome"]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_factory.cpp",
+      "unit": "getAPI_Manager",
+      "sha256": "74c9391f6cae820a67f82109c80c9fca8dfe8214d6d2672e0148199e2945aea6",
+      "predecessors": ["irmel-ada-064"],
+      "affected": ["ir:profile:Higher-bit-depth monochrome"]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_factory.cpp",
+      "unit": "namespace.deliver_mono_peer",
+      "sha256": "d2ddb349c689d8e04e7a26dd64ed3255f6005308c67e816f7c149c5416a88c3d",
+      "predecessors": ["baseline"],
+      "affected": ["ir:profile:Higher-bit-depth monochrome"]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_factory.cpp",
+      "unit": "ams_mel_image_profiles_deliver",
+      "sha256": "972bf6cbc7cbcbba8a210914b13dd85464f219548a84bdec1efab63b097f6a23",
+      "predecessors": ["irmel-ada-064"],
+      "affected": ["ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_factory.cpp",
+      "unit": "ams_mel_image_profiles_retired",
+      "sha256": "f198a954036554d9445f6d67fdc885ddb439552020c226dada24ce04e08924e4",
+      "predecessors": ["baseline"],
+      "affected": [
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_bounds.gdb",
+      "unit": "file",
+      "sha256": "ff3d6dec20004fd3091d473ad35be3a1faa24dbedee95e5653866576b88b8cdb",
+      "predecessors": ["irmel-ada-064"],
+      "affected": [
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    }
+  ]
+}
