@@ -265,8 +265,10 @@ other refusals. Subsequent iterations corrected a stray syntax token, the Ada
 block that catches an empty-poll timeout during lease elaboration, and the
 test's assumption that Image detach consumes the independently owned Channel
 view handle. The first standalone Buffer example invocation omitted its
-required instance argument. Neither the existing native sanitizer finding
-nor these harness failures are counted as passes. The LSan result matches the
+required instance argument. The first strict policy attempt stopped on
+missing final newlines in four new files; these were added. Neither the
+existing native sanitizer finding nor these harness failures are counted as
+passes. The LSan result matches the
 deliberate retention documented in [PY-MEL-044](py-mel-044-buffer-foundation.md).
 
 ## Semantic coverage and remaining upstream dependencies
