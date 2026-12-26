@@ -1,0 +1,86 @@
+{
+  "task": "irmel-ada-066",
+  "evidence": "docs/irmel-ada-066-buffer-checkout-interoperability.md",
+  "reason": "Qualify the existing application-owned host Buffer and opaque checkout path on the pinned SDK-free GigE provider. No coverage decisions change.",
+  "qualification": "Public Ada recording witness and external provider release oracle, with separate mock regressions. No new qualification class or hardware claim.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "ada/tests/src/ams_mel_ir_gige_buffer_checkout_example.adb",
+      "unit": "@context",
+      "sha256": "125aa07e915419248a41c165329b9965191d87e21cd5cd5f89b8f3abc445685e",
+      "predecessors": ["baseline"],
+      "affected": ["ir:profile:Generic application-managed buffers"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_gige_buffer_checkout_example.adb",
+      "unit": "ams_mel_ir_gige_buffer_checkout_example",
+      "sha256": "1738111581f67f0f6894c2160a8d223f73cb9373d21749c31e20f8a324410cd2",
+      "predecessors": ["baseline"],
+      "affected": [
+        "ir:profile:Generic application-managed buffers",
+        "ir:profile:Control-only Image attachment",
+        "ir:operation:ams::iface::irmel::Control::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_buffer_checkout_factory.cpp",
+      "unit": "@context",
+      "sha256": "02b2565317f4338d024e5a8f528dddb339507c497957fb755df97f7963cdc990",
+      "predecessors": ["baseline"],
+      "affected": ["ir:profile:Generic application-managed buffers"]
+    },
+    {
+      "path": "native/tests/manual/gige_buffer_checkout_factory.cpp",
+      "unit": "getAPI_Manager",
+      "sha256": "66712d5bd6e98dc0a46d94e7909ce7d4aff3b044b7199684b77fe4f8c46bfabd",
+      "predecessors": ["baseline"],
+      "affected": ["ir:profile:Generic application-managed buffers"]
+    },
+    {
+      "path": "native/tests/manual/gige_buffer_checkout_factory.cpp",
+      "unit": "ams_mel_buffer_checkout_deliver",
+      "sha256": "18d362a78a0e06ddc73bc3747b4ad46c3fef67604b38234e2f96889a08acf3c6",
+      "predecessors": ["baseline"],
+      "affected": ["ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"]
+    },
+    {
+      "path": "native/tests/manual/gige_buffer_checkout_factory.cpp",
+      "unit": "ams_mel_buffer_checkout_delivery_done",
+      "sha256": "298a720bc9b5b8edd6f54bcc52755c51265d151c8723b0b53988e0cb3bbc6307",
+      "predecessors": ["baseline"],
+      "affected": ["ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"]
+    },
+    {
+      "path": "native/tests/manual/gige_buffer_checkout_factory.cpp",
+      "unit": "ams_mel_buffer_checkout_retired",
+      "sha256": "b6815138163855a8b1dccad4438491e137c9527501904979140da5f8bac7cf80",
+      "predecessors": ["baseline"],
+      "affected": [
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_buffer_checkout_release.gdb",
+      "unit": "file",
+      "sha256": "f712762b8d1291a6a83541a1e78916262d5fbbf3e2e336813264bc79a4c29585",
+      "predecessors": ["baseline"],
+      "affected": [
+        "ImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    }
+  ]
+}
