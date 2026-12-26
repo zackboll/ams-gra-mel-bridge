@@ -285,6 +285,33 @@ introduced. A clean pass does not establish that this intermittent failure
 has been fixed. The original failed logs and terminal results remain in the
 MEL-QUAL-003 review archive.
 
+### Refreshed-base validation
+
+While R1 was running, #400 advanced `origin/main` to
+`c986cc451e463c9966e35f33b0f8ff2a801f87f6` (tree
+`93826fc2f2c3a46d78fafb92e998b93ebc3fcf94`). The original-base attempt was
+interrupted on purpose and is not a pass. R1 merged the new base normally
+and preserved its witness and evidence verbatim. The reconciled qualification
+input is `d53f85bdc419a2fc5a28ad6822e8e9543be92451` (tree
+`a09edb1f33953f146f7f5028c4991fce94175366`).
+
+- `make -j1 check-mel-api-coverage MEL_POLICY_WORKERS=1` passed: 103 IR and
+  151 MEL cases; the execution log matched the single-shard plan exactly,
+  with all 11 profile tests present once. All 13 original shard/aggregate
+  controls passed separately, including duplicate, missing and failure cases.
+- With `MEL_BASE` pinned to refreshed main, standalone
+  `make -j1 check-mel-api-coverage-delta` and consolidated
+  `make -j1 qualify-mel-api-coverage` passed. All 12 artifacts match the
+  independent refreshed-main run byte for byte. There are zero delta events
+  across 56 groups; the ledger, aggregates and summary also match the
+  original main baseline. No status, denominator or exclusion changed.
+- Plan-only replays still select Python for #365/#376 and full for the #357
+  native mock change; the reconciled proposal selects full. No plan emits a
+  success token. The Python runtime and report commands are unchanged, so the
+  successful MEL-QUAL-003 benchmark results above are preserved, not repeated.
+- Long campaigns used detached systemd user services, with the sequential
+  and full campaigns serialized. Raw evidence is under `/tmp/mel-qual-003-r1`.
+
 ## Recommended adoption
 
 Keep the default gates unchanged until independent review of the classification
