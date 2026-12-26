@@ -1,5 +1,9 @@
 # NATIVE-QA-012 — Final native sanitizer qualification
 
+**Combined disposition: CAMPAIGN_COMPLETE_WITH_LIMITATIONS.** All mandatory
+ordinary and language gates passed. Remaining sanitizer findings retain the
+explicit limitations below; this is not `FULLY_QUALIFIED`.
+
 **QA-012/012A historical disposition: BLOCKED.** All 14 original native
 matrix lanes ran and their raw results were validated. QA-012A corrected and
 requalified the first-party admission observation token defect. The original
@@ -367,6 +371,26 @@ including QA-012A, zero decision or denominator changes. The delta SHA-256
 is `f0858e9ddd51359edee673ad5c21b75202001133c5a9141fcdce97346fa4aba4`.
 The per-profile retention reconciliation is `retention-evidence.json`,
 SHA-256 `9a0f12b89c53db80f26bcb8037530944ac54b26a3d000c3fd39529186c6442f5`.
+Integrated `make -j1 check` exited 0: build-tree isolation, 1,683 ordinary
+native registrations, Ada format, 103 IR coverage controls and the Ada smoke
+and examples. `aggregate.log` SHA-256:
+`1363fcc04660f8c2f5fc6b442f3fbdc7ac17438cd8d263ef869010e3cefc9320`.
+
+`MEL_BASE=<exact current main> make -j1 qualify-policy` passed
+(618 reported test cases, 1 expected skip in a nested policy
+control, identical strict coverage delta; `policy-r2.log`
+SHA-256 `1af763f5ed5540df47e291482377782d1c81b16a65bffb4f471a02a3d601d8ac`).
+The original pinned `make test-documentation-source` passed 11 controls
+(`../qa012/docs-controls.log`, SHA-256 `5cbd334aef36e6c81e726c6a4a0e5bce915c07b8f45a0d0166525f2ccd164a6f`). The control program,
+documentation tools, public binding sources and project inputs are unchanged.
+The optional repeat is separately recorded and is not counted as a pass here.
+The pinned documentation
+build for the pre-closeout tree passed (3,615 files, 5,881/5,899 documented,
+138 informational warnings; manifest SHA-256
+`17c38ab4a991e412edb613db5974d790f8bdc7d78abd7a262f4de380144bf8c0`).
+The delivery handoff identifies the separately verified final prospective
+tree, its non-deployable manifest, and the sealed QA-012B result and checksum
+identities; those commit-bound values are not embedded in their own tree.
 
 ## Reproduction and evidence
 
