@@ -12,6 +12,7 @@ import freeze_mel_source_scopes as freeze
 import mel_cmake_scopes as cmake
 import mel_changes as changes
 import mel_delta as delta
+import mel_native_scopes as native
 import mel_reports as reports
 import mel_scoped_migration as migration
 import mel_scopes as scopes
@@ -130,6 +131,48 @@ class Extractors(unittest.TestCase):
             units(MOCK, base + base)
         with self.assertRaisesRegex(ValueError, 'mock-provider directive'):
             units(MOCK, '#if SWITCH\n'+base+'#endif\n')
+
+    def test_health_fragment_keeps_mock_units_and_shared_state(self):
+        include = native.HEALTH_INCLUDE
+        parent = ('namespace {\nclass MockC2Channel {};\n#undef C2_UNSUPPORTED_CALLBACK\n\n'
+                  +include+'\nirmel::InstrumentationReport rich_instrumentation_report() {}\n}\n')
+        fragment = ('void rich_mfa_status() {}\nvoid rich_subsystem_status() {}\n'
+                    'void security_record() {}\nstd::function<void()> emit_lf;\n'
+                    'extern "C" void mock_emit_lf() {}\nclass MockHealthStatusChannel {};\n')
+
+        def extract(source=parent, child=fragment):
+            return scopes.hashes(scopes.scoped_parts(MOCK, source,
+                                 read={native.HEALTH_FRAGMENT: child}.__getitem__))
+
+        before = units(MOCK, parent.replace(include, fragment))
+        after = extract()
+        self.assertEqual(before.keys(), after.keys())
+        self.assertEqual({key for key in after if before[key] != after[key]}, {'@mock-context'})
+        self.assertNotEqual(after['@mock-context'], extract(parent.replace('namespace {',
+                                                    'namespace {\nint shared = 1;'))['@mock-context'])
+        edited = extract(child=fragment.replace('class MockHealthStatusChannel {};',
+                                                'class MockHealthStatusChannel { int changed; };'))
+        self.assertEqual({key for key in after if edited[key] != after[key]},
+                         {'mock:namespace.MockHealthStatusChannel'})
+        cases = (
+            (parent, fragment.replace('class MockHealthStatusChannel {};\n', ''), 'missing HealthStatus'),
+            (parent, fragment+'class MockHealthStatusChannel {};\n', 'duplicate HealthStatus'),
+            (parent.replace('class MockC2Channel {};', 'class MockC2Channel {};\nvoid mock_emit_lf() {}'),
+             fragment, 'ambiguous or overlapping'),
+            (parent.replace(include, include*2), fragment, 'duplicate HealthStatus fragment include'),
+            (parent.replace(include, '#include "mock_ir/other.inc"\n'), fragment, 'unsupported mock-provider include'),
+            (include+parent.replace(include, ''), fragment, 'misplaced'),
+            (parent.replace('namespace {', 'namespace other {'), fragment, 'misplaced'),
+            (parent, fragment+'#include "other.h"\n', 'unsupported directive'),
+            (parent, fragment+'#line 1\n', 'unsupported directive'),
+            (parent, fragment.replace('mock_emit_lf() {}', 'mock_emit_lf() { (void)__FILE__; }'), 'source context'),
+            (parent, fragment+'int extra_global = 1;\n', 'trailing context'),
+        )
+        for source, child, error in cases:
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                extract(source, child)
+        with self.assertRaisesRegex(ValueError, 'missing HealthStatus fragment'):
+            scopes.scoped_parts(MOCK, parent, read={}.__getitem__)
 
     def test_c_and_ada_declarations(self):
         c = freeze.blob(ROOT, CMAKE_PR[0], ABI).decode()

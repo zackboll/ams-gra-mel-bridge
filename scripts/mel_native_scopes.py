@@ -16,6 +16,15 @@ MOCK_MACRO = re.compile(r'''#define (?:C2_)?UNSUPPORTED_CALLBACK\(Type\) \\
     \{ return Return::NotSupported; \}''')
 SPAN_MACRO = re.compile(r'''#define AMS_MEL_DECLARE_SPAN\(name, element\) \\
     typedef struct name \{ const element \*data; size_t size; \} name''')
+MOCK_PATH = 'native/tests/mock_provider.cpp'
+HEALTH_FRAGMENT = 'native/tests/mock_ir/health_status.inc'
+HEALTH_INCLUDE = '#include "mock_ir/health_status.inc"\n'
+MOCK_HEADER = re.compile(r'#include (?:<[\w./-]+>|"[\w-]+\.h(?:pp)?")(?:[ \t]*//[^\n]*)?[ \t]*\n')
+MOCK_UNDEFS = {'#undef UNSUPPORTED_CALLBACK\n', '#undef C2_UNSUPPORTED_CALLBACK\n'}
+SOURCE_CONTEXT = re.compile(
+    r'\b(?:__(?:BASE_FILE|FILE(?:_NAME)?|LINE|COLUMN|INCLUDE_LEVEL|COUNTER|DATE|TIME|TIMESTAMP)__'
+    r'|__builtin_(?:FILE(?:_NAME)?|LINE|COLUMN|source_location)|source_location'
+    r'|_Pragma|__pragma|__has_include(?:_next)?)\b')
 
 
 def blank(text):
@@ -27,7 +36,8 @@ def lex(text, multiline):
     def macro(match):
         return blank(match[0]) if multiline.fullmatch(match[0]) else match[0]
 
-    probe = re.sub(r'^#[^\n]*\\\n(?:[^\n]*\\\n)*[^\n]*', macro, text, flags=re.M)
+    probe = (re.sub(r'^#[^\n]*\\\n(?:[^\n]*\\\n)*[^\n]*', macro, text, flags=re.M)
+             if multiline is not None else text)
     if re.search(r'\\[ \t]*\n|\?\?/|%:|<%|%>|<:|:>|\bR"[^\s()]*\(', probe):
         raise Unsupported('unsupported alternate token, raw literal or line splice')
 
@@ -81,14 +91,95 @@ def collect(text, spans, context, *, docs=LEXEME, comments=COMMENT):
     return blocks
 
 
-def mock_blocks(text):
+def mock_blocks(text, *, read=None):
     code = lex(text, MOCK_MACRO)
+    directive_list = list(DIRECTIVE.finditer(code))
+    includes = []
+    prologue_end = re.search(r'\bnamespace\s*\{', code)
     # Conditional definitions are not used by this fixture. Fail closed on
     # preprocessor branches or other constructs that can change ownership.
-    for directive in DIRECTIVE.finditer(code):
-        if directive[1] not in ('include', 'undef'):
+    for directive in directive_list:
+        start, end = directive.span()
+        raw = text[start:end]
+        if raw == HEALTH_INCLUDE:
+            includes.append((start, end))
+        elif directive[1] == 'include':
+            if (not MOCK_HEADER.fullmatch(raw) or '.inc' in raw.partition('//')[0]
+                    or (prologue_end and start > prologue_end.start())):
+                raise Unsupported('unsupported mock-provider include')
+        elif raw not in MOCK_UNDEFS:
             raise Unsupported('unsupported mock-provider directive')
     code = DIRECTIVE.sub(lambda m: blank(m[0]), code)
+    if '#' in code:
+        raise Unsupported('unrecognized mock-provider directive')
+    if includes:
+        if len(includes) != 1:
+            raise Unsupported('duplicate HealthStatus fragment include')
+        start, end = includes[0]
+        if not any(text[d.start():d.end()] == '#undef C2_UNSUPPORTED_CALLBACK\n'
+                   and d.end() <= start and not text[d.end():start].strip()
+                   for d in directive_list):
+            raise Unsupported('misplaced HealthStatus fragment include')
+        if SOURCE_CONTEXT.search(code):
+            raise Unsupported('source-location construct in split mock provider')
+        if read is None:
+            raise Unsupported('HealthStatus fragment requires repository source')
+        try:
+            fragment = read(HEALTH_FRAGMENT)
+        except (FileNotFoundError, KeyError) as error:
+            raise Unsupported('missing HealthStatus fragment') from error
+        fragment_code = lex(fragment, None)
+        if (not fragment.endswith('\n') or '#' in fragment_code
+                or SOURCE_CONTEXT.search(fragment_code)):
+            raise Unsupported('unsupported directive or source context in HealthStatus fragment')
+        family = check_health_fragment(fragment, fragment_code)
+        # Preserve the literal include as shared evidence, but parse declarations
+        # in their original namespace and at their original position. Never
+        # resolve another path or process directives from the fragment.
+        text = text[:end]+fragment+text[end:]
+        code = code[:end]+fragment_code+code[end:]
+    spans = list(mock_spans(text, code))
+    blocks = collect(text, spans, '@mock-context')
+    if includes:
+        first = bisect_right([s[1] for s in spans], end-1)
+        last = first+len(family)
+        anchor = ('MockC2Channel', *family, 'rich_instrumentation_report')
+        # Check actual surrounding declarations, not just matching text that
+        # could appear in comments or inside a different lexical owner.
+        if (first == 0 or tuple(name for name, _, _, _ in spans[first-1:last+1])
+                != tuple('mock:namespace.'+name for name in anchor)
+                or not code[spans[first-1][2]:end].isspace()
+                or not code[spans[last-1][2]:spans[last][1]].isspace()
+                or not spans[last-1][2] <= end+len(fragment) <= spans[last][1]):
+            raise Unsupported('misplaced HealthStatus fragment include')
+    return blocks
+
+
+def check_health_fragment(text, code):
+    """Require complete declarations; the existing LF route is the only global."""
+    spans = list(mock_spans(text, code))
+    required = ('rich_mfa_status', 'rich_subsystem_status', 'security_record',
+                'mock_emit_lf', 'MockHealthStatusChannel')
+    names = tuple(name for name, _, _, _ in spans)
+    if len(names) != len(set(names)):
+        raise Unsupported('duplicate HealthStatus fragment declaration')
+    expected = tuple('mock:'+name for name in required)
+    if not set(expected) <= set(names):
+        raise Unsupported('missing HealthStatus implementation in fragment')
+    if tuple(name for name in names if name in expected) != expected:
+        raise Unsupported('reordered HealthStatus fragment declarations')
+    last = 0
+    for name, start, end, owners in spans:
+        expected = r'\s*std::function<void\(\)> emit_lf;\s*' if name == 'mock:mock_emit_lf' else r'\s*'
+        if owners or not re.fullmatch(expected, code[last:start]):
+            raise Unsupported('unexpected namespace or shared state in HealthStatus fragment')
+        last = end
+    if code[last:].strip():
+        raise Unsupported('unexpected trailing context in HealthStatus fragment')
+    return tuple(name.removeprefix('mock:') for name in names)
+
+
+def mock_spans(text, code):
     closing = pairs(code)
     boundary = re.compile(r'[{};()\[\]]')
 
@@ -135,7 +226,7 @@ def mock_blocks(text):
             # Other top-level data items are retained in the shared residue.
             start = pos
 
-    return collect(text, walk(0, len(text), ()), '@mock-context')
+    return walk(0, len(text), ())
 
 
 def abi_blocks(text):
