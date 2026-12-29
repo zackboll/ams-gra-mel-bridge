@@ -100,3 +100,21 @@ For the complete policy path use `MEL_BASE=origin/main MEL_POLICY_WORKERS=2
 make qualify-local-full` from a clean committed checkout. Standalone coverage
 commands are `make check-mel-api-coverage` and
 `MEL_BASE=origin/main make check-mel-api-coverage-delta`.
+
+## Local results
+
+| Gate | Result |
+| --- | --- |
+| GCC Release C11 Health contract | Passed, including all 63 selective masks and legacy all-family registration. |
+| Public Ada Health mock regression | Passed in the Ada smoke executable, including mixed selection, empty/refused selection, common metadata and NUC independence. |
+| Public Ada SDK-free GigE witness | Passed all four singleton selections, the combined selection, both unsupported-family controls, and post-shutdown reads. |
+| Clang 19 ASan/UBSan and TSan | The selected Health CTest passed 1/1 in each build; the result validator confirmed no skip. |
+| Python ctypes and Rust sys ABI | All 100 Python ABI cases and the Rust sys suite passed; Release ELF export/SONAME comparison passed. |
+| Ada format and annotations | GNATformat and changed-public-declaration checks passed. GNATdoc rendered the selection type and overload in the public HTML. |
+
+Durable local logs, completion markers, sanitizer inventories and exact export
+lists are under `/home/zboll/git/ams-irmel-ada-068-qa`. Initial compilation caught
+a misplaced header declaration and an Ada warning; these were corrected before
+the passing runs. The focused smoke invocation built only selected mains, so it
+could not execute later unbuilt Scheduling helper mains; it is not a full Ada
+suite result. The full local campaign builds them before running the smoke suite.
