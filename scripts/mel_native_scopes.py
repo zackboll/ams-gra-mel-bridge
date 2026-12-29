@@ -19,6 +19,8 @@ SPAN_MACRO = re.compile(r'''#define AMS_MEL_DECLARE_SPAN\(name, element\) \\
 MOCK_PATH = 'native/tests/mock_provider.cpp'
 HEALTH_FRAGMENT = 'native/tests/mock_ir/health_status.inc'
 HEALTH_INCLUDE = '#include "mock_ir/health_status.inc"\n'
+HEALTH_DECLARATIONS = ('rich_mfa_status', 'rich_subsystem_status', 'security_record',
+                       'mock_emit_lf', 'MockHealthStatusChannel')
 MOCK_HEADER = re.compile(r'#include (?:<[\w./-]+>|"[\w-]+\.h(?:pp)?")(?:[ \t]*//[^\n]*)?[ \t]*\n')
 MOCK_UNDEFS = {'#undef UNSUPPORTED_CALLBACK\n', '#undef C2_UNSUPPORTED_CALLBACK\n'}
 SOURCE_CONTEXT = re.compile(
@@ -132,7 +134,7 @@ def mock_blocks(text, *, read=None):
         if (not fragment.endswith('\n') or '#' in fragment_code
                 or SOURCE_CONTEXT.search(fragment_code)):
             raise Unsupported('unsupported directive or source context in HealthStatus fragment')
-        family = check_health_fragment(fragment, fragment_code)
+        check_health_fragment(fragment, fragment_code)
         # Preserve the literal include as shared evidence, but parse declarations
         # in their original namespace and at their original position. Never
         # resolve another path or process directives from the fragment.
@@ -142,8 +144,8 @@ def mock_blocks(text, *, read=None):
     blocks = collect(text, spans, '@mock-context')
     if includes:
         first = bisect_right([s[1] for s in spans], end-1)
-        last = first+len(family)
-        anchor = ('MockC2Channel', *family, 'rich_instrumentation_report')
+        last = first+len(HEALTH_DECLARATIONS)
+        anchor = ('MockC2Channel', *HEALTH_DECLARATIONS, 'rich_instrumentation_report')
         # Check actual surrounding declarations, not just matching text that
         # could appear in comments or inside a different lexical owner.
         if (first == 0 or tuple(name for name, _, _, _ in spans[first-1:last+1])
@@ -158,16 +160,16 @@ def mock_blocks(text, *, read=None):
 def check_health_fragment(text, code):
     """Require complete declarations; the existing LF route is the only global."""
     spans = list(mock_spans(text, code))
-    required = ('rich_mfa_status', 'rich_subsystem_status', 'security_record',
-                'mock_emit_lf', 'MockHealthStatusChannel')
     names = tuple(name for name, _, _, _ in spans)
     if len(names) != len(set(names)):
         raise Unsupported('duplicate HealthStatus fragment declaration')
-    expected = tuple('mock:'+name for name in required)
+    expected = tuple('mock:'+name for name in HEALTH_DECLARATIONS)
     if not set(expected) <= set(names):
         raise Unsupported('missing HealthStatus implementation in fragment')
-    if tuple(name for name in names if name in expected) != expected:
-        raise Unsupported('reordered HealthStatus fragment declarations')
+    # Scope digests deliberately omit sibling positions. Do not silently admit
+    # or reorder top-level declarations here: classes can have static members.
+    if names != expected:
+        raise Unsupported('unexpected or reordered HealthStatus fragment declarations')
     last = 0
     for name, start, end, owners in spans:
         expected = r'\s*std::function<void\(\)> emit_lf;\s*' if name == 'mock:mock_emit_lf' else r'\s*'
@@ -176,7 +178,6 @@ def check_health_fragment(text, code):
         last = end
     if code[last:].strip():
         raise Unsupported('unexpected trailing context in HealthStatus fragment')
-    return tuple(name.removeprefix('mock:') for name in names)
 
 
 def mock_spans(text, code):

@@ -167,6 +167,10 @@ class Extractors(unittest.TestCase):
             (parent, fragment+'#line 1\n', 'unsupported directive'),
             (parent, fragment.replace('mock_emit_lf() {}', 'mock_emit_lf() { (void)__FILE__; }'), 'source context'),
             (parent, fragment+'int extra_global = 1;\n', 'trailing context'),
+            (parent, fragment+'struct Extra { inline static int value = 1; };\n', 'unexpected or reordered'),
+            (parent, fragment.replace('void rich_mfa_status() {}\nvoid rich_subsystem_status() {}',
+                                      'void rich_subsystem_status() {}\nvoid rich_mfa_status() {}'),
+             'unexpected or reordered'),
         )
         for source, child, error in cases:
             with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
