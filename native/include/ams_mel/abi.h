@@ -2953,6 +2953,23 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_health_metadata_open(
     ams_mel_ir_health *health, size_t queue_capacity,
     ams_mel_ir_health_metadata **out_metadata, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+/* Selection bits, in legacy registration order (not event kind values). */
+#define AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS          UINT32_C(1)
+#define AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS          UINT32_C(2)
+#define AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS    UINT32_C(4)
+#define AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS     UINT32_C(8)
+#define AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT      UINT32_C(16)
+#define AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED UINT32_C(32)
+
+/* Same owner, queue, registration order and one-shot as legacy open. Zero and
+ * unknown mask bits are invalid and do not consume the attempt. Only selected
+ * callbacks are requested. The first refusal or exception publishes no owner;
+ * any retained callbacks are inactive. NUC and common metadata are independent. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_health_metadata_open_v2(
+    ams_mel_ir_health *health, size_t queue_capacity, uint32_t selection,
+    ams_mel_ir_health_metadata **metadata, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
 AMS_MEL_API ams_mel_status_t ams_mel_ir_health_metadata_receive(
     ams_mel_ir_health_metadata *metadata, uint32_t timeout_ms,
     ams_mel_ir_health_metadata_event **out_event, char *diagnostic,

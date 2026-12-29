@@ -723,6 +723,12 @@ pub const AMS_MEL_IR_HEALTH_METADATA_SUBSYSTEM_STATUS: u32 = 3;
 pub const AMS_MEL_IR_HEALTH_METADATA_DISCRETE_STATUS: u32 = 4;
 pub const AMS_MEL_IR_HEALTH_METADATA_SECURITY_AUDIT: u32 = 5;
 pub const AMS_MEL_IR_HEALTH_METADATA_MFA_STATUS_DETAILED: u32 = 6;
+pub const AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS: u32 = 1;
+pub const AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS: u32 = 2;
+pub const AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS: u32 = 4;
+pub const AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS: u32 = 8;
+pub const AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT: u32 = 16;
+pub const AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED: u32 = 32;
 pub const AMS_MEL_IR_COMMAND_NOT_SET: u32 = 0;
 pub const AMS_MEL_IR_COMMAND_RECEIVED: u32 = 1;
 pub const AMS_MEL_IR_COMMAND_ACCEPTED: u32 = 2;
@@ -3922,6 +3928,15 @@ extern "C" {
     pub fn ams_mel_ir_health_metadata_open(
         health: *mut AmsMelIrHealth,
         queue_capacity: usize,
+        out: *mut *mut AmsMelIrHealthMetadata,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_health_metadata_open_v2(
+        health: *mut AmsMelIrHealth,
+        queue_capacity: usize,
+        selection: u32,
         out: *mut *mut AmsMelIrHealthMetadata,
         diagnostic: *mut c_char,
         diagnostic_capacity: usize,
