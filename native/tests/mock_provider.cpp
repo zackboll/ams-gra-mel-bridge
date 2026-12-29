@@ -3141,6 +3141,10 @@ public:
             }
             return Return::Success;
         }
+        if (scenario_ == "image-metadata-selective-bad-only") {
+            if (!drive_one_callback()) std::abort();
+            return Return::Success;
+        }
         if (scenario_ == "checkout021-enable-callback") (*checkout_delivery_)(1U, false);
         if (application_registration(scenario_) || common_metadata_scenario(scenario_)) return Return::Success;
         if (scenario_ == "image-control-unexpected" ||
@@ -3331,7 +3335,14 @@ public:
         if (scenario_ == "image-metadata-register-not-supported") return Return::NotSupported;
         if (scenario_ == "image-metadata-register-throw")
             throw std::runtime_error("BadPixel registration exception");
+        if (scenario_ == "image-metadata-selective-empty") {
+            std::vector<irmel::BadPixel> empty;
+            const irmel::BadPixelList value{0U, 0U, empty};
+            bad_pixel_callback_(*this, &value);
+            return Return::Success;
+        }
         if (scenario_ == "image-metadata-sync" || scenario_ == "image-metadata-rich" ||
+            scenario_ == "image-metadata-selective" || scenario_ == "image-metadata-selective-bad-only" ||
             scenario_ == "image-metadata-los-mixed" || scenario_ == "image-metadata-four-mixed") {
             auto value = rich_bad_pixels(); bad_pixel_callback_(*this, &value);
         } else if (scenario_ == "image-metadata-malformed") {
@@ -3370,6 +3381,7 @@ public:
     {
         record("line_of_sight_report_registration_attempted");
         line_of_sight_report_callback_ = std::move(callback);
+        if (scenario_ == "image-metadata-selective-bad-only") return Return::NotSupported;
         if (scenario_ == "image-metadata-report-register-fail") {
             auto value = rich_bad_pixels(); bad_pixel_callback_(*this, &value);
             return Return::Fail;
@@ -3377,6 +3389,7 @@ public:
         if (scenario_ == "image-metadata-report-register-throw")
             throw std::runtime_error("LineOfSightReport registration exception");
         if (scenario_ == "image-metadata-los-rich" || scenario_ == "image-metadata-los-mixed" ||
+            scenario_ == "image-metadata-selective" ||
             scenario_ == "image-metadata-four-mixed") {
             auto value = rich_line_of_sight_report(); line_of_sight_report_callback_(*this, &value);
         } else if (scenario_ == "image-metadata-los-report-null") {
@@ -3397,13 +3410,14 @@ public:
     {
         record("line_of_sight_euler_registration_attempted");
         line_of_sight_euler_callback_ = std::move(callback);
+        if (scenario_ == "image-metadata-selective-bad-only") return Return::NotSupported;
         if (scenario_ == "image-metadata-euler-register-fail") {
             auto value = rich_line_of_sight_report(); line_of_sight_report_callback_(*this, &value);
             return Return::Fail;
         }
         if (scenario_ == "image-metadata-euler-register-throw")
             throw std::runtime_error("LineOfSightEuler registration exception");
-        if (scenario_ == "image-metadata-los-rich") {
+        if (scenario_ == "image-metadata-los-rich" || scenario_ == "image-metadata-selective") {
             auto value = rich_line_of_sight_euler(); line_of_sight_euler_callback_(*this, &value);
         } else if (scenario_ == "image-metadata-los-euler-null") {
             line_of_sight_euler_callback_(*this, nullptr);
@@ -3426,6 +3440,7 @@ public:
     {
         record("navigation_response_registration_attempted");
         navigation_response_callback_ = std::move(callback);
+        if (scenario_ == "image-metadata-selective-bad-only") return Return::NotSupported;
         if (scenario_ == "image-metadata-navigation-register-fail") {
             auto value = rich_bad_pixels(); bad_pixel_callback_(*this, &value);
             record("navigation_registration_failed");
@@ -3443,7 +3458,8 @@ public:
             auto nav = rich_navigation_response(); navigation_response_callback_(*this, &nav);
             record("control_registration_callbacks_returned");
         }
-        if (scenario_ == "image-metadata-navigation-sync" || scenario_ == "image-metadata-navigation-rich") {
+        if (scenario_ == "image-metadata-navigation-sync" || scenario_ == "image-metadata-navigation-rich" ||
+            scenario_ == "image-metadata-selective") {
             auto value = rich_navigation_response(); navigation_response_callback_(*this, &value);
         } else if (scenario_ == "navigation-hold") {
             /* Two registration-time events: the deferred-stop test drains one

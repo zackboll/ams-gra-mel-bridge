@@ -1,4 +1,5 @@
 with Ada.Environment_Variables;
+with Ada.Exceptions;
 with Ada.Text_IO;
 with AMS.MEL;
 with AMS.MEL.IR;
@@ -49,9 +50,11 @@ package body AMS_MEL_IR_Image_Metadata_Tests is
         or else First.Column /= 16#8000_0001#
         or else Metadata.Bad_Pixel_Reason'Image (First.Reason) /= "UNKNOWN"
         or else Second.Row /= 16#F000_0002#
+        or else Second.Column /= First_Row + 16
         or else Metadata.Bad_Pixel_Reason'Image (Second.Reason) /= "UNKNOWN"
         or else Third.Row /= First_Row + 122
         or else Third.Column /= 456
+        or else Metadata.Bad_Pixel_Reason'Image (Third.Reason) /= "UNKNOWN"
       then
          raise Program_Error with "Ada BadPixel value conversion failed";
       end if;
@@ -425,6 +428,146 @@ package body AMS_MEL_IR_Image_Metadata_Tests is
       AMS.MEL.Close (Parent);
    end Test_NUC_Registration_Failure;
 
+   procedure Expect_Open_Error
+     (Stream : AMS.MEL.IR.Image_Stream; Selection : Metadata.Metadata_Selection; Message : String)
+   is
+   begin
+      declare
+         Unexpected : Metadata.Metadata_Stream := Metadata.Open (Stream, 2, Selection);
+      begin
+         pragma Unreferenced (Unexpected);
+         raise Program_Error with "selective metadata Open unexpectedly succeeded: " & Message;
+      end;
+   exception
+      when Error : AMS.MEL.Provider_Error =>
+         if Ada.Exceptions.Exception_Message (Error) /= Message then
+            raise;
+         end if;
+   end Expect_Open_Error;
+
+   procedure Expect_No_Event (Queue : Metadata.Metadata_Stream; Stopped : Boolean := False) is
+   begin
+      declare
+         Event : constant Metadata.Metadata_Event := Metadata.Receive (Queue, 1);
+      begin
+         raise Program_Error with "unexpected metadata: " & Metadata.Kind (Event)'Image;
+      end;
+   exception
+      when AMS.MEL.IR.Timeout_Error =>
+         if Stopped then
+            raise;
+         end if;
+      when AMS.MEL.IR.Stream_Stopped =>
+         if not Stopped then
+            raise;
+         end if;
+   end Expect_No_Event;
+
+   procedure Test_Selection
+     (Provider_Path : String; Selection : Metadata.Metadata_Selection; Capacity : Positive)
+   is
+      Parent : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "image-metadata-selective");
+      Stream : AMS.MEL.IR.Image_Stream := AMS.MEL.IR.Open_Image_Stream (Parent, Config);
+      Events : array (Metadata.Metadata_Kind) of Metadata.Metadata_Event;
+      Kept   : Metadata.Metadata_Selection := [others => False];
+      Seen   : AMS.MEL.IR.Counter := 0;
+      Queued : Natural := 0;
+   begin
+      Expect_Open_Error (Stream, [others => False], "Invalid Image metadata selection");
+      declare
+         Queue : Metadata.Metadata_Stream := Metadata.Open (Stream, Capacity, Selection);
+         Count : constant Metadata.Metadata_Counters := Metadata.Counters (Queue);
+      begin
+         for Family in Metadata.Metadata_Kind loop
+            if Selection (Family) then
+               Seen := Seen + 1;
+               if Queued < Capacity then
+                  Events (Family) := Metadata.Receive (Queue);
+                  Kept (Family) := True;
+                  Queued := Queued + 1;
+                  if Metadata.Kind (Events (Family)) /= Family then
+                     raise Program_Error with "selective metadata FIFO out of order";
+                  end if;
+               end if;
+            end if;
+         end loop;
+         if Count.Events_Received /= Seen
+           or else Count.Events_Dropped_Queue_Full /= Seen - AMS.MEL.IR.Counter (Queued)
+           or else Count.Malformed_Or_Unsupported /= 0
+         then
+            raise Program_Error with "selective metadata counters mismatch";
+         end if;
+         Expect_No_Event (Queue);
+         AMS.MEL.IR.Close (Stream);
+         AMS.MEL.Close (Parent);
+         Expect_No_Event (Queue, Stopped => True);
+         Metadata.Close (Queue);
+      end;
+      for Family in Metadata.Metadata_Kind loop
+         if Kept (Family) then
+            case Family is
+               when Metadata.Bad_Pixel_List_Event       =>
+                  Check_Rich_Event (Events (Family), 1);
+
+               when Metadata.Line_Of_Sight_Report_Event =>
+                  Check_Report (Events (Family));
+
+               when Metadata.Line_Of_Sight_Euler_Event  =>
+                  Check_Euler (Events (Family));
+
+               when Metadata.Navigation_Response_Event  =>
+                  declare
+                     Value : constant Metadata.Navigation_Response :=
+                       Metadata.Navigation_Response_Value (Events (Family));
+                  begin
+                     if Value.System_Time_NS /= -8_765_432_109
+                       or else Value.Command_ID /= 16#F123_4567#
+                       or else Value.Request_ID /= 16#89AB_CDEF#
+                     then
+                        raise Program_Error with "selective navigation response mismatch";
+                     end if;
+                  end;
+            end case;
+         end if;
+      end loop;
+   end Test_Selection;
+
+   procedure Test_Bad_Only_Acquisition (Provider_Path : String) is
+      Parent : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "image-metadata-selective-bad-only");
+      Stream : AMS.MEL.IR.Image_Stream := AMS.MEL.IR.Open_Image_Stream (Parent, Config);
+      Queue  : Metadata.Metadata_Stream :=
+        Metadata.Open (Stream, 1, [Metadata.Bad_Pixel_List_Event => True, others => False]);
+      Event  : constant Metadata.Metadata_Event := Metadata.Receive (Queue);
+   begin
+      AMS.MEL.IR.Start (Stream);
+      Metadata.Close (Queue);
+      declare
+         Frame : constant AMS.MEL.IR.Frame := AMS.MEL.IR.Receive (Stream, 1000);
+      begin
+         if Frame.Pixel_Count = 0 then
+            raise Program_Error with "metadata Close prevented Image acquisition";
+         end if;
+      end;
+      AMS.MEL.IR.Stop (Stream);
+      AMS.MEL.IR.Close (Stream);
+      AMS.MEL.Close (Parent);
+      Check_Rich_Event (Event, 1);
+   end Test_Bad_Only_Acquisition;
+
+   procedure Test_Selective_Refusal (Provider_Path : String) is
+      Parent : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "image-metadata-selective-bad-only");
+      Stream : AMS.MEL.IR.Image_Stream := AMS.MEL.IR.Open_Image_Stream (Parent, Config);
+   begin
+      Expect_Open_Error
+        (Stream, [others => True], "LineOfSightReport callback registration failed");
+      Expect_Open_Error
+        (Stream,
+         [Metadata.Bad_Pixel_List_Event => True, others => False],
+         "native Image metadata operation failed");
+      AMS.MEL.IR.Close (Stream);
+      AMS.MEL.Close (Parent);
+   end Test_Selective_Refusal;
+
    procedure Run (Provider_Path : String) is
    begin
       AMS.MEL.IR.NUC.Testing.Check_Representation;
@@ -443,6 +586,23 @@ package body AMS_MEL_IR_Image_Metadata_Tests is
       Test_Overflow (Provider_Path);
       Test_Navigation_Response (Provider_Path);
       Test_Navigation_Response_Wrong_Kind (Provider_Path);
+      for Family in Metadata.Metadata_Kind loop
+         declare
+            Selection : Metadata.Metadata_Selection := [others => False];
+         begin
+            Selection (Family) := True;
+            Test_Selection (Provider_Path, Selection, 1);
+         end;
+      end loop;
+      Test_Selection
+        (Provider_Path,
+         [Metadata.Bad_Pixel_List_Event | Metadata.Navigation_Response_Event => True,
+          others                                                             => False],
+         2);
+      Test_Selection (Provider_Path, [others => True], 4);
+      Test_Selection (Provider_Path, [others => True], 2);
+      Test_Bad_Only_Acquisition (Provider_Path);
+      Test_Selective_Refusal (Provider_Path);
       Ada.Text_IO.Put_Line ("PASS: Ada IR Image metadata contract");
    end Run;
 end AMS_MEL_IR_Image_Metadata_Tests;
