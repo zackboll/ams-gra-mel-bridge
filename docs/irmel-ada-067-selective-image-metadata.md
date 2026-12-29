@@ -149,3 +149,40 @@ published interfaces, and all three registration-refusal controls now reach
 the intended diagnostic. None of these results is attributed to a baseline
 regression. The ordinary Alire GNATdoc invocation did not generate a usable
 result; the repository documentation project and pinned GNATdoc were used.
+
+### R1 — Rust ABI policy inventory correction
+
+The original [hosted `policy-mel (3)` job][r1-failure] failed in
+`AbiDeclarations.test_production_imports_match_their_identities` with
+`AssertionError: 406 != 405`. The initial local full coverage-policy run
+finished with the same failure; its consolidated coverage-only pass did not run
+that policy test. Both original results are retained. R1 changes only the fixed
+production count in `scripts/test_mel_rust_abi.py` from 405 to 406. The
+identity, export-map, duplicate, alias, linkage and compatibility controls
+are unchanged. No other active production assertion on the PR needed an update;
+historical fixtures and records are unchanged.
+
+The branch merged refreshed main `02fe3406d64c4ca61343482d6bcd02efee45eb1f`
+(including #394 and #404) without conflicts. Main still has 405 production
+exports. The Rust imports and version maps match the retained production ELF
+inventories exactly: only `ams_mel_ir_image_metadata_open_v2@@AMS_MEL_0.1`
+is added. All 1,458 pre-existing C declaration/context units and 1,377 existing
+Rust ABI declaration closures are unchanged, and the SONAME remains
+`libams_mel_c.so.0`. The integration preserves all 1,642 normalized CMake
+commands across the upstream native test-registration split. R1 did not rerun
+the existing runtime, companion-provider or sanitizer campaigns.
+
+| R1 gate | Result |
+| --- | --- |
+| `python3 -B -W error -m unittest discover -s scripts -p test_mel_rust_abi.py -v` | 14/14 passed, including identity and export-map parity and the negative duplicate, alias and linkage controls. |
+| `MEL_BASE=origin/main MEL_POLICY_WORKERS=2 make qualify-policy` | Passed at `4eb869788ecb695ed34ac2c11eb06460379d2ebd` before the ledger-only commit: 103 IR controls, 152 MEL controls (76 per shard), remaining policy and documentation controls, strict integrated coverage validation, exact-main delta and report generation. |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed against refreshed main with zero semantic changes. Ada IR remains 76/84 complete operations, 114/117 complete representations and 56/56 complete inherited exposures. |
+| `make check-ada-format`, `cargo fmt --manifest-path rust/Cargo.toml --all -- --check`, `python3 -B scripts/check_final_newlines.py`, `python3 -B scripts/check_doc_source_integrity.py`, `git diff --check` | Passed. GNATformat retained its GPR warning about the source-free imported C project. |
+
+R1's local logs and exact-main delta are retained in
+`/home/zboll/git/ams-irmel-ada-067-qa/r1`. The original passing Python ABI
+and two-mode witness runs are `python-abi-r2.log` and `witness-r2.log` in the
+parent QA directory; the earlier failed runs remain there separately.
+Independent manual technical re-review is required.
+
+[r1-failure]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/51984469679/job/160728257573
