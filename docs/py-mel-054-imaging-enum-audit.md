@@ -2,9 +2,11 @@
 
 ## Inputs and boundary
 
-- Integrated `origin/main`: `14b65ea5268e70a56915b97ce7d40ba565278a1e`
-  (tree `ad67ab0a93b81964d1a6e72688371b95f98aacb0`). MEL-QUAL-003 is integrated
-  by PR #399, merge `9fb9ea4cc7f81dfb0c4459e3dd701147af06570d`.
+- Integrated `origin/main`: `02fe3406d64c4ca61343482d6bcd02efee45eb1f`
+  (tree `13f5b24c940cb83810bba300de54ed2011b949fa`). The initial audit used
+  `14b65ea5268e70a56915b97ce7d40ba565278a1e` (tree
+  `ad67ab0a93b81964d1a6e72688371b95f98aacb0`). MEL-QUAL-003 is integrated by
+  PR #399, merge `9fb9ea4cc7f81dfb0c4459e3dd701147af06570d`.
 - Pinned IR MEL: `8d9224519f12b44e0b28815755c56a32a28d24a0`, tree
   `bfc72a6a2e1929db9a90c0af78328085fb0ae3ec`. The Git blobs of the vendored
   `include/irmel/library/irmel-types/CommonIR_MEL.h` and `BandInfo.h` match
@@ -90,7 +92,7 @@ policy worker. No native provider, hardware or CI qualification is implied.
 Elapsed time, aggregate memory and gate completion are reported from the
 dedicated campaign, not inferred from historical benchmark values.
 
-### Initial failure retained
+### Prior failures retained
 
 Candidate `c03b82a16006edc46792248c0c2ef7a1eb8868c5` (tree
 `81189b43a533bd6b20bcee92e12c0659028406c4`) planned the full profile, passed
@@ -101,3 +103,25 @@ coverage, reports, or runtime tests ran in that attempt. The correction adds
 the missing newlines and this record; no tests, assertions or gate rules were
 altered. Original logs and identities are in
 `/tmp/py-mel-054.Aj28Af/qualification-first-failed`.
+
+Candidate `3b04aaeee4cbbffe389dee2c3506d177fe386471` (tree
+`1f316d94eb35ed63f069e9d9ea28e7deb409ee62`) passed the file checks but
+failed in `test-mel-api-coverage`. The BadPixelReason audit cited the right
+regression file, but did not checkpoint a test body that names the enum;
+the checked-in scope matcher therefore rejected the claim. The two policy
+failures and two errors showed that same underlying cause. The campaign
+exited 2 after 538.8 s with a 501.6 MiB aggregate cgroup peak and no OOM;
+the exact-base delta, verified reports, and runtime qualification were
+not reached. Its logs are retained at
+`/tmp/py-mel-054.Aj28Af/qualification-evidence-failed`.
+
+The correction attests the existing metadata receive regression which
+checks `BadPixelReason.UNKNOWN` on owned duplicate pixels, alongside the
+test that rejects unpublished reasons and checks event cleanup. The
+production converter, regressions, coverage policy and qualification tool
+are unchanged. The direct source-scope and facet checks passed for all
+six decisions, and the newly attested receive test passed against the
+existing development build. `make -j1 generate-mel-api-coverage` passed
+on refreshed main. The task was reconciled with PRs #394 and #404 already
+merged into refreshed main; neither changes these six Python baseline
+classifications.

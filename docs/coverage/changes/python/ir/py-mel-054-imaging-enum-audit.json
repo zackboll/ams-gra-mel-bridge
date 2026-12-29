@@ -2814,6 +2814,17 @@
     },
     {
       "path": "python/tests/test_ir_image_metadata.py",
+      "unit": "ImageMetadataBoundaryTests.test_owned_empty_and_duplicate_pixels_with_independent_reported_counts",
+      "sha256": "0c36bd630874342cc8e03e8afd6cfa4ef9d4acd45a0e2799cae104a7695620bd",
+      "affected": [
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ],
+      "predecessors": [
+        "baseline"
+      ]
+    },
+    {
+      "path": "python/tests/test_ir_image_metadata.py",
       "unit": "ImageMetadataBoundaryTests.test_unknown_kind_and_bad_pixel_reason",
       "sha256": "af1ebb1f087a221df3bb919606e832a90e1f70aa9fe74149c84809a4e4df2c23",
       "affected": [
