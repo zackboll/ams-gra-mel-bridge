@@ -22,6 +22,9 @@ TARGET_COMMANDS = frozenset({
 })
 OPEN = {'if': 'endif', 'foreach': 'endforeach', 'function': 'endfunction',
         'while': 'endwhile', 'macro': 'endmacro', 'block': 'endblock'}
+PATH = 'native/CMakeLists.txt'
+REGISTRATION_INCLUDES = ('tests/cmake/rf.cmake', 'tests/cmake/ir.cmake')
+REGISTRATION_PATHS = tuple('native/'+path for path in REGISTRATION_INCLUDES)
 
 
 @dataclass
@@ -61,6 +64,35 @@ def commands(text):
                 args.append(atom[0])
                 pos = atom.end()
         yield command[1].lower(), args, start, pos
+
+
+def registration_source(text, read):
+    """Reconstitute the reviewed command stream at the two literal include sites.
+
+    Keep the include commands themselves in the shared checkpoint. Never
+    follow arbitrary paths or evaluate CMake expressions here.
+    """
+    seen, pieces, previous = [], [], 0
+    for command, args, _, end in commands(text):
+        if command != 'include' or not args or args[0] not in REGISTRATION_INCLUDES:
+            continue
+        if len(args) != 1 or args[0] in seen:
+            raise Unsupported('invalid or duplicate registration include: '+args[0])
+        if read is None:
+            raise Unsupported('registration includes require repository source')
+        seen.append(args[0])
+        fragment = read('native/'+args[0])
+        # Includes introduce CMake list-file context, but not directory scope.
+        # Only registration commands/control groups may move, and their
+        # arguments must not use list-file context to resolve differently.
+        if (blocks(fragment)['@cmake-context'] != [((), '')]
+                or re.search(r'CMAKE_(?:CURRENT_(?:FUNCTION_)?LIST|PARENT_LIST)_', fragment)):
+            raise Unsupported('non-registration context in '+args[0])
+        pieces.extend((text[previous:end], '\n'+fragment+'\n'))
+        previous = end
+    if seen and tuple(seen) != REGISTRATION_INCLUDES:
+        raise Unsupported('missing or reordered registration includes')
+    return ''.join((*pieces, text[previous:]))
 
 
 def blocks(text):
