@@ -27,7 +27,7 @@ class Sources:
         self.root = root
         self.native = {}
         self.read = lru_cache(None)(self._read)
-        self.fragments = lru_cache(None)(lambda path: mel_scopes.fragments(path, self.read(path)))
+        self.fragments = lru_cache(None)(lambda path: mel_scopes.fragments(path, self.read(path), read=self.read))
         self.binding = lru_cache(None)(self._binding)
         self.abi = lru_cache(None)(self._abi)
         self.rust_abi = lru_cache(None)(lambda: rust_abi.Inventory(self.read(rust_abi.PATH)))
