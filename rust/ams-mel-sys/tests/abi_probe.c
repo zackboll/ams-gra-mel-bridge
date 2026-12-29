@@ -69,6 +69,7 @@ int main(void)
     (void)health_open; (void)health_enable; (void)health_cap; (void)health_close; (void)health_metadata_open; (void)health_receive; (void)health_counters; (void)health_metadata_close; (void)health_view; (void)health_event_close;
     ams_mel_status_t (*image_cap)(ams_mel_ir_stream *, ams_mel_ir_channel_capability **, char *, size_t, size_t *) = ams_mel_ir_stream_get_capabilities;
     ams_mel_status_t (*image_open)(ams_mel_ir_stream *, size_t, ams_mel_ir_image_metadata **, char *, size_t, size_t *) = ams_mel_ir_image_metadata_open;
+    ams_mel_status_t (*image_open_v2)(ams_mel_ir_stream *, size_t, uint32_t, ams_mel_ir_image_metadata **, char *, size_t, size_t *) = ams_mel_ir_image_metadata_open_v2;
     ams_mel_status_t (*image_receive)(ams_mel_ir_image_metadata *, uint32_t, ams_mel_ir_image_metadata_event **, char *, size_t, size_t *) = ams_mel_ir_image_metadata_receive;
     ams_mel_status_t (*image_counters)(const ams_mel_ir_image_metadata *, ams_mel_ir_metadata_counters_v1 *, char *, size_t, size_t *) = ams_mel_ir_image_metadata_get_counters;
     ams_mel_status_t (*image_close)(ams_mel_ir_image_metadata **, char *, size_t, size_t *) = ams_mel_ir_image_metadata_close;
@@ -78,6 +79,7 @@ int main(void)
     ams_mel_status_t (*navigation_wait)(const ams_mel_ir_navigation_request *, uint32_t, ams_mel_ir_navigation_result_v1 *, char *, size_t, size_t *) = ams_mel_ir_navigation_request_wait;
     ams_mel_status_t (*navigation_close)(ams_mel_ir_navigation_request **, char *, size_t, size_t *) = ams_mel_ir_navigation_request_close;
     (void)image_cap; (void)image_open; (void)image_receive; (void)image_counters; (void)image_close; (void)image_view; (void)image_event_close;
+    (void)image_open_v2;
     (void)navigation_submit; (void)navigation_wait; (void)navigation_close;
 
     VALUE(AMS_MEL_OK); VALUE(AMS_MEL_INVALID_ARGUMENT);
@@ -199,6 +201,8 @@ int main(void)
     FIELD(ams_mel_ir_stream_counters_v1, malformed_or_unsupported_frames);
     VALUE(AMS_MEL_IR_C2_METADATA_COMMAND_STATUS); VALUE(AMS_MEL_IR_C2_METADATA_BIT_CONFIGURATION); VALUE(AMS_MEL_IR_C2_METADATA_BIT_STATUS);
     VALUE(AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST); VALUE(AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT); VALUE(AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER); VALUE(AMS_MEL_IR_IMAGE_METADATA_NAVIGATION_RESPONSE); VALUE(AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN);
+    VALUE(AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST); VALUE(AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT);
+    VALUE(AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER); VALUE(AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE);
     VALUE(AMS_MEL_IR_COMMAND_NOT_SET); VALUE(AMS_MEL_IR_COMMAND_RECEIVED); VALUE(AMS_MEL_IR_COMMAND_ACCEPTED); VALUE(AMS_MEL_IR_COMMAND_REJECTED); VALUE(AMS_MEL_IR_COMMAND_CANCELLED);
     VALUE(AMS_MEL_IR_CANNOT_COMPLY_NOT_SET);
     VALUE(AMS_MEL_IR_CANNOT_COMPLY_CONSTRAINT_ATTEMPTS);

@@ -32,6 +32,9 @@ package AMS.MEL.IR.Image.Metadata is
    --  @enum Line_Of_Sight_Euler_Event Owned aperture line-of-sight Euler data.
    --  @enum Navigation_Response_Event Owned navigation acknowledgement; distinct from
    --  request-handle completion.
+   type Metadata_Selection is array (Metadata_Kind) of Boolean;
+   --  True requests registration of the corresponding callback family;
+   --  False omits it. Select at least one family when calling Open.
    type Bad_Pixel_Reason is (Unknown);
    --  Supported defect reason subset; the pinned enum currently defines only Unknown.
    --  @enum Unknown Provider does not identify a specific reason for this bad pixel.
@@ -153,6 +156,20 @@ package AMS.MEL.IR.Image.Metadata is
    --  @return Limited metadata-consumption owner.
    --  @exception Provider_Error Closed/ineligible stream, repeated registration attempt,
    --  registration rejection/exception or native failure.
+   function Open
+     (Stream : AMS.MEL.IR.Image_Stream; Queue_Capacity : Positive; Selection : Metadata_Selection)
+      return Metadata_Stream;
+   --  Registers only the selected families, with the same bounded queue and lifetime as the
+   --  all-family Open. Both overloads share a single registration attempt per eligible Image
+   --  stream, including after a selected provider refusal or exception. An empty selection is
+   --  rejected before registration and does not consume that attempt. If a registration fails,
+   --  no owner is published and later families are not registered.
+   --  @param Stream Owning attached or running Image stream; serialize with its lifecycle calls.
+   --  @param Queue_Capacity Maximum number of queued events across the selected families.
+   --  @param Selection Nonempty set of requested callback families, indexed by event kind.
+   --  @return Limited metadata-consumption owner.
+   --  @exception Provider_Error Empty selection, closed/ineligible stream, repeated attempt,
+   --  registration refusal/exception or native failure.
    function Receive
      (Stream : Metadata_Stream; Timeout_Milliseconds : Natural := 0) return Metadata_Event;
    --  Dequeues one event and copies all active payload into Ada ownership before releasing its

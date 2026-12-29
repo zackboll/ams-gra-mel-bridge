@@ -97,8 +97,8 @@ static int test_concurrent_open_one_shot(void)
     first.stream = stream; first.status = AMS_MEL_INTERNAL_ERROR;
     CHECK(test_thread_create(&opener, metadata_open, &first) == TEST_THREAD_SUCCESS);
     CHECK(wait_for_file(entered) == EXIT_SUCCESS);
-    CHECK(ams_mel_ir_image_metadata_open(stream, 2, &second, NULL, 0, NULL) ==
-          AMS_MEL_INVALID_ARGUMENT);
+    CHECK(ams_mel_ir_image_metadata_open_v2(stream, 2, AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST,
+          &second, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT);
     CHECK(second == NULL);
     CHECK(append_log(release, "release") == EXIT_SUCCESS);
     CHECK(test_thread_join(opener, NULL) == TEST_THREAD_SUCCESS);
@@ -258,7 +258,7 @@ static int test_counters(const char *scenario, uint64_t received, uint64_t dropp
     CHECK(close_all(&session, &stream) == EXIT_SUCCESS);
     return EXIT_SUCCESS;
 }
-static int test_metadata_close_before_callback(void)
+static int test_metadata_close_before_callback(int selective)
 {
     char log[] = "/tmp/ams-image-metadata-log-XXXXXX";
     char barrier[] = "/tmp/ams-image-metadata-barrier-XXXXXX";
@@ -277,7 +277,9 @@ static int test_metadata_close_before_callback(void)
     CHECK(setenv("AMS_MEL_TEST_LIFETIME_LOG", log, 1) == 0);
     CHECK(setenv("AMS_MEL_TEST_IMAGE_METADATA_CALLBACK_BARRIER", barrier, 1) == 0);
     CHECK(open_all("image-metadata-nonquiescing", &session, &stream) == EXIT_SUCCESS);
-    CHECK(ams_mel_ir_image_metadata_open(stream, 2, &metadata, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK((selective ? ams_mel_ir_image_metadata_open_v2(stream, 2,
+          AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST, &metadata, NULL, 0, NULL) :
+          ams_mel_ir_image_metadata_open(stream, 2, &metadata, NULL, 0, NULL)) == AMS_MEL_OK);
     CHECK(append_log(start, "start") == EXIT_SUCCESS);
     CHECK(wait_for_file(entered) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_image_metadata_close(&metadata, NULL, 0, NULL) == AMS_MEL_OK);
@@ -388,6 +390,147 @@ static int test_navigation_fifo_and_lifetime(void)
         CHECK(ams_mel_ir_image_metadata_event_close(&events[i], NULL, 0, NULL) == AMS_MEL_OK);
     return EXIT_SUCCESS;
 }
+
+static const uint32_t selection_bits[] = {
+    AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST, AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT,
+    AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER, AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE
+};
+static const char *const registration_lines[] = {
+    "bad_pixel_registration_attempted", "line_of_sight_report_registration_attempted",
+    "line_of_sight_euler_registration_attempted", "navigation_response_registration_attempted"
+};
+
+static int check_registration_log(const char *path, uint32_t expected)
+{
+    unsigned counts[4] = {0};
+    char line[256];
+    FILE *file = fopen(path, "r");
+    CHECK(file != NULL);
+    while (fgets(line, sizeof line, file)) {
+        line[strcspn(line, "\n")] = '\0';
+        for (unsigned i = 0; i < 4; ++i) {
+            if (strcmp(line, registration_lines[i]) == 0) ++counts[i];
+        }
+    }
+    CHECK(!ferror(file));
+    CHECK(fclose(file) == 0);
+    CHECK(unlink(path) == 0);
+    for (unsigned i = 0; i < 4; ++i)
+        CHECK(counts[i] == ((expected & selection_bits[i]) ? 1U : 0U));
+    return EXIT_SUCCESS;
+}
+
+static int check_bad_pixels(const ams_mel_ir_image_metadata_event_v1 *view)
+{
+    const ams_mel_ir_bad_pixel_v1 expected[] = {
+        {1U, UINT32_C(0x80000001), AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN},
+        {UINT32_C(0xf0000002), 17U, AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN},
+        {123U, 456U, AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN}
+    };
+    CHECK(view->kind == AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST);
+    CHECK(view->bad_pixel_list.reported_size == UINT32_C(0xa5a50001));
+    CHECK(view->bad_pixel_list.reported_count == UINT32_C(0x5a5a0003));
+    CHECK(view->bad_pixel_list.pixels.size == 3U);
+    for (unsigned i = 0; i < 3; ++i) {
+        const ams_mel_ir_bad_pixel_v1 *pixel = &view->bad_pixel_list.pixels.data[i];
+        CHECK(pixel->row == expected[i].row && pixel->column == expected[i].column &&
+              pixel->reason == expected[i].reason);
+    }
+    return EXIT_SUCCESS;
+}
+
+static int test_selection(uint32_t selection, size_t capacity, int legacy)
+{
+    char log[] = "/tmp/ams-image-selection-XXXXXX";
+    int descriptor = mkstemp(log);
+    ams_mel_session *session = NULL; ams_mel_ir_stream *stream = NULL;
+    ams_mel_ir_image_metadata *metadata = NULL, *repeated = NULL;
+    ams_mel_ir_image_metadata_event *events[4] = {0}, *unexpected = NULL;
+    const ams_mel_ir_image_metadata_event_v1 *views[4] = {0};
+    ams_mel_ir_metadata_counters_v1 counters = {0};
+    int (*const validate[])(const ams_mel_ir_image_metadata_event_v1 *) = {
+        check_bad_pixels, check_report, check_euler, check_navigation
+    };
+    size_t selected = 0, queued = 0;
+    char diagnostic[128];
+    CHECK(descriptor >= 0 && close(descriptor) == 0);
+    CHECK(setenv("AMS_MEL_TEST_LIFETIME_LOG", log, 1) == 0);
+    CHECK(open_all("image-metadata-selective", &session, &stream) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_image_metadata_open_v2(stream, capacity, 0, &metadata,
+          diagnostic, sizeof diagnostic, NULL) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(metadata == NULL && strcmp(diagnostic, "Invalid Image metadata selection") == 0);
+    CHECK(ams_mel_ir_image_metadata_open_v2(stream, capacity, selection | UINT32_C(0x80000000),
+          &metadata, diagnostic, sizeof diagnostic, NULL) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(metadata == NULL && strcmp(diagnostic, "Invalid Image metadata selection") == 0);
+    CHECK((legacy ? ams_mel_ir_image_metadata_open(stream, capacity, &metadata, NULL, 0, NULL) :
+          ams_mel_ir_image_metadata_open_v2(stream, capacity, selection, &metadata, NULL, 0, NULL)) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_image_metadata_open(stream, capacity, &repeated, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(ams_mel_ir_image_metadata_open_v2(stream, capacity, selection, &repeated,
+          NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT && repeated == NULL);
+    for (unsigned i = 0; i < 4; ++i) {
+        if (!(selection & selection_bits[i])) continue;
+        ++selected;
+        if (queued == capacity) continue;
+        CHECK(receive(metadata, &events[i], &views[i]) == EXIT_SUCCESS);
+        CHECK(validate[i](views[i]) == EXIT_SUCCESS);
+        ++queued;
+    }
+    CHECK(ams_mel_ir_image_metadata_get_counters(metadata, &counters, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(counters.events_received == selected && counters.events_dropped_queue_full == selected - queued &&
+          counters.malformed_or_unsupported == 0U);
+    CHECK(ams_mel_ir_image_metadata_receive(metadata, 1, &unexpected, NULL, 0, NULL) == AMS_MEL_TIMEOUT);
+    CHECK(close_all(&session, &stream) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_image_metadata_receive(metadata, 0, &unexpected, NULL, 0, NULL) == AMS_MEL_STREAM_STOPPED);
+    CHECK(unexpected == NULL);
+    CHECK(ams_mel_ir_image_metadata_close(&metadata, NULL, 0, NULL) == AMS_MEL_OK);
+    for (unsigned i = 0; i < 4; ++i) {
+        if (!events[i]) continue;
+        CHECK(validate[i](views[i]) == EXIT_SUCCESS);
+        CHECK(ams_mel_ir_image_metadata_event_close(&events[i], NULL, 0, NULL) == AMS_MEL_OK);
+    }
+    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
+    return check_registration_log(log, selection);
+}
+
+static int test_selected_registration_failure(const char *scenario, uint32_t selection,
+                                              uint32_t attempted, ams_mel_status_t expected,
+                                              const char *message)
+{
+    char log[] = "/tmp/ams-image-selection-failure-XXXXXX", diagnostic[128];
+    int descriptor = mkstemp(log);
+    ams_mel_session *session = NULL; ams_mel_ir_stream *stream = NULL;
+    ams_mel_ir_image_metadata *metadata = NULL;
+    CHECK(descriptor >= 0 && close(descriptor) == 0);
+    CHECK(setenv("AMS_MEL_TEST_LIFETIME_LOG", log, 1) == 0);
+    CHECK(open_all(scenario, &session, &stream) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_image_metadata_open_v2(stream, 2, selection, &metadata,
+          diagnostic, sizeof diagnostic, NULL) == expected);
+    CHECK(metadata == NULL && strcmp(diagnostic, message) == 0);
+    CHECK(ams_mel_ir_image_metadata_open(stream, 2, &metadata, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(ams_mel_ir_image_metadata_open_v2(stream, 2, selection, &metadata,
+          NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT && metadata == NULL);
+    CHECK(close_all(&session, &stream) == EXIT_SUCCESS);
+    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
+    return check_registration_log(log, attempted);
+}
+
+static int test_known_empty(void)
+{
+    ams_mel_session *session = NULL; ams_mel_ir_stream *stream = NULL;
+    ams_mel_ir_image_metadata *metadata = NULL; ams_mel_ir_image_metadata_event *event = NULL;
+    const ams_mel_ir_image_metadata_event_v1 *view = NULL;
+    CHECK(open_all("image-metadata-selective-empty", &session, &stream) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_image_metadata_open_v2(stream, 1, AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST,
+          &metadata, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(receive(metadata, &event, &view) == EXIT_SUCCESS);
+    CHECK(view->kind == AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST && view->bad_pixel_list.reported_size == 0 &&
+          view->bad_pixel_list.reported_count == 0 && view->bad_pixel_list.pixels.size == 0);
+    CHECK(ams_mel_ir_image_metadata_close(&metadata, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(close_all(&session, &stream) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_image_metadata_event_close(&event, NULL, 0, NULL) == AMS_MEL_OK);
+    return EXIT_SUCCESS;
+}
+
 int main(void)
 {
     CHECK(test_rich_and_lifetime() == EXIT_SUCCESS);
@@ -411,7 +554,21 @@ int main(void)
     CHECK(test_navigation_registration_failure_lifetime("image-metadata-navigation-register-fail", AMS_MEL_PROVIDER_FAILED) == EXIT_SUCCESS);
     CHECK(test_navigation_registration_failure_lifetime("image-metadata-navigation-register-throw", AMS_MEL_PROVIDER_EXCEPTION) == EXIT_SUCCESS);
     CHECK(test_concurrent_open_one_shot() == EXIT_SUCCESS);
-    CHECK(test_metadata_close_before_callback() == EXIT_SUCCESS);
+    CHECK(test_metadata_close_before_callback(0) == EXIT_SUCCESS);
+    CHECK(test_metadata_close_before_callback(1) == EXIT_SUCCESS);
+    for (uint32_t selection = 1; selection <= 15; ++selection)
+        CHECK(test_selection(selection, 4, 0) == EXIT_SUCCESS);
+    CHECK(test_selection(15, 2, 0) == EXIT_SUCCESS);
+    CHECK(test_selection(15, 4, 1) == EXIT_SUCCESS);
+    CHECK(test_known_empty() == EXIT_SUCCESS);
+    CHECK(test_selected_registration_failure("image-metadata-register-not-supported", 1, 1,
+          AMS_MEL_PROVIDER_FAILED, "BadPixelList callback registration failed") == EXIT_SUCCESS);
+    CHECK(test_selected_registration_failure("image-metadata-selective-bad-only", 15, 3,
+          AMS_MEL_PROVIDER_FAILED, "LineOfSightReport callback registration failed") == EXIT_SUCCESS);
+    CHECK(test_selected_registration_failure("image-metadata-euler-register-throw", 12, 4,
+          AMS_MEL_PROVIDER_EXCEPTION, "Image metadata callback registration exception") == EXIT_SUCCESS);
+    CHECK(test_selected_registration_failure("image-metadata-navigation-register-fail", 9, 9,
+          AMS_MEL_PROVIDER_FAILED, "NavigationReportResp callback registration failed") == EXIT_SUCCESS);
     puts("PASS: C IR Image metadata contract");
     return EXIT_SUCCESS;
 }
