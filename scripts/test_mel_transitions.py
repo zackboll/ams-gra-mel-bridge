@@ -18,6 +18,7 @@ import mel_delta as transition
 import mel_evidence as evidence
 import mel_facets as facets
 import mel_inventory as inv
+import mel_native_scopes as native_scopes
 import mel_reports as reports
 import mel_review
 import mel_rf_audit as rf
@@ -133,7 +134,7 @@ class Integration(unittest.TestCase):
         shutil.copyfile(ROOT / DOC / 'scopes.json', self.root / DOC / 'scopes.json')
         for path in (migration.FILE, migration.PATH, python_migration.FILE, *python_abi.PATHS,
                      scoped_migration.FILE, *scoped_migration.read(ROOT),
-                     *cmake_scopes.REGISTRATION_PATHS):
+                     *cmake_scopes.REGISTRATION_PATHS, native_scopes.HEALTH_FRAGMENT):
             (self.root / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, self.root / path)
         for lang in LANGS:
