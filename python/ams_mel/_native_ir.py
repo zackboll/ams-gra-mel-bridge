@@ -96,6 +96,10 @@ AMS_MEL_IR_C2_METADATA_CHANNEL_COMMS_TEST = 4
 AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION = 1
 AMS_MEL_IR_C2_SELECT_COMMAND_STATUS = 2
 AMS_MEL_IR_C2_SELECT_BIT_STATUS = 4
+AMS_MEL_IR_TRACK_SELECT_IRST_TRACK_REPORT = 1
+AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_MESSAGE = 2
+AMS_MEL_IR_TRACK_SELECT_REQUEST_SYSTEM_TRACK_DATA = 4
+AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_PREPROC_MESSAGE = 8
 AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST = 1
 AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT = 2
 AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER = 3
@@ -1563,6 +1567,9 @@ if ams_mel_ir_image_candidate_preproc_open is not None:
 ams_mel_ir_track_metadata_open = _LIBRARY.ams_mel_ir_track_metadata_open
 ams_mel_ir_track_metadata_open.argtypes = [IrTrackHandle, ctypes.c_size_t, ctypes.POINTER(IrTrackMetadataHandle), CharPointer, ctypes.c_size_t, SizePointer]
 ams_mel_ir_track_metadata_open.restype = ctypes.c_int32
+ams_mel_ir_track_metadata_open_v2 = _LIBRARY.ams_mel_ir_track_metadata_open_v2
+ams_mel_ir_track_metadata_open_v2.argtypes = [IrTrackHandle, ctypes.c_size_t, ctypes.c_uint32, ctypes.POINTER(IrTrackMetadataHandle), CharPointer, ctypes.c_size_t, SizePointer]
+ams_mel_ir_track_metadata_open_v2.restype = ctypes.c_int32
 ams_mel_ir_track_metadata_receive = _LIBRARY.ams_mel_ir_track_metadata_receive
 ams_mel_ir_track_metadata_receive.argtypes = [IrTrackMetadataHandle, ctypes.c_uint32, ctypes.POINTER(IrTrackMetadataEventHandle), CharPointer, ctypes.c_size_t, SizePointer]
 ams_mel_ir_track_metadata_receive.restype = ctypes.c_int32
@@ -2174,6 +2181,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_los3d_get_counters",
     "ams_mel_ir_los3d_close",
     "ams_mel_ir_track_metadata_open",
+    "ams_mel_ir_track_metadata_open_v2",
     "ams_mel_ir_track_metadata_receive",
     "ams_mel_ir_track_metadata_get_counters",
     "ams_mel_ir_track_metadata_close",

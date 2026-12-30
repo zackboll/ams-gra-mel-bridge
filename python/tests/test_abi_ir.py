@@ -445,6 +445,7 @@ class AbiTests(unittest.TestCase):
         owner, event = _native.IrTrackMetadataHandle, _native.IrTrackMetadataEventHandle
         signatures = {
             "open": [_native.IrTrackHandle, ctypes.c_size_t, pointer(owner)],
+            "open_v2": [_native.IrTrackHandle, ctypes.c_size_t, ctypes.c_uint32, pointer(owner)],
             "receive": [owner, ctypes.c_uint32, pointer(event)],
             "get_counters": [owner, pointer(_native.IrC2MetadataCountersV1)],
             "event_view_v3": [event, pointer(pointer(_native.IrTrackMetadataEventV3))],
@@ -1625,6 +1626,10 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
             _native.AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION,
             _native.AMS_MEL_IR_C2_SELECT_COMMAND_STATUS,
             _native.AMS_MEL_IR_C2_SELECT_BIT_STATUS,
+            _native.AMS_MEL_IR_TRACK_SELECT_IRST_TRACK_REPORT,
+            _native.AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_MESSAGE,
+            _native.AMS_MEL_IR_TRACK_SELECT_REQUEST_SYSTEM_TRACK_DATA,
+            _native.AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_PREPROC_MESSAGE,
             _native.AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST,
             _native.AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT,
             _native.AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER,

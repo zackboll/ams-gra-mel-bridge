@@ -76,7 +76,7 @@ if(UNIX AND NOT APPLE)
         # NATIVE-QA-005: C2 MetadataState lifetime observation.
         string(REPLACE "    global:" "    global:\n        ams_mel_test_c2_metadata_states;"
             ams_mel_test_exports "${ams_mel_test_exports}")
-        string(REPLACE "    global:" "    global:\n        ams_mel_test_c2_metadata_conversions;"
+        string(REPLACE "    global:" "    global:\n        ams_mel_test_c2_metadata_conversions;\n        ams_mel_test_track_metadata_copies;"
             ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_schedule_created_probe;\n        ams_mel_test_update_track_list_probe;\n        ams_mel_test_task_events_probe;\n        ams_mel_test_scan_performance_probe;"
             ams_mel_test_exports "${ams_mel_test_exports}")

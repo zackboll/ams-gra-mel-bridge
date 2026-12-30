@@ -24,7 +24,13 @@ begin
         Track.Create_Config (Channel_ID, Platform, Location);
       Session    : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, Configuration);
       Channel    : Track.Track_Channel := Track.Open (Session, Config);
-      Consumer   : Metadata.Metadata_Channel := Metadata.Open (Channel, Queue_Capacity => 3);
+      Consumer   : Metadata.Metadata_Channel :=
+        Metadata.Open
+          (Channel,
+           Queue_Capacity => 3,
+           Selection =>
+             [Metadata.IRST_Track_Report_Event | Metadata.Request_System_Track_Data_Event => True,
+              others => False]);
    begin
       for Position in 1 .. 3 loop
          declare

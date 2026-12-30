@@ -1242,6 +1242,15 @@ fn session_input_function_signatures_match_the_c_header() {
         *mut usize,
     ) -> AmsMelStatus = ams_mel_ir_track_metadata_open;
     let _: unsafe extern "C" fn(
+        *mut AmsMelIrTrack,
+        usize,
+        u32,
+        *mut *mut AmsMelIrTrackMetadata,
+        *mut std::ffi::c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_track_metadata_open_v2;
+    let _: unsafe extern "C" fn(
         *mut AmsMelIrTrackMetadata,
         u32,
         *mut *mut AmsMelIrTrackMetadataEvent,
@@ -1913,8 +1922,8 @@ fn raw_inventory_matches_production_exports() {
         .collect();
     declared.sort_unstable();
     exported.sort_unstable();
-    assert_eq!(declared.len(), 408);
-    assert_eq!(exported.len(), 408);
+    assert_eq!(declared.len(), 409);
+    assert_eq!(exported.len(), 409);
     assert!(declared.windows(2).all(|pair| pair[0] != pair[1]));
     assert!(exported.windows(2).all(|pair| pair[0] != pair[1]));
     assert_eq!(declared, exported);
@@ -2216,6 +2225,10 @@ fn declarations_match_the_c_header() {
         AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION as usize,
         AMS_MEL_IR_C2_SELECT_COMMAND_STATUS as usize,
         AMS_MEL_IR_C2_SELECT_BIT_STATUS as usize,
+        AMS_MEL_IR_TRACK_SELECT_IRST_TRACK_REPORT as usize,
+        AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_MESSAGE as usize,
+        AMS_MEL_IR_TRACK_SELECT_REQUEST_SYSTEM_TRACK_DATA as usize,
+        AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_PREPROC_MESSAGE as usize,
         AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST as usize,
         AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT as usize,
         AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER as usize,

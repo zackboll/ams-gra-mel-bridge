@@ -717,6 +717,10 @@ pub const AMS_MEL_IR_C2_METADATA_COMMAND_STATUS: u32 = 1;
 pub const AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION: u32 = 1;
 pub const AMS_MEL_IR_C2_SELECT_COMMAND_STATUS: u32 = 2;
 pub const AMS_MEL_IR_C2_SELECT_BIT_STATUS: u32 = 4;
+pub const AMS_MEL_IR_TRACK_SELECT_IRST_TRACK_REPORT: u32 = 1;
+pub const AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_MESSAGE: u32 = 2;
+pub const AMS_MEL_IR_TRACK_SELECT_REQUEST_SYSTEM_TRACK_DATA: u32 = 4;
+pub const AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_PREPROC_MESSAGE: u32 = 8;
 pub const AMS_MEL_IR_C2_METADATA_BIT_CONFIGURATION: u32 = 2;
 pub const AMS_MEL_IR_C2_METADATA_BIT_STATUS: u32 = 3;
 pub const AMS_MEL_IR_C2_METADATA_CHANNEL_COMMS_TEST: u32 = 4;
@@ -5024,6 +5028,15 @@ extern "C" {
     pub fn ams_mel_ir_track_metadata_open(
         track: *mut AmsMelIrTrack,
         queue_capacity: usize,
+        out_metadata: *mut *mut AmsMelIrTrackMetadata,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_track_metadata_open_v2(
+        track: *mut AmsMelIrTrack,
+        queue_capacity: usize,
+        selection: u32,
         out_metadata: *mut *mut AmsMelIrTrackMetadata,
         diagnostic: *mut c_char,
         diagnostic_capacity: usize,

@@ -9,6 +9,21 @@
     ams_mel_warnings(test_ir_track_metadata)
     add_test(NAME ir_track_metadata_contract COMMAND test_ir_track_metadata)
 
+    add_executable(test_ir_track_metadata_selection tests/test_ir_track_metadata_selection.c)
+    target_compile_features(test_ir_track_metadata_selection PRIVATE c_std_11)
+    set_target_properties(test_ir_track_metadata_selection PROPERTIES C_EXTENSIONS OFF)
+    target_compile_definitions(test_ir_track_metadata_selection PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_ir_track_metadata_selection PRIVATE ams_mel::ams_mel_c
+        ${CMAKE_DL_LIBS} Threads::Threads)
+    add_dependencies(test_ir_track_metadata_selection mock_ir_provider)
+    ams_mel_warnings(test_ir_track_metadata_selection)
+    foreach(case IN ITEMS masks refusal allocation active independence competing reentrant legacy-reentrant
+            reentrant-refusal reentrant-registration-failure)
+        add_test(NAME ir_track_metadata_selection_${case} COMMAND test_ir_track_metadata_selection ${case})
+        set_tests_properties(ir_track_metadata_selection_${case} PROPERTIES TIMEOUT 30)
+    endforeach()
+
     add_executable(test_ir_track_update tests/test_ir_track_update.c)
     target_compile_features(test_ir_track_update PRIVATE c_std_11)
     set_target_properties(test_ir_track_update PROPERTIES C_EXTENSIONS OFF)
