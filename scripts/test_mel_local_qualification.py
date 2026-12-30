@@ -243,11 +243,13 @@ class Campaign(unittest.TestCase):
         self.assertIn('PROFILE full', self.plan())
 
     def test_strict_validation_is_required_even_with_matching_checkpoints(self):
-        self.strict.side_effect = ValueError('invalid predecessors')
-        plan = self.plan()
-        self.assertIn('PROFILE full', plan)
-        self.assertIn('invalid predecessors', plan)
-        self.assertNotIn('LOCAL_', plan)
+        for error in (ValueError('invalid predecessors'), SyntaxError('invalid source syntax')):
+            with self.subTest(error=error):
+                self.strict.side_effect = error
+                plan = self.plan()
+                self.assertIn('PROFILE full', plan)
+                self.assertIn(str(error), plan)
+                self.assertNotIn('LOCAL_', plan)
 
     def test_unverified_inputs_fail_before_any_plan(self):
         self.git('update-index', '--assume-unchanged', 'README.md')

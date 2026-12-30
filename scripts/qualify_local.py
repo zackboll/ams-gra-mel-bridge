@@ -298,7 +298,7 @@ def run(root, env, *, force_full=False, plan_only=False):
                 # still runs the unmodified strict and historical validators.
                 checker.validate(root)
         except (OSError, subprocess.CalledProcessError, KeyError, TypeError, ValueError,
-                AttributeError, IndexError) as error:
+                AttributeError, IndexError, SyntaxError, RecursionError) as error:
             print(f'Full required: evidence classification failed: {error}', flush=True)
             profile = 'full'
     steps = required_steps(profile, base, changed)
@@ -313,7 +313,7 @@ def run(root, env, *, force_full=False, plan_only=False):
     print(f'HOSTED_CI_PENDING: {HOSTED_GATES}', flush=True)
     snapshot.check()
     if plan_only:
-        print('PLAN_ONLY: no checks executed', flush=True)
+        print('PLAN_ONLY: no qualification steps executed', flush=True)
         return
     child_env = {key: value for key, value in env.items() if key not in MAKE_ENV and
                  not key.startswith(('AMS_MEL_', 'PYTHON')) and key not in ('LD_LIBRARY_PATH', 'LD_PRELOAD')}
@@ -333,7 +333,8 @@ def main():
     args = parser.parse_args()
     try:
         run(ROOT, os.environ, force_full=args.full, plan_only=args.plan)
-    except (OSError, subprocess.CalledProcessError, KeyError, TypeError, ValueError, KeyboardInterrupt) as error:
+    except (OSError, subprocess.CalledProcessError, KeyError, TypeError, ValueError, SyntaxError,
+            AttributeError, IndexError, RecursionError, KeyboardInterrupt) as error:
         sys.exit(f'QUALIFICATION_FAILED: {error or type(error).__name__}')
 
 
