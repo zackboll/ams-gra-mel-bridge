@@ -15,7 +15,7 @@ import mel_native_scopes
 
 COMPOSABLE = {
     mel_cmake_scopes.PATH: mel_cmake_scopes.blocks,
-    'native/tests/mock_provider.cpp': mel_native_scopes.mock_blocks,
+    mel_native_scopes.MOCK_PATH: mel_native_scopes.mock_blocks,
     'native/include/ams_mel/abi.h': mel_native_scopes.abi_blocks,
     mel_ada_declarations.PATH: mel_ada_declarations.blocks,
 }
@@ -25,6 +25,8 @@ def scoped_parts(path, text, *, read=None):
     try:
         if path == mel_cmake_scopes.PATH:
             text = mel_cmake_scopes.registration_source(text, read)
+        if path == mel_native_scopes.MOCK_PATH:
+            return mel_native_scopes.mock_blocks(text, read=read)
         return COMPOSABLE[path](text)
     except (mel_cmake_scopes.Unsupported, mel_native_scopes.Unsupported) as error:
         raise ValueError(f'cannot extract composable evidence for {path}: {error}') from error
