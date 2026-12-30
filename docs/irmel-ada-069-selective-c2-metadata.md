@@ -118,7 +118,7 @@ worker is not necessarily joined when that timeout is reported. None of these
 runs is a waiver: the integrated TSan gate remains failed (`tsan-407.log`,
 `tsan-407-candidate-repro.log`, `tsan-407-baseline-repro.log`). This task does
 not change shutdown or retained-graph semantics to avoid the sanitizer report.
-The PR remains unopened because that gate failed.
+The initial delivery was held while the baseline was reconciled separately.
 
 The full planner-selected `MEL_BASE=origin/main MEL_POLICY_WORKERS=2 make
 qualify-local` run on `4ce2dfe1` finished with `LOCAL_FULL_QUALIFIED` and exit
@@ -150,3 +150,45 @@ inventory. The subsequent sanitizer runs built all selected executables; the
 original failures and integrated TSan results are retained separately.
 
 Independent manual technical review is required.
+
+## R1 — Baseline TSan reconciliation
+
+| Qualification item | Disposition |
+| --- | --- |
+| Selective C2 feature | Passed. All seven selected C2 cases passed under TSan, including selection, failure, competing Open, reentry and reentrant Close with refused deferred detach. Release and ASan/UBSan (with leak detection) passed 219/219 each. |
+| Full selected TSan campaign | **217/219 passed; not fully qualified.** No skips. |
+| Reproduced baseline findings | Two. No feature-specific failure was identified. |
+| Shared worker-retirement correction | Outstanding: [NATIVE-QA-013](tasks/native-qa-013-retained-provider-worker-retirement.md). Not implemented in this branch. |
+
+The selected candidate JUnit result (`tsan-407.xml`) and both focused
+reproductions (`tsan-407-candidate-repro.xml`, `tsan-407-baseline-repeat.xml`)
+identify the same two CTest names and scenarios. Independent candidate and
+clean `405858e91b6a9f1fb12a8689199fc8768355d416` builds both used Ninja,
+Clang/Clang++ 19.1.7 Debug, `-fsanitize=thread -fno-omit-frame-pointer
+-fno-sanitize-recover=all`, and `TSAN_OPTIONS=halt_on_error=1`. The focused
+runs used the same selection, two jobs and `--repeat until-fail:40`. CTest
+numbers, addresses, PIDs, paths and build IDs are not test identities.
+
+| Failing test | Matching worker creation path in all three runs | Independently observable retention |
+| --- | --- | --- |
+| `ir_c2_detach_result_ticket-fail` | `scenario_ticket(REFUSE)` → `ams_mel_ir_c2_send_keepalive` → `submit_return_operation` → `submit_return` / `submit_common<ReturnCompletion>` → `start_completion_worker` → `launch_completion` → `pthread_create` | Deferred Close consumes the owner; the returned detach observation records provider refusal and `CLEANUP_RETAINED`. No base metadata stream is opened by this variant. |
+| `comms_metadata_scheduling_scheduling-deferred-detach` | `pending_scheduling` → `ams_mel_ir_channel_submit_comms_test` → `submit_common_comms` / `submit_common<CommsCompletion>` → `start_completion_worker` → `launch_completion` → `pthread_create` | Scheduling Close defers cleanup while the communications request is outstanding, then the mock refuses detach. The orphan branch does not open C2 or call its metadata Open. |
+
+Both failures report a **finished** thread and the wrapper's expected-retention
+diagnostic, after the case's assertions. The wrapper accepts the exact
+outstanding-loader diagnostic from `ams_mel_shutdown(0)` in a declared
+retention case. That call does only a nonblocking reap before returning at
+its deadline. A worker that exits after the reap can still be unjoined when
+the process exits; completing the request or publishing detach state is not
+a join. Both Clang runtimes expose `pthread_tryjoin_np` interception but lack
+`pthread_clockjoin_np` interception. The zero-timeout path cannot reach the
+timed join, and shutdown also defers timed joining while loader references
+remain outstanding. These reports are consistent with actual unjoined workers
+at exit, not a successful timed join that went unaccounted for by TSan. The
+logs do not record the exact nonblocking reap timing and cannot compare
+failure rates. No suppression, modified test, or additional TSan campaign
+was needed for this comparison.
+
+R1 delivery is for independent manual review only. The documented baseline
+findings are not a clean sanitizer result, a waiver of sanitizer
+qualification, or authorization to merge.
