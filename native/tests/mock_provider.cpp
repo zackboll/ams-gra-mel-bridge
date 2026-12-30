@@ -6580,8 +6580,12 @@ public:
         if (auto hook = track_metadata_hook.exchange(nullptr)) hook(family);
         record(("track_select_return_" + number).c_str());
         if (scenario_.ends_with("-fail-" + number)) return Return::Fail;
-        if (scenario_.ends_with("-throw-" + number))
-            throw std::runtime_error{"mock Track selected registration exception"};
+        if (scenario_.ends_with("-throw-" + number)) {
+            struct RegistrationError {
+                ~RegistrationError() { record("track_select_exception_destroyed"); }
+            };
+            throw RegistrationError{};
+        }
         return Return::Success;
     }
 

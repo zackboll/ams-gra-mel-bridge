@@ -342,22 +342,43 @@ static void reenter_close(unsigned bit)
           !count("track_channel_destroyed\n") && !count("track_disabled\n") && !count("library_unloaded\n"));
 }
 
-static void reentrant_case(int legacy, int refuse_detach, int refuse_registration)
+static void check_exception_before_detach(void)
+{
+    FILE *log = fopen(log_path, "r");
+    char line[256];
+    int destroyed = 0, detached = 0;
+    CHECK(log);
+    while (fgets(line, sizeof line, log)) {
+        if (strcmp(line, "track_select_exception_destroyed\n") == 0) {
+            CHECK(!destroyed && !detached);
+            destroyed = 1;
+        } else if (strcmp(line, "channel_detached\n") == 0) {
+            CHECK(destroyed && !detached);
+            detached = 1;
+        }
+    }
+    CHECK(destroyed && detached && !ferror(log) && fclose(log) == 0);
+}
+
+static void reentrant_case(int legacy, int refuse_detach, const char *registration_failure)
 {
     ams_mel_ir_track_metadata *owner = NULL;
     ams_mel_ir_detach_result_v1 value;
     char diagnostic[96];
     open_graph(&reentrant, refuse_detach ? "track-metadata-select-close-detach-fail" :
-                           refuse_registration ? "track-metadata-select-fail-1" : "track-metadata-select");
+                           registration_failure ? registration_failure : "track-metadata-select");
     CALL(ams_mel_ir_track_enable, reentrant.track);
     const size_t before = ams_mel_test_track_metadata_copies();
     install_hook(reenter_close);
     const ams_mel_status_t status = legacy
         ? ams_mel_ir_track_metadata_open(reentrant.track, 4, &owner, diagnostic, sizeof diagnostic, NULL)
         : ams_mel_ir_track_metadata_open_v2(reentrant.track, 4, ALL, &owner, diagnostic, sizeof diagnostic, NULL);
-    CHECK(status == AMS_MEL_PROVIDER_FAILED && !owner && !reentrant.track && !reentrant.session);
-    CHECK(strcmp(diagnostic, refuse_registration ? "IRSTTrackReport callback registration failed" :
-                                                  "Track closed during metadata registration") == 0);
+    const int threw = registration_failure && strstr(registration_failure, "-throw-");
+    CHECK(status == (threw ? AMS_MEL_PROVIDER_EXCEPTION : AMS_MEL_PROVIDER_FAILED) &&
+          !owner && !reentrant.track && !reentrant.session);
+    CHECK(strcmp(diagnostic, threw ? "provider exception during Track metadata registration" :
+                             registration_failure ? "IRSTTrackReport callback registration failed" :
+                             "Track closed during metadata registration") == 0);
     check_trace("track_select_register_", REPORT);
     check_trace("track_select_return_", REPORT);
     CHECK(ams_mel_ir_detach_observation_read_v1(observation, 0, &value) == AMS_MEL_OK);
@@ -372,6 +393,7 @@ static void reentrant_case(int legacy, int refuse_detach, int refuse_registratio
           count("library_unloaded\n") == (refuse_detach ? 0U : 1U));
     check_trace("track_select_late_", REPORT);
     CHECK(ams_mel_test_track_metadata_copies() == before + 1U);
+    if (threw) check_exception_before_detach();
 }
 
 int main(int argc, char **argv)
@@ -411,7 +433,10 @@ int main(int argc, char **argv)
     else if (strcmp(mode, "reentrant") == 0) reentrant_case(0, 0, 0);
     else if (strcmp(mode, "legacy-reentrant") == 0) reentrant_case(1, 0, 0);
     else if (strcmp(mode, "reentrant-refusal") == 0) reentrant_case(0, 1, 0);
-    else if (strcmp(mode, "reentrant-registration-failure") == 0) reentrant_case(0, 0, 1);
+    else if (strcmp(mode, "reentrant-registration-failure") == 0)
+        reentrant_case(0, 0, "track-metadata-select-fail-1");
+    else if (strcmp(mode, "reentrant-exception") == 0)
+        reentrant_case(0, 0, "track-metadata-select-throw-1");
     else CHECK(0);
     CHECK(unlink(log_path) == 0);
     return 0;

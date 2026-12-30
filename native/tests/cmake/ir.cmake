@@ -19,7 +19,7 @@
     add_dependencies(test_ir_track_metadata_selection mock_ir_provider)
     ams_mel_warnings(test_ir_track_metadata_selection)
     foreach(case IN ITEMS masks refusal allocation active independence competing reentrant legacy-reentrant
-            reentrant-refusal reentrant-registration-failure)
+            reentrant-refusal reentrant-registration-failure reentrant-exception)
         add_test(NAME ir_track_metadata_selection_${case} COMMAND test_ir_track_metadata_selection ${case})
         set_tests_properties(ir_track_metadata_selection_${case} PROPERTIES TIMEOUT 30)
     endforeach()

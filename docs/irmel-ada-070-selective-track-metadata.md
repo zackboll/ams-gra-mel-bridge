@@ -57,6 +57,8 @@ registrations if closed, discards the temporary provider reference before
 finishing the claim and does not publish an owner. The existing detach
 observation reports whether deferred cleanup succeeded or retained the graph
 after refusal. A registration error takes precedence over cleanup failure.
+The claim also outlives provider-defined exception destruction; a regression
+verifies the exception destructor runs before detach and provider unload.
 Public callers still serialize Track owner operations except for competing
 metadata opens with separate output storage in C.
 
@@ -105,18 +107,18 @@ in the existing shutdown wrapper registry; no exit-fence policy changed.
 
 | Command or campaign | Result |
 | --- | --- |
-| `ctest --test-dir <release> -j2 --output-on-failure` (GCC 14.2, Release) | 1,701/1,701 passed, no skips. Includes Track lifecycle/metadata, Image candidate and shared owner contracts. |
-| Focused Clang 19.1.7 Debug TSan (`AMS_MEL_TEST_SANITIZER=thread`, `TSAN_OPTIONS=halt_on_error=1`) | 225/225 passed, no skips; normal pidfd path. |
-| Same focused selection, Clang 19.1.7 Debug ASan/UBSan (`AMS_MEL_TEST_SANITIZER=address,undefined`, `ASAN_OPTIONS=detect_leaks=1:halt_on_error=1`, `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`) | 222/225 passed, no skips; exit 8 from three baseline leaks. |
+| `ctest --test-dir <release> -j2 --output-on-failure` (GCC 14.2, Release) | 1,702/1,702 passed, no skips. Includes Track lifecycle/metadata, Image candidate and shared owner contracts. |
+| Focused Clang 19.1.7 Debug TSan (`AMS_MEL_TEST_SANITIZER=thread`, `TSAN_OPTIONS=halt_on_error=1`) | 226/226 passed, no skips; normal pidfd path. |
+| Same focused selection, Clang 19.1.7 Debug ASan/UBSan (`AMS_MEL_TEST_SANITIZER=address,undefined`, `ASAN_OPTIONS=detect_leaks=1:halt_on_error=1`, `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`) | 223/226 passed, no skips; exit 8 from three baseline leaks. |
 | `production_shutdown_(retirement\|retained-detach)` in a tests-disabled Release build, normal and forced fallback (`nopidfd 22`) | 2/2 passed each time; retained-detach recorded exactly one `pidfd/tryjoin` or `clockjoin`, respectively. |
 | NATIVE-QA-013 original C2 and Scheduling cases under TSan, `--repeat until-fail:20` | Both passed all 20 iterations. |
 | `python3 -B -m unittest discover -s python/tests -p 'test_abi*.py' -v` against the production facade | 101/101 passed. |
 | `cargo test --manifest-path rust/Cargo.toml -p ams-mel-sys` against the production facade | 75/75 passed, including the compiled C11 ABI probe; workspace format check passed. |
 | Tests-disabled `nm -D --defined-only` and `readelf -d`, exact main and feature | Only the one new versioned function; SONAME unchanged. |
-| `make test-ada` runtime regressions; `gprbuild -p -P docs/examples/ams_mel_doc_examples.gpr track_metadata.adb` and `python3 -B docs/tools/run_examples.py track-metadata --no-build` | The Track runtime suite passed all four kinds and all 15 masks. The compiled public example passed its mock case against the production facade. |
+| `make test-ada`; `gprbuild -p -P docs/examples/ams_mel_doc_examples.gpr track_metadata.adb` and `python3 -B docs/tools/run_examples.py track-metadata --no-build` | Passed. The Track runtime suite passed all four kinds and all 15 masks. Ada smoke and the compiled public example also passed after the final native reentry correction. |
 | `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`; GNATdoc 26.0.0 public HTML generation | Passed; existing unrelated GNATdoc warnings remain, none on the new selection or overload. |
 | `MEL_BASE=origin/main MEL_POLICY_WORKERS=2 make plan-local-qualification`; `python3 -B scripts/check_mel_api_coverage.py`; `MEL_BASE=origin/main make check-mel-api-coverage-delta` | The planner selected `full`. Current-tree evidence and the exact-main history-aware delta passed; all semantic and qualification delta counters are zero. |
-| `make test-docs-ci`; focused shutdown qualification and Rust ABI policy unittests | Passed. |
+| `MEL_POLICY_WORKERS=2 make check-mel-api-coverage`; `make test-docs-ci`; focused shutdown qualification and Rust ABI policy unittests | Passed before the final reentry correction; strict current-tree evidence was rechecked with the final source checkpoints. |
 
 The ASan/UBSan failures were `admission_retention_1_allocation` and
 `admission_retention_1_worker-launch` (6,114 bytes in 27 allocations each),

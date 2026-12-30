@@ -170,7 +170,7 @@
     {
       "path": "native/CMakeLists.txt",
       "unit": "cmake.test.ir_track_metadata_selection_${case}",
-      "sha256": "fddb1a5a151ca5f08b739fd988bb2c6da0500e81a418c59775c5760ce3e2a199",
+      "sha256": "65657b5917ee09c836a8e6de3f7459890c9bbe0dbccc47329f7cad043cffe481",
       "predecessors": [
         "baseline"
       ],
@@ -373,7 +373,7 @@
     {
       "path": "native/src/ir_track.cpp",
       "unit": "namespace.open_track_metadata",
-      "sha256": "4279132bdd9a548542520743ce35b07a2cbcde79e0a4970d801fcad89170baad",
+      "sha256": "ab135846ac9cfa29d09174f29240f30c4010e7b79b18446c69f5d921c4f2188b",
       "predecessors": [
         "baseline"
       ],
@@ -477,7 +477,7 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "mock:namespace.MockTrackChannel",
-      "sha256": "2ab2db41a2ca4664ff3866a46f5b40d5b0faa826094ab1c5b1f8bc6807902bc2",
+      "sha256": "7b950f9f4169e7ef62a55cbac4f42d987b27cc785bf37f9354a2cd83acdac91e",
       "predecessors": [
         "native-qa-008"
       ],
@@ -620,6 +620,20 @@
     },
     {
       "path": "native/tests/test_ir_track_metadata_selection.c",
+      "unit": "check_exception_before_detach",
+      "sha256": "21ff9a752d4aefb3b9817ff033ecfb6023f98af0bf06f123443607e7e22a1a15",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const IRSTTrackReport*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const RequestSystemTrackData*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_track_metadata_selection.c",
       "unit": "check_trace",
       "sha256": "e298a723605c6bb25f1c86d692cd9a45e8029eb707ea85de705d920d26a2a30e",
       "predecessors": [
@@ -736,7 +750,7 @@
     {
       "path": "native/tests/test_ir_track_metadata_selection.c",
       "unit": "main",
-      "sha256": "15ab5bab572a0340e7587b2ca60f8543f8574d0bbadab7a121c8c4dc655ce238",
+      "sha256": "79683a7a8f176b202ff48a8be0736a3b40a6da2a14e2d41d70feee593d8ca53c",
       "predecessors": [
         "baseline"
       ],
@@ -806,7 +820,7 @@
     {
       "path": "native/tests/test_ir_track_metadata_selection.c",
       "unit": "reentrant_case",
-      "sha256": "aa5bd283496ab5b703d8fba474f0704b84d12ad4a177e59574d34c692f57ae0b",
+      "sha256": "0b047d204620dbee95b4b682b0e1dbafe66d4289a7923f991c5594d21c4fc3eb",
       "predecessors": [
         "baseline"
       ],

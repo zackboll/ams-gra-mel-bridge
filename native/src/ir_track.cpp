@@ -1711,6 +1711,8 @@ ams_mel_status_t open_track_metadata(
         return channel->lifecycle == Lifecycle::Closed;
     };
     constexpr auto closed_message = "Track closed during metadata registration";
+    ams_mel_status_t exception_status = AMS_MEL_PROVIDER_EXCEPTION;
+    const char *exception_message = "provider exception during Track metadata registration";
     try {
         {
             std::lock_guard lock{channel->mutex};
@@ -1782,10 +1784,14 @@ ams_mel_status_t open_track_metadata(
         *output = owner.release();
         return AMS_MEL_OK;
     } catch (const std::bad_alloc&) {
-        return fail(AMS_MEL_INTERNAL_ERROR, "Track metadata allocation failed");
+        exception_status = AMS_MEL_INTERNAL_ERROR;
+        exception_message = "Track metadata allocation failed";
     } catch (...) {
-        return fail(AMS_MEL_PROVIDER_EXCEPTION, "provider exception during Track metadata registration");
+        // Preserve the legacy exception status and diagnostic.
     }
+    // The exception object can have a destructor in the provider DSO. Leave
+    // its handler before permitting the claim to detach and unload the DSO.
+    return fail(exception_status, exception_message);
 }
 } // namespace
 
