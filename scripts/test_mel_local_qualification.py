@@ -21,6 +21,8 @@ class Profiles(unittest.TestCase):
                 self.assertEqual(q.select({language, 'evidence', 'documentation'}, {language}), language)
                 self.assertEqual(q.select({language, 'evidence'}, {'native'}), 'full')
         self.assertEqual(q.select({'evidence', 'documentation'}, {'python'}), 'evidence')
+        self.assertEqual(q.select({'evidence'}, {'python', 'rust'}), 'full')
+        self.assertEqual(q.select({'evidence'}, {'native'}), 'full')
         self.assertEqual(q.select({'evidence-note'}, {'python'}), 'evidence')
         self.assertEqual(q.select({'documentation'}, set()), 'documentation')
         for labels in (set(), {'python', 'ada'}, {'python', 'rust'}, {'rust', 'ada'},
@@ -91,20 +93,46 @@ class Profiles(unittest.TestCase):
 
 
 class Campaign(unittest.TestCase):
+    ABI = 'native/include/ams_mel/abi.h'
+    UPSTREAM = 'native/vendor/ir-mel/include/irmel/types/Demo.h'
+    PYTHON = 'python/ams_mel/ir.py'
+    HEADER = ('#ifndef DEMO_H\n#define DEMO_H\n#define AMS_MEL_DEMO_WIDTH UINT32_C(2)\n'
+              '#ifdef __cplusplus\nextern "C" {\n#endif\n#ifdef __cplusplus\n}\n#endif\n#endif\n')
+
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.git('init', '-q')
-        self.write('python/ams_mel/ir.py', 'original\n')
+        self.write(self.PYTHON, '__all__ = []\n')
+        self.write(self.ABI, self.HEADER)
+        self.write(self.UPSTREAM, 'enum class Demo { Wide = 2 };\n')
+        self.write('native/src/api.cpp', 'int width() { return 2; }\n')
+        self.write('ada/src/demo.ads', 'package Demo is end Demo;\n')
         self.write('README.md', 'original\n')
         self.commit('base')
         self.base = self.git('rev-parse', 'HEAD')
         self.git('update-ref', q.MAIN, self.base)
-        self.write('python/ams_mel/ir.py', 'candidate\n')
+        self.write('python/tests/test_demo.py', 'def test_demo():\n    assert True\n')
         self.write('docs/py-mel-demo.md', 'candidate\n')
         self.record = 'docs/coverage/changes/python/ir/demo.json'
-        self.write(self.record, json.dumps({'changes': [{'layer': 'python'}],
-                                            'sources': [{'path': 'python/ams_mel/ir.py'}]})+'\n')
+        self.evidence = {'changes': [{'layer': 'python'}], 'sources': [
+            self.checkpoint(self.ABI, 'cabi:AMS_MEL_DEMO_WIDTH'), self.checkpoint(self.UPSTREAM, 'file'),
+            self.checkpoint('python/tests/test_demo.py', 'test_demo'),
+        ]}
+        self.write(self.record, json.dumps(self.evidence)+'\n')
         self.commit('candidate')
+        # Minimal Git fixture: exercise real scope extraction and snapshot
+        # selection, but leave actual inventory validation to coverage tests.
+        self.strict = self.enterContext(patch.object(q.checker, 'validate'))
+
+    def checkpoint(self, path, unit):
+        text = (self.root / path).read_text()
+        hashes = (q.mel_scopes.hashes(q.mel_scopes.scoped_parts(path, text)) if path == self.ABI
+                  else q.mel_scopes.units(path, text))
+        return dict(path=path, unit=unit, sha256=hashes[unit])
+
+    def amend_evidence(self):
+        self.write(self.record, json.dumps(self.evidence)+'\n')
+        self.commit('replace synthetic record')
 
     def git(self, *args):
         return q.git(self.root, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid',
@@ -130,6 +158,7 @@ class Campaign(unittest.TestCase):
         self.assertIn('HOSTED_CI_PENDING', output)
         self.assertIn('PLAN_ONLY', output)
         self.assertNotIn('LOCAL_', output)
+        self.strict.assert_called_once_with(self.root)
         self.git('rm', '-q', 'python/ams_mel/ir.py')
         self.write('python/ams_mel/renamed.py', 'candidate\n')
         self.commit('rename')
@@ -144,6 +173,81 @@ class Campaign(unittest.TestCase):
         self.commit('native mock')
         self.assertIn('CHANGE native-abi', self.plan())
         self.assertIn('PROFILE full', self.plan())
+
+    def test_evidence_only_can_cite_unchanged_declarations(self):
+        self.git('rm', '-q', 'python/tests/test_demo.py')
+        self.evidence['sources'].pop()
+        self.amend_evidence()
+        self.assertIn('PROFILE evidence', self.plan())
+        self.strict.assert_called_once_with(self.root)
+
+    def test_source_only_record_still_has_a_campaign_owner(self):
+        self.evidence['changes'] = []
+        self.amend_evidence()
+        self.assertIn('PROFILE python', self.plan())
+
+    def test_native_changes_with_fresh_digests_still_require_full(self):
+        candidate = self.git('rev-parse', 'HEAD')
+        for path, text in ((self.ABI, self.HEADER.replace('UINT32_C(2)', 'UINT32_C(3)')),
+                           (self.UPSTREAM, 'enum class Demo { Wide = 3 };\n'),
+                           ('native/src/api.cpp', 'int width() { return 3; }\n')):
+            with self.subTest(path=path):
+                self.git('reset', '--hard', candidate)
+                self.write(path, text)
+                before = self.evidence
+                self.evidence = {**before, 'sources': [
+                    self.checkpoint(path, s['unit']) if s['path'] == path else s for s in before['sources']
+                ]}
+                self.amend_evidence()
+                self.evidence = before
+                plan = self.plan()
+                self.assertIn('CHANGE native-abi', plan)
+                self.assertIn('PROFILE full', plan)
+        self.strict.assert_not_called()
+
+    def test_foreign_declaration_requires_same_blob_even_with_same_scope(self):
+        # No path selection shortcut: the scoped digest stays the same after
+        # changing a sibling macro, but the whole dependency identity differs.
+        self.write(self.ABI, self.HEADER.replace('#define DEMO_H\n',
+                                                '#define DEMO_H\n#define AMS_MEL_SIBLING UINT32_C(4)\n'))
+        self.commit('change unrelated ABI declaration')
+        self.assertEqual(self.checkpoint(self.ABI, 'cabi:AMS_MEL_DEMO_WIDTH'), self.evidence['sources'][0])
+        snapshot = q.Snapshot(self.root, self.base)
+        with self.assertRaisesRegex(ValueError, 'differs from integrated base'):
+            q.record_owners(snapshot, [self.record])
+
+    def test_invalid_source_dependencies_require_full(self):
+        candidate = self.git('rev-parse', 'HEAD')
+        abi, upstream, python = self.evidence['sources']
+        for source in ({**abi, 'sha256': '0'*64}, {**abi, 'unit': 'cabi:ABSENT'},
+                       {**abi, 'unit': []}, {k: v for k, v in abi.items() if k != 'sha256'},
+                       {**upstream, 'path': self.UPSTREAM.replace('Demo', 'Missing')},
+                       {**upstream, 'path': self.UPSTREAM.replace('/Demo', '/../types/Demo')},
+                       self.checkpoint('ada/src/demo.ads', 'file'),
+                       {**python, 'sha256': '0'*64}):
+            with self.subTest(source=source):
+                self.git('reset', '--hard', candidate)
+                self.evidence['sources'] = [source]
+                self.amend_evidence()
+                plan = self.plan()
+                self.assertIn('Full required: evidence classification failed:', plan)
+                self.assertIn('PROFILE full', plan)
+                self.assertNotIn('LOCAL_', plan)
+        self.strict.assert_not_called()
+
+    def test_cross_language_decisions_alone_escalate(self):
+        self.git('rm', '-q', 'python/tests/test_demo.py')
+        self.evidence['sources'].pop()
+        self.evidence['changes'].append({'layer': 'ada'})
+        self.amend_evidence()
+        self.assertIn('PROFILE full', self.plan())
+
+    def test_strict_validation_is_required_even_with_matching_checkpoints(self):
+        self.strict.side_effect = ValueError('invalid predecessors')
+        plan = self.plan()
+        self.assertIn('PROFILE full', plan)
+        self.assertIn('invalid predecessors', plan)
+        self.assertNotIn('LOCAL_', plan)
 
     def test_unverified_inputs_fail_before_any_plan(self):
         self.git('update-index', '--assume-unchanged', 'README.md')
