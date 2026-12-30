@@ -133,7 +133,8 @@ ams_mel_expect_retained_provider("wrapper fixture deliberately leaves a real Ses
 # These deliberate mismatches exercise the same explicit scenario registry;
 # their subprocesses must reject a hard error or an unexpectedly clean fence.
 ams_mel_expect_retained_provider("negative control supplies an expectation the fixture cannot satisfy"
-    shutdown_wrapper_error shutdown_wrapper_error-status shutdown_wrapper_missing-retention)
+    shutdown_wrapper_error shutdown_wrapper_error-status shutdown_wrapper_missing-retention
+    shutdown_wrapper_unfinished)
 
 # Prevent a caller's environment from opting ordinary CTest cases out.
 get_property(ams_mel_registered_tests DIRECTORY PROPERTY TESTS)

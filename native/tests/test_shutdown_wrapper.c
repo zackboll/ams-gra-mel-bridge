@@ -10,10 +10,27 @@
 static ams_mel_session *owner;
 static const char *scenario;
 static unsigned calls;
+static unsigned retained_calls;
 static int fenced;
 static const char outstanding[] = "provider loader references are still outstanding (possibly retained)";
 
 extern ams_mel_status_t __real_ams_mel_shutdown(uint32_t, char *, size_t, size_t *);
+extern ams_mel_status_t __real_ams_mel_test_shutdown_retained(uint32_t, char *, size_t, size_t *);
+
+ams_mel_status_t __wrap_ams_mel_test_shutdown_retained(uint32_t timeout, char *diagnostic,
+                                                      size_t capacity, size_t *required)
+{
+    CHECK(calls == 1U && ++retained_calls == 1U && timeout == 30000U);
+    if (!strcmp(scenario, "unfinished")) {
+        const char pending[] = "completion workers have not retired";
+        CHECK(capacity >= sizeof pending);
+        memcpy(diagnostic, pending, sizeof pending);
+        return AMS_MEL_TIMEOUT;
+    }
+    CHECK(__real_ams_mel_test_shutdown_retained(timeout, diagnostic, capacity, required) == AMS_MEL_TIMEOUT);
+    CHECK(!strcmp(diagnostic, outstanding));
+    return AMS_MEL_TIMEOUT;
+}
 
 static void *close_owner(void *unused)
 {
@@ -59,7 +76,7 @@ ams_mel_status_t __wrap_ams_mel_shutdown(uint32_t timeout, char *diagnostic,
 static void observe_exit(void)
 {
     if (!strcmp(scenario, "drain")) CHECK(fenced && calls == 2U);
-    else CHECK(!fenced && calls == 1U);
+    else CHECK(!fenced && calls == 1U && retained_calls == 1U);
     fputs("fixture normal exit\n", stderr);
 }
 

@@ -1,0 +1,208 @@
+{
+  "task": "native-qa-013",
+  "evidence": "docs/tasks/native-qa-013-retained-provider-worker-retirement.md",
+  "reason": "Decouple completed worker retirement from retained loader obligations without changing the successful shutdown fence. Revalidate the private test-facade fence, shared wrapper, and compiled-C retained detach control; preserve all predecessor scope and coverage decisions.",
+  "qualification": "Mock-provider regression and qualification evidence only; see the task note for actual results, exact identities, and the timed-join sanitizer limitation.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/src/shutdown.cpp",
+      "unit": "@context",
+      "sha256": "0321f8ff52f30bb1b71417fea36d3764aad3f68dfef16ce5e2e25b0b06a7bf45",
+      "predecessors": [
+        "native-qa-007"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    },
+    {
+      "path": "native/src/shutdown.cpp",
+      "unit": "ams_mel_shutdown",
+      "sha256": "df91c4b38b130c0a270a0a1732b2840cd02ae19001093396716bd008f7fbae2e",
+      "predecessors": [
+        "native-qa-007"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    },
+    {
+      "path": "native/src/shutdown.cpp",
+      "unit": "ams_mel_test_shutdown_retained",
+      "sha256": "81a4f939b8f58b165b8294fe1b1e112f1e78b94e4f5c08f4cd007fb0e9dfba45",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    },
+    {
+      "path": "native/src/shutdown.cpp",
+      "unit": "namespace.shutdown_until",
+      "sha256": "bc5f8cd8aa3d9e4ae0f792183108c9a52f6d5c6cad0e365cf25678f29ccd058d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    },
+    {
+      "path": "native/tests/unload_quiescence.c",
+      "unit": "@context",
+      "sha256": "29a3224b6d2756116d3add40a475ab28e4855b368957297610e3b0ba83528d22",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "native/tests/unload_quiescence.c",
+      "unit": "retire_completion_workers",
+      "sha256": "768fc494b553d0d4d8bbbf29b3d7c95f57e3a8f5a50ad1038a20089451649bec",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "native/tests/retained_provider_scenarios.cmake",
+      "unit": "file",
+      "sha256": "8671c3c4dbb49662a3d4f7c7308cf3a772d2898e57f09105ff7d383c2ec4a256",
+      "predecessors": [
+        "irmel-ada-069"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Configuration*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_shutdown_wrapper.c",
+      "unit": "@context",
+      "sha256": "0592b2444a4bc324a76936c36b4b291647f72a9d5213537dafc38d12b81f2a50",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_shutdown_wrapper.c",
+      "unit": "__wrap_ams_mel_test_shutdown_retained",
+      "sha256": "91f63fb98f49621a3ebaca9ed813d8bb904e8bc3f5a4f648bd4810d38cc51e80",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_shutdown_wrapper.c",
+      "unit": "observe_exit",
+      "sha256": "2328ae082f6ff84a50913a07828a888ee2f85216d62b42ffbb5d1136f5f0b2fd",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    },
+    {
+      "path": "native/tests/manual/native_qa_003_shutdown.c",
+      "unit": "file",
+      "sha256": "73dc060d555b3d797690bbe35daa89e2311460382d2ba7ab51bcc03d49ab85de",
+      "predecessors": [
+        "native-qa-007"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "@cmake-context",
+      "sha256": "043a9c350575d991675b34f2ed560b4db0e68ba0751fa89231a890f1a8f229e7",
+      "predecessors": [
+        "irmel-ada-069"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Configuration*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::InstrumentationChannel::send(InstrumentationLevelCmd)",
+        "rf:operation:ams::iface::rfmel::DataMEL::createProductRxEndpoint(JobDataFormat,size_t,char*)"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "cmake.target.test_shutdown_wrapper",
+      "sha256": "56c713985e847cf25bfda816090d970729eab2127866596500a2426cdf9ac9f0",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
+      ]
+    }
+  ]
+}

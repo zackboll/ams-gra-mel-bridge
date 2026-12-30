@@ -90,6 +90,8 @@ if(UNIX AND NOT APPLE)
             ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_common_from_instrumentation;\n        ams_mel_test_common_from_track;\n        ams_mel_test_common_from_health;\n        ams_mel_test_common_from_c2;\n        ams_mel_test_common_from_stream;\n        ams_mel_test_common_send_keepalive;\n        ams_mel_test_common_submit_comms_test;\n        ams_mel_test_common_close;\n        ams_mel_test_c2_submission;\n        ams_mel_test_completion_snapshot;\n        ams_mel_test_completion_wait;\n        ams_mel_test_completion_owner;\n        ams_mel_test_completion_boundary;\n        ams_mel_test_completion_owner_notify;\n        ams_mel_test_unload_quiescence;\n        ams_mel_test_lost_cleanup_inspect;\n        ams_mel_test_lost_cleanup_rescue;"
             ams_mel_test_exports "${ams_mel_test_exports}")
+        string(REPLACE "    global:" "    global:\n        ams_mel_test_shutdown_retained;"
+            ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_rf_rx_observer_from;\n        ams_mel_test_rf_rx_observer_from_last_registration;\n        ams_mel_test_rf_rx_observe;\n        ams_mel_test_rf_rx_waiters;\n        ams_mel_test_rf_rx_drain_waiters;\n        ams_mel_test_rf_rx_preset_counters;\n        ams_mel_test_rf_rx_observer_close;\n        ams_mel_test_rf_rx_failpoint;\n        ams_mel_test_rf_rx_negative_control;\n        ams_mel_test_rf_rx_hold_next;\n        ams_mel_test_rf_rx_permanent_registrations;\n        ams_mel_test_rf_rx_corrupt_view;\n        ams_mel_test_rf_rx_events_closed;"
             ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_lf_status_probe;\n        ams_mel_test_los3d_probe;\n        ams_mel_test_sample_preparation;"
@@ -1901,7 +1903,8 @@ if(AMS_MEL_BUILD_TESTS)
     target_compile_definitions(test_shutdown_wrapper PRIVATE
         AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
     target_link_libraries(test_shutdown_wrapper PRIVATE
-        ams_mel::ams_mel_c Threads::Threads -Wl,--wrap=ams_mel_shutdown)
+        ams_mel::ams_mel_c Threads::Threads -Wl,--wrap=ams_mel_shutdown
+        -Wl,--wrap=ams_mel_test_shutdown_retained)
     add_dependencies(test_shutdown_wrapper mock_ir_provider)
     ams_mel_warnings(test_shutdown_wrapper)
     function(ams_mel_add_shutdown_wrapper_case scenario status log normal retention)
@@ -1918,6 +1921,7 @@ if(AMS_MEL_BUILD_TESTS)
     ams_mel_add_shutdown_wrapper_case(error 71 "unexpected shutdown outcome at exit" FALSE FALSE)
     ams_mel_add_shutdown_wrapper_case(error-status 23 "unexpected shutdown outcome at exit" FALSE FALSE)
     ams_mel_add_shutdown_wrapper_case(missing-retention 71 "unexpected shutdown outcome at exit" FALSE FALSE)
+    ams_mel_add_shutdown_wrapper_case(unfinished 71 "completion workers have not retired" FALSE FALSE)
 
     # NATIVE-QA-002: every compiled-C contract executable that links the
     # contract-test facade waits for exit-time provider-unload quiescence

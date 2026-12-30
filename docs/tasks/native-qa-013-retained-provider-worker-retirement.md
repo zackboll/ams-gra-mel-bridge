@@ -1,6 +1,6 @@
 # NATIVE-QA-013 — Retire completion workers when the provider is retained
 
-**Status: defined, not implemented.** Separate Native QA corrective work
+**Status: implemented; qualification results below.** Separate Native QA corrective work
 from [IRMEL-ADA-069-R1](../irmel-ada-069-selective-c2-metadata.md#r1--baseline-tsan-reconciliation).
 Extends [NATIVE-QA-007](../native-qa-007-shutdown-thread-accounting.md) without
 assuming that preserving the provider graph requires preserving a joinable
@@ -68,3 +68,64 @@ interception of a successful join as the same defect as an unjoined worker.
   `_Exit`, force provider unload, or weaken assertions. Start with the shared
   worker/fence and test-wrapper contract. No C2 behavior changes or public ABI
   changes are part of this task.
+
+## Root cause and corrected contract
+
+Both requests register a joinable worker before `pthread_create`. The C2
+KeepAlive and Scheduling CommsTest workers consume their futures and run the
+deferred channel cleanup. Refusal leaves the channel's permanent retention
+root in place. That root owns the channel and Session (including the
+`SharedLibrary` loader obligation); closing the public handles, request
+observers and test `dlopen` pins does not release it. Neither result
+publication nor the separate unload-quiescence probe proves thread exit.
+
+After the callable and its captures are destroyed, the worker publishes
+completion and its exit descriptor and tries to reap siblings, not itself.
+C++ TLS and pthread-key destruction and kernel exit follow that publication.
+At baseline, a wrapper `Shutdown(0)` could call `pthread_tryjoin_np` before
+kernel exit, get `EBUSY`, and return the outstanding-loader timeout. The
+wrapper accepted that diagnostic without further retirement. The record was
+still in the registry and the test could exit after the worker had finished,
+before any other thread joined it. Even a bounded shutdown did not claim a
+completed worker while any loader obligation survived. Neither baseline path
+involves a successful timed join that TSan missed.
+
+Bounded shutdown now claims a completed worker independently of loader
+obligations. The caller releases the registry lock while waiting for exit and
+joining. Other callers skip that claimed record and retain their own deadlines.
+Only a successful join retires the record and closes its pidfd. A timeout
+leaves the record available to a later caller. The production fence still
+requires **both** an empty registry and no loader obligations; zero timeout
+still polls, and the public diagnostics, admission fencing, reentry rejection
+and unload failure paths are unchanged. The join neither retries detach nor
+destroys any retained object or loader reference.
+
+The shared wrapper still probes unload quiescence and polls the public fence.
+For declared retention only it uses a bounded, test-facade-only variant of
+the same fence: the loader diagnostic is accepted only after the registry is
+empty. A still-unjoined worker at deadline reports a distinct diagnostic and
+fails the test. A clean fence is still an error when the scenario declares
+retention. No installed declaration or production export is added.
+
+## Deterministic ordering witness
+
+The compiled-C `production_shutdown_retained-detach` control uses the same
+tests-disabled library as the other production checks. The mock refuses a
+held Instrumentation KeepAlive's deferred detach. A pthread-key destructor
+parks the worker after its callable has returned, rejects self-shutdown, and
+later calls code in the retained DSO after the test has dropped its pin. The
+first zero-time shutdown must observe a real `pthread_tryjoin_np` returning
+`EBUSY`. The bounded waiter must reach the actual `ppoll` or timed join before
+the test releases that barrier. A competing caller must time out without
+attempting to join the claimed worker. The fixture records one successful
+join and no further join attempts on subsequent polls, while continuing to
+get the retained-loader diagnostic and observing exactly one refused detach,
+no channel destruction and no unload. No mock provider changes or sleeps
+are needed. The existing successful cleanup cases remain positive controls.
+
+The old production library instead enters a registry condition-variable wait
+with the worker held. Running the same fixture against it fails at the
+exit-wait assertion, rather than depending on whether the worker wins a race
+with a final nonblocking reap. The wrapper subprocess controls separately
+require its bounded retained path and reject a worker timeout, unexpected
+success, and hard shutdown errors.

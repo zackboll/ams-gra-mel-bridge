@@ -23,6 +23,7 @@
  * The wait is bounded and fails the test rather than hiding a stuck unload.
  * Permanently rooted objects are not completion tasks. */
 extern int ams_mel_test_unload_quiescence(unsigned, unsigned, uint64_t *);
+extern ams_mel_status_t ams_mel_test_shutdown_retained(uint32_t, char *, size_t, size_t *);
 /* Called exactly as crt1 calls main (int, char **); every test main is either
  * that signature or (void), which the platform ABI calls identically. */
 extern int __real_main(int, char **);
@@ -44,13 +45,15 @@ static int retire_completion_workers(void)
     if (expected && !*expected) expected = NULL;
     char diagnostic[160] = {0};
     ams_mel_status_t result = ams_mel_shutdown(0U, diagnostic, sizeof diagnostic, NULL);
-    /* The unload probe is not a join. Give ordinary tests the complete
-     * bounded fence, even if the initial poll sees a live graph. Only a
-     * declared retention scenario may bypass the wait for loader references.
-     * Match the exact observation, and never accept a different status. */
+    /* The unload probe and the initial poll do not prove retirement. Give
+     * ordinary tests the full bounded fence. A declared retention scenario
+     * can stop waiting for libraries, but only after all workers are joined. */
     const char outstanding[] = "provider loader references are still outstanding (possibly retained)";
-    if (result == AMS_MEL_TIMEOUT && !(expected && !strcmp(diagnostic, outstanding)))
-        result = ams_mel_shutdown(30000U, diagnostic, sizeof diagnostic, NULL);
+    if (result == AMS_MEL_TIMEOUT) {
+        result = expected
+            ? ams_mel_test_shutdown_retained(30000U, diagnostic, sizeof diagnostic, NULL)
+            : ams_mel_shutdown(30000U, diagnostic, sizeof diagnostic, NULL);
+    }
     if (result == AMS_MEL_OK && !expected) return 1;
     if (result == AMS_MEL_TIMEOUT && expected && !strcmp(diagnostic, outstanding)) {
         fprintf(stderr, "NATIVE-QA-007: shutdown fence not established at exit "
