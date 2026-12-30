@@ -167,3 +167,9 @@ and `3c906e30514a63dc062edd9504293d044dbd77e7`. The merged source-only evidence
 record is preserved; RUST-IR-058 needed no further declaration changes. The
 refresh requalifies the affected mock, evidence tooling, exact-base reports
 and documentation, not the unchanged production compiler/sanitizer matrices.
+
+The subsequent #388 integration, `c4e905da30393ebb79910b0f2a1e4e401cee531b`,
+changes Python BufferFlag evidence, its tests and the MEL validator. It changes
+no Rust or native inputs. The final exact-base validation includes that merged
+evidence; the freshly built #407 mock and its Stacked/Image runtime results
+remain applicable without another runtime campaign.
