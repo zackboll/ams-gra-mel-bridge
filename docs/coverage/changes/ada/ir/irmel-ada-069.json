@@ -389,9 +389,9 @@
     {
       "path": "native/tests/mock_provider.cpp",
       "unit": "@mock-context",
-      "sha256": "d1578c801d89435f473a41abbe6804fd25a32f7613bee7e42ff283406706c813",
+      "sha256": "2df1c8db278fcf462dda9fff441a3ddd6c4e776328043502fb0c9d6e0f472502",
       "predecessors": [
-        "native-qa-008"
+        "mel-parallel-004-ir-mock-decomposition"
       ],
       "affected": [
         "C2Channel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",

@@ -46,13 +46,17 @@ metadata queue; it is not a second generic C2 queue.
 
 ## ABI, baseline and companion
 
-- Refreshed bridge main: `8f0678cfb14a7254f1e3f3ffa676890af0e569b1`, tree
-  `18fd071d02bb0084794506d10846c2a7cd81878d`, the merge of PR #406
-  (IRMEL-ADA-068). The production main build has 407 versioned exports. The
-  sole intended addition is `ams_mel_ir_c2_metadata_open_v2@@AMS_MEL_0.1`.
+- Refreshed bridge main: `405858e91b6a9f1fb12a8689199fc8768355d416`, tree
+  `d9a640cc8e7d1878c63893e642699e658e7c9782`. It includes PR #406
+  (IRMEL-ADA-068) and the concurrent HealthStatus mock split from PR #407.
+  The latter changes no production compilation inputs. The production ABI
+  comparison found 407 → 408 versioned exports, with only
+  `ams_mel_ir_c2_metadata_open_v2@@AMS_MEL_0.1` added and none removed.
   Mask bits are explicitly `uint32_t` 1/2/4 in legacy order; zero or an unknown
   bit is invalid before any provider call. No existing layout, signature or
-  SONAME change; Python ctypes and Rust sys mirror the raw ABI only.
+  SONAME (`libams_mel_c.so.0`) changed. All 1,467 existing C declaration/context
+  units and 1,389 Rust ABI units are unchanged; Python ctypes and Rust sys
+  mirror the raw ABI only.
 - Unmodified SDK-free GigE pin `452075e33399ff80089dcd83515b2d09d35363a9`,
   tree `d8a0fd39a1e32fb85dfddce9288dc72f7c01a22f`. The synthetic instance
   advertises and registers all three base families. BIT Configuration publishes
@@ -83,12 +87,24 @@ Ada example is `ams_mel_ir_gige_c2_metadata_example.adb`; compile it using
 required for the ordinary build or test suite.
 
 Local logs and exit-status markers are retained outside the worktree under
-`/home/zboll/git/ams-irmel-ada-069-qa`. Initial compilation found a mock logger
+`/home/zboll/git/ams-irmel-ada-069-qa`. The focused Release C11, ASan/UBSan
+(leak detection enabled) and TSan runs each executed 219 CTest cases with no
+failures or skipped tests. Python ctypes passed all 101 ABI tests, Rust sys
+passed all 75 ABI tests, and the SDK-free GigE witness passed. GNATformat and
+the changed-declaration check passed, and GNATdoc rendered the selection and
+its parameter documentation. These focused runs preceded the unrelated
+HealthStatus mock split; integrated qualification exercises the merged tree.
+
+Initial compilation found a mock logger
 argument type mismatch and a missing Ada operator visibility clause. The first
 executed retained-detach test reached expected provider retention but failed the
 process teardown check because the new case was not yet declared as an expected
 retention scenario. The regression explicitly checks the retained provider
 state and is listed with the existing shutdown observation cases. The first
 Clang sanitizer compile also rejected a missing final newline in the C test.
+The first TSan execution ran 216 cases without diagnostics but did not build
+the executable backing three Scheduling communications tests in the selected
+inventory. Both final sanitizer runs built all selected executables; the
+original failed runs are retained separately.
 
 Independent manual technical review is required.
