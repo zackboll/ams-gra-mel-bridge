@@ -12,7 +12,7 @@ package AMS.MEL.IR.Health_Status.Metadata is
    --  Status renaming refers to that canonical package. GNATdoc 26 omits the renaming section,
    --  which remains an explicitly outstanding renderer exception. Optional NUC temperature
    --  metadata has a separate opt-in NUC_Stream owner; Open_NUC registers that callback without
-   --  changing the six-family Metadata_Stream opened by Open.
+   --  changing the Metadata_Stream opened by either Open overload.
 
    package Status renames AMS.MEL.Status;
 
@@ -198,6 +198,24 @@ package AMS.MEL.IR.Health_Status.Metadata is
    --  @enum Security_Audit_Event Canonical Status security-audit record and its active event
    --  variant.
    --  @enum MFA_Status_Detailed_Event Canonical Status detailed MFA name/value sequence.
+   type Metadata_Selection is array (Metadata_Kind) of Boolean;
+   --  Selects callback families by event kind. True requests registration;
+   --  False leaves that family's callback untouched.
+
+   function Open
+     (Channel : Health_Channel; Queue_Capacity : Positive := 16; Selection : Metadata_Selection)
+      return Metadata_Stream;
+   --  Registers only the selected health/status callbacks in legacy order, stopping at the
+   --  first refusal or exception. It shares the one registration attempt per channel with
+   --  the all-family overload. Failure publishes no owner; any retained callbacks are inactive.
+   --  Registration may deliver events synchronously. NUC and common metadata are independent.
+   --  @param Channel Attached or enabled owning typed health channel.
+   --  @param Queue_Capacity Maximum queued events across selected kinds; defaults to sixteen.
+   --  @param Selection Nonempty set of requested families. Empty does not consume the attempt.
+   --  @return Limited owner of public metadata polling.
+   --  @exception Provider_Error Empty selection, invalid or closed channel, repeated attempt,
+   --  provider refusal or exception, or native failure.
+
    type Metadata_Event (Event_Kind : Metadata_Kind := MFA_Status_Event) is private;
    --  Owned discriminated event copied from native metadata. All nested collections and strings
    --  are Ada-owned and survive metadata/channel/Session closure. Call only the accessor

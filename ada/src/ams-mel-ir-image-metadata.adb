@@ -74,6 +74,37 @@ package body AMS.MEL.IR.Image.Metadata is
             D);
       end return;
    end Open;
+   function Open
+     (Stream : AMS.MEL.IR.Image_Stream; Queue_Capacity : Positive; Selection : Metadata_Selection)
+      return Metadata_Stream
+   is
+      Bits : constant array (Metadata_Kind) of Interfaces.Unsigned_32 :=
+        [Bad_Pixel_List_Event       => 1,
+         Line_Of_Sight_Report_Event => 2,
+         Line_Of_Sight_Euler_Event  => 4,
+         Navigation_Response_Event  => 8];
+      Mask : Interfaces.Unsigned_32 := 0;
+      D    : aliased Diagnostic := [others => Interfaces.C.nul];
+      R    : aliased C.Size_T := 0;
+   begin
+      for Family in Metadata_Kind loop
+         if Selection (Family) then
+            Mask := Mask or Bits (Family);
+         end if;
+      end loop;
+      return Result : Metadata_Stream do
+         Check
+           (C.IR_Image_Metadata_Open_V2
+              (Stream.Handle,
+               C.Size_T (Queue_Capacity),
+               Mask,
+               Result.Handle'Access,
+               D'Address,
+               D'Length,
+               R'Access),
+            D);
+      end return;
+   end Open;
    function Receive
      (Stream : Metadata_Stream; Timeout_Milliseconds : Natural := 0) return Metadata_Event
    is

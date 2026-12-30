@@ -70,16 +70,24 @@ def outputs(root, records, layers, tasks):
     return reports
 
 
+def _write_reports(root, records, layers, tasks):
+    folder = root / 'build/coverage'
+    folder.mkdir(parents=True, exist_ok=True)
+    compare(folder, outputs(root, records, layers, tasks), True)
+
+
+def _print_summary(table):
+    for name, values in table.items():
+        if name.count('/') == 1:
+            print(name, *(f"{lang}={values[lang]['complete']}/{values[lang]['total']}" for lang in LANGS))
+
+
 def run(root=ROOT, write=False):
     records, _, layers, tasks = validate(root)
     table = summary(records, layers)
     if write:
-        folder = root / 'build/coverage'
-        folder.mkdir(parents=True, exist_ok=True)
-        compare(folder, outputs(root, records, layers, tasks), True)
-    for name, values in table.items():
-        if name.count('/') == 1:
-            print(name, *(f"{lang}={values[lang]['complete']}/{values[lang]['total']}" for lang in LANGS))
+        _write_reports(root, records, layers, tasks)
+    _print_summary(table)
 
 
 if __name__ == '__main__':

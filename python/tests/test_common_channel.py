@@ -98,8 +98,17 @@ class CommonChannelTests(unittest.TestCase):
         os.environ["AMS_MEL_TEST_LIFETIME_LOG"] = str(self.lifetime_log)
 
     def tearDown(self) -> None:
+        # A terminal Wait and even provider unload can precede the final
+        # facade-only diagnostic. Keep this test's log valid until then.
+        self.wait_for_completion_tail()
         os.environ.pop("AMS_MEL_TEST_LIFETIME_LOG", None)
         self.temporary_directory.cleanup()
+
+    def wait_for_completion_tail(self) -> None:
+        quiescence = _native._LIBRARY.ams_mel_test_unload_quiescence
+        quiescence.argtypes = [ctypes.c_uint, ctypes.c_uint, ctypes.POINTER(ctypes.c_uint64)]
+        quiescence.restype = ctypes.c_int
+        self.assertEqual(quiescence(1, 5000, None), 1, self.lifecycle())
 
     def lifecycle(self) -> str:
         try:
@@ -209,10 +218,7 @@ class CommonChannelTests(unittest.TestCase):
             # This test-only observation does not seal facade admission or
             # substitute for the public shutdown fence (actual pthread joins).
             self.wait_for_event("library_unloaded\n")
-            quiescence = _native._LIBRARY.ams_mel_test_unload_quiescence
-            quiescence.argtypes = [ctypes.c_uint, ctypes.c_uint, ctypes.POINTER(ctypes.c_uint64)]
-            quiescence.restype = ctypes.c_int
-            self.assertEqual(quiescence(1, 5000, None), 1, self.lifecycle())
+            self.wait_for_completion_tail()
             events = self.lifecycle()
         self.assertTrue(view.is_open)
         self.assert_provider_teardown(events, destroyed)

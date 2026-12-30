@@ -1,0 +1,16 @@
+{
+  "task": "native-qa-012b-alire",
+  "evidence": "docs/native-qa-012b-mandatory-gate-recovery.md",
+  "reason": "Revalidate the mock CalibrationConfiguration one-slot fixture after observing actual completion-owner retirement before reusing its permit.",
+  "qualification": "Source-only revalidation. Initial admission refusal, held-future timeout, cached result and parent-first deferred completion remain exercised. No public Wait or Close guarantee changes.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "ada/tests/src/ams_mel_ir_calibration_configuration_tests.adb",
+      "unit": "ams_mel_ir_calibration_configuration_tests.test_held",
+      "sha256": "363ebd6f67caacdcbf62caf618e4636a14a8e84819452fd26923e8fa891fe268",
+      "predecessors": ["baseline"],
+      "affected": ["ir:operation:ams::iface::irmel::C2Channel::send(CalibrationConfigurationCmd)"]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "task": "native-qa-012a",
+  "evidence": "docs/native-qa-012a-admission-observation-token-cleanup.md",
+  "reason": "Revalidate the CalibrationStatus post-send retention fixture after releasing its separate test-owned admission observation token, without changing the retention contract or coverage decisions.",
+  "qualification": "Source-only revalidation. Both post-send cases retained their existing ownership and unload assertions and passed the targeted ordinary, UBSan, leak-enabled and TSan runs on both compiler families. See the task note for distinct diagnostics in neighboring cases.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/tests/test_ir_calibration_status.c",
+      "unit": "isolated_post_send",
+      "sha256": "c6c8e2f637c34f206836257e6de327a22e7ddc8612ac1fa715481723124f663b",
+      "predecessors": ["baseline"],
+      "affected": ["ir:operation:ams::iface::irmel::C2Channel::send(CalibrationStatusCmd)"]
+    }
+  ]
+}

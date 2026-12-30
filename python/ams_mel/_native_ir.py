@@ -97,9 +97,14 @@ AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST = 1
 AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT = 2
 AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER = 3
 AMS_MEL_IR_IMAGE_METADATA_NAVIGATION_RESPONSE = 4
+AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST = 1
+AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT = 2
+AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER = 4
+AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE = 8
 
 AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN = 0
 AMS_MEL_IR_HEALTH_METADATA_MFA_STATUS, AMS_MEL_IR_HEALTH_METADATA_BIT_STATUS, AMS_MEL_IR_HEALTH_METADATA_SUBSYSTEM_STATUS, AMS_MEL_IR_HEALTH_METADATA_DISCRETE_STATUS, AMS_MEL_IR_HEALTH_METADATA_SECURITY_AUDIT, AMS_MEL_IR_HEALTH_METADATA_MFA_STATUS_DETAILED = range(1, 7)
+AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS, AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS, AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS, AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS, AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT, AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED = (1, 2, 4, 8, 16, 32)
 AMS_MEL_IR_COMMAND_NOT_SET, AMS_MEL_IR_COMMAND_RECEIVED, AMS_MEL_IR_COMMAND_ACCEPTED, AMS_MEL_IR_COMMAND_REJECTED, AMS_MEL_IR_COMMAND_CANCELLED = range(5)
 (
     AMS_MEL_IR_CANNOT_COMPLY_NOT_SET, AMS_MEL_IR_CANNOT_COMPLY_CONSTRAINT_ATTEMPTS,
@@ -555,6 +560,9 @@ ams_mel_ir_stream_get_capabilities.restype = ctypes.c_int32
 ams_mel_ir_image_metadata_open = _LIBRARY.ams_mel_ir_image_metadata_open
 ams_mel_ir_image_metadata_open.argtypes = [IrStreamHandle,ctypes.c_size_t,ctypes.POINTER(IrImageMetadataHandle),CharPointer,ctypes.c_size_t,SizePointer]
 ams_mel_ir_image_metadata_open.restype = ctypes.c_int32
+ams_mel_ir_image_metadata_open_v2 = _LIBRARY.ams_mel_ir_image_metadata_open_v2
+ams_mel_ir_image_metadata_open_v2.argtypes = [IrStreamHandle,ctypes.c_size_t,ctypes.c_uint32,ctypes.POINTER(IrImageMetadataHandle),CharPointer,ctypes.c_size_t,SizePointer]
+ams_mel_ir_image_metadata_open_v2.restype = ctypes.c_int32
 ams_mel_ir_image_metadata_receive = _LIBRARY.ams_mel_ir_image_metadata_receive
 ams_mel_ir_image_metadata_receive.argtypes = [IrImageMetadataHandle,ctypes.c_uint32,ctypes.POINTER(IrImageMetadataEventHandle),CharPointer,ctypes.c_size_t,SizePointer]
 ams_mel_ir_image_metadata_receive.restype = ctypes.c_int32
@@ -812,6 +820,9 @@ ams_mel_ir_health_close.restype = ctypes.c_int32
 ams_mel_ir_health_metadata_open = _LIBRARY.ams_mel_ir_health_metadata_open
 ams_mel_ir_health_metadata_open.argtypes = [IrHealthHandle, ctypes.c_size_t, ctypes.POINTER(IrHealthMetadataHandle), CharPointer, ctypes.c_size_t, SizePointer]
 ams_mel_ir_health_metadata_open.restype = ctypes.c_int32
+ams_mel_ir_health_metadata_open_v2 = _LIBRARY.ams_mel_ir_health_metadata_open_v2
+ams_mel_ir_health_metadata_open_v2.argtypes = [IrHealthHandle, ctypes.c_size_t, ctypes.c_uint32, ctypes.POINTER(IrHealthMetadataHandle), CharPointer, ctypes.c_size_t, SizePointer]
+ams_mel_ir_health_metadata_open_v2.restype = ctypes.c_int32
 ams_mel_ir_health_metadata_receive = _LIBRARY.ams_mel_ir_health_metadata_receive
 ams_mel_ir_health_metadata_receive.argtypes = [IrHealthMetadataHandle, ctypes.c_uint32, ctypes.POINTER(IrHealthMetadataEventHandle), CharPointer, ctypes.c_size_t, SizePointer]
 ams_mel_ir_health_metadata_receive.restype = ctypes.c_int32
@@ -2009,6 +2020,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_stream_receive",
     "ams_mel_ir_stream_get_capabilities",
     "ams_mel_ir_image_metadata_open",
+    "ams_mel_ir_image_metadata_open_v2",
     "ams_mel_ir_image_metadata_receive",
     "ams_mel_ir_image_metadata_get_counters",
     "ams_mel_ir_image_metadata_close",
@@ -2060,6 +2072,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_health_get_capabilities",
     "ams_mel_ir_health_close",
     "ams_mel_ir_health_metadata_open",
+    "ams_mel_ir_health_metadata_open_v2",
     "ams_mel_ir_health_metadata_receive",
     "ams_mel_ir_health_metadata_get_counters",
     "ams_mel_ir_health_metadata_close",

@@ -31,6 +31,7 @@ int main()
         const auto status = ams_mel_ir_buffer_open(session, 32, INT64_MIN, &buffer, &result, diagnostic, sizeof diagnostic, nullptr);
         fail_after = -1;
         if (status == AMS_MEL_OK) {
+            CHECK(allocation != 0);
             CHECK(buffer && result == 0);
             CHECK(ams_mel_ir_buffer_close(&buffer, nullptr, 0, nullptr) == AMS_MEL_OK);
             succeeded = true;

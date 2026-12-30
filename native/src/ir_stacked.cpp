@@ -321,6 +321,12 @@ public:
         }
         if (value) header_reason = admission();
         inbox.observe(header_reason, true, header_result);
+        // A full queue drops only the incoming header. All checkout obligations
+        // above succeeded; acknowledge the drop if admission is still active.
+        // Do not reconsider queue capacity or turn shutdown into success.
+        if (header_reason == AMS_MEL_IR_STACKED_RELEASE_HEADER_QUEUE_FULL)
+            return admission() == AMS_MEL_IR_STACKED_RELEASE_INACTIVE_OR_MISMATCHED
+                ? irmel::Return::Fail : irmel::Return::Success;
         if (!value || header_reason != AMS_MEL_IR_STACKED_RELEASE_HEADER_ACCEPTED)
             return irmel::Return::Fail;
         inbox.queue[(inbox.head + inbox.size) % inbox.queue.size()] = std::move(value);

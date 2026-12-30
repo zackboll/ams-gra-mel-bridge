@@ -2281,7 +2281,7 @@ bool track_buffer_metadata(const std::string& scenario)
 }
 bool common_metadata_scenario(const std::string& scenario)
 {
-    return scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
+    return scenario == "health-selective-independent" || scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
            scenario == "registration020-scheduling-complete" ||
            track_buffer_metadata(scenario) || scenario == "stack-listener:rich";
 }
@@ -2328,7 +2328,7 @@ public:
             else publish(channel, 0xabcdef01U, 0xfedcba98U);
             record("common_comms_registration_callback_returned");
         }
-        if (scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario == "common-meta-sync" || scenario == "common-meta-partial" || scenario == "stack-listener:rich" ||
+        if (scenario == "health-selective-independent" || scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario == "common-meta-sync" || scenario == "common-meta-partial" || scenario == "stack-listener:rich" ||
             scenario == "common-meta-throw") {
             irmel::ChannelCommsTestRep report{0xabcdef01U, 0xfedcba98U};
             (*installed)(channel, &report);
@@ -3141,6 +3141,10 @@ public:
             }
             return Return::Success;
         }
+        if (scenario_ == "image-metadata-selective-bad-only") {
+            if (!drive_one_callback()) std::abort();
+            return Return::Success;
+        }
         if (scenario_ == "checkout021-enable-callback") (*checkout_delivery_)(1U, false);
         if (application_registration(scenario_) || common_metadata_scenario(scenario_)) return Return::Success;
         if (scenario_ == "image-control-unexpected" ||
@@ -3331,7 +3335,14 @@ public:
         if (scenario_ == "image-metadata-register-not-supported") return Return::NotSupported;
         if (scenario_ == "image-metadata-register-throw")
             throw std::runtime_error("BadPixel registration exception");
+        if (scenario_ == "image-metadata-selective-empty") {
+            std::vector<irmel::BadPixel> empty;
+            const irmel::BadPixelList value{0U, 0U, empty};
+            bad_pixel_callback_(*this, &value);
+            return Return::Success;
+        }
         if (scenario_ == "image-metadata-sync" || scenario_ == "image-metadata-rich" ||
+            scenario_ == "image-metadata-selective" || scenario_ == "image-metadata-selective-bad-only" ||
             scenario_ == "image-metadata-los-mixed" || scenario_ == "image-metadata-four-mixed") {
             auto value = rich_bad_pixels(); bad_pixel_callback_(*this, &value);
         } else if (scenario_ == "image-metadata-malformed") {
@@ -3370,6 +3381,7 @@ public:
     {
         record("line_of_sight_report_registration_attempted");
         line_of_sight_report_callback_ = std::move(callback);
+        if (scenario_ == "image-metadata-selective-bad-only") return Return::NotSupported;
         if (scenario_ == "image-metadata-report-register-fail") {
             auto value = rich_bad_pixels(); bad_pixel_callback_(*this, &value);
             return Return::Fail;
@@ -3377,6 +3389,7 @@ public:
         if (scenario_ == "image-metadata-report-register-throw")
             throw std::runtime_error("LineOfSightReport registration exception");
         if (scenario_ == "image-metadata-los-rich" || scenario_ == "image-metadata-los-mixed" ||
+            scenario_ == "image-metadata-selective" ||
             scenario_ == "image-metadata-four-mixed") {
             auto value = rich_line_of_sight_report(); line_of_sight_report_callback_(*this, &value);
         } else if (scenario_ == "image-metadata-los-report-null") {
@@ -3397,13 +3410,14 @@ public:
     {
         record("line_of_sight_euler_registration_attempted");
         line_of_sight_euler_callback_ = std::move(callback);
+        if (scenario_ == "image-metadata-selective-bad-only") return Return::NotSupported;
         if (scenario_ == "image-metadata-euler-register-fail") {
             auto value = rich_line_of_sight_report(); line_of_sight_report_callback_(*this, &value);
             return Return::Fail;
         }
         if (scenario_ == "image-metadata-euler-register-throw")
             throw std::runtime_error("LineOfSightEuler registration exception");
-        if (scenario_ == "image-metadata-los-rich") {
+        if (scenario_ == "image-metadata-los-rich" || scenario_ == "image-metadata-selective") {
             auto value = rich_line_of_sight_euler(); line_of_sight_euler_callback_(*this, &value);
         } else if (scenario_ == "image-metadata-los-euler-null") {
             line_of_sight_euler_callback_(*this, nullptr);
@@ -3426,6 +3440,7 @@ public:
     {
         record("navigation_response_registration_attempted");
         navigation_response_callback_ = std::move(callback);
+        if (scenario_ == "image-metadata-selective-bad-only") return Return::NotSupported;
         if (scenario_ == "image-metadata-navigation-register-fail") {
             auto value = rich_bad_pixels(); bad_pixel_callback_(*this, &value);
             record("navigation_registration_failed");
@@ -3443,7 +3458,8 @@ public:
             auto nav = rich_navigation_response(); navigation_response_callback_(*this, &nav);
             record("control_registration_callbacks_returned");
         }
-        if (scenario_ == "image-metadata-navigation-sync" || scenario_ == "image-metadata-navigation-rich") {
+        if (scenario_ == "image-metadata-navigation-sync" || scenario_ == "image-metadata-navigation-rich" ||
+            scenario_ == "image-metadata-selective") {
             auto value = rich_navigation_response(); navigation_response_callback_(*this, &value);
         } else if (scenario_ == "navigation-hold") {
             /* Two registration-time events: the deferred-stop test drains one
@@ -3931,18 +3947,20 @@ private:
             if (scenario_ == "unsupported-bayer") format = irmel::PixelFormat::Bayer;
             if (scenario_ == "unsupported-bands") bands = 2U;
             if (scenario_ == "unsupported-format") format = irmel::PixelFormat::RGB;
+            // Construct the flag vector once. Replacing it via setFlags's
+            // vector copy triggers GCC 14's -O1 TSan overread diagnostic.
+            const auto image_flag = id == 1U && scenario_ == "malformed-image-flag"
+                ? static_cast<irmel::ImageFlag>(99U) : irmel::ImageFlag::StareSnapshot;
             irmel::FrameHeader header{std::chrono::nanoseconds{1'000'000 + id},
                 std::chrono::nanoseconds{20'000 + id}, width, height, bpp, bands,
                 0.25, 0.125, {}, format, id, 2U, 4U, irmel::ImageType::Staring,
-                irmel::ImageFlip::Horizontal, {irmel::ImageFlag::StareSnapshot},
+                irmel::ImageFlip::Horizontal, {image_flag},
                 0.5, -0.25, 7U, 9U, {}, {}, 3U};
             if (scenario_ == "full-frame-rich") header = rich_frame_header();
             if (id == 1U && scenario_ == "malformed-image-type")
                 header.setImageType(static_cast<irmel::ImageType>(99U));
             if (id == 1U && scenario_ == "malformed-image-flip")
                 header.setImageFlip(static_cast<irmel::ImageFlip>(99U));
-            if (id == 1U && scenario_ == "malformed-image-flag")
-                header.setFlags({static_cast<irmel::ImageFlag>(99U)});
             if (id == 1U && scenario_ == "malformed-coordinate") {
                 irmel::SensorNavState bad;
                 bad.setCoordinateSystem(static_cast<irmel::CoordinateSystemType>(99U));
@@ -5107,7 +5125,7 @@ public:
     Return unregisterBuffer(std::shared_ptr<irmel::Buffer> buffer) override {
         if (application_registration(scenario_)) return application_registration_.call(scenario_, buffer, true, routes.get());
         return Return::NotSupported; }
-    Return enable() override { enabled_=true;record("health_enabled");if(channel_lifecycle_fixture(scenario_))return lifecycle_enable(scenario_);standalone_enable_hook();if(lf_)publish_lf(++lf_enables_);if(scenario_=="health-detach056c-example") (void)mock_completion_release_family(1U, 1U);return scenario_=="health-enable-fail"?Return::Fail:Return::Success; }
+    Return enable() override { enabled_=true;record("health_enabled");if(channel_lifecycle_fixture(scenario_))return lifecycle_enable(scenario_);standalone_enable_hook();if(lf_)publish_lf(++lf_enables_);if(scenario_=="health-detach056c-example") (void)mock_completion_release_family(1U, 1U);if (scenario_.starts_with("health-selective-")) deliver_retained_metadata();return scenario_=="health-enable-fail"?Return::Fail:Return::Success; }
     Return disable() override { enabled_=false;record("health_disabled");if(standalone_disable_scenario(scenario_))return standalone_disable(scenario_,4U,*routes);if(scenario_=="health-metadata-nonquiescing-disable"){const char* base=std::getenv("AMS_MEL_TEST_HEALTH_CALLBACK_BARRIER");if(!base)std::abort();wait_for_file(std::string{base}+".entered");record("disable_returned_with_health_callback_active");}return scenario_ == "common-meta-disable-fail" ? Return::Fail : Return::Success; }
     irmel::ChannelCapability getCapabilities() const override
     {
@@ -5164,16 +5182,46 @@ public:
         }
         return Return::Success;
     }
-    Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_Status*const)> cb) override{mfa_callback_=std::move(cb);if(rich()){auto value=rich_mfa_status();mfa_callback_(*this,&value);}if(scenario_=="health-allocation"){auto value=rich_mfa_status();mfa_callback_(*this,&value);}if(scenario_=="health-malformed"){auto bad=rich_mfa_status();bad.setMFAStateDescription(std::string{"bad\xC3\x28",5});mfa_callback_(*this,&bad);auto good=rich_mfa_status();mfa_callback_(*this,&good);}return Return::Success;}
-    Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::BIT_Status*const)> cb) override{bit_callback_=std::move(cb);if(rich()){auto value=rich_bit_status();bit_callback_(*this,&value);}if(scenario_=="health-allocation"){(void)setenv("AMS_MEL_TEST_HEALTH_CALLBACK_FAILURE","allocation",1);auto value=rich_bit_status();bit_callback_(*this,&value);(void)unsetenv("AMS_MEL_TEST_HEALTH_CALLBACK_FAILURE");}return Return::Success;}
-    Return registerMetadataCallback(std::function<void(irmel::Channel&,const irmel::SubsystemStatusResp*const)> cb) override{subsystem_callback_=std::move(cb);if(scenario_=="health-register-partial")return Return::Fail;if(rich()){auto value=rich_subsystem_status();subsystem_callback_(*this,&value);}return Return::Success;}
-    Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::DiscreteStatus*const)> cb) override{discrete_callback_=std::move(cb);if(rich()){std::vector<mel::NameValuePair> pairs{{"duplicate","one"},{"duplicate",""},{"utf8","\xE2\x82\xAC"}};mel::DiscreteStatus value{pairs};discrete_callback_(*this,&value);}return Return::Success;}
-    Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_SecurityAuditRecord*const)> cb) override{security_callback_=std::move(cb);if(rich())for(unsigned i=0;i<7U;++i){auto value=security_record(i);security_callback_(*this,&value);}return Return::Success;}
-    Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_StatusDetailed*const)> cb) override{detailed_callback_=std::move(cb);if(rich()){std::vector<mel::NameValuePair> pairs{{"load","23"},{"load",""},{"label","\xCE\xBC"}};mel::MFA_StatusDetailed value{pairs};detailed_callback_(*this,&value);}if(scenario_=="health-metadata-nonquiescing-disable")producer_=std::thread{[this]{const char* base=std::getenv("AMS_MEL_TEST_HEALTH_CALLBACK_BARRIER");if(!base)std::abort();wait_for_file(std::string{base}+".start");auto value=rich_mfa_status();mfa_callback_(*this,&value);record("health_callback_returned");}};return Return::Success;}
-    Return registerMetadataCallback(NucCallback cb) override{return nuc_.register_callback(scenario_ == "registration020-lf46-buffer" ? "nuc-rich" : scenario_,*this,std::move(cb));}
+    Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_Status*const)> cb) override{mfa_callback_=std::move(cb);if(rich()){auto value=rich_mfa_status();mfa_callback_(*this,&value);}if(scenario_=="health-allocation"){auto value=rich_mfa_status();mfa_callback_(*this,&value);}if(scenario_=="health-malformed"){auto bad=rich_mfa_status();bad.setMFAStateDescription(std::string{"bad\xC3\x28",5});mfa_callback_(*this,&bad);auto good=rich_mfa_status();mfa_callback_(*this,&good);}return selective_registration(1);}
+    Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::BIT_Status*const)> cb) override{bit_callback_=std::move(cb);if(rich()){auto value=rich_bit_status();bit_callback_(*this,&value);}if(scenario_=="health-allocation"){(void)setenv("AMS_MEL_TEST_HEALTH_CALLBACK_FAILURE","allocation",1);auto value=rich_bit_status();bit_callback_(*this,&value);(void)unsetenv("AMS_MEL_TEST_HEALTH_CALLBACK_FAILURE");}return selective_registration(2);}
+    Return registerMetadataCallback(std::function<void(irmel::Channel&,const irmel::SubsystemStatusResp*const)> cb) override{subsystem_callback_=std::move(cb);if(scenario_=="health-register-partial")return Return::Fail;if(rich()){auto value=rich_subsystem_status();subsystem_callback_(*this,&value);}return selective_registration(3);}
+    Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::DiscreteStatus*const)> cb) override{discrete_callback_=std::move(cb);if(rich()){std::vector<mel::NameValuePair> pairs{{"duplicate","one"},{"duplicate",""},{"utf8","\xE2\x82\xAC"}};mel::DiscreteStatus value{pairs};discrete_callback_(*this,&value);}return selective_registration(4);}
+    Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_SecurityAuditRecord*const)> cb) override{security_callback_=std::move(cb);if(rich())for(unsigned i=0;i<7U;++i){auto value=security_record(i);security_callback_(*this,&value);}return selective_registration(5);}
+    Return registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_StatusDetailed*const)> cb) override{detailed_callback_=std::move(cb);if(rich()){std::vector<mel::NameValuePair> pairs{{"load","23"},{"load",""},{"label","\xCE\xBC"}};mel::MFA_StatusDetailed value{pairs};detailed_callback_(*this,&value);}if(scenario_=="health-metadata-nonquiescing-disable")producer_=std::thread{[this]{const char* base=std::getenv("AMS_MEL_TEST_HEALTH_CALLBACK_BARRIER");if(!base)std::abort();wait_for_file(std::string{base}+".start");auto value=rich_mfa_status();mfa_callback_(*this,&value);record("health_callback_returned");}};return selective_registration(6);}
+    Return registerMetadataCallback(NucCallback cb) override{return nuc_.register_callback(scenario_ == "registration020-lf46-buffer" || scenario_ == "health-selective-independent" ? "nuc-rich" : scenario_,*this,std::move(cb));}
 private:
     MockCommonComms common_comms_{4U};
-    bool rich()const{return scenario_=="registration020-lf46-buffer"||scenario_=="health-rich"||scenario_=="health-overflow";}
+    bool rich()const{return scenario_=="registration020-lf46-buffer"||scenario_=="health-rich"||scenario_=="health-overflow"||scenario_.starts_with("health-selective-");}
+    Return selective_registration(unsigned family)
+    {
+        if (!scenario_.starts_with("health-selective-")) return Return::Success;
+        const auto suffix = std::to_string(family);
+        record(("health_register_" + suffix).c_str());
+        if (family == 1U && scenario_ == "health-selective-concurrent") {
+            const char *base = std::getenv("AMS_MEL_TEST_LIFETIME_LOG");
+            if (!base) std::abort();
+            create_file(std::string{base} + ".entered");
+            wait_for_file(std::string{base} + ".release");
+        }
+        if (scenario_ == "health-selective-refuse-" + suffix) return Return::NotSupported;
+        if (scenario_ == "health-selective-throw-" + suffix) throw std::runtime_error("Health registration");
+        if (scenario_ == "health-selective-alloc-" + suffix) throw std::bad_alloc{};
+        return Return::Success;
+    }
+    void deliver_retained_metadata()
+    {
+        const auto deliver = [this](const auto& cb, unsigned family) {
+            if (!cb) return;
+            record(("health_late_" + std::to_string(family)).c_str());
+            cb(*this, nullptr);
+        };
+        deliver(mfa_callback_, 1);
+        deliver(bit_callback_, 2);
+        deliver(subsystem_callback_, 3);
+        deliver(discrete_callback_, 4);
+        deliver(security_callback_, 5);
+        deliver(detailed_callback_, 6);
+    }
     std::string scenario_;bool enabled_{};std::thread producer_;MockNuc nuc_;
     std::function<void(irmel::Channel&,const mel::MFA_Status*const)> mfa_callback_;
     std::function<void(irmel::Channel&,const mel::BIT_Status*const)> bit_callback_;
@@ -8236,6 +8284,8 @@ public:
     {
         c2_send_boundary(13);
         record("keepalive_sent");
+        if (scenario_ == "stack-listener:interop")
+            return ready_request(std::make_shared<Return>(publish_interop_batch()));
         if (scenario_ == "stacked-keepalive-throw")
             throw std::runtime_error("mock Stacked keepalive send exception");
         if (scenario_ == "stacked-ada-common")
@@ -8285,7 +8335,9 @@ public:
         if (channel_lifecycle_fixture(scenario_)) return lifecycle_enable(scenario_);
         los3d_.enabled(*this, scenario_);
         if (listener_) {
-            if (scenario_ == "stack-listener:observe-wrap") {
+            if (scenario_.starts_with("stack-listener:interop")) {
+                return publish_interop_batch();
+            } else if (scenario_ == "stack-listener:observe-wrap") {
                 publish_stack();
             } else if (scenario_ == "stack-listener:observe-saturated") {
                 std::thread producer{[this] { publish_observed_stack(stack_buffers_.at(0)); }};
@@ -8308,6 +8360,11 @@ public:
     Return disable() override
     {
         record("stacked_disabled");
+        if (scenario_ == "stack-listener:interop" && !stack_buffers_.empty()) {
+            // Deliver while the bridge is Disabling, even if the FIFO is full.
+            if (publish_interop_stack(stack_buffers_.front(), Return::Success) != Return::Fail)
+                std::abort();
+        }
         if (scenario_ == "stack-listener:observe-inactive")
             publish_observed_stack(stack_buffers_.at(0), true);
         if (standalone_disable_scenario(scenario_)) return standalone_disable(scenario_, 6U, *routes);
@@ -8339,6 +8396,44 @@ public:
         return los3d_.install(*this, scenario_, callback);
     }
 private:
+    Return publish_interop_batch()
+    {
+        if (!listener_ || stack_buffers_.size() < 2U) return Return::Fail;
+        // Model a provider that stops a batch on the first non-success. The
+        // fixture's keep-alive drives a further batch without a lifecycle reset.
+        for (std::size_t i = 0; i < stack_buffers_.size(); ++i) {
+            auto code = Return::Success;
+            if (i + 1U == stack_buffers_.size()) {
+                if (scenario_.ends_with("-refusal")) code = static_cast<Return>(UINT32_MAX);
+                if (scenario_.ends_with("-throw")) code = Return::Fail;
+            }
+            const auto callback = publish_interop_stack(stack_buffers_[i], code);
+            if (callback != Return::Success) return callback;
+        }
+        return Return::Success;
+    }
+
+    Return publish_interop_stack(const std::shared_ptr<MockBuffer>& host, Return code)
+    {
+        // Unique header IDs across batches, but the same registered Buffers
+        // are genuinely checked out again after each successful release.
+        irmel::StackFrameHeader header{0xfedcU, 9U, 0xabcdU,
+            mel::UCI_ID{{0x80, 0x7f}, "cap-\xce\xbc"}, mel::UCI_ID{{0, 0xff}, ""},
+            ++interop_id_, 0xfedcba98U, 0x8000U, 0xffffU, 24U, 17U, 0x80000001U};
+        host->begin_callback();
+        ++callback_buffers;
+        ++buffers_outstanding;
+        auto checkout = std::make_shared<StackReturnBuffer>(host, [host, code] {
+            record("stack_interop_release_attempt");
+            if (code == Return::Success && host->release() != Return::Success) std::abort();
+            if (code == Return::Fail) throw std::runtime_error{"mock overflow release exception"};
+        }, code);
+        const auto result = listener_->onImageStack(*this, header, checkout);
+        if (code == Return::Success && checkout.use_count() != 1) std::abort();
+        if (result != Return::Success) record("stack_interop_callback_fail");
+        return result;
+    }
+
     void publish_observed_stack(const std::shared_ptr<MockBuffer>& host, bool inactive = false)
     {
         irmel::StackFrameHeader header{0, 0, 0, mel::UCI_ID{}, mel::UCI_ID{},
@@ -8376,7 +8471,7 @@ private:
             auto second = std::make_shared<StackReturnBuffer>(host, [] {
                 record("stack_observed_second_release");
             });
-            if (listener_->onImageStack(*this, header, second) != Return::Fail) std::abort();
+            if (listener_->onImageStack(*this, header, second) != Return::Success) std::abort();
         }
     }
 
@@ -8438,8 +8533,7 @@ private:
         ++callback_buffers;
         ++buffers_outstanding;
         const auto received = listener_->onImageStack(*this, header, host);
-        const bool full = scenario_.ends_with(":fifo") && ordinal >= 2U;
-        if (received != (failing || full || scenario_.ends_with(":malformed") ? Return::Fail : Return::Success) ||
+        if (received != (failing || scenario_.ends_with(":malformed") ? Return::Fail : Return::Success) ||
             buffer_releases.load() != previous + 1U) std::abort();
         if (failing || scenario_.ends_with(":malformed")) return;
         // Capacity one in the overflow fixture: the second event still returns
@@ -8449,7 +8543,7 @@ private:
             host->begin_callback();
             ++callback_buffers;
             ++buffers_outstanding;
-            if (listener_->onImageStack(*this, header, host) != Return::Fail ||
+            if (listener_->onImageStack(*this, header, host) != Return::Success ||
                 buffer_releases.load() != previous + 2U) std::abort();
         }
     }
@@ -8485,6 +8579,7 @@ private:
     };
     MockCommonComms common_comms_{6U};
     std::string scenario_;
+    std::uint32_t interop_id_{};
     std::shared_ptr<irmel::StackedImageListener> listener_;
     std::vector<std::shared_ptr<MockBuffer>> stack_buffers_;
 };

@@ -251,6 +251,8 @@ template<class Build> void callback(const std::shared_ptr<MetadataState>& state,
 #endif
         {std::lock_guard lock{state->mutex};increment(state->counters.events_received);if(state->lifecycle!=MetadataLifecycle::Active)return;}
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (const char *log = std::getenv("AMS_MEL_TEST_HEALTH_METADATA_LATE_PROBE"))
+            std::ofstream{log, std::ios::app} << "health_metadata_late_conversion\n";
         if(const char* value=std::getenv("AMS_MEL_TEST_HEALTH_CALLBACK_FAILURE");value&&std::strcmp(value,"allocation")==0)throw std::bad_alloc{};
 #endif
         auto event=build();std::lock_guard lock{state->mutex};if(state->lifecycle!=MetadataLifecycle::Active)return;if(!event){increment(state->counters.malformed_or_unsupported);return;}if(state->queue.size()>=state->capacity){increment(state->counters.events_dropped_queue_full);return;}state->queue.push_back(std::move(event));state->ready.notify_one();}catch(...){state->fail();}
@@ -622,17 +624,113 @@ extern "C" ams_mel_status_t ams_mel_ir_health_get_capabilities(ams_mel_ir_health
 {
     const ams_mel::internal::ProviderCallScope provider_scope;diagnostic("",out,capacity,required);if(!health||!health->state||!output||*output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;return health_capability(health->state,output,out,capacity,required);}
 
-extern "C" ams_mel_status_t ams_mel_ir_health_metadata_open(ams_mel_ir_health* health,std::size_t queue_capacity,ams_mel_ir_health_metadata** output,char* out,std::size_t capacity,std::size_t* required) noexcept
+namespace {
+constexpr std::uint32_t all_health_metadata = AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS |
+    AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS | AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS |
+    AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS | AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT |
+    AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED;
+
+template<class Value, class Build>
+bool register_health_metadata(irmel::HealthStatusChannel& channel,
+                              const std::shared_ptr<MetadataState>& state, Build build)
+{
+    using Callback = std::function<void(irmel::Channel&, const Value *const)>;
+    return channel.registerMetadataCallback(Callback{
+        [state, build](irmel::Channel&, const Value *value) noexcept {
+            callback(state, [&] { return build(value); });
+        }}) == irmel::Return::Success;
+}
+
+ams_mel_status_t open_health_metadata(
+    ams_mel_ir_health *health, std::size_t queue_capacity, std::uint32_t selection,
+    ams_mel_ir_health_metadata **output, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
 {
     const ams_mel::internal::ProviderCallScope provider_scope;
-    diagnostic("",out,capacity,required);if(!health||!health->state||!queue_capacity||!output||*output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;try{std::shared_ptr<MetadataState> state;{std::lock_guard lock{health->state->mutex};if((health->state->lifecycle!=Lifecycle::Attached&&health->state->lifecycle!=Lifecycle::Enabled)||health->state->metadata_attempted)return AMS_MEL_INVALID_ARGUMENT;health->state->metadata_attempted=true;state=std::make_shared<MetadataState>();state->capacity=queue_capacity;health->state->metadata=state;}auto& channel=*health->state->health;
-        auto one=channel.registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_Status*const)>{[state](irmel::Channel&,const mel::MFA_Status* value)noexcept{callback(state,[&]{return copy_mfa_status(value);});}});
-        auto two=one==irmel::Return::Success?channel.registerMetadataCallback(std::function<void(irmel::Channel&,const mel::BIT_Status*const)>{[state](irmel::Channel&,const mel::BIT_Status* value)noexcept{callback(state,[&]{return copy_bit_status(value);});}}):irmel::Return::Fail;
-        auto three=two==irmel::Return::Success?channel.registerMetadataCallback(std::function<void(irmel::Channel&,const irmel::SubsystemStatusResp*const)>{[state](irmel::Channel&,const irmel::SubsystemStatusResp* value)noexcept{callback(state,[&]{return copy_subsystem(value);});}}):irmel::Return::Fail;
-        auto four=three==irmel::Return::Success?channel.registerMetadataCallback(std::function<void(irmel::Channel&,const mel::DiscreteStatus*const)>{[state](irmel::Channel&,const mel::DiscreteStatus* value)noexcept{callback(state,[&]{return copy_pairs(value,AMS_MEL_IR_HEALTH_METADATA_DISCRETE_STATUS);});}}):irmel::Return::Fail;
-        auto five=four==irmel::Return::Success?channel.registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_SecurityAuditRecord*const)>{[state](irmel::Channel&,const mel::MFA_SecurityAuditRecord* value)noexcept{callback(state,[&]{return copy_security(value);});}}):irmel::Return::Fail;
-        auto six=five==irmel::Return::Success?channel.registerMetadataCallback(std::function<void(irmel::Channel&,const mel::MFA_StatusDetailed*const)>{[state](irmel::Channel&,const mel::MFA_StatusDetailed* value)noexcept{callback(state,[&]{return copy_pairs(value,AMS_MEL_IR_HEALTH_METADATA_MFA_STATUS_DETAILED);});}}):irmel::Return::Fail;
-        if(one!=irmel::Return::Success||two!=irmel::Return::Success||three!=irmel::Return::Success||four!=irmel::Return::Success||five!=irmel::Return::Success||six!=irmel::Return::Success){std::lock_guard lock{state->mutex};state->lifecycle=MetadataLifecycle::Inactive;diagnostic("Health metadata callback registration failed",out,capacity,required);return AMS_MEL_PROVIDER_FAILED;}auto owner=std::make_unique<ams_mel_ir_health_metadata>();owner->state=state;owner->channel=health->state;*output=owner.release();return AMS_MEL_OK;}catch(const std::bad_alloc&){diagnostic("Health metadata allocation failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}catch(...){diagnostic("provider exception during Health metadata registration",out,capacity,required);return AMS_MEL_PROVIDER_EXCEPTION;}
+    diagnostic("", out, capacity, required);
+    if (!health || !health->state || !queue_capacity || !output || *output || (!out && capacity))
+        return AMS_MEL_INVALID_ARGUMENT;
+    if (!selection || (selection & ~all_health_metadata)) {
+        diagnostic("invalid Health metadata selection", out, capacity, required);
+        return AMS_MEL_INVALID_ARGUMENT;
+    }
+
+    std::shared_ptr<MetadataState> state;
+    // The provider may have retained a callback even on refusal or exception.
+    // No allocation, provider calls or unregistration are needed to deactivate it.
+    const auto inactive = [&] {
+        if (!state) return;
+        std::lock_guard lock{state->mutex};
+        state->lifecycle = MetadataLifecycle::Inactive;
+        state->ready.notify_all();
+    };
+    try {
+        {
+            std::lock_guard lock{health->state->mutex};
+            const auto lifecycle = health->state->lifecycle;
+            if ((lifecycle != Lifecycle::Attached && lifecycle != Lifecycle::Enabled) ||
+                health->state->metadata_attempted) return AMS_MEL_INVALID_ARGUMENT;
+            health->state->metadata_attempted = true;
+            state = std::make_shared<MetadataState>();
+            state->capacity = queue_capacity;
+            health->state->metadata = state;
+        }
+        auto& channel = *health->state->health;
+        const auto selected = [selection](std::uint32_t bit) { return (selection & bit) != 0U; };
+        if ((selected(AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS) &&
+             !register_health_metadata<mel::MFA_Status>(channel, state, copy_mfa_status)) ||
+            (selected(AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS) &&
+             !register_health_metadata<mel::BIT_Status>(channel, state, copy_bit_status)) ||
+            (selected(AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS) &&
+             !register_health_metadata<irmel::SubsystemStatusResp>(channel, state, copy_subsystem)) ||
+            (selected(AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS) &&
+             !register_health_metadata<mel::DiscreteStatus>(channel, state, [](const auto *value) {
+                 return copy_pairs(value, AMS_MEL_IR_HEALTH_METADATA_DISCRETE_STATUS);
+             })) ||
+            (selected(AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT) &&
+             !register_health_metadata<mel::MFA_SecurityAuditRecord>(channel, state, copy_security)) ||
+            (selected(AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED) &&
+             !register_health_metadata<mel::MFA_StatusDetailed>(channel, state, [](const auto *value) {
+                 return copy_pairs(value, AMS_MEL_IR_HEALTH_METADATA_MFA_STATUS_DETAILED);
+             }))) {
+            inactive();
+            diagnostic("Health metadata callback registration failed", out, capacity, required);
+            return AMS_MEL_PROVIDER_FAILED;
+        }
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (std::getenv("AMS_MEL_TEST_HEALTH_METADATA_OWNER_ALLOCATION_FAILURE")) throw std::bad_alloc{};
+#endif
+        auto owner = std::make_unique<ams_mel_ir_health_metadata>();
+        owner->state = state;
+        owner->channel = health->state;
+        *output = owner.release();
+        return AMS_MEL_OK;
+    } catch (const std::bad_alloc&) {
+        inactive();
+        diagnostic("Health metadata allocation failed", out, capacity, required);
+        return AMS_MEL_INTERNAL_ERROR;
+    } catch (...) {
+        inactive();
+        diagnostic("provider exception during Health metadata registration", out, capacity, required);
+        return AMS_MEL_PROVIDER_EXCEPTION;
+    }
+}
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_ir_health_metadata_open(
+    ams_mel_ir_health *health, std::size_t queue_capacity,
+    ams_mel_ir_health_metadata **output, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    return open_health_metadata(health, queue_capacity, all_health_metadata, output, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_health_metadata_open_v2(
+    ams_mel_ir_health *health, std::size_t queue_capacity, std::uint32_t selection,
+    ams_mel_ir_health_metadata **output, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    return open_health_metadata(health, queue_capacity, selection, output, out, capacity, required);
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_health_metadata_receive(ams_mel_ir_health_metadata* metadata,std::uint32_t timeout_ms,ams_mel_ir_health_metadata_event** output,char* out,std::size_t capacity,std::size_t* required) noexcept

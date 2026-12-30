@@ -1033,6 +1033,24 @@ fn session_input_function_signatures_match_the_c_header() {
         *mut usize,
     ) -> AmsMelStatus = ams_mel_ir_image_metadata_open;
     let _: unsafe extern "C" fn(
+        *mut AmsMelIrStream,
+        usize,
+        u32,
+        *mut *mut AmsMelIrImageMetadata,
+        *mut std::ffi::c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_image_metadata_open_v2;
+    let _: unsafe extern "C" fn(
+        *mut AmsMelIrHealth,
+        usize,
+        u32,
+        *mut *mut AmsMelIrHealthMetadata,
+        *mut std::ffi::c_char,
+        usize,
+        *mut usize,
+    ) -> AmsMelStatus = ams_mel_ir_health_metadata_open_v2;
+    let _: unsafe extern "C" fn(
         *mut AmsMelIrImageMetadata,
         u32,
         *mut *mut AmsMelIrImageMetadataEvent,
@@ -1886,8 +1904,8 @@ fn raw_inventory_matches_production_exports() {
         .collect();
     declared.sort_unstable();
     exported.sort_unstable();
-    assert_eq!(declared.len(), 405);
-    assert_eq!(exported.len(), 405);
+    assert_eq!(declared.len(), 407);
+    assert_eq!(exported.len(), 407);
     assert!(declared.windows(2).all(|pair| pair[0] != pair[1]));
     assert!(exported.windows(2).all(|pair| pair[0] != pair[1]));
     assert_eq!(declared, exported);
@@ -2191,6 +2209,16 @@ fn declarations_match_the_c_header() {
         AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER as usize,
         AMS_MEL_IR_IMAGE_METADATA_NAVIGATION_RESPONSE as usize,
         AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN as usize,
+        AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST as usize,
+        AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT as usize,
+        AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER as usize,
+        AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE as usize,
+        AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS as usize,
+        AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS as usize,
+        AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS as usize,
+        AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS as usize,
+        AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT as usize,
+        AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED as usize,
         AMS_MEL_IR_COMMAND_NOT_SET as usize,
         AMS_MEL_IR_COMMAND_RECEIVED as usize,
         AMS_MEL_IR_COMMAND_ACCEPTED as usize,

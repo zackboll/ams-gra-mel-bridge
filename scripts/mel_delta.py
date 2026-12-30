@@ -222,13 +222,12 @@ def markdown(result):
     return '\n'.join(lines)+'\n'
 
 
-def run():
-    env = os.environ
-    records, legacy, layers, current = checker.validate()
-    base, reference, old = baseline(ROOT, env.get('MEL_BASE'), env.get('MEL_HEAD'), env.get('MEL_BUILD'),
+def _run_validated(root, validated, env):
+    records, legacy, layers, current = validated
+    base, reference, old = baseline(root, env.get('MEL_BASE'), env.get('MEL_HEAD'), env.get('MEL_BUILD'),
                                     env.get('MEL_PR'), env.get('GITHUB_EVENT_NAME'), (records, legacy, current))
     new = reports.ledger(records, layers)
-    added = {name: current[name] for name in sorted(current.keys() - set(reviews(base)))}
+    added = {name: current[name] for name in sorted(current.keys() - set(reviews(base, root)))}
     result = dict(base=base, reference=reference, proposed_ledger_sha256=checker.digest(new),
                   tasks=added, **delta(old, new))
     if base == reconciliation.BASE:
@@ -240,7 +239,7 @@ def run():
                 all(v['previous']['status'] == ('partial' if v['id'].endswith('::IRSTTrackReport') else 'unverified')
                     and v['proposed']['status'] == 'complete' and v['proposed']['qualification'] == 'mock_profile'
                     for v in result['changes']), 'unexpected exact-base CMake reconciliation coverage delta')
-    out = ROOT / 'build'
+    out = root / 'build'
     out.mkdir(exist_ok=True)
     (out / 'mel-delta.json').write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')
     text = markdown(result)
@@ -250,6 +249,10 @@ def run():
         with open(env['GITHUB_STEP_SUMMARY'], 'a') as stream:
             stream.write(text)
     enforce(result, added)
+
+
+def run():
+    _run_validated(ROOT, checker.validate(), os.environ)
 
 
 if __name__ == '__main__':

@@ -1,7 +1,9 @@
+with Ada.Exceptions;
 with Ada.Text_IO;
 with AMS.MEL;
 with AMS.MEL.IR;
 with AMS.MEL.IR.Channel;
+with AMS.MEL.IR.Channel.Metadata;
 with AMS.MEL.IR.Health_Status;
 with AMS.MEL.IR.Health_Status.Metadata;
 with AMS.MEL.Status;
@@ -14,6 +16,7 @@ package body AMS_MEL_IR_Health_Status_Tests is
    package M renames AMS.MEL.IR.Health_Status.Metadata;
    package S renames AMS.MEL.Status;
    package V renames AMS.MEL.IR.Channel;
+   package CM renames AMS.MEL.IR.Channel.Metadata;
    use type AMS.MEL.IR.Counter;
    use type M.Metadata_Kind;
    use type M.Failure_Level;
@@ -25,6 +28,7 @@ package body AMS_MEL_IR_Health_Status_Tests is
    use type S.Security_Outcome;
    use type S.Security_Severity;
    use type V.Channel_Type;
+   use type V.Comms_Test_Report;
    use type Interfaces.Unsigned_32;
 
    Zero   : constant AMS.MEL.IR.UUID := [others => 0];
@@ -270,6 +274,93 @@ package body AMS_MEL_IR_Health_Status_Tests is
       AMS.MEL.Close (Parent);
    end Check_NUC_Failure;
 
+   procedure Check_Selective (Provider_Path : String) is
+      Parent       : AMS.MEL.Session :=
+        AMS.MEL.Open (Provider_Path, "health-selective-independent");
+      Channel      : H.Health_Channel := H.Open (Parent, Config);
+      Channel_View : V.View := H.As_Channel (Channel);
+      Comms        : CM.Comms_Metadata_Stream := CM.Open (Channel_View);
+      Selection    : constant M.Metadata_Selection :=
+        [M.Subsystem_Status_Event | M.MFA_Status_Detailed_Event => True, others => False];
+   begin
+      begin
+         declare
+            Unexpected : constant M.Metadata_Stream :=
+              M.Open (Channel, Selection => [others => False]);
+         begin
+            if M.Is_Open (Unexpected) then
+               raise Program_Error with "empty Health selection was accepted";
+            end if;
+            raise Program_Error with "empty Health selection returned without an exception";
+         end;
+      exception
+         when E : AMS.MEL.Provider_Error =>
+            if Ada.Exceptions.Exception_Message (E) /= "invalid Health metadata selection" then
+               raise;
+            end if;
+      end;
+      declare
+         Stream     : M.Metadata_Stream := M.Open (Channel, Selection => Selection);
+         NUC_Stream : M.NUC_Stream := M.Open_NUC (Channel);
+         First      : constant M.Metadata_Event := M.Receive (Stream);
+         Second     : constant M.Metadata_Event := M.Receive (Stream);
+         Empty      : constant AMS.MEL.IR.NUC.NUC_Temp_Data := M.Receive_NUC (NUC_Stream);
+         One        : constant AMS.MEL.IR.NUC.NUC_Temp_Data := M.Receive_NUC (NUC_Stream);
+         Three      : constant AMS.MEL.IR.NUC.NUC_Temp_Data := M.Receive_NUC (NUC_Stream);
+      begin
+         if CM.Receive (Comms) /= (16#ABCD_EF01#, 16#FEDC_BA98#) then
+            raise Program_Error with "selective Health changed common metadata";
+         end if;
+         AMS_MEL_IR_NUC_Checks.Check_Rich (Empty, One, Three);
+         if M.Counters (Stream).Events_Received /= 2 then
+            raise Program_Error with "unexpected selective Health delivery count";
+         end if;
+         M.Close (Stream);
+         M.Close (NUC_Stream);
+         CM.Close (Comms);
+         V.Close (Channel_View);
+         H.Close (Channel);
+         AMS.MEL.Close (Parent);
+         if M.Kind (First) /= M.Subsystem_Status_Event
+           or else M.Status_Sequence_Number (M.Subsystem_Status_Value (First)) /= 16#F000_0002#
+           or else M.Kind (Second) /= M.MFA_Status_Detailed_Event
+           or else S.Pair_Value (S.Pair_At (M.MFA_Status_Detailed_Value (Second), 3)) /= "μ"
+         then
+            raise Program_Error with "selective Health FIFO or owned payload mismatch";
+         end if;
+      end;
+   end Check_Selective;
+
+   procedure Check_Selective_Refusal (Provider_Path : String) is
+      Parent  : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "health-selective-refuse-4");
+      Channel : H.Health_Channel := H.Open (Parent, Config);
+   begin
+      begin
+         declare
+            Unexpected : constant M.Metadata_Stream :=
+              M.Open
+                (Channel,
+                 Selection =>
+                   [M.MFA_Status_Event | M.Discrete_Status_Event => True, others => False]);
+         begin
+            if M.Is_Open (Unexpected) then
+               raise Program_Error with "refused Health selection published an owner";
+            end if;
+            raise Program_Error with "refused Health selection returned without an exception";
+         end;
+      exception
+         when E : AMS.MEL.Provider_Error =>
+            if Ada.Exceptions.Exception_Message (E)
+              /= "Health metadata callback registration failed"
+            then
+               raise;
+            end if;
+      end;
+      H.Enable (Channel);
+      H.Close (Channel);
+      AMS.MEL.Close (Parent);
+   end Check_Selective_Refusal;
+
    procedure Run (Provider_Path : String) is
    begin
       Check_NUC (Provider_Path);
@@ -277,6 +368,8 @@ package body AMS_MEL_IR_Health_Status_Tests is
       Check_NUC_Failure (Provider_Path);
       Check_Rich (Provider_Path);
       Check_Overflow_And_Close (Provider_Path);
+      Check_Selective (Provider_Path);
+      Check_Selective_Refusal (Provider_Path);
       Ada.Text_IO.Put_Line ("PASS: Ada IR Health/Status contract");
    end Run;
 end AMS_MEL_IR_Health_Status_Tests;

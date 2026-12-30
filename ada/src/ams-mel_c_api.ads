@@ -1668,6 +1668,15 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_image_metadata_open";
+   function IR_Image_Metadata_Open_V2
+     (Stream              : Stream_Handle;
+      Queue_Capacity      : Size_T;
+      Selection           : Interfaces.Unsigned_32;
+      Output              : access Image_Metadata_Handle;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_image_metadata_open_v2";
    function IR_Image_Metadata_Receive
      (Handle              : Image_Metadata_Handle;
       Timeout_MS          : Interfaces.Unsigned_32;
@@ -2003,6 +2012,15 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_health_metadata_open";
+   function IR_Health_Metadata_Open_V2
+     (Handle              : Health_Handle;
+      Queue_Capacity      : Size_T;
+      Selection           : Interfaces.Unsigned_32;
+      Output              : access Health_Metadata_Handle;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_health_metadata_open_v2";
    function IR_Health_Metadata_Receive
      (Handle              : Health_Metadata_Handle;
       Timeout_MS          : Interfaces.Unsigned_32;

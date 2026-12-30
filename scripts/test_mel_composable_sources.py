@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import check_mel_api_coverage as checker
 import freeze_mel_source_scopes as freeze
+import mel_cmake_scopes as cmake
 import mel_changes as changes
 import mel_delta as delta
 import mel_reports as reports
@@ -71,6 +72,35 @@ def read_report(root):
 
 
 class Extractors(unittest.TestCase):
+    def test_native_registration_include_context(self):
+        rf, ir_path = cmake.REGISTRATION_PATHS
+        rf_test = 'add_test(NAME fixture_rf COMMAND test_rf_job)\n'
+        ir_test = 'add_test(NAME fixture_ir COMMAND test_ir_track_update)\n'
+        fragments = {rf: rf_test, ir_path: ir_test}
+        main = ('if(AMS_MEL_BUILD_TESTS)\ninclude(tests/cmake/rf.cmake)\n'
+                'include(tests/cmake/ir.cmake)\nendif()\n')
+
+        def extract(source=main, files=fragments):
+            return scopes.hashes(scopes.scoped_parts(CMAKE, source, read=files.__getitem__))
+
+        baseline = units(CMAKE, 'if(AMS_MEL_BUILD_TESTS)\n'+rf_test+ir_test+'endif()\n')
+        current = extract()
+        self.assertNotEqual(current['@cmake-context'], baseline['@cmake-context'])
+        self.assertEqual({k: v for k, v in current.items() if k != '@cmake-context'},
+                         {k: v for k, v in baseline.items() if k != '@cmake-context'})
+
+        extra = 'add_test(NAME fixture_extra COMMAND test_ir_track_update)\n'
+        after = extract(files={**fragments, ir_path: ir_test+extra})
+        self.assertIn('cmake.test.fixture_extra', after)
+        del after['cmake.test.fixture_extra']
+        self.assertEqual(after, current)
+        with self.assertRaisesRegex(ValueError, 'duplicate CMake test registration'):
+            extract(files={**fragments, rf: rf_test+ir_test})
+        with self.assertRaisesRegex(ValueError, 'non-registration context'):
+            extract(files={**fragments, ir_path: 'add_compile_options(-w)\n'})
+        with self.assertRaisesRegex(ValueError, 'missing or reordered registration includes'):
+            extract(main.replace('include(tests/cmake/ir.cmake)', ''))
+
     def test_cmake_registration_context_and_duplication(self):
         base = ('if(AMS_MEL_BUILD_TESTS)\n    add_executable(test_a tests/a.c)\n'
                 '    foreach(case IN ITEMS one two)\n        add_test(NAME a_${case} COMMAND test_a ${case})\n'

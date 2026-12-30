@@ -77,6 +77,18 @@ int main()
         return EXIT_FAILURE;
     }
     ams_mel_session *session = nullptr;
+    // Verify the facade actually resolves new to this fixture before testing
+    // exception diagnostics, where a correct implementation does not allocate.
+    if (setenv("AMS_MEL_TEST_FAIL_ALLOCATION", "1", 1) != 0) {
+        return EXIT_FAILURE;
+    }
+    const auto status = ams_mel_session_open(
+        AMS_MEL_TEST_MOCK_PROVIDER, "foundation-normal", "", &session,
+        nullptr, 0, nullptr);
+    if (unsetenv("AMS_MEL_TEST_FAIL_ALLOCATION") != 0 ||
+        status != AMS_MEL_INTERNAL_ERROR || session != nullptr) {
+        return EXIT_FAILURE;
+    }
     char diagnostic[128]{};
     std::size_t required = 0;
     if (ams_mel_session_open(

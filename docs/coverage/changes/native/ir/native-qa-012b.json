@@ -1,0 +1,21 @@
+{
+  "task": "native-qa-012b",
+  "evidence": "docs/native-qa-012b-mandatory-gate-recovery.md",
+  "reason": "Revalidate the Buffer C fixture after exercising the existing mock relinquish control following refused Close, without changing buffer semantics.",
+  "qualification": "Source-only revalidation. Ordinary tests pass. All four leak-enabled profiles still report the ambiguous-init graph; no freed-storage or clean foundation claim is made.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "native/tests/test_ir_buffer.c",
+      "unit": "file",
+      "sha256": "6f0d44c23f108f0e3af8f90f1d04aa61389f260d6697afcc8ae5fb8a86f62304",
+      "predecessors": ["irmel-ada-062"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::init(void*,const size_t,const int64_t)",
+        "ir:operation:ams::iface::irmel::getBuffer::getBuffer(std::string_view,std::shared_ptr<::API_Manager>)"
+      ]
+    }
+  ]
+}

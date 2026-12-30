@@ -175,6 +175,12 @@ mod metadata_owner;
 pub use ir_image_checkout::{
     CheckoutReleaseError, ImageCheckoutCounters, ImageCheckoutLease, ImageCheckoutReceiver,
 };
+mod ir_image_release;
+pub use ir_image_release::{
+    ImageReleaseEvent, ImageReleaseObserver, ImageReleasePoll, ImageReleaseReason,
+};
+mod ir_release;
+pub use ir_release::{ReleaseCleanup, ReleaseOutcome, ReleaseResult};
 mod ir_image_metadata;
 mod ir_los_quaternion;
 mod ir_navigation;
@@ -1532,6 +1538,36 @@ impl ImageStream {
             // clears it according to the documented cleanup contract.
             unsafe { sys::ams_mel_ir_stream_close(&mut self.raw, diagnostic, capacity, required) }
         })
+    }
+
+    /// Closes the stream like [`Self::try_close`], reporting the provider
+    /// detach attempt separately from aggregate cleanup and Disable failure.
+    /// A completed Stop is not replayed; Close observes an active attempt it
+    /// joins or the new attempt it initiates, including an explicit retry.
+    ///
+    /// Unreceived frames are discarded. Live frame and checkout leases and
+    /// admitted requests keep their existing release and cleanup obligations.
+    /// A consumed stream may return a live [`DetachObservation`] for deferred
+    /// cleanup. The observer never holds a lease, cancels work, or retries it.
+    /// A Buffer registration can reject Close without changing admission.
+    /// An immediate detach refusal or exception may leave a Close-only owner
+    /// for explicit retry; uncertain cleanup does not authorize a retry.
+    ///
+    /// # Errors
+    /// Returns an error if snapshot delivery or validation fails, not for a
+    /// recorded provider outcome or Buffer rejection. A delivery error disarms
+    /// the stream, even if native left the pointer unchanged: Close may already
+    /// have changed admission or cleanup. Native resources can remain retained.
+    pub fn close_with_result(&mut self) -> Result<(DetachResult, DetachObservation), Error> {
+        ir_detach::close_recorded_owner(
+            &mut self.raw,
+            ir_detach::TypedCloseFamily::Image,
+            |owner, result, observation| {
+                // SAFETY: unique writable owner slot; result is writable and
+                // the writable observation slot is initially null.
+                unsafe { sys::ams_mel_ir_stream_close_with_result_v1(owner, result, observation) }
+            },
+        )
     }
 }
 

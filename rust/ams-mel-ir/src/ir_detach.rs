@@ -156,7 +156,7 @@ impl DetachResult {
                 CloseDisposition::Consumed | CloseDisposition::Retained,
                 DetachAttempt::Returned(code),
                 DetachCleanup::Retained,
-            ) => code != 0,
+            ) => code != 0 || disposition == CloseDisposition::Consumed,
             _ => false,
         };
         if !consistent {
@@ -191,6 +191,8 @@ pub(super) enum TypedCloseFamily {
     Health,
     Instrumentation,
     Scheduling,
+    Image,
+    Stacked,
 }
 
 /// Moves the original owner out before dispatch. Only an unchanged slot and
@@ -207,11 +209,11 @@ pub(super) fn close_recorded_owner<T>(
     let original = mem::replace(raw, ptr::null_mut());
     let mut output = original;
     let mut snapshot = sys::AmsMelIrDetachResultV1::default();
-    let mut observation = DetachObservation::empty();
-    let status = close(&mut output, &mut snapshot, &mut observation.raw);
+    let mut ticket = ptr::null_mut();
+    let status = close(&mut output, &mut snapshot, &mut ticket);
     if status != sys::AMS_MEL_OK {
         if output != original
-            || observation.is_open()
+            || !ticket.is_null()
             || snapshot.owner_disposition != 0
             || snapshot.detach_state != 0
             || snapshot.provider_return != 0
@@ -220,18 +222,22 @@ pub(super) fn close_recorded_owner<T>(
         {
             return Err(protocol("failed typed Close changed an output"));
         }
-        if status == sys::AMS_MEL_INTERNAL_ERROR {
-            // These exports propagate INTERNAL_ERROR only before admission
-            // changes (e.g. failure to reserve the deferred observation).
+        if status == sys::AMS_MEL_INTERNAL_ERROR && !matches!(family, TypedCloseFamily::Image) {
+            // Other exports only propagate pre-admission INTERNAL_ERROR.
+            // Image also propagates errors after admission can have changed,
+            // without delivering the local snapshot that might distinguish them.
             *raw = original;
         }
         return Err(error_from_status(status, None, None));
     }
 
     let result = DetachResult::decode(snapshot)?;
-    if typed_close_retry(family, result, original, output, observation.is_open())? {
+    if typed_close_retry(family, result, original, output, !ticket.is_null())? {
         *raw = original;
     }
+    // Never arm independent Drop on a ticket from an inconsistent delivery.
+    let mut observation = DetachObservation::empty();
+    observation.raw = ticket;
     Ok((result, observation))
 }
 
@@ -246,7 +252,7 @@ fn typed_close_retry<T>(
 ) -> Result<bool, Error> {
     use CloseDisposition::{Absent, Consumed, Rejected, Retained};
     use DetachAttempt::{NotAttempted, ProviderException, Returned};
-    use TypedCloseFamily::{Health, Instrumentation, Scheduling, Track, C2};
+    use TypedCloseFamily::{Health, Image, Instrumentation, Scheduling, Stacked, Track, C2};
 
     let unchanged = !original.is_null() && output == original && !ticket;
     let consumed = !original.is_null() && output.is_null();
@@ -263,15 +269,21 @@ fn typed_close_retry<T>(
             true
         }
         (Retained, attempt, DetachCleanup::Uncertain)
-            if unchanged && (attempt != NotAttempted || matches!(family, C2)) =>
+            if unchanged && (attempt != NotAttempted || matches!(family, C2 | Stacked)) =>
         {
+            false
+        }
+        (Retained, NotAttempted, DetachCleanup::Retained)
+            if unchanged && matches!(family, Image) =>
+        {
+            // No detach refusal/exception to establish a safe retry boundary.
             false
         }
         (Consumed, DetachAttempt::Pending, DetachCleanup::Pending)
             if consumed
                 && ticket
                 && (!result.disable_failed
-                    || matches!(family, Health | Instrumentation | Scheduling)) =>
+                    || matches!(family, Health | Image | Instrumentation | Scheduling)) =>
         {
             false
         }
@@ -281,8 +293,8 @@ fn typed_close_retry<T>(
                     // Claim bookkeeping may have failed *before* Close hands
                     // off the cell. The initial result is already terminal.
                     Track | Instrumentation | Scheduling => ticket,
-                    C2 => false,
-                    Health => !ticket,
+                    C2 | Stacked => false,
+                    Health | Image => !ticket,
                 } =>
         {
             false
@@ -290,10 +302,29 @@ fn typed_close_retry<T>(
         (Consumed, Returned(0), DetachCleanup::Succeeded | DetachCleanup::Failed)
             if consumed
                 && !ticket
-                && (result.cleanup == DetachCleanup::Failed) == result.disable_failed =>
+                && (matches!(family, Image)
+                    || (result.cleanup == DetachCleanup::Failed) == result.disable_failed) =>
         {
             false
         }
+        // An Image child can progress or retire after the native handoff but
+        // before Close reads its initial snapshot. Only pending cleanup gets
+        // a ticket, even with a provider Return already known.
+        (
+            Consumed,
+            DetachAttempt::InProgress | Returned(_) | ProviderException,
+            DetachCleanup::Pending,
+        ) if matches!(family, Image) && consumed && ticket => false,
+        (
+            Consumed,
+            NotAttempted,
+            DetachCleanup::Succeeded | DetachCleanup::Failed | DetachCleanup::Retained,
+        )
+        | (
+            Consumed,
+            Returned(_) | ProviderException,
+            DetachCleanup::Retained | DetachCleanup::Uncertain,
+        ) if matches!(family, Image) && consumed && !ticket => false,
         _ => {
             return Err(protocol(
                 "typed Close snapshot disagrees with owner or observation slot",
@@ -396,6 +427,130 @@ impl Drop for DetachObservation {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn image_and_stacked_initial_snapshots_are_family_specific() {
+        use TypedCloseFamily::{Image, Stacked};
+        let original = ptr::dangling_mut::<u8>();
+        let foreign = ptr::dangling_mut::<u16>().cast::<u8>();
+        // Raw fields: disposition, attempt, Return, cleanup, Disable failure.
+        // The owner slot has been cleared precisely for the Consumed rows.
+        for (fields, ticket, image, stacked) in [
+            ([3, 0, 0, 2, 0], false, Some(false), None),
+            ([3, 0, 0, 3, 0], false, Some(false), None),
+            ([3, 0, 0, 3, 1], false, Some(false), None),
+            ([3, 0, 0, 4, 0], false, Some(false), None),
+            ([3, 3, 0, 4, 0], false, Some(false), None),
+            ([3, 3, 0, 3, 0], false, Some(false), None),
+            ([3, 3, 0, 3, 1], false, Some(false), Some(false)),
+            ([3, 3, u32::MAX, 4, 0], false, Some(false), None),
+            ([3, 4, 0, 4, 0], false, Some(false), None),
+            ([3, 5, 0, 5, 0], false, Some(false), None),
+            ([3, 3, 0, 5, 1], false, Some(false), None),
+            ([3, 4, 0, 5, 0], false, Some(false), None),
+            ([3, 0, 0, 5, 0], false, None, None),
+            ([3, 1, 0, 1, 0], true, Some(false), Some(false)),
+            ([3, 1, 0, 1, 1], true, Some(false), None),
+            ([3, 2, 0, 1, 0], true, Some(false), None),
+            ([3, 3, u32::MAX, 1, 0], true, Some(false), None),
+            ([3, 4, 0, 1, 0], true, Some(false), None),
+            ([2, 0, 0, 4, 0], false, Some(false), None),
+            ([2, 0, 0, 5, 1], false, None, Some(false)),
+            ([2, 3, u32::MAX, 4, 1], false, Some(true), Some(true)),
+            ([2, 4, 0, 4, 0], false, Some(true), Some(true)),
+            ([2, 3, 0, 5, 0], false, Some(false), Some(false)),
+        ] {
+            let [owner_disposition, detach_state, provider_return, cleanup_state, disable_failed] =
+                fields;
+            let raw = sys::AmsMelIrDetachResultV1 {
+                owner_disposition,
+                detach_state,
+                provider_return,
+                cleanup_state,
+                disable_failed,
+            };
+            let result = DetachResult::decode(raw).unwrap();
+            let output = if owner_disposition == 3 {
+                assert_eq!(DetachResult::decode_observation(raw, true).unwrap(), result);
+                assert!(DetachResult::decode_observation(raw, false).is_err());
+                ptr::null_mut()
+            } else {
+                assert!(DetachResult::decode_observation(raw, true).is_err());
+                original
+            };
+            for (family, expected) in [(Image, image), (Stacked, stacked)] {
+                assert_eq!(
+                    typed_close_retry(family, result, original, output, ticket).ok(),
+                    expected,
+                    "{fields:?}"
+                );
+                for (input, output, live) in [
+                    (original, output, !ticket),
+                    (original, foreign, ticket),
+                    (ptr::null_mut(), output, ticket),
+                ] {
+                    assert!(typed_close_retry(family, result, input, output, live).is_err());
+                }
+                if !ticket {
+                    let mut owner = original;
+                    let delivery = close_recorded_owner(&mut owner, family, |slot, snapshot, _| {
+                        *slot = output;
+                        *snapshot = raw;
+                        sys::AMS_MEL_OK
+                    });
+                    assert_eq!(
+                        delivery.ok().map(|(result, _)| result),
+                        expected.map(|_| result)
+                    );
+                    assert_eq!(
+                        owner,
+                        if expected == Some(true) {
+                            original
+                        } else {
+                            ptr::null_mut()
+                        }
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn image_internal_error_without_outputs_disarms_but_stacked_can_restore() {
+        let original = ptr::dangling_mut::<u8>();
+        for (family, restore) in [
+            (TypedCloseFamily::Image, false),
+            (TypedCloseFamily::Stacked, true),
+        ] {
+            for changed in [false, true] {
+                let mut owner = original;
+                let error = close_recorded_owner(&mut owner, family, |slot, _, ticket| {
+                    assert_eq!(*slot, original);
+                    if changed {
+                        *ticket = ptr::dangling_mut(); // Must not reach native Drop.
+                    }
+                    sys::AMS_MEL_INTERNAL_ERROR
+                })
+                .unwrap_err();
+                assert_eq!(
+                    error.kind(),
+                    if changed {
+                        &ErrorKind::ProtocolInconsistency
+                    } else {
+                        &ErrorKind::InternalError
+                    }
+                );
+                assert_eq!(
+                    owner,
+                    if restore && !changed {
+                        original
+                    } else {
+                        ptr::null_mut()
+                    }
+                );
+            }
+        }
+    }
 
     #[test]
     fn typed_close_instrumentation_scheduling_validate_initial_ticket() {
@@ -615,6 +770,8 @@ mod tests {
             ([3, 3, u32::MAX, 1, 0], DetachAttempt::Returned(u32::MAX)),
             ([3, 3, 0, 5, 1], DetachAttempt::Returned(0)),
             ([3, 4, 0, 5, 0], DetachAttempt::ProviderException),
+            ([3, 3, 0, 4, 0], DetachAttempt::Returned(0)),
+            ([3, 0, 0, 5, 0], DetachAttempt::NotAttempted),
         ] {
             assert_eq!(decode(fields).unwrap().attempt, attempt);
         }

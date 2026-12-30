@@ -678,6 +678,12 @@ def child(scenario):
                    "manager_destroyed", "library_unloaded"]
         test.assertEqual([events().index(v) for v in ordered], sorted(events().index(v) for v in ordered))
         no_acquisition(test, events())
+        if scenario == "stacked-keepalive-throw":
+            # The failed send cancels its prepared worker, but provider unload
+            # does not wait for that facade-only owner to finish logging.
+            # Observe it after the unload assertions and before removing the log.
+            quiesce()
+            test.assertEqual(events().count("completion_owner_destroyed_1"), 1)
 
 
 class StackedIsolatedTests(unittest.TestCase):

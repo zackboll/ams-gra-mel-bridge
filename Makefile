@@ -2,14 +2,36 @@
 
 TEST_TREE := $(CURDIR)/native/build-tests
 
-.PHONY: test-policy
+.PHONY: test-policy test-policy-controls qualify-policy qualify-mel-api-coverage
 test-policy: check-mel-api-coverage
+	@$(MAKE) test-policy-controls
+
+# Consolidated qualification calls these same controls after its own validation.
+test-policy-controls:
 	@python3 -W error -m unittest discover -s scripts -p test_doc_source_integrity.py -v
+	@python3 -W error -m unittest discover -s scripts -p test_policy_sharding.py -v
+	@python3 -W error -m unittest discover -s scripts -p test_native_shutdown_qualification.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_source_tests.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p test_qualify_history.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p pol002_epoch_tests.py -v
 	@python3 -W error -m unittest discover -s docs/tests -p test_bootstrap_ci_policy.py -v
 	@$(MAKE) test-docs-ci
+
+qualify-policy:
+	@python3 -B scripts/qualify_mel_coverage.py --policy
+
+qualify-mel-api-coverage:
+	@python3 -B scripts/qualify_mel_coverage.py
+
+.PHONY: qualify-local qualify-local-full plan-local-qualification
+qualify-local:
+	@python3 -B scripts/qualify_local.py
+
+qualify-local-full:
+	@python3 -B scripts/qualify_local.py --full
+
+plan-local-qualification:
+	@python3 -B scripts/qualify_local.py --plan
 
 .PHONY: test-docs-ci docs
 .PHONY: check-ada-docs-changed
@@ -47,8 +69,13 @@ help:
 	  'make test-minimal-ir-ada Opt-in pinned real-provider Ada parity (MINIMAL_MEL_REFERENCE_DIR)' \
 	  'make check-ir-api-coverage Offline pinned IR API audit and regression tests' \
 	  'make check-mel-api-coverage Validate MEL evidence, catalogs and regression controls' \
+	  'make check-mel-api-coverage-current Strictly validate current-tree MEL evidence' \
 	  'make generate-mel-api-coverage Regenerate reports from verified evidence' \
 	  'make test-mel-api-coverage Exercise MEL coverage regression controls' \
+	  'make test-policy [MEL_POLICY_WORKERS=2] Run local policy qualification (2 workers require a clean checkout)' \
+	  'make qualify-local Opt-in qualification selected from the clean committed diff to origin/main' \
+	  'make qualify-local-full Force the full local campaign (not hosted qualification)' \
+	  'make plan-local-qualification Show the local profile and checks without running them' \
 	  'make check-mel-api-coverage-delta MEL_BASE=<commit> Check integration against merged inventory' \
 	  'make format-ada       Format Ada crate sources with GNATformat' \
 	  'make check-ada-format Verify Ada crate sources are GNATformat-clean' \
@@ -58,6 +85,8 @@ help:
 	  'make check        Native + Ada formatting/tests and Git whitespace checks' \
 	  'make docs         Build/verify current-Git docs with pinned documentation tools' \
 	  'make test-docs-ci Fast documentation artifact/security and coverage tests' \
+	  'MEL_BASE=origin/main make qualify-policy  Local policy, delta and reports in a fresh worktree' \
+	  'MEL_BASE=origin/main make qualify-mel-api-coverage  Just the live MEL check, delta and reports' \
 	  'make test-squall-ir       Opt-in real Squall IR C, Ada, Rust, and Python integration' \
 	  'make test-squall-ir-c     Opt-in real Squall IR C integration' \
 	  'make test-squall-ir-ada   Opt-in real Squall IR Ada integration' \
@@ -85,15 +114,25 @@ test-minimal-ir-ada:
 	@sh integration/minimal-mel-example/run-ada.sh
 
 .PHONY: check-ir-api-coverage
-.PHONY: check-mel-api-coverage generate-mel-api-coverage test-mel-api-coverage
-check-mel-api-coverage: check-ir-api-coverage test-mel-api-coverage
+.PHONY: check-mel-api-coverage check-mel-api-coverage-current generate-mel-api-coverage test-mel-api-coverage
+MEL_POLICY_WORKERS ?= 1
+check-mel-api-coverage:
+ifeq ($(MEL_POLICY_WORKERS),2)
+	@python3 -W error scripts/mel_policy.py local-preflight
+endif
+	@$(MAKE) check-ir-api-coverage
+	@$(MAKE) test-mel-api-coverage
+	@$(MAKE) check-mel-api-coverage-current
+
+check-mel-api-coverage-current:
 	@python3 scripts/check_mel_api_coverage.py
 
 generate-mel-api-coverage:
 	@python3 scripts/check_mel_api_coverage.py --write
 
 test-mel-api-coverage:
-	@python3 -W error -m unittest discover -s scripts -p 'test_mel_*.py' -v
+	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
+	 python3 -W error scripts/mel_policy.py local --workers "$(MEL_POLICY_WORKERS)" --output "$$tmp/report.json"
 
 .PHONY: check-mel-api-coverage-delta
 check-mel-api-coverage-delta:

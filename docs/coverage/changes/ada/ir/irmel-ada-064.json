@@ -1,0 +1,77 @@
+{
+  "task": "irmel-ada-064",
+  "evidence": "docs/irmel-ada-064-image-profile-interoperability.md",
+  "reason": "Qualify existing Ada ordinary Image acquisition and registered-host bounds against the pinned SDK-free GigE recording fixture without changing any ledger decision.",
+  "qualification": "Provider-specific Mono12, Mono16 and two explicitly agreed binary32 products. No new ledger qualification class or upstream completeness claim.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "ada/tests/src/ams_mel_ir_gige_image_profiles_example.adb",
+      "unit": "@context",
+      "sha256": "9aac4cb13633fab022f02b56ce17b9f18c7a587a268fa97258f1829796d7bb13",
+      "predecessors": ["baseline"],
+      "affected": ["ir:profile:Higher-bit-depth monochrome"]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_gige_image_profiles_example.adb",
+      "unit": "ams_mel_ir_gige_image_profiles_example",
+      "sha256": "83732ecce76e94d599801b0b77e7ec90d11adbaeccb7754926cc680d741e4a11",
+      "predecessors": ["baseline"],
+      "affected": [
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:operation:ams::iface::irmel::Control::getCapabilities() const",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_factory.cpp",
+      "unit": "@context",
+      "sha256": "b3368bde5317805dfbaf6fcb3e4712c51d9ca59762c8d9b9b7f9350e76174992",
+      "predecessors": ["baseline"],
+      "affected": ["ir:profile:Higher-bit-depth monochrome"]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_factory.cpp",
+      "unit": "getAPI_Manager",
+      "sha256": "077a22f22cc0c3ab0347d6734bfceecc6f8448090d475e00090225d3917f4411",
+      "predecessors": ["baseline"],
+      "affected": ["ir:profile:Higher-bit-depth monochrome"]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_factory.cpp",
+      "unit": "ams_mel_image_profiles_deliver",
+      "sha256": "ec5d39ffda3761db49ad149486d5ec9306c0723fe0b7caaef7ef093cf9bf49f0",
+      "predecessors": ["baseline"],
+      "affected": ["ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)"]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_factory.cpp",
+      "unit": "ams_mel_image_profiles_bounds_probe",
+      "sha256": "feb67229a30c9afa45e8232befa7b39f513c8103970d4c6a8a98b6db81f55d6f",
+      "predecessors": ["baseline"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_profiles_bounds.gdb",
+      "unit": "file",
+      "sha256": "e7aaa4446e7626bb8f9aa55b647a3c331b923fddd6049b1436d84f4220d9a5be",
+      "predecessors": ["baseline"],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getSize() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()"
+      ]
+    }
+  ]
+}

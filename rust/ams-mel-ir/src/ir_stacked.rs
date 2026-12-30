@@ -173,6 +173,29 @@ impl StackedChannel {
         })
     }
 
+    /// Closes this listener-free attachment like [`Self::close`], reporting
+    /// detach separately from cleanup. An immediate refusal or exception may
+    /// permit an explicit Close retry; Disable is not repeated by that retry.
+    /// A Buffer guard can reject Close without changing admission. Admitted
+    /// requests can defer cleanup behind a live [`DetachObservation`], which
+    /// neither retains the provider nor cancels work. Uncertainty disarms the
+    /// owner, regardless of whether its native slot was cleared.
+    ///
+    /// # Errors
+    /// Returns an error if result delivery or native output validation fails.
+    /// Provider outcomes and Buffer rejection are reported in the snapshot.
+    pub fn close_with_result(&mut self) -> Result<(DetachResult, DetachObservation), Error> {
+        ir_detach::close_recorded_owner(
+            &mut self.raw,
+            ir_detach::TypedCloseFamily::Stacked,
+            |owner, result, observation| {
+                // SAFETY: unique writable owner slot; result is writable and
+                // the writable observation slot is initially null.
+                unsafe { sys::ams_mel_ir_stacked_close_with_result_v1(owner, result, observation) }
+            },
+        )
+    }
+
     fn live(&self) -> Result<*mut sys::AmsMelIrStacked, Error> {
         if self.raw.is_null() {
             Err(Error::new(ErrorKind::ProviderFailed, CLOSED))
