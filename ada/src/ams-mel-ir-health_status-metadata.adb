@@ -471,6 +471,46 @@ package body AMS.MEL.IR.Health_Status.Metadata is
          end if;
       end return;
    end Open;
+
+   function Open
+     (Channel : Health_Channel; Queue_Capacity : Positive := 16; Selection : Metadata_Selection)
+      return Metadata_Stream
+   is
+      Bits     : constant array (Metadata_Kind) of Interfaces.Unsigned_32 :=
+        [MFA_Status_Event          => 1,
+         BIT_Status_Event          => 2,
+         Subsystem_Status_Event    => 4,
+         Discrete_Status_Event     => 8,
+         Security_Audit_Event      => 16,
+         MFA_Status_Detailed_Event => 32];
+      Mask     : Interfaces.Unsigned_32 := 0;
+      D        : aliased Fixed_Diagnostic := [others => Interfaces.C.nul];
+      Required : aliased C.Size_T := 0;
+   begin
+      if Channel.Handle = C.Null_Health then
+         raise Provider_Error with "Health channel is closed";
+      end if;
+      for Family in Metadata_Kind loop
+         if Selection (Family) then
+            Mask := Mask or Bits (Family);
+         end if;
+      end loop;
+      return Result : Metadata_Stream do
+         if C.IR_Health_Metadata_Open_V2
+              (Channel.Handle,
+               C.Size_T (Queue_Capacity),
+               Mask,
+               Result.Handle'Access,
+               D'Address,
+               D'Length,
+               Required'Access)
+           /= C.Success
+         then
+            raise Provider_Error with Message (D);
+         end if;
+      end return;
+   end Open;
+
    function Is_Open (Stream : Metadata_Stream) return Boolean
    is (Stream.Handle /= C.Null_Health_Metadata);
 

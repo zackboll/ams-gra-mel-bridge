@@ -1065,7 +1065,7 @@ if(AMS_MEL_BUILD_TESTS)
     set_target_properties(test_ir_health PROPERTIES C_EXTENSIONS OFF)
     target_compile_definitions(test_ir_health PRIVATE
         AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
-    target_link_libraries(test_ir_health PRIVATE ams_mel::ams_mel_c)
+    target_link_libraries(test_ir_health PRIVATE ams_mel::ams_mel_c Threads::Threads)
     add_dependencies(test_ir_health mock_ir_provider)
     ams_mel_warnings(test_ir_health)
     add_test(NAME ir_health_contract COMMAND test_ir_health)
