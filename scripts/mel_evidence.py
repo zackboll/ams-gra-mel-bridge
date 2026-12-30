@@ -12,6 +12,7 @@ import mel_abi_migration as migration
 import mel_python_abi as python_abi
 import mel_python_exports as python_exports
 import mel_python_migration as python_migration
+import mel_python_enums
 import mel_rust_abi as rust_abi
 import mel_rust_enums
 from mel_inventory import DOC, LANGS, DOMAINS, STATES, require, sha, load
@@ -454,6 +455,18 @@ def require_python_export(entry, sources, checkpoints, *, method):
             'missing canonical Python export scope: '+owners[name][0]+'#'+python_exports.PREFIX+name)
 
 
+def archived_python_enum_claim(sources, name, key, row, audit):
+    # Historical replays run the current validator against old Git trees. Keep
+    # just the exact merged predecessor on its original header-scope policy;
+    # every successor must attest its own C ABI declarations.
+    if name != 'mel-coverage-002-python-prioritized-audit':
+        return False
+    task = load(sources.root / DOC / 'changes/python/ir' / (name+'.json'))
+    return (python_migration.record_hash(task) == 'ff5807b6edd659a012e83ecd3c5b6d49d2a11ba08c30cb69094036c56d39fa6d'
+            and any(item['layer'] == 'python' and item['id'] == key and item['proposed'] == row and
+                    item.get('audit') == audit for item in task['changes']))
+
+
 def check_change(lang, key, row, records, sources, audit, name, checkpoints, *, historical_python=False):
     record = records[key]
     require('legacy' not in row, 'new evidence must identify current implementation: '+name)
@@ -503,6 +516,11 @@ def check_change(lang, key, row, records, sources, audit, name, checkpoints, *, 
         require(row.get('owner', {}).get('status') == 'complete', 'missing typed owner: '+key)
     if record['metric'] == 'representation':
         require(audit and audit.get('review') != 'irmel', 'new value requires direct facet audit: '+key)
+        if lang == 'python' and record['kind'].startswith('enum'):
+            mel_facets.check_facets(record, audit['facets'], row['status'] == 'complete')
+            mel_python_enums.validate(
+                audit, mel_facets.facets(record), sources, row['status'] == 'complete', checkpoints,
+                require_header_scopes=not archived_python_enum_claim(sources, name, key, row, audit))
         if lang == 'rust' and record['repository'] in ('common', 'ir') and record['kind'].startswith('enum'):
             mel_facets.check_facets(record, audit['facets'], row['status'] == 'complete')
             mel_rust_enums.validate(audit, mel_facets.facets(record), sources, row['status'] == 'complete', checkpoints)

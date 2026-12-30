@@ -96,6 +96,28 @@ class PublicSurfaceTests(unittest.TestCase):
         for value in (*m.BufferFlag, *m.BufferImageLocation):
             self.assertIs(pickle.loads(pickle.dumps(value)), value)
 
+    def test_buffer_flag_membership_and_reconstruction(self):
+        self.assertIs(m.BufferFlag, ir.BufferFlag)
+        self.assertIs(m.BufferFlag, _buffer.BufferFlag)
+        expected = (m.BufferFlag.HOST, m.BufferFlag.GPU, m.BufferFlag.RDMA)
+        self.assertEqual(tuple(m.BufferFlag), expected)
+        self.assertEqual(tuple(m.BufferFlag.__members__), ("HOST", "GPU", "RDMA"))
+        for name, value, abi, member in zip(
+            ("HOST", "GPU", "RDMA"), (0, 1, 2),
+            (n.AMS_MEL_IR_BUFFER_HOST, n.AMS_MEL_IR_BUFFER_GPU, n.AMS_MEL_IR_BUFFER_RDMA),
+            expected, strict=True,
+        ):
+            with self.subTest(name=name):
+                self.assertEqual((member.name, member.value), (name, value))
+                self.assertEqual(value, abi)
+                self.assertIs(m.BufferFlag[name], member)
+                self.assertIs(m.BufferFlag(value), member)
+
+    def test_buffer_flag_rejects_unknown_values(self):
+        for value in (-1, 3, 0xFFFFFFFF, 1 << 32):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                m.BufferFlag(value)
+
     def test_buffer_info_is_an_immutable_validated_value(self):
         info = m.BufferInfo(UINT64_MAX, INT64_MIN, -42, INT64_MAX, False, m.BufferImageLocation.OUTSIDE_STORAGE)
         self.assertEqual(pickle.loads(pickle.dumps(info)), info)
