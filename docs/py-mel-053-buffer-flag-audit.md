@@ -226,3 +226,61 @@ predecessor's other two affected IDs. Removing the historical checkpoint
 instead left the successor with a missing predecessor. R2 changes only the
 controls and this note. All lineage, affected-ID, closure, and C ABI scope
 requirements remain unchanged.
+
+## R3 — Recovered corrections and focused qualification
+
+R3 recovered R1 `aafcf293e53a3663d4f72025755596c478f6ea3b` and R2
+`52087fb0311525562e40fcfcad423e1e9b9433c9`. The old R2 integration
+`21f598b7698f070cab92e13ac14e41b811064213` passed seven recorded gates, but
+its policy process was terminated during an OOM incident in a shared VS Code
+scope. Neither that run nor its resource-wait retry established a full pass.
+
+The focused R3 results belong to `eaa0ff9ec00d894846ace667715084d0f5430afe`
+(tree `ae6e755c8252a6b164a4cff03d2e34a09719fc9a`), against main
+`8f0678cfb14a7254f1e3f3ffa676890af0e569b1`. The compiled Debug test
+facade and mocks came from a checkout of that main tree, not the R4 tree.
+The focused run exited 0 (`/tmp/py-mel-053/r3/focused/`):
+
+- All 13 enum controls and both corrected historical checkpoint controls
+  passed. Omitted, unrelated equal-value, stale, and mis-mapped C ABI
+  evidence was rejected; the ownership and closure controls each reached
+  the intended rejection without breaking the historical graph.
+- All 126 focused tests passed (`test_ir_buffer`, `test_buffer_abi`,
+  `test_public_modules`, `test_import_identity`, `test_package_layout`,
+  `test_abi_ir`). Source and fixture integrity and clean-tree checks passed.
+- `MEL_BASE=<R3 main SHA> make -j1 qualify-mel-api-coverage` passed strict
+  coverage and history-aware delta. All ten generated reports were verified;
+  the whole-ledger comparison found only the `BufferFlag` promotion.
+
+The focused run took 143 s and peaked at 114,233,344 aggregate cgroup bytes,
+with no OOM events. It was not a full qualification run.
+
+## R4 — Hosted integration qualification
+
+**`LOCAL_FULL_QUALIFICATION_OMITTED_BY_USER_AUTHORIZATION`** for PR #388 only.
+The R3 full campaign and its waiting delivery service were stopped while
+queued, before any full checks ran. The plan and earlier results are retained.
+No local full policy campaign, native build/test or build-isolation campaign,
+Ada format/test campaign, Python full suite/package compilation, or Rust
+test/check/Clippy/format campaign was run for R4. Repository policy and hosted
+gates are unchanged; the applicable hosted checks must pass on the delivered
+revision and independent technical re-review is required.
+
+R4 merged main `405858e91b6a9f1fb12a8689199fc8768355d416` (tree
+`d9a640cc8e7d1878c63893e642699e658e7c9782`, PR #407) without conflicts.
+The integration before this note was `9a4a6a5ae23c4e4f8a75c77074ed13dbc531a02e`
+(tree `7bc6f0117980b5d98ce23662b549959d65d22e18`). Both diff comparisons
+were byte-identical: R3's task changes stayed intact, and #407's validators,
+source checkpoint, tests and mock-provider decomposition were preserved.
+
+Because #407 changed the source-checkpoint extractor, R4 ran the static
+`MEL_BASE=405858e91b6a9f1fb12a8689199fc8768355d416 make -j1 qualify-mel-api-coverage`
+check and generated the main reports separately with
+`make -j1 generate-mel-api-coverage`. Both exited 0. The official delta and
+an independent full-ledger comparison again found only Python `BufferFlag`:
+`unverified / not_established` → `complete / mock_profile`. Python IR complete
+representations rose from 13/117 to 14/117 and the Python all-domain pool from
+17/320 to 18/320. Both Scheduling classifications and facet mappings are
+unchanged; there are no unrelated classification, regression, denominator,
+exclusion, production runtime or public ABI changes. R4 did not rerun the R3
+runtime or targeted control tests. Hosted qualification remains separate.
