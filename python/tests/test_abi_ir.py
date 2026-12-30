@@ -210,6 +210,14 @@ class AbiTests(unittest.TestCase):
             _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
         self.assertIs(function.restype, ctypes.c_int32)
 
+    def test_selective_health_metadata_open_signature(self) -> None:
+        function = _native_ir.ams_mel_ir_health_metadata_open_v2
+        self.assertEqual(function.argtypes, [
+            _native.IrHealthHandle, ctypes.c_size_t, ctypes.c_uint32,
+            ctypes.POINTER(_native.IrHealthMetadataHandle),
+            _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
+        self.assertIs(function.restype, ctypes.c_int32)
+
     def test_lf_status_layout(self) -> None:
         view = _native.IrLfStatusV1
         self.assertEqual(ctypes.sizeof(view), 32)
@@ -1615,6 +1623,12 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
             _native.AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT,
             _native.AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER,
             _native.AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE,
+            _native.AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS,
+            _native.AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS,
+            _native.AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS,
+            _native.AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS,
+            _native.AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT,
+            _native.AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED,
             _native.AMS_MEL_IR_COMMAND_NOT_SET,
             _native.AMS_MEL_IR_COMMAND_RECEIVED,
             _native.AMS_MEL_IR_COMMAND_ACCEPTED,

@@ -1,0 +1,1083 @@
+{
+  "task": "irmel-ada-068",
+  "evidence": "docs/irmel-ada-068-selective-health-metadata.md",
+  "reason": "Selective registration of six already complete HealthStatus callback families; no semantic coverage promotion.",
+  "qualification": "Focused C and public Ada mock tests, raw cross-language ABI probes and pinned SDK-free GigE software-profile witness. No hardware, calibration, physical sensor health or general provider qualification.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "ada/src/ams-mel-ir-health_status-metadata.adb",
+      "unit": "ams.mel.ir.health_status.metadata.open",
+      "sha256": "7993a9e44690a2890d437ef2181d258a808a5f81ddef65cd5b472ca21da09544",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-health_status-metadata.ads",
+      "unit": "file",
+      "sha256": "e0a4ddcd6363e33a5bb4760f4f46127bd80d1227ffd23eff16f6e2bf3129944f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel_c_api.ads",
+      "unit": "ada-decl:ir_health_metadata_open_v2",
+      "sha256": "8309b4694c9ec78a47ddef0c6b681dfe0a6044675ce4eb3f13332d96c8fc8ac1",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_gige_health_metadata_example.adb",
+      "unit": "@context",
+      "sha256": "4cbe5b46ba52bdf58334311387c307b6712c2f7723230b8bf43e3d321c614314",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_gige_health_metadata_example.adb",
+      "unit": "ams_mel_ir_gige_health_metadata_example",
+      "sha256": "71cbd6249ff79fa7603f0c6add4710b507e91c8769ff14f07aca7b3d8fbf8de8",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_health_status_tests.adb",
+      "unit": "@context",
+      "sha256": "7cf60dd552f2769b419e3fd4058427dad5e0eee2da8da63254cf1e708ac1a928",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_health_status_tests.adb",
+      "unit": "ams_mel_ir_health_status_tests.check_selective",
+      "sha256": "7830606b0026f74136cdd0bf93155ff0490d4243a1d8a88f5ed96cbef2518bc5",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_health_status_tests.adb",
+      "unit": "ams_mel_ir_health_status_tests.check_selective_refusal",
+      "sha256": "2343dbe60b3c73b5898105811777924f807c78d540e4eb180cef01b08fbe7921",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_health_status_tests.adb",
+      "unit": "ams_mel_ir_health_status_tests.run",
+      "sha256": "e55248bbe84cc455251a9c4bd4cd24b63648eacbf7aff737c9a56534ebbd333b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/CMakeLists.txt",
+      "unit": "cmake.target.test_ir_health",
+      "sha256": "3a57a25c03018ba9fbdc817c7b0097610ce9a954a850badb9f34ed1800999860",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS",
+      "sha256": "2d4e717c2ad21080156a2a92970ba96b8ab0b060bb52ce72e0b8eab5441fdea3",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS",
+      "sha256": "0ca9d5b21eb5734219c6528a68eed60b1cd715f2557bc8a4a46280272d7a62f7",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS",
+      "sha256": "a88751c60375e55e4603a75f9780445cfc54b582a2667198f0ff15b891bd6caf",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED",
+      "sha256": "90ee81ec4199bbccb8d462322bebc98b4c3f34526b602fd5dad819820f35d862",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT",
+      "sha256": "2d66ce4bf310bd68c40d4060e8f6c2b02c8a127df007e220e283dd01285f5023",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS",
+      "sha256": "614126c591b7af5612420625873617370d76b048c630e2b8a58bff7fd660c8bb",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_health_metadata_open_v2",
+      "sha256": "cc2dc2e5ea962b5e55f4e69a59c98422bdf2ca95523f0d654d2b2832b049995c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/src/exports.map",
+      "unit": "file",
+      "sha256": "e198d6b1226509f4bef555598060d07847fd26161d231a780d3f8928f7a19fdc",
+      "predecessors": [
+        "irmel-ada-067"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "@context",
+      "sha256": "07f76b84760219ee085407481312be7d0a45ecc0dcb90544195716331973076e",
+      "predecessors": [
+        "irmel-ada-056e"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "ams_mel_ir_health_metadata_open",
+      "sha256": "7cf96c0f6ed1a0939a2b648ab830b982fc47e9ee2ac03e6f305d8cc4a1f0228d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "ams_mel_ir_health_metadata_open_v2",
+      "sha256": "baac2555b9e0bce086a4525ddf64f3cf48403bef1e1610bcd653be44cbbb15e6",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "namespace.callback",
+      "sha256": "d2285291191e018c24a8a5ce68a31eee86f19e0d935b13837c923c66979b6a24",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "namespace.open_health_metadata",
+      "sha256": "aa3e0429129786cbd86f6f38ed14c9f305bc85d57bd8defc77067f8bbf49e5ab",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_health.cpp",
+      "unit": "namespace.register_health_metadata",
+      "sha256": "2b7518b0f3b621c0dd9d85c9f89a2ff8fee821bb84ba1d9afb70608147887e66",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.MockCommonComms",
+      "sha256": "bd661a1763ee7b3756069d109ac711acc5d669154880c97f195b68923d9644bf",
+      "predecessors": [
+        "native-qa-008"
+      ],
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.MockHealthStatusChannel",
+      "sha256": "91ec6483feeba2b44cae896345af76018188a9bade325d7d9e446839d00d65b4",
+      "predecessors": [
+        "native-qa-008"
+      ],
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.common_metadata_scenario",
+      "sha256": "adb6aea3930cd686ba890828872cfbeecf0377dbe11aa2f3b4e3b78ad2e3a3cf",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "HealthStatusChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const NUC_TempData*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_health.c",
+      "unit": "@context",
+      "sha256": "4b8841418a811f8eb9b9e371192bc74001a9811e6cf6893c334dc7878f36c58d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_health.c",
+      "unit": "check_selected_value",
+      "sha256": "0a9205c9975c782926c05331e45438a0a7741c358156f2c2068c0ca114faaf22",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_health.c",
+      "unit": "main",
+      "sha256": "310233341582ca36409922c20e901037af539d2accecf8c963ad211be43a15aa",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_health.c",
+      "unit": "register_on_thread",
+      "sha256": "4e1017d59e359d58a995944e90d5989f9e73f1f6f5aa43c177dd19230143ac9f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_health.c",
+      "unit": "selection_log_is",
+      "sha256": "89e31cca95eb637c36fb43c48a60eaf9e77df04ebf7d927c78c8e9af56c9520b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_health.c",
+      "unit": "test_concurrent_registration",
+      "sha256": "5fdae1db0841d17f912f5dbfba1d6aa6a3b89498c5868f6763022ba1e6d58927",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_health.c",
+      "unit": "test_selection",
+      "sha256": "583d2216ec2b633949449d5501a1eb6cc8dc7318db238064343d64d79563d8b3",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_health.c",
+      "unit": "test_selective",
+      "sha256": "6fe3d4dc1ba05d6693417b1ae638f663118f96e28c1c2eb6e3a56ca31c144ef6",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_health.c",
+      "unit": "test_selective_failure",
+      "sha256": "337ec819d8e0f7e04738a056d7cee48b63c3cc7193e7fcfbc12a31d6bc52216e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS",
+      "sha256": "a432891b00be0a08dd894c485070c7464dfa48110032ff1a668b26c6c78070cd",
+      "dependencies": {
+        "ir.AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS": "d3ab9da25e10b1ef396f6c11d19ac78fbefa621943dfc67b617718a76099a1ec"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS",
+      "sha256": "ed27d1ad9cf26df0e392d3f97ac3958aaaaa297ec515e19aa2780922aebe6496",
+      "dependencies": {
+        "ir.AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS": "cf116c8875940803723cc5d7001483a07309ba8434fc1f99b28b2764d6d07a13"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS",
+      "sha256": "99e35667c87bdfc96993f7fa8fcb485288e4caaa7b2c18748f302b96c4911fc8",
+      "dependencies": {
+        "ir.AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS": "0d20122fd7456baab329a8259664d8d0b8a03e5f1e0c5356eaa61ff86dd32323"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED",
+      "sha256": "45f0dce395ebb29824aeeb51a58ec17723a7c45c0445ec9735d88f8ce9959da3",
+      "dependencies": {
+        "ir.AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED": "64110a8f507ba910447f5668d8101483f6523ae14b8c8ba79f486bac8b191970"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT",
+      "sha256": "4f438de9184d4b721079bb96c8674c631ba5a1f08a804a4fd214e8fa92171bdc",
+      "dependencies": {
+        "ir.AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT": "11f6be57dbe95a85d3faa61b0df1bf2e02a8f9bd4f0a22b25d9a965191360e64"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS",
+      "sha256": "f1b67e9eacc2e43db12a936b26e5b2cf7b01610bc339b30847d08c0a67a13217",
+      "dependencies": {
+        "ir.AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS": "8d87366b655b155bd9204c21fa99249fa648315c5bbd73de8bb79b7e867fcd66"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_health_metadata_open_v2",
+      "sha256": "8da5a542c478ba5c5926f96fac1a13ca41d67c1d9824c8037c63e4513fc40f60",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrHealthHandle": "08e0ef79df65634e7a0cb29b03a171bf1b653cf5a633cd6652e83a304a07ee41",
+        "ir.IrHealthMetadataHandle": "5c1690779e7adbdf62d3c73c3638dcf21f64010c44efae7d4c65d106b7d74974",
+        "ir.ams_mel_ir_health_metadata_open_v2": "233d1eac714a9cd1efa12e982e611c2734b93c2a34d2f69e71c751a03d8c3db7"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "main",
+      "sha256": "08de00e875f70ec33246a6ef0fcd95b3a680894ca1cc561f7f07fa34bbf71c3b",
+      "predecessors": [
+        "irmel-ada-067"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_ctypes_declarations_match_compiled_ir_header",
+      "sha256": "63f529f577f9e9c2db2964592a0650abb4442a59a04bfb791882673764c50547",
+      "predecessors": [
+        "irmel-ada-067"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_selective_health_metadata_open_signature",
+      "sha256": "3d9d2449791418893e84723ea1de00c7329b9a18a6d808f9185ba693b05a3afe",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS",
+      "sha256": "e1d52c0e42b37a6469688aa48cfe30a54b5b5f99f0125dfea05c7e895ae20fd4",
+      "dependencies": {
+        "AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS": "ec68929d67e60a8290db95c493ccdca2cf0f151b4f5b3b319ab74583ad43533a"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS",
+      "sha256": "e6182e1ad91140dac69256da46842f6985bb5f439297a7498cd8e15b10d30130",
+      "dependencies": {
+        "AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS": "800992a0e02a5f26ee358370788dccb6d717aad7550c3d23139d6dcb89098c2b"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS",
+      "sha256": "faea6ab3d200b2b9e6ea5a3ebdcc904ea2db3d15ba1bf9d073f3981f54861bed",
+      "dependencies": {
+        "AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS": "e84fdea991bc09c42d2d961918563603fe53007879963fa2133e1a3a6302be87"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED",
+      "sha256": "61f0b230bf021d514bc235f5e0902704b7b2f1863c154ca15586581fb9dcf524",
+      "dependencies": {
+        "AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED": "8004c3d4b4e1daefe230f0d285b41e4ae28e8033e3d8d6689270cc570ebf4ddc"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT",
+      "sha256": "b607b172a2da52d7190e615f1f333454c5be5679a4878358aac55750d0f7a0f1",
+      "dependencies": {
+        "AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT": "94090aea9121c709f47b3bec6b816da6c77693156edff4e9cb1a557104df38a0"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS",
+      "sha256": "55fb83c3bd3c31826af2f0961b8220b85a64bc89cf2b23857b4d0acdff24e9bb",
+      "dependencies": {
+        "AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS": "dea92b2ca07d9f8757a733c84271f3844535b430cd6276e8f7d49a686217b446"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_health_metadata_open_v2",
+      "sha256": "a797bc670952f4215a1e9c3419d59f59077ccf23504a30567b96dcdfa33ab23b",
+      "dependencies": {
+        "AmsMelIrHealth": "f7406e75a95b0b6748c91bcc1ba59cd9ddadfedc4c914fdb8b15afbdac932584",
+        "AmsMelIrHealthMetadata": "bdbaebb26bdaf6a8886aaca7a43a30082fc2c8b339cd240d78ab944df78a8e41",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_health_metadata_open_v2": "579bf4ae7c0022536087aee14f97d0659d05f741f561403ee0036b1779d026b2"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi.rs",
+      "unit": "file",
+      "sha256": "07e1e56d811127852e697db7bf42916ad7d6a0654624bd8619c2d489240d7a92",
+      "predecessors": [
+        "irmel-ada-067"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi_probe.c",
+      "unit": "file",
+      "sha256": "736fce118e46931cac874cab1b910b0147446558b4e2a490ff98bc386881733c",
+      "predecessors": [
+        "irmel-ada-067"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    }
+  ]
+}

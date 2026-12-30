@@ -258,3 +258,21 @@ Image (the widest buffer, control and callback dependencies, and active
 feature work). Recheck open work and name tied ownership before each move.
 This pilot reduces shared Git edit points, not compilation work: a change
 to the fragment still rebuilds the entire mock translation unit.
+
+## Integration with IRMEL-ADA-068 (PR #406)
+
+The previously qualified PR head `c945ad5fafa3a5e5a33641074f3bf17ce73abda8` was integrated with
+`8f0678cfb14a7254f1e3f3ffa676890af0e569b1` using a normal merge. The conflict in
+`native/tests/mock_provider.cpp` was resolved by extracting the updated
+HealthStatus/LFStatus region from that exact main revision, preserving the
+CommonComms changes outside the fragment. Expanding the include reproduces
+main's entire mock source byte-for-byte. The fragment is now 244 lines.
+
+The composable source parser was run against the inline main source and
+resolved split source: all 215 implementation checkpoints are identical.
+All three mock checkpoints in the merged IRMEL-ADA-068 record match both
+sources. The only changed digest is the existing MEL-PARALLEL-004
+`@mock-context` checkpoint; its recorded fingerprint and predecessor remain
+valid. No historical evidence was rewritten. The earlier qualification
+results above refer to their original revisions, not this integration;
+fresh hosted checks are required for the resolved revision.

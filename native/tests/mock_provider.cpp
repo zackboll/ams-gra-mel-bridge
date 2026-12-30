@@ -2281,7 +2281,7 @@ bool track_buffer_metadata(const std::string& scenario)
 }
 bool common_metadata_scenario(const std::string& scenario)
 {
-    return scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
+    return scenario == "health-selective-independent" || scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario.rfind("common-meta-", 0) == 0 || scenario == "registration020-ada" ||
            scenario == "registration020-scheduling-complete" ||
            track_buffer_metadata(scenario) || scenario == "stack-listener:rich";
 }
@@ -2328,7 +2328,7 @@ public:
             else publish(channel, 0xabcdef01U, 0xfedcba98U);
             record("common_comms_registration_callback_returned");
         }
-        if (scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario == "common-meta-sync" || scenario == "common-meta-partial" || scenario == "stack-listener:rich" ||
+        if (scenario == "health-selective-independent" || scenario == "registration020-lf46-buffer" || scenario == "registration020-los45-buffer" || scenario == "common-meta-sync" || scenario == "common-meta-partial" || scenario == "stack-listener:rich" ||
             scenario == "common-meta-throw") {
             irmel::ChannelCommsTestRep report{0xabcdef01U, 0xfedcba98U};
             (*installed)(channel, &report);

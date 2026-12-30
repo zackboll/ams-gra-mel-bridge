@@ -61,6 +61,8 @@ int main(void)
     ams_mel_status_t (*health_cap)(ams_mel_ir_health *, ams_mel_ir_channel_capability **, char *, size_t, size_t *) = ams_mel_ir_health_get_capabilities;
     ams_mel_status_t (*health_close)(ams_mel_ir_health **, char *, size_t, size_t *) = ams_mel_ir_health_close;
     ams_mel_status_t (*health_metadata_open)(ams_mel_ir_health *, size_t, ams_mel_ir_health_metadata **, char *, size_t, size_t *) = ams_mel_ir_health_metadata_open;
+    ams_mel_status_t (*health_metadata_open_v2)(ams_mel_ir_health *, size_t, uint32_t, ams_mel_ir_health_metadata **, char *, size_t, size_t *) = ams_mel_ir_health_metadata_open_v2;
+    (void)health_metadata_open_v2;
     ams_mel_status_t (*health_receive)(ams_mel_ir_health_metadata *, uint32_t, ams_mel_ir_health_metadata_event **, char *, size_t, size_t *) = ams_mel_ir_health_metadata_receive;
     ams_mel_status_t (*health_counters)(const ams_mel_ir_health_metadata *, ams_mel_ir_metadata_counters_v1 *, char *, size_t, size_t *) = ams_mel_ir_health_metadata_get_counters;
     ams_mel_status_t (*health_metadata_close)(ams_mel_ir_health_metadata **, char *, size_t, size_t *) = ams_mel_ir_health_metadata_close;
@@ -203,6 +205,9 @@ int main(void)
     VALUE(AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST); VALUE(AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT); VALUE(AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER); VALUE(AMS_MEL_IR_IMAGE_METADATA_NAVIGATION_RESPONSE); VALUE(AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN);
     VALUE(AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST); VALUE(AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT);
     VALUE(AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER); VALUE(AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE);
+    VALUE(AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS); VALUE(AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS);
+    VALUE(AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS); VALUE(AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS);
+    VALUE(AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT); VALUE(AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED);
     VALUE(AMS_MEL_IR_COMMAND_NOT_SET); VALUE(AMS_MEL_IR_COMMAND_RECEIVED); VALUE(AMS_MEL_IR_COMMAND_ACCEPTED); VALUE(AMS_MEL_IR_COMMAND_REJECTED); VALUE(AMS_MEL_IR_COMMAND_CANCELLED);
     VALUE(AMS_MEL_IR_CANNOT_COMPLY_NOT_SET);
     VALUE(AMS_MEL_IR_CANNOT_COMPLY_CONSTRAINT_ATTEMPTS);
