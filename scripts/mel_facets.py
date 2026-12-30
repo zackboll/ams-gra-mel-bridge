@@ -4,6 +4,7 @@ import re
 
 import check_ir_api_coverage as ir
 from mel_inventory import require, sha
+import mel_python_enums
 import mel_rust_enums
 
 STATES = {'represented', 'partial', 'not_represented', 'unverified', 'inaccessible_upstream', 'not_applicable'}
@@ -97,7 +98,7 @@ def outbound_projection(code, symbol, marshal, capture, dispatch):
         for n in ast.walk(functions[capture]))
 
 
-def binding_fields(lang, spec, sources, *, enum=False, dispatch=''):
+def binding_fields(lang, spec, sources, *, dispatch=''):
     path, symbol = spec['public'], spec['symbol']
     body = sources.read(path)
     code = sources.read(spec['conversion'])
@@ -107,14 +108,8 @@ def binding_fields(lang, spec, sources, *, enum=False, dispatch=''):
                     for p in (path, spec['conversion'])) and spec['test'].startswith('python/tests/test_') and
                 symbol in sources.python_exports(), 'unsafe Python type')
         classes = [cls for cls in ast.parse(body).body if isinstance(cls, ast.ClassDef) and cls.name == symbol]
-        if enum:
-            require(len(classes) == 1 and any(isinstance(base, ast.Name) and base.id == 'IntEnum'
-                                               for base in classes[0].bases), 'missing Python IntEnum: '+symbol)
-            fields = {target.id for node in classes[0].body if isinstance(node, ast.Assign)
-                      for target in node.targets if isinstance(target, ast.Name)}
-        else:
-            fields = {node.target.id for cls in classes for node in cls.body
-                      if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)}
+        fields = {node.target.id for cls in classes for node in cls.body
+                  if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)}
     else:
         require(lang == 'rust' and all(re.fullmatch(r'rust/ams-mel-(ir|rf|common)/src/[\w/]+\.rs', p)
                                        for p in (path, spec['conversion'])) and
@@ -124,7 +119,7 @@ def binding_fields(lang, spec, sources, *, enum=False, dispatch=''):
         fields = set(re.findall(r'\bpub\s+(\w+)\s*:', match[1]))
     conversion = re.search(r'\b'+re.escape(symbol)+r'\s*[{(]', code)
     if 'marshal' in spec:
-        require(lang == 'python' and not enum and dispatch, 'invalid outbound value audit: '+symbol)
+        require(lang == 'python' and dispatch, 'invalid outbound value audit: '+symbol)
         conversion = outbound_projection(code, symbol, spec['marshal'], spec['capture'], dispatch)
     require(fields and conversion and
             re.search(r'\b'+re.escape(spec['probe'])+r'\b', test), 'conversion or test: '+symbol)
@@ -201,10 +196,7 @@ def validate(lang, rows, records, legacy, audits, sources):
                 mel_rust_enums.validate(spec, facets(t), sources, complete)
                 continue
             if lang == 'python' and t['kind'].startswith('enum'):
-                fields = binding_fields(lang, spec, sources, enum=True)
-                targets = [f['target'] for f in spec['facets'].values() if f['state'] == 'represented']
-                require(set(targets) <= fields and len(set(targets)) == len(targets) and
-                        (not complete or set(targets) == fields), 'incomplete public enum: '+key)
+                mel_python_enums.validate(spec, facets(t), sources, complete)
                 continue
             dispatch = sources.read(rows[op]['dispatch']) if 'marshal' in spec and not spec.get('pure') else ''
             fields = binding_fields(lang, spec, sources, dispatch=dispatch)

@@ -308,33 +308,58 @@ class Records(unittest.TestCase):
 
     def test_prioritized_task_requires_scoped_python_evidence(self):
         tasks = changes.read(ROOT / changes.CHANGES)
-        record = tasks['mel-coverage-002-python-prioritized-audit']
-        for unit, diagnostic in (
-                ('decl:ir.IrPrioritizedTrackListCmdV1', 'missing Python ABI declaration scopes'),
-                ('export:SchedulingPrioritizedTrackListCommand', 'missing canonical Python export scope')):
-            with self.subTest(unit=unit):
-                proposal = dict(record, sources=[entry for entry in record['sources'] if entry['unit'] != unit])
-                self.assertEqual(len(proposal['sources']), len(record['sources']) - 1)
+        decisions, checks = changes.resolve(tasks, self.records, ROOT)
+        key = 'ir:type:ams::iface::irmel::PrioritizedTrackListCmd'
+        owner, decision, owned, historical = decisions['python', key]
+        self.assertFalse(historical)
+        sources = evidence.Sources(ROOT)
+
+        def verify(checkpoints):
+            evidence.check_change('python', key, decision['proposed'], self.records, sources,
+                                  decision['audit'], owner, checkpoints)
+
+        verify(owned)
+        for scope, diagnostic in (
+                (('python/ams_mel/_native_ir.py', 'decl:ir.IrPrioritizedTrackListCmdV1'),
+                 r'missing Python ABI declaration scopes: .*\bir\.IrPrioritizedTrackListCmdV1\b'),
+                (('python/ams_mel/ir.py', 'export:SchedulingPrioritizedTrackListCommand'),
+                 r'missing canonical Python export scope: .*#export:SchedulingPrioritizedTrackListCommand$')):
+            with self.subTest(scope=scope):
+                # Ownership is separate from the live checkpoint graph. A
+                # globally reviewed declaration cannot substitute for the
+                # declaration attested by this decision.
+                self.assertIn(scope, checks)
+                self.assertIn(scope, owned)
                 with self.assertRaisesRegex(ir.Invalid, diagnostic):
-                    self.project(tasks | {record['task']: proposal})
+                    verify(owned - {scope})
 
     def test_prioritized_task_rejects_incomplete_declaration_closures(self):
-        # Recompute the digest after omitting a transitive dependency so the
-        # test exercises verification against source, not just JSON shape.
         tasks = changes.read(ROOT / changes.CHANGES)
-        record = tasks['mel-coverage-002-python-prioritized-audit']
-        for unit, dependency, digest, diagnostic in (
-                ('decl:ir.IrPrioritizedTrackListCmdV1', 'ir.IrTrackDataV1', python_abi.digest,
+        for path, unit, dependency, digest, diagnostic in (
+                ('python/ams_mel/_native_ir.py', 'decl:ir.IrPrioritizedTrackListCmdV1',
+                 'ir.IrTrackDataV1', python_abi.digest,
                  'Python ctypes declaration or dependencies require review'),
-                (ABI+'ams_mel_ir_health_lf_status_open', 'AmsMelIrLfStatusMetadata', rust_abi_digest,
+                (SYS, ABI+'ams_mel_ir_health_lf_status_open', 'AmsMelIrLfStatusMetadata', rust_abi_digest,
                  'Rust ABI declaration or dependencies require review')):
             with self.subTest(unit=unit):
-                proposal = copy.deepcopy(record)
-                entry, = (entry for entry in proposal['sources'] if entry['unit'] == unit)
+                scope = path, unit
+                nodes = {name: entry for name, record in tasks.items() for entry in record['sources']
+                         if (entry['path'], entry['unit']) == scope}
+                _, tips = changes.lineage(scope, nodes)
+                self.assertTrue(tips)
+                # Add a source-only successor of every live tip, retaining
+                # all affected IDs from the current declaration lineage.
+                entry = dict(copy.deepcopy(self.current_scopes[scope]), path=path, unit=unit,
+                             predecessors=sorted(tips),
+                             affected=sorted({key for node in nodes.values() for key in node['affected']}))
                 del entry['dependencies'][dependency]
                 entry['sha256'] = digest(sorted(entry['dependencies'].items()))
-                with self.assertRaisesRegex(ir.Invalid, diagnostic):
-                    self.project(tasks | {record['task']: proposal})
+                proposal = task('incomplete-declaration-closure', self.python, 'python')
+                proposal.update(changes=[], sources=[entry])
+                decisions, checks = changes.resolve(tasks | {proposal['task']: proposal}, self.records, ROOT)
+                self.assertEqual(checks[scope], {key: entry[key] for key in ('sha256', 'dependencies')})
+                with self.assertRaisesRegex(ir.Invalid, diagnostic+': '+re.escape(unit)+'$'):
+                    evidence.classifications(ROOT, self.records, self.legacy, decisions, checks)
 
     def test_rf_version_raw_decision_requires_its_own_rust_declaration(self):
         # A second attestation in this Python proposal is not a substitute
