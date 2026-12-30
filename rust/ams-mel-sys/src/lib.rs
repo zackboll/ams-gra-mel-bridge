@@ -723,6 +723,12 @@ pub const AMS_MEL_IR_HEALTH_METADATA_SUBSYSTEM_STATUS: u32 = 3;
 pub const AMS_MEL_IR_HEALTH_METADATA_DISCRETE_STATUS: u32 = 4;
 pub const AMS_MEL_IR_HEALTH_METADATA_SECURITY_AUDIT: u32 = 5;
 pub const AMS_MEL_IR_HEALTH_METADATA_MFA_STATUS_DETAILED: u32 = 6;
+pub const AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS: u32 = 1;
+pub const AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS: u32 = 2;
+pub const AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS: u32 = 4;
+pub const AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS: u32 = 8;
+pub const AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT: u32 = 16;
+pub const AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED: u32 = 32;
 pub const AMS_MEL_IR_COMMAND_NOT_SET: u32 = 0;
 pub const AMS_MEL_IR_COMMAND_RECEIVED: u32 = 1;
 pub const AMS_MEL_IR_COMMAND_ACCEPTED: u32 = 2;
@@ -1020,6 +1026,10 @@ pub struct AmsMelIrC2MetadataEventV1 {
     pub channel_comms_test: AmsMelIrChannelCommsTestReportV1,
 }
 pub const AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST: u32 = 1;
+pub const AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST: u32 = 1;
+pub const AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT: u32 = 2;
+pub const AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER: u32 = 4;
+pub const AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE: u32 = 8;
 pub const AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT: u32 = 2;
 pub const AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER: u32 = 3;
 pub const AMS_MEL_IR_IMAGE_METADATA_NAVIGATION_RESPONSE: u32 = 4;
@@ -3532,6 +3542,15 @@ extern "C" {
         diagnostic_capacity: usize,
         diagnostic_required: *mut usize,
     ) -> AmsMelStatus;
+    pub fn ams_mel_ir_image_metadata_open_v2(
+        stream: *mut AmsMelIrStream,
+        queue_capacity: usize,
+        selection: u32,
+        out: *mut *mut AmsMelIrImageMetadata,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
     pub fn ams_mel_ir_image_metadata_receive(
         metadata: *mut AmsMelIrImageMetadata,
         timeout_ms: u32,
@@ -3909,6 +3928,15 @@ extern "C" {
     pub fn ams_mel_ir_health_metadata_open(
         health: *mut AmsMelIrHealth,
         queue_capacity: usize,
+        out: *mut *mut AmsMelIrHealthMetadata,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_health_metadata_open_v2(
+        health: *mut AmsMelIrHealth,
+        queue_capacity: usize,
+        selection: u32,
         out: *mut *mut AmsMelIrHealthMetadata,
         diagnostic: *mut c_char,
         diagnostic_capacity: usize,

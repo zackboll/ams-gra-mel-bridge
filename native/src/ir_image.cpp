@@ -184,8 +184,13 @@ void image_metadata_stream_stopped(const std::shared_ptr<ImageMetadataState>& st
     }
 }
 
-extern "C" ams_mel_status_t ams_mel_ir_image_metadata_open(
-    ams_mel_ir_stream *stream, std::size_t queue_capacity,
+namespace {
+constexpr std::uint32_t all_image_metadata = AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST |
+    AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT | AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER |
+    AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE;
+
+ams_mel_status_t open_image_metadata(
+    ams_mel_ir_stream *stream, std::size_t queue_capacity, std::uint32_t selection,
     ams_mel_ir_image_metadata **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
@@ -193,6 +198,10 @@ extern "C" ams_mel_status_t ams_mel_ir_image_metadata_open(
     diagnostic("", out, capacity, required);
     if (!stream || !stream->state || !queue_capacity || !output || *output || (!out && capacity))
         return AMS_MEL_INVALID_ARGUMENT;
+    if (!selection || (selection & ~all_image_metadata)) {
+        diagnostic("Invalid Image metadata selection", out, capacity, required);
+        return AMS_MEL_INVALID_ARGUMENT;
+    }
     std::shared_ptr<ImageMetadataState> state;
     try {
         std::shared_ptr<irmel::ImageChannel> channel;
@@ -200,43 +209,39 @@ extern "C" ams_mel_status_t ams_mel_ir_image_metadata_open(
         state->capacity = queue_capacity;
         if (!claim_image_metadata(*stream->state, state, channel))
             return AMS_MEL_INVALID_ARGUMENT;
-        const auto bad_pixels = channel->registerMetadataCallback(
-            [state](irmel::Channel&, const irmel::BadPixelList *const value) { state->bad_pixels(value); });
-        if (bad_pixels != irmel::Return::Success) {
+        const auto refused = [&](std::string_view message) {
             std::lock_guard lock{state->mutex};
             state->lifecycle = MetadataLifecycle::Inactive;
-            diagnostic("BadPixelList callback registration failed", out, capacity, required);
+            diagnostic(message, out, capacity, required);
             return AMS_MEL_PROVIDER_FAILED;
+        };
+        if (selection & AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST) {
+            if (channel->registerMetadataCallback(
+                    [state](irmel::Channel&, const irmel::BadPixelList *const value) {
+                        state->bad_pixels(value);
+                    }) != irmel::Return::Success)
+                return refused("BadPixelList callback registration failed");
         }
-        const auto report = channel->registerMetadataCallback(
-            [state](irmel::Channel&, const irmel::LineOfSightReport *const value) {
-                state->line_of_sight_report(value);
-            });
-        if (report != irmel::Return::Success) {
-            std::lock_guard lock{state->mutex};
-            state->lifecycle = MetadataLifecycle::Inactive;
-            diagnostic("LineOfSightReport callback registration failed", out, capacity, required);
-            return AMS_MEL_PROVIDER_FAILED;
+        if (selection & AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT) {
+            if (channel->registerMetadataCallback(
+                    [state](irmel::Channel&, const irmel::LineOfSightReport *const value) {
+                        state->line_of_sight_report(value);
+                    }) != irmel::Return::Success)
+                return refused("LineOfSightReport callback registration failed");
         }
-        const auto euler_callback = channel->registerMetadataCallback(
-            [state](irmel::Channel&, const irmel::LineOfSightEuler *const value) {
-                state->line_of_sight_euler(value);
-            });
-        if (euler_callback != irmel::Return::Success) {
-            std::lock_guard lock{state->mutex};
-            state->lifecycle = MetadataLifecycle::Inactive;
-            diagnostic("LineOfSightEuler callback registration failed", out, capacity, required);
-            return AMS_MEL_PROVIDER_FAILED;
+        if (selection & AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER) {
+            if (channel->registerMetadataCallback(
+                    [state](irmel::Channel&, const irmel::LineOfSightEuler *const value) {
+                        state->line_of_sight_euler(value);
+                    }) != irmel::Return::Success)
+                return refused("LineOfSightEuler callback registration failed");
         }
-        const auto navigation_response = channel->registerMetadataCallback(
-            [state](irmel::Channel&, const irmel::NavigationReportResp *const value) {
-                state->navigation_response(value);
-            });
-        if (navigation_response != irmel::Return::Success) {
-            std::lock_guard lock{state->mutex};
-            state->lifecycle = MetadataLifecycle::Inactive;
-            diagnostic("NavigationReportResp callback registration failed", out, capacity, required);
-            return AMS_MEL_PROVIDER_FAILED;
+        if (selection & AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE) {
+            if (channel->registerMetadataCallback(
+                    [state](irmel::Channel&, const irmel::NavigationReportResp *const value) {
+                        state->navigation_response(value);
+                    }) != irmel::Return::Success)
+                return refused("NavigationReportResp callback registration failed");
         }
         auto owner = std::make_unique<ams_mel_ir_image_metadata>();
         owner->state = std::move(state);
@@ -254,6 +259,23 @@ extern "C" ams_mel_status_t ams_mel_ir_image_metadata_open(
         diagnostic("Image metadata callback registration exception", out, capacity, required);
         return AMS_MEL_PROVIDER_EXCEPTION;
     }
+}
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_ir_image_metadata_open(
+    ams_mel_ir_stream *stream, std::size_t queue_capacity,
+    ams_mel_ir_image_metadata **output, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    return open_image_metadata(stream, queue_capacity, all_image_metadata, output, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_image_metadata_open_v2(
+    ams_mel_ir_stream *stream, std::size_t queue_capacity, std::uint32_t selection,
+    ams_mel_ir_image_metadata **output, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    return open_image_metadata(stream, queue_capacity, selection, output, out, capacity, required);
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_image_metadata_receive(

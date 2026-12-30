@@ -118,6 +118,7 @@ AMS_MEL_0.1 {
         ams_mel_ir_image_checkout_lease_finalize_v1;
         ams_mel_ir_stream_get_counters;
         ams_mel_ir_image_metadata_open;
+    ams_mel_ir_image_metadata_open_v2;
         ams_mel_ir_image_checkout_lease_close_v1;
         ams_mel_ir_image_metadata_receive;
         ams_mel_ir_image_metadata_get_counters;
@@ -162,6 +163,7 @@ AMS_MEL_0.1 {
         ams_mel_ir_health_get_capabilities;
         ams_mel_ir_health_close;
         ams_mel_ir_health_metadata_open;
+        ams_mel_ir_health_metadata_open_v2;
         ams_mel_ir_health_metadata_receive;
         ams_mel_ir_health_metadata_get_counters;
         ams_mel_ir_health_metadata_close;
