@@ -113,8 +113,10 @@ in the existing shutdown wrapper registry; no exit-fence policy changed.
 | `python3 -B -m unittest discover -s python/tests -p 'test_abi*.py' -v` against the production facade | 101/101 passed. |
 | `cargo test --manifest-path rust/Cargo.toml -p ams-mel-sys` against the production facade | 75/75 passed, including the compiled C11 ABI probe; workspace format check passed. |
 | Tests-disabled `nm -D --defined-only` and `readelf -d`, exact main and feature | Only the one new versioned function; SONAME unchanged. |
+| `make test-ada` runtime regressions; `gprbuild -p -P docs/examples/ams_mel_doc_examples.gpr track_metadata.adb` and `python3 -B docs/tools/run_examples.py track-metadata --no-build` | The Track runtime suite passed all four kinds and all 15 masks. The compiled public example passed its mock case against the production facade. |
 | `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed`; GNATdoc 26.0.0 public HTML generation | Passed; existing unrelated GNATdoc warnings remain, none on the new selection or overload. |
-| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed against exact main; all semantic and qualification delta counters zero. |
+| `MEL_BASE=origin/main MEL_POLICY_WORKERS=2 make plan-local-qualification`; `python3 -B scripts/check_mel_api_coverage.py`; `MEL_BASE=origin/main make check-mel-api-coverage-delta` | The planner selected `full`. Current-tree evidence and the exact-main history-aware delta passed; all semantic and qualification delta counters are zero. |
+| `make test-docs-ci`; focused shutdown qualification and Rust ABI policy unittests | Passed. |
 
 The ASan/UBSan failures were `admission_retention_1_allocation` and
 `admission_retention_1_worker-launch` (6,114 bytes in 27 allocations each),
