@@ -109,14 +109,23 @@ skips: 217 passed, including all seven new cases, and these two failed:
 - `comms_metadata_scheduling_scheduling-deferred-detach`
 
 Both reported a finished completion thread that had not been joined at process
-exit. A targeted rerun on the candidate reproduced both. The shared test
+exit. The same two tests reproduced both reports on the candidate and on an
+independently built Clang 19 TSan checkout of exact main. The shared test
 shutdown wrapper accepts a verified retained-provider timeout, but the observed
-worker is not necessarily joined when that timeout is reported. An exact-main
-TSan reproduction is a separate diagnostic run, not a waiver. The integrated
-TSan gate remains failed (`tsan-407.log`, `tsan-407-candidate-repro.log`);
-the full planner-selected campaign is tracked by `qualification-407.log` and
+worker is not necessarily joined when that timeout is reported. None of these
+runs is a waiver: the integrated TSan gate remains failed (`tsan-407.log`,
+`tsan-407-candidate-repro.log`, `tsan-407-baseline-repro.log`). The full
+planner-selected campaign is tracked by `qualification-407.log` and
 `qualification-407.complete`. This task does not change shutdown or retained
-graph semantics to avoid the sanitizer report.
+graph semantics to avoid the sanitizer report. No PR was opened while the gate
+was failed.
+
+Compiled public Ada examples passed 13 run cases across nine programs using
+the production facade. The Ada smoke executable passed after building all GPR
+project mains. The first two ad hoc smoke runs passed the C2 metadata
+suite but did not build all helper mains dispatched by the smoke executable:
+the first stopped at a Scheduling helper, the second at an RF helper. Those
+are incomplete smoke runs, not full Ada qualification.
 
 Initial compilation found a mock logger
 argument type mismatch and a missing Ada operator visibility clause. The first
