@@ -135,3 +135,75 @@ exit-wait assertion, rather than depending on whether the worker wins a race
 with a final nonblocking reap. The wrapper subprocess controls separately
 require its bounded retained path and reject a worker timeout, unexpected
 success, and hard shutdown errors.
+
+## Qualification evidence
+
+The reviewed specification came from merged PR #409. The isolated corrective
+worktree started at `6ef77a44787da725cfeb0bef22cac6cef5d9fa86` (tree
+`f6f7c2e6459498c21836de87e0c2c8713f76181a`). The native and evidence inputs
+for the corrected-source campaigns are `dcf628774c4f7a15bb99e750e033a704c0a6984e`
+(tree `328883e54b4a1783858d90967c3f1fd1be4e4c2d`, native subtree
+`6eba6b4eaf32a0445c85471a22a15704a47dcd58`). The C2 suite includes the seven
+selective metadata cases from that already-merged PR; no feature PR was
+cherry-picked. All results are local mock-provider evidence only.
+
+- **Untouched baseline:** `405858e91b6a9f1fb12a8689199fc8768355d416`
+  (tree `d9a640cc8e7d1878c63893e642699e658e7c9782`); the documented Clang 19
+  TSan command exited 8. C2 passed 34 invocations before failing on 35;
+  Scheduling passed 10 before failing on 11. Both failures reported a
+  finished worker and the expected retained-loader diagnostic. These
+  counts describe this run, not a measured failure probability.
+- **First candidate, `61838046552a269a4ca606ea17524201b80aa466`:** Release
+  and TSan each passed 524/532 focused cases; the eight RF `*-never-ready`
+  cases timed out under the stricter wrapper. All original C2 and Scheduling
+  selections passed once. The first launcher attempt did not execute the
+  repeat gate (shell error); neither that attempt nor the superseded full
+  planner campaign is counted as qualified. The strict-current preflight
+  also caught an initial C++ evidence-unit extraction issue; keeping the
+  existing template signature and adding a separate test-only launcher
+  preserved the original unit.
+- **Deterministic negative control:** compile the new C11 production probe
+  against the unchanged tests-off Release library from integrated main.
+  Both default and forced `pidfd_open` EINVAL runs exit 2 at the assertion
+  that shutdown must reach the exit wait. The pulse is the pthread-key
+  barrier, not a sleep or an exit-time leak. On the first candidate it
+  instead witnessed `pidfd/tryjoin` and `clockjoin` each joining exactly
+  once; both Release production selections passed 25/25.
+
+### Clang 19 TSan limitation
+
+Linux `6.12.122+deb13-amd64` supports the normal thread-pidfd path. The
+established NATIVE-QA-012 `nopidfd 22` launcher forces EINVAL for the
+fallback; this does not change the compiled facade. With Clang 19.1.7 and
+`TSAN_OPTIONS=halt_on_error=1`, the standalone NATIVE-QA-007 join control
+reports `status=0` for `pthread_join`, `pthread_tryjoin_np`, and
+`pthread_clockjoin_np`. The first two exit 0; the timed join exits 66 with a
+finished-thread report. The deterministic forced-fallback control likewise
+records a successful join and no worker on subsequent polls before TSan
+reports a thread leak. This is the known timed-join accounting limitation,
+not the original unjoined-worker defect. Forced-fallback TSan failures are
+reported as failures, with no suppression or leak-check override.
+
+### Logs and scope
+
+The durable local evidence root is `/home/zboll/git/ams-native-qa-013-qa`.
+It retains the original `baseline-tsan.log` and repeat JUnit, first
+attempts, corrected profile logs, CTest inventories and JUnit reports,
+production join witnesses, Git identities, and explicit exit markers.
+The focused launcher uses two build/test jobs per tree and no sanitizer
+suppressions. Leak detection remains enabled for Clang ASan/UBSan
+(`ASAN_OPTIONS=detect_leaks=1:halt_on_error=1`;
+`UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`).
+
+`python3 -B scripts/check_mel_api_coverage.py` and the official historical
+`MEL_BASE=origin/main make -j1 check-mel-api-coverage-delta` both exited 0
+on the corrected source. The delta contains no declaration or semantic
+events across 56 groups: all six regression/policy counters are zero. The
+proposed ledger SHA-256 is
+`bd29d93cfab5a9ff36c30e2d3319fc6b9a0a066bfb725ce648649322fde2f976`.
+
+The task-owned source-only record preserves the live `native-qa-007`,
+`native-qa-010a` and `irmel-ada-069` checkpoint predecessors. It does not
+change any coverage decision. Installed headers and the production version
+script are byte-identical to integrated main; no provider, upstream MEL
+header or language API changed.
