@@ -151,3 +151,19 @@ are refreshed. The original coverage classifications and the incomplete
 nested Common `UCI_ID` audit are unchanged. The PR qualification ledger records
 the final integration, manifests and hosted status separately from the historical
 evidence above.
+
+The planner-selected Rust profile on that integration passed (exit 0): 1,683
+native tests, including 137 focused Stacked/Image cases, and 1,258 Rust entries
+with 22 ignored. The standalone IR and MEL controls passed (103 IR tests and
+two 76-test MEL shards); pinned documentation built and verified separately.
+
+Main then advanced to `405858e91b6a9f1fb12a8689199fc8768355d416` (#407). Its
+HealthStatus mock extraction changes the test source layout and the coverage
+extractor, not production sources or the compiled mock's source semantics:
+inlining the literal fragment reconstructs the previous mock byte-for-byte
+(SHA-256 `dd7f075fcd1d39a3e352f377c8d7ad34344a3743ea7883296904c2f4c275b4bf`). The
+new mock and fragment blobs are `b19f214c807052dd3b124eea55e7308c9d75986f`
+and `3c906e30514a63dc062edd9504293d044dbd77e7`. The merged source-only evidence
+record is preserved; RUST-IR-058 needed no further declaration changes. The
+refresh requalifies the affected mock, evidence tooling, exact-base reports
+and documentation, not the unchanged production compiler/sanitizer matrices.
