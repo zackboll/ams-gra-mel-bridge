@@ -4,6 +4,206 @@ use super::*;
 use std::cell::Cell;
 
 #[test]
+fn stacked_header_boundary_closes_once_and_rejects_contradictions() {
+    let token = ptr::dangling_mut::<sys::AmsMelIrStackHeader>();
+    for (status, publish, good_diagnostic, view_error, close_status, consume, expected) in [
+        (0, true, true, false, 0, true, None),
+        (
+            0,
+            true,
+            false,
+            false,
+            0,
+            true,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (0, true, true, true, 0, true, Some(ErrorKind::InvalidUtf8)),
+        (
+            0,
+            true,
+            true,
+            true,
+            sys::AMS_MEL_INTERNAL_ERROR,
+            false,
+            Some(ErrorKind::InvalidUtf8),
+        ),
+        (
+            0,
+            true,
+            true,
+            false,
+            sys::AMS_MEL_INTERNAL_ERROR,
+            true,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (
+            0,
+            true,
+            true,
+            false,
+            0,
+            false,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (
+            0,
+            false,
+            true,
+            false,
+            0,
+            true,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (
+            sys::AMS_MEL_TIMEOUT,
+            true,
+            true,
+            false,
+            0,
+            true,
+            Some(ErrorKind::ProtocolInconsistency),
+        ),
+        (
+            sys::AMS_MEL_TIMEOUT,
+            false,
+            true,
+            false,
+            0,
+            true,
+            Some(ErrorKind::Timeout),
+        ),
+    ] {
+        let closed = Cell::new(0);
+        let copies = Cell::new(0);
+        let result = receive_header_with(
+            |out, diagnostic, _, required| {
+                // SAFETY: all slots are writable; the token never reaches native code.
+                unsafe {
+                    assert!((*out).is_null());
+                    *out = if publish { token } else { ptr::null_mut() };
+                    *diagnostic = 0;
+                    *required = usize::from(good_diagnostic);
+                }
+                status
+            },
+            |handle| {
+                assert_eq!(handle.as_ptr(), token);
+                assert_eq!(closed.get(), 0);
+                copies.set(copies.get() + 1);
+                let mut raw = boundary_header();
+                if view_error {
+                    raw.activity_id.descriptive_label = label(&[0xff]);
+                }
+                convert_header(&raw)
+            },
+            |out| {
+                assert_eq!(*out, token);
+                closed.set(closed.get() + 1);
+                if consume {
+                    *out = ptr::null_mut();
+                }
+                close_status
+            },
+        );
+        let owns_snapshot = status == sys::AMS_MEL_OK && publish;
+        assert_eq!(closed.get(), usize::from(owns_snapshot));
+        assert_eq!(copies.get(), usize::from(owns_snapshot && good_diagnostic));
+        match expected {
+            Some(kind) => assert_eq!(*result.unwrap_err().kind(), kind),
+            None => assert_eq!(result.unwrap().width, u32::MAX),
+        }
+    }
+}
+
+fn label(bytes: &'static [u8]) -> sys::AmsMelStringViewV1 {
+    sys::AmsMelStringViewV1 {
+        data: bytes.as_ptr().cast(),
+        size: bytes.len(),
+    }
+}
+
+fn boundary_header() -> sys::AmsMelIrStackHeaderV1 {
+    sys::AmsMelIrStackHeaderV1 {
+        capability_id: sys::AmsMelUciIdV1 {
+            uuid: [0xa5; 16],
+            descriptive_label: label("cap-μ".as_bytes()),
+        },
+        activity_id: sys::AmsMelUciIdV1 {
+            uuid: [0xf0; 16],
+            descriptive_label: label("活動".as_bytes()),
+        },
+        stack_id: u32::MAX,
+        packed_pixels_size: 0,
+        width: u32::MAX,
+        height: 0x8001_0000,
+        dead_pixel_mask: u32::MAX,
+        platform_id: u16::MAX,
+        stack_depth: 0,
+        txa_fom: u8::MAX,
+        bit_depth: 0,
+        pixel_depth: 0x80,
+    }
+}
+
+#[test]
+fn stacked_header_copies_wide_fields_and_validates_both_spans() {
+    let mut raw = boundary_header();
+    assert_eq!(
+        convert_header(&raw).unwrap(),
+        StackFrameHeader {
+            capability_id: UciId::new([0xa5; 16], "cap-μ").unwrap(),
+            activity_id: UciId::new([0xf0; 16], "活動").unwrap(),
+            stack_id: u32::MAX,
+            packed_pixels_size: 0,
+            width: u32::MAX,
+            height: 0x8001_0000,
+            dead_pixel_mask: u32::MAX,
+            platform_id: u16::MAX,
+            stack_depth: 0,
+            txa_fom: u8::MAX,
+            bit_depth: 0,
+            pixel_depth: 0x80,
+        }
+    );
+    for use_activity in [false, true] {
+        for (span, kind) in [
+            (
+                sys::AmsMelStringViewV1 {
+                    data: ptr::null(),
+                    size: 1,
+                },
+                ErrorKind::ProtocolInconsistency,
+            ),
+            (
+                sys::AmsMelStringViewV1 {
+                    data: b"x".as_ptr().cast(),
+                    size: usize::MAX,
+                },
+                ErrorKind::ProtocolInconsistency,
+            ),
+            (
+                sys::AmsMelStringViewV1 {
+                    data: ptr::without_provenance(usize::MAX),
+                    size: 2,
+                },
+                ErrorKind::ProtocolInconsistency,
+            ),
+            (label(b"x\0y"), ErrorKind::ProtocolInconsistency),
+            (label(b"\xff"), ErrorKind::InvalidUtf8),
+        ] {
+            raw = boundary_header();
+            let id = if use_activity {
+                &mut raw.activity_id
+            } else {
+                &mut raw.capability_id
+            };
+            id.descriptive_label = span;
+            assert_eq!(*convert_header(&raw).unwrap_err().kind(), kind);
+        }
+    }
+}
+
+#[test]
 fn close_retained_consumed_and_malformed_outputs_are_authoritative() {
     for retained in [true, false] {
         for malformed in [true, false] {
