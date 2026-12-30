@@ -239,7 +239,7 @@
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
-      "sha256": "73154ea8ab94a3810dd532ff8e7238afddd47a57eb040c4398f21a6d90a7eb02"
+      "sha256": "9fceab3dabdc925ce96de709ef776400b243ed6062003864e23dfb3d019a9f1b"
     },
     {
       "path": "rust/ams-mel-ir/src/ir_stacked.rs",
@@ -345,22 +345,16 @@
         "baseline"
       ],
       "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
-      "sha256": "7cbf147c765b8211825b7d5acab000caefe801513b0075f07eed0ac0ee06fc80"
-    },
-    {
-      "path": "rust/ams-mel-ir/src/ir_stacked.rs",
-      "unit": "impl StackedChannel.live_for_release_observer",
-      "predecessors": [
-        "baseline"
-      ],
-      "affected": [
-        "ir:operation:ams::iface::irmel::Buffer::release()",
-        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)"
-      ],
-      "sha256": "b66cb55209c4ace7a314e2276e709b75f0086ea91e22f1e71281cd91e4a1740e"
+      "sha256": "b2b64e89963543c90753da340f6e52756c13b6f7db8809812a91542f21b62778"
     },
     {
       "path": "rust/ams-mel-ir/src/ir_stacked.rs",
@@ -372,7 +366,7 @@
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
-      "sha256": "f14620f33bbe6e5a8351212bf12437a007373abec7e585437e968b38f0a6f406"
+      "sha256": "ef52c63980335662fcff8fb1b4c3b1f6fa12d94e2df53743afe4369b699d12e2"
     },
     {
       "path": "rust/ams-mel-ir/src/ir_stacked.rs",
@@ -499,7 +493,7 @@
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()"
       ],
-      "sha256": "cdda1676a3897b9cf683dcff3d295b2674090b906f9782553df45cb9925a6190"
+      "sha256": "1d51e68b52284c043f165fad37141340bf6436253d223191b0c67560022312cc"
     },
     {
       "path": "rust/ams-mel-ir/src/ir_stacked_release.rs",
@@ -1441,6 +1435,20 @@
     },
     {
       "path": "rust/ams-mel/tests/ir_stacked_headers.rs",
+      "unit": "buffer_guard",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "4990655d4a71913f71c02047ee7c560ca60fc6c2aefc68d9b672406e19882db7"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_stacked_headers.rs",
       "unit": "config",
       "predecessors": [
         "baseline"
@@ -1460,10 +1468,11 @@
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
-      "sha256": "aff8b663e0a39551ebc45f2151ff5c0ed656d9bb3b4f8699254981319591d2de"
+      "sha256": "d99858caf2477ae7fa8029ccd9e45b761d221c4dd274e0436da7cec26dcbc7c7"
     },
     {
       "path": "rust/ams-mel/tests/ir_stacked_headers.rs",
@@ -1642,23 +1651,53 @@
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
-      "sha256": "fe640d855c86c8270d2b6a3ac1d9af1781a2111420d15660bc1b0333d47b6c11"
+      "sha256": "55d4a69e7900a2457c7abdc57adbfb187fbf1fe9899999b42f038ef72e9351b2"
     },
     {
       "path": "rust/ams-mel/tests/ir_stacked_headers.rs",
-      "unit": "stacked_listener_detach_retry_is_not_live_for_subscription",
+      "unit": "stacked_listener_buffer_guard_preserves_admission",
       "predecessors": [
         "baseline"
       ],
       "affected": [
         "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
-      "sha256": "6cabab0cd6848d3e62c0b80f6a6dbe80916b7e528f3f183fa3d23409071648d2"
+      "sha256": "5517da63b713324be4bfadba3504c554889d61168e780a7de982ba73708c9206"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_stacked_headers.rs",
+      "unit": "stacked_listener_detach_only_legacy",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "8b54f1b775b34fc249c7996325ddbd6e007c776c8b8e02f8d9c47402d0dac554"
+    },
+    {
+      "path": "rust/ams-mel/tests/ir_stacked_headers.rs",
+      "unit": "stacked_listener_detach_only_typed",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ],
+      "sha256": "cfe85582fc0a2eda5033e35824aa15fa840a63b5db951483977a853cf31dfa57"
     },
     {
       "path": "rust/ams-mel/tests/ir_stacked_headers.rs",

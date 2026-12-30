@@ -154,6 +154,8 @@ pub struct StackFrameHeader {
 /// permanently. A cleared public handle proves neither physical teardown nor
 /// callback quiescence. The optional native listener copies headers only;
 /// neither attachment path allocates or registers acquisition Buffers.
+/// After an admitted Close retains the owner, only Close can use it again.
+/// A rejection before admission (such as registered Buffers) does not change this.
 ///
 /// ```compile_fail
 /// fn send<T: Send>() {}
@@ -226,12 +228,14 @@ impl StackedChannel {
     /// Receives the oldest copied header, without exposing pixels or Buffer
     /// ownership. Native publication follows successful Buffer return. Zero
     /// timeout polls; a positive timeout waits up to that many milliseconds.
-    /// Queued headers can still be drained after Disable.
+    /// Queued headers can still be drained after Disable, but not after an
+    /// admitted Close retains the owner for retry.
     ///
     /// # Errors
     /// Listener-free owners return [`ErrorKind::InvalidArgument`]. An empty
     /// queue before Enable or after Disable returns [`ErrorKind::StreamStopped`];
     /// an empty enabled queue returns [`ErrorKind::Timeout`] at the deadline.
+    /// A closed or detach-only owner returns [`ErrorKind::ProviderFailed`].
     /// Native faults and malformed snapshots are errors, never partial headers.
     pub fn receive_header(&mut self, timeout_ms: u32) -> Result<StackFrameHeader, Error> {
         let raw = self.live()?;
@@ -307,15 +311,8 @@ impl StackedChannel {
         Ok((result, observation))
     }
 
-    pub(super) fn live_for_release_observer(&self) -> Result<*mut sys::AmsMelIrStacked, Error> {
-        if self.detach_only {
-            return Err(Error::new(ErrorKind::ProviderFailed, CLOSED));
-        }
-        self.live()
-    }
-
-    fn live(&self) -> Result<*mut sys::AmsMelIrStacked, Error> {
-        if self.raw.is_null() {
+    pub(super) fn live(&self) -> Result<*mut sys::AmsMelIrStacked, Error> {
+        if self.raw.is_null() || self.detach_only {
             Err(Error::new(ErrorKind::ProviderFailed, CLOSED))
         } else {
             Ok(self.raw)

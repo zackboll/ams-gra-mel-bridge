@@ -87,13 +87,14 @@ impl StackedChannel {
     /// but can see an in-flight release if subscribed when it is published.
     ///
     /// # Errors
-    /// Reports a closed channel, a listener-free attachment, zero capacity,
-    /// an existing subscription, or native allocation/protocol failure.
+    /// Reports a closed or detach-only channel, a listener-free attachment,
+    /// zero capacity, an existing subscription, or native allocation/protocol
+    /// failure.
     pub fn observe_automatic_releases(
         &mut self,
         capacity: usize,
     ) -> Result<StackedReleaseObserver, Error> {
-        let raw = self.live_for_release_observer()?;
+        let raw = self.live()?;
         let mut output = ptr::null_mut();
         let mut status = sys::AMS_MEL_INTERNAL_ERROR;
         let diagnostic = call_with_diagnostic(|d, c, r| {

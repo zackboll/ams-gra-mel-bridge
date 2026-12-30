@@ -115,3 +115,39 @@ in the delivery PR; independent manual technical review is required.
 There is no claim of physical provider or hardware qualification, arbitrary
 Buffer release, GPU/RDMA, stack pixel representation, complete StackedImage
 acquisition, callback quiescence or successful physical hand-back on failure.
+
+## RUST-IR-058-R1 — retained Close admission
+
+Independent ChatGPT review of `7e8fe781f5dde68a6a20293113d481803675051e`
+found that `receive_header()` checked only the native pointer. A refused detach
+retained the pointer with the native lifecycle Closed, but native receive could
+still return a queued header. The existing synchronous `stacked-detach-fail`
+profile reproduces this with two Buffers; no new mock or native failpoint is
+needed. With identical test source and #404 artifacts, the filtered command
+`cargo test --manifest-path rust/Cargo.toml --locked --offline -p ams-mel --test ir_stacked_headers stacked_listener_detach_only`
+failed on both entry points (0 passed, 2 failed, exit 101), returning queued
+stack ID 7 at the intended admission assertion. It passed after the Rust guard
+change (2 passed, 0 failed, exit 0). Logs and exit markers are preserved under
+`/tmp/rust-ir-058-qualification/r1`.
+
+The same Rust admission check now protects header receive, observer creation,
+Enable, capability queries, and new weak views. `is_open()` still describes
+the native slot. An admitted Close that retains it allows only the authorized
+Close retry, with no second Disable. Typed Close uses the structured result
+(`Retained`, `Returned(2)`, cleanup `Retained` in the mock); the legacy Buffer
+guard has no diagnostic, and typed pre-admission rejection is `Rejected` /
+`NotAttempted`. Neither rejection closes admission. Ordinary Disable still
+allows FIFO drain. The tests exercise closing an existing release observer
+while retained and polling and closing one after retry and shutdown. Copied
+headers are independent. The uncertainty and Drop policies are unchanged.
+
+Merged main `8f0678cfb14a7254f1e3f3ffa676890af0e569b1` carries selective
+Image and Health metadata and their two ABI additions; this task adds and
+removes no exports. The integrated native tree is
+`524c58df1782cef6bebc49c83c849f92aba39679`; Stacked source is
+`6fdb1f7c6c1f6cb68be1814fa2e0467a76dc95d8` and IR mock source is
+`b60ad18929b9c169da82e628a37b7c17fa8731fb`. Only this task's source checkpoints
+are refreshed. The original coverage classifications and the incomplete
+nested Common `UCI_ID` audit are unchanged. The PR qualification ledger records
+the final integration, manifests and hosted status separately from the historical
+evidence above.

@@ -109,6 +109,8 @@ fn stacked_header_observation_child() {
         "interop" => interop(),
         "typed-retry" => detach_retry(true),
         "legacy-retry" => detach_retry(false),
+        "typed-buffer-guard" => buffer_guard(true),
+        "legacy-buffer-guard" => buffer_guard(false),
         case => observe(case),
     }
 }
@@ -352,34 +354,92 @@ fn fifo() {
 }
 
 #[test]
-fn stacked_listener_detach_retry_is_not_live_for_subscription() {
+fn stacked_listener_detach_only_typed() {
     run("typed-retry", false);
+}
+
+#[test]
+fn stacked_listener_detach_only_legacy() {
     run("legacy-retry", false);
 }
 
-fn detach_retry(typed: bool) {
-    let session = session("stacked-detach-fail");
+#[test]
+fn stacked_listener_buffer_guard_preserves_admission() {
+    run("typed-buffer-guard", false);
+    run("legacy-buffer-guard", false);
+}
+
+fn buffer_guard(typed: bool) {
+    let session = session("stacked-basic");
     let mut channel = session
         .open_stacked_channel_with_listener(&config(), 1)
         .unwrap();
     let mut view = channel.channel_view().unwrap();
     let mut buffer = session.open_host_buffer(16, 16).unwrap();
     view.register_buffer(&mut buffer).unwrap();
-    assert_eq!(
-        channel.close().unwrap_err().kind(),
-        &ErrorKind::ProviderFailed
-    );
+    if typed {
+        let rejected = channel.close_with_result().unwrap().0;
+        assert_eq!(rejected.disposition, CloseDisposition::Rejected);
+        assert_eq!(rejected.attempt, DetachAttempt::NotAttempted);
+        assert_eq!(rejected.cleanup, DetachCleanup::NotObserved);
+    } else {
+        let error = channel.close().unwrap_err();
+        assert_eq!(error.kind(), &ErrorKind::ProviderFailed);
+        assert_eq!(error.diagnostic(), None);
+    }
+    assert!(channel.is_open());
+    assert_eq!(event_count("stacked_disabled"), 0);
+    assert_eq!(event_count("channel_detached"), 0);
+
     let mut observer = channel.observe_automatic_releases(2).unwrap();
     channel.enable().unwrap();
+    assert_eq!(channel.receive_header(0).unwrap().stack_id, 16);
+    expect_event(&mut observer, NullBuffer, false, NoOperation, 0);
+    expect_event(&mut observer, HeaderAccepted, true, Released, 0);
+    observer.close().unwrap();
     view.disable().unwrap();
     view.unregister_buffer(&mut buffer).unwrap();
     buffer.close().unwrap();
     view.close().unwrap();
+    channel.close().unwrap();
+    session.close().unwrap();
+    shutdown(1_000).unwrap();
+    assert_eq!(event_count("stacked_disabled"), 1);
+    assert_eq!(event_count("channel_detached"), 1);
+}
+
+fn detach_retry(typed: bool) {
+    let session = session("stacked-detach-fail");
+    let mut channel = session
+        .open_stacked_channel_with_listener(&config(), 2)
+        .unwrap();
+    let mut view = channel.channel_view().unwrap();
+    let mut buffers = [16, 7].map(|id| session.open_host_buffer(16, id).unwrap());
+    for buffer in &mut buffers {
+        view.register_buffer(buffer).unwrap();
+    }
+    let mut observer = channel.observe_automatic_releases(4).unwrap();
+    channel.enable().unwrap();
+    let first = channel.receive_header(0).unwrap();
+    assert_eq!(first.stack_id, 16);
+    let copied = first.clone();
+    view.disable().unwrap();
+    for buffer in &mut buffers {
+        view.unregister_buffer(buffer).unwrap();
+        buffer.close().unwrap();
+    }
+    // Both headers were accepted, but only the first was consumed. Leave the
+    // second queued across the failed Close to distinguish rejection from drain.
+    assert_eq!(event_count("buffer_released"), 2);
+    expect_event(&mut observer, NullBuffer, false, NoOperation, 0);
+    expect_event(&mut observer, HeaderAccepted, true, Released, 0);
+    expect_event(&mut observer, NullBuffer, false, NoOperation, 0);
     if typed {
         let result = channel.close_with_result().unwrap().0;
         assert_eq!(result.disposition, CloseDisposition::Retained);
         assert_eq!(result.cleanup, DetachCleanup::Retained);
-        assert!(matches!(result.attempt, DetachAttempt::Returned(code) if code != 0));
+        assert_eq!(result.attempt, DetachAttempt::Returned(2));
+        assert!(!result.disable_failed);
     } else {
         assert_eq!(
             channel.close().unwrap_err().kind(),
@@ -387,14 +447,55 @@ fn detach_retry(typed: bool) {
         );
     }
     assert!(channel.is_open());
-    observer.close().unwrap();
+    assert_eq!(event_count("channel_detach_failed"), 1);
+    assert_eq!(event_count("channel_detached"), 0);
+    // Keep this as the first admission assertion: the reviewed code delivers
+    // the queued second header instead of rejecting the retained owner.
+    let received = channel.receive_header(0);
+    assert!(
+        matches!(&received, Err(error) if error.kind() == &ErrorKind::ProviderFailed),
+        "detach-only owner must reject queued header reception, got {received:?}"
+    );
     assert_eq!(
         channel.observe_automatic_releases(1).unwrap_err().kind(),
         &ErrorKind::ProviderFailed
     );
-    channel.close().unwrap();
+    assert_eq!(
+        channel.enable().unwrap_err().kind(),
+        &ErrorKind::ProviderFailed
+    );
+    assert_eq!(
+        channel.capabilities().unwrap_err().kind(),
+        &ErrorKind::ProviderFailed
+    );
+    assert_eq!(
+        channel.channel_view().err().unwrap().kind(),
+        &ErrorKind::ProviderFailed
+    );
+    assert!(observer.is_open());
+    assert_eq!(first, copied);
+    if typed {
+        expect_event(&mut observer, HeaderAccepted, true, Released, 0);
+        observer.close().unwrap();
+        let result = channel.close_with_result().unwrap().0;
+        assert_eq!(result.disposition, CloseDisposition::Consumed);
+        assert_eq!(result.attempt, DetachAttempt::Returned(0));
+        assert_eq!(result.cleanup, DetachCleanup::Succeeded);
+        assert!(!result.disable_failed);
+    } else {
+        channel.close().unwrap();
+    }
+    assert!(!channel.is_open());
+    view.close().unwrap();
     session.close().unwrap();
     shutdown(1_000).unwrap();
+    if !typed {
+        expect_event(&mut observer, HeaderAccepted, true, Released, 0);
+        expect_empty(&mut observer, 0);
+        observer.close().unwrap();
+    }
+    assert!(!observer.is_open());
+    assert_eq!(first, copied);
     assert_eq!(event_count("stacked_disabled"), 1);
     assert_eq!(event_count("channel_detach_failed"), 1);
     assert_eq!(event_count("channel_detached"), 1);
