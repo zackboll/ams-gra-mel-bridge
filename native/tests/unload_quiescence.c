@@ -47,15 +47,17 @@ static int retire_completion_workers(void)
     ams_mel_status_t result = ams_mel_shutdown(0U, diagnostic, sizeof diagnostic, NULL);
     /* The unload probe and the initial poll do not prove retirement. Give
      * ordinary tests the full bounded fence. A declared retention scenario
-     * can stop waiting for libraries, but only after all workers are joined. */
+     * can stop waiting for libraries, but not for ordinary completion workers. */
     const char outstanding[] = "provider loader references are still outstanding (possibly retained)";
+    const char intentionally_pending[] = "provider loader references and deliberately pending test workers remain";
     if (result == AMS_MEL_TIMEOUT) {
         result = expected
             ? ams_mel_test_shutdown_retained(30000U, diagnostic, sizeof diagnostic, NULL)
             : ams_mel_shutdown(30000U, diagnostic, sizeof diagnostic, NULL);
     }
     if (result == AMS_MEL_OK && !expected) return 1;
-    if (result == AMS_MEL_TIMEOUT && expected && !strcmp(diagnostic, outstanding)) {
+    if (result == AMS_MEL_TIMEOUT && expected &&
+        (!strcmp(diagnostic, outstanding) || !strcmp(diagnostic, intentionally_pending))) {
         fprintf(stderr, "NATIVE-QA-007: shutdown fence not established at exit "
                         "(expected retained provider: %s): %s\n", expected, diagnostic);
         return 1;

@@ -102,9 +102,15 @@ destroys any retained object or loader reference.
 
 The shared wrapper still probes unload quiescence and polls the public fence.
 For declared retention only it uses a bounded, test-facade-only variant of
-the same fence: the loader diagnostic is accepted only after the registry is
-empty. A still-unjoined worker at deadline reports a distinct diagnostic and
-fails the test. A clean fence is still an error when the scenario declares
+the same fence: the ordinary loader diagnostic is accepted only after the
+registry is empty. A still-unjoined ordinary worker at deadline reports a
+distinct diagnostic and fails the test. The eight intentional ProductRx
+never-ready mock cases are different: their existing test-only failpoint
+has no settlement path (and aborts if the promise settles). It marks that
+specific record in the test facade. A separate timeout diagnostic identifies
+that all remaining records are deliberately pending, with loader obligations
+still outstanding. It does not retire any of those records or change the
+production fence. A clean fence is still an error when the scenario declares
 retention. No installed declaration or production export is added.
 
 ## Deterministic ordering witness

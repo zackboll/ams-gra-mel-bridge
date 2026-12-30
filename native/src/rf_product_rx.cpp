@@ -1023,7 +1023,7 @@ static ams_mel_status_t submit_product_rx(
          * including by broken_promise, before it can trigger teardown. */
         input->expect_never_ready = take_failpoint(ExpectNeverReady);
         if (input->expect_never_ready)
-            start_completion_worker([input]() mutable noexcept { run_create_worker(std::move(input)); });
+            start_pending_test_worker([input]() mutable noexcept { run_create_worker(std::move(input)); });
         else
 #endif
             start_completion_worker(AMS_MEL_COMPLETION_TASK(
