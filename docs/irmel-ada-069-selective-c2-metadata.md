@@ -95,6 +95,29 @@ the changed-declaration check passed, and GNATdoc rendered the selection and
 its parameter documentation. These focused runs preceded the unrelated
 HealthStatus mock split; integrated qualification exercises the merged tree.
 
+On the reconciled candidate `4ce2dfe180b796caa263e8f0a4d1e1ad0d48263c`
+(tree `c29075407a9d801a32694921f79a1c3cc659e41b`), strict coverage and
+the official `MEL_BASE=origin/main make check-mel-api-coverage-delta` passed.
+All 56 reported groups were unchanged; there were zero semantic changes and
+one new source-only record. The independent refreshed-main Release comparison
+confirmed the same single production export addition. The Release C11 and
+ASan/UBSan selections each passed 219/219 on the integrated source, including
+all seven new C2 cases. The integrated TSan selection ran 219 tests with no
+skips: 217 passed, including all seven new cases, and these two failed:
+
+- `ir_c2_detach_result_ticket-fail`
+- `comms_metadata_scheduling_scheduling-deferred-detach`
+
+Both reported a finished completion thread that had not been joined at process
+exit. A targeted rerun on the candidate reproduced both. The shared test
+shutdown wrapper accepts a verified retained-provider timeout, but the observed
+worker is not necessarily joined when that timeout is reported. An exact-main
+TSan reproduction is a separate diagnostic run, not a waiver. The integrated
+TSan gate remains failed (`tsan-407.log`, `tsan-407-candidate-repro.log`);
+the full planner-selected campaign is tracked by `qualification-407.log` and
+`qualification-407.complete`. This task does not change shutdown or retained
+graph semantics to avoid the sanitizer report.
+
 Initial compilation found a mock logger
 argument type mismatch and a missing Ada operator visibility clause. The first
 executed retained-detach test reached expected provider retention but failed the
