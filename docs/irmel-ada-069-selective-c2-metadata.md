@@ -189,6 +189,31 @@ logs do not record the exact nonblocking reap timing and cannot compare
 failure rates. No suppression, modified test, or additional TSan campaign
 was needed for this comparison.
 
+### Refreshed integration
+
+R1 incorporated main `c4e905da30393ebb79910b0f2a1e4e401cee531b`
+(PR #388). The official planner still selected the full profile for the
+feature diff. Native source, CMake, mock, Ada, Rust, and installed Python
+source inputs did not change from the preceding qualification. The existing
+native, Ada, Rust, ABI and sanitizer results therefore carry forward without
+restarting those campaigns. The production export comparison still gives
+407 → 408, with the one C2 symbol and no removals or SONAME change.
+
+Strict current-tree coverage and the official exact-main delta passed. All
+56 groups are unchanged relative to refreshed main, with one source-only
+record and zero semantic changes. Main's Python `BufferFlag` representation
+promotion is preserved; it is not part of the C2 feature delta. GNATdoc
+changed-declaration annotations passed against refreshed main.
+
+The integrated Python suite passed 1,525/1,525 and package compilation
+passed against the unchanged native and mock interfaces. The first ad hoc
+run reused a partial test build that lacked the RF missing-symbol fixture;
+the normal assertion passed after building `missing_symbol_rf_provider`.
+The policy rerun is tracked separately from the completed original campaign.
+See `r1-python-complete-fixtures.log`, `r1-delivery-static.log`,
+`r1-production-abi.log`, `r1-policy-clean.log` and `r1-policy-clean.exit` in
+the external evidence directory for the individual gate outcomes.
+
 R1 delivery is for independent manual review only. The documented baseline
 findings are not a clean sanitizer result, a waiver of sanitizer
 qualification, or authorization to merge.
