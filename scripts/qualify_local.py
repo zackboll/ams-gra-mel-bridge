@@ -2,6 +2,7 @@
 
 import argparse
 from dataclasses import dataclass
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -11,7 +12,13 @@ import subprocess
 import sys
 import tempfile
 
+import check_mel_api_coverage as checker
 import mel_policy
+import mel_python_abi
+import mel_rust_abi
+import mel_scopes
+from mel_abi_migration import checkpoint as rust_checkpoint
+from mel_evidence import Sources
 from qualify_mel_coverage import ARTIFACTS, ROOT, Snapshot, require
 
 
@@ -19,6 +26,8 @@ MAIN = 'refs/remotes/origin/main'
 LANGUAGES = frozenset(('python', 'ada', 'rust'))
 SLUG = r'[a-z0-9]+(?:-[a-z0-9]+)*'
 RECORD = re.compile(rf'docs/coverage/changes/(ada|native|python|rust)/(common|ir|rf)/{SLUG}\.json')
+UPSTREAM_HEADER = re.compile(r'native/vendor/(?:common|ir|rf)-mel/include/[\w./-]+\.h(?:pp)?', re.ASCII)
+ABI_HEADER = 'native/include/ams_mel/abi.h'
 PROSE = re.compile(rf'docs/(?:py-mel|irmel-ada|rfmel-ada|rust-ir|rust-rf|mel-qual)-{SLUG}\.md')
 PYTHON_REFERENCE_TEST = 'docs/tests/test_python_api_reference.py'
 PYTHON_DOC_PAGES = frozenset(f'docs/python/{file}.html' for file in (
@@ -95,30 +104,83 @@ def kind(change):
     return 'ambiguous'
 
 
-def select(kinds, evidence_languages, *, force_full=False, main_base=True):
+def select(kinds, evidence_owners, *, force_full=False, main_base=True):
     if force_full or not main_base or not kinds:
         return 'full'
     if kinds - (LANGUAGES | {'documentation', 'evidence', 'evidence-note'}):
         return 'full'
     languages = kinds & LANGUAGES
-    if len(languages) > 1 or (languages and evidence_languages - languages):
+    if len(languages | evidence_owners) > 1 or evidence_owners - LANGUAGES:
         return 'full'
     if languages:
         return next(iter(languages))
     return 'evidence' if kinds & {'evidence', 'evidence-note'} else 'documentation'
 
 
-def record_languages(root, head, path):
-    # The validator still checks the entire record. Read the actual decision
-    # layers as well as the primary campaign, which can span several layers.
-    try:
-        record = json.loads(git(root, 'show', f'{head}:{path}'), object_pairs_hook=mel_policy.unique_object)
+def record_owners(snapshot, paths):
+    """Classify new records, proving dependency identity, not coverage fidelity."""
+    base, head, _ = snapshot.identity
+    sources = Sources(snapshot.root)
+
+    @lru_cache(None)
+    def base_entry(path):
+        entry = git(snapshot.root, 'ls-tree', '-z', '--full-tree', base, '--', f':(literal){path}')
+        if not entry:
+            return None
+        meta, name = entry.split(b'\t', 1)
+        mode, obj_type, oid = meta.decode('ascii').split()
+        require(obj_type == 'blob' and name == os.fsencode(path) + b'\0',
+                f'ambiguous base source: {path}')
+        return mode, oid
+
+    @lru_cache(None)
+    def digests(path):
+        text = sources.read(path)
+        if path in mel_scopes.COMPOSABLE:
+            return mel_scopes.hashes(mel_scopes.scoped_parts(path, text, read=sources.read))
+        return mel_scopes.units(path, text)
+
+    owners = set()
+    for path in paths:
+        owner = RECORD.fullmatch(path)[1]
+        record = json.loads(git(snapshot.root, 'show', f'{head}:{path}'),
+                            object_pairs_hook=mel_policy.unique_object)
+        require(isinstance(record['changes'], list) and isinstance(record['sources'], list),
+                f'invalid evidence record: {path}')
         layers = {decision['layer'] for decision in record['changes']}
-        paths = [source['path'] for source in record['sources']]
-        require(all(isinstance(item, str) for item in (*layers, *paths)), 'invalid evidence dependency')
-        return {RECORD.fullmatch(path)[1]} | layers | {path.split('/', 1)[0] for path in paths}
-    except (KeyError, TypeError, ValueError):
-        return {'ambiguous'}
+        require(not layers - {owner}, f'cross-layer evidence decisions: {path}')
+        owners.add(owner)
+        for source in record['sources']:
+            name, unit = source['path'], source['unit']
+            require(isinstance(unit, str) and unit, f'invalid source unit: {name!r}')
+            file = Path(name)
+            require(str(file) == name and not file.is_absolute() and '..' not in file.parts and
+                    file in snapshot.files, f'missing or unsafe evidence dependency: {name!r}')
+            mode, oid = snapshot.files[file]
+            shared_declaration = owner == 'python' and (
+                (name == ABI_HEADER and unit.startswith('cabi:')) or
+                (UPSTREAM_HEADER.fullmatch(name) and unit == 'file'))
+            if shared_declaration:
+                require(mode == '100644' and base_entry(name) == (mode, oid),
+                        f'declaration dependency differs from integrated base: {name}')
+            else:
+                require(kind(Change(name, 'M', mode, mode)) == owner,
+                        f'unrecognized or cross-language evidence dependency: {name}')
+
+            if name in mel_python_abi.PATHS:
+                index = sources.python_abi()
+                key = unit.removeprefix(mel_python_abi.PREFIX)
+                require(unit.startswith(mel_python_abi.PREFIX) and index.owner.get(key) == name,
+                        f'unrecognized declaration checkpoint: {name}#{unit}')
+                expected = mel_python_abi.checkpoint(index, key)
+            elif name == mel_rust_abi.PATH:
+                require(unit.startswith(mel_rust_abi.PREFIX), f'unrecognized Rust checkpoint: {unit}')
+                expected = rust_checkpoint(sources.rust_abi(), unit.removeprefix(mel_rust_abi.PREFIX))
+            else:
+                expected = {'sha256': digests(name)[unit]}
+            require({k: source[k] for k in ('sha256', 'dependencies') if k in source} == expected,
+                    f'stale or malformed source checkpoint: {name}#{unit}')
+    return owners
 
 
 @dataclass(frozen=True)
@@ -215,19 +277,30 @@ def run(root, env, *, force_full=False, plan_only=False):
     main_base = with_main.returncode == 0 and with_main.stdout.strip().decode() == base
     changed = changes(root, base, head)
     classified = [(c, kind(c)) for c in changed]
-    evidence_languages = set().union(*(record_languages(root, head, c.path) for c, label in classified
-                                       if label == 'evidence'))
+    evidence_owners = set()
     for change, label in classified:
         if label == 'evidence-note':
             prefix = change.path.removeprefix('docs/')
             for language, prefixes in (('python', ('py-mel-',)), ('ada', ('irmel-ada-', 'rfmel-ada-')),
                                        ('rust', ('rust-ir-', 'rust-rf-'))):
                 if prefix.startswith(prefixes):
-                    evidence_languages.add(language)
+                    evidence_owners.add(language)
     kinds = {label for _, label in classified}
-    if evidence_languages - (LANGUAGES | {'native'}):
-        kinds.add('ambiguous')
-    profile = select(kinds, evidence_languages, force_full=force_full, main_base=main_base)
+    profile = select(kinds, evidence_owners, force_full=force_full, main_base=main_base)
+    records = [c.path for c, label in classified if label == 'evidence']
+    if records and profile != 'full':
+        try:
+            evidence_owners.update(record_owners(snapshot, records))
+            profile = select(kinds, evidence_owners)
+            if profile != 'full':
+                # Scope identity is not proof of valid decisions, predecessors,
+                # or completeness of the supplied evidence. The execution gate
+                # still runs the unmodified strict and historical validators.
+                checker.validate(root)
+        except (OSError, subprocess.CalledProcessError, KeyError, TypeError, ValueError,
+                AttributeError, IndexError, SyntaxError, RecursionError) as error:
+            print(f'Full required: evidence classification failed: {error}', flush=True)
+            profile = 'full'
     steps = required_steps(profile, base, changed)
     print(f'PROFILE {profile} base={base} head={head} tree={tree} '
           f'policy_workers={env.get("MEL_POLICY_WORKERS", "1")}', flush=True)
@@ -240,7 +313,7 @@ def run(root, env, *, force_full=False, plan_only=False):
     print(f'HOSTED_CI_PENDING: {HOSTED_GATES}', flush=True)
     snapshot.check()
     if plan_only:
-        print('PLAN_ONLY: no checks executed', flush=True)
+        print('PLAN_ONLY: no qualification steps executed', flush=True)
         return
     child_env = {key: value for key, value in env.items() if key not in MAKE_ENV and
                  not key.startswith(('AMS_MEL_', 'PYTHON')) and key not in ('LD_LIBRARY_PATH', 'LD_PRELOAD')}
@@ -260,7 +333,8 @@ def main():
     args = parser.parse_args()
     try:
         run(ROOT, os.environ, force_full=args.full, plan_only=args.plan)
-    except (OSError, subprocess.CalledProcessError, KeyError, TypeError, ValueError, KeyboardInterrupt) as error:
+    except (OSError, subprocess.CalledProcessError, KeyError, TypeError, ValueError, SyntaxError,
+            AttributeError, IndexError, RecursionError, KeyboardInterrupt) as error:
         sys.exit(f'QUALIFICATION_FAILED: {error or type(error).__name__}')
 
 

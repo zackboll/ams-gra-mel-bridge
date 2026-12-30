@@ -1,0 +1,869 @@
+{
+  "task": "irmel-ada-067",
+  "evidence": "docs/irmel-ada-067-selective-image-metadata.md",
+  "reason": "Select existing Image metadata families without mandating unrelated callback registrations. Preserve classifications, denominators and qualification classes.",
+  "qualification": "Compiled C and public Ada mock regression, scoped native sanitizer qualification, raw cross-language ABI probes, and a pinned SDK-free provider witness; no hardware or universal provider claim.",
+  "changes": [],
+  "sources": [
+    {
+      "path": "ada/src/ams-mel-ir-image-metadata.adb",
+      "unit": "file",
+      "sha256": "f08ce9fda61a786375674ab45c8f239d532de5ab61d3770844cf49ab66824fdd",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel-ir-image-metadata.ads",
+      "unit": "file",
+      "sha256": "64162f992c4d2f3db3bcd97ce2305080528b458c812e2d3ec92319b291ca6178",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "ada/src/ams-mel_c_api.ads",
+      "unit": "ada-decl:ir_image_metadata_open_v2",
+      "sha256": "b40ccd154457796535b2d7bd37ac644b0c6e58486fb15b9d53ac080823b708f8",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_gige_image_defects_example.adb",
+      "unit": "@context",
+      "sha256": "76458c83e370dfd1960f1ca156073102b8fe6c1e2a872b71acc617aa0251aa58",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_gige_image_defects_example.adb",
+      "unit": "ams_mel_ir_gige_image_defects_example",
+      "sha256": "0f9eed2d69fe5de028e6371c258d303ae103f9e94f780eb94f3e3be229741871",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_image_metadata_tests.adb",
+      "unit": "@context",
+      "sha256": "0b82bac8a06c21a0aac494c69ea9e9ca74f01a3f59f9aefaad00e90aceb96f35",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_image_metadata_tests.adb",
+      "unit": "ams_mel_ir_image_metadata_tests.check_rich_event",
+      "sha256": "80acfd87c050ccf18a32e5ec724677a495ab55ad27c6772dd00bc90d5d3c462e",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_image_metadata_tests.adb",
+      "unit": "ams_mel_ir_image_metadata_tests.expect_no_event",
+      "sha256": "1c76605d244db4cb6743139e6c2b93077eccb6a839eaee560e54e11c034236bd",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_image_metadata_tests.adb",
+      "unit": "ams_mel_ir_image_metadata_tests.expect_open_error",
+      "sha256": "f4817c9a826eecc91fb3f3852adeed733100225e2cb6b6f87c35c5eb1469d21f",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_image_metadata_tests.adb",
+      "unit": "ams_mel_ir_image_metadata_tests.run",
+      "sha256": "c816b9b98ad7baad8a16dae0c9dc74fc4da2f27d7b0dbab7d6df26b6970841ec",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_image_metadata_tests.adb",
+      "unit": "ams_mel_ir_image_metadata_tests.test_bad_only_acquisition",
+      "sha256": "07423b21c605a394750e66f6d6b27c3a8cc6c8ccc5256d56b880d7d0a6b8a8f2",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_image_metadata_tests.adb",
+      "unit": "ams_mel_ir_image_metadata_tests.test_selection",
+      "sha256": "8fd84b2d892bad925076484845bdaad0640db7bdf85b7ac7e6c910ce00f68824",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "ada/tests/src/ams_mel_ir_image_metadata_tests.adb",
+      "unit": "ams_mel_ir_image_metadata_tests.test_selective_refusal",
+      "sha256": "c44fbde78def9e3e8b3d11e5eebed9ef17fa46147b3f315f593ed3c1077c12e3",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:ams_mel_ir_image_metadata_open_v2",
+      "sha256": "7a37883f185dc29682ed2222aabe387978c8342ee9a7a54397bcefd24bccd998",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/include/ams_mel/abi.h",
+      "unit": "cabi:enum.AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST",
+      "sha256": "1cfa7ac66ad3198a29d12ae099b6d59e34dc104382b14d9cf04392dc1d44442c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/src/exports.map",
+      "unit": "file",
+      "sha256": "2dbf135a174828fbd6f548b47ad1824ab3d9ebecf0ae2cd11e8f4d5f0ea167bd",
+      "predecessors": [
+        "irmel-ada-062"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "native/src/ir_image.cpp",
+      "unit": "@context",
+      "sha256": "d2096230ecb93e730bb6ffeaf3d07362499409d7b8ec8bafd26f8059fe829acd",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_image.cpp",
+      "unit": "ams_mel_ir_image_metadata_open",
+      "sha256": "d319c7afc847575d88d2035af09b20d6a45233541bb23897beab85e0a4e3932c",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_image.cpp",
+      "unit": "ams_mel_ir_image_metadata_open_v2",
+      "sha256": "0198dee4949752cd329a051950f26772015b0c19c80d48c3a105e971a76ecc11",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/src/ir_image.cpp",
+      "unit": "namespace.open_image_metadata",
+      "sha256": "1ce7af6deafb3e90f93000fec1c01e44cc3fd4a1278a1ac7f4c3840fee6a5bc6",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_defects_factory.cpp",
+      "unit": "@context",
+      "sha256": "080aa8eda72849a6269b6af9f68391cfba73bbed7a8e69fb84673478a655f5d8",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_defects_factory.cpp",
+      "unit": "ams_mel_image_defects_deliver",
+      "sha256": "4fee7197ed4ab4bc6d5d5d96a2e09e7d5a63dc8c53825ff4b5d72c21868f4f02",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_defects_factory.cpp",
+      "unit": "getAPI_Manager",
+      "sha256": "0f2c43577f77082b47504b77d999aee1b9ff7449d0fde9507bf237a65ff8ba9d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_defects_factory.cpp",
+      "unit": "namespace.class DefectBackend final : public b::ICameraBackend.enumerate",
+      "sha256": "0dfe83873b9a2fef225f2082bfc7f6a66a1830cc65c3dff5050525e76b7ebddc",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_defects_factory.cpp",
+      "unit": "namespace.class DefectBackend final : public b::ICameraBackend.id",
+      "sha256": "5461ba277f56a9fce53ad712bd8ff0f55715581ecbd2fd6b64cbc6ce15db29a5",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_defects_factory.cpp",
+      "unit": "namespace.class DefectBackend final : public b::ICameraBackend.open",
+      "sha256": "7e568934c4e8c04887c3788497a3878beca05e4e9952c5cf932472c39c76178b",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "native/tests/manual/gige_image_defects_factory.cpp",
+      "unit": "namespace.class NavigationSinkDevice : public rm::Device, public b::INavigationSink.submit_navigation",
+      "sha256": "0405532568edc35ebd24e0910ceccc0b6ca7cc477e095fcf851201819d3998d9",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "native/tests/mock_provider.cpp",
+      "unit": "mock:namespace.MockImageChannel",
+      "sha256": "cd843eecddb0ebd472298f2bfe81e99f87ddbe65cd68ca6717f451f169ff7744",
+      "predecessors": [
+        "native-qa-011"
+      ],
+      "affected": [
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::disable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::enable()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::getCapabilities() const",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerBuffer(std::shared_ptr<Buffer>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::registerMetadataCallback(std::function<void(Channel&,const ChannelCommsTestRep*const)>)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::send(ChannelCommsTestReq)",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::sendKeepAliveRep()",
+        "StackedImageChannel|ir:operation:ams::iface::irmel::Channel::unregisterBuffer(std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Channel::disable()",
+        "ir:operation:ams::iface::irmel::Channel::enable()",
+        "ir:operation:ams::iface::irmel::Control::attachChannel(const Config&)",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageChannel::registerMetadataCallback(std::function<void(Channel&,const LOS3D_KinematicsType*const)>const&)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectMessage*const)>)",
+        "ir:operation:ams::iface::irmel::TrackChannel::registerMetadataCallback(std::function<void(Channel&,const CandidateObjectPreProcMessage*const)>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason",
+        "ir:type:ams::iface::irmel::CandidateObjectHeader",
+        "ir:type:ams::iface::irmel::CandidateObjectMessage",
+        "ir:type:ams::iface::irmel::CandidateObjectPreProcMessage",
+        "ir:type:ams::iface::irmel::FrameHeader",
+        "ir:type:ams::iface::irmel::HotRegion",
+        "ir:type:ams::iface::irmel::HotRegionTypeEnum",
+        "ir:type:ams::iface::irmel::ImageType",
+        "ir:type:ams::iface::irmel::PixelFormat",
+        "ir:type:ams::iface::irmel::SensorNavState",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "@context",
+      "sha256": "218e6340befaa9e64d961d7b7b1a4230a4a80db6204a4b7f1c30745799224127",
+      "predecessors": [
+        "native-qa-004"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "check_bad_pixels",
+      "sha256": "197cfe5fd33c88d3b78fe674d07304a0ef41bfaa0232abe2dd6b2d3656d2bc2a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "check_registration_log",
+      "sha256": "2b06a35070f7b899fd1ce6692909f562cb0419e09713b37b41cdde022fe116e1",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "main",
+      "sha256": "16ff0b472e21af95619831ba64759a1ba2af0f261cd9c280f3f359ce8c372e5d",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "test_concurrent_open_one_shot",
+      "sha256": "75994d8aa3b92947bbb7f0cfc0abf5418ca868a713b05e4ed3991d9f4659c4c7",
+      "predecessors": [
+        "native-qa-004"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "test_known_empty",
+      "sha256": "c86387abe2fa1d2c8570f51dedeecbd4cc462c168b140d49e9ee2caf381c3d99",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:type:ams::iface::irmel::BadPixel",
+        "ir:type:ams::iface::irmel::BadPixelList",
+        "ir:type:ams::iface::irmel::BadPixelReason"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "test_metadata_close_before_callback",
+      "sha256": "f80cb71d9d43a54b0fc68992e8339b3826e143736f2bcf653ecc893b9e64f49a",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "test_selected_registration_failure",
+      "sha256": "939453435a7e4a0b9f5cf9c132dcafad577c90bb7c3a3714ec82a62d11b74faa",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "native/tests/test_ir_image_metadata.c",
+      "unit": "test_selection",
+      "sha256": "82f8ab07434c43db20810d7880c97c9fe0b0e013dcb4327a98946482e6f6ace5",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST",
+      "sha256": "b62cf5e389226949863db8fd485b87c4e2d320a90882bbaa9a83eddabe9a52f7",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST": "991eb68f2f1f7eff2cef653eea692abe68351a235835dbdcc7fe8f4d4336be95"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER",
+      "sha256": "bd097be384db4220c9190c4932f52d806a07885b290c1e1a724f6d1b7a633601",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER": "1b3a4ab0f6689bc7e39294bd040918b4be216ac734837128def5e1eb726e0ff2"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT",
+      "sha256": "d4c656211d083964aa3b56ba6f666f2b985c9840f23efe93826ba8ba6568247a",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT": "9e52c77a725a3b105c16bd4add9bcbc1481b9569cba065bc8a61e1ca2bd80848"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE",
+      "sha256": "9e6bf152b36f27a43f23c3ff9024685607b906b84f224fbca8ff93db440038ed",
+      "dependencies": {
+        "ir.AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE": "7d3a7d3117b93934f33cc349b8d80784dc303a769a6e5e3a656eae5f4c2721de"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "python/ams_mel/_native_ir.py",
+      "unit": "decl:ir.ams_mel_ir_image_metadata_open_v2",
+      "sha256": "0ae95625fd3ba0a313a1ed83febde5ca1d1225eca1adf925a072fe3a8397cfcf",
+      "dependencies": {
+        "common.CharPointer": "13fd132c9dcd48be98f928fd3b2d8399686a1b832fc9f7d039f4022d56b74589",
+        "common.SizePointer": "93ac38814b6ae73db02e054705309984894e715d51d30bbfe2ff8f443c002f60",
+        "common._LIBRARY": "4f7bfb3b23949a889f1414dca6ede5f6df546a1fcef2029ea26db6f45de75dee",
+        "common._library_path": "bb44ce40ef775d07ef590a0bd53cadbcffd42c1e08af61884f59a4acc925fb0f",
+        "ir.IrImageMetadataHandle": "9bdfe39ae323bf4b48ee24abcdce550ddb7312593686678299ed2e5afceeccb0",
+        "ir.IrStreamHandle": "f06a2838d36499b9c24015ce455e4838af11d230da358b6af09e9d1a32aefbb2",
+        "ir.ams_mel_ir_image_metadata_open_v2": "6d1df8944d11f1ffe7613c3d9f928e777b2d7074b5b70c14a723d2846e69f25a"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "python/tests/abi_probe_ir.c",
+      "unit": "main",
+      "sha256": "7a90cf6ec4f8d65aa6b790d90a35306e281f6e64493dfb219d7a284dcdda45ba",
+      "predecessors": [
+        "py-mel-050-stacked-image-headers"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:profile:StackedImage",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_ctypes_declarations_match_compiled_ir_header",
+      "sha256": "ad27e719df9e0b3eca63fa6e6b901a7c89ca98332be7fedcea71801894633e10",
+      "predecessors": [
+        "py-mel-049-float32-image-acquisition"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:profile:Higher-bit-depth monochrome",
+        "ir:profile:Mono8 single-band",
+        "ir:type:ams::iface::irmel::StackFrameHeader"
+      ]
+    },
+    {
+      "path": "python/tests/test_abi_ir.py",
+      "unit": "AbiTests.test_selective_image_metadata_open_signature",
+      "sha256": "53c1706baa9c9dc567bef780182fdb5179793ed9be7725ff745e096a38ae5757",
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST",
+      "sha256": "df0d0c8795a9d1b35034f95ef26e8620cd897538b37b9376946a33f5f2734def",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST": "8671ba4da9fbe67ad2d88b88a0498876b68e2f8317956a7ac1ce19ba679faa45"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER",
+      "sha256": "01dda36ac77d0b2d6db04d0bdcde9befb61f93465134897cbcac38f9e2dd8d3b",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER": "41518010ae72850a3d64e0985706bfcfa0df13b9c6eee5ae719b02ba43f55633"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT",
+      "sha256": "037800b7b412a660e7b5089a1f3c77830edee129266f6a0f8255c74cb284dbe9",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT": "e1e6c2fc0875167090a1cabd0d2802e089b9b91f7f1fa5f6bc3602327f966852"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE",
+      "sha256": "baff430cebd2760414c36fa14662ab520fc448e91626a66b6fd3af3032a3f5a5",
+      "dependencies": {
+        "AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE": "6e39efe90a13344ece028443dd5b23af5e240d7c94597c48c22f47fb9234c9d4"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/src/lib.rs",
+      "unit": "abi:ams_mel_ir_image_metadata_open_v2",
+      "sha256": "d0d2fcb54ed10559ab07fad872519991e4f5e6a43ba344ccdd4e58b622265520",
+      "dependencies": {
+        "AmsMelIrImageMetadata": "d08ad430462551bd8054f5d5bea3a85d5ebf996153e8685efd467bda4f62e5de",
+        "AmsMelIrStream": "40ddd102d7e80748cf51a1564c95af6fdfffd96ff6b017038ff5679dfac25374",
+        "AmsMelStatus": "7849a345b56ee0fc5776ae61848500f94340337cac79ab38b56fc91408d97ed3",
+        "ams_mel_ir_image_metadata_open_v2": "cf7ebf36099195c6554b3089a905d60e5c5af3b829c5e59b3dac53893feb8860"
+      },
+      "predecessors": [
+        "baseline"
+      ],
+      "affected": [
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi.rs",
+      "unit": "file",
+      "sha256": "972f617994ac0899b15ab0c08ab9ae18391b9361b51d7a2c693da7ca7fd6e0c0",
+      "predecessors": [
+        "irmel-ada-062"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::Buffer::getBufferAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::getImageAddress() const",
+        "ir:operation:ams::iface::irmel::Buffer::release()",
+        "ir:operation:ams::iface::irmel::Control::detachChannel(std::shared_ptr<Channel>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const LFStatus*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
+        "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
+        "ir:type:ams::iface::irmel::FaultEnum",
+        "ir:type:ams::iface::irmel::LFStatus",
+        "ir:type:ams::iface::irmel::LFStatusEnum"
+      ]
+    },
+    {
+      "path": "rust/ams-mel-sys/tests/abi_probe.c",
+      "unit": "file",
+      "sha256": "0b9a6249aedcd5c672ed389cc944a7f4cf6f0c968a0b915c6293cdafc043ba0d",
+      "predecessors": [
+        "mel-coverage-002-python-prioritized-audit"
+      ],
+      "affected": [
+        "AdminMEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "C2MEL|rf:operation:ams::iface::rfmel::RFMEL::getVersionInfo() const",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)"
+      ]
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 #define _POSIX_C_SOURCE 200809L
 #include <ams_mel/abi.h>
 
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #ifndef AMS_MEL_TEST_MOCK_PROVIDER
@@ -293,8 +295,227 @@ static int test_public_owner_observation(void)
     return EXIT_SUCCESS;
 }
 
+static const uint32_t selection_bits[] = {
+    AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS, AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS,
+    AMS_MEL_IR_HEALTH_SELECT_SUBSYSTEM_STATUS, AMS_MEL_IR_HEALTH_SELECT_DISCRETE_STATUS,
+    AMS_MEL_IR_HEALTH_SELECT_SECURITY_AUDIT, AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS_DETAILED
+};
+
+static int selection_log_is(const char *path, uint32_t registered, uint32_t late, unsigned conversions)
+{
+    FILE *file = fopen(path, "r");
+    char line[256];
+    uint32_t registrations = 0, deliveries = 0;
+    unsigned seen_conversions = 0;
+    CHECK(file != NULL);
+    while (fgets(line, sizeof line, file)) {
+        unsigned family;
+        if (sscanf(line, "health_register_%u", &family) == 1) {
+            CHECK(family >= 1U && family <= 6U);
+            CHECK(registrations < selection_bits[family - 1U]);
+            registrations |= selection_bits[family - 1U];
+        } else if (sscanf(line, "health_late_%u", &family) == 1) {
+            CHECK(family >= 1U && family <= 6U);
+            CHECK(deliveries < selection_bits[family - 1U]);
+            deliveries |= selection_bits[family - 1U];
+        } else if (strcmp(line, "health_metadata_late_conversion\n") == 0) {
+            ++seen_conversions;
+        }
+    }
+    CHECK(!ferror(file) && fclose(file) == 0);
+    CHECK(registrations == registered && deliveries == late && seen_conversions == conversions);
+    return EXIT_SUCCESS;
+}
+
+static int check_selected_value(const ams_mel_ir_health_metadata_event_v1 *view,
+                                unsigned family, unsigned index)
+{
+    CHECK(view->kind == family + 1U);
+    switch (family) {
+    case 0: CHECK(text_is(view->mfa_status.state_description, "healthy-\xCE\xB1") &&
+                  view->mfa_status.components.data[0].temperature.temperature_c == 42.25); break;
+    case 1: CHECK(view->bit_status.active_bits.size == 3U &&
+                  view->bit_status.active_bits.data[0].estimated_completion_time_ns == -5); break;
+    case 2: CHECK(view->subsystem_status.status_sequence_number == UINT32_C(0xf0000002) &&
+                  view->subsystem_status.csci.size == 2U &&
+                  text_is(view->subsystem_status.csci.data[0].csci, "flight-\xCE\xB4")); break;
+    case 3: CHECK(view->discrete_status.size == 3U &&
+                  text_is(view->discrete_status.data[0].value, "one") &&
+                  text_is(view->discrete_status.data[2].value, "\xE2\x82\xAC")); break;
+    case 4: CHECK(view->security_audit.event.kind == index); break;
+    case 5: CHECK(view->mfa_status_detailed.size == 3U &&
+                  text_is(view->mfa_status_detailed.data[0].value, "23") &&
+                  text_is(view->mfa_status_detailed.data[2].value, "\xCE\xBC")); break;
+    default: CHECK(0);
+    }
+    return EXIT_SUCCESS;
+}
+
+static int test_selection(uint32_t mask, size_t capacity, int legacy)
+{
+    char log[] = "/tmp/ams-health-select-XXXXXX", diagnostic[128];
+    int fd = mkstemp(log);
+    ams_mel_session *session = NULL;
+    ams_mel_ir_health *health = NULL;
+    ams_mel_ir_health_metadata *metadata = NULL, *repeated = NULL;
+    ams_mel_ir_health_metadata_event *events[12] = {0}, *unexpected = NULL;
+    const ams_mel_ir_health_metadata_event_v1 *views[12] = {0};
+    ams_mel_ir_metadata_counters_v1 counters = {0};
+    size_t received = 0, queued = 0;
+    CHECK(fd >= 0 && close(fd) == 0 && setenv("AMS_MEL_TEST_LIFETIME_LOG", log, 1) == 0);
+    CHECK(open_health("health-selective-matrix", &session, &health) == EXIT_SUCCESS);
+    const uint32_t invalid[] = {0, mask | UINT32_C(0x80000000), UINT32_C(0x40)};
+    for (size_t i = 0; i < sizeof invalid / sizeof invalid[0]; ++i) {
+        CHECK(ams_mel_ir_health_metadata_open_v2(health, capacity, invalid[i], &metadata,
+              diagnostic, sizeof diagnostic, NULL) == AMS_MEL_INVALID_ARGUMENT);
+        CHECK(metadata == NULL && strcmp(diagnostic, "invalid Health metadata selection") == 0);
+    }
+    CHECK(selection_log_is(log, 0, 0, 0) == EXIT_SUCCESS);
+    CHECK((legacy ? ams_mel_ir_health_metadata_open(health, capacity, &metadata, NULL, 0, NULL) :
+           ams_mel_ir_health_metadata_open_v2(health, capacity, mask, &metadata, NULL, 0, NULL)) == AMS_MEL_OK);
+    CHECK(metadata != NULL && owners_are(1));
+    CHECK(ams_mel_ir_health_metadata_open(health, capacity, &repeated, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(ams_mel_ir_health_metadata_open_v2(health, capacity, mask, &repeated, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT);
+    CHECK(repeated == NULL && selection_log_is(log, mask, 0, 0) == EXIT_SUCCESS);
+    for (unsigned family = 0; family < 6; ++family) {
+        if (!(mask & selection_bits[family])) continue;
+        const unsigned count = family == 4U ? 7U : 1U;
+        received += count;
+        for (unsigned index = 0; index < count && queued < capacity; ++index) {
+            CHECK(receive(metadata, &events[queued], &views[queued]) == EXIT_SUCCESS);
+            CHECK(check_selected_value(views[queued++], family, index) == EXIT_SUCCESS);
+        }
+    }
+    CHECK(ams_mel_ir_health_metadata_get_counters(metadata, &counters, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(counters.events_received == received && counters.events_dropped_queue_full == received - queued &&
+          counters.malformed_or_unsupported == 0U);
+    CHECK(ams_mel_ir_health_metadata_receive(metadata, 1, &unexpected, NULL, 0, NULL) == AMS_MEL_TIMEOUT && !unexpected);
+    CHECK(ams_mel_ir_health_close(&health, NULL, 0, NULL) == AMS_MEL_OK && !health);
+    CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK && !session);
+    CHECK(ams_mel_ir_health_metadata_receive(metadata, 0, &unexpected, NULL, 0, NULL) == AMS_MEL_STREAM_STOPPED && !unexpected);
+    CHECK(ams_mel_ir_health_metadata_close(&metadata, NULL, 0, NULL) == AMS_MEL_OK && !metadata);
+    size_t verified = 0;
+    for (unsigned family = 0; family < 6 && verified < queued; ++family) {
+        if (!(mask & selection_bits[family])) continue;
+        for (unsigned index = 0; index < (family == 4U ? 7U : 1U) && verified < queued; ++index) {
+            CHECK(check_selected_value(views[verified], family, index) == EXIT_SUCCESS);
+            CHECK(ams_mel_ir_health_metadata_event_close(&events[verified++], NULL, 0, NULL) == AMS_MEL_OK);
+        }
+    }
+    CHECK(verified == queued && owners_are(0));
+    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0 && unlink(log) == 0);
+    return EXIT_SUCCESS;
+}
+
+static int test_selective_failure(const char *scenario, uint32_t requested, uint32_t attempted,
+                                  ams_mel_status_t expected, const char *message, int legacy)
+{
+    char log[] = "/tmp/ams-health-failure-XXXXXX", diagnostic[128];
+    int fd = mkstemp(log);
+    ams_mel_session *session = NULL;
+    ams_mel_ir_health *health = NULL;
+    ams_mel_ir_health_metadata *metadata = NULL;
+    CHECK(fd >= 0 && close(fd) == 0 && setenv("AMS_MEL_TEST_LIFETIME_LOG", log, 1) == 0);
+    CHECK(open_health(scenario, &session, &health) == EXIT_SUCCESS);
+    CHECK((legacy ? ams_mel_ir_health_metadata_open(health, 16, &metadata, diagnostic, sizeof diagnostic, NULL) :
+           ams_mel_ir_health_metadata_open_v2(health, 16, requested, &metadata, diagnostic, sizeof diagnostic, NULL)) == expected);
+    CHECK(!metadata && owners_are(0) && strcmp(diagnostic, message) == 0);
+    CHECK(ams_mel_ir_health_metadata_open(health, 16, &metadata, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT && !metadata);
+    CHECK(ams_mel_ir_health_metadata_open_v2(health, 16, requested, &metadata, NULL, 0, NULL) == AMS_MEL_INVALID_ARGUMENT && !metadata);
+    CHECK(setenv("AMS_MEL_TEST_HEALTH_METADATA_LATE_PROBE", log, 1) == 0);
+    CHECK(ams_mel_ir_health_enable(health, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(selection_log_is(log, attempted, attempted, 0) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_health_close(&health, NULL, 0, NULL) == AMS_MEL_OK && !health);
+    CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK && !session);
+    CHECK(unsetenv("AMS_MEL_TEST_HEALTH_METADATA_LATE_PROBE") == 0);
+    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0 && unlink(log) == 0);
+    return EXIT_SUCCESS;
+}
+
+struct registration_attempt {
+    ams_mel_ir_health *health;
+    ams_mel_ir_health_metadata *metadata;
+    ams_mel_status_t status;
+};
+
+static void *register_on_thread(void *argument)
+{
+    struct registration_attempt *attempt = argument;
+    attempt->status = ams_mel_ir_health_metadata_open_v2(attempt->health, 4,
+        AMS_MEL_IR_HEALTH_SELECT_MFA_STATUS, &attempt->metadata, NULL, 0, NULL);
+    return NULL;
+}
+
+static int test_concurrent_registration(void)
+{
+    char log[] = "/tmp/ams-health-concurrent-XXXXXX", entered[128], release[128];
+    int fd = mkstemp(log);
+    ams_mel_session *session = NULL;
+    struct registration_attempt attempt = {0};
+    ams_mel_ir_health_metadata *other = NULL;
+    pthread_t thread;
+    CHECK(fd >= 0 && close(fd) == 0 && setenv("AMS_MEL_TEST_LIFETIME_LOG", log, 1) == 0);
+    CHECK(open_health("health-selective-concurrent", &session, &attempt.health) == EXIT_SUCCESS);
+    snprintf(entered, sizeof entered, "%s.entered", log);
+    snprintf(release, sizeof release, "%s.release", log);
+    CHECK(pthread_create(&thread, NULL, register_on_thread, &attempt) == 0);
+    for (unsigned i = 0; i < 5000U && access(entered, F_OK) != 0; ++i) {
+        const struct timespec pause = {0, 1000000};
+        nanosleep(&pause, NULL);
+    }
+    CHECK(access(entered, F_OK) == 0);
+    const ams_mel_status_t legacy = ams_mel_ir_health_metadata_open(attempt.health, 4, &other, NULL, 0, NULL);
+    const ams_mel_status_t selective = ams_mel_ir_health_metadata_open_v2(attempt.health, 4,
+        AMS_MEL_IR_HEALTH_SELECT_BIT_STATUS, &other, NULL, 0, NULL);
+    FILE *marker = fopen(release, "w");
+    CHECK(marker != NULL && fclose(marker) == 0 && pthread_join(thread, NULL) == 0);
+    CHECK(legacy == AMS_MEL_INVALID_ARGUMENT && selective == AMS_MEL_INVALID_ARGUMENT && !other);
+    CHECK(attempt.status == AMS_MEL_OK && attempt.metadata && owners_are(1));
+    CHECK(setenv("AMS_MEL_TEST_HEALTH_METADATA_LATE_PROBE", log, 1) == 0);
+    CHECK(ams_mel_ir_health_enable(attempt.health, NULL, 0, NULL) == AMS_MEL_OK);
+    /* Positive control: prove the late-conversion probe observes an active callback. */
+    CHECK(selection_log_is(log, 1, 1, 1) == EXIT_SUCCESS);
+    CHECK(ams_mel_ir_health_metadata_close(&attempt.metadata, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_health_close(&attempt.health, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(ams_mel_session_close(&session, NULL, 0, NULL) == AMS_MEL_OK);
+    CHECK(unsetenv("AMS_MEL_TEST_HEALTH_METADATA_LATE_PROBE") == 0);
+    CHECK(unsetenv("AMS_MEL_TEST_LIFETIME_LOG") == 0);
+    CHECK(unlink(log) == 0 && unlink(entered) == 0 && unlink(release) == 0 && owners_are(0));
+    return EXIT_SUCCESS;
+}
+
+static int test_selective(void)
+{
+    for (uint32_t mask = 1; mask <= 63; ++mask) CHECK(test_selection(mask, 12, 0) == EXIT_SUCCESS);
+    CHECK(test_selection(63, 12, 1) == EXIT_SUCCESS);
+    CHECK(test_selection(1U | 16U | 32U, 2, 0) == EXIT_SUCCESS);
+    for (unsigned family = 1; family <= 6; ++family) {
+        char scenario[64];
+        const uint32_t prefix = (UINT32_C(1) << family) - 1U;
+        snprintf(scenario, sizeof scenario, "health-selective-refuse-%u", family);
+        CHECK(test_selective_failure(scenario, 63, prefix, AMS_MEL_PROVIDER_FAILED,
+              "Health metadata callback registration failed", 0) == EXIT_SUCCESS);
+        snprintf(scenario, sizeof scenario, "health-selective-throw-%u", family);
+        CHECK(test_selective_failure(scenario, 63, prefix, AMS_MEL_PROVIDER_EXCEPTION,
+              "provider exception during Health metadata registration", 0) == EXIT_SUCCESS);
+        snprintf(scenario, sizeof scenario, "health-selective-alloc-%u", family);
+        CHECK(test_selective_failure(scenario, 63, prefix, AMS_MEL_INTERNAL_ERROR,
+              "Health metadata allocation failed", 0) == EXIT_SUCCESS);
+    }
+    CHECK(test_selective_failure("health-selective-throw-4", 63, 15, AMS_MEL_PROVIDER_EXCEPTION,
+          "provider exception during Health metadata registration", 1) == EXIT_SUCCESS);
+    CHECK(test_selective_failure("health-selective-refuse-4", 1U | 8U | 32U, 1U | 8U,
+          AMS_MEL_PROVIDER_FAILED, "Health metadata callback registration failed", 0) == EXIT_SUCCESS);
+    CHECK(setenv("AMS_MEL_TEST_HEALTH_METADATA_OWNER_ALLOCATION_FAILURE", "1", 1) == 0);
+    CHECK(test_selective_failure("health-selective-matrix", 33, 33, AMS_MEL_INTERNAL_ERROR,
+          "Health metadata allocation failed", 0) == EXIT_SUCCESS);
+    CHECK(unsetenv("AMS_MEL_TEST_HEALTH_METADATA_OWNER_ALLOCATION_FAILURE") == 0);
+    return test_concurrent_registration();
+}
+
 int main(void)
 {
+    CHECK(test_selective() == EXIT_SUCCESS);
     CHECK(test_public_owner_observation()==EXIT_SUCCESS);
     CHECK(test_rich()==EXIT_SUCCESS);CHECK(test_capability()==EXIT_SUCCESS);
     CHECK(test_overflow()==EXIT_SUCCESS);CHECK(test_malformed_nested_value()==EXIT_SUCCESS);
