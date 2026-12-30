@@ -2,11 +2,14 @@
 
 ## Inputs and boundary
 
-- Integrated `origin/main`: `02fe3406d64c4ca61343482d6bcd02efee45eb1f`
-  (tree `13f5b24c940cb83810bba300de54ed2011b949fa`). The initial audit used
+- R3 integrated `origin/main`: `6ef77a44787da725cfeb0bef22cac6cef5d9fa86`
+  (tree `f6f7c2e6459498c21836de87e0c2c8713f76181a`). This includes the
+  enum validator and BufferFlag baseline promotion from #388, the dependency
+  classifier from #408 (MEL-QUAL-004), and the later #405 and #409 merges.
+- R2 used `02fe3406d64c4ca61343482d6bcd02efee45eb1f` (tree
+  `13f5b24c940cb83810bba300de54ed2011b949fa`); the initial audit used
   `14b65ea5268e70a56915b97ce7d40ba565278a1e` (tree
-  `ad67ab0a93b81964d1a6e72688371b95f98aacb0`). MEL-QUAL-003 is integrated by
-  PR #399, merge `9fb9ea4cc7f81dfb0c4459e3dd701147af06570d`.
+  `ad67ab0a93b81964d1a6e72688371b95f98aacb0`).
 - Pinned IR MEL: `8d9224519f12b44e0b28815755c56a32a28d24a0`, tree
   `bfc72a6a2e1929db9a90c0af78328085fb0ae3ec`. The Git blobs of the vendored
   `include/irmel/library/irmel-types/CommonIR_MEL.h` and `BandInfo.h` match
@@ -14,8 +17,7 @@
   and `3c30530680a827040049c7e4a3460d9731957329`, respectively.
 - This change adds Python regressions and one task-owned coverage record. It
   changes no production code, exports, acquisition support, ABI declarations,
-  validators, or hosted workflows. `BufferFlag` and PR #388 are out of scope;
-  there is no dependency on that PR.
+  validators, or hosted workflows. This audit does not change `BufferFlag`.
 
 ## Declaration and path decisions
 
@@ -56,6 +58,24 @@ of completeness. A separate infrastructure task could add audited inherited
 scoped capability conversion in `_ffi.py`. This task does not change those
 rules or manufacture evidence to pass them.
 
+### Integrated ABI-test checkpoints
+
+The MEL-QUAL-004 replay identified two stale units after integration. R3
+recomputed both from the actual merged sources, not the replay fixture:
+
+| Source unit | Integrated SHA-256 | Affected IDs retained and added |
+|---|---|---:|
+| `python/tests/abi_probe_ir.c#main` | `1e17994016420e7de0fdc1936aaf34adf81e5488cbf6b0a4212e5be2c45e6a60` | 25 |
+| `python/tests/test_abi_ir.py#AbiTests.test_ctypes_declarations_match_compiled_ir_header` | `073e84dc926b1638a69acff67933e47ef19d2e7faa879f398002c6963cb69c3c` | 24 |
+
+Both supersede the live `irmel-ada-069` tip, which descends from the replay's
+`irmel-ada-068` tip. They retain the historical image, health, and C2 ABI-test
+IDs as well as the six imaging enum IDs. The integrated probe still includes
+the inherited image/health selection constants and the new C2 signature and
+selection constants. No coverage decision for those inherited IDs changes.
+The native declaration checks, upstream headers, and the `BadPixelReason`
+receive checkpoint explicitly asserting `BadPixelReason.UNKNOWN` are unchanged.
+
 ## Regression and qualification evidence
 
 - `make -j1 generate-mel-api-coverage` on the clean integrated base passed;
@@ -75,22 +95,33 @@ rules or manufacture evidence to pass them.
   image metadata mocks. The C++ probe and diagnostic logs are retained in
   `/tmp/py-mel-054.Aj28Af`.
 
-| Python representation metric | Integrated baseline | Candidate decisions |
+| Python representation metric | R3 integrated baseline (expected) | R3 candidate (expected) |
 |---|---:|---:|
-| IR | 13 / 117 (11.11%) | 15 / 117 (12.82%) |
-| Pooled Common, IR and RF | 17 / 320 (5.31%) | 19 / 320 (5.94%) |
+| IR | 14 / 117 (11.97%) | 16 / 117 (13.68%) |
+| Pooled Common, IR and RF | 18 / 320 (5.63%) | 20 / 320 (6.25%) |
 
 Two complete promotions and one partial decision are proposed; three rows
 remain unverified. Neither denominators nor operation/acquisition coverage
-are intended to change. The committed-candidate qualification supplies the
-official history-aware delta, report hashes and terminal runtime outcome.
-Because this record trusts exact native header/declaration checkpoints, the
-unchanged dependency classifier is expected to require the **full** profile
-even though no native source is modified. The campaign uses
-`make -j1 plan-local-qualification` and `make -j1 qualify-local`, one MEL
-policy worker. No native provider, hardware or CI qualification is implied.
-Elapsed time, aggregate memory and gate completion are reported from the
-dedicated campaign, not inferred from historical benchmark values.
+are intended to change. MEL-QUAL-004 can select the Python profile because the
+native ABI header and vendored headers cited by this Python record have the
+same Git modes and blobs on both sides of the integrated diff. The campaign
+uses `make -j1 plan-local-qualification` and `make -j1 qualify-local` with
+one MEL policy worker. No real-provider, hardware, or hosted CI qualification
+is implied.
+
+### Prior passing full qualification (R2)
+
+Candidate `bd57fb44b343dc320609e054779eb8762fcba94b` (tree
+`122fae57171ccbc1b4bcad1e8d97ff50065869ab`) passed the full profile on the
+R2 base above: whitespace, full policy and history-aware coverage delta,
+build-tree isolation, Ada formatting, native/Ada/Python/Rust runtime tests,
+and Rust check, Clippy and formatting. All 12 report hashes verified. Its
+official IR and pooled Python totals were respectively 13/117 → 15/117 and
+17/320 → 19/320, before #388. Elapsed time was 2,051.7 s and peak aggregate
+cgroup memory was 2,412.7 MiB (2,529,865,728 bytes), with no OOM or kill.
+The delivery supervisor exited without pushing because `main` had advanced.
+These results remain specific to the R2 commit, tree and base; see
+`/tmp/py-mel-054.Aj28Af/qualification` and `/tmp/py-mel-054.Aj28Af/delivery`.
 
 ### Prior failures retained
 
@@ -103,6 +134,10 @@ coverage, reports, or runtime tests ran in that attempt. The correction adds
 the missing newlines and this record; no tests, assertions or gate rules were
 altered. Original logs and identities are in
 `/tmp/py-mel-054.Aj28Af/qualification-first-failed`.
+
+A separate supervisor setup attempt stopped before any gate because its
+temporary directory already existed. Its log is retained under
+`/tmp/py-mel-054.Aj28Af/qualification-launcher-failed`.
 
 Candidate `3b04aaeee4cbbffe389dee2c3506d177fe386471` (tree
 `1f316d94eb35ed63f069e9d9ea28e7deb409ee62`) passed the file checks but

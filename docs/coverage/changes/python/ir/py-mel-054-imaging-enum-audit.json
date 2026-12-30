@@ -2711,8 +2711,21 @@
     {
       "path": "python/tests/abi_probe_ir.c",
       "unit": "main",
-      "sha256": "aa7539bdac38113a9e00c6304d1235af34c1164a21fb550a0aa2d7e1b484d4fb",
+      "sha256": "1e17994016420e7de0fdc1936aaf34adf81e5488cbf6b0a4212e5be2c45e6a60",
       "affected": [
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Configuration*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
         "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:profile:Higher-bit-depth monochrome",
@@ -2727,14 +2740,27 @@
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
       "predecessors": [
-        "py-mel-050-stacked-image-headers"
+        "irmel-ada-069"
       ]
     },
     {
       "path": "python/tests/test_abi_ir.py",
       "unit": "AbiTests.test_ctypes_declarations_match_compiled_ir_header",
-      "sha256": "7938464c322c6dd07c3509ab5bb28b9805d24a1a0d49f663cc888e2f993658ed",
+      "sha256": "073e84dc926b1638a69acff67933e47ef19d2e7faa879f398002c6963cb69c3c",
       "affected": [
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const CommandStatus*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Configuration*const)>)",
+        "ir:operation:ams::iface::irmel::C2Channel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const SubsystemStatusResp*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::BIT_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::DiscreteStatus*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_SecurityAuditRecord*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_Status*const)>)",
+        "ir:operation:ams::iface::irmel::HealthStatusChannel::registerMetadataCallback(std::function<void(Channel&,const ams::iface::mel::MFA_StatusDetailed*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const BadPixelList*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightEuler*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const LineOfSightReport*const)>)",
+        "ir:operation:ams::iface::irmel::ImageChannel::registerMetadataCallback(std::function<void(Channel&,const NavigationReportResp*const)>)",
         "ir:operation:ams::iface::irmel::ImageListener::onImage(const Channel&,const FrameHeader&,std::shared_ptr<Buffer>)",
         "ir:operation:ams::iface::irmel::StackedImageListener::onImageStack(Channel&,const StackFrameHeader&,std::shared_ptr<Buffer>)",
         "ir:profile:Higher-bit-depth monochrome",
@@ -2748,7 +2774,7 @@
         "ir:type:ams::iface::irmel::StackFrameHeader"
       ],
       "predecessors": [
-        "py-mel-049-float32-image-acquisition"
+        "irmel-ada-069"
       ]
     },
     {
