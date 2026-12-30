@@ -111,6 +111,41 @@ package body AMS.MEL.IR.C2.Metadata is
          end;
       end return;
    end Open;
+
+   function Open
+     (Channel : Control_Channel; Queue_Capacity : Positive := 16; Selection : Metadata_Selection)
+      return Metadata_Stream
+   is
+      D    : aliased Diagnostic := [others => Interfaces.C.nul];
+      R    : aliased C.Size_T := 0;
+      Bits : constant array (Base_Metadata_Kind) of Interfaces.Unsigned_32 :=
+        [BIT_Configuration_Event => 1, Command_Status_Event => 2, BIT_Status_Event => 4];
+      Mask : Interfaces.Unsigned_32 := 0;
+   begin
+      if Channel.Handle = C.Null_C2 then
+         raise Provider_Error with "C2 channel is closed";
+      end if;
+      for Family in Base_Metadata_Kind loop
+         if Selection (Family) then
+            Mask := Mask or Bits (Family);
+         end if;
+      end loop;
+      return Result : Metadata_Stream do
+         if C.IR_C2_Metadata_Open_V2
+              (Channel.Handle,
+               C.Size_T (Queue_Capacity),
+               Mask,
+               Result.Handle'Access,
+               D'Address,
+               D'Length,
+               R'Access)
+           /= C.Success
+         then
+            raise Provider_Error with Message (D);
+         end if;
+      end return;
+   end Open;
+
    function Is_Open (Stream : Metadata_Stream) return Boolean
    is (Stream.Handle /= C.Null_Metadata);
    procedure Enable_Comms_Test_Events (Stream : in out Metadata_Stream) is

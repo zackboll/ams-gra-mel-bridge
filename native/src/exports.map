@@ -147,6 +147,7 @@ AMS_MEL_0.1 {
         ams_mel_ir_channel_capability_view;
         ams_mel_ir_channel_capability_close;
         ams_mel_ir_c2_metadata_open;
+    ams_mel_ir_c2_metadata_open_v2;
         ams_mel_ir_c2_metadata_register_comms_test;
         ams_mel_ir_c2_metadata_receive;
         ams_mel_ir_c2_metadata_get_counters;

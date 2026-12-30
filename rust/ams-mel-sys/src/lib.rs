@@ -714,6 +714,9 @@ pub const AMS_MEL_IR_FLIP_VERTICAL: u32 = 1;
 pub const AMS_MEL_IR_FLIP_HORIZONTAL: u32 = 2;
 pub const AMS_MEL_IR_FLIP_BOTH: u32 = 3;
 pub const AMS_MEL_IR_C2_METADATA_COMMAND_STATUS: u32 = 1;
+pub const AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION: u32 = 1;
+pub const AMS_MEL_IR_C2_SELECT_COMMAND_STATUS: u32 = 2;
+pub const AMS_MEL_IR_C2_SELECT_BIT_STATUS: u32 = 4;
 pub const AMS_MEL_IR_C2_METADATA_BIT_CONFIGURATION: u32 = 2;
 pub const AMS_MEL_IR_C2_METADATA_BIT_STATUS: u32 = 3;
 pub const AMS_MEL_IR_C2_METADATA_CHANNEL_COMMS_TEST: u32 = 4;
@@ -3853,6 +3856,15 @@ extern "C" {
     pub fn ams_mel_ir_c2_metadata_open(
         c2: *mut AmsMelIrC2,
         queue_capacity: usize,
+        out: *mut *mut AmsMelIrC2Metadata,
+        diagnostic: *mut c_char,
+        diagnostic_capacity: usize,
+        diagnostic_required: *mut usize,
+    ) -> AmsMelStatus;
+    pub fn ams_mel_ir_c2_metadata_open_v2(
+        c2: *mut AmsMelIrC2,
+        queue_capacity: usize,
+        selection: u32,
         out: *mut *mut AmsMelIrC2Metadata,
         diagnostic: *mut c_char,
         diagnostic_capacity: usize,

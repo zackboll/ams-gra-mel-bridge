@@ -51,7 +51,8 @@
 //! [`StackedChannel`] provides the required fourth-channel foundation: owned
 //! [`StackedConfig`], discovery-derived attachment, explicit Enable, complete
 //! capabilities and a weak view for common requests and communications
-//! metadata. It does not provide acquisition.
+//! metadata. Opt-in attachment adds copied stack headers and automatic Buffer
+//! release observations, not stack pixels or payload layout.
 //! [`SchedulingChannel`]'s [complete consumer workflow](SchedulingChannel#complete-consumer-workflow)
 //! covers all 11 Scheduling-specific and eight inherited Channel operations,
 //! qualified against the compiled mock. It is not a claim of universal
@@ -186,6 +187,7 @@ mod ir_los_quaternion;
 mod ir_navigation;
 mod ir_scheduling;
 mod ir_stacked;
+mod ir_stacked_release;
 mod ir_track;
 pub use ir_navigation::{
     AttitudeRate, NavigationReport, NavigationRequest, NavigationResult, NorthEastDown,
@@ -255,7 +257,10 @@ pub use ir_scheduling::{
     UpdateTrackListOpenError, UpdateTrackListResponse, UpdateTrackListStream,
     SCHEDULING_TRACK_TARGET_CAPACITY,
 };
-pub use ir_stacked::{StackedChannel, StackedConfig};
+pub use ir_stacked::{StackFrameHeader, StackedChannel, StackedConfig};
+pub use ir_stacked_release::{
+    StackedReleaseEvent, StackedReleaseObserver, StackedReleasePoll, StackedReleaseReason,
+};
 pub use ir_track::{
     CandidateObject, CandidateObjectHeader, CandidateObjectMessage, CandidateObjectPreProc,
     CandidateObjectPreProcMessage, Directional, HotRegion, HotRegionType, SensorInertialState,

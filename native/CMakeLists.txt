@@ -76,6 +76,8 @@ if(UNIX AND NOT APPLE)
         # NATIVE-QA-005: C2 MetadataState lifetime observation.
         string(REPLACE "    global:" "    global:\n        ams_mel_test_c2_metadata_states;"
             ams_mel_test_exports "${ams_mel_test_exports}")
+        string(REPLACE "    global:" "    global:\n        ams_mel_test_c2_metadata_conversions;"
+            ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_schedule_created_probe;\n        ams_mel_test_update_track_list_probe;\n        ams_mel_test_task_events_probe;\n        ams_mel_test_scan_performance_probe;"
             ams_mel_test_exports "${ams_mel_test_exports}")
         string(REPLACE "    global:" "    global:\n        ams_mel_test_va_signal_hold;\n        ams_mel_test_va_signal_waiters;\n        ams_mel_test_va_signal_preset;\n        ams_mel_test_va_signal_last;"
@@ -1304,6 +1306,21 @@ if(AMS_MEL_BUILD_TESTS)
         ENVIRONMENT "AMS_MEL_TEST_C2_METADATA_STATE_FAILURE=allocation")
     set_tests_properties(c2_metadata_lifetime_construction-system-error PROPERTIES
         ENVIRONMENT "AMS_MEL_TEST_C2_METADATA_STATE_FAILURE=system-error")
+
+    add_executable(test_c2_metadata_selection tests/test_c2_metadata_selection.c)
+    set_target_properties(test_c2_metadata_selection PROPERTIES
+        C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+    target_compile_definitions(test_c2_metadata_selection PRIVATE
+        AMS_MEL_TEST_MOCK_PROVIDER="$<TARGET_FILE:mock_ir_provider>")
+    target_link_libraries(test_c2_metadata_selection PRIVATE ams_mel::ams_mel_c Threads::Threads ${CMAKE_DL_LIBS})
+    add_dependencies(test_c2_metadata_selection mock_ir_provider)
+    ams_mel_warnings(test_c2_metadata_selection)
+    foreach(case IN ITEMS masks overflow failures allocation competing reentry reentry-detach-fail)
+        add_test(NAME c2_metadata_selection_${case} COMMAND test_c2_metadata_selection ${case})
+        set_tests_properties(c2_metadata_selection_${case} PROPERTIES TIMEOUT 30)
+    endforeach()
+    set_tests_properties(c2_metadata_selection_allocation PROPERTIES
+        ENVIRONMENT "AMS_MEL_TEST_C2_METADATA_OWNER_ALLOCATION_FAILURE=1")
 
     add_executable(test_channel_comms_metadata tests/test_channel_comms_metadata.c)
     target_compile_features(test_channel_comms_metadata PRIVATE c_std_11)

@@ -218,6 +218,14 @@ class AbiTests(unittest.TestCase):
             _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
         self.assertIs(function.restype, ctypes.c_int32)
 
+    def test_selective_c2_metadata_open_signature(self) -> None:
+        function = _native_ir.ams_mel_ir_c2_metadata_open_v2
+        self.assertEqual(function.argtypes, [
+            _native.IrC2Handle, ctypes.c_size_t, ctypes.c_uint32,
+            ctypes.POINTER(_native.IrC2MetadataHandle),
+            _native.CharPointer, ctypes.c_size_t, _native.SizePointer])
+        self.assertIs(function.restype, ctypes.c_int32)
+
     def test_lf_status_layout(self) -> None:
         view = _native.IrLfStatusV1
         self.assertEqual(ctypes.sizeof(view), 32)
@@ -1631,6 +1639,9 @@ _Static_assert(_Generic(&ams_mel_ir_channel_disable, disable_signature: 1, defau
             _native.AMS_MEL_IR_C2_METADATA_COMMAND_STATUS,
             _native.AMS_MEL_IR_C2_METADATA_BIT_CONFIGURATION,
             _native.AMS_MEL_IR_C2_METADATA_BIT_STATUS,
+            _native.AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION,
+            _native.AMS_MEL_IR_C2_SELECT_COMMAND_STATUS,
+            _native.AMS_MEL_IR_C2_SELECT_BIT_STATUS,
             _native.AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST,
             _native.AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT,
             _native.AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER,
