@@ -99,7 +99,9 @@ On the reconciled candidate `4ce2dfe180b796caa263e8f0a4d1e1ad0d48263c`
 (tree `c29075407a9d801a32694921f79a1c3cc659e41b`), strict coverage and
 the official `MEL_BASE=origin/main make check-mel-api-coverage-delta` passed.
 All 56 reported groups were unchanged; there were zero semantic changes and
-one new source-only record. The independent refreshed-main Release comparison
+one new source-only record. The exact-main rerun on the documentation-only
+follow-up `8e1bad9c6c07c49b9df955ee3bb1dfa3b673febb` produced byte-identical
+delta JSON. The independent refreshed-main Release comparison
 confirmed the same single production export addition. The Release C11 and
 ASan/UBSan selections each passed 219/219 on the integrated source, including
 all seven new C2 cases. The integrated TSan selection ran 219 tests with no
@@ -114,11 +116,19 @@ independently built Clang 19 TSan checkout of exact main. The shared test
 shutdown wrapper accepts a verified retained-provider timeout, but the observed
 worker is not necessarily joined when that timeout is reported. None of these
 runs is a waiver: the integrated TSan gate remains failed (`tsan-407.log`,
-`tsan-407-candidate-repro.log`, `tsan-407-baseline-repro.log`). The full
-planner-selected campaign is tracked by `qualification-407.log` and
-`qualification-407.complete`. This task does not change shutdown or retained
-graph semantics to avoid the sanitizer report. No PR was opened while the gate
-was failed.
+`tsan-407-candidate-repro.log`, `tsan-407-baseline-repro.log`). This task does
+not change shutdown or retained-graph semantics to avoid the sanitizer report.
+The PR remains unopened because that gate failed.
+
+The full planner-selected `MEL_BASE=origin/main MEL_POLICY_WORKERS=2 make
+qualify-local` run on `4ce2dfe1` finished with `LOCAL_FULL_QUALIFIED` and exit
+0. It passed the policy suite, Ada documentation and formatting, build-tree
+isolation, 1,690/1,690 ordinary native cases, the full Ada suite, 1,523 Python
+tests, and the Rust workspace (1,242 passed, 22 ignored), including Rust check,
+Clippy and format checks. See `qualification-407.log` and
+`qualification-407.complete`. The older pre-#407 campaign exited 2 after
+detecting that `origin/main` moved; it is not counted. The planner's success
+does not cover or replace the separate failed TSan gate.
 
 Compiled public Ada examples passed 13 run cases across nine programs using
 the production facade. The Ada smoke executable passed after building all GPR
@@ -136,7 +146,7 @@ state and is listed with the existing shutdown observation cases. The first
 Clang sanitizer compile also rejected a missing final newline in the C test.
 The first TSan execution ran 216 cases without diagnostics but did not build
 the executable backing three Scheduling communications tests in the selected
-inventory. Both final sanitizer runs built all selected executables; the
-original failed runs are retained separately.
+inventory. The subsequent sanitizer runs built all selected executables; the
+original failures and integrated TSan results are retained separately.
 
 Independent manual technical review is required.
