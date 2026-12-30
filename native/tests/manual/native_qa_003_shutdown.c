@@ -5,6 +5,8 @@
 
 #include <dirent.h>
 #include <dlfcn.h>
+#include <errno.h>
+#include <poll.h>
 #include <pthread.h>
 #include <sched.h>
 #include <stdbool.h>
@@ -26,6 +28,7 @@ static pthread_cond_t changed = PTHREAD_COND_INITIALIZER;
 static unsigned parks, resumes;
 static bool waiting;
 static pthread_key_t exit_key;
+static int (*retained_provider_call)(unsigned, unsigned);
 
 static void park(void)
 {
@@ -71,6 +74,9 @@ static void after_worker(void *unused)
     /* The callable and its graph are gone, but the pthread has not retired. */
     CHECK(ams_mel_shutdown(0, ARGS) == AMS_MEL_INVALID_ARGUMENT);
     park();
+    /* In the retained case, call into the DSO from pthread-key destruction,
+     * after both the completion callable and the test's pin are gone. */
+    if (retained_provider_call) CHECK(retained_provider_call(1U, 0U));
 }
 
 static void *worker_entry(void *raw)
@@ -107,9 +113,53 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
 static _Thread_local bool observe_wait;
 static int (*real_clockwait)(pthread_cond_t *, pthread_mutex_t *, clockid_t,
                              const struct timespec *);
+enum wait_kind { WAIT_NONE, WAIT_REGISTRY, WAIT_PIDFD, WAIT_CLOCKJOIN };
+static enum wait_kind first_retirement_wait;
+struct join_observation { unsigned busy, joined, timed_joined; };
+static _Thread_local struct join_observation *observe_join;
+static _Thread_local bool retirement_waiter;
+static int (*real_tryjoin)(pthread_t, void **);
+static int (*real_clockjoin)(pthread_t, void **, clockid_t, const struct timespec *);
+static int (*real_ppoll)(struct pollfd *, nfds_t, const struct timespec *, const sigset_t *);
+
+static void observe_retirement_wait(enum wait_kind kind)
+{
+    if (!retirement_waiter) return;
+    retirement_waiter = false;
+    CHECK(!pthread_mutex_lock(&mutex));
+    first_retirement_wait = kind;
+    CHECK(!pthread_cond_broadcast(&changed));
+    CHECK(!pthread_mutex_unlock(&mutex));
+}
+
+int ppoll(struct pollfd *fds, nfds_t count, const struct timespec *limit, const sigset_t *mask)
+{
+    observe_retirement_wait(WAIT_PIDFD);
+    return real_ppoll(fds, count, limit, mask);
+}
+
+int pthread_clockjoin_np(pthread_t thread, void **result, clockid_t clock, const struct timespec *limit)
+{
+    observe_retirement_wait(WAIT_CLOCKJOIN);
+    const int status = real_clockjoin(thread, result, clock, limit);
+    if (observe_join && status == 0) ++observe_join->timed_joined;
+    return status;
+}
+
+int pthread_tryjoin_np(pthread_t thread, void **result)
+{
+    const int status = real_tryjoin(thread, result);
+    if (observe_join) {
+        if (status == EBUSY) ++observe_join->busy;
+        if (status == 0) ++observe_join->joined;
+    }
+    return status;
+}
+
 int pthread_cond_clockwait(pthread_cond_t *cond, pthread_mutex_t *lock,
                            clockid_t clock, const struct timespec *until)
 {
+    observe_retirement_wait(WAIT_REGISTRY);
     if (observe_wait) {
         observe_wait = false;
         CHECK(!pthread_mutex_lock(&mutex));
@@ -137,6 +187,13 @@ static void wait_for_fence(void)
 static void resolve(void *pin, const char *name, void *out, size_t size)
 {
     void *symbol = dlsym(pin, name);
+    CHECK(symbol && size == sizeof symbol);
+    memcpy(out, &symbol, size);
+}
+
+static void resolve_interposed(const char *name, const char *interceptor, void *out, size_t size)
+{
+    void *symbol = next_definition(name, interceptor);
     CHECK(symbol && size == sizeof symbol);
     memcpy(out, &symbol, size);
 }
@@ -258,6 +315,99 @@ static void run_ir(const char *path, const char *mode)
     }
     CALL(ams_mel_shutdown, 10000U);
     if (!strcmp(mode, "retirement")) CHECK(!pthread_key_delete(exit_key));
+}
+
+static void expect_retained_timeout(unsigned timeout)
+{
+    char diagnostic[160];
+    CHECK(ams_mel_shutdown(timeout, diagnostic, sizeof diagnostic, NULL) == AMS_MEL_TIMEOUT);
+    CHECK(!strcmp(diagnostic, "provider loader references are still outstanding (possibly retained)"));
+}
+
+static void *retire_with_retained_loader(void *arg)
+{
+    observe_join = arg;
+    retirement_waiter = true;
+    expect_retained_timeout(5000U);
+    return NULL;
+}
+
+static unsigned count_event(const char *path, const char *event)
+{
+    FILE *log = fopen(path, "r");
+    CHECK(log);
+    unsigned count = 0;
+    char line[128];
+    while (fgets(line, sizeof line, log)) count += !strcmp(line, event);
+    CHECK(!ferror(log) && !fclose(log));
+    return count;
+}
+
+static void retained_detach(const char *path)
+{
+    char log[] = "/tmp/ams-mel-retained-worker-XXXXXX";
+    const int fd = mkstemp(log);
+    CHECK(fd >= 0 && !close(fd) && !setenv("AMS_MEL_TEST_LIFETIME_LOG", log, 1));
+    struct instrument value = {0};
+    open_instrument(&value, path, "instr-disable035-deferred-detach");
+    ams_mel_ir_channel *view = NULL;
+    ams_mel_ir_return_request *request = NULL;
+    void *pin = dlopen(path, RTLD_NOW | RTLD_NOLOAD);
+    CHECK(pin);
+    resolve(pin, "mock_completion_release_family", &retained_provider_call, sizeof retained_provider_call);
+#ifndef AMS_MEL_NO_PTHREAD_INTERPOSE
+    CHECK(!pthread_key_create(&exit_key, after_worker));
+#else
+    CHECK(false);  // this mode requires the pthread launch fixture
+#endif
+    next_worker = THREAD_EXIT;
+    CALL(ams_mel_ir_channel_from_instrumentation, value.channel, &view);
+    CALL(ams_mel_ir_channel_send_keepalive, view, &request);
+    CALL(ams_mel_ir_channel_close, &view);
+    close_instrument(&value);
+    CHECK(retained_provider_call(1U, 1U) && !dlclose(pin));
+    ams_mel_ir_return_result_v1 result;
+    CHECK(ams_mel_ir_return_request_wait(request, 10000U, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CALL(ams_mel_ir_return_request_close, &request);
+    wait_parked(1U);  // task and captures gone; pthread-key destructor still running
+    CHECK(count_event(log, "channel_detach_failed\n") == 1U);
+
+    struct join_observation poll = {0};
+    observe_join = &poll;
+    expect_retained_timeout(0U);
+    CHECK(poll.busy == 1U && poll.joined == 0U && poll.timed_joined == 0U);
+
+    pthread_t waiter;
+    struct join_observation bounded = {0};
+    CHECK(!pthread_create(&waiter, NULL, retire_with_retained_loader, &bounded));
+    CHECK(!pthread_mutex_lock(&mutex));
+    while (first_retirement_wait == WAIT_NONE) CHECK(!pthread_cond_wait(&changed, &mutex));
+    const enum wait_kind kind = first_retirement_wait;
+    CHECK(!pthread_mutex_unlock(&mutex));
+    /* The old library gate waits on the registry instead of claiming the join.
+     * Require the exit wait while the worker is still held, not a lucky reap
+     * at the end of the deadline. */
+    CHECK(kind == WAIT_PIDFD || kind == WAIT_CLOCKJOIN);
+
+    poll = (struct join_observation){0};
+    expect_retained_timeout(1U);
+    CHECK(poll.busy == 0U && poll.joined == 0U && poll.timed_joined == 0U);
+    unpark();
+    CHECK(!pthread_join(waiter, NULL));
+    CHECK(bounded.busy == 1U);
+    CHECK(bounded.joined == (unsigned)(kind == WAIT_PIDFD));
+    CHECK(bounded.timed_joined == (unsigned)(kind == WAIT_CLOCKJOIN));
+    printf("retained-detach: %s joined exactly once\n", kind == WAIT_PIDFD ? "pidfd/tryjoin" : "clockjoin");
+    fflush(stdout);  // keep the join witness even if TSan misses clockjoin
+
+    expect_retained_timeout(0U);
+    CHECK(poll.busy == 0U && poll.joined == 0U && poll.timed_joined == 0U);
+    CHECK(!pthread_key_delete(exit_key));
+    CHECK(count_event(log, "channel_detach_failed\n") == 1U);
+    CHECK(count_event(log, "channel_detached\n") == 0U);
+    CHECK(count_event(log, "instrumentation_channel_destroyed\n") == 0U);
+    CHECK(count_event(log, "library_unloaded\n") == 0U);
+    CHECK(!unsetenv("AMS_MEL_TEST_LIFETIME_LOG") && !unlink(log));
 }
 
 static void pending(const char *ir, const char *rf, bool multiple)
@@ -667,7 +817,11 @@ int main(int argc, char **argv)
     void *symbol = next_definition("pthread_cond_clockwait", "__interceptor_pthread_cond_clockwait");
     CHECK(symbol && sizeof symbol == sizeof real_clockwait);
     memcpy(&real_clockwait, &symbol, sizeof real_clockwait);
+    resolve_interposed("ppoll", "__interceptor_ppoll", &real_ppoll, sizeof real_ppoll);
+    resolve_interposed("pthread_tryjoin_np", "__interceptor_pthread_tryjoin_np", &real_tryjoin, sizeof real_tryjoin);
+    resolve_interposed("pthread_clockjoin_np", "__interceptor_pthread_clockjoin_np", &real_clockjoin, sizeof real_clockjoin);
     CHECK(dlsym(RTLD_DEFAULT, "ams_mel_test_unload_quiescence") == NULL);
+    CHECK(dlsym(RTLD_DEFAULT, "ams_mel_test_shutdown_retained") == NULL);
     CHECK(ams_mel_shutdown(0U, NULL, 1U, NULL) == AMS_MEL_INVALID_ARGUMENT);
     if (!strncmp(mode, "lf-", 3)) lf_shutdown(ir, !strcmp(mode, "lf-refusal"));
     else if (!strncmp(mode, "los3d-", 6))
@@ -691,24 +845,9 @@ int main(int argc, char **argv)
         CHECK(ams_mel_shutdown(0U, ARGS) == AMS_MEL_TIMEOUT);
         _Exit(0);  // deliberately retained provider: no successful normal shutdown
     } else if (!strcmp(mode, "retained-detach")) {
-        struct instrument value = {0};
-        open_instrument(&value, ir, "instr-disable035-deferred-detach");
-        ams_mel_ir_channel *view = NULL;
-        ams_mel_ir_return_request *request = NULL;
-        void *pin = dlopen(ir, RTLD_NOW | RTLD_LOCAL);
-        CHECK(pin);
-        int (*release)(unsigned, unsigned);
-        resolve(pin, "mock_completion_release_family", &release, sizeof release);
-        CALL(ams_mel_ir_channel_from_instrumentation, value.channel, &view);
-        CALL(ams_mel_ir_channel_send_keepalive, view, &request);
-        CALL(ams_mel_ir_channel_close, &view);
-        close_instrument(&value);
-        CHECK(release(1U, 1U) && !dlclose(pin));
-        ams_mel_ir_return_result_v1 result;
-        CHECK(ams_mel_ir_return_request_wait(request, 10000U, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
-        CALL(ams_mel_ir_return_request_close, &request);
-        CHECK(ams_mel_shutdown(1U, ARGS) == AMS_MEL_TIMEOUT);
-        _Exit(0);  // failed deferred detach permanently retained the graph
+        retained_detach(ir);
+        no_new_opens(ir, rf);
+        return 0;  // normal exit exercises the sanitizer's join accounting
     } else {
         if (!strcmp(mode, "ready")) {
             /* Synchronous loader-release cycles, with no external loader pin. */

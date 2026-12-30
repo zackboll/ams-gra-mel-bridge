@@ -1022,6 +1022,9 @@ static void test_never_ready(void)
     CHECK(p.shutdown_calls() == 0U && occurrences("rf_data_destroyed") == 0U);
     drop_pin(&p);
     CHECK(provider_mapped() && occurrences("library_unloaded") == 0U);
+    char diagnostic[160];
+    CHECK(ams_mel_shutdown(1U, diagnostic, sizeof diagnostic, NULL) == AMS_MEL_TIMEOUT);
+    CHECK(!strcmp(diagnostic, "provider loader references are still outstanding (possibly retained)"));
 }
 
 /* A callback delivered synchronously inside setDataReadyCallback. */
