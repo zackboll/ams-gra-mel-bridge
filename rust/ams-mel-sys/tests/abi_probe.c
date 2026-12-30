@@ -41,6 +41,8 @@ int main(void)
         ams_mel_ir_return_request **, char *, size_t, size_t *) = ams_mel_ir_c2_submit_config_set;
     (void)submit_mode; (void)submit_full_bit; (void)submit_config;
     ams_mel_status_t (*metadata_open)(ams_mel_ir_c2 *, size_t, ams_mel_ir_c2_metadata **, char *, size_t, size_t *) = ams_mel_ir_c2_metadata_open;
+    ams_mel_status_t (*metadata_open_v2)(ams_mel_ir_c2 *, size_t, uint32_t, ams_mel_ir_c2_metadata **, char *, size_t, size_t *) = ams_mel_ir_c2_metadata_open_v2;
+    (void)metadata_open_v2;
     ams_mel_status_t (*metadata_receive)(ams_mel_ir_c2_metadata *, uint32_t, ams_mel_ir_c2_metadata_event **, char *, size_t, size_t *) = ams_mel_ir_c2_metadata_receive;
     ams_mel_status_t (*metadata_counters)(const ams_mel_ir_c2_metadata *, ams_mel_ir_c2_metadata_counters_v1 *, char *, size_t, size_t *) = ams_mel_ir_c2_metadata_get_counters;
     ams_mel_status_t (*metadata_close)(ams_mel_ir_c2_metadata **, char *, size_t, size_t *) = ams_mel_ir_c2_metadata_close;
@@ -202,6 +204,7 @@ int main(void)
     FIELD(ams_mel_ir_stream_counters_v1, frames_dropped_queue_full);
     FIELD(ams_mel_ir_stream_counters_v1, malformed_or_unsupported_frames);
     VALUE(AMS_MEL_IR_C2_METADATA_COMMAND_STATUS); VALUE(AMS_MEL_IR_C2_METADATA_BIT_CONFIGURATION); VALUE(AMS_MEL_IR_C2_METADATA_BIT_STATUS);
+    VALUE(AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION); VALUE(AMS_MEL_IR_C2_SELECT_COMMAND_STATUS); VALUE(AMS_MEL_IR_C2_SELECT_BIT_STATUS);
     VALUE(AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST); VALUE(AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT); VALUE(AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER); VALUE(AMS_MEL_IR_IMAGE_METADATA_NAVIGATION_RESPONSE); VALUE(AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN);
     VALUE(AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST); VALUE(AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT);
     VALUE(AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER); VALUE(AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE);

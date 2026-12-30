@@ -1937,6 +1937,15 @@ private package AMS.MEL_C_API is
       Diagnostic_Capacity : Size_T;
       Diagnostic_Required : access Size_T) return Interfaces.Integer_32
    with Import, Convention => C, External_Name => "ams_mel_ir_c2_metadata_open";
+   function IR_C2_Metadata_Open_V2
+     (Handle              : C2_Handle;
+      Queue_Capacity      : Size_T;
+      Selection           : Interfaces.Unsigned_32;
+      Output              : access Metadata_Handle;
+      Diagnostic          : System.Address;
+      Diagnostic_Capacity : Size_T;
+      Diagnostic_Required : access Size_T) return Interfaces.Integer_32
+   with Import, Convention => C, External_Name => "ams_mel_ir_c2_metadata_open_v2";
    function IR_C2_Metadata_Register_Comms_Test
      (Handle              : Metadata_Handle;
       Diagnostic          : System.Address;

@@ -2868,6 +2868,24 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_metadata_open(
     ams_mel_ir_c2 *c2, size_t queue_capacity,
     ams_mel_ir_c2_metadata **out_metadata, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
+#define AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION UINT32_C(1)
+#define AMS_MEL_IR_C2_SELECT_COMMAND_STATUS    UINT32_C(2)
+#define AMS_MEL_IR_C2_SELECT_BIT_STATUS        UINT32_C(4)
+
+/* Same one-shot, queue and registration order as legacy Open. Zero and
+ * unknown bits are invalid without consuming the attempt. Only selected
+ * families are registered, stopping at the first refusal or exception.
+ * Retained callbacks are inactive on failure and no owner is published.
+ * Communications, Camera Protection and calibration are independent.
+ * Serialize with other operations on the C2 owner except competing metadata
+ * Open calls with distinct output storage. If provider registration reenters
+ * C2 Close, teardown is deferred and Open does not publish an owner. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_metadata_open_v2(
+    ams_mel_ir_c2 *c2, size_t queue_capacity, uint32_t selection,
+    ams_mel_ir_c2_metadata **out_metadata, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
 /* Registers the inherited CommsTest callback into this existing queue exactly
  * once. Failure does not release callback-accessible state and cannot be retried. */
 AMS_MEL_API ams_mel_status_t ams_mel_ir_c2_metadata_register_comms_test(

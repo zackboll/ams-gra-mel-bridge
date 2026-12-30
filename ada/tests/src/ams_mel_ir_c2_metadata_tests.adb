@@ -1,3 +1,4 @@
+with Ada.Exceptions;
 with Ada.Text_IO;
 with AMS.MEL;
 with AMS.MEL.IR;
@@ -18,6 +19,7 @@ package body AMS_MEL_IR_C2_Metadata_Tests is
    use type C2.Outcome;
    use type M.Command_State;
    use type M.Cannot_Comply;
+   use type M.Metadata_Counters;
 
    Zero   : constant AMS.MEL.IR.UUID := [others => 0];
    Config : constant C2.Control_Config :=
@@ -261,12 +263,166 @@ package body AMS_MEL_IR_C2_Metadata_Tests is
       AMS.MEL.Close (Parent);
    end Check_Command_Status_And_Close;
 
+   procedure Check_Selected (Provider_Path : String) is
+      package IR renames AMS.MEL.IR;
+      Order : constant array (Positive range <>) of M.Base_Metadata_Kind :=
+        [M.BIT_Configuration_Event, M.Command_Status_Event, M.BIT_Status_Event];
+      type Mask is mod 8;
+   begin
+      for Bits in Mask range 1 .. 7 loop
+         declare
+            Parent    : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "c2-metadata-select");
+            Channel   : C2.Control_Channel := C2.Open (Parent, Config);
+            Selection : constant M.Metadata_Selection :=
+              [M.BIT_Configuration_Event => (Bits and 1) /= 0,
+               M.Command_Status_Event    => (Bits and 2) /= 0,
+               M.BIT_Status_Event        => (Bits and 4) /= 0];
+            Copies    : array (M.Base_Metadata_Kind) of M.Metadata_Event;
+            Expected  : IR.Counter := 0;
+         begin
+            begin
+               declare
+                  Unexpected : M.Metadata_Stream :=
+                    M.Open (Channel, Selection => [others => False]);
+               begin
+                  M.Close (Unexpected);
+                  raise Program_Error with "empty C2 metadata selection accepted";
+               end;
+            exception
+               when E : AMS.MEL.Provider_Error =>
+                  if Ada.Exceptions.Exception_Message (E) /= "invalid C2 metadata selection" then
+                     raise;
+                  end if;
+            end;
+            declare
+               Stream : M.Metadata_Stream := M.Open (Channel, Selection => Selection);
+            begin
+               for Family of Order loop
+                  if Selection (Family) then
+                     Copies (Family) := M.Receive (Stream);
+                     if M.Kind (Copies (Family)) /= Family then
+                        raise Program_Error with "wrong selective C2 callback order or kind";
+                     end if;
+                     Expected := Expected + 1;
+                  end if;
+               end loop;
+               if M.Counters (Stream) /= (Expected, 0, 0) then
+                  raise Program_Error with "wrong selective C2 counters";
+               end if;
+               begin
+                  declare
+                     Unexpected : constant M.Metadata_Event := M.Receive (Stream);
+                  begin
+                     raise Program_Error with "unexpected event: " & M.Kind (Unexpected)'Image;
+                  end;
+               exception
+                  when IR.Timeout_Error =>
+                     null;
+               end;
+               if Bits = 1 then
+                  declare
+                     Protect : M.Camera_Protection_Stream := M.Open_Camera_Protection (Channel);
+                     Configs : M.Calibration_Configuration_Stream :=
+                       M.Open_Calibration_Configuration (Channel);
+                     Status  : M.Calibration_Status_Stream := M.Open_Calibration_Status (Channel);
+                  begin
+                     M.Enable_Comms_Test_Events (Stream);
+                     declare
+                        Report : constant M.Metadata_Event := M.Receive (Stream);
+                     begin
+                        if M.Kind (Report) /= M.Channel_Comms_Test_Event then
+                           raise Program_Error
+                             with "selected C2 queue lost independent communications";
+                        end if;
+                     end;
+                     M.Close (Protect);
+                     M.Close (Configs);
+                     M.Close (Status);
+                  end;
+               end if;
+               C2.Close (Channel);
+               AMS.MEL.Close (Parent);
+               M.Close (Stream);
+            end;
+            for Family of Order loop
+               if Selection (Family) then
+                  declare
+                     Event : M.Metadata_Event renames Copies (Family);
+                  begin
+                     case Family is
+                        when M.BIT_Configuration_Event =>
+                           if M.BIT_Type_Count (Event) /= 2
+                             or else M.BIT_Item_Name_At (M.BIT_Type_At (Event, 1), 1) /= "sensor"
+                           then
+                              raise Program_Error with "lost selected BIT configuration copy";
+                           end if;
+
+                        when M.Command_Status_Event    =>
+                           if M.Command_ID (M.Command (Event)) /= 71
+                             or else M.Reason_Description (M.Command (Event))
+                                     /= "selected command status"
+                           then
+                              raise Program_Error with "lost selected command status copy";
+                           end if;
+
+                        when M.BIT_Status_Event        =>
+                           if M.Active_BIT_Count (Event) /= 3
+                             or else M.Fault_Code (M.Fault_At (Event, 1)) /= "F-42"
+                           then
+                              raise Program_Error with "lost selected BIT status copy";
+                           end if;
+                     end case;
+                  end;
+               end if;
+            end loop;
+         end;
+      end loop;
+   end Check_Selected;
+
+   procedure Check_Selected_Failure (Provider_Path : String) is
+      Parent  : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "c2-metadata-select-fail-4");
+      Channel : C2.Control_Channel := C2.Open (Parent, Config);
+   begin
+      begin
+         declare
+            Unexpected : M.Metadata_Stream :=
+              M.Open (Channel, Selection => [M.Command_Status_Event => False, others => True]);
+         begin
+            M.Close (Unexpected);
+            raise Program_Error with "provider refusal accepted";
+         end;
+      exception
+         when E : AMS.MEL.Provider_Error =>
+            if Ada.Exceptions.Exception_Message (E) /= "BIT_Status callback registration failed"
+            then
+               raise;
+            end if;
+      end;
+      begin
+         declare
+            Unexpected : M.Metadata_Stream := M.Open (Channel);
+         begin
+            M.Close (Unexpected);
+            raise Program_Error with "failed selection did not consume the legacy attempt";
+         end;
+      exception
+         when E : AMS.MEL.Provider_Error =>
+            if Ada.Exceptions.Exception_Message (E) /= "native C2 metadata operation failed" then
+               raise;
+            end if;
+      end;
+      C2.Close (Channel);
+      AMS.MEL.Close (Parent);
+   end Check_Selected_Failure;
+
    procedure Run (Provider_Path : String) is
    begin
       Check_Rich (Provider_Path);
       Check_Overflow (Provider_Path);
       Check_Malformed_And_Failure (Provider_Path);
       Check_Command_Status_And_Close (Provider_Path);
+      Check_Selected (Provider_Path);
+      Check_Selected_Failure (Provider_Path);
       Ada.Text_IO.Put_Line ("PASS: Ada required IR C2 metadata contract");
    end Run;
 end AMS_MEL_IR_C2_Metadata_Tests;

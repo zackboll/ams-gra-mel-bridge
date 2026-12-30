@@ -120,13 +120,12 @@ class C2MetadataTests(_C2TestCase):
     def test_exact_native_base_registration_order_and_seven_existing_exports(self):
         root = Path(__file__).resolve().parents[2]
         source = (root / "native/src/ir_c2.cpp").read_text()
-        opening = source.split('extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_open(', 1)[1]
+        opening = source.split('ams_mel_status_t open_c2_metadata(', 1)[1]
         opening = opening.split('extern "C"', 1)[0]
-        self.assertLess(opening.index("const mel::BIT_Configuration"),
-                        opening.index("const irmel::CommandStatus"))
-        self.assertLess(opening.index("const irmel::CommandStatus"),
-                        opening.index("const mel::BIT_Status"))
+        self.assertLess(opening.index("copy_bit_configuration)"), opening.index("copy_command_status)"))
+        self.assertLess(opening.index("copy_command_status)"), opening.index("copy_bit_status)"))
         self.assertNotIn("ChannelCommsTestRep", opening)
+        self.assertIn("open_c2_metadata(c2, queue_capacity, all_c2_metadata, output", source)
         for suffix in ("open", "register_comms_test", "receive", "get_counters", "close",
                        "event_view", "event_close"):
             self.assertIsNotNone(getattr(n, PREFIX + suffix).argtypes)
