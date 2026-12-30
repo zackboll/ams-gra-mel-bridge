@@ -93,6 +93,9 @@ AMS_MEL_IR_C2_METADATA_COMMAND_STATUS = 1
 AMS_MEL_IR_C2_METADATA_BIT_CONFIGURATION = 2
 AMS_MEL_IR_C2_METADATA_BIT_STATUS = 3
 AMS_MEL_IR_C2_METADATA_CHANNEL_COMMS_TEST = 4
+AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION = 1
+AMS_MEL_IR_C2_SELECT_COMMAND_STATUS = 2
+AMS_MEL_IR_C2_SELECT_BIT_STATUS = 4
 AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST = 1
 AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT = 2
 AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER = 3
@@ -786,6 +789,10 @@ ams_mel_ir_c2_close.restype = ctypes.c_int32
 ams_mel_ir_c2_metadata_open = _LIBRARY.ams_mel_ir_c2_metadata_open
 ams_mel_ir_c2_metadata_open.argtypes = [IrC2Handle,ctypes.c_size_t,ctypes.POINTER(IrC2MetadataHandle),CharPointer,ctypes.c_size_t,SizePointer]
 ams_mel_ir_c2_metadata_open.restype = ctypes.c_int32
+
+ams_mel_ir_c2_metadata_open_v2 = _LIBRARY.ams_mel_ir_c2_metadata_open_v2
+ams_mel_ir_c2_metadata_open_v2.argtypes = [IrC2Handle,ctypes.c_size_t,ctypes.c_uint32,ctypes.POINTER(IrC2MetadataHandle),CharPointer,ctypes.c_size_t,SizePointer]
+ams_mel_ir_c2_metadata_open_v2.restype = ctypes.c_int32
 ams_mel_ir_c2_metadata_register_comms_test = _LIBRARY.ams_mel_ir_c2_metadata_register_comms_test
 ams_mel_ir_c2_metadata_register_comms_test.argtypes = [IrC2MetadataHandle,CharPointer,ctypes.c_size_t,SizePointer]
 ams_mel_ir_c2_metadata_register_comms_test.restype = ctypes.c_int32
@@ -2061,6 +2068,7 @@ BOUND_FUNCTION_NAMES = (
     "ams_mel_ir_return_request_close",
     "ams_mel_ir_c2_close",
     "ams_mel_ir_c2_metadata_open",
+    "ams_mel_ir_c2_metadata_open_v2",
     "ams_mel_ir_c2_metadata_register_comms_test",
     "ams_mel_ir_c2_metadata_receive",
     "ams_mel_ir_c2_metadata_get_counters",

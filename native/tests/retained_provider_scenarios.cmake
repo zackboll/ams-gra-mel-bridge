@@ -33,6 +33,7 @@ ams_mel_expect_retained_provider("uncertain or refused detach retains channel an
     c2_comms_registration_close-detach c2_comms_registration_close-detach-fail
     c2_comms_registration_close-detach-refuse c2_comms_registration_close-detach-throw
     c2_comms_registration_close-detach-unknown-throw
+    c2_metadata_selection_reentry-detach-fail
     c2_finish_exception_1 c2_finish_exception_2
     channel_disable_acquisition_deferred-detach
     channel_disable_instrumentation_comms-deferred-detach channel_disable_instrumentation_deferred-detach

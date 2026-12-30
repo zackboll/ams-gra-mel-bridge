@@ -51,6 +51,27 @@ package AMS.MEL.IR.C2.Metadata is
    --  @enum BIT_Configuration_Event Supported BIT definitions, items and component references.
    --  @enum BIT_Status_Event Active/completed BITs and fault reports.
    --  @enum Channel_Comms_Test_Event Communications-test report from separately enabled registration.
+   subtype Base_Metadata_Kind is Metadata_Kind range Command_Status_Event .. BIT_Status_Event;
+   --  Base C2 families selectable at Open, excluding the separate communications subscription.
+   type Metadata_Selection is array (Base_Metadata_Kind) of Boolean;
+   --  True requests that base callback family; False leaves its registration untouched.
+
+   function Open
+     (Channel : Control_Channel; Queue_Capacity : Positive := 16; Selection : Metadata_Selection)
+      return Metadata_Stream;
+   --  Registers selected callbacks in legacy order (BIT configuration, command
+   --  status, BIT status), stopping at the first refusal or exception. Shares
+   --  the one attempt per channel with the all-family Open. Registration can
+   --  deliver events synchronously. Failure publishes no owner; any callbacks
+   --  retained by the provider are inactive. Communications, Camera Protection
+   --  and calibration registrations remain independent.
+   --  @param Channel Open typed C2 owner on which registration has not been attempted.
+   --  @param Queue_Capacity Maximum queued events across selected families, default sixteen.
+   --  @param Selection Nonempty selection of base callbacks. Empty does not consume the attempt.
+   --  @return Limited owner of the selected metadata queue.
+   --  @exception Provider_Error Empty selection, closed channel, repeated attempt,
+   --  provider refusal or exception, or native failure.
+
    type Command_State is (Not_Set, Received, Accepted, Rejected, Cancelled);
    --  Reported command messaging state, native values 0..4, not a Wait outcome.
    --  @enum Not_Set Command state not set, value 0.

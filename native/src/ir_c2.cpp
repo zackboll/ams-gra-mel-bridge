@@ -264,6 +264,7 @@ enum class MetadataLifecycle { Active, Inactive, Stopped, Failed };
  * states destroyed while a metadata Close lock scope was still active. */
 std::atomic<std::size_t> live_metadata_states{};
 std::atomic<std::size_t> metadata_states_destroyed_locked{};
+std::atomic<std::size_t> metadata_conversion_attempts{};
 
 /* Counts one fully constructed MetadataState, or throws first when
  * AMS_MEL_TEST_C2_METADATA_STATE_FAILURE=allocation|system-error is set, to
@@ -363,6 +364,9 @@ template<class Build> void metadata_callback(const std::shared_ptr<MetadataState
         metadata_callback_test_barrier();
 #endif
         { std::lock_guard lock{state->mutex}; increment(state->counters.events_received); if(state->lifecycle!=MetadataLifecycle::Active)return; }
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        metadata_conversion_attempts.fetch_add(1U, std::memory_order_relaxed);
+#endif
         auto event=build();
         std::lock_guard lock{state->mutex}; if(state->lifecycle!=MetadataLifecycle::Active)return;
         if(!event){increment(state->counters.malformed_or_unsupported);return;}
@@ -951,6 +955,11 @@ extern "C" __attribute__((visibility("default"))) int ams_mel_test_c2_metadata_s
     *live = live_metadata_states.load(std::memory_order_acquire);
     *destroyed_locked = metadata_states_destroyed_locked.load(std::memory_order_acquire);
     return 1;
+}
+extern "C" __attribute__((visibility("default"))) std::size_t
+ams_mel_test_c2_metadata_conversions() noexcept
+{
+    return metadata_conversion_attempts.load(std::memory_order_relaxed);
 }
 #endif
 
@@ -1843,29 +1852,131 @@ extern "C" ams_mel_status_t ams_mel_ir_c2_get_capabilities(
     return c2_capability(c2->state, output, out, capacity, required);
 }
 
+namespace {
+constexpr std::uint32_t all_c2_metadata = AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION |
+    AMS_MEL_IR_C2_SELECT_COMMAND_STATUS | AMS_MEL_IR_C2_SELECT_BIT_STATUS;
+
+template<class Payload>
+bool register_c2_metadata(irmel::C2Channel& provider, const std::shared_ptr<MetadataState>& state,
+                          std::unique_ptr<EventData> (*copy)(const Payload *))
+{
+    std::function<void(irmel::Channel&, const Payload *const)> callback{
+        [state, copy](irmel::Channel&, const Payload *value) noexcept {
+            metadata_callback(state, [&] { return copy(value); });
+        }};
+    return provider.registerMetadataCallback(std::move(callback)) == irmel::Return::Success;
+}
+
+ams_mel_status_t open_c2_metadata(
+    ams_mel_ir_c2 *c2, std::size_t queue_capacity, std::uint32_t selection,
+    ams_mel_ir_c2_metadata **output, char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    const ams_mel::internal::ProviderCallScope provider_scope;
+    diagnostic("", out, capacity, required);
+    if (!c2 || !c2->state || !queue_capacity || !output || *output || (!out && capacity))
+        return AMS_MEL_INVALID_ARGUMENT;
+    if (!selection || (selection & ~all_c2_metadata)) {
+        diagnostic("invalid C2 metadata selection", out, capacity, required);
+        return AMS_MEL_INVALID_ARGUMENT;
+    }
+
+    /* Reentrant Close may destroy the public handle. Only use the local state
+     * after admission, and keep the provider graph counted until it returns. */
+    auto channel = c2->state;
+    std::shared_ptr<MetadataState> state;
+    CommonRequestClaim claim;
+    std::shared_ptr<irmel::C2Channel> provider;
+    const auto finish = [&] {
+        provider.reset(); // before deferred detach, destruction and callback drain
+        return claim.finish();
+    };
+    const auto fail = [&](ams_mel_status_t status, std::string_view message) noexcept {
+        if (state) {
+            if (status == AMS_MEL_INTERNAL_ERROR) {
+                state->fail();
+            } else {
+                try {
+                    std::lock_guard lock{state->mutex};
+                    if (state->lifecycle == MetadataLifecycle::Active)
+                        state->lifecycle = MetadataLifecycle::Inactive;
+                    state->ready.notify_all();
+                } catch (...) { state->fail(); }
+            }
+        }
+        // Registration errors take precedence over a concurrent cleanup error.
+        (void)finish();
+        diagnostic(message, out, capacity, required);
+        return status;
+    };
+    const auto open = [&] {
+        return channel->lifecycle != C2Lifecycle::Closed && channel->c2;
+    };
+    try {
+        {
+            std::lock_guard lock{channel->mutex};
+            if (channel->metadata_attempted || !open()) return AMS_MEL_INVALID_ARGUMENT;
+            channel->metadata_attempted = true;
+            state = std::make_shared<MetadataState>();
+            state->capacity = queue_capacity;
+            channel->metadata = state;
+            provider = channel->c2;
+            ++channel->requests;
+            claim = CommonRequestClaim{channel, finish_c2_request, "deferred C2 cleanup failed"};
+        }
+        const auto closed = [&] {
+            std::lock_guard lock{channel->mutex};
+            return !open();
+        };
+        constexpr auto closed_message = "C2 closed during metadata registration";
+        if (selection & AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION) {
+            if (closed()) return fail(AMS_MEL_PROVIDER_FAILED, closed_message);
+            if (!register_c2_metadata(*provider, state, copy_bit_configuration))
+                return fail(AMS_MEL_PROVIDER_FAILED, "BIT_Configuration callback registration failed");
+        }
+        if (selection & AMS_MEL_IR_C2_SELECT_COMMAND_STATUS) {
+            if (closed()) return fail(AMS_MEL_PROVIDER_FAILED, closed_message);
+            if (!register_c2_metadata(*provider, state, copy_command_status))
+                return fail(AMS_MEL_PROVIDER_FAILED, "CommandStatus callback registration failed");
+        }
+        if (selection & AMS_MEL_IR_C2_SELECT_BIT_STATUS) {
+            if (closed()) return fail(AMS_MEL_PROVIDER_FAILED, closed_message);
+            if (!register_c2_metadata(*provider, state, copy_bit_status))
+                return fail(AMS_MEL_PROVIDER_FAILED, "BIT_Status callback registration failed");
+        }
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (std::getenv("AMS_MEL_TEST_C2_METADATA_OWNER_ALLOCATION_FAILURE")) throw std::bad_alloc{};
+#endif
+        auto owner = std::make_unique<ams_mel_ir_c2_metadata>();
+        owner->state = state;
+        owner->channel = channel;
+        /* Linearize successful admission against Close under the lifecycle
+         * lock. A later Close may stop the queue while this call finishes. */
+        if (closed()) return fail(AMS_MEL_PROVIDER_FAILED, closed_message);
+        if (!finish()) return fail(AMS_MEL_PROVIDER_FAILED, "deferred C2 cleanup failed");
+        *output = owner.release();
+        return AMS_MEL_OK;
+    } catch (const std::bad_alloc&) {
+        return fail(AMS_MEL_INTERNAL_ERROR, "metadata allocation failed");
+    } catch (const std::exception& error) {
+        return fail(AMS_MEL_PROVIDER_FAILED, error.what());
+    } catch (...) {
+        return fail(AMS_MEL_PROVIDER_EXCEPTION, "metadata registration failed");
+    }
+}
+} // namespace
+
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_open(
     ams_mel_ir_c2 *c2, std::size_t queue_capacity, ams_mel_ir_c2_metadata **output,
     char *out, std::size_t capacity, std::size_t *required) noexcept
 {
-    const ams_mel::internal::ProviderCallScope provider_scope;
-    diagnostic("",out,capacity,required);
-    if(!c2||!c2->state||!queue_capacity||!output||*output||(!out&&capacity))return AMS_MEL_INVALID_ARGUMENT;
-    std::shared_ptr<MetadataState> state;
-    try {
-        std::lock_guard channel_lock{c2->state->mutex};
-        if(c2->state->metadata_attempted||c2->state->lifecycle==C2Lifecycle::Closed)return AMS_MEL_INVALID_ARGUMENT;
-        c2->state->metadata_attempted=true; state=std::make_shared<MetadataState>(); state->capacity=queue_capacity; c2->state->metadata=state;
-        auto first=c2->state->c2->registerMetadataCallback(std::function<void(irmel::Channel&,const mel::BIT_Configuration*const)>{[state](irmel::Channel&,const mel::BIT_Configuration* value) noexcept {metadata_callback(state,[&]{return copy_bit_configuration(value);});}});
-        if(first!=irmel::Return::Success)throw std::runtime_error("BIT_Configuration callback registration failed");
-        auto second=c2->state->c2->registerMetadataCallback(std::function<void(irmel::Channel&,const irmel::CommandStatus*const)>{[state](irmel::Channel&,const irmel::CommandStatus* value) noexcept {metadata_callback(state,[&]{return copy_command_status(value);});}});
-        if(second!=irmel::Return::Success)throw std::runtime_error("CommandStatus callback registration failed");
-        auto third=c2->state->c2->registerMetadataCallback(std::function<void(irmel::Channel&,const mel::BIT_Status*const)>{[state](irmel::Channel&,const mel::BIT_Status* value) noexcept {metadata_callback(state,[&]{return copy_bit_status(value);});}});
-        if(third!=irmel::Return::Success)throw std::runtime_error("BIT_Status callback registration failed");
-        auto owner=std::make_unique<ams_mel_ir_c2_metadata>();owner->state=state;
-        owner->channel=c2->state;*output=owner.release();return AMS_MEL_OK;
-    } catch(const std::bad_alloc&){if(state){std::lock_guard lock{state->mutex};state->lifecycle=MetadataLifecycle::Failed;state->ready.notify_all();}diagnostic("metadata allocation failed",out,capacity,required);return AMS_MEL_INTERNAL_ERROR;}
-      catch(const std::exception& error){if(state){std::lock_guard lock{state->mutex};state->lifecycle=MetadataLifecycle::Inactive;state->ready.notify_all();}diagnostic(error.what(),out,capacity,required);return AMS_MEL_PROVIDER_FAILED;}
-      catch(...){if(state){std::lock_guard lock{state->mutex};state->lifecycle=MetadataLifecycle::Inactive;state->ready.notify_all();}diagnostic("metadata registration failed",out,capacity,required);return AMS_MEL_PROVIDER_EXCEPTION;}
+    return open_c2_metadata(c2, queue_capacity, all_c2_metadata, output, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_open_v2(
+    ams_mel_ir_c2 *c2, std::size_t queue_capacity, std::uint32_t selection,
+    ams_mel_ir_c2_metadata **output, char *out, std::size_t capacity, std::size_t *required) noexcept
+{
+    return open_c2_metadata(c2, queue_capacity, selection, output, out, capacity, required);
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_c2_metadata_register_comms_test(

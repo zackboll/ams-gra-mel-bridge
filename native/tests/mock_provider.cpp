@@ -4388,6 +4388,11 @@ public:
     }
 };
 
+std::atomic<void (*)(unsigned)> c2_metadata_hook{};
+
+extern "C" __attribute__((visibility("default"))) void mock_c2_metadata_hook(void (*hook)(unsigned))
+{ c2_metadata_hook = hook; }
+
 class MockC2Channel final : public irmel::C2Channel, public MockRouteOwner {
 ApplicationRegistration application_registration_;
 public:
@@ -4410,6 +4415,7 @@ public:
             record("retained_comms_callback_invoked");
             (*callback)(*this, &report);
         }
+        if (selective_fixture()) emit_retained_metadata();
         if (scenario_ == "metadata-nonquiescing-disable") {
             const char *base = std::getenv("AMS_MEL_TEST_METADATA_CALLBACK_BARRIER");
             if (!base) std::abort();
@@ -4811,6 +4817,7 @@ public:
     Return enable() override
     {
         record("c2_enabled");
+        if (selective_fixture()) emit_retained_metadata();
         // IRMEL-ADA-056B public Ada example: a second C2 owner's Enable
         // completes the held KeepAlive without a test-only symbol or sleep.
         if (scenario_ == "c2-detach056b-example")
@@ -4867,6 +4874,11 @@ public:
     {
         auto installed = std::make_shared<const CommonCommsCallback>(std::move(callback));
         comms_callback_.store(installed);
+        if (selective_fixture()) {
+            record("c2_select_comms");
+            const irmel::ChannelCommsTestRep report{91U, 92U};
+            (*installed)(*this, &report);
+        }
         if (scenario_.rfind("c2-comms-r1-", 0U) == 0U) {
             record("c2_comms_r1_registration");
             irmel::ChannelCommsTestRep first{0x80000001U, 0xffffffffU};
@@ -4890,6 +4902,9 @@ public:
     Return registerMetadataCallback(std::function<void(irmel::Channel&, const mel::BIT_Configuration *const)> callback) override
     {
         bit_configuration_callback_ = std::move(callback);
+        if (selective_fixture()) {
+            return selective_metadata_registration(1U, rich_bit_configuration(), bit_configuration_callback_);
+        }
         if (scenario_ == "metadata-rich" || scenario_ == "metadata-overflow") {
             auto value = rich_bit_configuration(); bit_configuration_callback_(*this, &value);
         } else if (scenario_ == "metadata-malformed") {
@@ -4903,10 +4918,17 @@ public:
     Return registerMetadataCallback(std::function<void(irmel::Channel&, const irmel::CommandStatus *const)> callback) override
     {
         command_status_callback_ = std::move(callback);
+        if (selective_fixture()) {
+            irmel::CommandStatus value;
+            value.setCommandID(71U);
+            value.setState(irmel::CommandState::Accepted);
+            value.setReasonDescription("selected command status");
+            return selective_metadata_registration(2U, value, command_status_callback_);
+        }
         if (scenario_ == "metadata-register-fail") {
             irmel::CommandStatus value; value.setCommandID(77U); value.setState(irmel::CommandState::Accepted);
             record("retained_metadata_callback_invoked");
-            bit_configuration_callback_(*this, nullptr);
+            if (bit_configuration_callback_) bit_configuration_callback_(*this, nullptr);
             return Return::Fail;
         }
         if (scenario_ == "metadata-overflow") {
@@ -4932,15 +4954,36 @@ public:
         return Return::Success;
     }
     Return registerMetadataCallback(CalibrationCallback callback) override
-    { return calibration_.register_callback(scenario_, *this, std::move(callback)); }
+    {
+        if (selective_fixture()) {
+            record("c2_select_calibration_configuration");
+            return calibration_.register_callback("calibration-callback-rich", *this, std::move(callback));
+        }
+        return calibration_.register_callback(scenario_, *this, std::move(callback));
+    }
     Return registerMetadataCallback(
         std::function<void(irmel::Channel&, const irmel::CameraProtectCmdResp *const)> callback) override
-    { return protect_.register_callback(scenario_, *this, std::move(callback)); }
+    {
+        if (selective_fixture()) {
+            record("c2_select_protect");
+            return protect_.register_callback("protect-callback-rich", *this, std::move(callback));
+        }
+        return protect_.register_callback(scenario_, *this, std::move(callback));
+    }
     Return registerMetadataCallback(CalibrationStatusCallback callback) override
-    { return calibration_status_.register_callback(scenario_, *this, std::move(callback)); }
+    {
+        if (selective_fixture()) {
+            record("c2_select_calibration_status");
+            return calibration_status_.register_callback("calstatus-callback-rich", *this, std::move(callback));
+        }
+        return calibration_status_.register_callback(scenario_, *this, std::move(callback));
+    }
     Return registerMetadataCallback(std::function<void(irmel::Channel&, const mel::BIT_Status *const)> callback) override
     {
         bit_status_callback_ = std::move(callback);
+        if (selective_fixture()) {
+            return selective_metadata_registration(4U, rich_bit_status(), bit_status_callback_);
+        }
         if (scenario_ == "metadata-rich") { auto value=rich_bit_status(); bit_status_callback_(*this,&value); }
         if (scenario_ == "metadata-malformed") {
             mel::CompletedBIT bad{metadata_id(1U,"bad result"),std::chrono::nanoseconds{0},static_cast<mel::BIT_Result>(99U),"",{}};
@@ -4959,6 +5002,49 @@ public:
         return Return::Success;
     }
 private:
+    bool selective_fixture() const noexcept { return scenario_.starts_with("c2-metadata-select"); }
+
+    template<class Value, class Callback>
+    Return selective_metadata_registration(unsigned family, const Value& value, const Callback& callback)
+    {
+        const auto number = std::to_string(family);
+        record(("c2_select_register_" + number).c_str());
+        callback(*this, &value);
+        if ((family == 2U) && scenario_ == "c2-metadata-select-overflow") {
+            auto second = value;
+            if constexpr (std::is_same_v<Value, irmel::CommandStatus>) second.setCommandID(72U);
+            callback(*this, &second);
+            callback(*this, nullptr);
+        }
+        if (const auto hook = c2_metadata_hook.exchange(nullptr)) hook(family);
+        record(("c2_select_return_" + number).c_str());
+        const auto suffix = "-" + number;
+        if (scenario_ == "c2-metadata-select-fail" + suffix) return Return::NotSupported;
+        if (scenario_ == "c2-metadata-select-throw" + suffix)
+            throw std::runtime_error{"C2 selected registration exception"};
+        if (scenario_ == "c2-metadata-select-unknown" + suffix) throw family;
+        if (scenario_ == "c2-metadata-select-allocation" + suffix) throw std::bad_alloc{};
+        return Return::Success;
+    }
+
+    void emit_retained_metadata()
+    {
+        if (bit_configuration_callback_) {
+            const auto value = rich_bit_configuration();
+            bit_configuration_callback_(*this, &value);
+            record("c2_select_late_1");
+        }
+        if (command_status_callback_) {
+            emit_status(99U, irmel::CommandState::Accepted, irmel::CannotComply::NotSet, "late");
+            record("c2_select_late_2");
+        }
+        if (bit_status_callback_) {
+            const auto value = rich_bit_status();
+            bit_status_callback_(*this, &value);
+            record("c2_select_late_4");
+        }
+    }
+
     void emit_status(std::uint32_t id, irmel::CommandState state,
                      irmel::CannotComply reason, std::string description)
     {
@@ -8852,6 +8938,10 @@ public:
         }
         /* IRMEL-ADA-056B: exactly one refused or throwing C2 detach; a later
          * explicit Close retry detaches successfully. */
+        if (instance_ == "c2-metadata-select-close-detach-fail") {
+            record("channel_detach_failed");
+            return Return::Fail;
+        }
         if ((instance_.starts_with("c2-detach056b-return-") || instance_ == "c2-detach056b-throw" ||
              instance_ == "c2-detach056b-held-fail") && !detach_failed_) {
             if (!std::dynamic_pointer_cast<MockC2Channel>(channel)) std::abort();
