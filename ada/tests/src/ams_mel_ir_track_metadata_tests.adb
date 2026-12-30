@@ -1045,7 +1045,9 @@ package body AMS_MEL_IR_Track_Metadata_Tests is
          begin
             Check_Counters (Meta.Counters (Stream), 3, 0, 0, "legacy after invalid selection");
             Expect_Selection_Error
-              (Channel, [Meta.IRST_Track_Report_Event => True, others => False], "");
+              (Channel,
+               [Meta.IRST_Track_Report_Event => True, others => False],
+               "native IR Track metadata operation failed");
             Meta.Close (Stream);
          end;
          Trk.Close (Channel);
@@ -1061,7 +1063,9 @@ package body AMS_MEL_IR_Track_Metadata_Tests is
             [Meta.Request_System_Track_Data_Event => True, others => False],
             "RequestSystemTrackData callback registration returned NotSupported");
          Expect_Selection_Error
-           (Channel, [Meta.IRST_Track_Report_Event => True, others => False], "");
+           (Channel,
+            [Meta.IRST_Track_Report_Event => True, others => False],
+            "native IR Track metadata operation failed");
          Trk.Close (Channel);
          AMS.MEL.Close (Parent);
       end;
