@@ -184,6 +184,49 @@ reports a thread leak. This is the known timed-join accounting limitation,
 not the original unjoined-worker defect. Forced-fallback TSan failures are
 reported as failures, with no suppression or leak-check override.
 
+### Corrected-source results
+
+The focused selection is the union of the 219 IRMEL-ADA-069 C2/communications
+cases, all 301 retained-provider cases, shared completion and shutdown
+wrapper controls, and C ABI/layout probes (532 distinct cases). It uses the
+CTest inventory, not a list of successful executables. There were no skips.
+The two original scenarios also ran separately with `--repeat until-fail:40`.
+
+| Clang 19 configuration | Original scenarios | Focused selection |
+| --- | --- | --- |
+| Release | 40/40 each | 532/532, exit 0 |
+| Debug ASan/UBSan with LSan | 40/40 each | 521/532, exit 8 |
+| Debug TSan, normal pidfd path | 40/40 each | 530/532, exit 8 |
+
+All 219 C2/communications cases, including `c2_metadata_selection_*` (seven),
+and all wrapper and unload-quiescence controls passed in each profile. The
+failure inventory was not reduced to those passing slices:
+
+- **ASan/UBSan:** LSan reported ten `admission_retention_{1,3,4,5,6}_*`
+  cases (both `allocation` and `worker-launch` in each family) and
+  `ir_buffer_foundation`. The admission totals match the remaining reports
+  after [QA-012A](../native-qa-012a-admission-observation-token-cleanup.md)'s
+  observer-token correction. Buffer reports 1,201 bytes / 15 allocations,
+  matching the baseline and candidate documented in
+  [QA-012B](../native-qa-012b-mandatory-gate-recovery.md). These are not a
+  clean sanitizer gate; no retained path or leak check was altered to hide them.
+- **TSan:** `completion_cross_family_exception` and
+  `completion_retained_exception` reported exception-state races between mock
+  completion destruction and worker-side diagnostic copying. These are the
+  same test names and failure class described by
+  [QA-007](../native-qa-007-shutdown-thread-accounting.md#intermittent-data-races-in-the-candidate-inventory),
+  not the finished-unjoined worker signature. The reports arise during the
+  test body, before the exit fence. A separate exact-main Clang 19 TSan run
+  of just these two cases reproduced both races (CTest exit 8). They are
+  left for independent follow-up.
+
+The tests-disabled Release and ASan/UBSan production suites each passed all
+25 contracts on both pidfd and forced fallback. The TSan production suite passed 25/25 on pidfd;
+forced fallback passed 15/25 (exit 8). Every failure there is a finished-thread
+report: `poll`, `ready`, `pending`, `unscheduled`, `unload`, `retirement`,
+`retained-detach`, `multi`, `workers`, `workers-concurrent`. The retained
+control's successful `clockjoin` witness is in the failing JUnit case.
+
 ### Logs and scope
 
 The durable local evidence root is `/home/zboll/git/ams-native-qa-013-qa`.
@@ -207,3 +250,19 @@ The task-owned source-only record preserves the live `native-qa-007`,
 change any coverage decision. Installed headers and the production version
 script are byte-identical to integrated main; no provider, upstream MEL
 header or language API changed.
+
+`nm -D --defined-only` on the tests-disabled Clang Release libraries showed
+identical versioned export inventories: 408 `ams_mel_*` exports and no test
+hooks, inventory SHA-256
+`c1ade280eb8f9cc41e9df3a241c0438b44caf47cc254aa44c6719f9d6bcff950`.
+`readelf` confirmed SONAME `libams_mel_c.so.0`, no RPATH/RUNPATH, and
+maximum GLIBC requirement `2.34`. The compiled C ABI and detach layout and
+signature controls passed in all three profiles.
+
+The official `MEL_BASE=origin/main MEL_POLICY_WORKERS=2 make -j1
+plan-local-qualification` selected `full`. The corresponding
+`make -j1 qualify-local` is run on the isolated corrected-source checkout
+with two policy workers. No full pass is claimed without the terminal
+`LOCAL_FULL_QUALIFIED` and zero exit marker. The live log and terminal marker
+are `planner-r2-qualification.log` and `planner-r2-qualification.done` in
+the evidence root.
