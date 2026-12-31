@@ -130,3 +130,71 @@ result**. The two exception-state race cases noted by NATIVE-QA-013 passed in
 this focused run and once on exact main; this does not establish that the
 previously intermittent reports are fixed. Forced-fallback TSan is not
 claimed; NATIVE-QA-013 records Clang 19's timed-join interception limitation.
+
+## R1 — Canonical documentation example reconciliation
+
+Independent manual review found a P1 on `4a65f78137d236fccbcb1cd88d806da83ef8755a`.
+[Documentation run 52694213768](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/52694213768)
+failed in “Generate once from Git and verify source-derived publication”. The
+same `docs_ci.py build` entry point on a clean checkout of that commit exited 1
+locally with the full exception:
+
+```text
+validate_docs.SiteError: independent API catalog: canonical example/support/manifest identity changed
+```
+
+The manifest still owned the same sources, but the Track example had switched to
+the selective overload without refreshing `EXAMPLES_SHA256`. Reconstructing the
+14-entry map (all manifest-owned mains and support sources plus the raw
+`manifest.json` digest) and hashing the sorted, compact JSON verified that only
+`src/track_metadata.adb` changed. The old map from exact main matched the old
+pin. The corrected pin is:
+
+| Inventory | SHA-256 |
+| --- | --- |
+| Previously approved | `a2b9bac08b9ffc508fde4d9040f54d5b963a89bb9d98b4c8e19c50e7aea08af2` |
+| Selective Track example | `8c5ffa3f877bbea2e581508045a64fc75a7824ee70ad19b1d39d1ce9a475087b` |
+
+The validator and historical fixtures are unchanged. `make test-docs-ci`
+passed 154 tests, including a new positive inventory check and a negative
+control that adds a comment to a disposable Track example and checks for the
+exact fingerprint rejection. The manifest, example and mock configuration
+were not edited in R1. Recompiling `track_metadata.adb` with `gprbuild` and
+running `docs/tools/run_examples.py track-metadata --no-build` passed the
+manifest-owned case (request, report, request) with the production facade.
+
+On clean commit `7829b668e4cf55a892b29304f6b32e226f4940ff`, source integrity,
+the documentation controls and the hosted build entry point all passed with
+Alire 2.1.1, GNAT 16.1.0, GPRbuild crate 26.0.1, GNATdoc 26.0.0,
+enhancer 0.1.8 and Rust 1.98.1. The build verified the enhanced Ada publication,
+source listings, independent API catalog, native declaration identities,
+portal links and fragments, combined Ada/Rust/Python assembly and the sealed
+3,684-file manifest. The reproduced failure was the only defect in that
+publication pipeline. A targeted audit of the generated site found two distinct,
+documented `Metadata.Open` anchors and the documented `Metadata_Selection`
+type. The Track listing shows the selective invocation but leaves
+`Metadata.Open` unlinked and out of the example-usage catalog; `Track.Open`,
+`Metadata_Channel`, `Receive_Event` and `Close` retain their verified destinations.
+
+The official planner still selects `full` for the PR against `3112ba70`,
+classifying the catalog pin and its tests as shared validation. Strict
+source-evidence validation and the official exact-main coverage delta were
+rerun; the delta has no semantic, denominator, promotion or qualification
+changes. The sole production ABI addition, layouts, signatures and SONAME
+remain as recorded above. The R1 tree differs from the reviewed tree only in
+the catalog pin, documentation tests and this ledger. Native, Ada, Python,
+Rust, build, runtime-test, example and coverage evidence inputs are unchanged.
+
+Release native (1,702/1,702), focused TSan (226/226), focused ASan/UBSan
+(223/226; three exact-main leaks, **not clean**), Ada runtime and public API,
+Python/Rust ABI and production worker-retirement evidence carry forward, as
+do all 16 successful Bootstrap jobs from
+[run 52694213932](https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/52694213932)
+on the reviewed HEAD. The earlier consolidated local campaign terminated with
+exit 2 at an Ada diagnostic assertion on `7dcd6331`; `9e037349` corrected the
+test expectation before the reviewed revision. That campaign is not a pass,
+and was not restarted. No native or sanitizer campaign was repeated for R1.
+
+The hosted failure log, full local traceback, before/after inventory maps,
+corrective publication and manifest, Track audit and qualification logs are
+retained under `/home/zboll/git/ams-irmel-ada-070-qa/r1`.
