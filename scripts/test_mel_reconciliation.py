@@ -13,6 +13,7 @@ import mel_delta as delta
 import mel_reconciliation as repair
 import mel_reports as reports
 import mel_scoped_migration as scoped_migration
+import mel_scopes
 from mel_inventory import ROOT, ir, sha
 
 def has_history():
@@ -172,6 +173,52 @@ class ExactBase(unittest.TestCase):
         self.assertEqual(base, repair.BASE)
         self.assertEqual(reference, base)
         self.assertEqual(before, reports.ledger(records, layers))
+
+
+@unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
+class ExactIrProbeBase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        base = repair.IR_PROBE_BASE
+        cls.prior = {Path(path).stem: json.loads(repair.blob(ROOT, base, path))
+                     for path in delta.git('ls-tree', '-r', '--name-only', base, '--',
+                                           str(changes.CHANGES)).splitlines()}
+        cls.join = json.loads((ROOT / repair.IR_PROBE_JOIN_PATH).read_bytes())
+        cls.reviewed = {
+            (path, unit): {name: mel_scopes.units(path, repair.blob(ROOT, commit, path).decode())[unit]
+                           for name, (commit, _) in repair.IR_PROBE_REVIEWS.items()}
+            for path, unit in repair.IR_PROBE_SCOPES
+        }
+
+    def test_all_and_only_the_two_forks_are_joined(self):
+        repair.validate_ir_probe_join(self.prior, self.join, self.reviewed)
+        for sources in (self.join['sources'][:1], self.join['sources'][1:],
+                        [*self.join['sources'], self.join['sources'][0]]):
+            with self.subTest(scopes=len(sources)), self.assertRaisesRegex(ir.Invalid, 'pinned scopes'):
+                repair.validate_ir_probe_join(self.prior, {**self.join, 'sources': sources}, self.reviewed)
+        with self.assertRaisesRegex(ir.Invalid, 'source-only'):
+            repair.validate_ir_probe_join(self.prior, {**self.join, 'changes': [{}]}, self.reviewed)
+
+    def test_each_scope_requires_the_exact_tips_union_and_fingerprint(self):
+        for index, source in enumerate(self.join['sources']):
+            for field, wrong, message in (
+                ('predecessors', source['predecessors'][:1], 'all and only pinned live tips'),
+                ('affected', source['affected'][:-1], 'exact union of affected IDs'),
+                ('sha256', self.reviewed[source['path'], source['unit']]['irmel-ada-070'],
+                 'reconciliation source fingerprint mismatch'),
+            ):
+                join = copy.deepcopy(self.join)
+                join['sources'][index][field] = wrong
+                with self.subTest(scope=source['unit'], field=field), self.assertRaisesRegex(ir.Invalid, message):
+                    repair.validate_ir_probe_join(self.prior, join, self.reviewed)
+
+    def test_wrong_base_and_unrelated_task_are_refused(self):
+        base = repair.IR_PROBE_BASE
+        current = {**self.prior, repair.IR_PROBE_JOIN: self.join, 'fixture-unrelated': {}}
+        with self.assertRaisesRegex(ir.Invalid, 'baseline identity'):
+            repair.ir_probe_baseline_rows(ROOT, base+'^', 'HEAD', current, self.prior.keys())
+        with self.assertRaisesRegex(ir.Invalid, 'exactly the baseline tasks and the pinned join'):
+            repair.ir_probe_baseline_rows(ROOT, base, 'HEAD', current, self.prior.keys())
 
 
 @unittest.skipUnless(has_history(), 'immutable integration fixture requires Git history')
