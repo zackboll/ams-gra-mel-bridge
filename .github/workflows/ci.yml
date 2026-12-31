@@ -185,7 +185,12 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Prove production and test build trees stay isolated
-        run: make test-build-isolation
+        run: python3 -W error scripts/mel_policy.py measure --output "$RUNNER_TEMP/build-tree-isolation.json" make test-build-isolation
+      - name: Record isolation resource use
+        if: ${{ !cancelled() }}
+        run: cat "$RUNNER_TEMP/build-tree-isolation.json"
+      - name: Exercise isolation harness regression controls
+        run: python3 -W error -m unittest discover -s native/scripts -p test_build_tree_isolation.py -v
 
   ada:
     runs-on: ubuntu-24.04
