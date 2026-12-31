@@ -100,6 +100,8 @@ def baseline(root, base, head='', build='', pr='', event='', inventory=None):
             rows = reconciliation.baseline_rows(root, base, current, current_tasks, prior_names)
         elif base == reconciliation.CMAKE_BASE:
             rows = reconciliation.cmake_baseline_rows(root, base, current, current_tasks, prior_names)
+        elif base == reconciliation.IR_PROBE_BASE:
+            rows = reconciliation.ir_probe_baseline_rows(root, base, current, current_tasks, prior_names)
         else:
             prior = {name: current_tasks[name] for name in prior_names}
             if base == reconciliation.TRACK_BASE:
@@ -230,7 +232,7 @@ def _run_validated(root, validated, env):
     added = {name: current[name] for name in sorted(current.keys() - set(reviews(base, root)))}
     result = dict(base=base, reference=reference, proposed_ledger_sha256=checker.digest(new),
                   tasks=added, **delta(old, new))
-    if base == reconciliation.BASE:
+    if base in (reconciliation.BASE, reconciliation.IR_PROBE_BASE):
         require(not result['changes'] and old == new,
                 'exact-base reconciliation must not change coverage decisions')
     if base == reconciliation.CMAKE_BASE:
