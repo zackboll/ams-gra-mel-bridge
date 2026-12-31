@@ -398,13 +398,13 @@ package AMS.MEL.IR is
    --  Copyable snapshot, valid after channel, observation and Session Close.
    --  Return zero does not certify callback quiescence, provider destruction,
    --  library unloading, or Session shutdown.
-   --  @field Disposition What happened to the public owner at Close.
+   --  @field Disposition What happened to the public owner at Stop or Close.
    --  @field Attempt Evidence of detachment, separate from cleanup.
-   --  @field Cleanup The observed channel cleanup status for this Close.
+   --  @field Cleanup The channel cleanup status observed by the operation.
    --  @field Disable_Failed True if cleanup observed a failed Disable in this or a prior cycle.
 
    type Detach_Observation is limited private;
-   --  Optional ticket for a single deferred Close attempt. It owns result data
+   --  Optional ticket for one deferred Stop or Close attempt. It owns result data
    --  only, not the channel or its provider. Finalization just discards the ticket.
 
    function Poll (Observation : Detach_Observation) return Detach_Result;

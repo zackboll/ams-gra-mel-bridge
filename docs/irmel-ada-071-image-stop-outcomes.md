@@ -64,3 +64,34 @@ other PR was open at intake. Local logs are in `/tmp/irmel-ada-071-qa`.
 
 PR #413 opened during development. It changes CI and the isolation runner,
 not Image lifecycle, native ABI, mock provider, or coverage records.
+
+| Check | Result |
+| --- | --- |
+| Release C11, focused CTest Image lifecycle, detach, release and checkout selection | 107/107 passed, including the 15 new process-isolated scenarios. |
+| Clang 19 ASan+UBSan (`AMS_MEL_TEST_SANITIZER=address,undefined`, leak detection and halt-on-UB enabled) and TSan (`thread`) | 91/91 each in isolated Debug builds. The checkout allocator test was included in Release; its separate executable was not built for these focused sanitizer runs. No suppressions. |
+| Test-disabled Release `ctest -R '^production_shutdown_'` | 25/25 passed with separate IR/RF mock DSOs. |
+| GNAT 16.1 `gprbuild -p -j3 -P ada/tests/ams_mel_tests.gpr` and direct runtime | Smoke suite, existing detach example and new public Stop example passed. Both examples ran against the production facade. |
+| `make format-ada`, `make check-ada-format`, `make check-ada-docs-changed` | Passed; five affected public declarations, no annotation gaps. |
+| `nm -D --defined-only`, `readelf -d`; Python `test_abi*.py`; Rust `cargo test --locked --offline -p ams-mel-sys --tests` and formatting | Exact-main comparison: 409 → 410 exports. Only `ams_mel_ir_stream_stop_with_result_v1@@AMS_MEL_0.1` added; SONAME still `libams_mel_c.so.0`. Python 101/101 and Rust sys 75/75; Rust format passed. |
+| Mutation control | In a disposable native build, suppressing the reset of a completed Stop snapshot made `stop-result immediate` fail its Close `Not_Attempted` assertion (exit 1). The unmodified test passed. No mutation was committed. |
+| Local qualification planner, consolidated entry point, strict validation, `MEL_BASE=origin/main make -j1 check-mel-api-coverage-delta` | Planner selected `full`. Strict and exact-delta validation are blocked by contradictory exact-main evidence for `python/tests/abi_probe_ir.c#main` between `irmel-ada-070` and `py-mel-054-imaging-enum-audit`. The same error was reproduced on an unmodified exact-main checkout. The task's 93 scoped hashes and predecessors, and both binding/dispatch decisions, were checked independently of the failed aggregate. This is not a passing integrated delta. |
+| Policy controls | Shutdown qualification (8), documentation source integrity (18) and local planner (18) passed. Rust ABI policy: the export inventory assertion passed; two of 14 policy tests failed at the same coverage-lineage error on main and candidate. |
+| Documentation | The repository's unmodified example fingerprint checker passed (`8c5ffa3f877bbea2e581508045a64fc75a7824ee70ad19b1d39d1ce9a475087b`). No canonical example changed. `docs_ci.py build --gnatdoc-prefix …/gnatdoc-26.0.0` with enhancer 0.1.8 reached the same coverage-lineage failure during source export; no publication pass or sealed manifest is claimed. |
+
+First-attempt logs were retained. The Release campaign first caught missing
+exact-case test-wrapper registration for intentional provider retention;
+later fixture assertions corrected a checkout delivery count/identity and the
+number of queued frames during Disable reentry. The first ASan+UBSan and TSan
+runs caught the same checkout fixture assertion, not a sanitizer diagnostic.
+The first Ada example compile needed direct visibility of `Detach_Attempt`
+equality. The first direct smoke invocation built only selected mains, so an
+isolated Scheduling executable was absent; the complete project build/run
+passed. The first consolidated attempt caught this note's missing terminal
+newline; the initial docs launcher named a missing enhancer interpreter.
+No coverage or sanitizer validation was relaxed.
+
+Delivery identity: the PR head and `git merge-tree --write-tree origin/main
+HEAD` result are recorded in the PR description. Main was an ancestor of the
+delivered branch, so the prospective merge tree is the delivered HEAD tree.
+The preflight coverage lineage needs independent resolution before this work
+can be considered fully qualified. No real provider or hardware was tested.
