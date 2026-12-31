@@ -23,6 +23,19 @@ note() { printf '%s\n' "$*"; }
 pass() { printf 'ok   %s\n' "$*"; }
 fail() { printf 'FAIL %s\n' "$*" >&2; failures=$((failures + 1)); }
 
+same_tree() {
+    [ "$production" = "$tests" ] || [ "$production" -ef "$tests" ]
+}
+
+# Reject aliases before a wrapper can reset the other tree's cache.
+if same_tree; then
+    fail 'production and test trees resolve to the same directory'
+    exit 1
+fi
+
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+
 cache_value() {
     sed -n "s/^$2:BOOL=//p" "$1/CMakeCache.txt"
 }
@@ -37,23 +50,50 @@ expect_cache() {
 }
 
 hash_of() {
-    if [ -e "$1" ]; then
-        sha256sum "$1" | cut -d' ' -f1
-    else
-        echo "MISSING:$1"
-    fi
+    digest=$(sha256sum "$1") || return 1
+    printf '%s\n' "${digest%% *}"
 }
 
 expect_same() {
-    if [ "$2" = "$3" ]; then
+    if ! current=$(hash_of "$3"); then
+        fail "cannot fingerprint $1 after the opposite build"
+    elif [ "$2" = "$current" ]; then
         pass "$1 unchanged"
     else
-        fail "$1 was rewritten ($2 -> $3)"
+        fail "$1 was rewritten ($2 -> $current)"
     fi
 }
 
+# CTest may return success for skipped or disabled tests. Compare the exact
+# pre-build inventory with the IDs that actually report Passed. Use CTest's
+# text reports so this works with the project's minimum CMake (3.20).
+record_inventory() {
+    LC_ALL=C ctest --test-dir "$1" -N >"$scratch/list" || return 1
+    sed -nE 's/^[[:space:]]*Test +#([0-9]+): (.*)$/\1 \2/p' \
+        "$scratch/list" >"$scratch/expected" || return 1
+    listed=$(sed -n 's/^Total Tests: //p' "$scratch/list") || return 1
+    [ "$listed" -eq "$(wc -l <"$scratch/expected")" ] || return 1
+    [ -s "$scratch/expected" ] && LC_ALL=C sort -o "$scratch/expected" "$scratch/expected"
+}
+
+run_inventory() {
+    if ! LC_ALL=C ctest --test-dir "$1" --parallel 1 --no-tests=error \
+            --output-on-failure >"$2" 2>&1; then
+        cat "$2"
+        return 1
+    fi
+    sed -nE 's/^[[:space:]]*[0-9]+\/[0-9]+ Test +#([0-9]+): (.*[^[:space:]]) +\.+ +Passed +[0-9.]+ sec$/\1 \2/p' \
+        "$2" >"$scratch/passed" || return 1
+    LC_ALL=C sort -o "$scratch/passed" "$scratch/passed" || return 1
+    if ! diff -u "$scratch/expected" "$scratch/passed"; then
+        cat "$2"
+        return 1
+    fi
+    cat "$2"
+}
+
 note '== A. Test tree first, then a production build =='
-sh "$root/scripts/test.sh" >/dev/null
+sh "$root/scripts/test.sh" --build-only
 expect_cache "$tests" 'test tree' ON
 
 test_facade="$tests/lib/libams_mel_c.so.0.1.0"
@@ -69,47 +109,46 @@ done
 before_facade=$(hash_of "$test_facade")
 before_navigation=$(hash_of "$navigation")
 before_cache=$(hash_of "$tests/CMakeCache.txt")
-expected_total=$(ctest --test-dir "$tests" -N | sed -n 's/^Total Tests: //p')
-test "$expected_total" -gt 0
+if ! record_inventory "$tests"; then
+    fail 'cannot discover a nonempty native test inventory'
+    exit 1
+fi
 
-sh "$root/scripts/build.sh" >/dev/null
+note 'Building production after the test-tree build'
+sh "$root/scripts/build.sh"
 
 expect_cache "$production" 'production tree' OFF
 expect_cache "$tests" 'test tree after build.sh' ON
-expect_same 'test facade' "$before_facade" "$(hash_of "$test_facade")"
+expect_same 'test facade' "$before_facade" "$test_facade"
 expect_same 'test Navigation contract executable' "$before_navigation" \
-    "$(hash_of "$navigation")"
-expect_same 'test CMakeCache.txt' "$before_cache" "$(hash_of "$tests/CMakeCache.txt")"
+    "$navigation"
+expect_same 'test CMakeCache.txt' "$before_cache" "$tests/CMakeCache.txt"
 
 note 'Running CTest from the test tree without rebuilding it'
-if ctest --test-dir "$tests" --output-on-failure >"$tests/isolation-ctest.log" 2>&1; then
-    total=$(sed -n 's/.*tests passed, .* out of \([0-9]*\)/\1/p' \
-        "$tests/isolation-ctest.log" | tail -1)
-    if [ "$total" = "$expected_total" ]; then
-        pass "native suite $total/$expected_total"
-    else
-        fail "native suite reported $total tests (expected $expected_total)"
-    fi
+if run_inventory "$tests" "$tests/isolation-ctest.log"; then
+    total=$(wc -l <"$scratch/expected")
+    pass "native suite $total/$total"
 else
-    fail "native suite failed after a production build; see $tests/isolation-ctest.log"
+    fail "native suite failed or did not pass the complete inventory after a production build; see $tests/isolation-ctest.log"
 fi
 
 note ''
 note '== B. Production tree first, then a test build =='
-sh "$root/scripts/build.sh" >/dev/null
+sh "$root/scripts/build.sh"
 expect_cache "$production" 'production tree' OFF
 production_facade="$production/lib/libams_mel_c.so.0.1.0"
 before_production_facade=$(hash_of "$production_facade")
 before_production_cache=$(hash_of "$production/CMakeCache.txt")
 
-sh "$root/scripts/test.sh" >/dev/null
+note 'Building the test tree after the production build'
+sh "$root/scripts/test.sh" --build-only
 
 expect_cache "$production" 'production tree after test.sh' OFF
 expect_cache "$tests" 'test tree' ON
 expect_same 'production facade' "$before_production_facade" \
-    "$(hash_of "$production_facade")"
+    "$production_facade"
 expect_same 'production CMakeCache.txt' "$before_production_cache" \
-    "$(hash_of "$production/CMakeCache.txt")"
+    "$production/CMakeCache.txt"
 
 note ''
 note '== C. Failpoint separation =='
@@ -117,14 +156,17 @@ note '== C. Failpoint separation =='
 # the actual facade instead of generator-specific flags.make metadata. A symbol
 # read failure must not count as proof that production excludes the probe.
 expect_failpoint() {
-    if ! symbols=$(nm -D --defined-only --format=posix "$1"); then
+    if ! symbols=$(nm -D --defined-only --format=posix "$1") || [ -z "$symbols" ]; then
         fail "cannot inspect dynamic symbols in $1"
         return
     fi
     if printf '%s\n' "$symbols" | grep -Eq '^ams_mel_test_completion_boundary(@[^ ]+)? '; then
         actual=present
-    else
+    elif [ "$?" -eq 1 ]; then
         actual=absent
+    else
+        fail "cannot match completion failpoint in $1"
+        return
     fi
     if [ "$actual" = "$2" ]; then
         pass "completion failpoint is $actual in ${1#$root/}"
@@ -145,24 +187,23 @@ if [ -f "$production/CMakeCache.txt" ] && [ -f "$tests/CMakeCache.txt" ]; then
 else
     fail 'a build script removed the other build tree'
 fi
-if [ "$production" != "$tests" ]; then
-    pass 'production and test trees are physically distinct'
-else
+if same_tree; then
     fail 'production and test trees resolve to the same directory'
+else
+    pass 'production and test trees are physically distinct'
 fi
 
 note ''
-note ''
 note '== E. Shutdown against a test-disabled facade =='
-shutdown=$(mktemp -d)
-trap 'rm -rf -- "$shutdown"' EXIT
+shutdown="$scratch/shutdown"
 if env -u LD_RUN_PATH cmake -S "$root" -B "$shutdown" \
         -DAMS_MEL_BUILD_TESTS=OFF -DAMS_MEL_BUILD_SHUTDOWN_REGRESSION=ON \
         -DAMS_MEL_SHUTDOWN_IR_MOCK="$tests/test-providers/libmock_ir_provider.so" \
         -DAMS_MEL_SHUTDOWN_RF_MOCK="$tests/test-providers/libmock_rf_provider.so" \
         -DCMAKE_BUILD_TYPE=Debug && \
    env -u LD_RUN_PATH cmake --build "$shutdown" --parallel 2 && \
-   ctest --test-dir "$shutdown" --output-on-failure; then
+   record_inventory "$shutdown" && \
+   run_inventory "$shutdown" "$scratch/shutdown-ctest.log"; then
     pass 'production shutdown regression'
 else
     fail 'production shutdown regression'
