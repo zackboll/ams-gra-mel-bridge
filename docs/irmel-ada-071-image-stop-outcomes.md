@@ -90,8 +90,53 @@ passed. The first consolidated attempt caught this note's missing terminal
 newline; the initial docs launcher named a missing enhancer interpreter.
 No coverage or sanitizer validation was relaxed.
 
-Delivery identity: the PR head and `git merge-tree --write-tree origin/main
-HEAD` result are recorded in the PR description. Main was an ancestor of the
-delivered branch, so the prospective merge tree is the delivered HEAD tree.
-The preflight coverage lineage needs independent resolution before this work
-can be considered fully qualified. No real provider or hardware was tested.
+## R1 — Repaired-main integration and delivery
+
+The coverage-lineage blocker above was resolved by [PR #415][pr415], merged as
+`8727b8018376f1e4d1e096e18af39b2bc3f10a30` (refreshed `origin/main`, tree
+`6f6c5d436b16c0fc7e12aa84cd8dc636a797910e`). It merged cleanly into the
+reviewed [PR #414][pr414] HEAD `65ee7300cabb912e5df66ee25dd90b85b0598214` as
+`120de72c05e30fbc79c06554cd226abac8121057`. No conflict resolutions or
+additional baseline repair were needed. The source-only reconciliation and
+historical replay logic are byte-identical to main, including the exact 29-ID
+union for `python/tests/abi_probe_ir.c#main` and the exact 28-ID union for
+`python/tests/test_abi_ir.py#AbiTests.test_ctypes_declarations_match_compiled_ir_header`.
+
+The qualified integration tree was `3d22775c77380759e6ca0591f07a5c7fa0a299b0`,
+also reproduced by `git merge-tree --write-tree origin/main HEAD` before this
+note-only update. The delivered HEAD is the documentation commit containing
+this section. Its exact SHA and the verified prospective GitHub merge tree
+against the refreshed main are recorded in the [PR #414 description][pr414],
+since embedding either identity in this note would change it. Main is an
+ancestor of the delivered HEAD; its prospective merge tree equals its HEAD tree.
+
+### Carried forward, not rerun
+
+The reviewed runtime and test files, fixtures, build inputs, and runtime CI
+definitions did not change. Git compares identical `native`, `ada`, `python`,
+`rust`, and `integration` trees and identical `Makefile` and `scripts/test_ada.sh`
+between the reviewed HEAD and the integration, and between intake and refreshed
+main. The two Python probe/comparison units also retain their reviewed bytes.
+The last pre-integration update to the Ada specification changed comments only.
+The Release 107/107, ASan+UBSan 91/91, TSan 91/91, production shutdown 25/25,
+Ada smoke and compiled public examples, Python ABI 101/101, Rust sys ABI 75/75,
+and deliberate detach-attribution mutation result above therefore carry forward.
+
+### Newly executed qualification
+
+| Check | Result |
+| --- | --- |
+| `make check-mel-api-coverage-current` | Passed with strict current-tree evidence validation. |
+| `MEL_BASE=origin/main make check-mel-api-coverage-delta` | Passed with base and reference both `8727b8018376f1e4d1e096e18af39b2bc3f10a30`. The only semantic changes are the native and Ada `Control::detachChannel(std::shared_ptr<Channel>)` limitations: ordinary Image reports exact attempt outcomes at Stop or Close; Close can join a pending Stop but never replays a completed Stop Return. Both rows remain `partial` / `mock_profile`. No promotions, regressions, qualification changes, denominator changes, or exclusion changes. Ada IR stays at 76/84 operations, 114/117 representations, and 56/56 inherited exposures. |
+| `PYTHONPATH=scripts python3 -W error -m unittest -v test_mel_reconciliation test_mel_rust_abi` | 25/25 passed in one focused policy run, including the reconciliation rejection controls and previously blocked Rust ABI policy checks. No full policy campaign was repeated. |
+| `nm -D --defined-only`, `readelf -dW/-VW`, and `cc -std=c11 -pedantic-errors -Wall -Wextra -Werror` | Rechecked the retained test-disabled Release artifacts whose inputs are unchanged. The full defined dynamic symbol inventory adds only `ams_mel_ir_stream_stop_with_result_v1@@AMS_MEL_0.1` (409 → 410 facade exports); no existing exports or version definitions change and SONAME remains `libams_mel_c.so.0`. The old public C header is byte-identical apart from the additive declaration and its comment. The baseline and integrated C11 detach probes compile, verify existing signatures and the new one where applicable, and report identical size/alignment/offsets: `20 4 0 4 8 12 16`. |
+| `docs/tools/docs_ci.py build` and `verify --manifest-sha` | Both passed on the qualified integration tree with pinned GNATdoc 26.0.0, enhancer 0.1.8, and Rustdoc 1.98.1. The local, non-deployable manifest covers 3,685 payload files; SHA-256 `cae3e19adcd6593e117bf843099ee6345a282c3b7eb9317290f351dcb7cc8065`. Independent verification regenerated native documentation from Git and verified the manifest and publication. Nine canonical examples retained their existing fingerprint. |
+| `make check-ada-format check-ada-docs-changed`; `cargo fmt --manifest-path rust/Cargo.toml --all -- --check`; `scripts/check_doc_source_integrity.py`; `scripts/check_final_newlines.py`; `git diff --check` | Passed. Five Ada declarations checked with no annotation gaps; source integrity checked 827 vendor files and eight workflows. |
+
+R1 logs are in `/tmp/irmel-ada-071-r1-qa`. No unresolved local failures remain.
+The documentation warning count (138) is informational. Hosted CI is responsible
+for broader integrated regression checks. No real provider or hardware was tested;
+the PR is pending independent manual technical re-review.
+
+[pr414]: https://github.com/zackboll/ams-gra-mel-bridge/pull/414
+[pr415]: https://github.com/zackboll/ams-gra-mel-bridge/pull/415
