@@ -18,6 +18,8 @@ inline constexpr ams_mel_ir_detach_result_v1 detach_pending{
 /* Allocates one public observation and its pending cell; throws on allocation
  * failure before anything is published. `cell` shares the same result cell. */
 ams_mel_ir_detach_observation *reserve_detach_observation(std::shared_ptr<void>& cell);
+/* A second public ticket for the same result and owner disposition. */
+ams_mel_ir_detach_observation *share_detach_observation(const std::shared_ptr<void>& cell);
 /* Destroys an observation that was never handed to the caller. */
 void discard_detach_observation(ams_mel_ir_detach_observation *observation) noexcept;
 /* Replaces the cell value and wakes bounded readers. Runs no provider code. */

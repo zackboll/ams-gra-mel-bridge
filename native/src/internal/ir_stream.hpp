@@ -166,11 +166,12 @@ struct ImageStreamState {
      * detach failure with uncertain provider ownership and a later public
      * Close must retry it. */
     bool cleanup_failed{false};
-    /* Physical attempt snapshot, reset on a new claim or when Close begins
-     * without in-flight cleanup. A pending Close ticket follows the existing
-     * cleanup claimant, not a separate teardown path. Guarded by the same
-     * mutex as cleanup_in_progress. */
+    /* One physical attempt snapshot, plus value-only sinks for Stop and Close
+     * (their owner dispositions differ). Terminal Stop results are unlinked
+     * before cleanup ownership is released, so retries cannot update them.
+     * All are guarded by the same mutex as cleanup_in_progress. */
     ams_mel_ir_detach_result_v1 detach_snapshot{};
+    std::shared_ptr<void> stop_detach_observer;
     std::shared_ptr<void> detach_observer;
     bool cleanup_disable_failed{false};
     /* Signalled whenever cleanup ownership is released, so Stop/Close can

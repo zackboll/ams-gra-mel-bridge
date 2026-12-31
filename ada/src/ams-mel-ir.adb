@@ -365,6 +365,21 @@ package body AMS.MEL.IR is
       end if;
    end Close;
 
+   procedure Stop_With_Result
+     (Object      : in out Image_Stream;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation)
+   is
+      Raw : aliased C.IR_Detach_Result_V1;
+   begin
+      if C.IR_Stream_Stop_With_Result (Object.Handle, Raw'Access, Observation.Owner.Handle'Access)
+        /= C.Success
+      then
+         raise Provider_Error with "could not observe Image Stop";
+      end if;
+      Result := To_Detach_Result (Raw);
+   end Stop_With_Result;
+
    procedure Close_With_Result
      (Object      : in out Image_Stream;
       Result      : out Detach_Result;

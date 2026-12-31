@@ -705,6 +705,11 @@ if(AMS_MEL_BUILD_TESTS)
         add_test(NAME ir_image_detach_result_${case} COMMAND test_ir_stream detach-result ${case})
         set_tests_properties(ir_image_detach_result_${case} PROPERTIES TIMEOUT 60)
     endforeach()
+    foreach(case IN ITEMS immediate named max throw disable lease lease-retry drain dispose uncertain
+                          legacy request in-progress)
+        add_test(NAME ir_image_stop_result_${case} COMMAND test_ir_stream stop-result ${case})
+        set_tests_properties(ir_image_stop_result_${case} PROPERTIES TIMEOUT 30)
+    endforeach()
     # NATIVE-QA-004: glibc C11 thrd_* bypass sanitizer thread interceptors.
     add_test(NAME native_tests_no_c11_threads COMMAND ${CMAKE_COMMAND}
         -DAMS_MEL_TEST_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests
@@ -1131,7 +1136,7 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_channel_disable_image mock_ir_provider)
     ams_mel_warnings(test_channel_disable_image)
     foreach(case IN ITEMS cycles fail refuse unknown throw inflight concurrent-stop concurrent-close
-            reentry reentry-close reentry-close-result deferred-detach start-close wrong-concrete)
+            reentry reentry-close reentry-close-result reentry-stop-result deferred-detach start-close wrong-concrete)
         add_test(NAME channel_disable_acquisition_${case} COMMAND test_channel_disable_image ${case})
         set_tests_properties(channel_disable_acquisition_${case} PROPERTIES TIMEOUT 30)
     endforeach()
@@ -1188,6 +1193,8 @@ if(AMS_MEL_BUILD_TESTS)
     add_dependencies(test_image_checkout_allocation mock_ir_provider)
     ams_mel_warnings(test_image_checkout_allocation)
     add_test(NAME image_checkout_allocation COMMAND test_image_checkout_allocation)
+    add_test(NAME image_checkout_stop-result COMMAND test_image_checkout stop-result)
+    set_tests_properties(image_checkout_stop-result PROPERTIES TIMEOUT 30)
     target_compile_features(test_image_checkout PRIVATE c_std_11)
     set_target_properties(test_image_checkout PROPERTIES C_EXTENSIONS OFF)
     target_compile_definitions(test_image_checkout PRIVATE

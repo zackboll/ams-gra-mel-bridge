@@ -341,16 +341,17 @@ package AMS.MEL.IR is
 
    type Close_Disposition is
      (Owner_Absent, Owner_Rejected, Owner_Retained, Owner_Consumed, Owner_Unknown);
-   --  Public owner disposition for this Close, independent of provider return.
+   --  Public owner disposition for this Stop or Close, independent of provider return.
    --  @enum Owner_Absent No public owner existed at entry.
-   --  @enum Owner_Rejected Lifecycle guard refused Close without changing admission.
+   --  @enum Owner_Rejected Lifecycle guard refused the operation without changing admission.
    --  @enum Owner_Retained Admission ended, but the public owner remains for explicit Close.
+   --    For Stop this includes successful detach; it is not a cleanup or retry indication.
    --  @enum Owner_Consumed The public handle was cleared, possibly before physical cleanup.
    --  @enum Owner_Unknown No observation is available to identify an owner disposition.
 
    type Detach_State is
      (Not_Attempted, Pending, In_Progress, Returned, Provider_Exception, Uncertain, Unavailable);
-   --  Evidence of provider invocation for one Close attempt.
+   --  Evidence of provider invocation for one observed cleanup attempt.
    --  @enum Not_Attempted No detach invocation for this snapshot.
    --  @enum Pending Deferred cleanup has not yet reached detachment.
    --  @enum In_Progress Cleanup has reached the provider call boundary but no result is visible.
@@ -424,6 +425,23 @@ package AMS.MEL.IR is
    procedure Close (Observation : in out Detach_Observation);
    --  Discard the ticket without affecting cleanup. An empty owner is a no-op.
    --  @param Observation Ticket to discard; serialize against all access to it.
+
+   procedure Stop_With_Result
+     (Object      : in out Image_Stream;
+      Result      : out Detach_Result;
+      Observation : in out Detach_Observation);
+   --  End Image acquisition without consuming the owner. Queued frames remain
+   --  drainable and acquired leases stay valid. The result reports the detach
+   --  that this Stop performs or defers; already terminal cleanup is not replayed.
+   --  @param Object Stream to stop; serialize owner access as for Stop.
+   --  @param Result Snapshot of detach and aggregate cleanup, with Disable failure
+   --    separate. Owner_Retained refers to the public handle, even after successful
+   --    detach. Unresolved Buffer registrations give Owner_Rejected, leaving
+   --    admission and frames unchanged. An empty owner gives Owner_Absent.
+   --  @param Observation Initially empty; receives a ticket if cleanup is pending.
+   --    A Close that joins this attempt does not change this ticket's disposition.
+   --    The ticket owns result data only; disposal never affects cleanup.
+   --  @exception Provider_Error The bridge could not deliver a result.
 
    procedure Close_With_Result
      (Object      : in out Image_Stream;

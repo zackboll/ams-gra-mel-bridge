@@ -1071,6 +1071,11 @@ ams_mel_ir_detach_observation *reserve_detach_observation(std::shared_ptr<void>&
     return ticket.release();
 }
 
+ams_mel_ir_detach_observation *share_detach_observation(const std::shared_ptr<void>& cell)
+{
+    return new ams_mel_ir_detach_observation{std::static_pointer_cast<DetachSnapshot>(cell)};
+}
+
 void discard_detach_observation(ams_mel_ir_detach_observation *observation) noexcept
 {
     delete observation;
