@@ -4569,6 +4569,24 @@ AMS_MEL_API ams_mel_status_t ams_mel_ir_track_metadata_open(
     ams_mel_ir_track *track, size_t queue_capacity,
     ams_mel_ir_track_metadata **out_metadata, char *diagnostic,
     size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
+
+#define AMS_MEL_IR_TRACK_SELECT_IRST_TRACK_REPORT                UINT32_C(1)
+#define AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_MESSAGE         UINT32_C(2)
+#define AMS_MEL_IR_TRACK_SELECT_REQUEST_SYSTEM_TRACK_DATA        UINT32_C(4)
+#define AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_PREPROC_MESSAGE  UINT32_C(8)
+
+/* Selects only the given families, in the bit order above. Shares the legacy
+ * one-shot and queue. Zero, unknown bits and a selected but unadvertised
+ * CandidateObjectMessage are invalid without consuming the attempt. Any
+ * selected provider refusal (including optional NotSupported) fails with a
+ * diagnostic and no owner. Serialize with other owner operations except
+ * competing metadata opens with distinct output storage. A provider-reentrant
+ * Track Close defers teardown and prevents registration from publishing an owner.
+ * Image candidate/PreProc and inherited communications owners are independent. */
+AMS_MEL_API ams_mel_status_t ams_mel_ir_track_metadata_open_v2(
+    ams_mel_ir_track *track, size_t queue_capacity, uint32_t selection,
+    ams_mel_ir_track_metadata **out_metadata, char *diagnostic,
+    size_t diagnostic_capacity, size_t *diagnostic_required) AMS_MEL_NOEXCEPT;
 /* Returns a queued event first, whatever the lifecycle. Otherwise an empty
  * active queue reports AMS_MEL_TIMEOUT, an empty inactive or stopped queue
  * reports AMS_MEL_STREAM_STOPPED, and an empty failed queue reports

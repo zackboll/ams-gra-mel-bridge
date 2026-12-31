@@ -367,6 +367,43 @@ package body AMS.MEL.IR.Track.Metadata is
       end return;
    end Open;
 
+   function Open
+     (Channel : Track_Channel; Queue_Capacity : Positive := 16; Selection : Metadata_Selection)
+      return Metadata_Channel
+   is
+      D        : aliased Fixed_Diagnostic := [others => Interfaces.C.nul];
+      Required : aliased C.Size_T := 0;
+      Bits     : constant array (Metadata_Kind) of Interfaces.Unsigned_32 :=
+        [IRST_Track_Report_Event                => 1,
+         Candidate_Object_Message_Event         => 2,
+         Request_System_Track_Data_Event        => 4,
+         Candidate_Object_PreProc_Message_Event => 8];
+      Mask     : Interfaces.Unsigned_32 := 0;
+   begin
+      if Channel.Handle = C.Null_Track then
+         raise Provider_Error with "Track channel is closed";
+      end if;
+      for Family in Metadata_Kind loop
+         if Selection (Family) then
+            Mask := Mask or Bits (Family);
+         end if;
+      end loop;
+      return Result : Metadata_Channel do
+         if C.IR_Track_Metadata_Open_V2
+              (Channel.Handle,
+               C.Size_T (Queue_Capacity),
+               Mask,
+               Result.Handle'Access,
+               D'Address,
+               D'Length,
+               Required'Access)
+           /= C.Success
+         then
+            raise Provider_Error with Message (D);
+         end if;
+      end return;
+   end Open;
+
    function Open_Image_Candidates
      (Stream : Image_Stream; Queue_Capacity : Positive) return Metadata_Channel
    is

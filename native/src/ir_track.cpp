@@ -601,6 +601,8 @@ struct CallbackGuard {
 };
 
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+std::atomic<std::size_t> track_metadata_copies{};
+
 void metadata_test_barrier(const char *base)
 {
     std::ofstream{std::string{base} + ".entered"} << "entered\n";
@@ -660,6 +662,9 @@ void metadata_callback_impl(std::shared_ptr<MetadataState> state,
                 throw std::bad_alloc{};
 #endif
             if (value) {
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+                track_metadata_copies.fetch_add(1U, std::memory_order_relaxed);
+#endif
                 auto owned = std::make_unique<EventData>();
                 if (build(*value, *owned)) event = std::move(owned);
             }
@@ -1466,6 +1471,11 @@ extern "C" ams_mel_status_t ams_mel_ir_image_candidate_preproc_open(
         stream, queue_capacity, output, registration, out, capacity, required);
 }
 #if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+extern "C" __attribute__((visibility("default"))) std::size_t ams_mel_test_track_metadata_copies() noexcept
+{
+    return track_metadata_copies.load(std::memory_order_relaxed);
+}
+
 extern "C" __attribute__((visibility("default"))) int ams_mel_test_track_callbacks(
     const ams_mel_ir_track_metadata *metadata, std::size_t *callbacks) noexcept
 {
@@ -1643,8 +1653,25 @@ extern "C" ams_mel_status_t ams_mel_ir_track_get_capabilities(
     return track_capability(track->state, output, out, capacity, required);
 }
 
-extern "C" ams_mel_status_t ams_mel_ir_track_metadata_open(
-    ams_mel_ir_track *track, std::size_t queue_capacity,
+namespace {
+constexpr std::uint32_t all_track_metadata = AMS_MEL_IR_TRACK_SELECT_IRST_TRACK_REPORT |
+    AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_MESSAGE |
+    AMS_MEL_IR_TRACK_SELECT_REQUEST_SYSTEM_TRACK_DATA |
+    AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_PREPROC_MESSAGE;
+
+template<class Payload>
+irmel::Return register_track_metadata(irmel::TrackChannel& provider,
+                                      const std::shared_ptr<MetadataState>& state)
+{
+    return provider.registerMetadataCallback(
+        std::function<void(irmel::Channel&, const Payload *const)>{
+            [state](irmel::Channel&, const Payload *value) noexcept {
+                metadata_callback(state, value);
+            }});
+}
+
+ams_mel_status_t open_track_metadata(
+    ams_mel_ir_track *track, std::size_t queue_capacity, std::uint32_t selection, bool selective,
     ams_mel_ir_track_metadata **output, char *out, std::size_t capacity,
     std::size_t *required) noexcept
 {
@@ -1652,203 +1679,137 @@ extern "C" ams_mel_status_t ams_mel_ir_track_metadata_open(
     diagnostic("", out, capacity, required);
     if (!track || !track->state || !queue_capacity || !output || *output ||
         (!out && capacity)) return AMS_MEL_INVALID_ARGUMENT;
+    if (!selection || (selection & ~all_track_metadata)) {
+        diagnostic("invalid Track metadata selection", out, capacity, required);
+        return AMS_MEL_INVALID_ARGUMENT;
+    }
+
+    // Provider reentry may consume the public handle. Keep the Track graph
+    // counted until the registration sequence returns, without using track again.
+    const auto channel = track->state;
     std::shared_ptr<MetadataState> state;
-    std::shared_ptr<irmel::TrackChannel> channel;
-    bool candidate_advertised = false;
+    ams_mel_common::CommonRequestClaim claim;
+    std::shared_ptr<irmel::TrackChannel> provider;
+    const auto finish = [&] {
+        provider.reset(); // release this reference before deferred detach
+        return claim.finish();
+    };
+    const auto fail = [&](ams_mel_status_t status, std::string_view message) noexcept {
+        if (state) {
+            try {
+                if (status == AMS_MEL_INTERNAL_ERROR) state->fail();
+                else state->stop_admission();
+            } catch (...) { state->fail(); }
+        }
+        // The registration diagnostic takes precedence over deferred teardown.
+        (void)finish();
+        diagnostic(message, out, capacity, required);
+        return status;
+    };
+    const auto closed = [&] {
+        std::lock_guard lock{channel->mutex};
+        return channel->lifecycle == Lifecycle::Closed;
+    };
+    constexpr auto closed_message = "Track closed during metadata registration";
+    ams_mel_status_t exception_status = AMS_MEL_PROVIDER_EXCEPTION;
+    const char *exception_message = "provider exception during Track metadata registration";
     try {
-        /* Publish and retain the callback state first, then release the
-         * lifecycle lock, then register. The provider may invoke the
-         * IRSTTrackReport callback synchronously from inside
-         * registerMetadataCallback, so TrackState::mutex is never held across
-         * the registration call. */
         {
-            std::lock_guard lock{track->state->mutex};
-            /* Registration is one-shot: upstream has no unregister. */
-            if (track->state->metadata_attempted ||
-                (track->state->lifecycle != Lifecycle::Attached &&
-                 track->state->lifecycle != Lifecycle::Enabled))
+            std::lock_guard lock{channel->mutex};
+            if (channel->metadata_attempted || !channel->track ||
+                (channel->lifecycle != Lifecycle::Attached && channel->lifecycle != Lifecycle::Enabled))
                 return AMS_MEL_INVALID_ARGUMENT;
-            track->state->metadata_attempted = true;
+            if (!channel->candidate_objects_advertised &&
+                (selection & AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_MESSAGE)) {
+                if (selective) {
+                    diagnostic("CandidateObjectMessage is not advertised by the Track channel",
+                               out, capacity, required);
+                    return AMS_MEL_INVALID_ARGUMENT;
+                }
+                selection &= ~AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_MESSAGE;
+            }
+            // One attempt even on allocation failure; no upstream unregister.
+            channel->metadata_attempted = true;
             state = std::make_shared<MetadataState>();
             state->capacity = queue_capacity;
-            track->state->metadata = state;
-            channel = track->state->track;
-            candidate_advertised = track->state->candidate_objects_advertised;
+            channel->metadata = state;
+            provider = channel->track;
+            ++channel->requests;
+            claim = ams_mel_common::CommonRequestClaim{channel,
+                [](const std::shared_ptr<void>& erased) noexcept {
+                    const auto claimed = std::static_pointer_cast<TrackState>(erased);
+                    try { return finish_request(claimed); }
+                    catch (...) { retain_uncertain_claim(claimed); return false; }
+                }, "deferred Track cleanup failed"};
         }
-        auto owner = std::make_unique<ams_mel_ir_track_metadata>();
-        /* Only MetadataState is owned here. The provider graph stays owned by
-         * TrackState and by the retained callback closure. */
-        owner->state = state;
-        const auto result = channel->registerMetadataCallback(
-            std::function<void(irmel::Channel&, const irmel::IRSTTrackReport *const)>{
-                [state](irmel::Channel&,
-                        const irmel::IRSTTrackReport *value) noexcept {
-                    metadata_callback(state, value);
-                }});
-        if (result != irmel::Return::Success) {
-            /* No owner escapes, but the callback state stays retained by the
-             * Track channel because registration may have partially taken. */
-            std::lock_guard lock{state->mutex};
-            state->lifecycle = MetadataLifecycle::Inactive;
-            state->ready.notify_all();
-            diagnostic("IRSTTrackReport callback registration failed",
-                       out, capacity, required);
-            return AMS_MEL_PROVIDER_FAILED;
-        }
-        /* The @RequiredIfDetectCandidateObjects CandidateObjectMessage callback
-         * is registered second and ONLY when the channel advertised
-         * ChannelMetadataCapabilityType::CandidateObjectMessage. An
-         * unadvertised channel is skipped entirely, so every existing
-         * non-candidate deployment keeps its exact current behavior.
-         *
-         * When the capability IS advertised the registration FAILS CLOSED on
-         * anything other than Success, including NotSupported. Unlike the
-         * @Optional RequestSystemTrackData refusal, a NotSupported here
-         * contradicts the channel's own advertisement: the channel promised the
-         * metadata type, so Metadata Open must not return success while
-         * promising an event path the adapter cannot actually receive.
-         * BadPointer, NotImplemented, and any value added by a future upstream
-         * revision fail closed for the same reason.
-         *
-         * TrackState::mutex is again not held: the provider may deliver a
-         * CandidateObjectMessage synchronously from inside this call. */
-        if (candidate_advertised) {
-            const auto candidate_result = channel->registerMetadataCallback(
-                std::function<void(irmel::Channel&,
-                                   const irmel::CandidateObjectMessage *const)>{
-                    [state](irmel::Channel&,
-                            const irmel::CandidateObjectMessage *value) noexcept {
-                        metadata_callback(state, value);
-                    }});
-            if (candidate_result != irmel::Return::Success) {
-                /* Fail closed. No public owner escapes; `owner` is still the
-                 * unique_ptr and is destroyed on this path. The already
-                 * registered @RequiredIfTrack callback and its retained state
-                 * stay live until Track teardown because upstream provides no
-                 * unregister operation, no unregister is attempted, and the
-                 * one-shot rule stays established so a retry cannot
-                 * double-register. */
-                std::lock_guard lock{state->mutex};
-                state->lifecycle = MetadataLifecycle::Inactive;
-                state->ready.notify_all();
-                diagnostic("CandidateObjectMessage callback registration failed",
-                           out, capacity, required);
-                return AMS_MEL_PROVIDER_FAILED;
+        // Do not hold the lifecycle lock across a provider call. The queue is
+        // already active for synchronous delivery. Check for Close before each
+        // family and before committing success.
+        const auto subscribe = [&]<class Payload>(std::uint32_t bit, const char *refusal,
+                                                   const char *optional_refusal = nullptr) {
+            if (!(selection & bit)) return AMS_MEL_OK;
+            if (closed()) return fail(AMS_MEL_PROVIDER_FAILED, closed_message);
+            const auto result = register_track_metadata<Payload>(*provider, state);
+            if (result == irmel::Return::Success) return AMS_MEL_OK;
+            if (optional_refusal && result == irmel::Return::NotSupported) {
+                if (!selective) return AMS_MEL_OK;
+                return fail(AMS_MEL_PROVIDER_FAILED, optional_refusal);
             }
-        }
-        /* The @Optional RequestSystemTrackData request shares the same queue.
-         * The registration again happens without TrackState::mutex held because
-         * the provider may deliver synchronously from inside it.
-         *
-         * Upstream documents three distinct answers, and they are NOT
-         * interchangeable:
-         *
-         *   Success      registration took; the optional kind is active.
-         *   NotSupported the provider does not implement this @Optional
-         *                callback. Non-fatal: pinned Squall is exactly such a
-         *                provider, the @RequiredIfTrack report callback is
-         *                already live and must keep working, and only the
-         *                reception of this optional kind is lost.
-         *   Fail         a callback is ALREADY REGISTERED for this datatype on
-         *                this channel. That is a genuine conflict, not an
-         *                optional refusal: some other subscriber owns this
-         *                datatype and our closure may never be invoked, so
-         *                silently returning OK would promise deliveries the
-         *                bridge cannot make.
-         *
-         * Anything else -- BadPointer, NotImplemented, or a value added by a
-         * future upstream revision -- is likewise not a documented refusal, so
-         * it fails closed rather than silently claiming success. */
-        const auto request_result = channel->registerMetadataCallback(
-            std::function<void(irmel::Channel&,
-                               const irmel::RequestSystemTrackData *const)>{
-                [state](irmel::Channel&,
-                        const irmel::RequestSystemTrackData *value) noexcept {
-                    metadata_callback(state, value);
-                }});
-        if (request_result != irmel::Return::Success &&
-            request_result != irmel::Return::NotSupported) {
-            /* Fail closed. No public owner escapes; `owner` is still the
-             * unique_ptr and is destroyed on this path. The already-registered
-             * @RequiredIfTrack callback and its retained state stay live until
-             * Track teardown because upstream provides no unregister
-             * operation, and the one-shot rule stays established so a retry
-             * cannot double-register. */
-            std::lock_guard lock{state->mutex};
-            state->lifecycle = MetadataLifecycle::Inactive;
-            state->ready.notify_all();
-            diagnostic("RequestSystemTrackData callback registration failed",
-                       out, capacity, required);
-            return AMS_MEL_PROVIDER_FAILED;
-        }
-        /* The @Optional CandidateObjectPreProcMessage shares the same queue and
-         * is registered last. TrackState::mutex is again not held: the provider
-         * may deliver a PreProc message synchronously from inside this call.
-         *
-         * This follows the established @Optional policy used for
-         * RequestSystemTrackData, NOT the advertised-capability policy used for
-         * CandidateObjectMessage. The callback itself is annotated @Optional
-         * and is documented as intended for IR MFAs that use
-         * CandidateObjectPreProc, so:
-         *
-         *   Success      registration took; the optional kind is active.
-         *   NotSupported the provider does not implement this @Optional
-         *                callback. NON-FATAL: metadata open continues, the
-         *                already-live required report callback keeps working,
-         *                and only the reception of this optional kind is lost.
-         *                It is deliberately NOT made fatal merely because
-         *                ChannelMetadataCapabilityType happens to name this
-         *                type; the callback's own annotation governs.
-         *   Fail         a callback is ALREADY REGISTERED for this datatype on
-         *                this channel. That is a genuine conflict, not an
-         *                optional refusal: another subscriber owns the
-         *                datatype and our closure may never be invoked, so
-         *                silently claiming success would be incorrect.
-         *
-         * BadPointer, NotImplemented, and any value added by a future upstream
-         * revision are likewise not documented refusals and fail closed. */
-        const auto preproc_result = channel->registerMetadataCallback(
-            std::function<void(irmel::Channel&,
-                               const irmel::CandidateObjectPreProcMessage *const)>{
-                [state](irmel::Channel&,
-                        const irmel::CandidateObjectPreProcMessage *value) noexcept {
-                    metadata_callback(state, value);
-                }});
-        if (preproc_result != irmel::Return::Success &&
-            preproc_result != irmel::Return::NotSupported) {
-            /* Fail closed. No public owner escapes; `owner` is still the
-             * unique_ptr and is destroyed on this path. Every already
-             * registered callback and its retained state stay live until Track
-             * teardown because upstream provides no unregister operation, no
-             * unregister is attempted, and the one-shot rule stays established
-             * so a retry cannot double-register. */
-            std::lock_guard lock{state->mutex};
-            state->lifecycle = MetadataLifecycle::Inactive;
-            state->ready.notify_all();
-            diagnostic("CandidateObjectPreProcMessage callback registration failed",
-                       out, capacity, required);
-            return AMS_MEL_PROVIDER_FAILED;
-        }
+            return fail(AMS_MEL_PROVIDER_FAILED, refusal);
+        };
+        auto status = subscribe.operator()<irmel::IRSTTrackReport>(
+            AMS_MEL_IR_TRACK_SELECT_IRST_TRACK_REPORT, "IRSTTrackReport callback registration failed");
+        if (status != AMS_MEL_OK) return status;
+        status = subscribe.operator()<irmel::CandidateObjectMessage>(
+            AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_MESSAGE,
+            "CandidateObjectMessage callback registration failed");
+        if (status != AMS_MEL_OK) return status;
+        status = subscribe.operator()<irmel::RequestSystemTrackData>(
+            AMS_MEL_IR_TRACK_SELECT_REQUEST_SYSTEM_TRACK_DATA,
+            "RequestSystemTrackData callback registration failed",
+            "RequestSystemTrackData callback registration returned NotSupported");
+        if (status != AMS_MEL_OK) return status;
+        status = subscribe.operator()<irmel::CandidateObjectPreProcMessage>(
+            AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_PREPROC_MESSAGE,
+            "CandidateObjectPreProcMessage callback registration failed",
+            "CandidateObjectPreProcMessage callback registration returned NotSupported");
+        if (status != AMS_MEL_OK) return status;
+#if defined(AMS_MEL_ENABLE_TEST_FAILPOINTS)
+        if (std::getenv("AMS_MEL_TEST_TRACK_METADATA_OWNER_ALLOCATION_FAILURE")) throw std::bad_alloc{};
+#endif
+        auto owner = std::make_unique<ams_mel_ir_track_metadata>();
+        owner->state = state;
+        if (closed()) return fail(AMS_MEL_PROVIDER_FAILED, closed_message);
+        if (!finish()) return fail(AMS_MEL_PROVIDER_FAILED, "deferred Track cleanup failed");
         *output = owner.release();
         return AMS_MEL_OK;
     } catch (const std::bad_alloc&) {
-        if (state) {
-            std::lock_guard lock{state->mutex};
-            state->lifecycle = MetadataLifecycle::Failed;
-            state->ready.notify_all();
-        }
-        diagnostic("Track metadata allocation failed", out, capacity, required);
-        return AMS_MEL_INTERNAL_ERROR;
+        exception_status = AMS_MEL_INTERNAL_ERROR;
+        exception_message = "Track metadata allocation failed";
     } catch (...) {
-        if (state) {
-            std::lock_guard lock{state->mutex};
-            state->lifecycle = MetadataLifecycle::Inactive;
-            state->ready.notify_all();
-        }
-        diagnostic("provider exception during Track metadata registration",
-                   out, capacity, required);
-        return AMS_MEL_PROVIDER_EXCEPTION;
+        // Preserve the legacy exception status and diagnostic.
     }
+    // The exception object can have a destructor in the provider DSO. Leave
+    // its handler before permitting the claim to detach and unload the DSO.
+    return fail(exception_status, exception_message);
+}
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_ir_track_metadata_open(
+    ams_mel_ir_track *track, std::size_t queue_capacity,
+    ams_mel_ir_track_metadata **output, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    return open_track_metadata(track, queue_capacity, all_track_metadata, false,
+                               output, out, capacity, required);
+}
+
+extern "C" ams_mel_status_t ams_mel_ir_track_metadata_open_v2(
+    ams_mel_ir_track *track, std::size_t queue_capacity, std::uint32_t selection,
+    ams_mel_ir_track_metadata **output, char *out, std::size_t capacity,
+    std::size_t *required) noexcept
+{
+    return open_track_metadata(track, queue_capacity, selection, true, output, out, capacity, required);
 }
 
 extern "C" ams_mel_status_t ams_mel_ir_track_metadata_receive(

@@ -388,6 +388,23 @@ package AMS.MEL.IR.Track.Metadata is
    --  @enum Request_System_Track_Data_Event Optional inbound request for system data; no automatic response.
    --  @enum Candidate_Object_Message_Event Advertised candidate-message callback, required when its detection condition applies.
    --  @enum Candidate_Object_PreProc_Message_Event Optional inbound PreProc vector message.
+   type Metadata_Selection is array (Metadata_Kind) of Boolean;
+   --  True subscribes to that Track metadata family; False leaves it unregistered.
+
+   function Open
+     (Channel : Track_Channel; Queue_Capacity : Positive := 16; Selection : Metadata_Selection)
+      return Metadata_Channel;
+   --  Register only selected families, in the legacy registration order. Both
+   --  Open overloads share one attempt. Empty selections and an unadvertised
+   --  candidate selection raise Provider_Error without consuming the attempt.
+   --  A selected refusal (including optional NotSupported) raises Provider_Error
+   --  and consumes the attempt. This does not test provider conformance for
+   --  unselected families or change any other metadata or request owner.
+   --  @param Channel Open Attached/Enabled Track owner; serialize owner operations.
+   --  @param Queue_Capacity Positive shared queue bound, default sixteen events.
+   --  @param Selection Nonempty selection of available Track metadata families.
+   --  @return Owned queue consumer for the selected families.
+
    type Metadata_Event (Kind : Metadata_Kind := IRST_Track_Report_Event) is record
       case Kind is
          when IRST_Track_Report_Event =>

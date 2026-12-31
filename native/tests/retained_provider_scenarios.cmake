@@ -51,6 +51,7 @@ ams_mel_expect_retained_provider("uncertain or refused detach retains channel an
     ir_scheduling_detach_result_refusal ir_scheduling_detach_result_deferred-throw
     ir_scheduling_detach_result_uncertain ir_scheduling_detach_result_uncertain-early
     ir_track_detach_result_deferred-refusal ir_track_detach_result_deferred-throw
+    ir_track_metadata_selection_reentrant-refusal
     ir_track_detach_result_uncertain ir_track_detach_result_uncertain-early
     ir_image_detach_result_lease-refuse ir_image_detach_result_request-refuse
     ir_scheduling_foundation_open-detach-fail ir_scheduling_foundation_open-exception-detach-fail

@@ -250,6 +250,7 @@ int main(void)
     (void)channel_from_c2; (void)channel_from_stream; (void)channel_from_health; (void)channel_from_instr;
     (void)channel_from_track; (void)channel_keepalive; (void)channel_comms; (void)channel_caps; (void)channel_close;
     ams_mel_status_t (*track_meta_open)(ams_mel_ir_track *, size_t, ams_mel_ir_track_metadata **, char *, size_t, size_t *) = ams_mel_ir_track_metadata_open;
+    ams_mel_status_t (*track_meta_open_v2)(ams_mel_ir_track *, size_t, uint32_t, ams_mel_ir_track_metadata **, char *, size_t, size_t *) = ams_mel_ir_track_metadata_open_v2;
     ams_mel_status_t (*track_meta_recv)(ams_mel_ir_track_metadata *, uint32_t, ams_mel_ir_track_metadata_event **, char *, size_t, size_t *) = ams_mel_ir_track_metadata_receive;
     ams_mel_status_t (*track_meta_counters)(const ams_mel_ir_track_metadata *, ams_mel_ir_metadata_counters_v1 *, char *, size_t, size_t *) = ams_mel_ir_track_metadata_get_counters;
     ams_mel_status_t (*track_meta_close)(ams_mel_ir_track_metadata **, char *, size_t, size_t *) = ams_mel_ir_track_metadata_close;
@@ -258,7 +259,7 @@ int main(void)
     ams_mel_status_t (*track_ev_view3)(const ams_mel_ir_track_metadata_event *, const ams_mel_ir_track_metadata_event_v3 **, char *, size_t, size_t *) = ams_mel_ir_track_metadata_event_view_v3;
     ams_mel_status_t (*track_ev_close)(ams_mel_ir_track_metadata_event **, char *, size_t, size_t *) = ams_mel_ir_track_metadata_event_close;
     (void)track_ev_view2; (void)track_ev_view3;
-    (void)track_meta_open; (void)track_meta_recv; (void)track_meta_counters;
+    (void)track_meta_open; (void)track_meta_open_v2; (void)track_meta_recv; (void)track_meta_counters;
     (void)track_meta_close; (void)track_ev_view; (void)track_ev_close;
     ams_mel_status_t (*track_submit)(ams_mel_ir_track *, const ams_mel_ir_track_data_update_v1 *, ams_mel_ir_track_update_request **, char *, size_t, size_t *) = ams_mel_ir_track_submit_update;
     ams_mel_status_t (*track_upd_wait)(const ams_mel_ir_track_update_request *, uint32_t, ams_mel_ir_track_update_result_v1 *, char *, size_t, size_t *) = ams_mel_ir_track_update_request_wait;
@@ -292,6 +293,10 @@ int main(void)
     LAYOUT(ams_mel_ir_frame_snapshot *);
     VALUE(AMS_MEL_IR_C2_METADATA_COMMAND_STATUS); VALUE(AMS_MEL_IR_C2_METADATA_BIT_CONFIGURATION); VALUE(AMS_MEL_IR_C2_METADATA_BIT_STATUS);
     VALUE(AMS_MEL_IR_C2_SELECT_BIT_CONFIGURATION); VALUE(AMS_MEL_IR_C2_SELECT_COMMAND_STATUS); VALUE(AMS_MEL_IR_C2_SELECT_BIT_STATUS);
+    VALUE(AMS_MEL_IR_TRACK_SELECT_IRST_TRACK_REPORT);
+    VALUE(AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_MESSAGE);
+    VALUE(AMS_MEL_IR_TRACK_SELECT_REQUEST_SYSTEM_TRACK_DATA);
+    VALUE(AMS_MEL_IR_TRACK_SELECT_CANDIDATE_OBJECT_PREPROC_MESSAGE);
     VALUE(AMS_MEL_IR_IMAGE_METADATA_BAD_PIXEL_LIST); VALUE(AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_REPORT); VALUE(AMS_MEL_IR_IMAGE_METADATA_LINE_OF_SIGHT_EULER); VALUE(AMS_MEL_IR_IMAGE_METADATA_NAVIGATION_RESPONSE); VALUE(AMS_MEL_IR_BAD_PIXEL_REASON_UNKNOWN);
     VALUE(AMS_MEL_IR_IMAGE_SELECT_BAD_PIXEL_LIST); VALUE(AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_REPORT);
     VALUE(AMS_MEL_IR_IMAGE_SELECT_LINE_OF_SIGHT_EULER); VALUE(AMS_MEL_IR_IMAGE_SELECT_NAVIGATION_RESPONSE);

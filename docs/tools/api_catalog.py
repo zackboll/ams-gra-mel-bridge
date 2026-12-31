@@ -14,7 +14,7 @@ from html.parser import HTMLParser
 import example_sources as examples
 import symbol_audit
 
-EXAMPLES_SHA256 = "a2b9bac08b9ffc508fde4d9040f54d5b963a89bb9d98b4c8e19c50e7aea08af2"
+EXAMPLES_SHA256 = "8c5ffa3f877bbea2e581508045a64fc75a7824ee70ad19b1d39d1ce9a475087b"
 SCOPES = ("stable", "additional", "operation")
 GROUPS = ("Shared/Core", "IR", "RF")
 TITLES = ("Public types and subtypes", "Additional types used by examples",

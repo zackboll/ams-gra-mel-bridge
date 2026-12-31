@@ -14,9 +14,29 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'docs/tools'), str(ROOT / 'scripts')]
+import api_catalog
 import docs_ci as ci
 import docs_workflow
+import example_sources
 import source_epoch
+
+
+class CanonicalExampleTests(unittest.TestCase):
+    def test_current_manifest_inventory_matches_pinned_fingerprint(self):
+        api_catalog.example_identity(ROOT, example_sources.inventory(ROOT))
+
+    def test_unauthorized_track_example_edit_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copytree(ROOT / 'docs/examples', root / 'docs/examples',
+                            ignore=shutil.ignore_patterns('obj', 'bin'))
+            guide = root / 'docs/guides/examples.html'
+            guide.parent.mkdir()
+            shutil.copyfile(ROOT / 'docs/guides/examples.html', guide)
+            main = root / 'docs/examples/src/track_metadata.adb'
+            main.write_bytes(main.read_bytes() + b'\n-- Unreviewed edit\n')
+            with self.assertRaisesRegex(ValueError, 'canonical example/support/manifest identity changed'):
+                api_catalog.example_identity(root, example_sources.inventory(root))
 
 
 class PipelineTests(unittest.TestCase):

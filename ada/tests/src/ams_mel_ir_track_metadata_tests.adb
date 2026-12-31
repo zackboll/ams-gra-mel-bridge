@@ -1,3 +1,4 @@
+with Ada.Exceptions;
 with Ada.Text_IO;
 with AMS.MEL;
 with AMS.MEL.IR;
@@ -927,6 +928,161 @@ package body AMS_MEL_IR_Track_Metadata_Tests is
       AMS.MEL.Close (Parent);
    end Test_PreProc_Mixed_FIFO;
 
+   procedure Test_Selection_Masks (Provider_Path : String) is
+      Registration_Order : constant array (Positive range 1 .. 4) of Meta.Metadata_Kind :=
+        [Meta.IRST_Track_Report_Event,
+         Meta.Candidate_Object_Message_Event,
+         Meta.Request_System_Track_Data_Event,
+         Meta.Candidate_Object_PreProc_Message_Event];
+   begin
+      for Mask in Interfaces.Unsigned_32 range 1 .. 15 loop
+         declare
+            Selection : Meta.Metadata_Selection := [others => False];
+            Count     : AMS.MEL.IR.Counter := 0;
+            Parent    : AMS.MEL.Session := AMS.MEL.Open (Provider_Path, "track-metadata-select");
+            Channel   : Trk.Track_Channel := Trk.Open (Parent, Config);
+         begin
+            for I in Registration_Order'Range loop
+               if (Mask and 2**(I - 1)) /= 0 then
+                  Selection (Registration_Order (I)) := True;
+                  Count := Count + 1;
+               end if;
+            end loop;
+            declare
+               Stream : Meta.Metadata_Channel := Meta.Open (Channel, Selection => Selection);
+            begin
+               Check_Counters (Meta.Counters (Stream), Count, 0, 0, "selective Track mask");
+               begin
+                  declare
+                     Duplicate : Meta.Metadata_Channel := Meta.Open (Channel);
+                  begin
+                     Meta.Close (Duplicate);
+                     raise Program_Error with "legacy Open retried selective registration";
+                  end;
+               exception
+                  when AMS.MEL.Provider_Error =>
+                     null;
+               end;
+               Trk.Close (Channel);
+               AMS.MEL.Close (Parent);
+               --  Queue and nested owned values remain usable after parent closure.
+               for Kind of Registration_Order loop
+                  if Selection (Kind) then
+                     declare
+                        Event : constant Meta.Metadata_Event := Meta.Receive_Event (Stream);
+                     begin
+                        if Event.Kind /= Kind then
+                           raise Program_Error with "selective Track metadata kind/order mismatch";
+                        end if;
+                        case Event.Kind is
+                           when Meta.IRST_Track_Report_Event                =>
+                              Check_Rich (Event.Report, "selective Track report");
+
+                           when Meta.Candidate_Object_Message_Event         =>
+                              Check_Rich_Candidate (Event.Candidates, "selective Track candidate");
+
+                           when Meta.Request_System_Track_Data_Event        =>
+                              if Event.Request.Track_ID /= 16#E3456789# then
+                                 raise Program_Error with "selective Track request mismatch";
+                              end if;
+
+                           when Meta.Candidate_Object_PreProc_Message_Event =>
+                              Check_Rich_PreProc
+                                (Event.Candidate_PreProcs, "selective Track PreProc");
+                        end case;
+                     end;
+                  end if;
+               end loop;
+               begin
+                  declare
+                     Unexpected : constant Meta.Metadata_Event := Meta.Receive_Event (Stream);
+                  begin
+                     raise Program_Error with "unselected Track event: " & Unexpected.Kind'Image;
+                  end;
+               exception
+                  when AMS.MEL.IR.Stream_Stopped =>
+                     null;
+               end;
+               Meta.Close (Stream);
+            end;
+         end;
+      end loop;
+   end Test_Selection_Masks;
+
+   procedure Expect_Selection_Error
+     (Channel : Trk.Track_Channel; Selection : Meta.Metadata_Selection; Diagnostic : String) is
+   begin
+      declare
+         Stream : Meta.Metadata_Channel := Meta.Open (Channel, Selection => Selection);
+      begin
+         Meta.Close (Stream);
+         raise Program_Error with "unexpected successful Track selection";
+      end;
+   exception
+      when Error : AMS.MEL.Provider_Error =>
+         if Ada.Exceptions.Exception_Message (Error) /= Diagnostic then
+            raise Program_Error
+              with
+                "unexpected Track selection diagnostic: "
+                & Ada.Exceptions.Exception_Message (Error);
+         end if;
+   end Expect_Selection_Error;
+
+   procedure Test_Selection_Errors (Provider_Path : String) is
+   begin
+      declare
+         Parent  : AMS.MEL.Session :=
+           AMS.MEL.Open (Provider_Path, "track-metadata-select-unadvertised");
+         Channel : Trk.Track_Channel := Trk.Open (Parent, Config);
+      begin
+         Expect_Selection_Error (Channel, [others => False], "invalid Track metadata selection");
+         Expect_Selection_Error
+           (Channel,
+            [Meta.Candidate_Object_Message_Event => True, others => False],
+            "CandidateObjectMessage is not advertised by the Track channel");
+         declare
+            Stream : Meta.Metadata_Channel := Meta.Open (Channel);
+         begin
+            Check_Counters (Meta.Counters (Stream), 3, 0, 0, "legacy after invalid selection");
+            Expect_Selection_Error
+              (Channel,
+               [Meta.IRST_Track_Report_Event => True, others => False],
+               "native IR Track metadata operation failed");
+            Meta.Close (Stream);
+         end;
+         Trk.Close (Channel);
+         AMS.MEL.Close (Parent);
+      end;
+      declare
+         Parent  : AMS.MEL.Session :=
+           AMS.MEL.Open (Provider_Path, "track-metadata-select-unsupported-4");
+         Channel : Trk.Track_Channel := Trk.Open (Parent, Config);
+      begin
+         Expect_Selection_Error
+           (Channel,
+            [Meta.Request_System_Track_Data_Event => True, others => False],
+            "RequestSystemTrackData callback registration returned NotSupported");
+         Expect_Selection_Error
+           (Channel,
+            [Meta.IRST_Track_Report_Event => True, others => False],
+            "native IR Track metadata operation failed");
+         Trk.Close (Channel);
+         AMS.MEL.Close (Parent);
+      end;
+      declare
+         Parent  : AMS.MEL.Session :=
+           AMS.MEL.Open (Provider_Path, "track-metadata-select-unsupported-8");
+         Channel : Trk.Track_Channel := Trk.Open (Parent, Config);
+      begin
+         Expect_Selection_Error
+           (Channel,
+            [Meta.Candidate_Object_PreProc_Message_Event => True, others => False],
+            "CandidateObjectPreProcMessage callback registration returned NotSupported");
+         Trk.Close (Channel);
+         AMS.MEL.Close (Parent);
+      end;
+   end Test_Selection_Errors;
+
    procedure Run (Provider_Path : String) is
    begin
       Test_Attached_Registration (Provider_Path);
@@ -961,6 +1117,8 @@ package body AMS_MEL_IR_Track_Metadata_Tests is
       Test_PreProc_Registration_Failure (Provider_Path, "track-preproc-register-unknown");
       Test_PreProc_Registration_Failure (Provider_Path, "track-preproc-register-throw");
       Test_PreProc_Mixed_FIFO (Provider_Path);
+      Test_Selection_Masks (Provider_Path);
+      Test_Selection_Errors (Provider_Path);
       Ada.Text_IO.Put_Line ("PASS: Ada IR Track metadata contract for all four inbound kinds");
    end Run;
 end AMS_MEL_IR_Track_Metadata_Tests;

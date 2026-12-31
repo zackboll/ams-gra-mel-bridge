@@ -5817,6 +5817,11 @@ irmel::CandidateObjectPreProcMessage rich_candidate_preproc_message()
     return message;
 }
 
+std::atomic<void (*)(unsigned)> track_metadata_hook{};
+
+extern "C" __attribute__((visibility("default"))) void mock_track_metadata_hook(void (*hook)(unsigned))
+{ track_metadata_hook = hook; }
+
 class MockTrackChannel final : public irmel::TrackChannel, public MockRouteOwner {
 public:
     explicit MockTrackChannel(std::string scenario) : scenario_{std::move(scenario)}
@@ -5919,6 +5924,7 @@ public:
             return Return::Success;
         }
         enabled_ = false;
+        if (selective_metadata_fixture()) emit_selected_metadata("track_select_late_");
         /* Deterministic late-callback lifetime coverage: the retained
          * IRSTTrackReport callback is invoked during teardown, after the public
          * metadata owner was closed. The ordered log proves the callback
@@ -5999,6 +6005,8 @@ public:
     }
     Return registerMetadataCallback(CommonCommsCallback callback) override
     {
+        if (scenario_ == "track-metadata-select-independent")
+            return common_comms_.install("common-meta-sync", *this, std::move(callback));
         if (!common_metadata_scenario(scenario_)) return Return::NotSupported;
         return common_comms_.install(scenario_, *this, std::move(callback));
     }
@@ -6199,6 +6207,9 @@ public:
         override
     {
         record("track_candidate_object_registered");
+        if (selective_metadata_fixture())
+            return register_selected_metadata(2U, candidate_callback_, std::move(callback),
+                                              rich_candidate_object_message);
         if (scenario_ == "track-candidate-register-throw")
             throw std::runtime_error("mock CandidateObjectMessage registration exception");
         /* Advertised-but-refusing providers: the adapter must fail closed on
@@ -6221,6 +6232,8 @@ public:
         override
     {
         record("track_report_registered");
+        if (selective_metadata_fixture())
+            return register_selected_metadata(1U, report_callback_, std::move(callback), rich_track_report);
         if (scenario_ == "track-report-register-throw")
             throw std::runtime_error("mock Track report registration exception");
         if (scenario_ == "track-report-register-fail" || scenario_ == "common-meta-track-report-fail")
@@ -6249,6 +6262,9 @@ public:
         override
     {
         record("track_request_system_track_data_registered");
+        if (selective_metadata_fixture())
+            return register_selected_metadata(4U, request_callback_, std::move(callback),
+                                              rich_request_system_track_data);
         if (scenario_ == "track-request-register-throw")
             throw std::runtime_error("mock RequestSystemTrackData registration exception");
         /* Proves an optional-callback refusal never breaks the required one. */
@@ -6273,6 +6289,9 @@ public:
         override
     {
         record("track_candidate_object_preproc_registered");
+        if (selective_metadata_fixture())
+            return register_selected_metadata(8U, preproc_callback_, std::move(callback),
+                                              rich_candidate_preproc_message);
         if (scenario_ == "track-preproc-register-throw")
             throw std::runtime_error(
                 "mock CandidateObjectPreProcMessage registration exception");
@@ -6545,11 +6564,51 @@ public:
      * @RequiredIfDetectCandidateObjects callback, including the
      * advertised-but-refusing ones. Anything else keeps its historical
      * advertised set exactly. */
+    bool selective_metadata_fixture() const noexcept
+    { return scenario_.starts_with("track-metadata-select"); }
+
+    template<class Callback, class Value>
+    Return register_selected_metadata(unsigned family, Callback& slot, Callback callback, Value make)
+    {
+        const auto number = std::to_string(family);
+        record(("track_select_register_" + number).c_str());
+        if (scenario_.ends_with("-unsupported-" + number)) return Return::NotSupported;
+        // Keep even the failing callback to exercise deactivation after partial registration.
+        slot = std::move(callback);
+        const auto value = make();
+        slot(*this, &value);
+        if (auto hook = track_metadata_hook.exchange(nullptr)) hook(family);
+        record(("track_select_return_" + number).c_str());
+        if (scenario_.ends_with("-fail-" + number)) return Return::Fail;
+        if (scenario_.ends_with("-throw-" + number)) {
+            struct RegistrationError {
+                ~RegistrationError() { record("track_select_exception_destroyed"); }
+            };
+            throw RegistrationError{};
+        }
+        return Return::Success;
+    }
+
+    void emit_selected_metadata(const char *prefix)
+    {
+        const auto emit = [this, prefix](unsigned bit, const auto& slot, auto make) {
+            if (!slot) return;
+            const auto value = make();
+            slot(*this, &value);
+            record((prefix + std::to_string(bit)).c_str());
+        };
+        emit(1U, report_callback_, rich_track_report);
+        emit(2U, candidate_callback_, rich_candidate_object_message);
+        emit(4U, request_callback_, rich_request_system_track_data);
+        emit(8U, preproc_callback_, rich_candidate_preproc_message);
+    }
+
     bool advertises_candidate_objects() const
     {
         /* The four-kind FIFO scenario additionally needs the
          * @RequiredIfDetectCandidateObjects callback registered, so it
          * advertises the capability too. */
+        if (selective_metadata_fixture()) return !scenario_.ends_with("-unadvertised");
         return track_lifecycle_fixture() || scenario_.rfind("track-candidate", 0U) == 0U ||
                scenario_ == "track-preproc-mixed";
     }
@@ -8795,6 +8854,7 @@ private:
             if (instance_ == "image-disable041-inflight") callback_barrier->callback_returned = false;
         }
         auto scenario = instance_;
+        if (scenario == "track-metadata-select-independent") scenario = "preproc44-rich";
         if (scenario == "mixed-float32") {
             switch (config.getChanID().getUUID()[0]) {
             case 1: scenario = "registration020-acquisition-f32-pixel-binary32"; break;
@@ -8993,6 +9053,7 @@ public:
              instance_ == "track-disable038-close-retry" ||
              instance_ == "track-disable038-deferred-detach" ||
              instance_ == "track-detach-fail" ||
+             instance_ == "track-metadata-select-close-detach-fail" ||
              instance_ == "track-update-detach-fail" ||
              instance_ == "track-response-detach-fail" ||
              instance_ == "track-open-detach-fail" ||
