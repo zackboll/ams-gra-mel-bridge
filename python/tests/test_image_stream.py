@@ -8,6 +8,7 @@ import time
 import unittest
 import weakref
 
+from ams_mel import _image, _native, ir
 from ams_mel import (
     ComponentLocation,
     ErrorKind,
@@ -20,6 +21,44 @@ from ams_mel import (
     StreamCounters,
     UciId,
 )
+
+
+class LegacyImageEnumTests(unittest.TestCase):
+    def test_image_flip_and_type_projection(self) -> None:
+        raw = _native.IrFrameV1(width=2, height=2, bits_per_pixel=8, number_of_bands=1,
+                                row_offset=7, column_offset=9)
+        pixels = b"\x15\x31\x80\x01"
+        for flip_code, flip in enumerate((ImageFlip.NONE, ImageFlip.VERTICAL, ImageFlip.HORIZONTAL, ImageFlip.BOTH)):
+            raw.image_flip = flip_code
+            for type_code, image_type in enumerate((ImageType.STARING, ImageType.SCANNING)):
+                raw.image_type = type_code
+                with self.subTest(flip=flip, image_type=image_type):
+                    frame = _image._frame_from_raw(raw, pixels, len(pixels))
+                    self.assertIs(frame.image_flip, flip)
+                    self.assertIs(frame.image_type, image_type)
+                    self.assertEqual((frame.row_offset, frame.column_offset, frame.pixels), (7, 9, pixels))
+
+    def test_legacy_flags_word_is_not_an_image_flag(self) -> None:
+        # The ABI uses bit positions derived from ImageFlag ordinals here;
+        # Python exposes the raw word, not a tuple or an IntFlag.
+        raw = _native.IrFrameV1(width=1, height=1, bits_per_pixel=8, number_of_bands=1)
+        for word in (0, *(1 << flag for flag in ir.ImageFlag), 0x8000000D):
+            with self.subTest(word=word):
+                raw.image_flags = word
+                frame = _image._frame_from_raw(raw, b"\x12", 1)
+                self.assertIs(type(frame.image_flags), int)
+                self.assertEqual(frame.image_flags, word)
+
+    def test_unavailable_legacy_image_enumerators(self) -> None:
+        for field, codes in (("image_type", (ir.SnapshotImageType.RESERVED13, 3, 0xFFFFFFFF)),
+                             ("image_flip", (4, 0xFFFFFFFF)),
+                             ("pixel_format", (ir.PixelFormat.RGB, ir.PixelFormat.BAYER, 0xFFFFFFFF))):
+            for code in codes:
+                raw = _native.IrFrameV1(width=1, height=1, bits_per_pixel=8, number_of_bands=1)
+                setattr(raw, field, code)
+                with self.subTest(field=field, code=code), self.assertRaises(MelError) as caught:
+                    _image._frame_from_raw(raw, b"\x12", 1)
+                self.assertIs(caught.exception.kind, ErrorKind.PROTOCOL_INCONSISTENCY)
 
 
 class ImageStreamTests(unittest.TestCase):

@@ -1,6 +1,18 @@
 /* Compiled IR declarations for python/tests/test_abi_ir.py. */
 #include "abi_probe.h"
 
+/* These are uint32_t ABI carriers, including the widened upstream BandType.
+ * In particular, the legacy flags word and the snapshot ordinal span differ. */
+_Static_assert(_Generic((ams_mel_ir_pixel_format_t)0, uint32_t: 1, default: 0), "pixel format");
+_Static_assert(_Generic((ams_mel_ir_band_type_t)0, uint32_t: 1, default: 0), "band type");
+_Static_assert(_Generic((ams_mel_ir_image_type_t)0, uint32_t: 1, default: 0), "image type");
+_Static_assert(_Generic((ams_mel_ir_image_flip_t)0, uint32_t: 1, default: 0), "image flip");
+_Static_assert(_Generic((ams_mel_ir_image_flag_t)0, uint32_t: 1, default: 0), "image flag");
+_Static_assert(_Generic((ams_mel_ir_bad_pixel_reason_t)0, uint32_t: 1, default: 0), "bad pixel reason");
+_Static_assert(_Generic(((ams_mel_ir_frame_v1){0}).image_flags, uint32_t: 1, default: 0), "legacy flags");
+_Static_assert(_Generic(((ams_mel_ir_frame_snapshot_v1){0}).image_flags,
+                        ams_mel_u32_span_v1: 1, default: 0), "snapshot flags");
+
 int main(void)
 {
     ams_mel_status_t (*stream_open)(const ams_mel_session *,
@@ -124,6 +136,23 @@ int main(void)
     VALUE(AMS_MEL_IR_RETURN_NOT_SUPPORTED);
     VALUE(AMS_MEL_IR_RETURN_NOT_IMPLEMENTED);
     VALUE(AMS_MEL_IR_PIXEL_MONO);
+    VALUE(AMS_MEL_IR_PIXEL_RGB);
+    VALUE(AMS_MEL_IR_PIXEL_BAYER);
+    VALUE(AMS_MEL_IR_BAND_INVALID);
+    VALUE(AMS_MEL_IR_BAND_MULTIBAND);
+    VALUE(AMS_MEL_IR_BAND_IR_FAR);
+    VALUE(AMS_MEL_IR_BAND_IR_NEAR);
+    VALUE(AMS_MEL_IR_BAND_IR_LONGWAVE);
+    VALUE(AMS_MEL_IR_BAND_IR_MIDWAVE);
+    VALUE(AMS_MEL_IR_BAND_IR_SHORTWAVE);
+    VALUE(AMS_MEL_IR_BAND_VISIBLE_WHITE);
+    VALUE(AMS_MEL_IR_BAND_VISIBLE_RED);
+    VALUE(AMS_MEL_IR_BAND_VISIBLE_GREEN);
+    VALUE(AMS_MEL_IR_BAND_VISIBLE_BLUE);
+    VALUE(AMS_MEL_IR_BAND_UVA);
+    VALUE(AMS_MEL_IR_BAND_UVB);
+    VALUE(AMS_MEL_IR_BAND_UVC);
+    VALUE(AMS_MEL_IR_BAND_UV_VACUUM);
     VALUE(AMS_MEL_IR_IMAGE_STARING);
     VALUE(AMS_MEL_IR_IMAGE_SCANNING);
     VALUE(AMS_MEL_IR_IMAGE_RESERVED13);
