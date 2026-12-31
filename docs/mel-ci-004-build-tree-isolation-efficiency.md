@@ -78,9 +78,49 @@ run, so optimizing it alone was not expected to shorten those runs.
 The hosted job name, workflow triggers and existing gates are unchanged.
 The job now exposes build-phase output, exact CTest outcomes, command CPU
 seconds and sampled peak aggregate process-tree RSS (shared pages can be
-counted more than once; this is not a cgroup high-water mark). Hosted results
-must be compared with the refreshed-main baseline as well as the original
-24m42s run. No measured hosted speedup is claimed before the PR job completes.
+counted more than once; this is not a cgroup high-water mark).
+
+The [optimized PR #413 isolation job][optimized] passed in **3m51s** at
+integration checkout `6d3a704aae1048eaf8db8de442a075a94cbbe302` (PR head
+`3f18c7ae90247444de57b026891201c8d4766083`). The command took **3m31s**
+(211.19 wall seconds, 369.79 CPU seconds, 1.37 GiB sampled peak tree RSS).
+The five regression controls passed in a separate 10.88s step.
+
+| Optimized hosted phase | Wall | Objects compiled |
+| --- | ---: | ---: |
+| Initial test configuration and build, including snapshots and inventory | 96.31s | 201 |
+| Initial full CTest | Not run | — |
+| Production configuration and build, including artifact rechecks | 44.62s | 44 |
+| Post-production full CTest | 16.46s, 1,702/1,702 | 0 |
+| Reverse-order build verification | 3.82s | 0 |
+| Repeated full CTest | Not run | — |
+| Test-disabled shutdown configuration / build / CTest | ~0.23s / 44.35s / 5.18s, 25/25 | 45 |
+
+This is **84.4%** shorter than the supplied slow run, **25.0%** shorter than
+the #412 push run, and **10.8%** (28s) shorter than refreshed main with the
+same native source and test inventory. The runs had the same runner image
+but distinct hosts. The slow run was on Azure westus3; the refreshed-main
+and optimized runs were on AWS us-west-2 and us-east-1, respectively. In the
+same original PR run, [the Python job][python412] separately used `make
+test-native`, reporting 200 object compilations and a 17.35s full CTest
+pass; those counts and timings are not measurements of the isolation runner.
+Thus the observed run beats the 10-minute stretch target, but the closest
+comparison does **not** establish an attributable 50% improvement. Fresh
+configuration and compilation still account for ~185s of 211s. The remaining
+bottleneck is the three required builds, not native CTest; no additional
+parallelism or build reuse was introduced. In particular, the reverse-order
+checks genuinely invoke both wrappers but built zero objects, so they are
+not the source of the remaining cost.
+
+Against the slow #412 PR, removing about 3m14s of tests on its same timeline
+would reduce its observed Bootstrap critical path by about 3m14s (estimate).
+On refreshed main, isolation already finished before the longest Bootstrap
+job; the same is true of the optimized PR, where GCC Debug took 6m37s and
+finished last. From the first job start to the last job finish, Bootstrap
+went from 25m40s (#412, passed) to 6m38s (#413, policy failed): an observed
+19m02s difference, not an equivalent green-PR comparison. A faster hosted
+run on a different runner does not measure the causal reduction of the PR's
+full CI critical path.
 
 In the clean local GCC 14.2 / CMake 3.31.6 Debug worktree, `make
 test-build-isolation` passed in ~5m04s (556 CPU seconds, 1.49 GiB peak cgroup
@@ -94,8 +134,9 @@ measurements, not comparisons to hosted wall time.
 
 The exact passing IDs are emitted in the isolation job log. For comparison,
 SHA-256 of the lexically sorted passing native names, one LF-terminated name
-per line, is `a7105084aea70666de2c6a7337d20f78fa9d885e5ceb5672d522562319782b9b`
-for both local commands. The #412 Clang Debug ordinary suite used the same
+`a7105084aea70666de2c6a7337d20f78fa9d885e5ceb5672d522562319782b9b`
+for both local commands, the optimized hosted isolation, and the refreshed-main
+Clang Debug native job. The #412 Clang Debug ordinary suite used the same
 names except for these eleven `ir_track_metadata_selection_` suffixes added
 on refreshed main: `active`, `allocation`, `competing`, `independence`,
 `legacy-reentrant`, `masks`, `reentrant`, `reentrant-exception`,
@@ -120,9 +161,15 @@ is contradictory evidence for `('python/tests/abi_probe_ir.c', 'main')`
 between `irmel-ada-070` and `py-mel-054-imaging-enum-audit`. The local live
 validator and `MEL_BASE=origin/main make check-mel-api-coverage-delta` reproduce
 it. This task does not edit coverage records or bypass any policy check.
+The PR's documentation build also reports `Documentation pipeline failed
+(Invalid)`, the same visible failure as the [refreshed-main documentation
+run][main-docs]. The documentation workflow is unchanged.
 
 [pr412]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/52897100391/job/163762756200
 [push412]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/52900343322
 [main]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/52900396249/job/163773520204
 [clang]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/52897100391/job/163762756078
+[python412]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/52897100391/job/163762756172
 [policy]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/52900396249/job/163773520112
+[main-docs]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/52900396216
+[optimized]: https://github.com/zackboll/ams-gra-mel-bridge/actions/runs/52903105191/job/163782374833
