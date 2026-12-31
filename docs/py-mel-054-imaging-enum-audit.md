@@ -2,6 +2,11 @@
 
 ## Inputs and boundary
 
+- R4 integrated `origin/main`: `3112ba704a4cc6e77c2be2fe1d8de6a4269ce487`
+  (tree `96b047face6e51bb2779d105064eea8ccf778e25`). The normal merge preserves
+  #410's native worker retirement and shutdown changes, alongside #388 and
+  #408. #410 did not change any source cited by the audit, so all declaration
+  and regression checkpoints, their predecessors, and affected IDs are unchanged.
 - R3 integrated `origin/main`: `6ef77a44787da725cfeb0bef22cac6cef5d9fa86`
   (tree `f6f7c2e6459498c21836de87e0c2c8713f76181a`). This includes the
   enum validator and BufferFlag baseline promotion from #388, the dependency
@@ -95,19 +100,14 @@ receive checkpoint explicitly asserting `BadPixelReason.UNKNOWN` are unchanged.
   image metadata mocks. The C++ probe and diagnostic logs are retained in
   `/tmp/py-mel-054.Aj28Af`.
 
-| Python representation metric | R3 integrated baseline (expected) | R3 candidate (expected) |
+| Python representation metric | Integrated baseline | Audit |
 |---|---:|---:|
 | IR | 14 / 117 (11.97%) | 16 / 117 (13.68%) |
 | Pooled Common, IR and RF | 18 / 320 (5.63%) | 20 / 320 (6.25%) |
 
-Two complete promotions and one partial decision are proposed; three rows
-remain unverified. Neither denominators nor operation/acquisition coverage
-are intended to change. MEL-QUAL-004 can select the Python profile because the
-native ABI header and vendored headers cited by this Python record have the
-same Git modes and blobs on both sides of the integrated diff. The campaign
-uses `make -j1 plan-local-qualification` and `make -j1 qualify-local` with
-one MEL policy worker. No real-provider, hardware, or hosted CI qualification
-is implied.
+The audit makes two complete promotions and one partial decision; three rows
+remain unverified. No operation or acquisition coverage is claimed by this audit.
+No real-provider or hardware qualification is implied.
 
 ### Prior passing full qualification (R2)
 
@@ -117,11 +117,51 @@ R2 base above: whitespace, full policy and history-aware coverage delta,
 build-tree isolation, Ada formatting, native/Ada/Python/Rust runtime tests,
 and Rust check, Clippy and formatting. All 12 report hashes verified. Its
 official IR and pooled Python totals were respectively 13/117 → 15/117 and
-17/320 → 19/320, before #388. Elapsed time was 2,051.7 s and peak aggregate
+17/320 → 19/320, before #388. The run emitted `LOCAL_FULL_QUALIFIED`.
+Elapsed time was 2,051.7 s and peak aggregate
 cgroup memory was 2,412.7 MiB (2,529,865,728 bytes), with no OOM or kill.
 The delivery supervisor exited without pushing because `main` had advanced.
 These results remain specific to the R2 commit, tree and base; see
 `/tmp/py-mel-054.Aj28Af/qualification` and `/tmp/py-mel-054.Aj28Af/delivery`.
+
+### R3 plan only; no targeted qualification result
+
+On candidate `f81ece431913f3105a1a1040489254fd57f5658f` (tree
+`6b0b447dca82b96749bcb4bcccb6c155faedc773`) against the R3 base above,
+`make -j1 plan-local-qualification` exited 0 and selected `PROFILE python`
+with one policy worker. The referenced C ABI and vendored headers were
+unchanged. The admission supervisor exited 2 after `main` advanced while
+queued, before it launched the targeted campaign. There is no R3 runtime
+result, coverage delta, qualification timing, or `LOCAL_TARGETED_PASS`.
+The delivery supervisor did not commit or publish anything. Both supervisors
+are stopped with no automatic restart. The logs remain under
+`/tmp/py-mel-054.Aj28Af/qualification-r3` and `/tmp/py-mel-054.Aj28Af/delivery-r3`.
+
+### R4 delivery validation
+
+`LOCAL_REPEAT_QUALIFICATION_OMITTED_BY_USER_AUTHORIZATION`
+
+This authorization applies only to PY-MEL-054. No full or targeted local
+qualification, runtime suite, policy campaign, or MEL-QUAL-004 benchmark was
+repeated for R4. The prior R2 pass does not qualify the R4 tree.
+
+`MEL_BASE=origin/main make -j1 qualify-mel-api-coverage` exited 0 on the clean
+R4 merge commit `695f61f8cc6f2ba5ef085cb11966aeb94ec199b1` (tree
+`62af66c9ac940b119eeb2411fa93a8d3bac5440a`) against the R4 base above.
+This single static pass checked current declaration evidence and the exact-base
+delta, and generated the reports without running policy controls or runtime
+tests. The report confirms the totals above and exactly six Python IR
+representation events: two complete promotions, one partial promotion, and
+three limitation-only updates. No unrelated decisions, regressions, denominator
+changes, or exclusion changes were reported. Effective ledger SHA-256:
+`e487a2234f851617308d8b49a993f1f2aa21c5ac62919e456023bca2444f426f`.
+The final delivery commit changes only this note relative to that static check.
+
+The delivery requires independent manual technical review and the unchanged
+mandatory hosted checks on the delivered HEAD and its integration: Python
+runtime and ABI, strict coverage and historical delta enforcement, MEL and IR
+controls, native and downstream qualification, and API documentation. The
+hosted integration delta must confirm the coverage totals above before merge.
 
 ### Prior failures retained
 
