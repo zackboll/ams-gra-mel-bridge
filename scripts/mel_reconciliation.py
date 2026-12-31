@@ -72,6 +72,24 @@ TRACK_REVIEWS = {
                     'fc2d7bb329db719019b7e866efbcf6a65f85239cf558edbf7d82f293f91b58e5'),
 }
 
+IR_PROBE_BASE = 'd77d396d0875b61066d1ae6a706c4d5d0dbfab64'
+IR_PROBE_TREE = 'de863207b6af1cb0ecc79201028a3b1f0f65b106'
+IR_PROBE_JOIN = 'mel-coverage-abi-probe-lineage'
+IR_PROBE_JOIN_PATH = changes.CHANGES / 'python/ir' / (IR_PROBE_JOIN+'.json')
+IR_PROBE_JOIN_SHA = 'd95c74edcc3852fd9eb627ddb5cb89357b49c966d22620c1151dbc38b4dfe27c'
+IR_PROBE_SCOPES = {
+    ('python/tests/abi_probe_ir.c', 'main'):
+        'b55aa943d3a42846e5ed1b01dbec7d65e39a81e77df2d0fbbdc181e24c717291',
+    ('python/tests/test_abi_ir.py', 'AbiTests.test_ctypes_declarations_match_compiled_ir_header'):
+        'a3e43e077028025add285378153d190552c54f996969b676bf228ec4bfc4b5a6',
+}
+IR_PROBE_REVIEWS = {
+    'irmel-ada-070': ('4a65f78137d236fccbcb1cd88d806da83ef8755a',
+                      changes.CHANGES / 'ada/ir/irmel-ada-070.json'),
+    'py-mel-054-imaging-enum-audit': ('f81ece431913f3105a1a1040489254fd57f5658f',
+                                     changes.CHANGES / 'python/ir/py-mel-054-imaging-enum-audit.json'),
+}
+
 
 def git(root, *args):
     return subprocess.check_output(['git', '--no-replace-objects', '-C', root, *args])
@@ -232,4 +250,56 @@ def cmake_baseline_rows(root, base, current, current_tasks, prior_names):
         (old / policy.path).write_bytes(joined)
         (old / note).write_bytes(blob(root, current, note))
         records, _, layers, _ = scoped_migration.validate_historical(checker.validate, old)
+        return reports.ledger(records, layers)
+
+
+def validate_ir_probe_join(prior, join, reviewed):
+    scopes = {(s['path'], s['unit']): s for s in join['sources']}
+    require(scopes.keys() == IR_PROBE_SCOPES.keys() and len(join['sources']) == len(scopes),
+            'IR probe reconciliation requires exactly the pinned scopes')
+    for key, digest in IR_PROBE_SCOPES.items():
+        validate_join(prior, {'changes': join['changes'], 'sources': [scopes[key]]},
+                      digest, reviewed[key], key)
+
+
+def ir_probe_baseline_rows(root, base, current, current_tasks, prior_names):
+    """Strictly reconstruct the broken IR ABI probe base, with only its pinned join."""
+    require(base == IR_PROBE_BASE and git(root, 'rev-parse', base+'^{tree}').decode().strip() == IR_PROBE_TREE,
+            'unexpected IR probe reconciliation baseline identity')
+    require(current_tasks.keys() == prior_names | {IR_PROBE_JOIN},
+            'IR probe reconciliation requires exactly the baseline tasks and the pinned join')
+    joined = blob(root, current, IR_PROBE_JOIN_PATH)
+    require(sha(joined) == IR_PROBE_JOIN_SHA and joined == (root / IR_PROBE_JOIN_PATH).read_bytes(),
+            'immutable IR probe reconciliation record changed')
+    join = json.loads(joined)
+    require(join == current_tasks[IR_PROBE_JOIN], 'IR probe reconciliation differs from validated input')
+    for name, (commit, record) in IR_PROBE_REVIEWS.items():
+        require(git(root, 'merge-base', commit, base).decode().strip() == commit and
+                blob(root, base, record) == blob(root, commit, record), 'historical IR probe review changed: '+name)
+    sources, reviewed = {}, {}
+    for (path, unit), digest in IR_PROBE_SCOPES.items():
+        source = blob(root, base, path)
+        require(source == blob(root, current, path) == (root / path).read_bytes() and
+                mel_scopes.units(path, source.decode()).get(unit) == digest,
+                'immutable IR probe source fingerprint mismatch: '+path)
+        sources[path] = source
+        reviewed[path, unit] = {name: mel_scopes.units(path, blob(root, commit, path).decode())[unit]
+                                for name, (commit, _) in IR_PROBE_REVIEWS.items()}
+
+    note = Path(join['evidence'])
+    with tempfile.TemporaryDirectory() as tmp:
+        old = Path(tmp).resolve()
+        export_base(root, base, old)
+        require(all((old / path).read_bytes() == source for path, source in sources.items()),
+                'historical IR probe snapshot fingerprint mismatch')
+        prior = changes.read(old / changes.CHANGES)
+        require(prior.keys() == prior_names, 'historical IR probe archive evidence inventory mismatch')
+        validate_ir_probe_join(prior, join, reviewed)
+        require(not (old / IR_PROBE_JOIN_PATH).exists() and not (old / note).exists(),
+                'IR probe join already in baseline')
+        (old / IR_PROBE_JOIN_PATH).write_bytes(joined)
+        (old / note).write_bytes(blob(root, current, note))
+        # The source-scope inventory already existed at this base. Use the
+        # current strict validator, not the pre-adoption compatibility mode.
+        records, _, layers, _ = checker.validate(old)
         return reports.ledger(records, layers)
