@@ -80,6 +80,7 @@ ams_mel_expect_retained_provider("failed registered-buffer cleanup or uncertain 
     ir_stack_automatic_release_deferred ir_stack_automatic_release_unsafe
     ir_stack_interop_refusal ir_stack_interop_throw
     ir_image_detach_result_lease-uncertain ir_image_detach_result_post-drain
+    ir_image_stop_result_uncertain
     ir_image_automatic_release_unknown ir_image_automatic_release_throw
     ir_image_automatic_release_unattempted ir_image_automatic_release_malformed image_checkout_automatic-refusal
     ir_stream_contract ir_unpacked_release-fail ir_unpacked_release-throw)

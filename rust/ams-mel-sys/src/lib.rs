@@ -4613,6 +4613,11 @@ extern "C" {
         result: *mut AmsMelIrDetachResultV1,
         observation: *mut *mut AmsMelIrDetachObservation,
     ) -> AmsMelStatus;
+    pub fn ams_mel_ir_stream_stop_with_result_v1(
+        stream: *mut AmsMelIrStream,
+        result: *mut AmsMelIrDetachResultV1,
+        observation: *mut *mut AmsMelIrDetachObservation,
+    ) -> AmsMelStatus;
     pub fn ams_mel_ir_scheduling_execute_task_ack_open(
         stream: *mut AmsMelIrScheduling,
         queue_capacity: usize,

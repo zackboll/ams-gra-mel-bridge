@@ -3911,6 +3911,157 @@ static int detach_shutdown(ams_mel_session **session, int retained)
     return EXIT_SUCCESS;
 }
 
+static int image_stop_count(const char *path, const char *event)
+{
+    FILE *log = fopen(path, "r");
+    if (!log) return -1;
+    char line[128];
+    int count = 0;
+    while (fgets(line, sizeof line, log))
+        if (!strcmp(line, event)) ++count;
+    return fclose(log) ? -1 : count;
+}
+
+static int test_image_stop_result(const char *which)
+{
+    ams_mel_session *session = NULL;
+    ams_mel_ir_stream *stream = NULL;
+    ams_mel_ir_frame_snapshot *frame = NULL;
+    ams_mel_ir_detach_observation *stop = NULL, *close_ticket = NULL, *repeated = NULL;
+    ams_mel_ir_detach_result_v1 result, closed, saved;
+    const int drain = !strcmp(which, "drain");
+    const int lease = !strcmp(which, "lease") || !strcmp(which, "lease-retry") ||
+        !strcmp(which, "dispose") || !strcmp(which, "uncertain") || drain;
+    const int retry = !strcmp(which, "lease-retry");
+    const int uncertain = !strcmp(which, "uncertain");
+    const int dispose = !strcmp(which, "dispose");
+    const int disable = !strcmp(which, "disable");
+    const int throws = !strcmp(which, "throw");
+    const int legacy = !strcmp(which, "legacy");
+    const uint32_t code = !strcmp(which, "max") ? UINT32_MAX :
+        !strcmp(which, "named") ? AMS_MEL_IR_RETURN_NOT_SUPPORTED : 0U;
+    char lifetime[] = "/tmp/ams-mel-stop-result-XXXXXX";
+    int fd = mkstemp(lifetime);
+    CHECK(fd >= 0 && !close(fd) && !setenv("AMS_MEL_TEST_LIFETIME_LOG", lifetime, 1));
+
+    const char *scenario = throws ? "image-detach056g-return-throw" :
+        code == UINT32_MAX ? "image-detach056g-return-max" :
+        code ? "image-detach056g-return-not-supported" : disable ? "disable-fail" :
+        retry ? "release053-frame-detach" : uncertain ? "release053-frame-unknown" :
+        lease ? "release053-frame-single" : "image-control-zero";
+    if (lease || disable) {
+        ams_mel_ir_stream_config_v1 config = configuration();
+        CHECK(open_stream(scenario, &session, &stream, &config) == EXIT_SUCCESS);
+        CHECK(ams_mel_ir_stream_start(stream, NO_DIAGNOSTIC) == AMS_MEL_OK);
+        if (!drain) {
+            CHECK(ams_mel_ir_stream_receive_snapshot(stream, 1000, &frame, NO_DIAGNOSTIC) == AMS_MEL_OK);
+            if (disable) {
+                for (unsigned i = 0; i < 3; ++i) {
+                    CHECK(ams_mel_ir_frame_snapshot_close(&frame, NO_DIAGNOSTIC) == AMS_MEL_OK);
+                    if (i != 2) CHECK(ams_mel_ir_stream_receive_snapshot(stream, 1000, &frame,
+                        NO_DIAGNOSTIC) == AMS_MEL_OK);
+                }
+            }
+        }
+    } else {
+        const ams_mel_ir_image_control_config_v1 config = {.channel_type = AMS_MEL_IR_CHANNEL_IRST_IMAGE};
+        CHECK(ams_mel_session_open(AMS_MEL_TEST_MOCK_PROVIDER, scenario, "", &session,
+                                   NO_DIAGNOSTIC) == AMS_MEL_OK);
+        CHECK(ams_mel_ir_image_control_open(session, &config, &stream, NO_DIAGNOSTIC) == AMS_MEL_OK);
+    }
+    ams_mel_ir_stream *const identity = stream;
+    CHECK(ams_mel_session_close(&session, NO_DIAGNOSTIC) == AMS_MEL_OK);
+    if (legacy) CHECK(ams_mel_ir_stream_stop(stream, NO_DIAGNOSTIC) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_stream_stop_with_result_v1(stream, &result, &stop) == AMS_MEL_OK);
+    CHECK(stream == identity);
+    if (lease) {
+        CHECK(stop && detach_value(result, AMS_MEL_IR_DETACH_OWNER_RETAINED, AMS_MEL_IR_DETACH_PENDING,
+            0, AMS_MEL_IR_DETACH_CLEANUP_PENDING, 0) == EXIT_SUCCESS);
+        CHECK(image_stop_count(lifetime, "channel_detached\n") == 0);
+        CHECK(image_stop_count(lifetime, "library_unloaded\n") == 0);
+        CHECK(ams_mel_ir_stream_stop_with_result_v1(stream, &saved, &stop) == AMS_MEL_INVALID_ARGUMENT);
+        CHECK(ams_mel_ir_stream_stop_with_result_v1(stream, &saved, &repeated) == AMS_MEL_OK && repeated);
+        CHECK(ams_mel_ir_detach_observation_read_v1(stop, 2, &saved) == AMS_MEL_OK);
+        CHECK(saved.detach_state == AMS_MEL_IR_DETACH_PENDING);
+        if (drain)
+            CHECK(ams_mel_ir_stream_receive_snapshot(stream, 0, &frame, NO_DIAGNOSTIC) == AMS_MEL_OK);
+        const ams_mel_ir_frame_snapshot_v1 *before = NULL, *after = NULL;
+        CHECK(ams_mel_ir_frame_snapshot_view(frame, &before, NO_DIAGNOSTIC) == AMS_MEL_OK);
+        CHECK(before && before->pixels.data && before->pixels.size == 12);
+        const uint8_t *const buffer = before->pixels.data;
+        const uint8_t first = *buffer;
+        if (!retry && !uncertain) {
+            CHECK(ams_mel_ir_stream_close_with_result_v1(&stream, &closed, &close_ticket) == AMS_MEL_OK);
+            CHECK(!stream && close_ticket && detach_value(closed, AMS_MEL_IR_DETACH_OWNER_CONSUMED,
+                AMS_MEL_IR_DETACH_PENDING, 0, AMS_MEL_IR_DETACH_CLEANUP_PENDING, 0) == EXIT_SUCCESS);
+        }
+        CHECK(ams_mel_ir_frame_snapshot_view(frame, &after, NO_DIAGNOSTIC) == AMS_MEL_OK);
+        CHECK(after->pixels.data == buffer && *buffer == first);
+        if (dispose) {
+            CHECK(ams_mel_ir_detach_observation_close_v1(&stop) == AMS_MEL_OK && !stop);
+            CHECK(ams_mel_ir_detach_observation_close_v1(&repeated) == AMS_MEL_OK && !repeated);
+            CHECK(ams_mel_ir_detach_observation_read_v1(stop, 0, &saved) == AMS_MEL_OK);
+            CHECK(saved.detach_state == AMS_MEL_IR_DETACH_UNAVAILABLE);
+        }
+        ams_mel_ir_release_result_v1 release;
+        CHECK(ams_mel_ir_frame_snapshot_close_v1(&frame, &release, NO_DIAGNOSTIC) == AMS_MEL_OK && !frame);
+        CHECK(release.release_kind == (uncertain ? AMS_MEL_IR_RELEASE_REFUSED : AMS_MEL_IR_RELEASE_SUCCEEDED));
+        if (stop) {
+            CHECK(ams_mel_ir_detach_observation_read_v1(stop, 1000, &saved) == AMS_MEL_OK);
+            CHECK(detach_value(saved, AMS_MEL_IR_DETACH_OWNER_RETAINED,
+                uncertain ? AMS_MEL_IR_DETACH_NO_ATTEMPT : AMS_MEL_IR_DETACH_RETURNED,
+                retry ? AMS_MEL_IR_RETURN_FAIL : 0,
+                retry || uncertain ? AMS_MEL_IR_DETACH_CLEANUP_RETAINED : AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED,
+                0) == EXIT_SUCCESS);
+        }
+    } else {
+        CHECK(!stop && detach_value(result, AMS_MEL_IR_DETACH_OWNER_RETAINED,
+            legacy ? AMS_MEL_IR_DETACH_NO_ATTEMPT : throws ? AMS_MEL_IR_DETACH_EXCEPTION : AMS_MEL_IR_DETACH_RETURNED,
+            code, code || throws ? AMS_MEL_IR_DETACH_CLEANUP_RETAINED : disable ?
+            AMS_MEL_IR_DETACH_CLEANUP_FAILED : AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED,
+            (uint32_t)disable) == EXIT_SUCCESS);
+        if (!code && !throws) {
+            CHECK(ams_mel_ir_stream_stop_with_result_v1(stream, &result, &stop) == AMS_MEL_OK && !stop);
+            CHECK(detach_value(result, AMS_MEL_IR_DETACH_OWNER_RETAINED, AMS_MEL_IR_DETACH_NO_ATTEMPT, 0,
+                disable ? AMS_MEL_IR_DETACH_CLEANUP_FAILED : AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED,
+                (uint32_t)disable) == EXIT_SUCCESS);
+        }
+    }
+    if (stream) {
+        CHECK(ams_mel_ir_stream_close_with_result_v1(&stream, &closed, &close_ticket) == AMS_MEL_OK);
+        CHECK(!stream && !close_ticket);
+        CHECK(detach_value(closed, AMS_MEL_IR_DETACH_OWNER_CONSUMED,
+            code || throws || retry ? AMS_MEL_IR_DETACH_RETURNED : AMS_MEL_IR_DETACH_NO_ATTEMPT, 0,
+            uncertain ? AMS_MEL_IR_DETACH_CLEANUP_RETAINED : code || throws || retry || disable ?
+            AMS_MEL_IR_DETACH_CLEANUP_FAILED : AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED, (uint32_t)disable) == EXIT_SUCCESS);
+    }
+    CHECK(detach_shutdown(&session, uncertain) == EXIT_SUCCESS);
+    CHECK(image_stop_count(lifetime, "channel_detached\n") == !uncertain);
+    CHECK(image_stop_count(lifetime, "channel_detach_failed\n") == !!(code || throws || retry));
+    CHECK(image_stop_count(lifetime, "library_unloaded\n") == !uncertain);
+    if (stop) {
+        CHECK(ams_mel_ir_detach_observation_read_v1(stop, 0, &result) == AMS_MEL_OK);
+        CHECK(detach_value(result, saved.owner_disposition, saved.detach_state,
+            saved.provider_return, saved.cleanup_state, saved.disable_failed) == EXIT_SUCCESS);
+        CHECK(ams_mel_ir_detach_observation_read_v1(repeated, 0, &result) == AMS_MEL_OK);
+        CHECK(detach_value(result, saved.owner_disposition, saved.detach_state,
+            saved.provider_return, saved.cleanup_state, saved.disable_failed) == EXIT_SUCCESS);
+    }
+    if (close_ticket) {
+        CHECK(ams_mel_ir_detach_observation_read_v1(close_ticket, 0, &closed) == AMS_MEL_OK);
+        CHECK(detach_value(closed, AMS_MEL_IR_DETACH_OWNER_CONSUMED, AMS_MEL_IR_DETACH_RETURNED,
+            0, AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED, 0) == EXIT_SUCCESS);
+    }
+    CHECK(ams_mel_ir_detach_observation_close_v1(&close_ticket) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_detach_observation_close_v1(&repeated) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_detach_observation_close_v1(&stop) == AMS_MEL_OK);
+    CHECK(ams_mel_ir_stream_stop_with_result_v1(stream, &result, &stop) == AMS_MEL_OK && !stop);
+    CHECK(detach_value(result, AMS_MEL_IR_DETACH_OWNER_ABSENT, AMS_MEL_IR_DETACH_NO_ATTEMPT,
+        0, AMS_MEL_IR_DETACH_CLEANUP_NOT_OBSERVED, 0) == EXIT_SUCCESS);
+    CHECK(!unlink(lifetime));
+    return EXIT_SUCCESS;
+}
+
 static int test_image_detach_immediate(const char *which)
 {
     ams_mel_session *session = NULL;
@@ -4098,7 +4249,7 @@ static int test_image_detach_lease(const char *which)
     return EXIT_SUCCESS;
 }
 
-static int test_image_detach_request(const char *which)
+static int test_image_detach_request(const char *which, int observe_stop)
 {
     ams_mel_session *session = NULL;
     ams_mel_ir_stream *stream = NULL;
@@ -4114,6 +4265,7 @@ static int test_image_detach_request(const char *which)
     const int both = !strcmp(which, "both") || !strcmp(which, "both-request-last");
     const int request_last = !strcmp(which, "both-request-last");
     const int refuse = !strcmp(which, "request-refuse");
+    ams_mel_ir_detach_observation *stop = NULL;
     int fd = mkstemp(base);
     CHECK(fd >= 0 && !close(fd) && !unlink(base));
     CHECK(snprintf(release, sizeof release, "%s.release", base) > 0);
@@ -4128,7 +4280,11 @@ static int test_image_detach_request(const char *which)
     }
     CHECK(ams_mel_ir_stream_submit_navigation_report(stream, &report, &request, NO_DIAGNOSTIC) == AMS_MEL_OK);
     CHECK(ams_mel_ir_navigation_request_wait(request, 0, &navigation, NO_DIAGNOSTIC) == AMS_MEL_TIMEOUT);
-    CHECK(ams_mel_ir_stream_stop(stream, NO_DIAGNOSTIC) == AMS_MEL_OK);
+    if (observe_stop) {
+        CHECK(ams_mel_ir_stream_stop_with_result_v1(stream, &result, &stop) == AMS_MEL_OK && stop);
+        CHECK(detach_value(result, AMS_MEL_IR_DETACH_OWNER_RETAINED, AMS_MEL_IR_DETACH_PENDING,
+            0, AMS_MEL_IR_DETACH_CLEANUP_PENDING, 0) == EXIT_SUCCESS);
+    } else CHECK(ams_mel_ir_stream_stop(stream, NO_DIAGNOSTIC) == AMS_MEL_OK);
     CHECK(ams_mel_ir_stream_close_with_result_v1(&stream, &result, &ticket) == AMS_MEL_OK);
     CHECK(!stream && ticket && result.detach_state == AMS_MEL_IR_DETACH_PENDING);
     CHECK(ams_mel_session_close(&session, NO_DIAGNOSTIC) == AMS_MEL_OK);
@@ -4159,6 +4315,12 @@ static int test_image_detach_request(const char *which)
         refuse ? AMS_MEL_IR_RETURN_FAIL : 0U,
         refuse ? AMS_MEL_IR_DETACH_CLEANUP_RETAINED : AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED, 0) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_detach_observation_close_v1(&ticket) == AMS_MEL_OK);
+    if (stop) {
+        CHECK(ams_mel_ir_detach_observation_read_v1(stop, 0, &result) == AMS_MEL_OK);
+        CHECK(detach_value(result, AMS_MEL_IR_DETACH_OWNER_RETAINED, AMS_MEL_IR_DETACH_RETURNED,
+            0, AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED, 0) == EXIT_SUCCESS);
+        CHECK(ams_mel_ir_detach_observation_close_v1(&stop) == AMS_MEL_OK);
+    }
     if (!refuse) CHECK(!unlink(release) && !unlink(complete) && !unlink(callback));
     return EXIT_SUCCESS;
 }
@@ -4170,16 +4332,19 @@ static int detach_snapshot_thread(void *argument)
     return EXIT_SUCCESS;
 }
 
-static int test_image_detach_in_progress(void)
+static int test_image_detach_in_progress(int observe_stop)
 {
     ams_mel_session *session = NULL;
     ams_mel_ir_stream *stream = NULL;
     ams_mel_ir_frame_snapshot *frame = NULL;
     ams_mel_ir_stream_config_v1 config = configuration();
     ams_mel_ir_detach_result_v1 result;
+    ams_mel_ir_detach_result_v1 stopped;
+    ams_mel_ir_detach_observation *stop = NULL;
     struct race_close_args args = {&stream, AMS_MEL_INTERNAL_ERROR, &result, NULL};
     char base[] = "/tmp/ams-mel-image-current-XXXXXX";
     char arm[96], reached[96], release[96], wait_arm[96], waiting[96];
+    char enter_arm[96], entered[96], enter_release[96];
     int fd = mkstemp(base);
     CHECK(fd >= 0 && !close(fd) && !unlink(base));
     CHECK(snprintf(arm, sizeof arm, "%s.detach-ok.arm", base) > 0);
@@ -4187,22 +4352,49 @@ static int test_image_detach_in_progress(void)
     CHECK(snprintf(release, sizeof release, "%s.detach-ok.release", base) > 0);
     CHECK(snprintf(wait_arm, sizeof wait_arm, "%s.close-waiting.arm", base) > 0);
     CHECK(snprintf(waiting, sizeof waiting, "%s.close-waiting.reached", base) > 0);
+    CHECK(snprintf(enter_arm, sizeof enter_arm, "%s.detach-entered.arm", base) > 0);
+    CHECK(snprintf(entered, sizeof entered, "%s.detach-entered.reached", base) > 0);
+    CHECK(snprintf(enter_release, sizeof enter_release, "%s.detach-entered.release", base) > 0);
     CHECK(!setenv("AMS_MEL_TEST_IMAGE_CLEANUP_BARRIER", base, 1));
     CHECK(create_file(arm) == EXIT_SUCCESS && create_file(wait_arm) == EXIT_SUCCESS);
+    if (observe_stop) CHECK(create_file(enter_arm) == EXIT_SUCCESS);
     CHECK(open_stream("release053-frame-single", &session, &stream, &config) == EXIT_SUCCESS);
     CHECK(ams_mel_ir_stream_start(stream, NO_DIAGNOSTIC) == AMS_MEL_OK);
     CHECK(ams_mel_ir_stream_receive_snapshot(stream, 0, &frame, NO_DIAGNOSTIC) == AMS_MEL_OK);
-    CHECK(ams_mel_ir_stream_stop(stream, NO_DIAGNOSTIC) == AMS_MEL_OK);
+    if (observe_stop) {
+        CHECK(ams_mel_ir_stream_stop_with_result_v1(stream, &stopped, &stop) == AMS_MEL_OK && stop);
+        CHECK(stopped.detach_state == AMS_MEL_IR_DETACH_PENDING);
+    } else CHECK(ams_mel_ir_stream_stop(stream, NO_DIAGNOSTIC) == AMS_MEL_OK);
     test_thread child, closer;
     CHECK(test_thread_create(&child, detach_snapshot_thread, &frame) == TEST_THREAD_SUCCESS);
+    if (stop) {
+        CHECK(wait_for_file(entered) == EXIT_SUCCESS);
+        CHECK(ams_mel_ir_detach_observation_read_v1(stop, 0, &stopped) == AMS_MEL_OK);
+        CHECK(detach_value(stopped, AMS_MEL_IR_DETACH_OWNER_RETAINED, AMS_MEL_IR_DETACH_IN_PROGRESS,
+            0, AMS_MEL_IR_DETACH_CLEANUP_PENDING, 0) == EXIT_SUCCESS);
+        CHECK(create_file(enter_release) == EXIT_SUCCESS);
+        CHECK(!unlink(enter_arm) && !unlink(entered));
+    }
     CHECK(wait_for_file(reached) == EXIT_SUCCESS); // Stop's inherited attempt already returned.
+    if (stop) {
+        CHECK(ams_mel_ir_detach_observation_read_v1(stop, 0, &stopped) == AMS_MEL_OK);
+        CHECK(detach_value(stopped, AMS_MEL_IR_DETACH_OWNER_RETAINED, AMS_MEL_IR_DETACH_RETURNED,
+            0, AMS_MEL_IR_DETACH_CLEANUP_PENDING, 0) == EXIT_SUCCESS);
+    }
     CHECK(test_thread_create(&closer, race_close_entry, &args) == TEST_THREAD_SUCCESS);
     CHECK(wait_for_file(waiting) == EXIT_SUCCESS); // Close joined that still-active cleanup.
     CHECK(create_file(release) == EXIT_SUCCESS);
     int child_status;
     CHECK(test_thread_join(child, &child_status) == TEST_THREAD_SUCCESS && child_status == EXIT_SUCCESS);
+    if (observe_stop) CHECK(!unlink(enter_release));
     CHECK(test_thread_join(closer, NULL) == TEST_THREAD_SUCCESS);
     CHECK(!stream && !args.ticket && args.status == AMS_MEL_OK);
+    if (stop) {
+        CHECK(ams_mel_ir_detach_observation_read_v1(stop, 0, &stopped) == AMS_MEL_OK);
+        CHECK(detach_value(stopped, AMS_MEL_IR_DETACH_OWNER_RETAINED, AMS_MEL_IR_DETACH_RETURNED,
+            0, AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED, 0) == EXIT_SUCCESS);
+        CHECK(ams_mel_ir_detach_observation_close_v1(&stop) == AMS_MEL_OK);
+    }
     CHECK(detach_value(result, AMS_MEL_IR_DETACH_OWNER_CONSUMED, AMS_MEL_IR_DETACH_RETURNED,
         0, AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED, 0) == EXIT_SUCCESS);
     CHECK(!unlink(arm) && !unlink(reached) && !unlink(release) && !unlink(wait_arm) && !unlink(waiting));
@@ -4337,16 +4529,21 @@ static int test_automatic_image_release(const char *which)
 
 int main(int argc, char **argv)
 {
+    if (argc == 3 && !strcmp(argv[1], "stop-result")) {
+        if (!strcmp(argv[2], "request")) return test_image_detach_request(argv[2], 1);
+        if (!strcmp(argv[2], "in-progress")) return test_image_detach_in_progress(1);
+        return test_image_stop_result(argv[2]);
+    }
     if (argc == 3 && !strcmp(argv[1], "automatic-release"))
         return test_automatic_image_release(argv[2]);
     if (argc == 2 && !strcmp(argv[1], "float32")) return test_float32();
     if (argc == 3 && !strcmp(argv[1], "detach-result")) {
         const char *which = argv[2];
-        if (!strcmp(which, "in-progress")) return test_image_detach_in_progress();
+        if (!strcmp(which, "in-progress")) return test_image_detach_in_progress(0);
         if (!strcmp(which, "post-drain")) return run_teardown_race_late_uncertain(0, 1);
         if (!strcmp(which, "guard")) return test_image_detach_guard();
         if (!strncmp(which, "request", 7) || !strncmp(which, "both", 4))
-            return test_image_detach_request(which);
+            return test_image_detach_request(which, 0);
         if (!strncmp(which, "lease", 5) || !strcmp(which, "queued") || !strcmp(which, "dispose"))
             return test_image_detach_lease(which);
         return test_image_detach_immediate(which);

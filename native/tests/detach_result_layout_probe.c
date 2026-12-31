@@ -27,6 +27,9 @@ _Static_assert(_Generic(&ams_mel_ir_track_close_with_result_v1, CloseTrack: 1,
 typedef ams_mel_status_t (*CloseImage)(ams_mel_ir_stream **, Result *, Observation **);
 _Static_assert(_Generic(&ams_mel_ir_stream_close_with_result_v1, CloseImage: 1,
                         default: 0), "image close");
+typedef ams_mel_status_t (*StopImage)(ams_mel_ir_stream *, Result *, Observation **);
+_Static_assert(_Generic(&ams_mel_ir_stream_stop_with_result_v1, StopImage: 1,
+                        default: 0), "image stop");
 _Static_assert(_Generic(&ams_mel_ir_detach_observation_read_v1, Read: 1, default: 0), "read");
 _Static_assert(_Generic(&ams_mel_ir_detach_observation_close_v1, Drop: 1, default: 0), "drop");
 _Static_assert(sizeof(Result) == 20 && _Alignof(Result) == 4, "detach record layout");

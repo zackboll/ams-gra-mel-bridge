@@ -39,11 +39,17 @@ static unsigned position(const char *event)
 }
 static void blocked(void)
 {
+    ams_mel_ir_detach_result_v1 observed;
+    ams_mel_ir_detach_observation *ticket = NULL;
     CHECK(ams_mel_ir_channel_unregister_buffer(view, buffer, &result, ARGS) == AMS_MEL_PROVIDER_FAILED);
     CHECK(result == UINT32_MAX);
     CHECK(ams_mel_ir_buffer_close(&buffer, ARGS) == AMS_MEL_PROVIDER_FAILED && buffer);
     CHECK(ams_mel_ir_stream_close(&image, ARGS) == AMS_MEL_PROVIDER_FAILED && image);
     CHECK(ams_mel_ir_stream_stop(image, ARGS) == AMS_MEL_PROVIDER_FAILED);
+    CHECK(ams_mel_ir_stream_stop_with_result_v1(image, &observed, &ticket) == AMS_MEL_OK);
+    CHECK(!ticket && image && observed.owner_disposition == AMS_MEL_IR_DETACH_OWNER_REJECTED &&
+          observed.detach_state == AMS_MEL_IR_DETACH_NO_ATTEMPT &&
+          observed.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_NOT_OBSERVED);
 }
 static void not_supported(void *pin)
 {
@@ -250,6 +256,42 @@ int main(int argc, char **argv)
     CALL(ams_mel_ir_stream_start, image);
     /* enable's synchronous callback is rejected until Running is published. */
     CHECK(ams_mel_ir_image_checkout_receive(receiver, 0, &first, ARGS) == AMS_MEL_TIMEOUT);
+    if (!strcmp(which, "stop-result")) {
+        ams_mel_ir_detach_result_v1 stopped;
+        ams_mel_ir_detach_observation *ticket = NULL;
+        deliver(1, 0);
+        CALL(ams_mel_ir_image_checkout_receive, receiver, 0, &first);
+        CHECK(first);
+        const unsigned returned = events("checkout_released_2\n");
+        blocked(); /* A live checkout cannot bypass the registration guard. */
+        CHECK(events("checkout_released_2\n") == returned && !events("channel_detached\n"));
+        deliver(1, 0);
+        CALL(ams_mel_ir_image_checkout_receive, receiver, 0, &second);
+        CHECK(second); /* Stop rejection did not end admission. */
+        const unsigned returned_second = events("checkout_released_3\n");
+        CHECK(!dlclose(pin));
+        CALL(ams_mel_ir_image_checkout_lease_close, &first, &result);
+        CHECK(events("checkout_released_2\n") == returned + 1);
+        CALL(ams_mel_ir_image_checkout_lease_close, &second, &result);
+        CHECK(events("checkout_released_3\n") == returned_second + 1);
+        CHECK(events("checkout_released_4\n") == 0);
+        CALL(ams_mel_ir_channel_disable, view, &result);
+        CALL(ams_mel_ir_channel_unregister_buffer, view, buffer, &result);
+        CALL(ams_mel_ir_buffer_close, &buffer);
+        CALL(ams_mel_ir_image_checkout_close, &receiver);
+        CHECK(ams_mel_ir_stream_stop_with_result_v1(image, &stopped, &ticket) == AMS_MEL_OK);
+        CHECK(image && !ticket && stopped.owner_disposition == AMS_MEL_IR_DETACH_OWNER_RETAINED &&
+              stopped.detach_state == AMS_MEL_IR_DETACH_RETURNED && stopped.provider_return == 0 &&
+              stopped.cleanup_state == AMS_MEL_IR_DETACH_CLEANUP_SUCCEEDED);
+        CALL(ams_mel_ir_stream_close, &image);
+        CALL(ams_mel_ir_channel_close, &view);
+        CALL(ams_mel_session_close, &session);
+        CHECK(ams_mel_shutdown(2000, ARGS) == AMS_MEL_OK);
+        CHECK(events("channel_detached\n") == 1 &&
+              events("library_unloaded\n") == 1);
+        CHECK(!unlink(log_path));
+        return 0;
+    }
     if (automatic) {
         ams_mel_ir_image_release_observer *observer = NULL;
         CHECK(ams_mel_ir_image_release_observer_open_v1(image, 4, &observer) == AMS_MEL_OK);

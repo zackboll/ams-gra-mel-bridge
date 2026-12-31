@@ -16,6 +16,7 @@ GPR_PROJECT_PATH="$root/native:$root/ada${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 export GPR_PROJECT_PATH
 gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr"
 gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr" ams_mel_ir_detach_result_example.adb
+gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr" ams_mel_ir_image_stop_example.adb
 gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr" ams_mel_ir_automatic_release_example.adb
 gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr" ams_mel_ir_stacked_release_example.adb
 gprbuild -p -P "$root/ada/tests/ams_mel_tests.gpr" ams_mel_ir_frame_storage_bounds_example.adb
@@ -51,6 +52,9 @@ AMS_MEL_TEST_RELEASE_SLOTS=exhaust \
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so" unattempted
 LD_LIBRARY_PATH="$root/native/build/lib" \
     "$root/ada/tests/bin/ams_mel_ir_detach_result_example" \
+    "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
+LD_LIBRARY_PATH="$root/native/build/lib" \
+    "$root/ada/tests/bin/ams_mel_ir_image_stop_example" \
     "$AMS_MEL_TEST_PROVIDER_DIR/libmock_ir_provider.so"
 "$root/ada/tests/bin/ams_mel_ir_minimal_negative"
 "$root/ada/tests/bin/ams_mel_ir_registration_example" \
