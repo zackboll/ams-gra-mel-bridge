@@ -61,3 +61,6 @@ uses only public packages; it is not a canonical documentation inventory input.
 Intake main: `d77d396d0875b61066d1ae6a706c4d5d0dbfab64`, tree
 `de863207b6af1cb0ecc79201028a3b1f0f65b106`. PR #411 is that merge; no
 other PR was open at intake. Local logs are in `/tmp/irmel-ada-071-qa`.
+
+PR #413 opened during development. It changes CI and the isolation runner,
+not Image lifecycle, native ABI, mock provider, or coverage records.
