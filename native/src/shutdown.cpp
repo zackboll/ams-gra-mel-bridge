@@ -7,6 +7,7 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <chrono>
 #include <condition_variable>
@@ -42,6 +43,9 @@ struct Worker {
     int exit_fd{-1};
     bool completed{};
     bool joining{};
+#ifdef AMS_MEL_ENABLE_TEST_FAILPOINTS
+    bool intentionally_pending{};
+#endif
 };
 
 struct Lifecycle {
@@ -203,6 +207,9 @@ void launch_completion(std::unique_ptr<CompletionTask> task)
      * not been scheduled belongs to the registry; failure rolls back both
      * allocations without running the callable. */
     auto& worker = state.workers.emplace_back();
+#ifdef AMS_MEL_ENABLE_TEST_FAILPOINTS
+    worker.intentionally_pending = task->intentionally_pending;
+#endif
     worker.task = task.release();
     /* The worker takes its task under this mutex, so it cannot observe the
      * record before pthread_create has stored the handle. */
@@ -216,9 +223,13 @@ void launch_completion(std::unique_ptr<CompletionTask> task)
 
 } // namespace ams_mel::internal
 
-extern "C" ams_mel_status_t ams_mel_shutdown(
+namespace {
+
+constexpr char outstanding_loaders[] = "provider loader references are still outstanding (possibly retained)";
+
+ams_mel_status_t shutdown_until(
     std::uint32_t timeout_ms, char* diagnostic, std::size_t capacity,
-    std::size_t* required) noexcept
+    std::size_t* required, bool wait_for_libraries) noexcept
 {
     using ams_mel::internal::clear_diagnostic;
     using ams_mel::internal::write_diagnostic;
@@ -237,13 +248,29 @@ extern "C" ams_mel_status_t ams_mel_shutdown(
         for (;;) {
             reap_ready(state);
             if (state.failed) break;
-            if (state.libraries == 0 && state.workers.empty()) {
-                state.sealed = true;
-                return AMS_MEL_OK;
+            if (state.workers.empty()) {
+                if (state.libraries == 0) {
+                    state.sealed = true;
+                    return AMS_MEL_OK;
+                }
+                if (!wait_for_libraries) {
+                    write_diagnostic(outstanding_loaders, diagnostic, capacity, required);
+                    return AMS_MEL_TIMEOUT;
+                }
             }
+#ifdef AMS_MEL_ENABLE_TEST_FAILPOINTS
+            if (!wait_for_libraries && state.libraries != 0 && !state.workers.empty() &&
+                std::all_of(state.workers.begin(), state.workers.end(), [](const Worker& worker) {
+                    return worker.intentionally_pending && !worker.completed;
+                })) {
+                write_diagnostic("provider loader references and deliberately pending test workers remain",
+                                 diagnostic, capacity, required);
+                return AMS_MEL_TIMEOUT;
+            }
+#endif
             if (Clock::now() >= deadline) {
-                write_diagnostic(state.libraries != 0
-                        ? "provider loader references are still outstanding (possibly retained)"
+                write_diagnostic(wait_for_libraries && state.libraries != 0
+                        ? outstanding_loaders
                         : "completion workers have not retired",
                     diagnostic, capacity, required);
                 return AMS_MEL_TIMEOUT;
@@ -253,7 +280,10 @@ extern "C" ams_mel_status_t ams_mel_shutdown(
             auto worker = state.workers.begin();
             while (worker != state.workers.end() && (worker->joining || !worker->completed))
                 ++worker;
-            if (state.libraries != 0 || worker == state.workers.end()) {
+            /* A loader obligation still blocks success, not joining. The
+             * retained graph owns its own reference, and a join does not
+             * release it or run any provider cleanup. */
+            if (worker == state.workers.end()) {
                 state.changed.wait_until(lock, deadline);
                 continue;
             }
@@ -285,3 +315,24 @@ extern "C" ams_mel_status_t ams_mel_shutdown(
                      diagnostic, capacity, required);
     return AMS_MEL_INTERNAL_ERROR;
 }
+
+} // namespace
+
+extern "C" ams_mel_status_t ams_mel_shutdown(
+    std::uint32_t timeout_ms, char* diagnostic, std::size_t capacity,
+    std::size_t* required) noexcept
+{
+    return shutdown_until(timeout_ms, diagnostic, capacity, required, true);
+}
+
+#ifdef AMS_MEL_ENABLE_TEST_FAILPOINTS
+/* For the shared test exit wrapper only: a retained graph does not block
+ * joining, and a mock's deliberately unresolved future is not retirement.
+ * Neither can establish a successful fence. */
+extern "C" __attribute__((visibility("default"))) ams_mel_status_t ams_mel_test_shutdown_retained(
+    std::uint32_t timeout_ms, char* diagnostic, std::size_t capacity,
+    std::size_t* required) noexcept
+{
+    return shutdown_until(timeout_ms, diagnostic, capacity, required, false);
+}
+#endif
